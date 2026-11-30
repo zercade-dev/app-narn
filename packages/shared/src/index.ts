@@ -479,3 +479,4 @@ export {
   splitChatStreamError,
 } from './chat-stream-error.js';
 export { normalizeCosmetic, classifyChange } from './orphan-patch/index.js';
+export { NATIVE_DIGIT_SYSTEMS, numberSpellings, formatLike, pluralCategory } from './orphan-patch/index.js';
