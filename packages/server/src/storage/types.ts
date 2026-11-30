@@ -279,10 +279,11 @@ export interface StringStore {
    * `opts.recordManualEdits` (default false, existing callers unchanged): when
    * true, records one `manual_edits` audit row per language whose incoming
    * text differs from the currently-stored text, inside the same
-   * per-project write-lock transaction as the entry write. Callers gate this
-   * on the manual-edit-audit project flag + sharing eligibility (see
-   * `routes/strings.ts`'s PUT/PATCH handlers) — never pass `true`
-   * unconditionally.
+   * per-project write-lock transaction as the entry write. A list of language
+   * codes records only those languages, for a write that mixes a person's
+   * edits with texts nobody typed. Callers gate this on the manual-edit-audit
+   * project flag + sharing eligibility (see `routes/strings.ts`'s PUT/PATCH
+   * handlers) — never pass it unconditionally.
    *
    * `opts.seedHistory`: for a language named here the stored record's
    * `previousVersions` becomes `[...stored history, ...seed, stored text]`
@@ -295,7 +296,10 @@ export interface StringStore {
     projectId: string,
     id: string,
     partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>,
-    opts?: { recordManualEdits?: boolean; seedHistory?: Record<string, TranslationVersion[]> },
+    opts?: {
+      recordManualEdits?: boolean | readonly string[];
+      seedHistory?: Record<string, TranslationVersion[]>;
+    },
   ): Promise<StringEntry>;
   /**
    * Merges a single translation record into an entry's translations map,
@@ -369,7 +373,10 @@ export interface StringStore {
     patch: { status?: TranslationRecord['status']; needsReview?: boolean },
   ): Promise<StringEntry>;
   deleteEntry(projectId: string, id: string): Promise<void>;
-  /** See `updateEntry` — same optional, default-false `recordManualEdits` audit opt-in. */
+  /**
+   * See `updateEntry` — same optional, default-false `recordManualEdits` audit
+   * opt-in, without the language list.
+   */
   bulkUpdate(
     projectId: string,
     ids: string[],

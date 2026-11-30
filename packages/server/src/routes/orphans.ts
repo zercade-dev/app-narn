@@ -275,9 +275,17 @@ export const acceptSchema = z.object({
 });
 
 export const bulkAcceptSchema = z.object({
-  /** Each item may carry its own AI options and review flag; the request's apply where it does not. */
+  /**
+   * The orphans to accept, each with its target and decisions. An item's own
+   * AI options or review flag are dropped: one module serves a whole AI run,
+   * so the request's apply to every item.
+   */
   items: z
-    .array(acceptSchema.extend({ orphanId: z.string().min(1) }))
+    .array(
+      acceptSchema
+        .pick({ targetId: true, decisions: true })
+        .extend({ orphanId: z.string().min(1) }),
+    )
     .min(1)
     .max(500),
   aiOptions: aiOptionsSchema.optional(),
@@ -293,22 +301,20 @@ const RETRANSLATE_RUN_SIZE = 40;
 
 /**
  * Refuses what a review never pairs: an `orphanId` that is not an orphan (404;
- * an accept deletes it) and a target that is one (400). Orphans are the
- * stamped entries plus the ids an add-only import tracks in memory. A stamped
- * target is refused further down, where the entries are read; the tracked ids
- * are known only here.
+ * an accept deletes it) and a target that is one (400). The orphan must carry
+ * the `orphanedAt` stamp: an import stamps every id it tracks, so a tracked id
+ * without the stamp comes from a stale list (after a snapshot restore, say)
+ * and names a live entry. A target is refused when tracked, here, or stamped,
+ * further down where the entries are read.
  */
 async function assertOrphanPair(
   projectId: string,
   orphanId: string,
   targetId: string,
 ): Promise<void> {
-  const tracked = getOrphanIds(projectId);
-  if (!tracked.includes(orphanId)) {
-    const orphan = await getStringStore().getById(projectId, orphanId);
-    if (orphan.orphanedAt == null) throw new EntryNotFoundError(orphanId);
-  }
-  if (tracked.includes(targetId)) {
+  const orphan = await getStringStore().getById(projectId, orphanId);
+  if (orphan.orphanedAt == null) throw new EntryNotFoundError(orphanId);
+  if (getOrphanIds(projectId).includes(targetId)) {
     throw new ValidationError('the target is itself an orphan');
   }
 }
@@ -498,7 +504,7 @@ orphansRouter.post(
       }
     }
     const judgeRunId =
-      body.aiReviewPatched === true && patchedLanguages.length > 0
+      body.aiReviewPatched === true && patchedLanguages.length > 0 && !isExcludedFromAi(entry)
         ? await startPatchedReview(projectId, sessionId, patchedPairs(outcome), aiOptions)
         : undefined;
 
@@ -534,6 +540,10 @@ orphansRouter.post(
     }
     const sessionId = getSessionId(res);
     const recordManualEdits = manualEditAudit(projectId, access);
+    // The request's options serve every run and the review: one module serves
+    // a whole run.
+    const aiOptions = body.aiOptions ?? {};
+    const review = body.aiReviewPatched === true;
 
     // Each item stands alone: one that fails is reported and the others go on,
     // as a bulk delete does.
@@ -541,10 +551,7 @@ orphansRouter.post(
     const failed: OrphanBulkAcceptResult['failed'] = [];
     const retranslate: RelinkRetranslateRequest[] = [];
     const reviewPairs: RunEntryLanguagePair[] = [];
-    // One module serves a run, so the review takes the first reviewed item's options.
-    let reviewOptions: OrphanAiOptions | undefined;
     for (const item of body.items) {
-      const aiOptions = item.aiOptions ?? body.aiOptions ?? {};
       let outcome: AcceptOrphanOutcome;
       try {
         outcome = await acceptOne(projectId, item.orphanId, item, recordManualEdits);
@@ -556,9 +563,7 @@ orphansRouter.post(
       if (outcome.aiLanguages.length > 0 && takesAiPass(outcome.entry)) {
         retranslate.push(retranslateRequest(outcome, aiOptions));
       }
-      const review = item.aiReviewPatched ?? body.aiReviewPatched;
-      if (review === true && outcome.patchedLanguages.length > 0) {
-        reviewOptions ??= aiOptions;
+      if (review && outcome.patchedLanguages.length > 0 && !isExcludedFromAi(outcome.entry)) {
         reviewPairs.push(...patchedPairs(outcome));
       }
     }
@@ -581,7 +586,7 @@ orphansRouter.post(
     }
     const judgeRunId =
       reviewPairs.length > 0
-        ? await startPatchedReview(projectId, sessionId, reviewPairs, reviewOptions ?? {})
+        ? await startPatchedReview(projectId, sessionId, reviewPairs, aiOptions)
         : undefined;
 
     const result: OrphanBulkAcceptResult = {

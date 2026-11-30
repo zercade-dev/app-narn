@@ -322,8 +322,12 @@ export class PgStringStore implements StringStore {
     // Optional and default-false so existing callers (including the AI
     // translation path, which goes through `setTranslation` instead) are
     // unaffected. Manual-editor callers pass `{ recordManualEdits: true }` to
-    // audit text changes into `manual_edits` — see `recordManualEdits`.
-    opts?: { recordManualEdits?: boolean; seedHistory?: Record<string, TranslationVersion[]> },
+    // audit text changes into `manual_edits`, or a list of languages to audit
+    // only those — see `recordManualEdits`.
+    opts?: {
+      recordManualEdits?: boolean | readonly string[];
+      seedHistory?: Record<string, TranslationVersion[]>;
+    },
   ): Promise<StringEntry> {
     return this.writeLock.withLock(projectId, () =>
       withTransaction(this.db, async (tx) => {
@@ -371,8 +375,16 @@ export class PgStringStore implements StringStore {
         };
 
         await this.updateOne(projectId, id, updated, tx);
-        if (opts?.recordManualEdits) {
-          await this.recordManualEdits(tx, projectId, id, current, partial.translations);
+        const audit = opts?.recordManualEdits;
+        if (audit) {
+          await this.recordManualEdits(
+            tx,
+            projectId,
+            id,
+            current,
+            partial.translations,
+            audit === true ? undefined : audit,
+          );
         }
         return updated;
       }),
@@ -953,7 +965,8 @@ export class PgStringStore implements StringStore {
    * `text` — mirrors bulkUpdate's merge no-op skip so it never audits a
    * change bulkUpdate itself treated as a no-op). Only called when the
    * caller opted in via `{ recordManualEdits: true }` on
-   * `updateEntry`/`bulkUpdate`.
+   * `updateEntry`/`bulkUpdate`, or with a list of languages on `updateEntry`,
+   * passed here as `onlyLanguages`: languages outside it insert nothing.
    * Runs on the same transaction/connection as the entry write (`tx`) so the
    * audit row and the entry update commit atomically. `created_by` is
    * stamped from the GUC (`current_setting('app.user_id')`) — never passed as
@@ -965,9 +978,11 @@ export class PgStringStore implements StringStore {
     entryId: string,
     current: StringEntry,
     translations: Record<string, Partial<TranslationRecord>> | undefined,
+    onlyLanguages?: readonly string[],
   ): Promise<void> {
     if (!translations) return;
     for (const [lang, record] of Object.entries(translations)) {
+      if (onlyLanguages && !onlyLanguages.includes(lang)) continue;
       if (record.text === undefined) continue;
       const previous = current.translations[lang];
       const beforeText = previous?.text;

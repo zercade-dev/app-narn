@@ -48,7 +48,11 @@ export interface AcceptOrphanInput {
   targetId: string;
   /** The resolution for each language, keyed by language code. */
   decisions: Record<string, OrphanAcceptDecision>;
-  /** Audits every changed text into `manual_edits`, as an editor save does. */
+  /**
+   * Audits into `manual_edits`, as an editor save does, the texts the person
+   * edited in place: `text` decisions marked `edited`. Patched, carried and
+   * AI-pass texts are nobody's edit and are never audited.
+   */
   recordManualEdits?: boolean;
 }
 
@@ -454,6 +458,11 @@ export class OrphanManager {
     for (const [lang, text] of writtenTexts) {
       lqaResults[lang] = await lqaGate.check(curatedTarget, text, lang, { projectId });
     }
+    // Only the texts the person typed are manual edits; the same write also
+    // carries patched, carried and AI-pass texts.
+    const editedLanguages = Object.entries(decisions)
+      .filter(([, decision]) => decision.kind === 'text' && decision.edited === true)
+      .map(([lang]) => lang);
 
     const entry = await this.ss.updateEntry(
       projectId,
@@ -464,7 +473,12 @@ export class OrphanManager {
         ...(Object.keys(translations).length > 0 ? { translations } : {}),
         ...(writtenTexts.size > 0 ? { lqaResults } : {}),
       },
-      { seedHistory, recordManualEdits },
+      {
+        seedHistory,
+        ...(recordManualEdits && editedLanguages.length > 0
+          ? { recordManualEdits: editedLanguages }
+          : {}),
+      },
     );
     await this.ss.deleteEntry(projectId, orphanId);
     logger.info('orphan:accepted', {
