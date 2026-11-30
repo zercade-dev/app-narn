@@ -62,7 +62,30 @@ export {
   isKnownSourceLabel,
 } from './source-labels.js';
 export type { SourceLabelDef, SourceDisplayLocale } from './source-labels.js';
-export type { OrphanEntry } from './types/orphan.js';
+export type {
+  OrphanEntry,
+  OrphanChangeClass,
+  OrphanMatchReason,
+  OrphanReviewGroup,
+  ProposalVerdict,
+  PatchFailureReason,
+  ProposalReason,
+  NumberChange,
+  LanguageProposal,
+  OrphanReviewTarget,
+  OrphanReviewPair,
+  OrphanReviewCounts,
+  OrphanReviewResponse,
+  OrphanPairProposal,
+  OrphanAcceptDecision,
+  OrphanAiOptions,
+  OrphanAcceptRequest,
+  OrphanAcceptResult,
+  OrphanBulkAcceptRequest,
+  OrphanBulkAcceptResult,
+} from './types/orphan.js';
+export { findNumberTokens, slotNumbers, parseNumber, NUMBER_SLOT } from './orphan-patch/index.js';
+export type { NumberToken } from './orphan-patch/index.js';
 export type { ProjectRole, ProjectAccess, Capability } from './types/access.js';
 export { can } from './types/access.js';
 export type { Language } from './types/language.js';

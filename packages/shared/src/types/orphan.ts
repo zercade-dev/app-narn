@@ -8,3 +8,111 @@ import type { StringEntry } from './string-entry.js';
 export interface OrphanEntry extends StringEntry {
   translationCount: number;
 }
+
+export type OrphanChangeClass = 'numbers-only' | 'cosmetic' | 'text';
+export type OrphanMatchReason = 'same-key' | 'similar' | 'none' | 'not-evaluated';
+export type OrphanReviewGroup = 'numbers-only' | 'text-changed' | 'no-match' | 'not-paired';
+export type ProposalVerdict =
+  'patched' | 'ai' | 'carried' | 'kept' | 'needs-review' | 'already-updated';
+export type PatchFailureReason =
+  'spelling-not-found' | 'count-mismatch' | 'ambiguous' | 'plural-crossing';
+export type ProposalReason =
+  PatchFailureReason | 'lqa' | 'text-changed' | 'no-ai' | 'not-translatable';
+
+export interface NumberChange {
+  index: number;
+  from: string;
+  to: string;
+}
+
+/**
+ * One language's proposed outcome for an orphan/target pair. For a
+ * `needs-review` verdict `proposedText` is the orphan's text; for `ai` it is
+ * the empty string.
+ */
+export interface LanguageProposal {
+  language: string;
+  orphanText: string;
+  targetText: string;
+  proposedText: string;
+  verdict: ProposalVerdict;
+  reason?: ProposalReason;
+}
+
+export interface OrphanReviewTarget {
+  id: string;
+  sourceText: string;
+  textKey?: string;
+  similarity?: number;
+}
+
+export interface OrphanReviewPair {
+  orphan: OrphanEntry;
+  group: OrphanReviewGroup;
+  matchReason: OrphanMatchReason;
+  target?: OrphanReviewTarget;
+  changeClass?: OrphanChangeClass;
+  numberChanges?: NumberChange[];
+  proposals: LanguageProposal[];
+}
+
+export interface OrphanReviewCounts {
+  total: number;
+  numbersOnly: number;
+  textChanged: number;
+  noMatch: number;
+  notPaired: number;
+  patchable: number;
+  aiPass: number;
+}
+
+export interface OrphanReviewResponse {
+  counts: OrphanReviewCounts;
+  pairs: OrphanReviewPair[];
+  aiAvailable: boolean;
+}
+
+export type OrphanPairProposal = Pick<
+  OrphanReviewPair,
+  'target' | 'changeClass' | 'numberChanges' | 'proposals'
+>;
+
+export type OrphanAcceptDecision =
+  { kind: 'text'; text: string; edited?: boolean } | { kind: 'ai' } | { kind: 'keep-target' };
+
+export interface OrphanAiOptions {
+  moduleId?: string;
+  model?: string;
+  reasoningEffort?: string;
+}
+
+export interface OrphanAcceptRequest {
+  targetId: string;
+  decisions: Record<string, OrphanAcceptDecision>;
+  aiOptions?: OrphanAiOptions;
+  aiReviewPatched?: boolean;
+}
+
+export interface OrphanAcceptResult {
+  entry: StringEntry;
+  aiLanguages: string[];
+  patchedLanguages: string[];
+  retranslateRunId?: string;
+  retranslateError?: string;
+  retranslateSkipped?: boolean;
+  judgeRunId?: string;
+}
+
+export interface OrphanBulkAcceptRequest {
+  items: Array<OrphanAcceptRequest & { orphanId: string }>;
+  aiOptions?: OrphanAiOptions;
+  aiReviewPatched?: boolean;
+}
+
+export interface OrphanBulkAcceptResult {
+  accepted: string[];
+  failed: Array<{ orphanId: string; status: number; error: string }>;
+  retranslateRunId?: string;
+  retranslateError?: string;
+  judgeRunId?: string;
+}
