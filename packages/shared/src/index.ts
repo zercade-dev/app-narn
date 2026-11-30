@@ -478,3 +478,4 @@ export {
   CHAT_STREAM_ERROR_FALLBACK,
   splitChatStreamError,
 } from './chat-stream-error.js';
+export { normalizeCosmetic, classifyChange } from './orphan-patch/index.js';
