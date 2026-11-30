@@ -87,7 +87,31 @@ function digitMap(system: string): Map<string, number> {
   return map;
 }
 
-const isSpaceLike = (ch: string): boolean => ch === ' ' || ch === ' ' || ch === ' ';
+const isSpaceLike = (ch: string): boolean => ch === ' ' || ch === '\u00A0' || ch === '\u202F';
+
+function splitSource(token: string, language: string): { int: string; frac: string } {
+  const group = groupFor(language);
+  let int = '';
+  let frac = '';
+  let inFraction = false;
+  for (const ch of token) {
+    if (ch >= '0' && ch <= '9') {
+      if (inFraction) frac += ch;
+      else int += ch;
+    } else if (ch === group || (isSpaceLike(ch) && isSpaceLike(group))) continue;
+    else inFraction = true;
+  }
+  return { int, frac };
+}
+
+function groupDigits(int: string, separator: string): string {
+  let out = '';
+  for (let i = 0; i < int.length; i++) {
+    if (i > 0 && (int.length - i) % 3 === 0) out += separator;
+    out += int[i];
+  }
+  return out;
+}
 
 export function formatLike(
   newToken: string,
@@ -95,8 +119,8 @@ export function formatLike(
   sourceLanguage: string,
   targetLanguage: string,
 ): string {
-  const value = parseNumber(newToken, sourceLanguage);
-  if (Number.isNaN(value)) return newToken;
+  if (Number.isNaN(parseNumber(newToken, sourceLanguage))) return newToken;
+  const { int, frac } = splitSource(newToken, sourceLanguage);
 
   const chars = [...foundSpelling];
   let system = 'latn';
@@ -108,32 +132,25 @@ export function formatLike(
     }
   }
   const map = digitMap(system);
+  const glyphs = new Map<number, string>();
+  for (const [glyph, digit] of map) glyphs.set(digit, glyph);
+  const write = (text: string): string =>
+    [...text].map((ch) => (ch >= '0' && ch <= '9' ? (glyphs.get(Number(ch)) ?? ch) : ch)).join('');
 
-  const group = groupFor(targetLanguage);
-  let grouped = false;
+  let foundGroup: string | undefined;
   let foundDecimal: string | undefined;
   chars.forEach((ch, i) => {
     if (map.has(ch)) return;
     let following = 0;
     while (map.has(chars[i + 1 + following] ?? '')) following++;
-    const groupLike = ch === group || (isSpaceLike(ch) && isSpaceLike(group));
-    if (groupLike && following === 3) grouped = true;
+    if (following === 3) foundGroup = ch;
     else foundDecimal = ch;
   });
 
-  const parts = makeFormat(targetLanguage, {
-    useGrouping: grouped,
-    maximumFractionDigits: 20,
-    numberingSystem: system,
-  }).formatToParts(value);
-  const targetDecimal = decimalFor(targetLanguage, system);
-  return parts
-    .map((p) =>
-      p.type === 'decimal' && foundDecimal !== undefined && foundDecimal !== targetDecimal
-        ? foundDecimal
-        : p.value,
-    )
-    .join('');
+  const integer = foundGroup === undefined ? int : groupDigits(int, foundGroup);
+  if (frac === '') return write(integer);
+  const decimal = foundDecimal ?? decimalFor(targetLanguage, system);
+  return write(integer + decimal + frac);
 }
 
 export function pluralCategory(
