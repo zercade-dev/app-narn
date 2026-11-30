@@ -488,8 +488,9 @@ export { normalizeCosmetic, classifyChange } from './orphan-patch/index.js';
 export {
   NATIVE_DIGIT_SYSTEMS,
   numberSpellings,
-  formatLike,
+  spellingStyles,
   pluralCategory,
 } from './orphan-patch/index.js';
+export type { SpellingStyle } from './orphan-patch/index.js';
 export { proposePatch } from './orphan-patch/index.js';
 export type { PatchInput, PatchOutcome } from './orphan-patch/index.js';

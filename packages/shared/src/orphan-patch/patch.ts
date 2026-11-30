@@ -1,6 +1,11 @@
 import type { NumberChange, PatchFailureReason } from '../types/orphan.js';
 import { findLocalizedNumberTokens, type NumberToken } from './numbers.js';
-import { formatLike, numberSpellings, pluralCategory } from './spellings.js';
+import {
+  pluralCategory,
+  rewriteSpelling,
+  spellingStyles,
+  type SpellingStyle,
+} from './spellings.js';
 
 export interface PatchInput {
   oldSourceNumbers: string[];
@@ -58,15 +63,17 @@ export function proposePatch(input: PatchInput): PatchOutcome {
     }
   }
 
-  const spellingCache = new Map<string, Set<string>>();
-  const isSpellingOf = (token: NumberToken, g: ValueGroup): boolean => {
-    let spellings = spellingCache.get(g.from);
-    if (spellings === undefined) {
-      spellings = new Set(numberSpellings(g.from, sourceLanguage, targetLanguage));
-      spellingCache.set(g.from, spellings);
+  const styleCache = new Map<string, SpellingStyle[]>();
+  const stylesOf = (g: ValueGroup): SpellingStyle[] => {
+    let styles = styleCache.get(g.from);
+    if (styles === undefined) {
+      styles = spellingStyles(g.from, sourceLanguage, targetLanguage);
+      styleCache.set(g.from, styles);
     }
-    return spellings.has(token.value);
+    return styles;
   };
+  const isSpellingOf = (token: NumberToken, g: ValueGroup): boolean =>
+    stylesOf(g).some((s) => s.spelling === token.value);
 
   // Whole tokens only, so 25 is never found inside 125, nor 1 inside 1.000.
   for (const token of findLocalizedNumberTokens(oldTranslation)) {
@@ -82,16 +89,16 @@ export function proposePatch(input: PatchInput): PatchOutcome {
   if (changed.some((g) => g.matches.length === 0)) return ai('spelling-not-found');
   if (changed.some((g) => g.matches.length !== g.occurrences)) return ai('count-mismatch');
 
+  // Each match is written in the style that produced its spelling; styles that would write it differently are a doubt.
+  const edits: Array<{ token: NumberToken; text: string }> = [];
+  for (const g of changed) {
+    for (const token of g.matches) {
+      const text = rewriteSpelling(stylesOf(g), token.value, g.to, sourceLanguage);
+      if (text === undefined) return ai('ambiguous');
+      edits.push({ token, text });
+    }
+  }
   // Every match was found on the original text; editing right to left keeps earlier offsets valid.
-  const edits = changed.flatMap((g) =>
-    g.matches.map((token) => ({
-      token,
-      text:
-        token.value === g.from
-          ? g.to
-          : formatLike(g.to, token.value, sourceLanguage, targetLanguage),
-    })),
-  );
   edits.sort((a, b) => b.token.start - a.token.start);
   let text = oldTranslation;
   for (const edit of edits) {

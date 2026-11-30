@@ -97,8 +97,12 @@ function groupSeparatorFor(language: string): string {
 
 const isSpaceLike = (ch: string): boolean => ch === ' ' || ch === ' ' || ch === ' ';
 
-export function parseNumber(token: string, language: string): number {
-  // Any separator that is not the language's group separator is a decimal point.
+/**
+ * The token as a plain decimal string ("1500", "2.50"): the language's group
+ * separator is dropped and any other separator is a decimal point, so a chained
+ * token such as "1.2.3" keeps two points and has no value.
+ */
+export function toPlainDecimal(token: string, language: string): string {
   const group = groupSeparatorFor(language);
   let normalized = '';
   for (const ch of token) {
@@ -106,5 +110,9 @@ export function parseNumber(token: string, language: string): number {
     else if (ch === group || (isSpaceLike(ch) && isSpaceLike(group))) continue;
     else normalized += '.';
   }
-  return Number(normalized);
+  return normalized;
+}
+
+export function parseNumber(token: string, language: string): number {
+  return Number(toPlainDecimal(token, language));
 }
