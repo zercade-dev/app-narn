@@ -546,5 +546,9 @@
     "manualEmptyState": "沒有已記錄的手動編輯。",
     "manualNoBeforeText": "（新增）",
     "manualRecordingPaused": "記錄已暫停——沒有活躍的協作者"
+  },
+  "origin": {
+    "manual": "手動",
+    "imported": "手動（CSV）"
   }
 }

@@ -546,5 +546,9 @@
     "manualEmptyState": "手動での編集は記録されていません。",
     "manualNoBeforeText": "（追加）",
     "manualRecordingPaused": "記録を一時停止中：参加中の共同作業者がいません"
+  },
+  "origin": {
+    "manual": "手動",
+    "imported": "手動（CSV）"
   }
 }

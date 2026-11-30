@@ -546,5 +546,9 @@
     "manualEmptyState": "ไม่มีการแก้ไขด้วยตนเองที่บันทึกไว้",
     "manualNoBeforeText": "(เพิ่มใหม่)",
     "manualRecordingPaused": "หยุดการบันทึกการแก้ไขชั่วคราว — ไม่มีผู้ร่วมงานที่ใช้งานอยู่"
+  },
+  "origin": {
+    "manual": "ด้วยตนเอง",
+    "imported": "ด้วยตนเอง (CSV)"
   }
 }

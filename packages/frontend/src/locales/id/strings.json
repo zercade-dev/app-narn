@@ -546,5 +546,9 @@
     "manualEmptyState": "Tidak ada suntingan manual yang terekam.",
     "manualNoBeforeText": "(ditambahkan)",
     "manualRecordingPaused": "Perekaman dijeda — tidak ada kolaborator aktif"
+  },
+  "origin": {
+    "manual": "manual",
+    "imported": "manual (dari CSV)"
   }
 }

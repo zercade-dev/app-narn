@@ -53,6 +53,7 @@ import {
   withoutKeys,
   type ReviewItem,
 } from './review-tab-types.js';
+import { originLabel } from '@/lib/translation-origin';
 
 interface ReviewTabProps {
   projectId: string;
@@ -857,7 +858,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
             </Badge>
             <span className="font-mono text-[11px] text-muted-foreground">
               {t('provenance', {
-                module: current.record.moduleId,
+                module: originLabel(current.record.moduleId, t),
                 date: new Date(current.record.timestamp).toLocaleString(),
               })}
             </span>
@@ -958,7 +959,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
                 />
                 <p className="font-mono text-[11px] text-muted-foreground">
                   {t('previousVersionMeta', {
-                    module: previousVersion.moduleId,
+                    module: originLabel(previousVersion.moduleId, t),
                     date: new Date(previousVersion.timestamp).toLocaleString(),
                   })}
                 </p>

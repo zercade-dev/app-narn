@@ -546,5 +546,9 @@
     "manualEmptyState": "未记录人工编辑。",
     "manualNoBeforeText": "（新增）",
     "manualRecordingPaused": "记录已暂停——没有活跃的协作者"
+  },
+  "origin": {
+    "manual": "人工",
+    "imported": "人工（CSV）"
   }
 }

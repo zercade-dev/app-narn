@@ -546,5 +546,9 @@
     "manualEmptyState": "기록된 수동 편집이 없어요.",
     "manualNoBeforeText": "(추가됨)",
     "manualRecordingPaused": "기록 일시 중지됨 — 활성 공동 작업자가 없어요"
+  },
+  "origin": {
+    "manual": "수동",
+    "imported": "수동 (CSV)"
   }
 }

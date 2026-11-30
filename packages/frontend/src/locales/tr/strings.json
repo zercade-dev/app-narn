@@ -560,5 +560,9 @@
     "manualEmptyState": "Kaydedilmiş elle düzenleme yok.",
     "manualNoBeforeText": "(eklendi)",
     "manualRecordingPaused": "Kayıt duraklatıldı — etkin ortak çalışan yok"
+  },
+  "origin": {
+    "manual": "elle",
+    "imported": "elle (CSV)"
   }
 }

@@ -561,5 +561,9 @@
     "manualEmptyState": "Aucune modification manuelle enregistrée.",
     "manualNoBeforeText": "(ajouté)",
     "manualRecordingPaused": "Enregistrement en pause — aucun collaborateur actif"
+  },
+  "origin": {
+    "manual": "manuel",
+    "imported": "manuel (CSV)"
   }
 }

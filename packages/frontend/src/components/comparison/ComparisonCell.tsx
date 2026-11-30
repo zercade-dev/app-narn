@@ -15,6 +15,7 @@ import {
 import type { LQAIssue, StringEntry, TagNode } from '@zercade-dev/narn-shared';
 import { RichRenderer } from './RichRenderer.js';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { originLabel } from '@/lib/translation-origin';
 
 export interface ComparisonCellProps {
   entry: StringEntry;
@@ -545,7 +546,7 @@ export function ComparisonCell({
                 className="font-mono text-[11px] text-muted-foreground"
                 data-testid={`comparison-cell-module-${language}`}
               >
-                {moduleId}
+                {originLabel(moduleId, t)}
               </span>
             )}
             {status === 'translated' && (
