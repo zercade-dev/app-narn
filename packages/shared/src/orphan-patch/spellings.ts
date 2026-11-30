@@ -24,13 +24,65 @@ function systemsFor(language: string): string[] {
   return ['latn', ...nativeSystems(language)];
 }
 
-function makeFormat(language: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
-  try {
-    return new Intl.NumberFormat(language, options);
-  } catch (err) {
-    if (err instanceof RangeError) return new Intl.NumberFormat('en', options);
-    throw err;
+/** Entries a cache of Intl objects holds before it starts over. */
+const INTL_CACHE_LIMIT = 500;
+
+/**
+ * Intl objects are immutable and far costlier to build than to use, and a
+ * review formats and classifies the same few numbers in the same languages
+ * many times, so each is built once per locale and options.
+ */
+function cachedIntl<T>(cache: Map<string, T>, key: string, build: () => T): T {
+  let value = cache.get(key);
+  if (value === undefined) {
+    if (cache.size >= INTL_CACHE_LIMIT) cache.clear();
+    value = build();
+    cache.set(key, value);
   }
+  return value;
+}
+
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+/** The language's number format with exactly `digits` fraction digits; an unknown language formats as English. */
+function makeFormat(
+  language: string,
+  numberingSystem: string,
+  useGrouping: boolean,
+  digits: number,
+): Intl.NumberFormat {
+  return cachedIntl(
+    numberFormats,
+    `${language}|${numberingSystem}|${useGrouping}|${digits}`,
+    () => {
+      const options: Intl.NumberFormatOptions = {
+        numberingSystem,
+        useGrouping,
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      };
+      try {
+        return new Intl.NumberFormat(language, options);
+      } catch (err) {
+        if (err instanceof RangeError) return new Intl.NumberFormat('en', options);
+        throw err;
+      }
+    },
+  );
+}
+
+const pluralRules = new Map<string, Intl.PluralRules>();
+
+/** The language's plural rules for numbers shown with `minimumFractionDigits`; an unknown language follows English. */
+function makePluralRules(language: string, minimumFractionDigits: number): Intl.PluralRules {
+  return cachedIntl(pluralRules, `${language}|${minimumFractionDigits}`, () => {
+    try {
+      return new Intl.PluralRules(language, { minimumFractionDigits });
+    } catch (err) {
+      if (!(err instanceof RangeError)) throw err;
+      return new Intl.PluralRules('en', { minimumFractionDigits });
+    }
+  });
 }
 
 /** Intl writes at most this many fraction digits. */
@@ -91,13 +143,12 @@ export function spellingStyles(
       add((newToken) => {
         const decimal = exactDecimal(newToken, sourceLanguage);
         if (decimal === undefined) return newToken;
-        const digits = fractionDigits(decimal);
-        const format = makeFormat(targetLanguage, {
+        const format = makeFormat(
+          targetLanguage,
           numberingSystem,
           useGrouping,
-          minimumFractionDigits: digits,
-          maximumFractionDigits: digits,
-        });
+          fractionDigits(decimal),
+        );
         // Intl formats a decimal string exactly; the ES2022 lib only types numbers.
         return format.format(decimal as unknown as number);
       }, true);
@@ -183,12 +234,5 @@ export function pluralCategory(
   const value = decimal === undefined ? Number.NaN : Number(decimal);
   const minimumFractionDigits =
     decimal === undefined ? 0 : Math.min(fractionDigits(decimal), MAX_FRACTION_DIGITS);
-  let rules: Intl.PluralRules;
-  try {
-    rules = new Intl.PluralRules(targetLanguage, { minimumFractionDigits });
-  } catch (err) {
-    if (!(err instanceof RangeError)) throw err;
-    rules = new Intl.PluralRules('en', { minimumFractionDigits });
-  }
-  return rules.select(value);
+  return makePluralRules(targetLanguage, minimumFractionDigits).select(value);
 }

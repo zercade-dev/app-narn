@@ -48,10 +48,24 @@ import { ValidationError } from '../types/errors.js';
 export const SIMILARITY_THRESHOLD = 0.5;
 /** Orphans per review whose candidates are ranked by similarity; later ones stay not paired. */
 export const SIMILARITY_CAP = 500;
-/** Candidates fetched per similarity query. */
-const SIMILAR_CANDIDATES = 5;
+/**
+ * Candidates listed per orphan in a similarity round. The database scores
+ * every live entry whatever the limit, so a longer list costs little and
+ * spares rounds.
+ */
+export const SIMILARITY_CANDIDATES = 20;
 /** Similarity queries in flight at once. */
 const SIMILARITY_QUERY_BATCH = 4;
+/**
+ * Pairs whose proposals are worked out between yields to the event loop:
+ * proposals are synchronous work, and a large review must not hold up the
+ * server's other requests while it runs.
+ */
+const PAIRS_PER_YIELD = 25;
+
+function yieldToEventLoop(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
+}
 
 export interface OrphanReviewOptions {
   /**
@@ -321,75 +335,89 @@ function bySimilarity(a: SimilarPair, b: SimilarPair): number {
 }
 
 /**
- * Ranks the remaining orphans' candidates by trigram similarity, for the first
- * SIMILARITY_CAP of them in queue order, and takes the most similar pairs
- * first. An orphan that loses every listed candidate to more similar orphans
- * asks again without the taken entries when its list was full above the
- * threshold, since more candidates may qualify; a shorter list already held
- * every candidate that does.
+ * Each asking orphan's best live candidates by trigram similarity, leaving out
+ * the orphans the database does not know as orphans and every entry already
+ * taken. An orphan whose query finds no trigram support gets no list, and
+ * neither does any orphan after it, since every query then fails alike.
+ */
+async function rankCandidates(
+  input: SimilarityInput,
+  asking: OrphanEntry[],
+  takenIds: string[],
+): Promise<Map<string, ScoredCandidate[]>> {
+  const excludeIds = [...input.inMemoryOrphanIds, ...takenIds];
+  const lists = new Map<string, ScoredCandidate[]>();
+  for (let start = 0; start < asking.length; start += SIMILARITY_QUERY_BATCH) {
+    const batch = asking.slice(start, start + SIMILARITY_QUERY_BATCH);
+    const results = await Promise.all(
+      batch.map((orphan) =>
+        input.store.topSimilarLive(
+          input.projectId,
+          orphan.sourceText,
+          excludeIds,
+          entryCollection(orphan),
+          SIMILARITY_CANDIDATES,
+        ),
+      ),
+    );
+    batch.forEach((orphan, i) => {
+      const rows = results[i];
+      if (rows) lists.set(orphan.id, rows);
+    });
+    if (results.some((rows) => rows === null)) break;
+  }
+  return lists;
+}
+
+/**
+ * Pairs the remaining orphans by trigram similarity, for the first
+ * SIMILARITY_CAP of them in queue order, in rounds. Each round lists every
+ * asking orphan's best free candidates and takes the most similar pairs first.
+ * An orphan whose full list went entirely to better pairs in that round asks
+ * again in the next one, since more candidates may qualify past its list; a
+ * shorter list, or one that reached below the threshold, held every candidate
+ * that does. Each further round therefore follows one that paired at least a
+ * full list's worth of orphans, so the rounds end.
  */
 async function pairBySimilarity(input: SimilarityInput, pairings: Pairings): Promise<void> {
   const remaining = input.orphans.filter((orphan) => !pairings.isDecided(orphan.id));
   const evaluated = remaining.slice(0, SIMILARITY_CAP);
   for (const orphan of remaining.slice(SIMILARITY_CAP)) pairings.leave(orphan, 'not-evaluated');
 
+  const queueOf = new Map(evaluated.map((orphan, queue) => [orphan.id, queue]));
   const liveById = new Map(input.live.map((entry) => [entry.id, entry]));
-  const rank = (orphan: OrphanEntry): Promise<ScoredCandidate[] | null> =>
-    input.store.topSimilarLive(
-      input.projectId,
-      orphan.sourceText,
-      [...input.inMemoryOrphanIds, ...pairings.takenIds()],
-      entryCollection(orphan),
-      SIMILAR_CANDIDATES,
-    );
-  /** The listed candidates that qualify and are still free. */
-  const qualifying = (orphan: OrphanEntry, queue: number, rows: ScoredCandidate[]) =>
-    rows.flatMap((row, position): SimilarPair[] => {
+  /** The listed candidates that qualify, as pairs to contest. */
+  const qualifying = (orphan: OrphanEntry, rows: ScoredCandidate[]): SimilarPair[] =>
+    rows.flatMap((row, position) => {
       const entry = liveById.get(row.id);
-      if (!entry || row.similarity < SIMILARITY_THRESHOLD || pairings.isTaken(row.id)) return [];
+      if (!entry || row.similarity < SIMILARITY_THRESHOLD) return [];
+      const queue = queueOf.get(orphan.id) ?? 0;
       const rowGap = rowDistance(orphan, entry);
       return [{ orphan, queue, entry, similarity: row.similarity, rowGap, position }];
     });
 
-  const ranked = new Map<string, ScoredCandidate[]>();
-  for (let start = 0; start < evaluated.length; start += SIMILARITY_QUERY_BATCH) {
-    const batch = evaluated.slice(start, start + SIMILARITY_QUERY_BATCH);
-    const results = await Promise.all(batch.map(rank));
-    batch.forEach((orphan, i) => {
-      const rows = results[i];
-      if (rows) ranked.set(orphan.id, rows);
-    });
-    // Without trigram support every query fails alike, so stop asking.
-    if (results.some((rows) => rows === null)) break;
-  }
-
-  const contenders = evaluated.flatMap((orphan, queue) =>
-    qualifying(orphan, queue, ranked.get(orphan.id) ?? []),
-  );
-  for (const { orphan, entry, similarity } of contenders.sort(bySimilarity)) {
-    if (!pairings.isDecided(orphan.id) && !pairings.isTaken(entry.id)) {
+  let asking = evaluated;
+  while (asking.length > 0) {
+    const lists = await rankCandidates(input, asking, pairings.takenIds());
+    const contenders = asking.flatMap((orphan) => qualifying(orphan, lists.get(orphan.id) ?? []));
+    const takenNow = new Set<string>();
+    for (const { orphan, entry, similarity } of contenders.sort(bySimilarity)) {
+      if (pairings.isDecided(orphan.id) || pairings.isTaken(entry.id)) continue;
       pairings.pair(orphan, entry, 'similar', similarity);
+      takenNow.add(entry.id);
     }
-  }
-
-  for (const [queue, orphan] of evaluated.entries()) {
-    if (pairings.isDecided(orphan.id)) continue;
-    const rows = ranked.get(orphan.id);
-    if (rows === undefined) {
-      pairings.leave(orphan, 'not-evaluated');
-      continue;
+    const lostFullList = (rows: ScoredCandidate[]): boolean =>
+      rows.length === SIMILARITY_CANDIDATES &&
+      rows.every((row) => row.similarity >= SIMILARITY_THRESHOLD && takenNow.has(row.id));
+    const again: OrphanEntry[] = [];
+    for (const orphan of asking) {
+      if (pairings.isDecided(orphan.id)) continue;
+      const rows = lists.get(orphan.id);
+      if (rows === undefined) pairings.leave(orphan, 'not-evaluated');
+      else if (lostFullList(rows)) again.push(orphan);
+      else pairings.leave(orphan, 'none');
     }
-    const fullList =
-      rows.length === SIMILAR_CANDIDATES &&
-      rows.every((row) => row.similarity >= SIMILARITY_THRESHOLD);
-    const retry = fullList ? await rank(orphan) : [];
-    if (retry === null) {
-      pairings.leave(orphan, 'not-evaluated');
-      continue;
-    }
-    const [next] = qualifying(orphan, queue, retry).sort(bySimilarity);
-    if (next) pairings.pair(orphan, next.entry, 'similar', next.similarity);
-    else pairings.leave(orphan, 'none');
+    asking = again;
   }
 }
 
@@ -602,6 +630,7 @@ export async function buildOrphanReview(
   };
   const ctx: ProposalContext = { projectId, project, aiAvailable: opts.aiAvailable };
   const pairs: OrphanReviewPair[] = [];
+  let proposed = 0;
   for (const orphan of orphans) {
     const { matchReason, target, similarity } = pairings.get(orphan.id) ?? NOT_EVALUATED;
     if (!target) {
@@ -615,6 +644,8 @@ export async function buildOrphanReview(
     counts[COUNT_OF_GROUP[group]] += 1;
     if (opts.summaryOnly) continue;
     const proposals = await proposeTranslations(orphan, target, change, ctx);
+    proposed += 1;
+    if (proposed % PAIRS_PER_YIELD === 0) await yieldToEventLoop();
     counts.patchable += proposals.filter((p) => p.verdict === 'patched').length;
     counts.aiPass += proposals.filter((p) => p.verdict === 'ai').length;
     pairs.push({
