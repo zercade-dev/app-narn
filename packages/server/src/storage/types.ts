@@ -418,8 +418,11 @@ export interface StringStore {
     excludeIds: string[],
     collection?: CsvCollection,
   ): Promise<RelinkCandidate[]>;
-  /** Orphans = rows with orphanedAt set, plus `extraIds` (the in-memory add-only ids). One SQL count. */
-  countOrphans(projectId: string, extraIds: string[]): Promise<number>;
+  /**
+   * Orphans: the rows stamped `orphanedAt`, which every import sets on the
+   * rows it orphans. One SQL count.
+   */
+  countOrphans(projectId: string): Promise<number>;
   /**
    * Top `limit` live entries of `collection` by pg_trgm similarity to `query`,
    * with the score; `null` when pg_trgm is unavailable (SQLSTATE 42883) —

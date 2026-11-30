@@ -104,7 +104,7 @@ export interface OrphanAcceptResult {
 }
 
 export interface OrphanBulkAcceptRequest {
-  items: Array<OrphanAcceptRequest & { orphanId: string }>;
+  items: Array<Pick<OrphanAcceptRequest, 'targetId' | 'decisions'> & { orphanId: string }>;
   aiOptions?: OrphanAiOptions;
   aiReviewPatched?: boolean;
 }

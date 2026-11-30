@@ -237,18 +237,22 @@ export class OrphanManager {
   }
 
   /**
-   * Returns orphan entries: the union of entries whose ids are in `orphanIds`
-   * (add-only imports' in-memory diff, may be empty after a restart) and
-   * entries with a persisted `orphanedAt` stamp (full-replace imports, which
-   * survive restarts).
+   * Returns the orphan entries: those stamped `orphanedAt`. Every import
+   * stamps the rows it orphans, in either mode, and the stamp survives
+   * restarts.
    */
-  async listOrphans(projectId: string, orphanIds: string[]): Promise<OrphanEntry[]> {
+  async listOrphans(projectId: string): Promise<OrphanEntry[]> {
     const entries = await this.ss.load(projectId);
-    const idSet = new Set(orphanIds);
-    return this.toSortedOrphans(entries.filter((e) => idSet.has(e.id) || e.orphanedAt != null));
+    return this.toSortedOrphans(entries.filter((e) => e.orphanedAt != null));
   }
 
+  /**
+   * Deletes an orphan. An entry that is not stamped as one is refused as not
+   * found, so no caller can delete a live entry through here.
+   */
   async deleteOrphan(projectId: string, entryId: string): Promise<void> {
+    const entry = await this.ss.getById(projectId, entryId);
+    if (entry.orphanedAt == null) throw new EntryNotFoundError(entryId);
     await this.ss.deleteEntry(projectId, entryId);
     logger.info('orphan:deleted', { projectId, entryId });
   }
@@ -321,7 +325,8 @@ export class OrphanManager {
    * Accepts a live entry as what an orphan became: writes each language's
    * resolved translation onto the target, keeps the orphan's version history
    * there, copies the orphan's curation where the target has none, clears the
-   * target's new flag, then deletes the orphan.
+   * target's new flag, then deletes the orphan. The orphan must be stamped
+   * `orphanedAt` (an unstamped one is not found) and the target must not be.
    *
    * Per language, with the orphan's record and the target's:
    * - `text` writes the text on the orphan's record (the target's when the
@@ -356,6 +361,8 @@ export class OrphanManager {
       throw new ValidationError('orphanId and targetId must differ');
     }
     const orphan = await this.ss.getById(projectId, orphanId);
+    // An accept deletes the orphan, so a live entry is never taken for one.
+    if (orphan.orphanedAt == null) throw new EntryNotFoundError(orphanId);
     const target = await this.ss.getById(projectId, targetId);
     if (entryCollection(orphan) !== entryCollection(target)) {
       throw new ValidationError('orphan and target must belong to the same collection');

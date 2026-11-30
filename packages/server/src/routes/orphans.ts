@@ -35,17 +35,17 @@ export const orphansRouter: Router = Router();
 // whenever `:id` is matched so no handler can reach a store with a hostile id.
 orphansRouter.param('id', projectIdParam);
 
-// GET /api/projects/:id/orphans
+// GET /api/projects/:id/orphans — the entries stamped orphanedAt.
 orphansRouter.get(
   '/:id/orphans',
   asyncHandler(async (req, res) => {
-    const ids = getOrphanIds(req.params.id as string);
-    const orphans = await orphanManager.listOrphans(req.params.id as string, ids);
+    const orphans = await orphanManager.listOrphans(req.params.id as string);
     res.json(orphans);
   }),
 );
 
-// DELETE /api/projects/:id/orphans/:entryId
+// DELETE /api/projects/:id/orphans/:entryId — 404 for an entry that is not
+// stamped as an orphan, which the manager refuses to delete.
 orphansRouter.delete(
   '/:id/orphans/:entryId',
   requireUnlockedVault,
@@ -76,7 +76,7 @@ orphansRouter.post(
         removeOrphanId(projectId, entryId);
         deleted.push(entryId);
       } catch {
-        // skip entries that no longer exist
+        // skip entries that no longer exist or are not stamped as orphans
       }
     }
     res.json({ deleted });
@@ -300,23 +300,16 @@ export const bulkAcceptSchema = z.object({
 const RETRANSLATE_RUN_SIZE = 40;
 
 /**
- * Refuses what a review never pairs: an `orphanId` that is not an orphan (404;
- * an accept deletes it) and a target that is one (400). The orphan must carry
- * the `orphanedAt` stamp: an import stamps every id it tracks, so a tracked id
- * without the stamp comes from a stale list (after a snapshot restore, say)
- * and names a live entry. A target is refused when tracked, here, or stamped,
- * further down where the entries are read.
+ * Refuses (404) an `orphanId` that is not an orphan, that is, not stamped
+ * `orphanedAt`: an accept deletes it, so a live entry must never pass. The
+ * in-memory list of the last import is not consulted: every import stamps the
+ * ids it lists, so the two differ only when the list is stale (after a
+ * snapshot restore, say). A stamped target is refused where the pair is
+ * worked out.
  */
-async function assertOrphanPair(
-  projectId: string,
-  orphanId: string,
-  targetId: string,
-): Promise<void> {
+async function assertOrphan(projectId: string, orphanId: string): Promise<void> {
   const orphan = await getStringStore().getById(projectId, orphanId);
   if (orphan.orphanedAt == null) throw new EntryNotFoundError(orphanId);
-  if (getOrphanIds(projectId).includes(targetId)) {
-    throw new ValidationError('the target is itself an orphan');
-  }
 }
 
 /**
@@ -338,7 +331,7 @@ async function acceptOne(
   request: { targetId: string; decisions: Record<string, OrphanAcceptDecision> },
   recordManualEdits: () => Promise<boolean>,
 ): Promise<AcceptOrphanOutcome> {
-  await assertOrphanPair(projectId, orphanId, request.targetId);
+  await assertOrphan(projectId, orphanId);
   const edited = Object.values(request.decisions).some(
     (decision) => decision.kind === 'text' && decision.edited === true,
   );
@@ -422,13 +415,13 @@ function failureOf(
   return { orphanId, status: 500, error: 'An internal error occurred' };
 }
 
-// GET /api/projects/:id/orphans/count — stamped orphans plus the tracked ids.
+// GET /api/projects/:id/orphans/count — the entries stamped orphanedAt.
 orphansRouter.get(
   '/:id/orphans/count',
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
     await assertProjectAccess(projectId, { type: 'manage' });
-    const count = await getStringStore().countOrphans(projectId, getOrphanIds(projectId));
+    const count = await getStringStore().countOrphans(projectId);
     res.json({ count });
   }),
 );
@@ -442,7 +435,7 @@ orphansRouter.get(
     const projectId = req.params.id as string;
     await assertProjectAccess(projectId, { type: 'manage' });
     const aiAvailable = await relinkRetranslateEngine.canRetranslate(projectId, getSessionId(res));
-    const review = await buildOrphanReview(projectId, getOrphanIds(projectId), {
+    const review = await buildOrphanReview(projectId, {
       summaryOnly: req.query.summary === '1',
       aiAvailable,
     });
@@ -460,7 +453,7 @@ orphansRouter.get(
     const orphanId = req.params.orphanId as string;
     const targetId = typeof req.query.targetId === 'string' ? req.query.targetId : '';
     if (!targetId) throw new ValidationError('targetId is required');
-    await assertOrphanPair(projectId, orphanId, targetId);
+    await assertOrphan(projectId, orphanId);
     const aiAvailable = await relinkRetranslateEngine.canRetranslate(projectId, getSessionId(res));
     res.json(await proposalsForPair(projectId, orphanId, targetId, { aiAvailable }));
   }),

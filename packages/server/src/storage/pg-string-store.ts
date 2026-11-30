@@ -1014,24 +1014,11 @@ export class PgStringStore implements StringStore {
     }
   }
 
-  /**
-   * Relink-tab candidates: live (non-excluded) entries ranked by pg_trgm
-   * `similarity(data->>'sourceText', query)` descending, most-similar
-   * first (migration 0018 creates the extension + a GIN trigram index on the
-   * same expression, so this is index-backed). Capped at 200 so an
-   * enormous project doesn't ship its whole string table to the client — the
-   * UI's search box further narrows client-side on top of this ranking.
-   *
-   * Falls back to unranked stored order when `similarity()` doesn't exist
-   * (Postgres error 42883 `undefined_function`) — the migration's guard
-   * silently skips `create extension` in environments where pg_trgm can't be
-   * installed (see 0018), so this degrades the same way rather than 500ing.
-   */
-  async countOrphans(projectId: string, extraIds: string[]): Promise<number> {
+  async countOrphans(projectId: string): Promise<number> {
     const { rows } = await this.db.query<{ n: number }>(
       `select count(*)::int as n from strings
-       where project_id = $1 and ((data->>'orphanedAt') is not null or id = any($2))`,
-      [projectId, extraIds],
+       where project_id = $1 and (data->>'orphanedAt') is not null`,
+      [projectId],
     );
     return rows[0]?.n ?? 0;
   }
@@ -1072,6 +1059,19 @@ export class PgStringStore implements StringStore {
     }
   }
 
+  /**
+   * Relink-tab candidates: live (non-excluded) entries ranked by pg_trgm
+   * `similarity(data->>'sourceText', query)` descending, most-similar
+   * first (migration 0018 creates the extension + a GIN trigram index on the
+   * same expression, so this is index-backed). Capped at 200 so an
+   * enormous project doesn't ship its whole string table to the client — the
+   * UI's search box further narrows client-side on top of this ranking.
+   *
+   * Falls back to unranked stored order when `similarity()` doesn't exist
+   * (Postgres error 42883 `undefined_function`) — the migration's guard
+   * silently skips `create extension` in environments where pg_trgm can't be
+   * installed (see 0018), so this degrades the same way rather than 500ing.
+   */
   async rankBySourceSimilarity(
     projectId: string,
     query: string,

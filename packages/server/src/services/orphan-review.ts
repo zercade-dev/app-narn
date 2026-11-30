@@ -306,8 +306,6 @@ interface SimilarityInput {
   store: StringStore;
   orphans: OrphanEntry[];
   live: StringEntry[];
-  /** Orphans the database does not know as orphans, so every query excludes them. */
-  inMemoryOrphanIds: string[];
 }
 
 interface SimilarPair {
@@ -336,16 +334,15 @@ function bySimilarity(a: SimilarPair, b: SimilarPair): number {
 
 /**
  * Each asking orphan's best live candidates by trigram similarity, leaving out
- * the orphans the database does not know as orphans and every entry already
- * taken. An orphan whose query finds no trigram support gets no list, and
- * neither does any orphan after it, since every query then fails alike.
+ * every entry already taken; the query itself skips stamped orphans. An
+ * orphan whose query finds no trigram support gets no list, and neither does
+ * any orphan after it, since every query then fails alike.
  */
 async function rankCandidates(
   input: SimilarityInput,
   asking: OrphanEntry[],
   takenIds: string[],
 ): Promise<Map<string, ScoredCandidate[]>> {
-  const excludeIds = [...input.inMemoryOrphanIds, ...takenIds];
   const lists = new Map<string, ScoredCandidate[]>();
   for (let start = 0; start < asking.length; start += SIMILARITY_QUERY_BATCH) {
     const batch = asking.slice(start, start + SIMILARITY_QUERY_BATCH);
@@ -354,7 +351,7 @@ async function rankCandidates(
         input.store.topSimilarLive(
           input.projectId,
           orphan.sourceText,
-          excludeIds,
+          takenIds,
           entryCollection(orphan),
           SIMILARITY_CANDIDATES,
         ),
@@ -589,21 +586,19 @@ function groupOf(changeClass: OrphanChangeClass): OrphanReviewGroup {
 }
 
 /**
- * The review of every orphan: the stamped ones plus `inMemoryOrphanIds` (rows
- * an add-only import superseded, which the database does not mark), in queue
- * order, each with its pairing, change class and per-language proposals.
+ * The review of every orphan, in queue order, each with its pairing, change
+ * class and per-language proposals. An orphan is an entry stamped
+ * `orphanedAt`: every import stamps the rows it orphans, in either mode, and
+ * every other entry is live and can be a target.
  */
 export async function buildOrphanReview(
   projectId: string,
-  inMemoryOrphanIds: string[],
   opts: OrphanReviewOptions,
 ): Promise<OrphanReviewResponse> {
   const store = getStringStore();
   const project = await getProjectStore().loadProject(projectId);
   const entries = await store.load(projectId);
-  const inMemory = new Set(inMemoryOrphanIds);
-  const isOrphan = (entry: StringEntry): boolean =>
-    entry.orphanedAt != null || inMemory.has(entry.id);
+  const isOrphan = (entry: StringEntry): boolean => entry.orphanedAt != null;
   const orphans = inQueueOrder(
     entries
       .filter(isOrphan)
@@ -615,7 +610,6 @@ export async function buildOrphanReview(
     store,
     orphans,
     live,
-    inMemoryOrphanIds,
     sourceLanguage: project.sourceLanguage,
   });
 
