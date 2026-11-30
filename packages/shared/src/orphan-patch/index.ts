@@ -16,3 +16,4 @@ export {
 export type { SpellingStyle } from './spellings.js';
 export { proposePatch } from './patch.js';
 export type { PatchInput, PatchOutcome } from './patch.js';
+export { editRatio } from './edit-ratio.js';

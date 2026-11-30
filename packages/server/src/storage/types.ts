@@ -456,6 +456,11 @@ export interface SourceReviewRecord {
  * `relink-retranslate-<runId>.json` sidecar, mirroring `SourceReviewRecord`.
  */
 export interface RelinkRetranslateRecord {
+  /**
+   * The entry the result belongs to, so the records of a run spanning several
+   * entries stay attributable. Absent on records written before it existed.
+   */
+  entryId?: string;
   targetLanguage: string;
   /** The translation text before the retranslate pass. */
   oldText: string;

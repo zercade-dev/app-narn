@@ -494,3 +494,4 @@ export {
 export type { SpellingStyle } from './orphan-patch/index.js';
 export { proposePatch } from './orphan-patch/index.js';
 export type { PatchInput, PatchOutcome } from './orphan-patch/index.js';
+export { editRatio } from './orphan-patch/index.js';
