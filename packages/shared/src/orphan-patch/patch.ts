@@ -108,7 +108,7 @@ export function proposePatch(input: PatchInput): PatchOutcome {
     froms.some((from) => stylesOf(from).some((s) => s.spelling === token.value));
 
   // Whole tokens only, so 25 is never found inside 125, nor 1 inside 1.000.
-  for (const token of findLocalizedNumberTokens(oldTranslation)) {
+  for (const token of findLocalizedNumberTokens(oldTranslation, targetLanguage)) {
     const claimants = changed.filter((g) => spellsAny(g.froms, token));
     const [owner] = claimants;
     if (owner === undefined) continue;

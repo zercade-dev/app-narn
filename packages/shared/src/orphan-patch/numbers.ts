@@ -18,17 +18,21 @@ const SCAN = new RegExp(String.raw`${SKIP_REGIONS}|(\d+(?:[.,${GROUP_SPACES}]\d+
 /*
  * A translation may write a number in any decimal-digit script and with any
  * locale's marks: the Arabic decimal and group marks, the Arabic comma, a Swiss
- * apostrophe, a full-width comma or full stop, or a typed space of any width.
- * Joining digit runs across all of them keeps each such number one whole token,
- * so part of a number (the 11 of 11.5 written with an Arabic decimal mark, the 5
- * of "5 000", the 1 of 1,500 written with a full-width comma) never reads as a
- * number of its own.
+ * apostrophe, a raised decimal dot, a full-width comma or full stop, or a typed
+ * space of any width. Joining digit runs across all of them keeps each such
+ * number one whole token, so part of a number (the 11 of 11.5 written with an
+ * Arabic decimal mark, the 5 of "5 000", the 1 of 1,500 written with a
+ * full-width comma) never reads as a number of its own.
  */
-const LOCALIZED_SEPARATORS = String.raw`.,'\u2019\u060C\u066B\u066C\uFF0C\uFF0E\p{Zs}`;
-const LOCALIZED_SCAN = new RegExp(
-  String.raw`${SKIP_REGIONS}|(\p{Nd}+(?:[${LOCALIZED_SEPARATORS}]\p{Nd}+)*)`,
-  'gu',
-);
+const LOCALIZED_SEPARATORS = String.raw`.,'\u00B7\u2019\u060C\u066B\u066C\uFF0C\uFF0E\p{Zs}`;
+const localizedScan = (extraSeparators: string): RegExp =>
+  new RegExp(
+    String.raw`${SKIP_REGIONS}|(\p{Nd}+(?:[${LOCALIZED_SEPARATORS}${extraSeparators}]\p{Nd}+)*)`,
+    'gu',
+  );
+const LOCALIZED_SCAN = localizedScan('');
+/* Persian often writes the decimal point as a slash; elsewhere a slash separates ratios such as 10/20/30. */
+const PERSIAN_SCAN = localizedScan('/');
 
 function scanTokens(text: string, scan: RegExp): NumberToken[] {
   const tokens: NumberToken[] = [];
@@ -46,11 +50,12 @@ export function findNumberTokens(text: string): NumberToken[] {
 
 /**
  * Number tokens as a translation may write them: digits of any decimal script,
- * joined across any locale's decimal or group mark or a space. Skips the same
- * regions as `findNumberTokens`.
+ * joined across any locale's decimal or group mark or a space, and across a
+ * slash when `language` is Persian. Skips the same regions as `findNumberTokens`.
  */
-export function findLocalizedNumberTokens(text: string): NumberToken[] {
-  return scanTokens(text, LOCALIZED_SCAN);
+export function findLocalizedNumberTokens(text: string, language = ''): NumberToken[] {
+  const persian = language.toLowerCase().split('-')[0] === 'fa';
+  return scanTokens(text, persian ? PERSIAN_SCAN : LOCALIZED_SCAN);
 }
 
 /** Applies `fn` to the prose between skipped regions (placeholders, tags, printf tokens, escapes), leaving those regions untouched. */
@@ -77,7 +82,7 @@ export function slotNumbers(text: string): { slotted: string; numbers: string[] 
   return { slotted, numbers: tokens.map((t) => t.value) };
 }
 
-const groupCache = new Map<string, string>();
+const separatorCache = new Map<string, { group: string; decimal: string }>();
 
 function formatParts(language: string): Intl.NumberFormatPart[] {
   try {
@@ -88,27 +93,37 @@ function formatParts(language: string): Intl.NumberFormatPart[] {
   }
 }
 
-function groupSeparatorFor(language: string): string {
-  const cached = groupCache.get(language);
+/** The language's own group and decimal marks. */
+function separatorsFor(language: string): { group: string; decimal: string } {
+  const cached = separatorCache.get(language);
   if (cached !== undefined) return cached;
-  const group = formatParts(language).find((p) => p.type === 'group')?.value ?? '';
-  groupCache.set(language, group);
-  return group;
+  const parts = formatParts(language);
+  const separators = {
+    group: parts.find((p) => p.type === 'group')?.value ?? '',
+    decimal: parts.find((p) => p.type === 'decimal')?.value ?? '.',
+  };
+  separatorCache.set(language, separators);
+  return separators;
 }
 
-const isSpaceLike = (ch: string): boolean => ch === ' ' || ch === ' ' || ch === ' ';
+const SPACE = /\p{Zs}/u;
 
 /**
  * The token as a plain decimal string ("1500", "2.50"), or undefined when it is
- * not a well-formed number in the language. The language's group separator
- * counts only between well-formed groups (one to three digits, then groups of
- * exactly three), so "1,5" in English is not fifteen. Any other separator is the
- * decimal point, which may appear once, after every group separator, so a
- * chained token such as "1.2.3" has no value either.
+ * not a well-formed number in the language or its reading is in doubt.
+ * - A group mark is the language's group separator or any space (a space is never
+ *   a decimal point). It counts only between well-formed groups: one to three
+ *   digits without a leading zero, then groups of exactly three. So "1,5" and
+ *   "0,250" in English are not numbers.
+ * - Any other mark is the decimal point, which may appear once, after every
+ *   group mark, so a chained "1.2.3" is not a number.
+ * - A decimal point that is not the language's own, followed by exactly three
+ *   digits, may be a thousands group to its readers (French readers take
+ *   "1.125" as 1125), so that reading is in doubt.
  */
 export function toPlainDecimal(token: string, language: string): string | undefined {
-  const group = groupSeparatorFor(language);
-  const isGroup = (ch: string): boolean => ch === group || (isSpaceLike(ch) && isSpaceLike(group));
+  const { group, decimal } = separatorsFor(language);
+  const isGroup = (ch: string): boolean => ch === group || SPACE.test(ch);
   const runs = [''];
   const marks: string[] = [];
   for (const ch of token) {
@@ -123,11 +138,14 @@ export function toPlainDecimal(token: string, language: string): string | undefi
   if (point !== -1 && point !== marks.length - 1) return undefined;
   const groups = point === -1 ? marks.length : point;
   const integerRuns = runs.slice(0, groups + 1);
-  if (groups > 0 && integerRuns.some((run, i) => (i === 0 ? run.length > 3 : run.length !== 3))) {
-    return undefined;
-  }
+  const wellGrouped = integerRuns.every((run, i) =>
+    i === 0 ? run.length <= 3 && !run.startsWith('0') : run.length === 3,
+  );
+  if (groups > 0 && !wellGrouped) return undefined;
+  const fraction = runs[runs.length - 1];
+  if (point !== -1 && marks[point] !== decimal && fraction.length === 3) return undefined;
   const integer = integerRuns.join('');
-  return point === -1 ? integer : `${integer}.${runs[runs.length - 1]}`;
+  return point === -1 ? integer : `${integer}.${fraction}`;
 }
 
 /** A plain decimal string without leading zeros or trailing fraction zeros, so equal values compare equal ("2.0" and "02" are both "2"). */
