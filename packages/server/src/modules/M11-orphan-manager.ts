@@ -1,4 +1,10 @@
-import type { OrphanEntry, StringEntry } from '@zercade-dev/narn-shared';
+import type {
+  OrphanAcceptDecision,
+  OrphanEntry,
+  StringEntry,
+  TranslationRecord,
+  TranslationVersion,
+} from '@zercade-dev/narn-shared';
 import { entryCollection } from '@zercade-dev/narn-shared';
 import type { ImportDiff } from './M2-csv-importer.js';
 import type { StringStore } from '../storage/types.js';
@@ -13,6 +19,145 @@ function countTranslations(entry: StringEntry): number {
     if (rec?.text && rec.text.length > 0) count += 1;
   }
   return count;
+}
+
+/**
+ * Entry-level curation an accepted orphan hands to its target. Each field is
+ * copied only where the target still holds its import default, so curation
+ * done on the target itself always wins.
+ */
+export const CURATION_FIELDS = [
+  'categories',
+  'context',
+  'metadata',
+  'promptOptions',
+  'manualGlossaryIds',
+  'achievementType',
+  'achievementId',
+  'ignoreOverflow',
+  'ignored',
+] as const;
+
+type CurationField = (typeof CURATION_FIELDS)[number];
+
+export interface AcceptOrphanInput {
+  targetId: string;
+  /** The resolution for each language, keyed by language code. */
+  decisions: Record<string, OrphanAcceptDecision>;
+  /** Audits every changed text into `manual_edits`, as an editor save does. */
+  recordManualEdits?: boolean;
+}
+
+export interface AcceptOrphanOutcome {
+  /** The target as stored after the accept. */
+  entry: StringEntry;
+  /** Languages left on the orphan's text, flagged for review, for an AI pass to replace. */
+  aiLanguages: string[];
+  /** Languages written with a text that differs from the orphan's own. */
+  patchedLanguages: string[];
+  /** The orphan's source text: the "previous source" of an AI pass. */
+  oldSourceText: string;
+  /** The orphan's non-empty texts by language, read before the write. */
+  previousTranslations: Record<string, string>;
+  /** The target's non-empty texts by language, read before the write. */
+  currentTranslations: Record<string, string>;
+}
+
+/** Non-empty translation texts keyed by language. */
+function textsByLanguage(entry: StringEntry): Record<string, string> {
+  const texts: Record<string, string> = {};
+  for (const [lang, rec] of Object.entries(entry.translations)) {
+    if (rec?.text) texts[lang] = rec.text;
+  }
+  return texts;
+}
+
+/** The entry's own record for a language; an inherited key never counts. */
+function ownRecord(entry: StringEntry, lang: string): TranslationRecord | undefined {
+  return Object.hasOwn(entry.translations, lang) ? entry.translations[lang] : undefined;
+}
+
+function toVersion(rec: TranslationVersion): TranslationVersion {
+  return { text: rec.text, moduleId: rec.moduleId, timestamp: rec.timestamp };
+}
+
+/**
+ * The orphan record's history to seed onto the target: its prior versions,
+ * then its own text when `withText` is set and the text is not empty.
+ */
+function orphanHistory(
+  orphanRecord: TranslationRecord | undefined,
+  withText: boolean,
+): TranslationVersion[] {
+  if (!orphanRecord) return [];
+  const versions = (orphanRecord.previousVersions ?? []).map(toVersion);
+  if (withText && orphanRecord.text !== '') versions.push(toVersion(orphanRecord));
+  return versions;
+}
+
+/**
+ * The record a `text` decision writes: the base record with the accepted
+ * text. Status, review flag and module tag stay the base's, so a manual
+ * translation stays manual and an AI one stays AI. A text the person edited
+ * is manual, and loses the Freeway serving details, which describe the AI
+ * text it replaced. The run id is dropped because the accept, not that run,
+ * put this text on the entry; history comes from the store's seeding.
+ */
+function acceptedText(
+  base: TranslationRecord,
+  text: string,
+  edited: boolean,
+  now: number,
+): TranslationRecord {
+  const { runId, previousVersions, ...rest } = base;
+  const record: TranslationRecord = {
+    ...rest,
+    text,
+    moduleId: edited ? 'manual' : base.moduleId,
+    timestamp: text === base.text ? base.timestamp : now,
+  };
+  if (edited) {
+    delete record.freewayTier;
+    delete record.freewayBelowTarget;
+    delete record.freewayBucketKey;
+  }
+  return record;
+}
+
+/** A value an import leaves behind: absent, an empty string, array or object. */
+function isImportDefault(value: unknown): boolean {
+  if (value === undefined || value === null || value === '') return true;
+  if (Array.isArray(value)) return value.length === 0;
+  if (typeof value === 'object') return Object.keys(value).length === 0;
+  return false;
+}
+
+function copyField<K extends CurationField>(
+  into: Partial<StringEntry>,
+  from: StringEntry,
+  field: K,
+): void {
+  into[field] = from[field];
+}
+
+/**
+ * The curation fields to copy from the orphan onto the target. Manual
+ * glossary assignments also join the target's assigned glossaries, so they
+ * apply before the next glossary sweep runs.
+ */
+function carriedCuration(orphan: StringEntry, target: StringEntry): Partial<StringEntry> {
+  const carried: Partial<StringEntry> = {};
+  for (const field of CURATION_FIELDS) {
+    if (isImportDefault(target[field]) && !isImportDefault(orphan[field])) {
+      copyField(carried, orphan, field);
+    }
+  }
+  if (carried.manualGlossaryIds) {
+    carried.assignedGlossaryIds = [
+      ...new Set([...(target.assignedGlossaryIds ?? []), ...carried.manualGlossaryIds]),
+    ];
+  }
+  return carried;
 }
 
 /**
@@ -150,6 +295,135 @@ export class OrphanManager {
     await this.ss.deleteEntry(projectId, orphanId);
     logger.info('orphan:linked', { projectId, orphanId, newSourceId, overrideMode });
     return updated;
+  }
+
+  /**
+   * Accepts a live entry as what an orphan became: writes each language's
+   * resolved translation onto the target, keeps the orphan's version history
+   * there, copies the orphan's curation where the target has none, clears the
+   * target's new flag, then deletes the orphan.
+   *
+   * Per language, with the orphan's record and the target's:
+   * - `text` writes the text on the orphan's record (the target's when the
+   *   orphan has none). The orphan's prior versions, and its text when the
+   *   accepted text differs, are added to the target's history.
+   * - `ai` writes the orphan's text flagged for review, so a reviewed record
+   *   drops to translated because its source changed; an AI pass replaces it.
+   * - `keep-target` keeps the target's record and adds the orphan's prior
+   *   versions and text to its history, where they stay restorable.
+   *
+   * Every written text gets a fresh LQA verdict, checked against the target
+   * with its carried curation; a failing verdict never blocks the accept.
+   * Every decision is validated before anything is written, and the target is
+   * written before the orphan is deleted, so a failed accept keeps the orphan.
+   */
+  async acceptOrphan(
+    projectId: string,
+    orphanId: string,
+    input: AcceptOrphanInput,
+  ): Promise<AcceptOrphanOutcome> {
+    const { targetId, decisions, recordManualEdits } = input;
+    if (orphanId === targetId) {
+      throw new ValidationError('orphanId and targetId must differ');
+    }
+    const orphan = await this.ss.getById(projectId, orphanId);
+    const target = await this.ss.getById(projectId, targetId);
+    if (entryCollection(orphan) !== entryCollection(target)) {
+      throw new ValidationError('orphan and target must belong to the same collection');
+    }
+    if (target.orphanedAt != null) {
+      throw new ValidationError('the target is itself an orphan');
+    }
+    const previousTranslations = textsByLanguage(orphan);
+    const currentTranslations = textsByLanguage(target);
+
+    const now = Date.now();
+    const translations: Record<string, TranslationRecord> = {};
+    const seedHistory: Record<string, TranslationVersion[]> = {};
+    // Languages whose text this accept writes, each needing a fresh verdict.
+    const writtenTexts = new Map<string, string>();
+    const aiLanguages: string[] = [];
+    const patchedLanguages: string[] = [];
+    for (const [lang, decision] of Object.entries(decisions)) {
+      const orphanRecord = ownRecord(orphan, lang);
+      const targetRecord = ownRecord(target, lang);
+      switch (decision.kind) {
+        case 'text': {
+          if (decision.text === '') {
+            throw new ValidationError(`the accepted ${lang} text is empty`);
+          }
+          const base = orphanRecord ?? targetRecord;
+          if (!base) {
+            throw new ValidationError(`neither entry has a ${lang} translation to accept`);
+          }
+          const changed = decision.text !== orphanRecord?.text;
+          translations[lang] = acceptedText(base, decision.text, decision.edited === true, now);
+          seedHistory[lang] = orphanHistory(orphanRecord, changed);
+          writtenTexts.set(lang, decision.text);
+          if (changed) patchedLanguages.push(lang);
+          break;
+        }
+        case 'ai': {
+          if (!orphanRecord?.text) {
+            throw new ValidationError(`the orphan has no ${lang} text to carry into an AI pass`);
+          }
+          translations[lang] = { ...orphanRecord, needsReview: true, timestamp: now };
+          seedHistory[lang] = orphanHistory(orphanRecord, false);
+          writtenTexts.set(lang, orphanRecord.text);
+          aiLanguages.push(lang);
+          break;
+        }
+        case 'keep-target': {
+          // Without a target record the orphan's text would have nowhere to go.
+          if (!targetRecord) {
+            throw new ValidationError(`the target has no ${lang} translation to keep`);
+          }
+          const seed = orphanHistory(orphanRecord, true);
+          if (seed.length > 0) {
+            translations[lang] = targetRecord;
+            seedHistory[lang] = seed;
+          }
+          break;
+        }
+        default:
+          throw new ValidationError(`unknown decision for ${lang}`);
+      }
+    }
+
+    const curation = carriedCuration(orphan, target);
+    const curatedTarget: StringEntry = { ...target, ...curation };
+    const lqaResults: StringEntry['lqaResults'] = {};
+    for (const [lang, text] of writtenTexts) {
+      lqaResults[lang] = await lqaGate.check(curatedTarget, text, lang, { projectId });
+    }
+
+    const entry = await this.ss.updateEntry(
+      projectId,
+      targetId,
+      {
+        ...curation,
+        flaggedNew: false,
+        ...(Object.keys(translations).length > 0 ? { translations } : {}),
+        ...(writtenTexts.size > 0 ? { lqaResults } : {}),
+      },
+      { seedHistory, recordManualEdits },
+    );
+    await this.ss.deleteEntry(projectId, orphanId);
+    logger.info('orphan:accepted', {
+      projectId,
+      orphanId,
+      targetId,
+      aiLanguages,
+      patchedLanguages,
+    });
+    return {
+      entry,
+      aiLanguages,
+      patchedLanguages,
+      oldSourceText: orphan.sourceText,
+      previousTranslations,
+      currentTranslations,
+    };
   }
 }
 
