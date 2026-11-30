@@ -61,7 +61,7 @@
     "bulkAccepted_other": "Đã chấp nhận {{count}} mục mồ côi",
     "bulkAcceptFailed_other": "Không chấp nhận được {{count}} mục mồ côi; danh sách đã được tải lại",
     "aiReviewStarted": "Đã bắt đầu lượt rà soát AI — xem ở tab Hoạt động",
-    "aiRetranslateNotStarted": "Không bắt đầu được lượt AI dịch lại; các bản dịch liên quan được gắn cờ để duyệt"
+    "aiRetranslateNotStarted": "Không bắt đầu được lượt AI dịch lại; các bản dịch liên quan được gắn cờ là cần duyệt"
   },
   "queue": {
     "label": "Hàng chờ mục mồ côi",

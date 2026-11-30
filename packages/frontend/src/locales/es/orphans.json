@@ -64,7 +64,7 @@
     "bulkAcceptFailed_one": "No se pudo aceptar {{count}} huérfana; se recargó la lista",
     "bulkAcceptFailed_other": "No se pudieron aceptar {{count}} huérfanas; se recargó la lista",
     "aiReviewStarted": "Revisión IA iniciada — consulta la pestaña Actividad",
-    "aiRetranslateNotStarted": "La retraducción IA no pudo iniciarse; las traducciones afectadas quedan marcadas para revisión"
+    "aiRetranslateNotStarted": "La retraducción IA no pudo iniciarse; las traducciones afectadas quedan marcadas como necesita revisión"
   },
   "queue": {
     "label": "Cola de huérfanas",

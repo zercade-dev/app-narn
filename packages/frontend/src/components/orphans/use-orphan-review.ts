@@ -31,7 +31,10 @@ export interface OrphanReviewState {
   review: OrphanReviewResponse | null;
   /** True while the review loads: on mount, after a project switch and during `reload`. */
   loading: boolean;
-  /** Loads the review again. Drafts, skips and progress stay. */
+  /**
+   * Loads the review again. Skips, progress and picked targets stay; drafts
+   * stay unless their pair now has another target.
+   */
   reload(): Promise<void>;
   /**
    * The active pair. While the Orphans tour holds its practice orphan, that
@@ -61,14 +64,19 @@ export interface OrphanReviewState {
   setAiOptions(o: OrphanAiOptions): void;
   /** The decisions an accept of this pair sends; with `retranslateAll`, those of a re-translate-all accept. */
   decisionsFor(pair: OrphanReviewPair, opts?: { retranslateAll?: boolean }): OrphanDecisionDraft;
+  /** Accepts the pair; nothing is sent while one of its texts is empty, which the server refuses. */
   accept(orphanId: string, opts?: { retranslateAll?: boolean }): Promise<void>;
-  /** Accepts the whole Numbers only group, skipped orphans included. */
+  /**
+   * Accepts the whole Numbers only group, skipped orphans included. A pair
+   * with an emptied text, or a second pair onto a target already sent, stays
+   * in the queue and counts as not accepted.
+   */
   acceptAllNumbersOnly(): Promise<void>;
   deleteOrphan(orphanId: string): Promise<void>;
   deleteMany(ids: string[]): Promise<void>;
   /** Deletes the No match group; never the orphans not paired yet. */
   deleteAllUnmatched(): Promise<void>;
-  /** Pairs the orphan with another entry and replaces its proposals. */
+  /** Pairs the orphan with another entry and replaces its proposals; a reload keeps the pick. */
   changeTarget(orphanId: string, targetId: string): Promise<void>;
   /** Orphans accepted or deleted in this visit. */
   handled: number;
@@ -89,7 +97,14 @@ export const GROUP_ORDER: readonly OrphanReviewGroup[] = [
 ];
 
 /** Pairs per accept-bulk request. */
-const BULK_ACCEPT_CHUNK = 200;
+const BULK_ACCEPT_CHUNK = 50;
+
+/**
+ * How long one accept-bulk request may run. The server keeps accepting while
+ * the request is open, so giving up sooner would report pairs as not accepted
+ * that the server then accepts.
+ */
+const BULK_ACCEPT_TIMEOUT_MS = 120_000;
 
 const COUNT_OF_GROUP: Record<
   OrphanReviewGroup,
@@ -162,6 +177,7 @@ function decisionFor(
   proposal: LanguageProposal,
   edit: string | undefined,
   orphanWins: boolean,
+  changeClass: OrphanChangeClass | undefined,
 ): OrphanAcceptDecision {
   switch (proposal.verdict) {
     case 'patched':
@@ -180,10 +196,17 @@ function decisionFor(
     case 'ai':
       return { kind: 'ai' };
     case 'kept':
-    case 'already-updated':
-      return orphanWins && proposal.orphanText !== ''
+      // The target keeps its own text unless the person chose the orphan's.
+      // That text was written for the old source: after a cosmetic change it
+      // still fits as it is, after any other change it goes to the AI pass,
+      // flagged for review until the pass replaces it.
+      if (!orphanWins || proposal.orphanText === '') return { kind: 'keep-target' };
+      return changeClass === 'cosmetic'
         ? { kind: 'text', text: proposal.orphanText }
-        : { kind: 'keep-target' };
+        : { kind: 'ai' };
+    case 'already-updated':
+      // The target already holds what the patch would write.
+      return { kind: 'keep-target' };
   }
 }
 
@@ -213,7 +236,7 @@ function buildDecisions(pair: OrphanReviewPair, drafts: DecisionDrafts): OrphanD
     }
     const edit: string | undefined = drafts.edits?.[language];
     const orphanWins = drafts.orphanWinsDefault || (drafts.useOrphan?.has(language) ?? false);
-    decisions[language] = decisionFor(proposal, edit, orphanWins);
+    decisions[language] = decisionFor(proposal, edit, orphanWins, pair.changeClass);
   }
   return decisions;
 }
@@ -256,6 +279,10 @@ function retarget(pair: OrphanReviewPair, proposal: OrphanPairProposal): OrphanR
   };
 }
 
+function proposalUrl(pid: string, orphanId: string, targetId: string): string {
+  return `/projects/${pid}/orphans/${orphanId}/proposal?targetId=${encodeURIComponent(targetId)}`;
+}
+
 /**
  * The row to move to once `fromId` is dealt with: the next one after it in
  * the order shown that is still there and not skipped, wrapping round to the
@@ -293,10 +320,77 @@ function isVaultLocked(err: unknown): boolean {
  */
 function awaitUnlockedRetry(): void {}
 
+/** The record without these keys; the same record when it has none of them. */
 function omitKeys<V>(record: Record<string, V>, keys: Iterable<string>): Record<string, V> {
-  const next = { ...record };
-  for (const key of keys) delete next[key];
-  return next;
+  let next: Record<string, V> | null = null;
+  for (const key of keys) {
+    if (!Object.hasOwn(record, key)) continue;
+    next ??= { ...record };
+    delete next[key];
+  }
+  return next ?? record;
+}
+
+/** A load with the person's picked targets put back. */
+interface Repicked {
+  review: OrphanReviewResponse;
+  /** Orphans whose pick no longer holds: the orphan is gone, or its target could not be loaded. */
+  lost: string[];
+  /** A picked target is gone, or changed, since it was picked. */
+  stale: boolean;
+  /** Why another picked target could not be loaded, if one could not. */
+  error?: unknown;
+}
+
+/**
+ * The loaded review with each picked target put back. The server pairs every
+ * orphan afresh on each load, so the proposal for a picked target is fetched
+ * again for every orphan the load paired with another entry.
+ */
+async function reapplyPicks(
+  pid: string,
+  loaded: OrphanReviewResponse,
+  picked: Record<string, string>,
+): Promise<Repicked> {
+  const pairs = new Map(loaded.pairs.map((pair) => [pair.orphan.id, pair]));
+  const lost: string[] = [];
+  const due: Array<[orphanId: string, targetId: string]> = [];
+  for (const [orphanId, targetId] of Object.entries(picked)) {
+    const pair = pairs.get(orphanId);
+    if (!pair) lost.push(orphanId);
+    else if (pair.target?.id !== targetId) due.push([orphanId, targetId]);
+  }
+  const outcomes = await Promise.all(
+    due.map(([orphanId, targetId]) =>
+      apiRequest<OrphanPairProposal>(proposalUrl(pid, orphanId, targetId)).then(
+        (proposal) => ({ orphanId, proposal, err: undefined }),
+        (err: unknown) => ({ orphanId, proposal: undefined, err }),
+      ),
+    ),
+  );
+  let stale = false;
+  let error: unknown;
+  const proposals = new Map<string, OrphanPairProposal>();
+  for (const { orphanId, proposal, err } of outcomes) {
+    if (proposal) {
+      proposals.set(orphanId, proposal);
+      continue;
+    }
+    lost.push(orphanId);
+    if (isStaleReview(err)) stale = true;
+    else error ??= err;
+  }
+  const review =
+    proposals.size === 0
+      ? loaded
+      : withPairs(
+          loaded,
+          loaded.pairs.map((pair) => {
+            const proposal = proposals.get(pair.orphan.id);
+            return proposal ? retarget(pair, proposal) : pair;
+          }),
+        );
+  return { review, lost, stale, ...(error === undefined ? {} : { error }) };
 }
 
 /** What the operations read: the values of the latest committed render. */
@@ -312,14 +406,20 @@ interface Live {
   orphanWinsDefault: boolean;
   aiOptions: OrphanAiOptions;
   aiReviewPatched: boolean;
+  /** Targets the person picked, by orphan. */
+  picked: Record<string, string>;
+  /** The target each orphan's drafts were made for. */
+  draftTargets: Record<string, string>;
 }
 
 /**
  * State and actions of the orphan review workspace: the review of every
  * orphan with its pairing and proposals, the selection and the search over
- * the queue, the person's drafts, and accept, delete and re-pairing. Accepts
- * and deletes take the pair out at once and put it back when they fail; a
- * 404 or 409 means the review is out of date, so it is loaded again instead.
+ * the queue, the person's drafts and picked targets, and accept, delete and
+ * re-pairing. Accepts and deletes take the pair out at once and put it back
+ * when they fail; a 404 or 409 means the review is out of date, so it is
+ * loaded again instead. Nothing happens for a project the view has left, or
+ * once the hook has unmounted.
  */
 export function useOrphanReview(
   projectId: string,
@@ -334,14 +434,16 @@ export function useOrphanReview(
   const [skipped, setSkipped] = useState<Set<string>>(() => new Set());
   const [edits, setEdits] = useState<Record<string, Record<string, string>>>({});
   const [orphanTextFor, setOrphanTextFor] = useState<Record<string, Set<string>>>({});
+  const [draftTargets, setDraftTargets] = useState<Record<string, string>>({});
+  const [picked, setPicked] = useState<Record<string, string>>({});
   const [orphanWinsDefault, setOrphanWinsDefault] = useState(false);
   const [aiOptions, setAiOptions] = useState<OrphanAiOptions>({});
   const [query, setQuery] = useState('');
   const [handled, setHandled] = useState(0);
 
   // Another project starts a fresh review: nothing of the last one's review,
-  // drafts or progress carries over. Reset during render, so no pair of the
-  // last project is ever shown or acted on for this one.
+  // drafts, picks or progress carries over. Reset during render, so no pair
+  // of the last project is ever shown or acted on for this one.
   const [reviewedProject, setReviewedProject] = useState(projectId);
   if (reviewedProject !== projectId) {
     setReviewedProject(projectId);
@@ -351,6 +453,8 @@ export function useOrphanReview(
     setSkipped(new Set());
     setEdits({});
     setOrphanTextFor({});
+    setDraftTargets({});
+    setPicked({});
     setQuery('');
     setHandled(0);
   }
@@ -391,8 +495,24 @@ export function useOrphanReview(
       orphanWinsDefault,
       aiOptions,
       aiReviewPatched,
+      picked,
+      draftTargets,
     };
   });
+  // Read through a ref, so a UI-language switch does not recreate the
+  // callbacks (and the effect would otherwise load the review again).
+  const tRef = useRef(t);
+  useLayoutEffect(() => {
+    tRef.current = t;
+  });
+  // A reply that lands after the hook unmounted changes nothing and starts nothing.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   // Bumped by every load, so only the latest load's reply is applied.
   const loadSeq = useRef(0);
   // Bumped whenever a load's reply replaces the review: a failed action then
@@ -401,40 +521,82 @@ export function useOrphanReview(
   // Set while this hook announces its own change, which it must not reload for.
   const announcing = useRef(false);
 
-  const isCurrent = useCallback((pid: string) => live.current?.projectId === pid, []);
+  const isCurrent = useCallback(
+    (pid: string) => mounted.current && live.current?.projectId === pid,
+    [],
+  );
+
+  const forgetDrafts = useCallback((ids: string[]) => {
+    setEdits((prev) => omitKeys(prev, ids));
+    setOrphanTextFor((prev) => omitKeys(prev, ids));
+    setDraftTargets((prev) => omitKeys(prev, ids));
+  }, []);
+
+  /** Everything kept for orphans that are gone: drafts, picked targets and skips. */
+  const forgetOrphans = useCallback(
+    (ids: string[]) => {
+      forgetDrafts(ids);
+      setPicked((prev) => omitKeys(prev, ids));
+      setSkipped((prev) => {
+        if (!ids.some((id) => prev.has(id))) return prev;
+        const next = new Set(prev);
+        for (const id of ids) next.delete(id);
+        return next;
+      });
+    },
+    [forgetDrafts],
+  );
 
   const fetchReview = useCallback(
     async (pid: string): Promise<void> => {
       loadSeq.current += 1;
       const seq = loadSeq.current;
+      // A newer load, another project or an unmount makes this reply stale.
+      const fresh = () => seq === loadSeq.current && isCurrent(pid);
       try {
-        const next = await apiRequest<OrphanReviewResponse>(`/projects/${pid}/orphans/review`);
-        if (seq !== loadSeq.current) return;
+        const loaded = await apiRequest<OrphanReviewResponse>(`/projects/${pid}/orphans/review`);
+        if (!fresh()) return;
+        const repicked = await reapplyPicks(pid, loaded, live.current?.picked ?? {});
+        if (!fresh()) return;
         reviewVersion.current += 1;
-        setReview(next);
+        setReview(repicked.review);
+        if (repicked.lost.length > 0) setPicked((prev) => omitKeys(prev, repicked.lost));
+        // Drafts follow the target they were made for: a pair now paired with
+        // another entry drops them.
+        const targets = new Map(repicked.review.pairs.map((pair) => [pair.orphan.id, pair.target]));
+        const outdated = Object.entries(live.current?.draftTargets ?? {})
+          .filter(([orphanId, targetId]) => {
+            const target = targets.get(orphanId);
+            return targets.has(orphanId) && target?.id !== targetId;
+          })
+          .map(([orphanId]) => orphanId);
+        if (outdated.length > 0) forgetDrafts(outdated);
+        if (repicked.stale) toast.warning(tRef.current('toast.reviewStale'));
+        if (repicked.error !== undefined) {
+          toast.error(errorMessage(repicked.error, tRef.current('toast.changeTargetError')));
+        }
       } catch (err) {
-        if (seq !== loadSeq.current) return;
-        toast.error(errorMessage(err, t('toast.loadError')));
+        if (!fresh()) return;
+        toast.error(errorMessage(err, tRef.current('toast.loadError')));
       } finally {
-        if (seq === loadSeq.current) setLoading(false);
+        if (fresh()) setLoading(false);
       }
     },
-    [t],
+    [forgetDrafts, isCurrent],
   );
 
   useEffect(() => {
-    // fetchReview sets state only once the request settles, never synchronously
-    // here; the loading flag is raised by the initial state or the reset above.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // The loading flag is raised by the initial state or the reset above;
+    // fetchReview sets state only once the request settles.
     void fetchReview(projectId);
   }, [projectId, fetchReview]);
 
   const reload = useCallback(async () => {
     const pid = live.current?.projectId;
-    if (pid === undefined) return;
+    if (pid === undefined || !isCurrent(pid)) return;
     setLoading(true);
     await fetchReview(pid);
-  }, [fetchReview]);
+  }, [fetchReview, isCurrent]);
 
   const announce = useCallback((pid: string) => {
     announcing.current = true;
@@ -477,25 +639,13 @@ export function useOrphanReview(
     [updatePairs],
   );
 
-  const forgetDrafts = useCallback((ids: string[], { keepSkip = false } = {}) => {
-    setEdits((prev) => omitKeys(prev, ids));
-    setOrphanTextFor((prev) => omitKeys(prev, ids));
-    if (keepSkip) return;
-    setSkipped((prev) => {
-      if (!ids.some((id) => prev.has(id))) return prev;
-      const next = new Set(prev);
-      for (const id of ids) next.delete(id);
-      return next;
-    });
-  }, []);
-
   /**
    * Takes `pairs` out of the queue at once, moving the selection on when it
    * is among them, and runs `send`. Resolves with its result, or with
-   * undefined when it failed: a 404 or 409 reloads the review, which changed
-   * since it loaded; anything else puts the pairs back, unless a load
-   * replaced the list meanwhile, and reports `failureText`, except a vault
-   * unlock the person dismissed.
+   * undefined when it failed or the view has moved on: a 404 or 409 reloads
+   * the review, which changed since it loaded; anything else puts the pairs
+   * back, unless a load replaced the list meanwhile, and reports
+   * `failureText`, except a vault unlock the person dismissed.
    */
   const takeOutWhile = useCallback(
     async <R>(
@@ -517,6 +667,8 @@ export function useOrphanReview(
       removePairs(gone);
       try {
         const value = await send(pid);
+        // The project's orphans changed, whatever this view does next.
+        announce(pid);
         if (!isCurrent(pid)) return undefined;
         // A load during the request may have brought them back.
         removePairs(gone);
@@ -524,7 +676,7 @@ export function useOrphanReview(
       } catch (err) {
         if (!isCurrent(pid)) return undefined;
         if (isStaleReview(err)) {
-          toast.warning(t('toast.reviewStale'));
+          toast.warning(tRef.current('toast.reviewStale'));
           await reload();
           return undefined;
         }
@@ -536,7 +688,7 @@ export function useOrphanReview(
         return undefined;
       }
     },
-    [isCurrent, reload, removePairs, restorePairs, t],
+    [announce, isCurrent, reload, removePairs, restorePairs],
   );
 
   const decisionsFor = useCallback(
@@ -556,14 +708,17 @@ export function useOrphanReview(
       if (!now || orphanId === now.heldId) return;
       const pair = now.review?.pairs.find((p) => p.orphan.id === orphanId);
       if (!pair?.target) return;
+      const decisions = buildDecisions(pair, {
+        edits: now.edits[orphanId],
+        useOrphan: now.useOrphanFor[orphanId],
+        orphanWinsDefault: now.orphanWinsDefault,
+        retranslateAll: acceptOpts?.retranslateAll === true,
+      });
+      // The server refuses an empty text; the emptied cell stays for the person to fill.
+      if (hasEmptyText(decisions)) return;
       const body: OrphanAcceptRequest = {
         targetId: pair.target.id,
-        decisions: buildDecisions(pair, {
-          edits: now.edits[orphanId],
-          useOrphan: now.useOrphanFor[orphanId],
-          orphanWinsDefault: now.orphanWinsDefault,
-          retranslateAll: acceptOpts?.retranslateAll === true,
-        }),
+        decisions,
         ...aiFields(now.aiOptions, now.aiReviewPatched),
       };
       const outcome = await takeOutWhile(
@@ -574,107 +729,120 @@ export function useOrphanReview(
             body: JSON.stringify(body),
             onVaultLockedRetry: awaitUnlockedRetry,
           }),
-        t('toast.acceptError'),
+        tRef.current('toast.acceptError'),
       );
       if (!outcome) return;
       const result = outcome.value;
-      forgetDrafts([orphanId]);
+      const tr = tRef.current;
+      forgetOrphans([orphanId]);
       setHandled((n) => n + 1);
-      announce(now.projectId);
-      toast.success(t('toast.relinked'));
+      toast.success(tr('toast.relinked'));
       if (result.aiLanguages.length > 0) {
-        if (result.retranslateRunId) toast.success(t('toast.aiRetranslateStarted'));
-        else if (result.retranslateSkipped) toast.warning(t('toast.aiRetranslateSkipped'));
-        else if (result.retranslateError) toast.warning(t('toast.aiRetranslateUnavailable'));
+        if (result.retranslateRunId) toast.success(tr('toast.aiRetranslateStarted'));
+        else if (result.retranslateSkipped) toast.warning(tr('toast.aiRetranslateSkipped'));
+        else if (result.retranslateError) toast.warning(tr('toast.aiRetranslateUnavailable'));
       }
-      if (result.judgeRunId) toast.success(t('toast.aiReviewStarted'));
+      if (result.judgeRunId) toast.success(tr('toast.aiReviewStarted'));
     },
-    [announce, forgetDrafts, t, takeOutWhile],
+    [forgetOrphans, takeOutWhile],
   );
 
   const acceptAllNumbersOnly = useCallback(async () => {
     const now = live.current;
     if (!now?.review) return;
     const pid = now.projectId;
-    const pairs = queueOrder(now.review.pairs).filter(
+    const group = queueOrder(now.review.pairs).filter(
       (pair) => pair.group === 'numbers-only' && pair.orphan.id !== now.heldId,
     );
     const sent: OrphanReviewPair[] = [];
+    const leftOut: OrphanReviewPair[] = [];
     const items: OrphanBulkAcceptRequest['items'] = [];
-    for (const pair of pairs) {
+    // Targets already in this accept, across every request it makes.
+    const claimed = new Set<string>();
+    for (const pair of group) {
       if (!pair.target) continue;
-      sent.push(pair);
-      items.push({
-        orphanId: pair.orphan.id,
-        targetId: pair.target.id,
-        decisions: buildDecisions(pair, {
-          edits: now.edits[pair.orphan.id],
-          useOrphan: now.useOrphanFor[pair.orphan.id],
-          orphanWinsDefault: now.orphanWinsDefault,
-          retranslateAll: false,
-        }),
+      const decisions = buildDecisions(pair, {
+        edits: now.edits[pair.orphan.id],
+        useOrphan: now.useOrphanFor[pair.orphan.id],
+        orphanWinsDefault: now.orphanWinsDefault,
+        retranslateAll: false,
       });
+      // The server refuses an emptied text, and a second pair onto one target
+      // would overwrite the first: both stay in the queue for the person.
+      if (hasEmptyText(decisions) || claimed.has(pair.target.id)) {
+        leftOut.push(pair);
+        continue;
+      }
+      claimed.add(pair.target.id);
+      sent.push(pair);
+      items.push({ orphanId: pair.orphan.id, targetId: pair.target.id, decisions });
     }
-    if (items.length === 0) return;
-    const gone = new Set(items.map((item) => item.orphanId));
-    const from = now.selectedId;
-    if (from !== null && gone.has(from)) {
-      setChosenId(nextRemaining(now.visible, from, gone, now.skipped));
-    }
-    const version = reviewVersion.current;
-    removePairs(gone);
+    if (items.length === 0 && leftOut.length === 0) return;
 
+    const version = reviewVersion.current;
     const accepted = new Set<string>();
     const runIds: string[] = [];
     let retranslateError: string | undefined;
     let judgeStarted = false;
     let lockDismissed = false;
-    for (let start = 0; start < items.length; start += BULK_ACCEPT_CHUNK) {
-      const request: OrphanBulkAcceptRequest = {
-        items: items.slice(start, start + BULK_ACCEPT_CHUNK),
-        ...aiFields(now.aiOptions, now.aiReviewPatched),
-      };
-      try {
-        const result = await apiRequest<OrphanBulkAcceptResult>(
-          `/projects/${pid}/orphans/accept-bulk`,
-          {
-            method: 'POST',
-            body: JSON.stringify(request),
-            onVaultLockedRetry: awaitUnlockedRetry,
-          },
-        );
-        for (const id of result.accepted) accepted.add(id);
-        runIds.push(...result.retranslateRunIds);
-        retranslateError ??= result.retranslateError;
-        if (result.judgeRunId) judgeStarted = true;
-      } catch (err) {
-        // The rest is not sent: the reload below shows what is still there.
-        lockDismissed = isVaultLocked(err);
-        break;
+    if (items.length > 0) {
+      const gone = new Set(items.map((item) => item.orphanId));
+      const from = now.selectedId;
+      if (from !== null && gone.has(from)) {
+        setChosenId(nextRemaining(now.visible, from, gone, now.skipped));
+      }
+      removePairs(gone);
+      for (let start = 0; start < items.length; start += BULK_ACCEPT_CHUNK) {
+        const request: OrphanBulkAcceptRequest = {
+          items: items.slice(start, start + BULK_ACCEPT_CHUNK),
+          ...aiFields(now.aiOptions, now.aiReviewPatched),
+        };
+        try {
+          const result = await apiRequest<OrphanBulkAcceptResult>(
+            `/projects/${pid}/orphans/accept-bulk`,
+            {
+              method: 'POST',
+              body: JSON.stringify(request),
+              timeout: BULK_ACCEPT_TIMEOUT_MS,
+              onVaultLockedRetry: awaitUnlockedRetry,
+            },
+          );
+          for (const id of result.accepted) accepted.add(id);
+          runIds.push(...result.retranslateRunIds);
+          retranslateError ??= result.retranslateError;
+          if (result.judgeRunId) judgeStarted = true;
+        } catch (err) {
+          // The rest is not sent: the reload below shows what is still there.
+          lockDismissed = isVaultLocked(err);
+          break;
+        }
       }
     }
-    if (!isCurrent(pid)) return;
 
     const acceptedIds = items.map((item) => item.orphanId).filter((id) => accepted.has(id));
+    // The project's orphans changed, whatever this view does next.
+    if (acceptedIds.length > 0) announce(pid);
+    if (!isCurrent(pid)) return;
+    const tr = tRef.current;
     if (acceptedIds.length > 0) {
       // A load during the requests may have brought them back.
       removePairs(new Set(acceptedIds));
-      forgetDrafts(acceptedIds);
+      forgetOrphans(acceptedIds);
       setHandled((n) => n + acceptedIds.length);
-      announce(pid);
-      toast.success(t('toast.bulkAccepted', { count: acceptedIds.length }));
-      if (runIds.length > 0) toast.success(t('toast.aiRetranslateStarted'));
-      if (retranslateError) toast.warning(t('toast.aiRetranslateNotStarted'));
-      if (judgeStarted) toast.success(t('toast.aiReviewStarted'));
+      toast.success(tr('toast.bulkAccepted', { count: acceptedIds.length }));
+      if (runIds.length > 0) toast.success(tr('toast.aiRetranslateStarted'));
+      if (retranslateError) toast.warning(tr('toast.aiRetranslateNotStarted'));
+      if (judgeStarted) toast.success(tr('toast.aiReviewStarted'));
     }
-    const notAccepted = sent.filter((pair) => !accepted.has(pair.orphan.id));
-    if (notAccepted.length === 0) return;
+    const unaccepted = sent.filter((pair) => !accepted.has(pair.orphan.id));
+    const notAccepted = unaccepted.length + leftOut.length;
+    if (notAccepted === 0) return;
     // Back in the queue at once; the reload then shows each one as it now stands.
-    if (reviewVersion.current === version) restorePairs(notAccepted);
+    if (reviewVersion.current === version) restorePairs(unaccepted);
     await reload();
-    if (lockDismissed && acceptedIds.length === 0) return;
-    toast.warning(t('toast.bulkAcceptFailed', { count: notAccepted.length }));
-  }, [announce, forgetDrafts, isCurrent, reload, removePairs, restorePairs, t]);
+    if (lockDismissed && acceptedIds.length === 0 && leftOut.length === 0) return;
+    toast.warning(tr('toast.bulkAcceptFailed', { count: notAccepted }));
+  }, [announce, forgetOrphans, isCurrent, reload, removePairs, restorePairs]);
 
   const deleteOrphan = useCallback(
     async (orphanId: string) => {
@@ -689,15 +857,14 @@ export function useOrphanReview(
             method: 'DELETE',
             onVaultLockedRetry: awaitUnlockedRetry,
           }),
-        t('toast.deleteError'),
+        tRef.current('toast.deleteError'),
       );
       if (!outcome) return;
-      forgetDrafts([orphanId]);
+      forgetOrphans([orphanId]);
       setHandled((n) => n + 1);
-      announce(now.projectId);
-      toast.success(t('toast.deleted'));
+      toast.success(tRef.current('toast.deleted'));
     },
-    [announce, forgetDrafts, t, takeOutWhile],
+    [forgetOrphans, takeOutWhile],
   );
 
   const deleteMany = useCallback(
@@ -717,19 +884,18 @@ export function useOrphanReview(
             body: JSON.stringify({ ids: pairs.map((pair) => pair.orphan.id) }),
             onVaultLockedRetry: awaitUnlockedRetry,
           }),
-        t('toast.deleteError'),
+        tRef.current('toast.deleteError'),
       );
       if (!outcome) return;
       const { deleted } = outcome.value;
-      forgetDrafts(deleted);
+      forgetOrphans(deleted);
       setHandled((n) => n + deleted.length);
-      announce(now.projectId);
-      toast.success(t('toast.bulkDeleted', { count: deleted.length }));
+      toast.success(tRef.current('toast.bulkDeleted', { count: deleted.length }));
       // An orphan already gone, or one the server could not delete: the list
       // is reloaded so it shows which are still there.
       if (deleted.length < pairs.length) await reload();
     },
-    [announce, forgetDrafts, reload, t, takeOutWhile],
+    [forgetOrphans, reload, takeOutWhile],
   );
 
   const deleteAllUnmatched = useCallback(async () => {
@@ -742,26 +908,29 @@ export function useOrphanReview(
       const pid = live.current?.projectId;
       if (pid === undefined) return;
       try {
-        const proposal = await apiRequest<OrphanPairProposal>(
-          `/projects/${pid}/orphans/${orphanId}/proposal?targetId=${encodeURIComponent(targetId)}`,
-        );
+        const proposal = await apiRequest<OrphanPairProposal>(proposalUrl(pid, orphanId, targetId));
         if (!isCurrent(pid)) return;
+        const before = live.current?.review?.pairs.find((p) => p.orphan.id === orphanId)?.target;
         updatePairs((pairs) =>
           pairs.map((pair) => (pair.orphan.id === orphanId ? retarget(pair, proposal) : pair)),
         );
+        // Kept across reloads, which pair every orphan afresh.
+        setPicked((prev) =>
+          prev[orphanId] === targetId ? prev : { ...prev, [orphanId]: targetId },
+        );
         // The drafts were made against the last target's proposals.
-        forgetDrafts([orphanId], { keepSkip: true });
+        if (before?.id !== targetId) forgetDrafts([orphanId]);
       } catch (err) {
         if (!isCurrent(pid)) return;
         if (isStaleReview(err)) {
-          toast.warning(t('toast.reviewStale'));
+          toast.warning(tRef.current('toast.reviewStale'));
           await reload();
           return;
         }
-        toast.error(errorMessage(err, t('toast.changeTargetError')));
+        toast.error(errorMessage(err, tRef.current('toast.changeTargetError')));
       }
     },
-    [forgetDrafts, isCurrent, reload, t, updatePairs],
+    [forgetDrafts, isCurrent, reload, updatePairs],
   );
 
   const selectStep = useCallback((step: 1 | -1) => {
@@ -784,18 +953,35 @@ export function useOrphanReview(
     }
   }, []);
 
-  const setEdit = useCallback((orphanId: string, lang: string, text: string) => {
-    setEdits((prev) => ({ ...prev, [orphanId]: { ...prev[orphanId], [lang]: text } }));
+  /** Records the target a draft is made for, so a reload that re-pairs the orphan drops it. */
+  const noteDraftTarget = useCallback((orphanId: string) => {
+    const targetId = live.current?.review?.pairs.find((p) => p.orphan.id === orphanId)?.target?.id;
+    if (targetId === undefined) return;
+    setDraftTargets((prev) =>
+      prev[orphanId] === targetId ? prev : { ...prev, [orphanId]: targetId },
+    );
   }, []);
 
-  const toggleUseOrphan = useCallback((orphanId: string, lang: string) => {
-    setOrphanTextFor((prev) => {
-      const langs = new Set(prev[orphanId]);
-      if (langs.has(lang)) langs.delete(lang);
-      else langs.add(lang);
-      return { ...prev, [orphanId]: langs };
-    });
-  }, []);
+  const setEdit = useCallback(
+    (orphanId: string, lang: string, text: string) => {
+      noteDraftTarget(orphanId);
+      setEdits((prev) => ({ ...prev, [orphanId]: { ...prev[orphanId], [lang]: text } }));
+    },
+    [noteDraftTarget],
+  );
+
+  const toggleUseOrphan = useCallback(
+    (orphanId: string, lang: string) => {
+      noteDraftTarget(orphanId);
+      setOrphanTextFor((prev) => {
+        const langs = new Set(prev[orphanId]);
+        if (langs.has(lang)) langs.delete(lang);
+        else langs.add(lang);
+        return { ...prev, [orphanId]: langs };
+      });
+    },
+    [noteDraftTarget],
+  );
 
   return {
     review,

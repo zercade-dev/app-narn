@@ -64,7 +64,7 @@
     "bulkAcceptFailed_one": "Impossibile accettare {{count}} orfana; l'elenco è stato ricaricato",
     "bulkAcceptFailed_other": "Impossibile accettare {{count}} orfane; l'elenco è stato ricaricato",
     "aiReviewStarted": "Revisione IA avviata — vedi la scheda Attività",
-    "aiRetranslateNotStarted": "Impossibile avviare la ritraduzione con l'IA; le traduzioni interessate sono contrassegnate per la revisione"
+    "aiRetranslateNotStarted": "Impossibile avviare la ritraduzione con l'IA; le traduzioni interessate sono contrassegnate come da revisionare"
   },
   "queue": {
     "label": "Coda delle orfane",

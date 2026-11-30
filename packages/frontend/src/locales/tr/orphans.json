@@ -64,7 +64,7 @@
     "bulkAcceptFailed_one": "{{count}} yetim kabul edilemedi; liste yeniden yüklendi",
     "bulkAcceptFailed_other": "{{count}} yetim kabul edilemedi; liste yeniden yüklendi",
     "aiReviewStarted": "Yapay zekâ incelemesi başlatıldı — Etkinlik sekmesine bakın",
-    "aiRetranslateNotStarted": "Yapay zekâ ile yeniden çeviri başlatılamadı; ilgili çeviriler inceleme için işaretlendi"
+    "aiRetranslateNotStarted": "Yapay zekâ ile yeniden çeviri başlatılamadı; ilgili çeviriler inceleme gerekli olarak işaretlendi"
   },
   "queue": {
     "label": "Yetim kuyruğu",

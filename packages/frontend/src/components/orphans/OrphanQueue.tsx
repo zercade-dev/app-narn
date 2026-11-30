@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { OrphanReviewGroup, OrphanReviewPair } from '@zercade-dev/narn-shared';
 import { cn } from '@/lib/utils';
@@ -65,6 +65,9 @@ export function OrphanQueue({
   onQuery,
 }: Readonly<OrphanQueueProps>) {
   const { t, i18n } = useTranslation('orphans');
+  const baseId = useId();
+  // Each row's box is named by this text followed by the row's own source text.
+  const selectLabelId = `${baseId}-select`;
   const percent = useMemo(() => percentFormatter(i18n.language), [i18n.language]);
   const visible = useMemo(
     () => queueOrder(pairs).filter((pair) => matchesOrphanQuery(pair, query)),
@@ -89,6 +92,9 @@ export function OrphanQueue({
 
   return (
     <div className="flex min-h-0 flex-col gap-2">
+      <span id={selectLabelId} className="sr-only">
+        {t('queue.selectForDelete')}
+      </span>
       <Input
         type="search"
         value={query}
@@ -111,13 +117,16 @@ export function OrphanQueue({
               data-testid={`orphan-group-${group}`}
             >
               <span>{groupLabel[group]}</span>
-              <span className="tabular-nums">{rows.length}</span>
+              <span className="tabular-nums" data-testid={`orphan-queue-count-${group}`}>
+                {rows.length}
+              </span>
             </h3>
             <ul className="space-y-0.5">
-              {rows.map((pair) => {
+              {rows.map((pair, index) => {
                 const { id, sourceText, textKey, translationCount } = pair.orphan;
                 const active = id === selectedId;
                 const hint = changeHint(pair, percent);
+                const sourceId = `${baseId}-${group}-${index}`;
                 return (
                   <li
                     key={id}
@@ -136,7 +145,7 @@ export function OrphanQueue({
                       checked={selectedForDelete.has(id)}
                       onCheckedChange={() => onToggleDelete(id)}
                       disabled={id === heldId}
-                      aria-label={t('queue.selectForDelete')}
+                      aria-labelledby={`${selectLabelId} ${sourceId}`}
                     />
                     <button
                       type="button"
@@ -149,7 +158,7 @@ export function OrphanQueue({
                           {textKey}
                         </span>
                       )}
-                      <span className="block truncate text-sm" title={sourceText}>
+                      <span id={sourceId} className="block truncate text-sm" title={sourceText}>
                         {sourceText}
                       </span>
                       <span className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">

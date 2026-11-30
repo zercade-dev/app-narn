@@ -64,7 +64,7 @@
     "bulkAcceptFailed_one": "Não foi possível aceitar {{count}} órfão; a lista foi recarregada",
     "bulkAcceptFailed_other": "Não foi possível aceitar {{count}} órfãos; a lista foi recarregada",
     "aiReviewStarted": "Revisão por IA iniciada — veja a aba Atividade",
-    "aiRetranslateNotStarted": "Não foi possível iniciar a retradução por IA; as traduções afetadas foram sinalizadas para revisão"
+    "aiRetranslateNotStarted": "Não foi possível iniciar a retradução por IA; as traduções afetadas foram sinalizadas como precisa de revisão"
   },
   "queue": {
     "label": "Fila de órfãos",

@@ -64,7 +64,7 @@
     "bulkAcceptFailed_one": "{{count}} orphelin n\u2019a pas pu \u00eatre accept\u00e9\u00a0; la liste a \u00e9t\u00e9 recharg\u00e9e",
     "bulkAcceptFailed_other": "{{count}} orphelins n\u2019ont pas pu \u00eatre accept\u00e9s\u00a0; la liste a \u00e9t\u00e9 recharg\u00e9e",
     "aiReviewStarted": "Revue IA d\u00e9marr\u00e9e \u2014 voir l\u2019onglet Activit\u00e9",
-    "aiRetranslateNotStarted": "La retraduction IA n\u2019a pas pu d\u00e9marrer\u00a0; les traductions concern\u00e9es sont signal\u00e9es pour r\u00e9vision"
+    "aiRetranslateNotStarted": "La retraduction IA n\u2019a pas pu d\u00e9marrer\u00a0; les traductions concern\u00e9es sont marqu\u00e9es \u00e0 r\u00e9viser"
   },
   "queue": {
     "label": "File des orphelins",
