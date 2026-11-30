@@ -1,13 +1,13 @@
 import type { NumberChange, OrphanChangeClass } from '../types/orphan.js';
-import { slotNumbers } from './numbers.js';
+import { mapProse, slotNumbers } from './numbers.js';
 
 export function normalizeCosmetic(text: string): string {
-  return text
+  const spaced = text
     .normalize('NFC')
     .trim()
     .replace(/\s+/g, ' ')
-    .replace(/ ([.,;:!?])/g, '$1')
-    .toLowerCase();
+    .replace(/ ([.,;:!?])/g, '$1');
+  return mapProse(spaced, (prose) => prose.toLowerCase());
 }
 
 export function classifyChange(

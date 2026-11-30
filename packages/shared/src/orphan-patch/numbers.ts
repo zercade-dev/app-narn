@@ -26,6 +26,18 @@ export function findNumberTokens(text: string): NumberToken[] {
   return tokens;
 }
 
+/** Applies `fn` to the prose between skipped regions (placeholders, tags, printf tokens, escapes), leaving those regions untouched. */
+export function mapProse(text: string, fn: (prose: string) => string): string {
+  let out = '';
+  let cursor = 0;
+  for (const match of text.matchAll(SCAN)) {
+    if (match[1] !== undefined) continue;
+    out += fn(text.slice(cursor, match.index)) + match[0];
+    cursor = match.index + match[0].length;
+  }
+  return out + fn(text.slice(cursor));
+}
+
 export function slotNumbers(text: string): { slotted: string; numbers: string[] } {
   const tokens = findNumberTokens(text);
   let slotted = '';
