@@ -4,13 +4,14 @@ import type {
   LQAResult,
   StringEntry,
   TranslationRecord,
+  TranslationVersion,
 } from '@zercade-dev/narn-shared';
 import { MAX_PREVIOUS_VERSIONS, entryCollection } from '@zercade-dev/narn-shared';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { EntryNotFoundError, StaleTranslationError } from '../types/errors.js';
 import type { Queryable } from './pg/pool.js';
 import { withTransaction } from './pg/pool.js';
-import type { StringStore, StringQueryFilters, RelinkCandidate } from './types.js';
+import type { StringStore, StringQueryFilters, RelinkCandidate, ScoredCandidate } from './types.js';
 // Resolved lazily (call-time, inside deleteEntry — not at module-eval time) so
 // the registry↔pg-string-store import cycle resolves via live bindings, the
 // same pattern already established for the M6↔registry cycle (see
@@ -47,6 +48,32 @@ function withTranslationHistory(
     { text: prev.text, moduleId: prev.moduleId, timestamp: prev.timestamp },
   ];
   return { ...next, previousVersions: history.slice(-MAX_PREVIOUS_VERSIONS) };
+}
+
+/**
+ * Rebuilds a record's history with `seed` placed after the stored history and
+ * before the text being replaced, so the seeded text is the newest prior
+ * version and survives the cap. Consecutive versions of identical text collapse
+ * to one; the oldest are evicted past MAX_PREVIOUS_VERSIONS. Unlike
+ * `withTranslationHistory` this applies even when the text is unchanged.
+ */
+function withSeededHistory(
+  prev: TranslationRecord | undefined,
+  next: TranslationRecord,
+  seed: TranslationVersion[],
+): TranslationRecord {
+  const replaced: TranslationVersion[] =
+    prev && prev.text !== '' && prev.text !== next.text
+      ? [{ text: prev.text, moduleId: prev.moduleId, timestamp: prev.timestamp }]
+      : [];
+  const history: TranslationVersion[] = [];
+  for (const v of [...(prev?.previousVersions ?? []), ...seed, ...replaced]) {
+    if (history.length > 0 && history[history.length - 1].text === v.text) continue;
+    history.push(v);
+  }
+  const capped = history.slice(-MAX_PREVIOUS_VERSIONS);
+  if (capped.length === 0) return stripPreviousVersions(next);
+  return { ...next, previousVersions: capped };
 }
 
 function stripPreviousVersions(record: TranslationRecord): TranslationRecord {
@@ -296,7 +323,7 @@ export class PgStringStore implements StringStore {
     // translation path, which goes through `setTranslation` instead) are
     // unaffected. Manual-editor callers pass `{ recordManualEdits: true }` to
     // audit text changes into `manual_edits` — see `recordManualEdits`.
-    opts?: { recordManualEdits?: boolean },
+    opts?: { recordManualEdits?: boolean; seedHistory?: Record<string, TranslationVersion[]> },
   ): Promise<StringEntry> {
     return this.writeLock.withLock(projectId, () =>
       withTransaction(this.db, async (tx) => {
@@ -316,9 +343,10 @@ export class PgStringStore implements StringStore {
           for (const [lang, record] of Object.entries(partial.translations)) {
             const prev = current.translations[lang];
             if (record.text !== prev?.text) changedTextLangs.add(lang);
+            const seed = opts?.seedHistory?.[lang];
             mergedTranslations[lang] = normalizeReviewFlags(
               record,
-              withTranslationHistory(prev, record),
+              seed ? withSeededHistory(prev, record, seed) : withTranslationHistory(prev, record),
             );
           }
         }
@@ -984,6 +1012,51 @@ export class PgStringStore implements StringStore {
    * silently skips `create extension` in environments where pg_trgm can't be
    * installed (see 0018), so this degrades the same way rather than 500ing.
    */
+  async countOrphans(projectId: string, extraIds: string[]): Promise<number> {
+    const { rows } = await this.db.query<{ n: number }>(
+      `select count(*)::int as n from strings
+       where project_id = $1 and ((data->>'orphanedAt') is not null or id = any($2))`,
+      [projectId, extraIds],
+    );
+    return rows[0]?.n ?? 0;
+  }
+
+  async topSimilarLive(
+    projectId: string,
+    query: string,
+    excludeIds: string[],
+    collection: CsvCollection,
+    limit: number,
+  ): Promise<ScoredCandidate[] | null> {
+    try {
+      const { rows } = await this.db.query<{
+        id: string;
+        source_text: string;
+        text_key: string | null;
+        similarity: number;
+      }>(
+        `select id, data->>'sourceText' as source_text, data->>'textKey' as text_key,
+                similarity(data->>'sourceText', $3)::float8 as similarity
+         from strings
+         where project_id = $1 and not (id = any($2))
+           and (data->>'orphanedAt') is null
+           and (data->>'collection') is not distinct from $4::text
+         order by similarity desc, seq asc
+         limit $5`,
+        [projectId, excludeIds, query, collection === 'client' ? 'client' : null, limit],
+      );
+      return rows.map((r) => ({
+        id: r.id,
+        sourceText: r.source_text,
+        ...(r.text_key != null ? { textKey: r.text_key } : {}),
+        similarity: Number(r.similarity),
+      }));
+    } catch (err) {
+      if (!isUndefinedFunctionError(err)) throw err;
+      return null;
+    }
+  }
+
   async rankBySourceSimilarity(
     projectId: string,
     query: string,

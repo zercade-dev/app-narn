@@ -25,6 +25,7 @@ import type {
   TmFingerprint,
   TmSegment,
   TranslationRecord,
+  TranslationVersion,
   WorkspaceSettings,
 } from '@zercade-dev/narn-shared';
 import type { TmLookupQuery, TmLookupResult } from '../modules/M23-translation-memory.js';
@@ -230,6 +231,11 @@ export interface RelinkCandidate {
   suggested?: true;
 }
 
+/** A relink candidate with its trigram similarity to the query (0..1). */
+export interface ScoredCandidate extends RelinkCandidate {
+  similarity: number;
+}
+
 /**
  * Port: project-scoped string-entry persistence (the former M3 StringStore
  * consumer surface — originally the exact 10-method surface, since extended
@@ -277,12 +283,19 @@ export interface StringStore {
    * on the manual-edit-audit project flag + sharing eligibility (see
    * `routes/strings.ts`'s PUT/PATCH handlers) — never pass `true`
    * unconditionally.
+   *
+   * `opts.seedHistory`: for a language named here the stored record's
+   * `previousVersions` becomes `[...stored history, ...seed, stored text]`
+   * (stored text only when non-empty and different from the incoming text),
+   * consecutive identical texts collapsed and capped at MAX_PREVIOUS_VERSIONS
+   * (oldest evicted). Applies even when the incoming text equals the stored
+   * text. Other languages behave as without the option.
    */
   updateEntry(
     projectId: string,
     id: string,
     partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>,
-    opts?: { recordManualEdits?: boolean },
+    opts?: { recordManualEdits?: boolean; seedHistory?: Record<string, TranslationVersion[]> },
   ): Promise<StringEntry>;
   /**
    * Merges a single translation record into an entry's translations map,
@@ -398,6 +411,20 @@ export interface StringStore {
     excludeIds: string[],
     collection?: CsvCollection,
   ): Promise<RelinkCandidate[]>;
+  /** Orphans = rows with orphanedAt set, plus `extraIds` (the in-memory add-only ids). One SQL count. */
+  countOrphans(projectId: string, extraIds: string[]): Promise<number>;
+  /**
+   * Top `limit` live entries of `collection` by pg_trgm similarity to `query`,
+   * with the score; `null` when pg_trgm is unavailable (SQLSTATE 42883) —
+   * callers must treat null as "not evaluated", never as "no match".
+   */
+  topSimilarLive(
+    projectId: string,
+    query: string,
+    excludeIds: string[],
+    collection: CsvCollection,
+    limit: number,
+  ): Promise<ScoredCandidate[] | null>;
 }
 
 /**
