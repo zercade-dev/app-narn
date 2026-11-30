@@ -81,5 +81,38 @@
     "translationCount_one": "{{count}} translation",
     "translationCount_other": "{{count}} translations",
     "noTranslations": "no translations"
+  },
+  "detail": {
+    "sourceChange": "Source change",
+    "became": "Became",
+    "change": "change",
+    "translations": "Translations",
+    "pickTargetHint": "Pick a target to see proposals",
+    "useOrphanTranslation": "Use the orphan's translation instead",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "patched",
+      "ai": "AI pass",
+      "carried": "carried over",
+      "kept": "kept",
+      "needsReview": "needs review",
+      "alreadyUpdated": "already updated"
+    },
+    "reasons": {
+      "spellingNotFound": "number spelled differently",
+      "countMismatch": "number count differs",
+      "ambiguous": "same number maps to two values",
+      "pluralCrossing": "plural form or number format may change",
+      "lqa": "quality check failed",
+      "textChanged": "wording changed",
+      "noAi": "no AI module enabled",
+      "notTranslatable": "not marked for translation"
+    },
+    "actions": {
+      "accept": "Accept",
+      "retranslateAll": "Re-translate all with AI",
+      "skip": "Skip",
+      "delete": "Delete orphan"
+    }
   }
 }

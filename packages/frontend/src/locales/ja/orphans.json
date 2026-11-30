@@ -77,5 +77,38 @@
     "sameKey": "同じキー",
     "translationCount_other": "翻訳{{count}}件",
     "noTranslations": "翻訳なし"
+  },
+  "detail": {
+    "sourceChange": "原文の変更",
+    "became": "対象のエントリ",
+    "change": "変更",
+    "translations": "翻訳",
+    "pickTargetHint": "対象のエントリを選ぶと、各翻訳の扱いが表示されます",
+    "useOrphanTranslation": "代わりに孤立エントリの翻訳を使用する",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "数値置換済み",
+      "ai": "AI再翻訳",
+      "carried": "そのまま引き継ぎ",
+      "kept": "現状維持",
+      "needsReview": "要レビュー",
+      "alreadyUpdated": "更新済み"
+    },
+    "reasons": {
+      "spellingNotFound": "数値の表記違い",
+      "countMismatch": "数値の個数違い",
+      "ambiguous": "同じ数値が2つの値に対応",
+      "pluralCrossing": "複数形や数値の書式が変わる可能性",
+      "lqa": "品質チェック不合格",
+      "textChanged": "文言の変更",
+      "noAi": "有効なAIモジュールなし",
+      "notTranslatable": "翻訳対象外"
+    },
+    "actions": {
+      "accept": "対応付けを確定",
+      "retranslateAll": "すべてをAIで再翻訳",
+      "skip": "スキップ",
+      "delete": "孤立エントリを削除"
+    }
   }
 }

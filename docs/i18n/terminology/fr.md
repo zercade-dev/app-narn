@@ -27,7 +27,8 @@ rows: a term the lexicon lacks goes in the additive queue in [`README.md`](READM
 it is a per-locale rule (write the key name as engraved on that locale's keyboard). French
 (AZERTY) renderings, settled 2026-08-10: `Enter` → **Entrée**, `Esc` → **Échap**,
 `Shift` → **Maj**. `Tab`, `Ctrl` and `Alt` do not currently occur as key names in any
-shipped `fr` string.
+shipped `fr` string. `Delete` → **Suppr**, added 2026-11-30 with the orphan review's key
+caps (`orphans:detail.deleteKey`).
 
 Shipped examples: `common:webSearch.hint` — "Appuyez sur **Entrée** pour rechercher dans un
 nouvel onglet"; `strings:compare.contextPlaceholder` / `tonePlaceholder` — "(**Entrée** pour
@@ -70,7 +71,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | Review (the sidebar group) |  |  |
 | review queue |  |  |
 | back-translation |  |  |
-| module |  |  |
+| module | module | Masculine. `orphans:detail.reasons.noAi` is "aucun module IA activé". |
 | module instance | instance | Feminine. |
 | provider | fournisseur | The outside company/service behind a module. `config:enableModuleHelp` "Ajoutez un fournisseur d'IA ou de traduction à utiliser dans vos projets." The three English strings that mislabel a module-instance picker *Provider* (`colorText:assistant.instanceLabel`, `stage-details:chatInstanceLabel`, `config:routing.simplePlaceholder` "Choisissez un fournisseur") are translated as written and must not drag *module* toward this word anywhere else. |
 | model | modèle | Masculine. Already shipped: `config:routing.labelModelOverride` "Modèle personnalisé", `config:freeway.colModel` "Modèle", and throughout the Freeway guide. The collision `style/fr.md` warns about is still live — `sidebar:templateNone` ships as "Aucun modèle" — and the word stays with *model*: it is *template* that has to move to another rendering. Model ids themselves are never translated. |

@@ -77,5 +77,38 @@
     "sameKey": "kunci sama",
     "translationCount_other": "{{count}} terjemahan",
     "noTranslations": "tidak ada terjemahan"
+  },
+  "detail": {
+    "sourceChange": "Perubahan teks sumber",
+    "became": "Entri tujuan",
+    "change": "ganti",
+    "translations": "Terjemahan",
+    "pickTargetHint": "Pilih entri tujuan untuk melihat apa yang terjadi pada tiap terjemahan",
+    "useOrphanTranslation": "Pakai terjemahan entri yatim sebagai gantinya",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "angka diganti",
+      "ai": "lintasan AI",
+      "carried": "dibawa apa adanya",
+      "kept": "dipertahankan",
+      "needsReview": "perlu ditinjau",
+      "alreadyUpdated": "sudah diperbarui"
+    },
+    "reasons": {
+      "spellingNotFound": "angka ditulis berbeda",
+      "countMismatch": "jumlah angka berbeda",
+      "ambiguous": "angka yang sama berubah menjadi dua nilai",
+      "pluralCrossing": "bentuk jamak atau format angka bisa berubah",
+      "lqa": "pemeriksaan kualitas gagal",
+      "textChanged": "susunan kata berubah",
+      "noAi": "tidak ada modul AI yang aktif",
+      "notTranslatable": "tidak ditandai perlu diterjemahkan"
+    },
+    "actions": {
+      "accept": "Terima",
+      "retranslateAll": "Terjemahkan ulang semua dengan AI",
+      "skip": "Lewati",
+      "delete": "Hapus entri yatim"
+    }
   }
 }

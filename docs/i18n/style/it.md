@@ -116,7 +116,8 @@ _Enter_ is “Invio” — `strings:compare.contextPlaceholder`, `tonePlaceholde
 engraved in Latin and stays. **Shift** is the one to watch: Italian keycaps print either
 the bare ⇧ glyph or the Latin word, so the Latin word is what ships, and a translator with
 a physical Italian keyboard in front of them should confirm it rather than take this
-sentence on trust.
+sentence on trust. Italian layouts print **Canc** on the Delete key, so the orphan review's
+key cap `orphans:detail.deleteKey` is “Canc”.
 
 The same words appear as ordinary verbs and nouns and translate normally there —
 `strings:shortcuts.enterEditMode` ("Enter edit mode") is “Attiva la modalità di modifica”,

@@ -77,5 +77,38 @@
     "sameKey": "相同鍵",
     "translationCount_other": "{{count}} 筆譯文",
     "noTranslations": "無譯文"
+  },
+  "detail": {
+    "sourceChange": "原文變更",
+    "became": "目標條目",
+    "change": "更換",
+    "translations": "譯文",
+    "pickTargetHint": "選擇目標條目，即可查看每則譯文將如何處理",
+    "useOrphanTranslation": "改用孤立條目的譯文",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "已替換數字",
+      "ai": "AI 重新翻譯",
+      "carried": "原樣沿用",
+      "kept": "保留",
+      "needsReview": "待審校",
+      "alreadyUpdated": "已更新"
+    },
+    "reasons": {
+      "spellingNotFound": "數字寫法不同",
+      "countMismatch": "數字個數不同",
+      "ambiguous": "同一數字對應兩個值",
+      "pluralCrossing": "複數形式或數字格式可能改變",
+      "lqa": "品質檢查未通過",
+      "textChanged": "措辭有變更",
+      "noAi": "未啟用 AI 模組",
+      "notTranslatable": "未標記為需要翻譯"
+    },
+    "actions": {
+      "accept": "接受",
+      "retranslateAll": "全部用 AI 重新翻譯",
+      "skip": "跳過",
+      "delete": "刪除孤立條目"
+    }
   }
 }

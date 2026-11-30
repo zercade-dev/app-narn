@@ -81,5 +81,38 @@
     "translationCount_one": "{{count}} Übersetzung",
     "translationCount_other": "{{count}} Übersetzungen",
     "noTranslations": "keine Übersetzungen"
+  },
+  "detail": {
+    "sourceChange": "Quelltextänderung",
+    "became": "Zieleintrag",
+    "change": "ändern",
+    "translations": "Übersetzungen",
+    "pickTargetHint": "Zieleintrag auswählen, um zu sehen, was mit jeder Übersetzung geschieht",
+    "useOrphanTranslation": "Stattdessen die Übersetzung der Waise verwenden",
+    "deleteKey": "Entf",
+    "verdicts": {
+      "patched": "angepasst",
+      "ai": "KI-Durchlauf",
+      "carried": "übernommen",
+      "kept": "beibehalten",
+      "needsReview": "zu prüfen",
+      "alreadyUpdated": "bereits aktualisiert"
+    },
+    "reasons": {
+      "spellingNotFound": "Zahl anders geschrieben",
+      "countMismatch": "Anzahl der Zahlen weicht ab",
+      "ambiguous": "gleiche Zahl wird zu zwei Werten",
+      "pluralCrossing": "Pluralform oder Zahlenformat kann sich ändern",
+      "lqa": "Qualitätsprüfung nicht bestanden",
+      "textChanged": "Formulierung geändert",
+      "noAi": "kein KI-Modul aktiviert",
+      "notTranslatable": "nicht als übersetzungsbedürftig markiert"
+    },
+    "actions": {
+      "accept": "Zuordnung annehmen",
+      "retranslateAll": "Alle mit KI neu übersetzen",
+      "skip": "Überspringen",
+      "delete": "Waise löschen"
+    }
   }
 }

@@ -81,5 +81,38 @@
     "translationCount_one": "{{count}} traducción",
     "translationCount_other": "{{count}} traducciones",
     "noTranslations": "sin traducciones"
+  },
+  "detail": {
+    "sourceChange": "Cambio en el texto de origen",
+    "became": "Entrada destino",
+    "change": "cambiar",
+    "translations": "Traducciones",
+    "pickTargetHint": "Elige una entrada destino para ver qué pasará con cada traducción",
+    "useOrphanTranslation": "Usar la traducción de la huérfana en su lugar",
+    "deleteKey": "Supr",
+    "verdicts": {
+      "patched": "ajustada",
+      "ai": "paso de IA",
+      "carried": "trasladada",
+      "kept": "conservada",
+      "needsReview": "necesita revisión",
+      "alreadyUpdated": "ya actualizada"
+    },
+    "reasons": {
+      "spellingNotFound": "número escrito de otra forma",
+      "countMismatch": "cantidad de números distinta",
+      "ambiguous": "el mismo número pasa a dos valores",
+      "pluralCrossing": "puede cambiar la forma plural o el formato del número",
+      "lqa": "control de calidad fallido",
+      "textChanged": "redacción cambiada",
+      "noAi": "ningún módulo de IA habilitado",
+      "notTranslatable": "entrada no marcada para traducción"
+    },
+    "actions": {
+      "accept": "Aceptar",
+      "retranslateAll": "Retraducir todo con IA",
+      "skip": "Saltar",
+      "delete": "Eliminar huérfana"
+    }
   }
 }

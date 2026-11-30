@@ -81,5 +81,38 @@
     "translationCount_one": "{{count}} traduction",
     "translationCount_other": "{{count}} traductions",
     "noTranslations": "aucune traduction"
+  },
+  "detail": {
+    "sourceChange": "Modification du texte source",
+    "became": "Entr\u00e9e cible",
+    "change": "changer",
+    "translations": "Traductions",
+    "pickTargetHint": "Choisissez une entr\u00e9e cible pour voir ce que deviendra chaque traduction",
+    "useOrphanTranslation": "Utiliser plut\u00f4t la traduction de l\u2019orphelin",
+    "deleteKey": "Suppr",
+    "verdicts": {
+      "patched": "ajust\u00e9e",
+      "ai": "passe IA",
+      "carried": "transf\u00e9r\u00e9e",
+      "kept": "conserv\u00e9e",
+      "needsReview": "\u00e0 r\u00e9viser",
+      "alreadyUpdated": "d\u00e9j\u00e0 \u00e0 jour"
+    },
+    "reasons": {
+      "spellingNotFound": "nombre \u00e9crit autrement",
+      "countMismatch": "d\u00e9compte des nombres diff\u00e9rent",
+      "ambiguous": "un m\u00eame nombre devient deux valeurs",
+      "pluralCrossing": "la forme du pluriel ou le format du nombre peut changer",
+      "lqa": "contr\u00f4le qualit\u00e9 \u00e9chou\u00e9",
+      "textChanged": "formulation modifi\u00e9e",
+      "noAi": "aucun module IA activ\u00e9",
+      "notTranslatable": "entr\u00e9e non marqu\u00e9e comme \u00e0 traduire"
+    },
+    "actions": {
+      "accept": "Accepter",
+      "retranslateAll": "Tout retraduire avec l\u2019IA",
+      "skip": "Passer",
+      "delete": "Supprimer l\u2019orphelin"
+    }
   }
 }

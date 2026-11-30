@@ -38,7 +38,8 @@ function changeHint(pair: OrphanReviewPair, percent: (value: number) => string):
   return percent(similarity);
 }
 
-function percentFormatter(language: string): (value: number) => string {
+/** Formats a similarity between 0 and 1 as a whole percentage in the UI language. */
+export function percentFormatter(language: string): (value: number) => string {
   try {
     const format = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 0 });
     return (value) => format.format(value);

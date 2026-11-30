@@ -77,5 +77,38 @@
     "sameKey": "같은 키",
     "translationCount_other": "번역 {{count}}개",
     "noTranslations": "번역 없음"
+  },
+  "detail": {
+    "sourceChange": "원문 변경",
+    "became": "대상 항목",
+    "change": "변경",
+    "translations": "번역",
+    "pickTargetHint": "대상 항목을 고르면 번역마다 어떻게 처리될지 볼 수 있어요",
+    "useOrphanTranslation": "미연결 항목의 번역을 대신 사용하기",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "숫자 교체됨",
+      "ai": "AI 재번역",
+      "carried": "그대로 이전됨",
+      "kept": "유지됨",
+      "needsReview": "검토 필요",
+      "alreadyUpdated": "이미 업데이트됨"
+    },
+    "reasons": {
+      "spellingNotFound": "숫자 표기가 다름",
+      "countMismatch": "숫자 개수가 다름",
+      "ambiguous": "같은 숫자가 두 값으로 바뀜",
+      "pluralCrossing": "복수형이나 숫자 형식이 바뀔 수 있음",
+      "lqa": "품질 검사 실패",
+      "textChanged": "문구가 바뀜",
+      "noAi": "활성화된 AI 모듈 없음",
+      "notTranslatable": "번역이 필요하다고 표시되지 않음"
+    },
+    "actions": {
+      "accept": "수락",
+      "retranslateAll": "모두 AI로 재번역",
+      "skip": "건너뛰기",
+      "delete": "미연결 항목 삭제"
+    }
   }
 }

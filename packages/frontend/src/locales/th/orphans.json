@@ -77,5 +77,38 @@
     "sameKey": "คีย์เดียวกัน",
     "translationCount_other": "คำแปล {{count}} รายการ",
     "noTranslations": "ไม่มีคำแปล"
+  },
+  "detail": {
+    "sourceChange": "การเปลี่ยนแปลงข้อความต้นฉบับ",
+    "became": "รายการปลายทาง",
+    "change": "เปลี่ยน",
+    "translations": "คำแปล",
+    "pickTargetHint": "เลือกรายการปลายทางเพื่อดูว่าคำแปลแต่ละภาษาจะเป็นอย่างไร",
+    "useOrphanTranslation": "ใช้คำแปลของรายการกำพร้าแทน",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "แทนที่ตัวเลขแล้ว",
+      "ai": "การแปลใหม่ด้วย AI",
+      "carried": "ย้ายมาตามเดิม",
+      "kept": "คงไว้",
+      "needsReview": "ต้องตรวจทาน",
+      "alreadyUpdated": "อัปเดตแล้ว"
+    },
+    "reasons": {
+      "spellingNotFound": "ตัวเลขเขียนต่างกัน",
+      "countMismatch": "จำนวนตัวเลขไม่ตรงกัน",
+      "ambiguous": "ตัวเลขเดียวกันเปลี่ยนเป็นสองค่า",
+      "pluralCrossing": "รูปพหูพจน์หรือรูปแบบตัวเลขอาจเปลี่ยน",
+      "lqa": "การตรวจสอบคุณภาพไม่ผ่าน",
+      "textChanged": "ถ้อยคำเปลี่ยน",
+      "noAi": "ไม่มีโมดูล AI ที่เปิดใช้งาน",
+      "notTranslatable": "ไม่ได้ทำเครื่องหมายว่าต้องแปล"
+    },
+    "actions": {
+      "accept": "ยอมรับ",
+      "retranslateAll": "แปลใหม่ทั้งหมดด้วย AI",
+      "skip": "ข้าม",
+      "delete": "ลบรายการกำพร้า"
+    }
   }
 }

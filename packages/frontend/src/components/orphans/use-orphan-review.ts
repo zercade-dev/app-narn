@@ -59,7 +59,8 @@ export interface OrphanReviewState {
   /** Module, model and reasoning effort for every AI pass started here. */
   aiOptions: OrphanAiOptions;
   setAiOptions(o: OrphanAiOptions): void;
-  decisionsFor(pair: OrphanReviewPair): OrphanDecisionDraft;
+  /** The decisions an accept of this pair sends; with `retranslateAll`, those of a re-translate-all accept. */
+  decisionsFor(pair: OrphanReviewPair, opts?: { retranslateAll?: boolean }): OrphanDecisionDraft;
   accept(orphanId: string, opts?: { retranslateAll?: boolean }): Promise<void>;
   /** Accepts the whole Numbers only group, skipped orphans included. */
   acceptAllNumbersOnly(): Promise<void>;
@@ -191,6 +192,14 @@ interface DecisionDrafts {
   useOrphan: Set<string> | undefined;
   orphanWinsDefault: boolean;
   retranslateAll: boolean;
+}
+
+/**
+ * Whether an accept with these decisions would write an empty text to some
+ * language, which the server refuses: the person emptied an edited cell.
+ */
+export function hasEmptyText(decisions: OrphanDecisionDraft): boolean {
+  return Object.values(decisions).some((d) => d.kind === 'text' && d.text === '');
 }
 
 function buildDecisions(pair: OrphanReviewPair, drafts: DecisionDrafts): OrphanDecisionDraft {
@@ -531,12 +540,12 @@ export function useOrphanReview(
   );
 
   const decisionsFor = useCallback(
-    (pair: OrphanReviewPair): OrphanDecisionDraft =>
+    (pair: OrphanReviewPair, decideOpts?: { retranslateAll?: boolean }): OrphanDecisionDraft =>
       buildDecisions(pair, {
         edits: edits[pair.orphan.id],
         useOrphan: orphanTextFor[pair.orphan.id],
         orphanWinsDefault,
-        retranslateAll: false,
+        retranslateAll: decideOpts?.retranslateAll === true,
       }),
     [edits, orphanTextFor, orphanWinsDefault],
   );

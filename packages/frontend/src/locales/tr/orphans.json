@@ -81,5 +81,38 @@
     "translationCount_one": "{{count}} çeviri",
     "translationCount_other": "{{count}} çeviri",
     "noTranslations": "çeviri yok"
+  },
+  "detail": {
+    "sourceChange": "Kaynak metin değişikliği",
+    "became": "Hedef girdi",
+    "change": "değiştir",
+    "translations": "Çeviriler",
+    "pickTargetHint": "Her çeviriye ne olacağını görmek için bir hedef girdi seçin",
+    "useOrphanTranslation": "Bunun yerine yetimin çevirisini kullan",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "sayılar değiştirildi",
+      "ai": "yapay zekâ geçişi",
+      "carried": "olduğu gibi aktarıldı",
+      "kept": "korundu",
+      "needsReview": "inceleme gerekli",
+      "alreadyUpdated": "zaten güncel"
+    },
+    "reasons": {
+      "spellingNotFound": "sayı farklı yazılmış",
+      "countMismatch": "sayı adedi farklı",
+      "ambiguous": "aynı sayı iki farklı değere dönüşüyor",
+      "pluralCrossing": "çoğul biçimi veya sayı biçimi değişebilir",
+      "lqa": "kalite denetimi başarısız oldu",
+      "textChanged": "ifade değişti",
+      "noAi": "etkin yapay zekâ modülü yok",
+      "notTranslatable": "çeviri gerektiriyor olarak işaretli değil"
+    },
+    "actions": {
+      "accept": "Kabul et",
+      "retranslateAll": "Tümünü yapay zekâ ile yeniden çevir",
+      "skip": "Atla",
+      "delete": "Yetimi sil"
+    }
   }
 }

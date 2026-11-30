@@ -28,7 +28,8 @@ it is a per-locale rule (write the key name as engraved on that locale's keyboar
 renderings, settled 2026-08-10: `Enter` → **Intro**, `Shift` → **Mayús**. `Esc` stays `Esc`
 — unlike `Enter`/`Shift`, the escape key is already labelled `Esc` on a Spanish keyboard, so
 copying it is the correct application of the rule, not an English leftover. `Tab`, `Ctrl`
-and `Alt` do not currently occur as key names in any shipped `es` string.
+and `Alt` do not currently occur as key names in any shipped `es` string. `Delete` →
+**Supr**, added 2026-11-30 with the orphan review's key caps (`orphans:detail.deleteKey`).
 
 Shipped examples: `common:webSearch.hint` — "Pulsa **Intro** para buscar en una nueva
 pestaña"; `strings:compare.contextPlaceholder` / `tonePlaceholder` — "(**Intro** para
@@ -71,7 +72,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | Review (the sidebar group) |  |  |
 | review queue |  |  |
 | back-translation |  |  |
-| module |  |  |
+| module | módulo | Masculine. `orphans:detail.reasons.noAi` is "ningún módulo de IA habilitado". |
 | module instance | instancia | Feminine. The long form *instancia de módulo* is not needed where the sentence already names the module. |
 | provider | proveedor | The outside company/service behind a module. `config:enableModuleHelp` "Añade un proveedor de IA o de traducción para usarlo en tus proyectos." The three English strings that mislabel a module-instance picker *Provider* (`colorText:assistant.instanceLabel`, `stage-details:chatInstanceLabel`, `config:routing.simplePlaceholder` "Elige un proveedor") are translated as written and must not drag *módulo* toward this word anywhere else. |
 | model | modelo | Masculine. |
