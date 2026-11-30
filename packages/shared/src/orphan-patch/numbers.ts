@@ -9,21 +9,47 @@ export const NUMBER_SLOT = '⟨#⟩';
 /*
  * Alternation order matters: skip regions are tried at each position before a
  * digit run, so digits inside them are consumed as part of the skipped region.
+ * Both scans share these regions: placeholders, tags, printf tokens, escapes.
  */
-const GROUP_SPACES = '  ';
-const SCAN = new RegExp(
-  String.raw`\{[^{}]*\}|<[^<>]*>|%(?:\d+\$)?[-+#0]*\d*(?:\.\d+)?[a-zA-Z]|\\[a-zA-Z\\"']|(\d+(?:[.,${GROUP_SPACES}]\d+)*)`,
-  'g',
+const SKIP_REGIONS = String.raw`\{[^{}]*\}|<[^<>]*>|%(?:\d+\$)?[-+#0]*\d*(?:\.\d+)?[a-zA-Z]|\\[a-zA-Z\\"']`;
+const GROUP_SPACES = '\u202F\u00A0';
+const SCAN = new RegExp(String.raw`${SKIP_REGIONS}|(\d+(?:[.,${GROUP_SPACES}]\d+)*)`, 'g');
+
+/*
+ * A translation may write a number in any decimal-digit script and with any
+ * locale's marks: the Arabic decimal and group marks, the Arabic comma, a Swiss
+ * apostrophe, or a typed space of any width. Joining digit runs across all of
+ * them keeps each such number one whole token, so part of a number (the 11 of
+ * 11.5 written with an Arabic decimal mark, the 5 of "5 000") never reads as a
+ * number of its own.
+ */
+const LOCALIZED_SEPARATORS = String.raw`.,'\u2019\u060C\u066B\u066C\p{Zs}`;
+const LOCALIZED_SCAN = new RegExp(
+  String.raw`${SKIP_REGIONS}|(\p{Nd}+(?:[${LOCALIZED_SEPARATORS}]\p{Nd}+)*)`,
+  'gu',
 );
 
-export function findNumberTokens(text: string): NumberToken[] {
+function scanTokens(text: string, scan: RegExp): NumberToken[] {
   const tokens: NumberToken[] = [];
-  for (const match of text.matchAll(SCAN)) {
+  for (const match of text.matchAll(scan)) {
     const value = match[1];
     if (value === undefined) continue;
     tokens.push({ value, start: match.index, end: match.index + value.length });
   }
   return tokens;
+}
+
+export function findNumberTokens(text: string): NumberToken[] {
+  return scanTokens(text, SCAN);
+}
+
+/**
+ * Number tokens as a translation may write them: digits of any decimal script,
+ * joined across any locale's decimal or group mark or a space. Skips the same
+ * regions as `findNumberTokens`.
+ */
+export function findLocalizedNumberTokens(text: string): NumberToken[] {
+  return scanTokens(text, LOCALIZED_SCAN);
 }
 
 /** Applies `fn` to the prose between skipped regions (placeholders, tags, printf tokens, escapes), leaving those regions untouched. */

@@ -84,7 +84,13 @@ export type {
   OrphanBulkAcceptRequest,
   OrphanBulkAcceptResult,
 } from './types/orphan.js';
-export { findNumberTokens, slotNumbers, parseNumber, NUMBER_SLOT } from './orphan-patch/index.js';
+export {
+  findNumberTokens,
+  findLocalizedNumberTokens,
+  slotNumbers,
+  parseNumber,
+  NUMBER_SLOT,
+} from './orphan-patch/index.js';
 export type { NumberToken } from './orphan-patch/index.js';
 export type { ProjectRole, ProjectAccess, Capability } from './types/access.js';
 export { can } from './types/access.js';
@@ -479,4 +485,11 @@ export {
   splitChatStreamError,
 } from './chat-stream-error.js';
 export { normalizeCosmetic, classifyChange } from './orphan-patch/index.js';
-export { NATIVE_DIGIT_SYSTEMS, numberSpellings, formatLike, pluralCategory } from './orphan-patch/index.js';
+export {
+  NATIVE_DIGIT_SYSTEMS,
+  numberSpellings,
+  formatLike,
+  pluralCategory,
+} from './orphan-patch/index.js';
+export { proposePatch } from './orphan-patch/index.js';
+export type { PatchInput, PatchOutcome } from './orphan-patch/index.js';
