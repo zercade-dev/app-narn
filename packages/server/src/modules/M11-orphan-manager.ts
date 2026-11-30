@@ -22,6 +22,21 @@ function countTranslations(entry: StringEntry): number {
 }
 
 /**
+ * An accept that gives no decision for one of the orphan's translations: the
+ * orphan gained that text after the review was loaded. Nothing is written, so
+ * the client can reload the review instead of the text being deleted along
+ * with the orphan.
+ */
+export class OrphanReviewStaleError extends Error {
+  readonly statusCode = 409;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'OrphanReviewStaleError';
+  }
+}
+
+/**
  * Entry-level curation an accepted orphan hands to its target. Each field is
  * copied only where the target still holds its import default, so curation
  * done on the target itself always wins.
@@ -91,17 +106,28 @@ function orphanHistory(
 ): TranslationVersion[] {
   if (!orphanRecord) return [];
   const versions = (orphanRecord.previousVersions ?? []).map(toVersion);
-  if (withText && orphanRecord.text !== '') versions.push(toVersion(orphanRecord));
+  if (withText && orphanRecord.text) versions.push(toVersion(orphanRecord));
   return versions;
 }
 
 /**
- * The record a `text` decision writes: the base record with the accepted
- * text. Status, review flag and module tag stay the base's, so a manual
- * translation stays manual and an AI one stays AI. A text the person edited
- * is manual, and loses the Freeway serving details, which describe the AI
- * text it replaced. The run id is dropped because the accept, not that run,
- * put this text on the entry; history comes from the store's seeding.
+ * A record without its run id and history. The accept, not the run that
+ * wrote the text, puts a carried record on the target, and the target's
+ * history comes from the store's seeding.
+ */
+function carriedRecord(record: TranslationRecord): TranslationRecord {
+  const { runId, previousVersions, ...rest } = record;
+  return rest;
+}
+
+/**
+ * The record a `text` decision writes on its base record. A text the person
+ * edited is saved the way an editor save does it: manual and translated,
+ * with the review flag kept and without the Freeway serving details, which
+ * describe the AI text it replaced. Any other text keeps the base's status,
+ * review flag and module tag, so a manual translation stays manual and an AI
+ * one stays AI. A text equal to the base's was not really edited and keeps
+ * the base record, timestamp included.
  */
 function acceptedText(
   base: TranslationRecord,
@@ -109,18 +135,19 @@ function acceptedText(
   edited: boolean,
   now: number,
 ): TranslationRecord {
-  const { runId, previousVersions, ...rest } = base;
+  const carried = carriedRecord(base);
+  if (text === base.text) return carried;
+  if (!edited) return { ...carried, text, timestamp: now };
   const record: TranslationRecord = {
-    ...rest,
+    ...carried,
     text,
-    moduleId: edited ? 'manual' : base.moduleId,
-    timestamp: text === base.text ? base.timestamp : now,
+    status: 'translated',
+    moduleId: 'manual',
+    timestamp: now,
   };
-  if (edited) {
-    delete record.freewayTier;
-    delete record.freewayBelowTarget;
-    delete record.freewayBucketKey;
-  }
+  delete record.freewayTier;
+  delete record.freewayBelowTarget;
+  delete record.freewayBucketKey;
   return record;
 }
 
@@ -305,12 +332,19 @@ export class OrphanManager {
    *
    * Per language, with the orphan's record and the target's:
    * - `text` writes the text on the orphan's record (the target's when the
-   *   orphan has none). The orphan's prior versions, and its text when the
-   *   accepted text differs, are added to the target's history.
+   *   orphan has none); an edited text is saved as an editor save would be.
+   *   The orphan's prior versions, and its text when the accepted text
+   *   differs, are added to the target's history.
    * - `ai` writes the orphan's text flagged for review, so a reviewed record
    *   drops to translated because its source changed; an AI pass replaces it.
    * - `keep-target` keeps the target's record and adds the orphan's prior
    *   versions and text to its history, where they stay restorable.
+   *
+   * Every language the orphan has text in needs a decision. A missing one
+   * means the orphan changed after the review was loaded, and
+   * `OrphanReviewStaleError` is thrown before anything is written. An empty
+   * orphan record needs none; its prior versions are kept on the target's
+   * record for that language when there is one.
    *
    * Every written text gets a fresh LQA verdict, checked against the target
    * with its carried curation; a failing verdict never blocks the accept.
@@ -336,6 +370,14 @@ export class OrphanManager {
     }
     const previousTranslations = textsByLanguage(orphan);
     const currentTranslations = textsByLanguage(target);
+    const undecided = Object.keys(previousTranslations).filter(
+      (lang) => !Object.hasOwn(decisions, lang),
+    );
+    if (undecided.length > 0) {
+      throw new OrphanReviewStaleError(
+        `the review is out of date: no decision for the orphan's ${undecided.join(', ')} text`,
+      );
+    }
 
     const now = Date.now();
     const translations: Record<string, TranslationRecord> = {};
@@ -344,6 +386,18 @@ export class OrphanManager {
     const writtenTexts = new Map<string, string>();
     const aiLanguages: string[] = [];
     const patchedLanguages: string[] = [];
+    // Keeps the target's record, adding the orphan record's prior versions and
+    // its text, if it has one, to that record's history.
+    const keepTarget = (
+      lang: string,
+      targetRecord: TranslationRecord,
+      orphanRecord: TranslationRecord | undefined,
+    ): void => {
+      const seed = orphanHistory(orphanRecord, true);
+      if (seed.length === 0) return;
+      translations[lang] = targetRecord;
+      seedHistory[lang] = seed;
+    };
     for (const [lang, decision] of Object.entries(decisions)) {
       const orphanRecord = ownRecord(orphan, lang);
       const targetRecord = ownRecord(target, lang);
@@ -367,7 +421,11 @@ export class OrphanManager {
           if (!orphanRecord?.text) {
             throw new ValidationError(`the orphan has no ${lang} text to carry into an AI pass`);
           }
-          translations[lang] = { ...orphanRecord, needsReview: true, timestamp: now };
+          translations[lang] = {
+            ...carriedRecord(orphanRecord),
+            needsReview: true,
+            timestamp: now,
+          };
           seedHistory[lang] = orphanHistory(orphanRecord, false);
           writtenTexts.set(lang, orphanRecord.text);
           aiLanguages.push(lang);
@@ -378,16 +436,19 @@ export class OrphanManager {
           if (!targetRecord) {
             throw new ValidationError(`the target has no ${lang} translation to keep`);
           }
-          const seed = orphanHistory(orphanRecord, true);
-          if (seed.length > 0) {
-            translations[lang] = targetRecord;
-            seedHistory[lang] = seed;
-          }
+          keepTarget(lang, targetRecord, orphanRecord);
           break;
         }
         default:
           throw new ValidationError(`unknown decision for ${lang}`);
       }
+    }
+    // The orphan records still undecided are empty ones. Their prior versions
+    // go to the target's record for the language, or are dropped without one.
+    for (const [lang, orphanRecord] of Object.entries(orphan.translations)) {
+      if (Object.hasOwn(decisions, lang)) continue;
+      const targetRecord = ownRecord(target, lang);
+      if (targetRecord) keepTarget(lang, targetRecord, orphanRecord);
     }
 
     const curation = carriedCuration(orphan, target);
