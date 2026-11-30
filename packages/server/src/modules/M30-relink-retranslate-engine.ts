@@ -56,6 +56,7 @@ import {
   PSEUDO_LANGUAGE_CODE,
   RunStatusCode,
   editRatio,
+  isExcludedFromAi,
   toErrorMessage,
 } from '@zercade-dev/narn-shared';
 import {
@@ -254,7 +255,8 @@ function largeRewriteWarning(
 /**
  * The languages one request retranslates: those the entry already has a
  * translation for, narrowed to `request.languages` when given. A row marked as
- * not needing translation has nothing to retranslate. The synthetic
+ * not needing translation has nothing to retranslate, and neither has one
+ * excluded from every AI dispatch (ignored, or orphaned). The synthetic
  * pseudo-test language is bound two-way to the free pseudo module (M7's
  * carve-out), and this engine dispatches through the ONE module `selectModule`
  * resolved rather than routing per language, so it drops pseudo-test itself —
@@ -264,7 +266,7 @@ function largeRewriteWarning(
  * no longer lists still came from the source text that was edited.
  */
 function retranslateLanguages(entry: StringEntry, only: string[] | undefined): string[] {
-  if (entry.needsTranslation === false) return [];
+  if (entry.needsTranslation === false || isExcludedFromAi(entry)) return [];
   const wanted = only ? new Set(only) : undefined;
   return Object.entries(entry.translations)
     .filter(

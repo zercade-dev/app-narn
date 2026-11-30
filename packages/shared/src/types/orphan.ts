@@ -112,7 +112,7 @@ export interface OrphanBulkAcceptRequest {
 export interface OrphanBulkAcceptResult {
   accepted: string[];
   failed: Array<{ orphanId: string; status: number; error: string }>;
-  retranslateRunId?: string;
+  retranslateRunIds: string[];
   retranslateError?: string;
   judgeRunId?: string;
 }

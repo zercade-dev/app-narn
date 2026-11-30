@@ -11,7 +11,11 @@ import type { StringStore } from '../storage/types.js';
 import { getStringStore } from '../storage/registry.js';
 import { logger } from './M15-console-logger.js';
 import { lqaGate } from './M10-lqa-gate.js';
-import { EntryNotFoundError, ValidationError } from '../types/errors.js';
+import { EntryNotFoundError, OrphanReviewStaleError, ValidationError } from '../types/errors.js';
+
+// Defined with the other HTTP-mapped errors, so the error handler can answer it
+// without importing this module.
+export { OrphanReviewStaleError };
 
 function countTranslations(entry: StringEntry): number {
   let count = 0;
@@ -19,21 +23,6 @@ function countTranslations(entry: StringEntry): number {
     if (rec?.text && rec.text.length > 0) count += 1;
   }
   return count;
-}
-
-/**
- * An accept that gives no decision for one of the orphan's translations: the
- * orphan gained that text after the review was loaded. Nothing is written, so
- * the client can reload the review instead of the text being deleted along
- * with the orphan.
- */
-export class OrphanReviewStaleError extends Error {
-  readonly statusCode = 409;
-
-  constructor(message: string) {
-    super(message);
-    this.name = 'OrphanReviewStaleError';
-  }
 }
 
 /**
@@ -342,8 +331,10 @@ export class OrphanManager {
    *
    * Every language the orphan has text in needs a decision. A missing one
    * means the orphan changed after the review was loaded, and
-   * `OrphanReviewStaleError` is thrown before anything is written. An empty
-   * orphan record needs none; its prior versions are kept on the target's
+   * `OrphanReviewStaleError` is thrown before anything is written; so does an
+   * `ai` decision for a text the orphan no longer has, or a `keep-target`
+   * decision for a translation the target no longer has. An empty orphan
+   * record needs no decision; its prior versions are kept on the target's
    * record for that language when there is one.
    *
    * Every written text gets a fresh LQA verdict, checked against the target
@@ -418,8 +409,11 @@ export class OrphanManager {
           break;
         }
         case 'ai': {
+          // The review offers an AI pass only for a text the orphan has.
           if (!orphanRecord?.text) {
-            throw new ValidationError(`the orphan has no ${lang} text to carry into an AI pass`);
+            throw new OrphanReviewStaleError(
+              `the review is out of date: the orphan has no ${lang} text to carry into an AI pass`,
+            );
           }
           translations[lang] = {
             ...carriedRecord(orphanRecord),
@@ -433,8 +427,11 @@ export class OrphanManager {
         }
         case 'keep-target': {
           // Without a target record the orphan's text would have nowhere to go.
+          // The review offers to keep only a text the target has.
           if (!targetRecord) {
-            throw new ValidationError(`the target has no ${lang} translation to keep`);
+            throw new OrphanReviewStaleError(
+              `the review is out of date: the target has no ${lang} translation to keep`,
+            );
           }
           keepTarget(lang, targetRecord, orphanRecord);
           break;

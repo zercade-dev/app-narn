@@ -285,9 +285,10 @@ async function buildTranslationLqa(
  * later if the audit is ever expected to persist eligibility past every
  * collaborator leaving, but out of scope for a per-write-path check. The
  * `manualEditAuditEnabled` check short-circuits first, so the extra
- * `listMembers` query only runs when the flag is actually on.
+ * `listMembers` query only runs when the flag is actually on. Exported for the
+ * orphan accept, whose in-place edits are audited as editor saves are.
  */
-async function resolveRecordManualEdits(
+export async function resolveRecordManualEdits(
   projectId: string,
   project: Project,
   access: ProjectAccess,
