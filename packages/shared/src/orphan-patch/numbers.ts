@@ -18,12 +18,13 @@ const SCAN = new RegExp(String.raw`${SKIP_REGIONS}|(\d+(?:[.,${GROUP_SPACES}]\d+
 /*
  * A translation may write a number in any decimal-digit script and with any
  * locale's marks: the Arabic decimal and group marks, the Arabic comma, a Swiss
- * apostrophe, or a typed space of any width. Joining digit runs across all of
- * them keeps each such number one whole token, so part of a number (the 11 of
- * 11.5 written with an Arabic decimal mark, the 5 of "5 000") never reads as a
+ * apostrophe, a full-width comma or full stop, or a typed space of any width.
+ * Joining digit runs across all of them keeps each such number one whole token,
+ * so part of a number (the 11 of 11.5 written with an Arabic decimal mark, the 5
+ * of "5 000", the 1 of 1,500 written with a full-width comma) never reads as a
  * number of its own.
  */
-const LOCALIZED_SEPARATORS = String.raw`.,'\u2019\u060C\u066B\u066C\p{Zs}`;
+const LOCALIZED_SEPARATORS = String.raw`.,'\u2019\u060C\u066B\u066C\uFF0C\uFF0E\p{Zs}`;
 const LOCALIZED_SCAN = new RegExp(
   String.raw`${SKIP_REGIONS}|(\p{Nd}+(?:[${LOCALIZED_SEPARATORS}]\p{Nd}+)*)`,
   'gu',
@@ -98,21 +99,46 @@ function groupSeparatorFor(language: string): string {
 const isSpaceLike = (ch: string): boolean => ch === ' ' || ch === ' ' || ch === ' ';
 
 /**
- * The token as a plain decimal string ("1500", "2.50"): the language's group
- * separator is dropped and any other separator is a decimal point, so a chained
- * token such as "1.2.3" keeps two points and has no value.
+ * The token as a plain decimal string ("1500", "2.50"), or undefined when it is
+ * not a well-formed number in the language. The language's group separator
+ * counts only between well-formed groups (one to three digits, then groups of
+ * exactly three), so "1,5" in English is not fifteen. Any other separator is the
+ * decimal point, which may appear once, after every group separator, so a
+ * chained token such as "1.2.3" has no value either.
  */
-export function toPlainDecimal(token: string, language: string): string {
+export function toPlainDecimal(token: string, language: string): string | undefined {
   const group = groupSeparatorFor(language);
-  let normalized = '';
+  const isGroup = (ch: string): boolean => ch === group || (isSpaceLike(ch) && isSpaceLike(group));
+  const runs = [''];
+  const marks: string[] = [];
   for (const ch of token) {
-    if (ch >= '0' && ch <= '9') normalized += ch;
-    else if (ch === group || (isSpaceLike(ch) && isSpaceLike(group))) continue;
-    else normalized += '.';
+    if (ch >= '0' && ch <= '9') runs[runs.length - 1] += ch;
+    else {
+      marks.push(ch);
+      runs.push('');
+    }
   }
-  return normalized;
+  if (runs.some((run) => run === '')) return undefined;
+  const point = marks.findIndex((mark) => !isGroup(mark));
+  if (point !== -1 && point !== marks.length - 1) return undefined;
+  const groups = point === -1 ? marks.length : point;
+  const integerRuns = runs.slice(0, groups + 1);
+  if (groups > 0 && integerRuns.some((run, i) => (i === 0 ? run.length > 3 : run.length !== 3))) {
+    return undefined;
+  }
+  const integer = integerRuns.join('');
+  return point === -1 ? integer : `${integer}.${runs[runs.length - 1]}`;
+}
+
+/** A plain decimal string without leading zeros or trailing fraction zeros, so equal values compare equal ("2.0" and "02" are both "2"). */
+export function canonicalDecimal(decimal: string): string {
+  const [integer = '', fraction = ''] = decimal.split('.');
+  const digits = integer.replace(/^0+(?=\d)/, '');
+  const trimmed = fraction.replace(/0+$/, '');
+  return trimmed === '' ? digits : `${digits}.${trimmed}`;
 }
 
 export function parseNumber(token: string, language: string): number {
-  return Number(toPlainDecimal(token, language));
+  const decimal = toPlainDecimal(token, language);
+  return decimal === undefined ? Number.NaN : Number(decimal);
 }

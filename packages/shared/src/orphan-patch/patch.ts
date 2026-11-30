@@ -1,6 +1,12 @@
 import type { NumberChange, PatchFailureReason } from '../types/orphan.js';
-import { findLocalizedNumberTokens, type NumberToken } from './numbers.js';
 import {
+  canonicalDecimal,
+  findLocalizedNumberTokens,
+  toPlainDecimal,
+  type NumberToken,
+} from './numbers.js';
+import {
+  exactDecimal,
   pluralCategory,
   rewriteSpelling,
   spellingStyles,
@@ -18,15 +24,22 @@ export interface PatchInput {
 export type PatchOutcome =
   { verdict: 'patched'; text: string } | { verdict: 'ai'; reason: PatchFailureReason };
 
-/** Every occurrence of one old source value, and the single new value they all become. */
-interface ValueGroup {
-  from: string;
+/** Every occurrence of one changed number in the old source, and the single new text they all become. */
+interface ChangedNumber {
+  /** The number's old texts as the source wrote them; "2" and "2.0" are one number. */
+  froms: string[];
   to: string;
   occurrences: number;
   matches: NumberToken[];
 }
 
 const ai = (reason: PatchFailureReason): PatchOutcome => ({ verdict: 'ai', reason });
+
+/** Occurrences are one number when their values are equal; a token with no value equals only its own text. */
+function valueKey(token: string, language: string): string {
+  const decimal = toPlainDecimal(token, language);
+  return decimal === undefined ? `text:${token}` : `value:${canonicalDecimal(decimal)}`;
+}
 
 /**
  * Swaps the changed numbers of a numbers-only source change into one language's
@@ -44,44 +57,63 @@ export function proposePatch(input: PatchInput): PatchOutcome {
     changeAt.set(index, to);
   }
 
-  // All occurrences of a value must become one new value; an unchanged occurrence stays itself.
-  const groups = new Map<string, ValueGroup>();
+  // Occurrences are grouped by value, so a translation's "2" may be the source's "2" or its "2.0".
+  // If one occurrence of a number changes, every occurrence must change to the same new text.
+  const byValue = new Map<string, Array<{ from: string; to: string }>>();
   for (const [index, from] of oldSourceNumbers.entries()) {
-    const to = changeAt.get(index) ?? from;
-    const group = groups.get(from);
-    if (group === undefined) groups.set(from, { from, to, occurrences: 1, matches: [] });
-    else if (group.to !== to) return ai('ambiguous');
-    else group.occurrences++;
+    const key = valueKey(from, sourceLanguage);
+    const occurrences = byValue.get(key) ?? [];
+    occurrences.push({ from, to: changeAt.get(index) ?? from });
+    byValue.set(key, occurrences);
   }
-  const changed = [...groups.values()].filter((g) => g.to !== g.from);
-  const unchanged = [...groups.values()].filter((g) => g.to === g.from);
+  const changed: ChangedNumber[] = [];
+  const unchanged: string[][] = [];
+  for (const occurrences of byValue.values()) {
+    const froms = [...new Set(occurrences.map((o) => o.from))];
+    const moved = occurrences.filter((o) => o.to !== o.from);
+    if (moved.length === 0) {
+      unchanged.push(froms);
+      continue;
+    }
+    const [first] = moved;
+    if (first === undefined || moved.length !== occurrences.length) return ai('ambiguous');
+    if (moved.some((o) => o.to !== first.to)) return ai('ambiguous');
+    changed.push({ froms, to: first.to, occurrences: occurrences.length, matches: [] });
+  }
 
   for (const g of changed) {
-    const before = pluralCategory(g.from, sourceLanguage, targetLanguage);
-    if (before !== pluralCategory(g.to, sourceLanguage, targetLanguage)) {
-      return ai('plural-crossing');
+    for (const from of g.froms) {
+      // A number with no exact value has no known plural form and is never rewritten.
+      if (
+        exactDecimal(from, sourceLanguage) === undefined ||
+        exactDecimal(g.to, sourceLanguage) === undefined ||
+        pluralCategory(from, sourceLanguage, targetLanguage) !==
+          pluralCategory(g.to, sourceLanguage, targetLanguage)
+      ) {
+        return ai('plural-crossing');
+      }
     }
   }
 
   const styleCache = new Map<string, SpellingStyle[]>();
-  const stylesOf = (g: ValueGroup): SpellingStyle[] => {
-    let styles = styleCache.get(g.from);
+  const stylesOf = (from: string): SpellingStyle[] => {
+    let styles = styleCache.get(from);
     if (styles === undefined) {
-      styles = spellingStyles(g.from, sourceLanguage, targetLanguage);
-      styleCache.set(g.from, styles);
+      styles = spellingStyles(from, sourceLanguage, targetLanguage);
+      styleCache.set(from, styles);
     }
     return styles;
   };
-  const isSpellingOf = (token: NumberToken, g: ValueGroup): boolean =>
-    stylesOf(g).some((s) => s.spelling === token.value);
+  const spellsAny = (froms: string[], token: NumberToken): boolean =>
+    froms.some((from) => stylesOf(from).some((s) => s.spelling === token.value));
 
   // Whole tokens only, so 25 is never found inside 125, nor 1 inside 1.000.
   for (const token of findLocalizedNumberTokens(oldTranslation)) {
-    const claimants = changed.filter((g) => isSpellingOf(token, g));
+    const claimants = changed.filter((g) => spellsAny(g.froms, token));
     const [owner] = claimants;
     if (owner === undefined) continue;
-    // A token that could be the occurrence of another source value cannot be placed.
-    if (claimants.length > 1 || unchanged.some((g) => isSpellingOf(token, g))) {
+    // A token that could be the occurrence of another source number cannot be placed.
+    if (claimants.length > 1 || unchanged.some((froms) => spellsAny(froms, token))) {
       return ai('ambiguous');
     }
     owner.matches.push(token);
@@ -89,11 +121,12 @@ export function proposePatch(input: PatchInput): PatchOutcome {
   if (changed.some((g) => g.matches.length === 0)) return ai('spelling-not-found');
   if (changed.some((g) => g.matches.length !== g.occurrences)) return ai('count-mismatch');
 
-  // Each match is written in the style that produced its spelling; styles that would write it differently are a doubt.
+  // Each match is written in the style that produced its spelling; any doubt about that is ambiguity.
   const edits: Array<{ token: NumberToken; text: string }> = [];
   for (const g of changed) {
+    const styles = g.froms.flatMap(stylesOf);
     for (const token of g.matches) {
-      const text = rewriteSpelling(stylesOf(g), token.value, g.to, sourceLanguage);
+      const text = rewriteSpelling(styles, token.value, g.to, sourceLanguage, targetLanguage);
       if (text === undefined) return ai('ambiguous');
       edits.push({ token, text });
     }

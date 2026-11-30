@@ -1,4 +1,4 @@
-import { parseNumber, toPlainDecimal } from './numbers.js';
+import { canonicalDecimal, toPlainDecimal } from './numbers.js';
 
 /** Extra numbering systems a target language may write digits in; `latn` is always tried. Keyed by primary subtag. */
 export const NATIVE_DIGIT_SYSTEMS: Readonly<Record<string, readonly string[]>> = {
@@ -35,9 +35,7 @@ function makeFormat(language: string, options: Intl.NumberFormatOptions): Intl.N
 
 /** Intl writes at most this many fraction digits. */
 const MAX_FRACTION_DIGITS = 100;
-const PLAIN_DECIMAL = /^\d+(?:\.\d+)?$/;
 const DIGIT = /\p{Nd}/u;
-const ONLY_DIGITS = /^\p{Nd}+$/u;
 
 function fractionDigits(decimal: string): number {
   const point = decimal.indexOf('.');
@@ -45,14 +43,15 @@ function fractionDigits(decimal: string): number {
 }
 
 /**
- * The token's exact value as a plain decimal string, or undefined when Intl
- * cannot write it exactly: a chained token such as "1.2.3", a value beyond the
- * floating-point range (which Intl writes as ∞), or more fraction digits than
- * Intl accepts.
+ * The token's exact value as a plain decimal string, or undefined when it has
+ * none Intl can write: a token that is not a well-formed number in the language
+ * (a chained "1.2.3", or a group mark between digits that are not groups of
+ * three), a value beyond the floating-point range (which Intl writes as ∞), or
+ * more fraction digits than Intl accepts.
  */
-function exactDecimal(token: string, language: string): string | undefined {
+export function exactDecimal(token: string, language: string): string | undefined {
   const decimal = toPlainDecimal(token, language);
-  if (!PLAIN_DECIMAL.test(decimal) || !Number.isFinite(Number(decimal))) return undefined;
+  if (decimal === undefined || !Number.isFinite(Number(decimal))) return undefined;
   return fractionDigits(decimal) <= MAX_FRACTION_DIGITS ? decimal : undefined;
 }
 
@@ -132,45 +131,64 @@ function withoutGrouping(rendered: string, fractionDigitCount: number): string {
 }
 
 /**
- * Writes `newToken` the way a translation wrote `spelling`. Every style that
- * spells the old token as `spelling` is a reading of how the translator wrote
- * it, and they must agree on the new text. Renderings that are each correct in
- * the target locale may differ in grouping alone: German "0,125" cannot show
- * whether grouping was on, and "2.000" and "2000" are both correct German; the
- * first style's rendering is used. Any other disagreement, such as the source's
- * "2.5" against German "2,5", or the source's "1,000", which German reads as
- * one, is a doubt and gives undefined.
+ * Writes `newToken` the way a translation wrote `spelling`, or gives undefined
+ * when that is in doubt. A new token with no exact value is never written. Every
+ * style that spells the old token as `spelling` is a reading of how the
+ * translator wrote it. The target locale's own formats are right by
+ * construction; the source's spelling and the plain form must read back as the
+ * new value in the target language, so a copied "1.125" that German reads as
+ * 1125 is a doubt. The readings must then agree, except in grouping alone:
+ * German "0,125" cannot show whether grouping was on, and "2.000" and "2000" are
+ * both correct German, so the first reading is used. Any other disagreement,
+ * such as the source's "2.5" against German "2,5", is a doubt.
  */
 export function rewriteSpelling(
   styles: SpellingStyle[],
   spelling: string,
   newToken: string,
   sourceLanguage: string,
+  targetLanguage: string,
 ): string | undefined {
-  const renders = styles.filter((s) => s.spelling === spelling).map((s) => s.render(newToken));
-  const [first] = renders;
-  if (first === undefined || renders.every((r) => r === first)) return first;
-  const localized = new Set(styles.filter((s) => s.localized).map((s) => s.render(newToken)));
-  if (!renders.every((r) => localized.has(r) || ONLY_DIGITS.test(r))) return undefined;
   const decimal = exactDecimal(newToken, sourceLanguage);
   if (decimal === undefined) return undefined;
+  const value = canonicalDecimal(decimal);
+  const renders: string[] = [];
+  for (const style of styles) {
+    if (style.spelling !== spelling) continue;
+    const rendered = style.render(newToken);
+    if (!style.localized) {
+      const readBack = toPlainDecimal(rendered, targetLanguage);
+      if (readBack === undefined || canonicalDecimal(readBack) !== value) return undefined;
+    }
+    renders.push(rendered);
+  }
+  const [first] = renders;
+  if (first === undefined) return undefined;
   const digits = fractionDigits(decimal);
   const shape = withoutGrouping(first, digits);
   return renders.every((r) => withoutGrouping(r, digits) === shape) ? first : undefined;
 }
 
+/**
+ * The token's plural category in the target language. Visible fraction digits
+ * count, as in CLDR: English "1" is one but "1.0" is other. A token with no
+ * value is other.
+ */
 export function pluralCategory(
   token: string,
   sourceLanguage: string,
   targetLanguage: string,
 ): Intl.LDMLPluralRule {
-  const value = parseNumber(token, sourceLanguage);
+  const decimal = toPlainDecimal(token, sourceLanguage);
+  const value = decimal === undefined ? Number.NaN : Number(decimal);
+  const minimumFractionDigits =
+    decimal === undefined ? 0 : Math.min(fractionDigits(decimal), MAX_FRACTION_DIGITS);
   let rules: Intl.PluralRules;
   try {
-    rules = new Intl.PluralRules(targetLanguage);
+    rules = new Intl.PluralRules(targetLanguage, { minimumFractionDigits });
   } catch (err) {
     if (!(err instanceof RangeError)) throw err;
-    rules = new Intl.PluralRules('en');
+    rules = new Intl.PluralRules('en', { minimumFractionDigits });
   }
   return rules.select(value);
 }
