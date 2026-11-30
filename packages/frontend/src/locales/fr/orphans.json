@@ -55,6 +55,31 @@
     "candidatesError": "Impossible de charger les entr\u00e9es candidates",
     "aiRetranslateStarted": "Retraduction IA d\u00e9marr\u00e9e \u2014 voir l\u2019onglet Activit\u00e9",
     "aiRetranslateSkipped": "Réaffecté, mais non retraduit : cette ligne est marquée comme n’ayant pas besoin de traduction",
-    "aiRetranslateUnavailable": "R\u00e9affect\u00e9, mais la retraduction IA n\u2019a pas pu d\u00e9marrer (aucun module compatible IA disponible)"
+    "aiRetranslateUnavailable": "R\u00e9affect\u00e9, mais la retraduction IA n\u2019a pas pu d\u00e9marrer (aucun module compatible IA disponible)",
+    "acceptError": "Impossible d\u2019accepter l\u2019orphelin",
+    "changeTargetError": "Impossible de changer d\u2019entr\u00e9e cible",
+    "reviewStale": "Cet orphelin ou son entr\u00e9e cible a chang\u00e9\u00a0; la liste a \u00e9t\u00e9 recharg\u00e9e",
+    "bulkAccepted_one": "{{count}} orphelin accept\u00e9",
+    "bulkAccepted_other": "{{count}} orphelins accept\u00e9s",
+    "bulkAcceptFailed_one": "{{count}} orphelin n\u2019a pas pu \u00eatre accept\u00e9\u00a0; la liste a \u00e9t\u00e9 recharg\u00e9e",
+    "bulkAcceptFailed_other": "{{count}} orphelins n\u2019ont pas pu \u00eatre accept\u00e9s\u00a0; la liste a \u00e9t\u00e9 recharg\u00e9e",
+    "aiReviewStarted": "Revue IA d\u00e9marr\u00e9e \u2014 voir l\u2019onglet Activit\u00e9",
+    "aiRetranslateNotStarted": "La retraduction IA n\u2019a pas pu d\u00e9marrer\u00a0; les traductions concern\u00e9es sont signal\u00e9es pour r\u00e9vision"
+  },
+  "queue": {
+    "label": "File des orphelins",
+    "searchPlaceholder": "Rechercher par texte source ou cl\u00e9\u2026",
+    "noResults": "Aucun orphelin ne correspond \u00e0 votre recherche",
+    "selectForDelete": "S\u00e9lectionner pour suppression",
+    "groups": {
+      "numbersOnly": "Nombres uniquement",
+      "textChanged": "Texte modifi\u00e9",
+      "noMatch": "Aucune correspondance",
+      "notPaired": "Appariement en attente"
+    },
+    "sameKey": "m\u00eame cl\u00e9",
+    "translationCount_one": "{{count}} traduction",
+    "translationCount_other": "{{count}} traductions",
+    "noTranslations": "aucune traduction"
   }
 }

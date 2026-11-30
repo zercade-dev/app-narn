@@ -55,6 +55,31 @@
     "candidatesError": "No se pudieron cargar las entradas candidatas",
     "aiRetranslateStarted": "Retraducción IA iniciada — consulta la pestaña Actividad",
     "aiRetranslateSkipped": "Reasignado, pero sin retraducir: esta fila está marcada como que no necesita traducción",
-    "aiRetranslateUnavailable": "Reasignado, pero la retraducción IA no pudo iniciarse (no hay ningún módulo con IA disponible)"
+    "aiRetranslateUnavailable": "Reasignado, pero la retraducción IA no pudo iniciarse (no hay ningún módulo con IA disponible)",
+    "acceptError": "No se pudo aceptar la huérfana",
+    "changeTargetError": "No se pudo cambiar la entrada destino",
+    "reviewStale": "Esta huérfana o su entrada destino cambió; se recargó la lista",
+    "bulkAccepted_one": "{{count}} huérfana aceptada",
+    "bulkAccepted_other": "{{count}} huérfanas aceptadas",
+    "bulkAcceptFailed_one": "No se pudo aceptar {{count}} huérfana; se recargó la lista",
+    "bulkAcceptFailed_other": "No se pudieron aceptar {{count}} huérfanas; se recargó la lista",
+    "aiReviewStarted": "Revisión IA iniciada — consulta la pestaña Actividad",
+    "aiRetranslateNotStarted": "La retraducción IA no pudo iniciarse; las traducciones afectadas quedan marcadas para revisión"
+  },
+  "queue": {
+    "label": "Cola de huérfanas",
+    "searchPlaceholder": "Buscar por texto de origen o clave…",
+    "noResults": "Ninguna huérfana coincide con tu búsqueda",
+    "selectForDelete": "Seleccionar para eliminar",
+    "groups": {
+      "numbersOnly": "Solo números",
+      "textChanged": "Texto cambiado",
+      "noMatch": "Sin coincidencia",
+      "notPaired": "Aún sin emparejar"
+    },
+    "sameKey": "misma clave",
+    "translationCount_one": "{{count}} traducción",
+    "translationCount_other": "{{count}} traducciones",
+    "noTranslations": "sin traducciones"
   }
 }

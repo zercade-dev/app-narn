@@ -55,6 +55,31 @@
     "candidatesError": "Yeniden bağlama adayları yüklenemedi",
     "aiRetranslateStarted": "Yapay zekâ ile yeniden çeviri başlatıldı — Etkinlik sekmesine bakın",
     "aiRetranslateSkipped": "Yeniden bağlandı, ancak yeniden çevrilmedi: bu satır çeviri gerektirmiyor olarak işaretli",
-    "aiRetranslateUnavailable": "Yeniden bağlandı, ancak yapay zekâ ile yeniden çeviri başlatılamadı (yapay zekâ yeteneği olan modül yok)"
+    "aiRetranslateUnavailable": "Yeniden bağlandı, ancak yapay zekâ ile yeniden çeviri başlatılamadı (yapay zekâ yeteneği olan modül yok)",
+    "acceptError": "Yetim kabul edilemedi",
+    "changeTargetError": "Hedef girdi değiştirilemedi",
+    "reviewStale": "Bu yetim veya hedef girdisi değişti; liste yeniden yüklendi",
+    "bulkAccepted_one": "{{count}} yetim kabul edildi",
+    "bulkAccepted_other": "{{count}} yetim kabul edildi",
+    "bulkAcceptFailed_one": "{{count}} yetim kabul edilemedi; liste yeniden yüklendi",
+    "bulkAcceptFailed_other": "{{count}} yetim kabul edilemedi; liste yeniden yüklendi",
+    "aiReviewStarted": "Yapay zekâ incelemesi başlatıldı — Etkinlik sekmesine bakın",
+    "aiRetranslateNotStarted": "Yapay zekâ ile yeniden çeviri başlatılamadı; ilgili çeviriler inceleme için işaretlendi"
+  },
+  "queue": {
+    "label": "Yetim kuyruğu",
+    "searchPlaceholder": "Kaynak metne veya anahtara göre arayın…",
+    "noResults": "Aramanızla eşleşen yetim yok",
+    "selectForDelete": "Silmek için seç",
+    "groups": {
+      "numbersOnly": "Yalnızca sayılar",
+      "textChanged": "Metin değişti",
+      "noMatch": "Eşleşme yok",
+      "notPaired": "Henüz eşlenmedi"
+    },
+    "sameKey": "aynı anahtar",
+    "translationCount_one": "{{count}} çeviri",
+    "translationCount_other": "{{count}} çeviri",
+    "noTranslations": "çeviri yok"
   }
 }

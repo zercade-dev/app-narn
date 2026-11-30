@@ -95,13 +95,15 @@ Rows raised since the last resolution. **Check both resolutions below before add
 term settled there is settled, and re-raising it costs the next resolution a re-reading of
 an argument already made.
 
-**The queue is empty.** Every row it held was ruled on in the guide-wave resolution
+**Every row this queue held before 2026-11-30 was ruled on** in the guide-wave resolution
 immediately below, together with thirteen terms that later waves raised and never filed here
-and two from the cloud sign-in strings. Add the next one here.
+and two from the cloud sign-in strings. The rows below were raised since; add the next one
+after them.
 
 | Proposed term | Key that motivated it | Locale | Rendering used | Raised by |
 | --- | --- | --- | --- | --- |
-| _(none open)_ | | | | |
+| **accept (an orphan's pairing)** — the Orphans review action that relinks an orphan onto the entry it became and writes the translations decided for it. It is neither *approve* (storing into translation memory) nor *apply* (a suggestion), and the three verbs must stay apart wherever they meet. In German the plain *eine Waise annehmen* reads as adopting a child, so the object there is the pairing rather than the orphan. | `orphans:toast.bulkAccepted_other` ("{{count}} orphans accepted"), `orphans:toast.acceptError`, `orphans:toast.bulkAcceptFailed_other` | all 14 | `de` *annehmen*, with *Zuordnung* as its object; `es` *aceptar*; `fr` *accepter*; `id` *menerima*; `it` *accettare*; `ja` 確定, with 対応付け as its object; `ko` 수락; `pt-br` *aceitar*; `ru` *принять*; `th` ยอมรับ; `tr` *kabul et*; `vi` *chấp nhận*; `zh-hans` 接受; `zh-hant` 接受 | orphan review workspace, 2026-11-30 |
+| **pairing / target (the entry an orphan became)** — the live entry the Orphans review pairs an orphan with, and the pairing itself. The queue keeps orphans whose pairing was not evaluated yet apart from those evaluated with no match, so "not paired yet" has to stay distinguishable from "no match". In `vi` the compositional *mục đích* (target entry) reads as "purpose", so the target is named as the entry paired with the orphan. | `orphans:queue.groups.notPaired` ("Not paired yet"), `orphans:toast.reviewStale`, `orphans:toast.changeTargetError` | all 14 | pairing / target: `de` *zuordnen* / *Zieleintrag*; `es` *emparejar* / *entrada destino*; `fr` *appariement* / *entrée cible*; `id` *dipasangkan* / *entri tujuan*; `it` *abbinare* / *voce di destinazione*; `ja` 対応付け / 対象のエントリ; `ko` 짝짓다 / 대상 항목; `pt-br` *pareamento* / *entrada de destino*; `ru` *пара* / *целевая запись*; `th` จับคู่ / รายการปลายทาง; `tr` *eşlenmek* / *hedef girdi*; `vi` *ghép cặp* / *mục được ghép*; `zh-hans` 配对 / 目标条目; `zh-hant` 配對 / 目標條目 | orphan review workspace, 2026-11-30 |
 
 ### Resolution — wave 2 to the guide wave (2026-08-13)
 

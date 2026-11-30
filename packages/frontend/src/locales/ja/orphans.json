@@ -54,6 +54,28 @@
     "candidatesError": "再リンクの候補を読み込めませんでした",
     "aiRetranslateStarted": "AIによる再翻訳を開始しました。アクティビティタブで確認できます",
     "aiRetranslateSkipped": "再リンクしましたが、再翻訳はしていません。この行は翻訳不要とマークされています",
-    "aiRetranslateUnavailable": "再リンクしましたが、AIによる再翻訳を開始できませんでした（AIに対応したモジュールがありません）"
+    "aiRetranslateUnavailable": "再リンクしましたが、AIによる再翻訳を開始できませんでした（AIに対応したモジュールがありません）",
+    "acceptError": "対応付けを確定できませんでした",
+    "changeTargetError": "対象のエントリを変更できませんでした",
+    "reviewStale": "この孤立エントリまたは対象のエントリが変更されました。リストを再読み込みしました",
+    "bulkAccepted_other": "孤立エントリ{{count}}件の対応付けを確定しました",
+    "bulkAcceptFailed_other": "孤立エントリ{{count}}件の対応付けを確定できませんでした。リストを再読み込みしました",
+    "aiReviewStarted": "AIレビューを開始しました。アクティビティタブで確認できます",
+    "aiRetranslateNotStarted": "AIによる再翻訳を開始できませんでした。対象の翻訳は要レビューにしました"
+  },
+  "queue": {
+    "label": "孤立エントリのキュー",
+    "searchPlaceholder": "原文またはキーで検索…",
+    "noResults": "検索条件に一致する孤立エントリはありません",
+    "selectForDelete": "削除対象として選択する",
+    "groups": {
+      "numbersOnly": "数値のみ",
+      "textChanged": "テキスト変更",
+      "noMatch": "一致なし",
+      "notPaired": "対応付け待ち"
+    },
+    "sameKey": "同じキー",
+    "translationCount_other": "翻訳{{count}}件",
+    "noTranslations": "翻訳なし"
   }
 }

@@ -55,6 +55,31 @@
     "candidatesError": "Kandidaten für die Neuverknüpfung konnten nicht geladen werden",
     "aiRetranslateStarted": "KI-Neuübersetzung gestartet — siehe Tab Aktivität",
     "aiRetranslateSkipped": "Neu verknüpft, aber nicht neu übersetzt: Diese Zeile ist als nicht übersetzungsbedürftig markiert",
-    "aiRetranslateUnavailable": "Neu verknüpft, aber die KI-Neuübersetzung konnte nicht gestartet werden (kein KI-fähiges Modul verfügbar)"
+    "aiRetranslateUnavailable": "Neu verknüpft, aber die KI-Neuübersetzung konnte nicht gestartet werden (kein KI-fähiges Modul verfügbar)",
+    "acceptError": "Zuordnung konnte nicht angenommen werden",
+    "changeTargetError": "Zieleintrag konnte nicht gewechselt werden",
+    "reviewStale": "Diese Waise oder ihr Zieleintrag hat sich geändert; die Liste wurde neu geladen",
+    "bulkAccepted_one": "{{count}} Zuordnung angenommen",
+    "bulkAccepted_other": "{{count}} Zuordnungen angenommen",
+    "bulkAcceptFailed_one": "{{count}} Zuordnung konnte nicht angenommen werden; die Liste wurde neu geladen",
+    "bulkAcceptFailed_other": "{{count}} Zuordnungen konnten nicht angenommen werden; die Liste wurde neu geladen",
+    "aiReviewStarted": "KI-Review gestartet — siehe Tab Aktivität",
+    "aiRetranslateNotStarted": "KI-Neuübersetzung konnte nicht gestartet werden; die betroffenen Übersetzungen sind als zu prüfen markiert"
+  },
+  "queue": {
+    "label": "Waisen-Warteschlange",
+    "searchPlaceholder": "Nach Quelltext oder Schlüssel suchen…",
+    "noResults": "Keine Waisen entsprechen deiner Suche",
+    "selectForDelete": "Zum Löschen auswählen",
+    "groups": {
+      "numbersOnly": "Nur Zahlen geändert",
+      "textChanged": "Text geändert",
+      "noMatch": "Kein Treffer",
+      "notPaired": "Noch nicht zugeordnet"
+    },
+    "sameKey": "gleicher Schlüssel",
+    "translationCount_one": "{{count}} Übersetzung",
+    "translationCount_other": "{{count}} Übersetzungen",
+    "noTranslations": "keine Übersetzungen"
   }
 }

@@ -40,7 +40,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | project | projet | Masculine. |
 | workspace | espace de travail | Masculine; always the full phrase, so it never collapses into *projet*. |
 | entry | texte | What the shipped French counts in narration and in the failure lines; kept for every new log line. |
-| source text |  |  |
+| source text | texte source | Masculine. `orphans:queue.searchPlaceholder` is "Rechercher par texte source ou clé…". |
 | translation | traduction | Feminine. Already used throughout the shipped `strings` and `review` namespaces; the tab label is the plural "Traductions". The verb is "traduire", and "re-translate" is "retraduire" (`review:retranslate`). |
 | source label |  |  |
 | achievement |  |  |
@@ -54,11 +54,11 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | Pseudo Test |  |  |
 | run | exécution | Feminine. Already shipped: `batch:cancelRun` "Annuler l'exécution", `batch:runCancelled` "Exécution annulée :", `logs:translation.runQueued` "Exécution de traduction en file d'attente — position {{position}}." Noun only — never the anglicism "un run" (see `style/fr.md`); the verbs stay "traduire", "lancer", "générer". The Activity tab that lists runs is "Activité", a separate term. |
 | revert | annuler | Verb on the control; the badge and the toast agree the participle (*annulée*, *annulées*). The narration uses the noun *annulation*. |
-| Activity |  |  |
+| Activity | Activité | The tab label `strings:tabs.runs`; toasts point at it as "l’onglet Activité" (`orphans:toast.aiReviewStarted`). |
 | log |  |  |
 | batch | lot | Masculine. Already shipped: `config:module.batchMode` "Mode de lot", `config:batchGroupingLabel` "Regroupement des lots", `config:batchGroupingDescription` "…dans le même lot…". Keep it distinct from *run* ("exécution"), which contains several lots, and do not reuse "lot" for bulk operations over selected rows. |
 | batch grouping |  |  |
-| AI review |  |  |
+| AI review | revue IA | Feminine, so a participle agrees with it: `orphans:toast.aiReviewStarted` is "Revue IA démarrée — voir l’onglet Activité". The run badge `strings:runs.judgeBadge` is "Revue IA". |
 | judge |  |  |
 | source review |  |  |
 | finding |  |  |
@@ -99,7 +99,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | approve |  |  |
 | category |  |  |
 | tone |  |  |
-| orphan |  |  |
+| orphan | orphelin | Masculine: `orphans:title` is "Orphelins" and `orphans:toast.deleted` is "Orphelin supprimé". |
 | relink | réaffecter | Verb; the narration uses the participle *réaffecté*. |
 | backup | sauvegarde | Feminine. |
 | snapshot |  |  |

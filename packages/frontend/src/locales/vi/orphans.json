@@ -54,6 +54,28 @@
     "candidatesError": "Không tải được danh sách ứng viên để liên kết lại",
     "aiRetranslateStarted": "Đã bắt đầu lượt AI dịch lại — xem ở tab Hoạt động",
     "aiRetranslateSkipped": "Đã liên kết lại nhưng không dịch lại: hàng này được đánh dấu là không cần dịch",
-    "aiRetranslateUnavailable": "Đã liên kết lại, nhưng lượt AI dịch lại không bắt đầu được (không có mô-đun nào dùng được AI)"
+    "aiRetranslateUnavailable": "Đã liên kết lại, nhưng lượt AI dịch lại không bắt đầu được (không có mô-đun nào dùng được AI)",
+    "acceptError": "Không chấp nhận được mục mồ côi",
+    "changeTargetError": "Không đổi được mục được ghép cặp",
+    "reviewStale": "Mục mồ côi này hoặc mục được ghép với nó đã thay đổi; danh sách đã được tải lại",
+    "bulkAccepted_other": "Đã chấp nhận {{count}} mục mồ côi",
+    "bulkAcceptFailed_other": "Không chấp nhận được {{count}} mục mồ côi; danh sách đã được tải lại",
+    "aiReviewStarted": "Đã bắt đầu lượt rà soát AI — xem ở tab Hoạt động",
+    "aiRetranslateNotStarted": "Không bắt đầu được lượt AI dịch lại; các bản dịch liên quan được gắn cờ để duyệt"
+  },
+  "queue": {
+    "label": "Hàng chờ mục mồ côi",
+    "searchPlaceholder": "Tìm theo văn bản nguồn hoặc khóa…",
+    "noResults": "Không có mục mồ côi nào khớp với tìm kiếm của bạn",
+    "selectForDelete": "Chọn để xóa",
+    "groups": {
+      "numbersOnly": "Chỉ đổi con số",
+      "textChanged": "Văn bản đã đổi",
+      "noMatch": "Không có mục khớp",
+      "notPaired": "Chưa ghép cặp"
+    },
+    "sameKey": "cùng khóa",
+    "translationCount_other": "{{count}} bản dịch",
+    "noTranslations": "không có bản dịch"
   }
 }

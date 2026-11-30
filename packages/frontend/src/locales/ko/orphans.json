@@ -54,6 +54,28 @@
     "candidatesError": "재연결 후보를 불러오지 못했어요",
     "aiRetranslateStarted": "AI 재번역을 시작했어요 — 활동 탭에서 확인하세요",
     "aiRetranslateSkipped": "재연결했지만 재번역하지 않았어요. 이 행은 번역이 필요 없다고 표시되어 있어요",
-    "aiRetranslateUnavailable": "재연결했지만 AI 재번역을 시작하지 못했어요(사용할 수 있는 AI 모듈이 없어요)"
+    "aiRetranslateUnavailable": "재연결했지만 AI 재번역을 시작하지 못했어요(사용할 수 있는 AI 모듈이 없어요)",
+    "acceptError": "미연결 항목을 수락하지 못했어요",
+    "changeTargetError": "대상 항목을 바꾸지 못했어요",
+    "reviewStale": "이 미연결 항목이나 대상 항목이 바뀌었어요. 목록을 다시 불러왔어요",
+    "bulkAccepted_other": "미연결 항목 {{count}}개를 수락했어요",
+    "bulkAcceptFailed_other": "미연결 항목 {{count}}개를 수락하지 못했어요. 목록을 다시 불러왔어요",
+    "aiReviewStarted": "AI 검토를 시작했어요 — 활동 탭에서 확인하세요",
+    "aiRetranslateNotStarted": "AI 재번역을 시작하지 못했어요. 해당 번역은 검토 필요로 표시했어요"
+  },
+  "queue": {
+    "label": "미연결 항목 대기열",
+    "searchPlaceholder": "원문 또는 키로 검색…",
+    "noResults": "검색과 일치하는 미연결 항목이 없어요",
+    "selectForDelete": "삭제 대상으로 선택하기",
+    "groups": {
+      "numbersOnly": "숫자만 변경",
+      "textChanged": "텍스트 변경",
+      "noMatch": "일치 없음",
+      "notPaired": "아직 짝짓지 않음"
+    },
+    "sameKey": "같은 키",
+    "translationCount_other": "번역 {{count}}개",
+    "noTranslations": "번역 없음"
   }
 }

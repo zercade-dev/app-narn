@@ -54,6 +54,28 @@
     "candidatesError": "Gagal memuat kandidat penghubungan ulang",
     "aiRetranslateStarted": "Penerjemahan ulang AI dimulai — lihat tab Aktivitas",
     "aiRetranslateSkipped": "Sudah dihubungkan ulang, tetapi tidak diterjemahkan ulang: baris ini ditandai tidak perlu diterjemahkan",
-    "aiRetranslateUnavailable": "Sudah dihubungkan ulang, tetapi penerjemahan ulang AI tidak bisa dimulai (tidak ada modul berkemampuan AI yang tersedia)"
+    "aiRetranslateUnavailable": "Sudah dihubungkan ulang, tetapi penerjemahan ulang AI tidak bisa dimulai (tidak ada modul berkemampuan AI yang tersedia)",
+    "acceptError": "Gagal menerima entri yatim",
+    "changeTargetError": "Gagal mengganti entri tujuan",
+    "reviewStale": "Entri yatim ini atau entri tujuannya berubah; daftar dimuat ulang",
+    "bulkAccepted_other": "{{count}} entri yatim diterima",
+    "bulkAcceptFailed_other": "{{count}} entri yatim tidak bisa diterima; daftar dimuat ulang",
+    "aiReviewStarted": "Tinjauan AI dimulai — lihat tab Aktivitas",
+    "aiRetranslateNotStarted": "Penerjemahan ulang AI tidak bisa dimulai; terjemahan yang terdampak ditandai perlu ditinjau"
+  },
+  "queue": {
+    "label": "Antrean entri yatim",
+    "searchPlaceholder": "Cari berdasarkan teks sumber atau kunci…",
+    "noResults": "Tidak ada entri yatim yang cocok dengan pencarian Anda",
+    "selectForDelete": "Pilih untuk dihapus",
+    "groups": {
+      "numbersOnly": "Hanya angka",
+      "textChanged": "Teks berubah",
+      "noMatch": "Tidak ada kecocokan",
+      "notPaired": "Belum dipasangkan"
+    },
+    "sameKey": "kunci sama",
+    "translationCount_other": "{{count}} terjemahan",
+    "noTranslations": "tidak ada terjemahan"
   }
 }

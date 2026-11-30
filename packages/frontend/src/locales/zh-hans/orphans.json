@@ -54,6 +54,28 @@
     "candidatesError": "加载重新关联候选项失败",
     "aiRetranslateStarted": "AI 重新翻译已开始——请查看活动标签页",
     "aiRetranslateSkipped": "已重新关联，但未重新翻译：此行已标记为无需翻译",
-    "aiRetranslateUnavailable": "已重新关联，但 AI 重新翻译无法启动（没有可用的 AI 模块）"
+    "aiRetranslateUnavailable": "已重新关联，但 AI 重新翻译无法启动（没有可用的 AI 模块）",
+    "acceptError": "接受孤立条目失败",
+    "changeTargetError": "更换目标条目失败",
+    "reviewStale": "此孤立条目或其目标条目已更改，已重新加载列表",
+    "bulkAccepted_other": "已接受 {{count}} 个孤立条目",
+    "bulkAcceptFailed_other": "有 {{count}} 个孤立条目未能接受，已重新加载列表",
+    "aiReviewStarted": "AI 审校已开始——请查看活动标签页",
+    "aiRetranslateNotStarted": "AI 重新翻译无法启动，相关译文已标记为待审校"
+  },
+  "queue": {
+    "label": "孤立条目队列",
+    "searchPlaceholder": "按原文或键搜索…",
+    "noResults": "没有孤立条目与您的搜索匹配",
+    "selectForDelete": "选择以删除",
+    "groups": {
+      "numbersOnly": "仅数字变化",
+      "textChanged": "文本有变化",
+      "noMatch": "无匹配项",
+      "notPaired": "尚未配对"
+    },
+    "sameKey": "相同键",
+    "translationCount_other": "{{count}} 条译文",
+    "noTranslations": "无译文"
   }
 }

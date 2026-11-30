@@ -55,6 +55,31 @@
     "candidatesError": "Failed to load relink candidates",
     "aiRetranslateStarted": "AI re-translate started — see the Activity tab",
     "aiRetranslateSkipped": "Relinked, but not re-translated: this row is marked as not needing translation",
-    "aiRetranslateUnavailable": "Relinked, but AI re-translate could not start (no AI-capable module available)"
+    "aiRetranslateUnavailable": "Relinked, but AI re-translate could not start (no AI-capable module available)",
+    "acceptError": "Failed to accept orphan",
+    "changeTargetError": "Failed to change the target",
+    "reviewStale": "This orphan or its target changed; the list was reloaded",
+    "bulkAccepted_one": "{{count}} orphan accepted",
+    "bulkAccepted_other": "{{count}} orphans accepted",
+    "bulkAcceptFailed_one": "{{count}} orphan could not be accepted; the list was reloaded",
+    "bulkAcceptFailed_other": "{{count}} orphans could not be accepted; the list was reloaded",
+    "aiReviewStarted": "AI review started — see the Activity tab",
+    "aiRetranslateNotStarted": "AI re-translate could not start; the affected translations are marked for review"
+  },
+  "queue": {
+    "label": "Orphan queue",
+    "searchPlaceholder": "Search by source text or key…",
+    "noResults": "No orphans match your search",
+    "selectForDelete": "Select for deletion",
+    "groups": {
+      "numbersOnly": "Numbers only",
+      "textChanged": "Text changed",
+      "noMatch": "No match",
+      "notPaired": "Not paired yet"
+    },
+    "sameKey": "same key",
+    "translationCount_one": "{{count}} translation",
+    "translationCount_other": "{{count}} translations",
+    "noTranslations": "no translations"
   }
 }

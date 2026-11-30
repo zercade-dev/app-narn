@@ -41,7 +41,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | project | proyecto | Masculine. |
 | workspace | espacio de trabajo | Always the full phrase, so it never collapses into *proyecto*. |
 | entry | texto | What the shipped Spanish counts in narration and in the failure lines; kept for every new log line. |
-| source text |  |  |
+| source text | texto de origen | Masculine. `orphans:queue.searchPlaceholder` is "Buscar por texto de origen o clave…". |
 | translation | traducción | Feminine — every standalone status word agreeing with it is feminine too. Already used throughout the shipped `strings` and `review` namespaces; the tab label is the plural "Traducciones". The verb is "traducir", and "re-translate" is "retraducir" (`review:retranslate`). |
 | source label |  |  |
 | achievement |  |  |
@@ -55,11 +55,11 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | Pseudo Test |  |  |
 | run | ejecución | Feminine. Never a verb; the verbs are *traducir*, *iniciar*, *generar*. |
 | revert | revertir | Verb on the control; the narration uses the infinitive (*Se omitió revertir…*). |
-| Activity |  |  |
+| Activity | Actividad | The tab label `strings:tabs.runs`; toasts point at it as "la pestaña Actividad" (`orphans:toast.aiReviewStarted`). |
 | log |  |  |
 | batch | lote | Masculine. |
 | batch grouping |  |  |
-| AI review |  |  |
+| AI review | revisión IA | Feminine, so a participle agrees with it: `orphans:toast.aiReviewStarted` is "Revisión IA iniciada — consulta la pestaña Actividad". The run badge `strings:runs.judgeBadge` is "Revisión IA". |
 | judge |  |  |
 | source review |  |  |
 | finding |  |  |
@@ -100,7 +100,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | approve |  |  |
 | category |  |  |
 | tone |  |  |
-| orphan |  |  |
+| orphan | huérfana | Feminine, agreeing with *entrada*: `orphans:title` is "Huérfanas" and `orphans:toast.deleted` is "Huérfana eliminada". |
 | relink | reasignar | Verb; the narration uses the participle *reasignado*. |
 | backup | copia de seguridad | Feminine phrase. |
 | snapshot |  |  |

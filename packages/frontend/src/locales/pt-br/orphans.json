@@ -55,6 +55,31 @@
     "candidatesError": "Falha ao carregar as candidatas à revinculação",
     "aiRetranslateStarted": "Retradução por IA iniciada — veja a aba Atividade",
     "aiRetranslateSkipped": "Revinculado, mas não retraduzido: esta linha está marcada como sem necessidade de tradução",
-    "aiRetranslateUnavailable": "Revinculado, mas não foi possível iniciar a retradução por IA (nenhum módulo com IA disponível)"
+    "aiRetranslateUnavailable": "Revinculado, mas não foi possível iniciar a retradução por IA (nenhum módulo com IA disponível)",
+    "acceptError": "Falha ao aceitar o órfão",
+    "changeTargetError": "Falha ao trocar a entrada de destino",
+    "reviewStale": "Este órfão ou sua entrada de destino mudou; a lista foi recarregada",
+    "bulkAccepted_one": "{{count}} órfão aceito",
+    "bulkAccepted_other": "{{count}} órfãos aceitos",
+    "bulkAcceptFailed_one": "Não foi possível aceitar {{count}} órfão; a lista foi recarregada",
+    "bulkAcceptFailed_other": "Não foi possível aceitar {{count}} órfãos; a lista foi recarregada",
+    "aiReviewStarted": "Revisão por IA iniciada — veja a aba Atividade",
+    "aiRetranslateNotStarted": "Não foi possível iniciar a retradução por IA; as traduções afetadas foram sinalizadas para revisão"
+  },
+  "queue": {
+    "label": "Fila de órfãos",
+    "searchPlaceholder": "Pesquisar por texto de origem ou chave…",
+    "noResults": "Nenhum órfão corresponde à sua pesquisa",
+    "selectForDelete": "Selecionar para exclusão",
+    "groups": {
+      "numbersOnly": "Apenas números",
+      "textChanged": "Texto alterado",
+      "noMatch": "Sem correspondência",
+      "notPaired": "Pareamento pendente"
+    },
+    "sameKey": "mesma chave",
+    "translationCount_one": "{{count}} tradução",
+    "translationCount_other": "{{count}} traduções",
+    "noTranslations": "sem traduções"
   }
 }
