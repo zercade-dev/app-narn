@@ -33,8 +33,10 @@ import {
   PSEUDO_LANGUAGE_CODE,
   classifyChange,
   entryCollection,
+  findLocalizedNumberTokens,
   isExcludedFromAi,
   normalizeCosmetic,
+  numberSpellings,
   parseNumber,
   proposePatch,
   slotNumbers,
@@ -489,11 +491,39 @@ function languagesWithText(orphan: StringEntry, target: StringEntry, project: Pr
 }
 
 /**
+ * What a numbers-only change makes of a target text of its own that still
+ * carries an old changed number, as a spreadsheet written before the change
+ * does: the numbers swapped in the target's text, or the AI pass when that
+ * swap is in doubt. Undefined when the target's text holds none of the old
+ * numbers, because it was already updated or is written differently, so it
+ * is kept as it is.
+ */
+function staleTargetOutcome(
+  change: ChangeInfo,
+  oldSourceNumbers: string[],
+  targetText: string,
+  ctx: ProposalContext,
+  language: string,
+): ChangeOutcome | undefined {
+  if (change.changeClass !== 'numbers-only') return undefined;
+  const sourceLanguage = ctx.project.sourceLanguage;
+  const tokens = new Set(findLocalizedNumberTokens(targetText, language).map((t) => t.value));
+  const holdsOldNumber = change.numberChanges.some(({ from }) =>
+    numberSpellings(from, sourceLanguage, language).some((spelling) => tokens.has(spelling)),
+  );
+  if (!holdsOldNumber) return undefined;
+  const outcome = changeOutcome(change, oldSourceNumbers, targetText, sourceLanguage, language);
+  return outcome.verdict === 'ai' && outcome.reason === 'spelling-not-found' ? undefined : outcome;
+}
+
+/**
  * One language's proposal:
  * - with no orphan text there is nothing to move, so the target's text is kept;
  * - a target text of its own wins (`kept`), or is `already-updated` when it is
  *   what the patch would write. A target text equal to the orphan's is the old
- *   translation the CSV wrote back, so it counts as no text of its own;
+ *   translation the CSV wrote back, so it counts as no text of its own. In a
+ *   numbers-only change, a target text that still carries an old number is
+ *   patched, or sent to the AI pass, like the orphan's text would be;
  * - the pseudo-test language is carried over as it is, never patched;
  * - a cosmetic change carries the text over, a numbers-only change patches the
  *   numbers when that is certain and the result passes the LQA gate, and
@@ -528,7 +558,7 @@ async function proposeLanguage(
   if (language === PSEUDO_LANGUAGE_CODE) {
     return targetHasOwnText ? row('kept', targetText) : row('carried', orphanText);
   }
-  const outcome = changeOutcome(
+  let outcome = changeOutcome(
     change,
     pair.oldNumbers,
     orphanText,
@@ -536,8 +566,12 @@ async function proposeLanguage(
     language,
   );
   if (targetHasOwnText) {
-    const already = outcome.verdict === 'patched' && outcome.text === targetText;
-    return row(already ? 'already-updated' : 'kept', targetText);
+    const stale = staleTargetOutcome(change, pair.oldNumbers, targetText, ctx, language);
+    if (stale === undefined) {
+      const already = outcome.verdict === 'patched' && outcome.text === targetText;
+      return row(already ? 'already-updated' : 'kept', targetText);
+    }
+    outcome = stale;
   }
   if (outcome.verdict === 'carried') return row('carried', orphanText);
 
