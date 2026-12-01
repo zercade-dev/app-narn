@@ -11,8 +11,11 @@
   "header": {
     "progress_other": "{{count}} 个孤立条目 · 已处理 {{handled}} 个",
     "acceptAll": "全部接受数字变化（{{count}}）",
-    "acceptAllHint": "替换 {{patched}} 条译文中的数字，{{ai}} 条交给 AI",
-    "acceptAllHintNoAi": "替换 {{patched}} 条译文中的数字；{{ai}} 种语言将原样沿用并标记为待审校",
+    "acceptAllHint": "{{patched}}，{{ai}}",
+    "acceptAllHintNoAi": "{{patched}}；{{ai}}",
+    "acceptAllPatches_other": "替换 {{count}} 条译文中的数字",
+    "acceptAllSendsToAi_other": "{{count}} 条交给 AI",
+    "acceptAllCarriedForReview_other": "{{count}} 种语言将原样沿用并标记为待审校",
     "deleteUnmatched": "删除所有无匹配项（{{count}}）",
     "aiReviewPatched": "AI 审校已替换数字的译文",
     "orphanWins": "默认以孤立条目的文本为准"

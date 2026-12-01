@@ -11,8 +11,11 @@
   "header": {
     "progress_other": "미연결 항목 {{count}}개 · {{handled}}개 처리함",
     "acceptAll": "숫자 변경 모두 수락 ({{count}})",
-    "acceptAllHint": "번역 {{patched}}개의 숫자를 교체하고 {{ai}}개를 AI로 보냄",
-    "acceptAllHintNoAi": "번역 {{patched}}개의 숫자를 교체함. {{ai}}개 언어는 그대로 이전되고 검토 필요로 표시됨",
+    "acceptAllHint": "{{patched}}하고 {{ai}}",
+    "acceptAllHintNoAi": "{{patched}}함. {{ai}}",
+    "acceptAllPatches_other": "번역 {{count}}개의 숫자를 교체",
+    "acceptAllSendsToAi_other": "{{count}}개를 AI로 보냄",
+    "acceptAllCarriedForReview_other": "{{count}}개 언어는 그대로 이전되고 검토 필요로 표시됨",
     "deleteUnmatched": "일치 없음 모두 삭제 ({{count}})",
     "aiReviewPatched": "숫자 교체된 번역 AI 검토",
     "orphanWins": "기본적으로 미연결 항목의 텍스트 우선"

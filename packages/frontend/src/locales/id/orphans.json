@@ -11,8 +11,11 @@
   "header": {
     "progress_other": "{{count}} entri yatim · {{handled}} selesai",
     "acceptAll": "Terima semua perubahan angka ({{count}})",
-    "acceptAllHint": "mengganti angka di {{patched}} terjemahan, mengirim {{ai}} ke AI",
-    "acceptAllHintNoAi": "mengganti angka di {{patched}} terjemahan; {{ai}} bahasa akan dibawa apa adanya dan ditandai perlu ditinjau",
+    "acceptAllHint": "{{patched}}, {{ai}}",
+    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllPatches_other": "mengganti angka di {{count}} terjemahan",
+    "acceptAllSendsToAi_other": "mengirim {{count}} ke AI",
+    "acceptAllCarriedForReview_other": "{{count}} bahasa akan dibawa apa adanya dan ditandai perlu ditinjau",
     "deleteUnmatched": "Hapus semua yang tidak cocok ({{count}})",
     "aiReviewPatched": "Tinjauan AI atas terjemahan yang angkanya diganti",
     "orphanWins": "Teks entri yatim diutamakan secara default"

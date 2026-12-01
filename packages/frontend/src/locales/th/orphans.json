@@ -11,8 +11,11 @@
   "header": {
     "progress_other": "รายการกำพร้า {{count}} รายการ · จัดการแล้ว {{handled}} รายการ",
     "acceptAll": "ยอมรับการเปลี่ยนตัวเลขทั้งหมด ({{count}})",
-    "acceptAllHint": "แทนที่ตัวเลขใน {{patched}} คำแปล ส่ง {{ai}} รายการให้ AI",
-    "acceptAllHintNoAi": "แทนที่ตัวเลขใน {{patched}} คำแปล ส่วน {{ai}} ภาษาจะย้ายมาตามเดิมและทำเครื่องหมายว่าต้องตรวจทาน",
+    "acceptAllHint": "{{patched}} {{ai}}",
+    "acceptAllHintNoAi": "{{patched}} ส่วน {{ai}}",
+    "acceptAllPatches_other": "แทนที่ตัวเลขใน {{count}} คำแปล",
+    "acceptAllSendsToAi_other": "ส่ง {{count}} รายการให้ AI",
+    "acceptAllCarriedForReview_other": "{{count}} ภาษาจะย้ายมาตามเดิมและทำเครื่องหมายว่าต้องตรวจทาน",
     "deleteUnmatched": "ลบรายการที่ไม่ตรงกันทั้งหมด ({{count}})",
     "aiReviewPatched": "รีวิวคำแปลที่แทนที่ตัวเลขด้วย AI",
     "orphanWins": "ใช้ข้อความของรายการกำพร้าเป็นค่าเริ่มต้น"

@@ -11,8 +11,11 @@
   "header": {
     "progress_other": "{{count}} mục mồ côi · đã xử lý {{handled}}",
     "acceptAll": "Chấp nhận mọi thay đổi số ({{count}})",
-    "acceptAllHint": "thay số trong {{patched}} bản dịch, gửi {{ai}} cho AI",
-    "acceptAllHintNoAi": "thay số trong {{patched}} bản dịch; {{ai}} ngôn ngữ sẽ được chuyển sang nguyên văn và gắn cờ cần duyệt",
+    "acceptAllHint": "{{patched}}, {{ai}}",
+    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllPatches_other": "thay số trong {{count}} bản dịch",
+    "acceptAllSendsToAi_other": "gửi {{count}} cho AI",
+    "acceptAllCarriedForReview_other": "{{count}} ngôn ngữ sẽ được chuyển sang nguyên văn và gắn cờ cần duyệt",
     "deleteUnmatched": "Xóa tất cả mục không khớp ({{count}})",
     "aiReviewPatched": "Rà soát bằng AI các bản dịch đã thay số",
     "orphanWins": "Mặc định ưu tiên văn bản của mục mồ côi"

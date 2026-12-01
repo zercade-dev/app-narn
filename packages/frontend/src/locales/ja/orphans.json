@@ -11,8 +11,11 @@
   "header": {
     "progress_other": "孤立エントリ{{count}}件 · 処理済み{{handled}}件",
     "acceptAll": "数値の変更をすべて確定（{{count}}）",
-    "acceptAllHint": "{{patched}}件の翻訳の数値を置換、{{ai}}件をAIに送信",
-    "acceptAllHintNoAi": "{{patched}}件の翻訳の数値を置換。{{ai}}言語はそのまま引き継ぎ、要レビューにします",
+    "acceptAllHint": "{{patched}}、{{ai}}",
+    "acceptAllHintNoAi": "{{patched}}。{{ai}}",
+    "acceptAllPatches_other": "{{count}}件の翻訳の数値を置換",
+    "acceptAllSendsToAi_other": "{{count}}件をAIに送信",
+    "acceptAllCarriedForReview_other": "{{count}}言語はそのまま引き継ぎ、要レビューにします",
     "deleteUnmatched": "一致なしをすべて削除（{{count}}）",
     "aiReviewPatched": "数値置換した翻訳をAIレビュー",
     "orphanWins": "既定で孤立エントリのテキストを優先"

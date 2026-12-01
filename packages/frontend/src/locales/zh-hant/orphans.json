@@ -11,8 +11,11 @@
   "header": {
     "progress_other": "{{count}} 個孤立條目 · 已處理 {{handled}} 個",
     "acceptAll": "全部接受數字變更（{{count}}）",
-    "acceptAllHint": "替換 {{patched}} 條譯文中的數字，{{ai}} 條交給 AI",
-    "acceptAllHintNoAi": "替換 {{patched}} 條譯文中的數字；{{ai}} 種語言將原樣沿用並標記為待審校",
+    "acceptAllHint": "{{patched}}，{{ai}}",
+    "acceptAllHintNoAi": "{{patched}}；{{ai}}",
+    "acceptAllPatches_other": "替換 {{count}} 條譯文中的數字",
+    "acceptAllSendsToAi_other": "{{count}} 條交給 AI",
+    "acceptAllCarriedForReview_other": "{{count}} 種語言將原樣沿用並標記為待審校",
     "deleteUnmatched": "刪除所有無符合項（{{count}}）",
     "aiReviewPatched": "AI 審閱已替換數字的譯文",
     "orphanWins": "預設以孤立條目的文字為準"

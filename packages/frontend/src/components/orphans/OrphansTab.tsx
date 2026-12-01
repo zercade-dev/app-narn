@@ -27,8 +27,8 @@ interface OrphansTabProps {
   projectId: string;
 }
 
-/** Fields where a key is text being typed, never a shortcut. */
-const TEXT_ENTRY = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
+/** Fields where a key is text being typed, never a shortcut; editable content is caught separately. */
+const TEXT_ENTRY = 'input, textarea, select';
 /**
  * Controls that act on Enter (and Space) themselves: a shortcut on Enter too
  * would run the action twice. Other keys still reach the shortcuts.
@@ -146,13 +146,17 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   const { selectNext, selectPrev } = state;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      // A modified key belongs to the browser or another shortcut.
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const target = e.target instanceof Element ? e.target : null;
       if (target?.closest(TEXT_ENTRY)) return;
+      if (target instanceof HTMLElement && target.isContentEditable) return;
       if (document.querySelector(OPEN_POPUP)) return;
       let run: (() => void) | undefined;
       if (e.key === 'ArrowDown' || e.code === 'KeyJ') run = selectNext;
       else if (e.key === 'ArrowUp' || e.code === 'KeyK') run = selectPrev;
+      // Only moving may repeat: a held key must not accept, skip or start AI runs one after another.
+      else if (e.repeat) return;
       else if (e.key === 'Enter') {
         if (target?.closest(ACTIVATES_ON_ENTER)) return;
         run = () => actions.current?.accept();
@@ -238,7 +242,15 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
             </Button>
             {numbersOnly.length > 0 && (
               <span className="text-xs text-muted-foreground" data-testid="orphans-accept-all-hint">
-                {t(aiAvailable ? 'header.acceptAllHint' : 'header.acceptAllHintNoAi', outcome)}
+                {aiAvailable
+                  ? t('header.acceptAllHint', {
+                      patched: t('header.acceptAllPatches', { count: outcome.patched }),
+                      ai: t('header.acceptAllSendsToAi', { count: outcome.ai }),
+                    })
+                  : t('header.acceptAllHintNoAi', {
+                      patched: t('header.acceptAllPatches', { count: outcome.patched }),
+                      ai: t('header.acceptAllCarriedForReview', { count: outcome.ai }),
+                    })}
               </span>
             )}
           </div>
