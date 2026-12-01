@@ -104,6 +104,16 @@
       "noAi": "未啟用 AI 模組",
       "notTranslatable": "未標記為需要翻譯"
     },
+    "diff": {
+      "was": "原為",
+      "now": "現為"
+    },
+    "columns": {
+      "language": "語言",
+      "orphanText": "孤立條目的譯文",
+      "proposedText": "新譯文",
+      "outcome": "結果"
+    },
     "actions": {
       "accept": "接受",
       "retranslateAll": "全部用 AI 重新翻譯",

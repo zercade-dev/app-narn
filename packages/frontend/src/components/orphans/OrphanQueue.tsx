@@ -158,7 +158,12 @@ export function OrphanQueue({
                           {textKey}
                         </span>
                       )}
-                      <span id={sourceId} className="block truncate text-sm" title={sourceText}>
+                      <span
+                        id={sourceId}
+                        className="block truncate text-sm"
+                        title={sourceText}
+                        data-content
+                      >
                         {sourceText}
                       </span>
                       <span className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">

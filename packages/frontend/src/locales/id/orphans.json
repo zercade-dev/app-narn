@@ -104,6 +104,16 @@
       "noAi": "tidak ada modul AI yang aktif",
       "notTranslatable": "tidak ditandai perlu diterjemahkan"
     },
+    "diff": {
+      "was": "sebelumnya",
+      "now": "sekarang"
+    },
+    "columns": {
+      "language": "Bahasa",
+      "orphanText": "Terjemahan entri yatim",
+      "proposedText": "Terjemahan baru",
+      "outcome": "Hasil"
+    },
     "actions": {
       "accept": "Terima",
       "retranslateAll": "Terjemahkan ulang semua dengan AI",

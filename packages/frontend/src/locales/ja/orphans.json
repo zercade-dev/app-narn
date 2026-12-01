@@ -104,6 +104,16 @@
       "noAi": "有効なAIモジュールなし",
       "notTranslatable": "翻訳対象外"
     },
+    "diff": {
+      "was": "変更前",
+      "now": "変更後"
+    },
+    "columns": {
+      "language": "言語",
+      "orphanText": "孤立エントリの翻訳",
+      "proposedText": "新しい翻訳",
+      "outcome": "結果"
+    },
     "actions": {
       "accept": "対応付けを確定",
       "retranslateAll": "すべてをAIで再翻訳",

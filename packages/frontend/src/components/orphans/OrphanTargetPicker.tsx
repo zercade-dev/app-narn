@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn, errorMessage } from '@/lib/utils';
 import { apiRequest } from '../../hooks/use-api.js';
@@ -53,6 +53,14 @@ export function OrphanTargetPicker({
   const search = useRef<HTMLInputElement | null>(null);
   // Bumped by every load and every close, so only the reply to the open popover is used.
   const loadSeq = useRef(0);
+
+  // A reply that lands after the picker left its orphan is dropped, error included.
+  useEffect(() => {
+    const seq = loadSeq;
+    return () => {
+      seq.current += 1;
+    };
+  }, [orphanId, projectId]);
 
   const load = useCallback(async () => {
     loadSeq.current += 1;
@@ -129,7 +137,7 @@ export function OrphanTargetPicker({
               {candidate.textKey}
             </span>
           )}
-          <span>{candidate.sourceText}</span>
+          <span data-content>{candidate.sourceText}</span>
           {candidate.suggested && (
             <Badge variant="secondary" className="ml-2" data-testid="relink-candidate-suggested">
               {t('relink.suggested')}

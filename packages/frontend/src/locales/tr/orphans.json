@@ -108,6 +108,16 @@
       "noAi": "etkin yapay zekâ modülü yok",
       "notTranslatable": "çeviri gerektiriyor olarak işaretli değil"
     },
+    "diff": {
+      "was": "eski",
+      "now": "yeni"
+    },
+    "columns": {
+      "language": "Dil",
+      "orphanText": "Yetimin çevirisi",
+      "proposedText": "Yeni çeviri",
+      "outcome": "Sonuç"
+    },
     "actions": {
       "accept": "Kabul et",
       "retranslateAll": "Tümünü yapay zekâ ile yeniden çevir",

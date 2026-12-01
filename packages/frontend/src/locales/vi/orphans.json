@@ -104,6 +104,16 @@
       "noAi": "chưa bật mô-đun AI nào",
       "notTranslatable": "không được đánh dấu là cần dịch"
     },
+    "diff": {
+      "was": "cũ",
+      "now": "mới"
+    },
+    "columns": {
+      "language": "Ngôn ngữ",
+      "orphanText": "Bản dịch của mục mồ côi",
+      "proposedText": "Bản dịch mới",
+      "outcome": "Kết quả"
+    },
     "actions": {
       "accept": "Chấp nhận",
       "retranslateAll": "Dịch lại tất cả bằng AI",

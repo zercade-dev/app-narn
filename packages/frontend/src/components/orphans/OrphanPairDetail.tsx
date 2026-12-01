@@ -13,9 +13,10 @@ import { Button } from '../ui/button';
 import { Checkbox } from '../ui/checkbox';
 import { ConfirmSheet } from '../ui/confirm-sheet';
 import { LangCodeChip } from '../ui/lang-code-chip';
-import { Table, TableBody, TableCell, TableRow } from '../ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Textarea } from '../ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+import { languageName } from '../../lib/log-presentation/registry.js';
 import { percentFormatter } from './OrphanQueue.js';
 import { OrphanSourceDiff } from './OrphanSourceDiff.js';
 import { OrphanTargetPicker } from './OrphanTargetPicker.js';
@@ -102,13 +103,12 @@ function VerdictTag({
   return (
     <Tooltip>
       <TooltipTrigger
-        render={<span />}
-        // Focusable, so the reason also opens from the keyboard.
-        tabIndex={0}
+        type="button"
         className="inline-flex cursor-help rounded-[var(--radius)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         {tag}
-        <span className="sr-only">{reason}</span>
+        {/* Separated from the verdict, so the two are not read as one phrase. */}
+        <span className="sr-only">{`, ${reason}`}</span>
       </TooltipTrigger>
       <TooltipContent side="top" className="text-xs">
         {reason}
@@ -126,6 +126,8 @@ interface ProposalRowProps {
   edit: string | undefined;
   /** The session default decides every kept row, so a row's own switch waits for it. */
   toggleLocked: boolean;
+  /** The id of the table's proposed-translation column header. */
+  proposedHeaderId: string;
   onEdit(text: string): void;
   onToggle(): void;
 }
@@ -137,11 +139,13 @@ function ProposalRow({
   reasonLabel,
   edit,
   toggleLocked,
+  proposedHeaderId,
   onEdit,
   onToggle,
 }: Readonly<ProposalRowProps>) {
   const { t } = useTranslation('orphans');
-  const chipId = useId();
+  const rowHeaderId = useId();
+  const toggleTextId = useId();
   const { language } = proposal;
 
   let proposed: ReactNode;
@@ -153,7 +157,7 @@ function ProposalRow({
         onChange={(e) => onEdit(e.target.value)}
         rows={1}
         className="min-h-9 py-1.5 text-sm"
-        aria-labelledby={chipId}
+        aria-labelledby={`${rowHeaderId} ${proposedHeaderId}`}
         // An emptied cell holds the accept back; the server refuses an empty text.
         aria-invalid={value === '' ? true : undefined}
         data-testid={`orphan-proposal-text-${language}`}
@@ -171,11 +175,12 @@ function ProposalRow({
 
   return (
     <TableRow data-testid={`orphan-proposal-${language}`} className="hover:bg-transparent">
-      <TableCell className="w-16 align-top">
-        <span id={chipId}>
+      <TableHead scope="row" id={rowHeaderId} className="h-auto w-16 p-2 align-top font-normal">
+        <span aria-hidden="true">
           <LangCodeChip code={language} />
         </span>
-      </TableCell>
+        <span className="sr-only">{languageName(language)}</span>
+      </TableHead>
       <TableCell className="w-[40%] whitespace-pre-wrap break-words align-top text-muted-foreground">
         {proposal.orphanText === '' ? '—' : proposal.orphanText}
       </TableCell>
@@ -188,9 +193,10 @@ function ProposalRow({
               checked={view.usesOrphan}
               onCheckedChange={() => onToggle()}
               disabled={toggleLocked}
+              aria-labelledby={`${rowHeaderId} ${toggleTextId}`}
               data-testid={`orphan-use-orphan-${language}`}
             />
-            {t('detail.useOrphanTranslation')}
+            <span id={toggleTextId}>{t('detail.useOrphanTranslation')}</span>
           </label>
         )}
       </TableCell>
@@ -229,6 +235,20 @@ export function OrphanPairDetail({
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
   if (confirmingDelete !== null && confirmingDelete !== id) setConfirmingDelete(null);
 
+  // The pair whose picked target's proposal is still loading: accepting now
+  // would accept the proposal for the target it had before.
+  const [changingFor, setChangingFor] = useState<string | null>(null);
+  const changing = changingFor === id;
+  const pickTarget = async (targetId: string) => {
+    setChangingFor(id);
+    try {
+      await state.changeTarget(id, targetId);
+    } finally {
+      setChangingFor((now) => (now === id ? null : now));
+    }
+  };
+  const proposedHeaderId = useId();
+
   const verdictLabel: Record<ProposalVerdict, string> = {
     patched: t('detail.verdicts.patched'),
     ai: t('detail.verdicts.ai'),
@@ -252,7 +272,11 @@ export function OrphanPairDetail({
   // The server refuses an accept that would write an empty text, so the
   // buttons wait while the accept they start would write one.
   const acceptBlocked = hasEmptyText(decisions);
-  const retranslateBlocked = hasEmptyText(state.decisionsFor(pair, { retranslateAll: true }));
+  const retranslateDecisions = state.decisionsFor(pair, { retranslateAll: true });
+  const retranslateBlocked =
+    hasEmptyText(retranslateDecisions) ||
+    // Every language keeps its own text, so there is nothing for the AI to write.
+    !Object.values(retranslateDecisions).some((decision) => decision.kind === 'ai');
   const edits = state.edits[id];
 
   let translations: ReactNode;
@@ -263,6 +287,23 @@ export function OrphanPairDetail({
   } else {
     translations = (
       <Table aria-label={t('detail.translations')}>
+        {/* Column headers for assistive technology; the section heading names the table on screen. */}
+        <TableHeader className="[&_tr]:border-0">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="h-0 p-0">
+              <span className="sr-only">{t('detail.columns.language')}</span>
+            </TableHead>
+            <TableHead className="h-0 p-0">
+              <span className="sr-only">{t('detail.columns.orphanText')}</span>
+            </TableHead>
+            <TableHead id={proposedHeaderId} className="h-0 p-0">
+              <span className="sr-only">{t('detail.columns.proposedText')}</span>
+            </TableHead>
+            <TableHead className="h-0 p-0">
+              <span className="sr-only">{t('detail.columns.outcome')}</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
         <TableBody>
           {pair.proposals.map((proposal) => {
             const view = rowView(
@@ -280,6 +321,7 @@ export function OrphanPairDetail({
                 reasonLabel={view.reason === undefined ? undefined : reasonLabel[view.reason]}
                 edit={edits?.[proposal.language]}
                 toggleLocked={state.orphanWinsDefault}
+                proposedHeaderId={proposedHeaderId}
                 onEdit={(text) => state.setEdit(id, proposal.language, text)}
                 onToggle={() => state.toggleUseOrphan(id, proposal.language)}
               />
@@ -336,7 +378,7 @@ export function OrphanPairDetail({
               currentTargetId={target?.id}
               primary={target === undefined}
               disabled={held}
-              onPick={(targetId) => void state.changeTarget(id, targetId)}
+              onPick={(targetId) => void pickTarget(targetId)}
             />
           </div>
         </div>
@@ -357,7 +399,7 @@ export function OrphanPairDetail({
             <Button
               size="sm"
               onClick={() => void state.accept(id)}
-              disabled={held || acceptBlocked}
+              disabled={held || changing || acceptBlocked}
               aria-keyshortcuts="Enter"
               data-testid={`orphan-accept-${id}`}
             >
@@ -368,7 +410,7 @@ export function OrphanPairDetail({
               size="sm"
               variant="outline"
               onClick={() => void state.accept(id, { retranslateAll: true })}
-              disabled={held || !aiAvailable || retranslateBlocked}
+              disabled={held || changing || !aiAvailable || retranslateBlocked}
               aria-keyshortcuts="R"
               data-testid={`orphan-retranslate-${id}`}
             >

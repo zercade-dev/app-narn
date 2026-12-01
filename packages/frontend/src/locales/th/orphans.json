@@ -104,6 +104,16 @@
       "noAi": "ไม่มีโมดูล AI ที่เปิดใช้งาน",
       "notTranslatable": "ไม่ได้ทำเครื่องหมายว่าต้องแปล"
     },
+    "diff": {
+      "was": "เดิม",
+      "now": "ใหม่"
+    },
+    "columns": {
+      "language": "ภาษา",
+      "orphanText": "คำแปลของรายการกำพร้า",
+      "proposedText": "คำแปลใหม่",
+      "outcome": "ผลลัพธ์"
+    },
     "actions": {
       "accept": "ยอมรับ",
       "retranslateAll": "แปลใหม่ทั้งหมดด้วย AI",

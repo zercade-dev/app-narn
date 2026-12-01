@@ -104,6 +104,16 @@
       "noAi": "활성화된 AI 모듈 없음",
       "notTranslatable": "번역이 필요하다고 표시되지 않음"
     },
+    "diff": {
+      "was": "변경 전",
+      "now": "변경 후"
+    },
+    "columns": {
+      "language": "언어",
+      "orphanText": "미연결 항목의 번역",
+      "proposedText": "새 번역",
+      "outcome": "결과"
+    },
     "actions": {
       "accept": "수락",
       "retranslateAll": "모두 AI로 재번역",

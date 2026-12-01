@@ -108,6 +108,16 @@
       "noAi": "aucun module IA activ\u00e9",
       "notTranslatable": "entr\u00e9e non marqu\u00e9e comme \u00e0 traduire"
     },
+    "diff": {
+      "was": "avant",
+      "now": "maintenant"
+    },
+    "columns": {
+      "language": "Langue",
+      "orphanText": "Traduction de l\u2019orphelin",
+      "proposedText": "Traduction propos\u00e9e",
+      "outcome": "R\u00e9sultat"
+    },
     "actions": {
       "accept": "Accepter",
       "retranslateAll": "Tout retraduire avec l\u2019IA",

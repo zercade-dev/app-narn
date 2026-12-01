@@ -108,6 +108,16 @@
       "noAi": "kein KI-Modul aktiviert",
       "notTranslatable": "nicht als übersetzungsbedürftig markiert"
     },
+    "diff": {
+      "was": "vorher",
+      "now": "jetzt"
+    },
+    "columns": {
+      "language": "Sprache",
+      "orphanText": "Übersetzung der Waise",
+      "proposedText": "Neue Übersetzung",
+      "outcome": "Ergebnis"
+    },
     "actions": {
       "accept": "Zuordnung annehmen",
       "retranslateAll": "Alle mit KI neu übersetzen",

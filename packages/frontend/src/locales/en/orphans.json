@@ -108,6 +108,16 @@
       "noAi": "no AI module enabled",
       "notTranslatable": "not marked for translation"
     },
+    "diff": {
+      "was": "was",
+      "now": "now"
+    },
+    "columns": {
+      "language": "Language",
+      "orphanText": "Orphan's translation",
+      "proposedText": "Proposed translation",
+      "outcome": "Outcome"
+    },
     "actions": {
       "accept": "Accept",
       "retranslateAll": "Re-translate all with AI",

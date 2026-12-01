@@ -905,11 +905,13 @@ export function useOrphanReview(
 
   const changeTarget = useCallback(
     async (orphanId: string, targetId: string) => {
-      const pid = live.current?.projectId;
-      if (pid === undefined) return;
+      const now = live.current;
+      // The tour's held orphan keeps the target it was shown with.
+      if (!now || orphanId === now.heldId) return;
+      const pid = now.projectId;
       try {
         const proposal = await apiRequest<OrphanPairProposal>(proposalUrl(pid, orphanId, targetId));
-        if (!isCurrent(pid)) return;
+        if (!isCurrent(pid) || orphanId === live.current?.heldId) return;
         const before = live.current?.review?.pairs.find((p) => p.orphan.id === orphanId)?.target;
         updatePairs((pairs) =>
           pairs.map((pair) => (pair.orphan.id === orphanId ? retarget(pair, proposal) : pair)),

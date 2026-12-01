@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { findNumberTokens, type NumberChange } from '@zercade-dev/narn-shared';
 import { cn } from '@/lib/utils';
 import { diffWords, type DiffSegment } from '@/lib/word-diff';
@@ -94,6 +95,7 @@ export function OrphanSourceDiff({
   numberChanges,
   className,
 }: Readonly<OrphanSourceDiffProps>) {
+  const { t } = useTranslation('orphans');
   const segments = useMemo(
     () => diffSegments(oldText, newText, numberChanges),
     [oldText, newText, numberChanges],
@@ -107,23 +109,25 @@ export function OrphanSourceDiff({
         // Segments are positional and fully re-derived whenever either text changes.
         const key = `${segment.type}-${i}`;
         if (segment.type === 'removed') {
+          // Struck-out and highlighted text sit side by side, so a screen reader
+          // hears which is which instead of the two run together.
           return (
-            <del
-              key={key}
-              className="rounded-sm bg-status-fail/15 px-0.5 text-status-fail line-through"
-            >
-              {segment.text}
-            </del>
+            <Fragment key={key}>
+              <span className="sr-only">{t('detail.diff.was')} </span>
+              <del className="rounded-sm bg-status-fail/15 px-0.5 text-status-fail line-through">
+                {segment.text}
+              </del>
+            </Fragment>
           );
         }
         if (segment.type === 'added') {
           return (
-            <ins
-              key={key}
-              className="rounded-sm bg-status-pass/20 px-0.5 text-status-pass no-underline"
-            >
-              {segment.text}
-            </ins>
+            <Fragment key={key}>
+              <span className="sr-only"> {t('detail.diff.now')} </span>
+              <ins className="rounded-sm bg-status-pass/20 px-0.5 text-status-pass no-underline">
+                {segment.text}
+              </ins>
+            </Fragment>
           );
         }
         return <span key={key}>{segment.text}</span>;
