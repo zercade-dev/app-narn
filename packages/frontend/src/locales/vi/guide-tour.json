@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Mục mồ côi",
       "what": "Các mục biến mất sau một lần nhập sau đó, được giữ lại cùng bản dịch.",
-      "why": "Không mất gì khi tệp của bạn thay đổi: liên kết lại hoặc xóa chúng."
+      "why": "Không mất gì khi tệp của bạn thay đổi: duyệt từng mục, rồi chấp nhận mục khớp hoặc xóa."
     },
     "backup": {
       "title": "Sao lưu",

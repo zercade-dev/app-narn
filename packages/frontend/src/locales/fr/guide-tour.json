@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Orphelins",
       "what": "Les textes disparus lors d’un import ultérieur, conservés avec leurs traductions.",
-      "why": "Rien n’est perdu quand votre fichier change : reliez-les de nouveau ou supprimez-les."
+      "why": "Rien n’est perdu quand votre fichier change : examinez chaque orphelin, puis acceptez sa correspondance ou supprimez-le."
     },
     "backup": {
       "title": "Sauvegarde",

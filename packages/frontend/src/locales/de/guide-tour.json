@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Waisen",
       "what": "Einträge, die bei einem späteren Import verschwunden sind, mitsamt ihren Übersetzungen.",
-      "why": "Nichts geht verloren, wenn sich deine Datei ändert: Verknüpfe sie neu oder lösche sie."
+      "why": "Nichts geht verloren, wenn sich deine Datei ändert: Prüfe jede Waise, dann übernimm ihren Treffer oder lösche sie."
     },
     "backup": {
       "title": "Backup",

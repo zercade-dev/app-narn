@@ -19,6 +19,7 @@ import { apiRequest } from '../../hooks/use-api.js';
 import { visibleTabs as visibleTabsFor } from '../../lib/mode-gating.js';
 import { useUiMode } from '../../hooks/use-ui-mode.js';
 import { useGuideFacts } from '../../hooks/use-guide-facts.js';
+import { useOrphanCount } from '../../hooks/use-orphan-count.js';
 import { firstRunMajor } from '../../lib/tour/first-run.js';
 import { MAJOR_STEP_COUNT } from '../../lib/tour/types.js';
 import { VAULT_EDITOR_OPEN_EVENT } from '../../lib/vault-events.js';
@@ -431,6 +432,7 @@ export function Sidebar() {
     total: MAJOR_STEP_COUNT,
   });
   const allowedTabs = visibleTabsFor(accessFor({ access }, activeProjectId), cloudManaged, uiMode);
+  const orphanCount = useOrphanCount(activeProjectId);
 
   const handleConfirmLeave = async () => {
     const target = leaveTarget;
@@ -897,6 +899,11 @@ export function Sidebar() {
                         <Icon className="size-4 shrink-0" />
                         <span className="truncate">{tStrings(`tabs.${id}`)}</span>
                       </SidebarMenuButton>
+                      {id === 'orphans' && orphanCount > 0 && (
+                        <SidebarMenuBadge data-testid="sidebar-orphans-badge">
+                          {orphanCount > 99 ? '99+' : orphanCount}
+                        </SidebarMenuBadge>
+                      )}
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>

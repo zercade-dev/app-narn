@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Orphans",
       "what": "Entries that disappeared from a later import, kept with their translations.",
-      "why": "Nothing is lost when your file changes: link them back or delete them."
+      "why": "Nothing is lost when your file changes: review each one, then accept its match or delete it."
     },
     "backup": {
       "title": "Backup",
