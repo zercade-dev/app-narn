@@ -1,48 +1,43 @@
 {
   "title": "Mục mồ côi",
-  "subtitle": "Những mục không còn trong tệp CSV nhập gần nhất. Hãy xóa chúng đi, hoặc liên kết lại bản dịch của chúng sang một mục khác.",
   "emptyTitle": "Mọi thứ đều đã được liên kết",
   "empty": "Không có mục mồ côi nào — các tệp CSV đã nhập khớp với dự án hiện tại.",
-  "columns": {
-    "select": "Chọn",
-    "source": "Nguồn",
-    "translations": "Bản dịch",
-    "actions": "Thao tác"
-  },
   "actions": {
     "delete": "Xóa",
-    "relink": "Liên kết lại",
     "bulkDelete": "Xóa mục đã chọn ({{count}})",
     "refresh": "Làm mới",
-    "cancel": "Hủy",
-    "back": "Quay lại"
+    "cancel": "Hủy"
   },
+  "header": {
+    "progress_other": "{{count}} mục mồ côi · đã xử lý {{handled}}",
+    "acceptAll": "Chấp nhận mọi thay đổi số ({{count}})",
+    "acceptAllHint": "thay số trong {{patched}} bản dịch, gửi {{ai}} cho AI",
+    "acceptAllHintNoAi": "thay số trong {{patched}} bản dịch; {{ai}} ngôn ngữ sẽ được chuyển sang nguyên văn và gắn cờ cần duyệt",
+    "deleteUnmatched": "Xóa tất cả mục không khớp ({{count}})",
+    "aiReviewPatched": "Rà soát bằng AI các bản dịch đã thay số",
+    "orphanWins": "Mặc định ưu tiên văn bản của mục mồ côi"
+  },
+  "aiOptions": {
+    "label": "Tùy chọn AI",
+    "module": "Mô-đun AI",
+    "model": "Mô hình",
+    "reasoningEffort": "Mức độ suy luận",
+    "modulePlaceholder": "Chọn một mô-đun…",
+    "noModules": "Chưa bật mô-đun nào dùng được AI — hãy bật một mô-đun ở Cấu hình chung để dùng tính năng AI dịch lại."
+  },
+  "notPaired_other": "{{count}} mục mồ côi chưa được ghép cặp: quá nhiều cho một lượt, hoặc cơ sở dữ liệu này không hỗ trợ độ tương đồng văn bản. Hãy tự chọn mục được ghép cho chúng hoặc quay lại sau khi xử lý các mục khác.",
   "confirmDelete": {
     "title": "Xóa mục mồ côi?",
     "body": "Thao tác này xóa vĩnh viễn mục mồ côi cùng các bản dịch của nó. Không thể hoàn tác.",
     "bulkTitle": "Xóa các mục mồ côi đã chọn?",
-    "bulkBody_other": "Thao tác này xóa vĩnh viễn {{count}} mục mồ côi cùng các bản dịch của chúng. Không thể hoàn tác."
+    "bulkBody_other": "Thao tác này xóa vĩnh viễn {{count}} mục mồ côi cùng các bản dịch của chúng. Không thể hoàn tác.",
+    "unmatchedTitle": "Xóa tất cả mục mồ côi không khớp?",
+    "unmatchedBody_other": "Thao tác này xóa vĩnh viễn {{count}} mục mồ côi không khớp cùng các bản dịch của chúng. Các mục chưa ghép cặp vẫn được giữ lại. Không thể hoàn tác."
   },
   "relink": {
-    "title": "Liên kết lại mục mồ côi",
-    "description": "Chuyển bản dịch từ mục mồ côi này sang một mục khác, xếp hạng theo mức giống nhau giữa văn bản nguồn của từng ứng viên và của mục mồ côi này.",
     "searchPlaceholder": "Tìm mục theo văn bản nguồn…",
     "noCandidates": "Không có mục nào khớp",
-    "suggested": "Đề xuất",
-    "submit": "Tiếp tục",
-    "confirmTitle": "Xác nhận liên kết lại",
-    "confirmDescription": "Chọn cách áp dụng bản dịch của mục mồ côi vào mục đích trước khi liên kết lại.",
-    "overrideModeLabel": "Chế độ ghi đè",
-    "overrideEmptyOnly": "Chỉ điền vào những bản dịch còn trống (giữ nguyên bản dịch sẵn có của mục đích)",
-    "overrideAll": "Ghi đè mọi bản dịch bằng bản dịch của mục mồ côi",
-    "aiRetranslateLabel": "Dùng AI để dịch lại",
-    "aiRetranslateHint": "Sau khi liên kết lại, một lượt AI sẽ so văn bản nguồn cũ của mục mồ côi với văn bản nguồn mới của mục đích, rồi cập nhật từng bản dịch sẵn có để phản ánh đúng thay đổi đó.",
-    "aiModuleLabel": "Mô-đun AI",
-    "aiModelLabel": "Mô hình",
-    "aiReasoningEffortLabel": "Mức độ suy luận",
-    "aiModulePlaceholder": "Chọn một mô-đun…",
-    "aiNoModules": "Chưa bật mô-đun nào dùng được AI — hãy bật một mô-đun ở Cấu hình chung để dùng tính năng AI dịch lại.",
-    "confirmSubmit": "Liên kết lại"
+    "suggested": "Đề xuất"
   },
   "toast": {
     "loadError": "Không tải được các mục mồ côi",
@@ -50,7 +45,6 @@
     "deleteError": "Không xóa được mục mồ côi",
     "bulkDeleted": "Đã xóa {{count}} mục mồ côi",
     "relinked": "Đã chuyển các bản dịch",
-    "relinkError": "Không liên kết lại được mục mồ côi",
     "candidatesError": "Không tải được danh sách ứng viên để liên kết lại",
     "aiRetranslateStarted": "Đã bắt đầu lượt AI dịch lại — xem ở tab Hoạt động",
     "aiRetranslateSkipped": "Đã liên kết lại nhưng không dịch lại: hàng này được đánh dấu là không cần dịch",

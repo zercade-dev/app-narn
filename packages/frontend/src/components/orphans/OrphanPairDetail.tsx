@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useId, useImperativeHandle, useMemo, useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
   LanguageProposal,
@@ -30,6 +30,20 @@ export interface OrphanPairDetailProps {
   held: boolean;
   /** An AI-capable module is enabled, so an AI pass can run. */
   aiAvailable: boolean;
+  /** Receives the pair's actions, so keyboard shortcuts obey the same blocks as the buttons. */
+  actionsRef?: Ref<OrphanPairActions>;
+}
+
+/**
+ * The pair's actions as its buttons run them. Each does nothing while its
+ * button is disabled.
+ */
+export interface OrphanPairActions {
+  accept(): void;
+  retranslateAll(): void;
+  skip(): void;
+  /** Opens the delete confirmation. */
+  requestDelete(): void;
 }
 
 const HEADING = 'mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground';
@@ -225,6 +239,7 @@ export function OrphanPairDetail({
   state,
   held,
   aiAvailable,
+  actionsRef,
 }: Readonly<OrphanPairDetailProps>) {
   const { t, i18n } = useTranslation('orphans');
   const percent = useMemo(() => percentFormatter(i18n.language), [i18n.language]);
@@ -278,6 +293,25 @@ export function OrphanPairDetail({
     // Every language keeps its own text, so there is nothing for the AI to write.
     !Object.values(retranslateDecisions).some((decision) => decision.kind === 'ai');
   const edits = state.edits[id];
+
+  const canAccept = target !== undefined && !held && !changing && !acceptBlocked;
+  const canRetranslate =
+    target !== undefined && !held && !changing && aiAvailable && !retranslateBlocked;
+  const actions: OrphanPairActions = {
+    accept: () => {
+      if (canAccept) void state.accept(id);
+    },
+    retranslateAll: () => {
+      if (canRetranslate) void state.accept(id, { retranslateAll: true });
+    },
+    skip: () => {
+      if (!held) state.skip(id);
+    },
+    requestDelete: () => {
+      if (!held) setConfirmingDelete(id);
+    },
+  };
+  useImperativeHandle(actionsRef, () => actions);
 
   let translations: ReactNode;
   if (target === undefined) {
@@ -398,8 +432,8 @@ export function OrphanPairDetail({
           <>
             <Button
               size="sm"
-              onClick={() => void state.accept(id)}
-              disabled={held || changing || acceptBlocked}
+              onClick={actions.accept}
+              disabled={!canAccept}
               aria-keyshortcuts="Enter"
               data-testid={`orphan-accept-${id}`}
             >
@@ -409,8 +443,8 @@ export function OrphanPairDetail({
             <Button
               size="sm"
               variant="outline"
-              onClick={() => void state.accept(id, { retranslateAll: true })}
-              disabled={held || changing || !aiAvailable || retranslateBlocked}
+              onClick={actions.retranslateAll}
+              disabled={!canRetranslate}
               aria-keyshortcuts="R"
               data-testid={`orphan-retranslate-${id}`}
             >
@@ -422,7 +456,7 @@ export function OrphanPairDetail({
         <Button
           size="sm"
           variant="ghost"
-          onClick={() => state.skip(id)}
+          onClick={actions.skip}
           disabled={held}
           aria-keyshortcuts="S"
           data-testid={`orphan-skip-${id}`}
@@ -434,7 +468,7 @@ export function OrphanPairDetail({
           size="sm"
           variant="destructive"
           className="ml-auto"
-          onClick={() => setConfirmingDelete(id)}
+          onClick={actions.requestDelete}
           disabled={held}
           aria-keyshortcuts="Delete"
           data-testid={`orphan-delete-${id}`}
