@@ -536,12 +536,12 @@
     },
     "practice-row": {
       "title": "Votre orphelin d’essai",
-      "what": "Cette entrée est maintenant un orphelin. Elle n’apparaît plus dans l’onglet « Traductions », et ses traductions sont conservées.",
-      "why": "Les orphelins apparaissent ici après un import en « Remplacement complet », pour que vous décidiez quoi faire de chacun."
+      "what": "Cette entrée est maintenant un orphelin. Elle n’apparaît plus dans l’onglet « Traductions », et ses traductions sont conservées ; la ligne indique combien.",
+      "why": "Après un import, les orphelins attendent dans cette file, regroupés selon ce qui a changé, jusqu’à ce que vous décidiez quoi faire de chacun."
     },
     "practice-options": {
       "title": "Que faire d’un orphelin",
-      "what": "« Réaffecter » transfère ses traductions vers une autre entrée, par exemple une dont le texte a seulement été reformulé. « Supprimer » l’efface définitivement.",
+      "what": "« Accepter » transfère ses traductions vers l’entrée cible : chaque langue est ajustée, envoyée à l’IA ou transférée telle quelle, comme l’indique sa ligne. « Supprimer l’orphelin » l’efface définitivement.",
       "why": "N’y touchez pas pour celui-ci : la visite le remet en place à l’étape suivante."
     },
     "recover": {
@@ -556,19 +556,19 @@
     },
     "done": {
       "title": "Voilà pour les orphelins",
-      "what": "Les orphelins conservent les entrées et traductions que votre dernier import a laissées de côté, jusqu’à ce que vous les réaffectiez ou les supprimiez.",
+      "what": "Les orphelins conservent les entrées et traductions que votre dernier import a laissées de côté, jusqu’à ce que vous les acceptiez ou les supprimiez.",
       "why": "Jetez un œil à cet onglet après chaque import en « Remplacement complet »."
     },
     "explain-list": {
-      "title": "La liste des orphelins",
-      "what": "Chaque orphelin affiche son texte source et le nombre de traductions qu’il conserve.",
-      "absentWhat": "Ce projet n’a aucun orphelin pour l’instant. Quand un import laisse des entrées de côté, chacune s’affiche ici avec son texte source et le nombre de traductions qu’elle conserve.",
-      "why": "Ceux qui ont le plus de traductions viennent en premier : ce sont les plus longs à refaire."
+      "title": "La file des orphelins",
+      "what": "Chaque orphelin est apparié à l’entrée qui l’a probablement remplacé et regroupé selon ce qui a changé : « Nombres uniquement », « Texte modifié » ou « Aucune correspondance ».",
+      "absentWhat": "Ce projet n’a aucun orphelin pour l’instant. Quand un import laisse des entrées de côté, chacune s’affiche ici, appariée à l’entrée qui l’a probablement remplacée et regroupée selon ce qui a changé.",
+      "why": "« Nombres uniquement » vient en premier : ces traductions peuvent être ajustées automatiquement. Dans chaque groupe, les orphelins qui ont le plus de traductions passent devant."
     },
     "explain-options": {
-      "title": "Réaffecter ou supprimer",
-      "what": "« Réaffecter » transfère les traductions d’un orphelin vers une autre entrée, par exemple une dont le texte a seulement été reformulé. « Supprimer » l’efface définitivement.",
-      "why": "Réaffectez quand le texte existe encore sous une autre forme ; supprimez quand il a vraiment disparu."
+      "title": "Accepter ou supprimer",
+      "what": "« Accepter » transfère les traductions d’un orphelin vers l’entrée cible : les nombres modifiés sont ajustés sur place, et seules les langues où cela pourrait être faux partent à l’IA. « Supprimer l’orphelin » l’efface définitivement.",
+      "why": "Acceptez quand le texte existe encore sous une autre forme ; supprimez quand il a vraiment disparu. Rien ne change tant que vous n’acceptez pas."
     },
     "actions": {
       "simulate": "Créer un orphelin d’essai",
@@ -596,7 +596,7 @@
       "backup": "La sauvegarde n’a pas pu être créée. Rien n’a été modifié.",
       "simulate": "L’orphelin d’essai n’a pas pu être créé. Rien n’a été modifié.",
       "recover": "L’entrée n’a pas encore pu être remise en place. Elle est en sécurité dans l’onglet « Orphelins » ; réessayez.",
-      "recoverRefused": "La visite ne peut pas remettre cette entrée en place sans modifier d’autres entrées, rien n’a donc été modifié. Utilisez « Réaffecter » dans l’onglet « Orphelins » pour transférer ses traductions, ou restaurez la sauvegarde si vous en avez créé une.",
+      "recoverRefused": "La visite ne peut pas remettre cette entrée en place sans modifier d’autres entrées, rien n’a donc été modifié. Pour transférer ses traductions, choisissez-lui une entrée dans l’onglet « Orphelins » et acceptez, ou restaurez la sauvegarde si vous en avez créé une.",
       "load": "Impossible de vérifier l’orphelin d’essai. Cliquez sur « Remettre en place » pour réessayer."
     },
     "banner": {

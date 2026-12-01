@@ -26,7 +26,7 @@ Estos pasos están en el **modo Avanzado** y mejoran la calidad o te dan un cont
 
 ## *(Optional)* Revisa primero tu texto de origen
 
-Ejecuta **Revisión IA del original** sobre el idioma de origen antes de traducir — corregir erratas y frases poco claras aquí beneficia a cada traducción que se haga después. Si una corrección cambia una entrada que ya tenía traducciones, las traducciones antiguas van a parar a la pestaña **Huérfanas** — **reasígnalas**, con retraducción opcional.
+Ejecuta **Revisión IA del original** sobre el idioma de origen antes de traducir — corregir erratas y frases poco claras aquí beneficia a cada traducción que se haga después. Si una corrección cambia una entrada que ya tenía traducciones, las traducciones antiguas van a parar a la pestaña **Huérfanas** — **acéptalas** allí en la entrada corregida, y la IA lleva la corrección a esas traducciones.
 
 ## *(Optional)* Habilita glosarios
 

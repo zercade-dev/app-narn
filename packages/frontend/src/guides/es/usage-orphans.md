@@ -2,19 +2,49 @@
 
 ## Descripción general
 
-La pestaña **Huérfanas** lista las entradas que ya no están en el CSV importado más recientemente. Suelen aparecer tras una nueva importación en la que se quitó una fila, se renombró o cambió su texto de origen — las traducciones anteriores se conservan aquí para que no pierdas ese trabajo.
+En la pestaña **Huérfanas** revisas las entradas que se quedaron fuera de tu última importación. Suelen aparecer tras una nueva importación en la que se quitó una fila o cambió su texto de origen: el texto cambiado llega como una entrada nueva, y la antigua espera aquí con sus traducciones, así no pierdes trabajo.
+
+Cada huérfana se empareja con la entrada en la que probablemente se convirtió, y la cola de la izquierda agrupa las huérfanas según lo que cambió:
+
+* **Solo números**: solo cambiaron números, y la fila muestra el cambio, por ejemplo **25 → 30**. También aparecen aquí los textos que solo difieren en puntuación, espacios o mayúsculas.
+* **Texto cambiado**: cambió la redacción. La huérfana se empareja con la entrada más parecida, y la fila muestra cuánto se parece.
+* **Sin coincidencia**: ninguna entrada se parece lo suficiente.
+* **Aún sin emparejar**: solo aparece cuando algunas huérfanas no se pudieron emparejar, porque eran demasiadas para una sola pasada o la similitud de texto no está disponible en esta base de datos. Elige su entrada a mano o vuelve cuando hayas resuelto las demás.
+
+El texto de script de cliente se empareja primero por su Text Mapping ID, y esas filas llevan la etiqueta **misma clave**. Cada fila muestra también cuántas traducciones tiene la huérfana.
+
+La importación en sí no cambia nada aquí: cada emparejamiento y cada traducción propuesta esperan a que los aceptes.
 
 ## Qué puedes hacer
 
-* **Eliminar** una huérfana para quitar de forma permanente el registro y sus traducciones (esto no se puede deshacer).
-* **Reasignar** una huérfana para mover sus traducciones a otra entrada. Busca el destino por su texto de origen; las traducciones existentes en el destino se conservan y solo se completan sus idiomas vacíos.
-* Selecciona varias huérfanas y usa **Eliminar seleccionadas** en bloque, o **Actualizar** la lista.
+Selecciona una huérfana para ver su pareja: el cambio en el texto de origen, la entrada destino (con **cambiar** eliges otra) y una fila por idioma con la traducción de la huérfana, el texto propuesto y lo que pasará con él:
+
+* **ajustada**: el número nuevo se escribe en la traducción existente, con el mismo formato que esa traducción ya usa.
+* **paso de IA**: la IA actualiza la traducción cuando aceptas. Ocurre cuando cambió la redacción, y cuando un simple cambio de número podría salir mal, por ejemplo porque el número está escrito con letras o el número nuevo necesita otra forma de plural.
+* **trasladada**: la traducción pasa sin cambios.
+* **conservada**: la entrada destino ya tiene su propia traducción, distinta, y esa se queda. Puedes cambiar la fila para usar en su lugar la traducción de la huérfana.
+* **necesita revisión**: la IA no puede ejecutarse para este idioma (no hay ningún módulo de IA habilitado, o la entrada está marcada como que no necesita traducción), así que la traducción de la huérfana se traslada y se marca para revisión.
+* **ya actualizada**: la entrada destino ya tiene la traducción actualizada.
+
+Donde el texto propuesto es editable, puedes cambiarlo antes de aceptar; tu edición cuenta como traducción manual. El texto ajustado o trasladado conserva la etiqueta de quien lo escribió: una traducción manual sigue siendo manual, una de IA sigue siendo de IA y una revisada sigue estando revisada.
+
+* **Aceptar** (`Intro`) aplica las propuestas y quita la huérfana. Las categorías, el tono y otros datos de la huérfana se copian a la entrada destino allí donde esta no tenga los suyos, y el texto antiguo queda en el historial de esa entrada, desde donde puedes restaurarlo.
+* **Retraducir todo con IA** (`R`) envía en su lugar todos los idiomas a la IA.
+* **Saltar** (`S`) deja la huérfana para más tarde. `J` y `K`, o las flechas, te mueven por la cola.
+* **Eliminar huérfana** (`Supr`) borra la huérfana y sus traducciones para siempre, tras una confirmación.
+* **Aceptar todos los cambios numéricos** acepta de una vez todo el grupo «Solo números». La línea de debajo indica cuántas traducciones se ajustarán y cuántas van a la IA.
+* **Eliminar todas sin coincidencia** borra el grupo «Sin coincidencia» tras una confirmación. Las huérfanas aún sin emparejar nunca se incluyen.
+* Marca huérfanas para usar **Eliminar seleccionadas**, o **Actualizar** la cola.
+* **Opciones de IA** fija el módulo, el modelo y el esfuerzo de razonamiento de cada paso de IA que se inicie aquí. Activa **Revisión IA de las traducciones ajustadas** para que la IA revise las traducciones ajustadas cada vez que aceptas.
+
+La IA conserva la redacción y el tono de la traducción existente y cambia solo lo que exige el nuevo texto de origen. Se ejecuta en segundo plano y aparece en la pestaña **Actividad**. Sus resultados quedan marcados para revisión, y un resultado que reescribió mucho más de lo necesario lleva además una advertencia.
 
 ## Flujo de trabajo
 
-1. Vuelve a importar tu CSV de origen desde la pestaña **Datos**.
-2. Abre **Huérfanas** y revisa qué se quedó fuera.
-3. **Reasigna** cualquier entrada cuyo id o texto de origen cambió pero cuyas traducciones siguen siendo válidas. En el texto de script de cliente, primero se sugiere la fila activa con el mismo Text Mapping ID: así se trasladan las traducciones cuando cambia el inglés.
-4. **Elimina** las entradas que realmente ya no existen.
+1. Vuelve a importar tu CSV de origen desde la pestaña **Datos**. El resultado de la importación indica cuántas entradas quedaron huérfanas, con un breve desglose, y **Revisar huérfanas** abre esta pestaña. Mientras haya huérfanas esperando, la pestaña Huérfanas muestra cuántas son en la barra lateral.
+2. Empieza por **Solo números**: revisa una o dos parejas y luego usa **Aceptar todos los cambios numéricos**.
+3. Recorre **Texto cambiado**: comprueba que cada huérfana está emparejada con la entrada correcta, usa **cambiar** si no lo está y luego **Aceptar**.
+4. En **Sin coincidencia**, elige una entrada con **cambiar** cuando el texto siga existiendo de otra forma, y quita el resto con **Eliminar todas sin coincidencia**.
+5. Cuando termine el paso de IA, filtra la pestaña **Traducciones** por **Necesita revisión** para comprobar lo que cambió.
 
-Cuando la lista está vacía, todas las entradas importadas coinciden con el proyecto actual — no hay ninguna huérfana.
+Cuando la cola está vacía, todas las entradas importadas coinciden con el proyecto actual — no hay ninguna huérfana.

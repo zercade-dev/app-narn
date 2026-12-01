@@ -23,7 +23,7 @@ CSV có cột **Text Mapping ID** là tệp tập lệnh máy khách. Tệp này
 
 * Mỗi chuỗi máy khách được nhận diện bằng Text Mapping ID, nên cùng một nội dung tiếng Anh có thể xuất hiện ở cả hai bộ sưu tập và trên nhiều hàng máy khách mà không bị gộp lại.
 * Nhập tệp máy khách không bao giờ thay đổi văn bản chính, và nhập tệp chính không bao giờ thay đổi văn bản máy khách.
-* Khi tiếng Anh của một khóa hiện có thay đổi, ở cả hai chế độ nhập, hàng cũ chuyển sang tab **Mục mồ côi** và hàng mới giữ các bản dịch từ tệp; chỉ những ô trống mới chưa được dịch. Dùng **Liên kết lại** để chuyển bản dịch: hàng có cùng khóa được gợi ý trước, và chế độ ghi đè quyết định giữ hay thay thế các ô đã có nội dung.
+* Khi tiếng Anh của một khóa hiện có thay đổi, ở cả hai chế độ nhập, hàng cũ chuyển sang tab **Mục mồ côi** và hàng mới giữ các bản dịch từ tệp; chỉ những ô trống mới chưa được dịch. Ở đó hàng cũ được ghép với hàng mới qua khóa chung của chúng, và **Chấp nhận** chuyển các bản dịch của nó sang; nếu hàng mới đã có bản dịch khác thì bản đó được giữ, trừ khi bạn chuyển sang dùng bản dịch của mục mồ côi.
 * Khi dự án có chuỗi máy khách, **Xuất CSV** cho phép chọn bộ sưu tập cần tải xuống, và bản xuất máy khách giữ nguyên cột Text Mapping ID.
 
 ## Mô-đun và mô hình

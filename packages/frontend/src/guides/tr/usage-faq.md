@@ -61,4 +61,4 @@ Hayır. [Etkinlik](guide:usage-activity) sekmesinde o çalıştırma için **Ba�
 
 ### CSV'mi yeniden içe aktardım ve bazı çeviriler kayboldu. Gittiler mi?
 
-Hayır. Yeniden içe aktarım bir girdiyi artık içermiyorsa, o girdinin çevirileri silinmek yerine [Yetimler](guide:usage-orphans) sekmesinde saklanır. Çevirileri taşımak için yetimi onun yerini alan girdiyle **Yeniden bağla**; hedefte yalnızca boş diller doldurulur, dolayısıyla hiçbir şeyin üzerine yazılmaz. Ayrıca her içe aktarmadan hemen önce otomatik bir anlık görüntü alınır, böylece projenin tamamını [Yedekleme](guide:usage-backup) sekmesinden geri alabilirsiniz.
+Hayır. Yeniden içe aktarım bir girdiyi artık içermiyorsa, o girdinin çevirileri silinmek yerine [Yetimler](guide:usage-orphans) sekmesinde saklanır. Orada her yetim onun yerini alan girdiyle eşlenir ve **Kabul et** çevirilerini, değişen sayıları sizin için değiştirerek oraya taşır; o girdide zaten bulunan farklı bir çeviri korunur. Ayrıca her içe aktarmadan hemen önce otomatik bir anlık görüntü alınır, böylece projenin tamamını [Yedekleme](guide:usage-backup) sekmesinden geri alabilirsiniz.

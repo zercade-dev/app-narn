@@ -35,8 +35,8 @@ Estes passos ficam no **modo Avançado** e melhoram a qualidade ou dão um contr
 Execute a **Revisão da origem por IA** sobre o idioma de origem antes de
 traduzir — corrigir erros de digitação e frases pouco claras aqui beneficia
 toda tradução feita depois. Se uma correção alterar uma entrada que já tinha
-traduções, as traduções antigas caem na aba **Órfãos** — **revincule-as**,
-com retradução opcional.
+traduções, as traduções antigas caem na aba **Órfãos** — **aceite-as** ali
+na entrada corrigida, e a IA leva a correção para essas traduções.
 
 ## *(Optional)* Ative glossários
 

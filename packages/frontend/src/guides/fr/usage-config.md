@@ -23,7 +23,7 @@ Un CSV doté d’une colonne **Text Mapping ID** est un fichier de script client
 
 * Chaque chaîne client est identifiée par son Text Mapping ID, si bien que le même anglais peut figurer dans les deux collections, et sur plusieurs lignes client, sans être fusionné.
 * Importer un fichier client ne modifie jamais le texte principal, et importer un fichier principal ne modifie jamais le texte client.
-* Lorsque l’anglais d’une clé existante change, quel que soit le mode d’import, l’ancienne ligne passe dans l’onglet **Orphelins** et la nouvelle conserve les traductions du fichier ; seules ses cellules vides restent non traduites. Utilisez **Réaffecter** pour reporter les traductions : la ligne ayant la même clé est suggérée en premier, et le mode de remplacement détermine si les cellules remplies sont conservées ou remplacées.
+* Lorsque l’anglais d’une clé existante change, quel que soit le mode d’import, l’ancienne ligne passe dans l’onglet **Orphelins** et la nouvelle conserve les traductions du fichier ; seules ses cellules vides restent non traduites. Là, l’ancienne ligne est appariée à la nouvelle par leur clé commune, et **Accepter** reporte ses traductions ; si la nouvelle ligne a déjà une traduction différente, celle-ci est conservée, sauf si vous basculez la ligne sur celle de l’orphelin.
 * Dès qu’un projet contient des chaînes client, **Exporter CSV** permet de choisir la collection à télécharger, et un export client conserve sa colonne Text Mapping ID.
 
 ## Modules et modèles

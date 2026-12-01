@@ -61,4 +61,4 @@ Tidak. Gunakan **Coba ulang yang gagal** pada proses itu di tab [Aktivitas](guid
 
 ### Saya mengimpor ulang CSV dan sebagian terjemahan hilang. Apakah hilang selamanya?
 
-Tidak. Ketika impor ulang tidak lagi memuat sebuah entri, terjemahannya disimpan di tab [Entri Yatim](guide:usage-orphans), bukan dihapus. **Tautkan ulang** entri yatim ke entri yang menggantikannya untuk memindahkan terjemahannya; pada entri tujuan hanya bahasa yang kosong yang diisi, jadi tidak ada yang tertimpa. Sebuah snapshot juga diambil otomatis tepat sebelum setiap impor, jadi Anda bisa mengembalikan seluruh proyek dari tab [Cadangan](guide:usage-backup).
+Tidak. Ketika impor ulang tidak lagi memuat sebuah entri, terjemahannya disimpan di tab [Entri Yatim](guide:usage-orphans), bukan dihapus. Di sana setiap entri yatim dipasangkan dengan entri yang menggantikannya, dan **Terima** memindahkan terjemahannya sambil memperbarui angka yang berubah; terjemahan berbeda yang sudah dimiliki entri itu tetap dipertahankan. Sebuah snapshot juga diambil otomatis tepat sebelum setiap impor, jadi Anda bisa mengembalikan seluruh proyek dari tab [Cadangan](guide:usage-backup).

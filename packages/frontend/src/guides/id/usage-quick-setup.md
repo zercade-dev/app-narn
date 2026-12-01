@@ -36,8 +36,8 @@ Jalankan **Tinjauan AI Sumber** pada bahasa sumber sebelum menerjemahkan —
 memperbaiki salah ketik dan frasa yang tidak jelas di sini memberi manfaat
 untuk setiap terjemahan yang dibuat sesudahnya. Jika sebuah perbaikan
 mengubah entri yang sudah punya terjemahan, terjemahan lamanya berpindah
-ke tab **Entri Yatim** — **hubungkan ulang** entri itu, dengan
-penerjemahan ulang opsional.
+ke tab **Entri Yatim** — **terima** entri itu pada entri yang sudah
+diperbaiki di sana, dan AI membawa perbaikannya ke terjemahan tersebut.
 
 ## *(Optional)* Aktifkan glosarium
 

@@ -536,12 +536,12 @@
     },
     "practice-row": {
       "title": "Tu huérfana de práctica",
-      "what": "Esta entrada ahora es huérfana. Ya no aparece en la pestaña «Traducciones» y conserva sus traducciones.",
-      "why": "Las huérfanas aparecen aquí tras una importación con «Reemplazo completo», para que decidas qué hacer con cada una."
+      "what": "Esta entrada ahora es huérfana. Ya no aparece en la pestaña «Traducciones» y conserva sus traducciones; la fila muestra cuántas son.",
+      "why": "Tras una importación, las huérfanas esperan en esta cola, agrupadas según lo que cambió, hasta que decidas qué hacer con cada una."
     },
     "practice-options": {
       "title": "Qué puedes hacer con una huérfana",
-      "what": "«Reasignar» pasa sus traducciones a otra entrada, por ejemplo una cuyo texto solo se reformuló. «Eliminar» la borra para siempre.",
+      "what": "«Aceptar» pasa sus traducciones a la entrada destino: cada idioma se ajusta, se envía a la IA o se traslada tal cual, según indique su fila. «Eliminar huérfana» la borra para siempre.",
       "why": "No los uses con esta: el recorrido la devuelve en el siguiente paso."
     },
     "recover": {
@@ -556,19 +556,19 @@
     },
     "done": {
       "title": "Eso es todo sobre las huérfanas",
-      "what": "Las huérfanas guardan las entradas y traducciones que tu última importación dejó fuera, hasta que las reasignes o elimines.",
+      "what": "Las huérfanas guardan las entradas y traducciones que tu última importación dejó fuera, hasta que las aceptes o las elimines.",
       "why": "Echa un vistazo a esta pestaña después de cada importación con «Reemplazo completo»."
     },
     "explain-list": {
-      "title": "La lista de huérfanas",
-      "what": "Cada huérfana muestra su texto de origen y cuántas traducciones conserva.",
-      "absentWhat": "Este proyecto no tiene huérfanas ahora. Cuando una importación deja entradas fuera, cada una aparece aquí con su texto de origen y cuántas traducciones conserva.",
-      "why": "Las que tienen más traducciones van primero: son las que más cuesta rehacer."
+      "title": "La cola de huérfanas",
+      "what": "Cada huérfana se empareja con la entrada en la que probablemente se convirtió y se agrupa según lo que cambió: «Solo números», «Texto cambiado» o «Sin coincidencia».",
+      "absentWhat": "Este proyecto no tiene huérfanas ahora. Cuando una importación deja entradas fuera, cada una aparece aquí, emparejada con la entrada en la que probablemente se convirtió y agrupada según lo que cambió.",
+      "why": "«Solo números» va primero: esas traducciones se pueden ajustar automáticamente. En cada grupo van delante las huérfanas con más traducciones."
     },
     "explain-options": {
-      "title": "Reasignar o eliminar",
-      "what": "«Reasignar» pasa las traducciones de una huérfana a otra entrada, por ejemplo una cuyo texto solo se reformuló. «Eliminar» la borra para siempre.",
-      "why": "Reasigna cuando el texto sigue existiendo de otra forma; elimina cuando de verdad ya no está."
+      "title": "Aceptar o eliminar",
+      "what": "«Aceptar» pasa las traducciones de una huérfana a la entrada destino: los números cambiados se ajustan en su sitio, y solo los idiomas en los que eso podría fallar van a la IA. «Eliminar huérfana» la borra para siempre.",
+      "why": "Acepta cuando el texto sigue existiendo de otra forma; elimina cuando de verdad ya no está. Nada cambia hasta que aceptas."
     },
     "actions": {
       "simulate": "Crear una huérfana de práctica",
@@ -596,7 +596,7 @@
       "backup": "No se pudo crear la copia de seguridad. No se cambió nada.",
       "simulate": "No se pudo crear la huérfana de práctica. No se cambió nada.",
       "recover": "Aún no se pudo devolver la entrada. Está a salvo en la pestaña «Huérfanas»; inténtalo de nuevo.",
-      "recoverRefused": "El recorrido no puede devolver esta entrada sin cambiar otras entradas, así que no se cambió nada. Usa «Reasignar» en la pestaña «Huérfanas» para pasar sus traducciones, o restaura la copia de seguridad si hiciste una.",
+      "recoverRefused": "El recorrido no puede devolver esta entrada sin cambiar otras entradas, así que no se cambió nada. Para pasar sus traducciones, elige una entrada para ella en la pestaña «Huérfanas» y acepta, o restaura la copia de seguridad si hiciste una.",
       "load": "No se pudo comprobar la huérfana de práctica. Pulsa «Devolver» para intentarlo de nuevo."
     },
     "banner": {

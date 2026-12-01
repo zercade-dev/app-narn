@@ -536,12 +536,12 @@
     },
     "practice-row": {
       "title": "Deine Übungswaise",
-      "what": "Dieser Eintrag ist jetzt eine Waise. Er erscheint nicht mehr im Tab „Übersetzungen“, seine Übersetzungen bleiben erhalten.",
-      "why": "Waisen erscheinen hier nach einem Import mit „Vollständig ersetzen“, damit du für jede entscheiden kannst."
+      "what": "Dieser Eintrag ist jetzt eine Waise. Er erscheint nicht mehr im Tab „Übersetzungen“, und seine Übersetzungen bleiben erhalten; ihre Anzahl steht in der Zeile.",
+      "why": "Nach einem Import warten Waisen in dieser Warteschlange, nach der Art der Änderung gruppiert, bis du für jede entschieden hast."
     },
     "practice-options": {
       "title": "Was du mit einer Waise tun kannst",
-      "what": "„Neu verknüpfen“ überträgt ihre Übersetzungen auf einen anderen Eintrag, etwa einen, dessen Text nur umformuliert wurde. „Löschen“ entfernt sie endgültig.",
+      "what": "„Zuordnung annehmen“ überträgt ihre Übersetzungen auf den Zieleintrag: Jede Sprache wird angepasst, an die KI geschickt oder übernommen, wie es in ihrer Zeile steht. „Waise löschen“ entfernt sie endgültig.",
       "why": "Lass bei dieser beides sein: Die Tour holt sie im nächsten Schritt zurück."
     },
     "recover": {
@@ -556,19 +556,19 @@
     },
     "done": {
       "title": "Das waren die Waisen",
-      "what": "Waisen bewahren die Einträge und Übersetzungen auf, die dein letzter Import ausgelassen hat, bis du sie neu verknüpfst oder löschst.",
+      "what": "Waisen bewahren die Einträge und Übersetzungen auf, die dein letzter Import ausgelassen hat, bis du ihre Zuordnung annimmst oder sie löschst.",
       "why": "Wirf nach jedem Import mit „Vollständig ersetzen“ einen Blick in diesen Tab."
     },
     "explain-list": {
-      "title": "Die Liste der Waisen",
-      "what": "Jede Waise zeigt ihren Quelltext und wie viele Übersetzungen sie behält.",
-      "absentWhat": "Dieses Projekt hat gerade keine Waisen. Wenn ein Import Einträge auslässt, erscheint hier jede mit ihrem Quelltext und der Zahl der Übersetzungen, die sie behält.",
-      "why": "Die mit den meisten Übersetzungen stehen oben: Sie neu zu machen kostet am meisten."
+      "title": "Die Waisen-Warteschlange",
+      "what": "Jede Waise wird dem Eintrag zugeordnet, zu dem sie wahrscheinlich geworden ist, und nach der Art der Änderung gruppiert: „Nur Zahlen geändert“, „Text geändert“ oder „Kein Treffer“.",
+      "absentWhat": "Dieses Projekt hat gerade keine Waisen. Wenn ein Import Einträge auslässt, erscheint hier jede davon, dem Eintrag zugeordnet, zu dem sie wahrscheinlich geworden ist, und nach der Art der Änderung gruppiert.",
+      "why": "„Nur Zahlen geändert“ steht oben: Diese Übersetzungen lassen sich für dich anpassen. In jeder Gruppe stehen die Waisen mit den meisten Übersetzungen vorn."
     },
     "explain-options": {
-      "title": "Neu verknüpfen oder löschen",
-      "what": "„Neu verknüpfen“ überträgt die Übersetzungen einer Waise auf einen anderen Eintrag, etwa einen, dessen Text nur umformuliert wurde. „Löschen“ entfernt sie endgültig.",
-      "why": "Verknüpfe neu, wenn es den Text in anderer Form noch gibt; lösche, wenn er wirklich weg ist."
+      "title": "Annehmen oder löschen",
+      "what": "„Zuordnung annehmen“ überträgt die Übersetzungen einer Waise auf den Zieleintrag: Geänderte Zahlen werden direkt angepasst, und nur die Sprachen, in denen das falsch sein könnte, gehen an die KI. „Waise löschen“ entfernt sie endgültig.",
+      "why": "Nimm die Zuordnung an, wenn es den Text in anderer Form noch gibt; lösche die Waise, wenn er wirklich weg ist. Bis du annimmst, ändert sich nichts."
     },
     "actions": {
       "simulate": "Übungswaise erstellen",
@@ -596,7 +596,7 @@
       "backup": "Das Backup konnte nicht angelegt werden. Es wurde nichts geändert.",
       "simulate": "Die Übungswaise konnte nicht erstellt werden. Es wurde nichts geändert.",
       "recover": "Der Eintrag konnte noch nicht zurückgeholt werden. Er ist im Tab „Waisen“ sicher; versuche es noch einmal.",
-      "recoverRefused": "Die Tour kann diesen Eintrag nicht zurückholen, ohne andere Einträge zu ändern, daher wurde nichts geändert. Übertrage seine Übersetzungen mit „Neu verknüpfen“ im Tab „Waisen“ oder stelle dein Backup wieder her, falls du eines angelegt hast.",
+      "recoverRefused": "Die Tour kann diesen Eintrag nicht zurückholen, ohne andere Einträge zu ändern, daher wurde nichts geändert. Um seine Übersetzungen zu übertragen, wähle im Tab „Waisen“ einen Eintrag für ihn aus und nimm die Zuordnung an, oder stelle dein Backup wieder her, falls du eines angelegt hast.",
       "load": "Der Stand der Übungswaise ließ sich nicht prüfen. Klicke auf „Zurückholen“, um es noch einmal zu versuchen."
     },
     "banner": {

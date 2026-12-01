@@ -2,29 +2,49 @@
 
 ## Ringkasan
 
-Tab **Entri Yatim** mendaftar entri yang sudah tidak ada dalam CSV yang
-paling baru diimpor. Entri ini biasanya muncul setelah impor ulang saat
-sebuah baris dihapus, diganti namanya, atau teks sumbernya diubah — 
-terjemahan lamanya disimpan di sini agar Anda tidak kehilangan hasil kerja.
+Di tab **Entri Yatim**, Anda meninjau entri yang terlepas dari impor terakhir Anda. Entri ini biasanya muncul setelah impor ulang saat sebuah baris dihapus atau teks sumbernya berubah: teks yang berubah masuk sebagai entri baru, dan entri lama menunggu di sini bersama terjemahannya, agar tidak ada hasil kerja yang hilang.
+
+Setiap entri yatim dipasangkan dengan entri yang kemungkinan besar menggantikannya, dan antrean di sebelah kiri mengelompokkannya menurut apa yang berubah:
+
+* **Hanya angka**: hanya angka yang berubah, dan barisnya menunjukkan perubahannya, misalnya **25 → 30**. Teks yang hanya berbeda pada tanda baca, spasi, atau huruf besar-kecil juga masuk di sini.
+* **Teks berubah**: susunan katanya berubah. Entri yatim dipasangkan dengan entri yang paling mirip, dan barisnya menunjukkan seberapa mirip.
+* **Tidak ada kecocokan**: tidak ada entri yang cukup mirip.
+* **Belum dipasangkan**: hanya muncul jika sebagian entri yatim tidak bisa dipasangkan, karena jumlahnya terlalu banyak untuk sekali proses atau kemiripan teks tidak tersedia di basis data ini. Pilih entrinya secara manual, atau kembali setelah yang lain selesai.
+
+Teks skrip klien dipasangkan lebih dulu lewat Text Mapping ID-nya, dan baris tersebut diberi lencana **kunci sama**. Setiap baris juga menunjukkan berapa terjemahan yang dimiliki entri yatim itu.
+
+Impor itu sendiri tidak mengubah apa pun di sini: setiap pasangan dan setiap usulan terjemahan menunggu sampai Anda menerimanya.
 
 ## Yang bisa Anda lakukan
 
-* **Hapus** sebuah entri yatim untuk menghapus catatannya beserta
-  terjemahannya secara permanen (tindakan ini tidak dapat diurungkan).
-* **Hubungkan ulang** sebuah entri yatim untuk memindahkan terjemahannya ke
-  entri lain. Cari entri tujuan berdasarkan teks sumber; terjemahan yang
-  sudah ada pada entri tujuan dipertahankan dan hanya bahasanya yang masih
-  kosong yang diisi.
-* Pilih beberapa entri yatim dan **Hapus yang dipilih** secara massal, atau
-  **Segarkan** daftarnya.
+Pilih sebuah entri yatim untuk melihat pasangannya: perubahan teks sumber, entri tujuan (gunakan **ganti** untuk memilih entri lain), dan satu baris per bahasa berisi terjemahan entri yatim, teks yang diusulkan, dan apa yang akan terjadi padanya:
+
+* **angka diganti**: angka baru dituliskan ke terjemahan yang ada, dengan gaya penulisan angka yang sudah dipakai terjemahan itu.
+* **lintasan AI**: AI memperbarui terjemahannya saat Anda menerima. Ini terjadi jika susunan katanya berubah, dan jika sekadar mengganti angka bisa keliru, misalnya karena angkanya ditulis dengan huruf atau angka baru memerlukan bentuk jamak yang berbeda.
+* **dibawa apa adanya**: terjemahannya dipindahkan tanpa perubahan.
+* **dipertahankan**: entri tujuan sudah punya terjemahannya sendiri yang berbeda, dan itulah yang dipakai. Anda bisa mengubah baris itu agar memakai terjemahan entri yatim sebagai gantinya.
+* **perlu ditinjau**: AI tidak dapat dijalankan untuk bahasa ini (tidak ada modul AI yang aktif, atau entrinya ditandai tidak perlu diterjemahkan), jadi terjemahan entri yatim dibawa apa adanya dan ditandai perlu ditinjau.
+* **sudah diperbarui**: entri tujuan sudah memiliki terjemahan yang diperbarui.
+
+Jika teks yang diusulkan bisa disunting, Anda dapat mengubahnya sebelum menerima; suntingan Anda dihitung sebagai terjemahan manual. Teks yang diganti angkanya atau dibawa apa adanya tetap memakai label penulisnya: terjemahan manual tetap manual, terjemahan AI tetap AI, dan terjemahan yang sudah ditinjau tetap berstatus ditinjau.
+
+* **Terima** (`Enter`) menerapkan usulan dan menghapus entri yatim. Kategori, nada, dan detail lain dari entri yatim disalin ke entri tujuan jika entri itu belum memilikinya, dan teks lama tetap tersimpan di riwayat entri tersebut, tempat Anda bisa memulihkannya.
+* **Terjemahkan ulang semua dengan AI** (`R`) mengirim semua bahasa ke AI sebagai gantinya.
+* **Lewati** (`S`) menyisihkan entri yatim untuk nanti. `J` dan `K`, atau tombol panah, memindahkan Anda di sepanjang antrean.
+* **Hapus entri yatim** (`Delete`) menghapus entri yatim beserta terjemahannya secara permanen, setelah konfirmasi.
+* **Terima semua perubahan angka** menerima seluruh kelompok “Hanya angka” sekaligus. Baris di bawahnya menunjukkan berapa terjemahan yang akan diganti angkanya dan berapa yang dikirim ke AI.
+* **Hapus semua yang tidak cocok** menghapus kelompok “Tidak ada kecocokan” setelah konfirmasi. Entri yatim yang belum dipasangkan tidak pernah ikut terhapus.
+* Centang entri yatim untuk memakai **Hapus yang dipilih**, atau **Segarkan** antreannya.
+* **Opsi AI** menetapkan modul, model, dan upaya penalaran untuk setiap lintasan AI yang dimulai di sini. Aktifkan **Tinjauan AI atas terjemahan yang angkanya diganti** agar AI meninjau terjemahan yang angkanya diganti setiap kali Anda menerima.
+
+AI mempertahankan susunan kata dan nada terjemahan yang ada, dan hanya mengubah apa yang dituntut teks sumber baru. AI berjalan di latar belakang dan tampil di tab **Aktivitas**. Hasilnya ditandai perlu ditinjau, dan hasil yang menulis ulang jauh lebih banyak dari yang diperlukan juga diberi peringatan.
 
 ## Alur kerja
 
-1. Impor ulang CSV sumber Anda dari tab **Data**.
-2. Buka **Entri Yatim** dan tinjau apa yang tersisih.
-3. **Hubungkan ulang** entri mana pun yang id atau teks sumbernya berubah
-   tetapi terjemahannya masih berlaku. Untuk teks skrip klien, baris aktif dengan Text Mapping ID yang sama disarankan lebih dulu; begitulah cara memindahkan terjemahan setelah teks Inggris berubah.
-4. **Hapus** entri yang benar-benar sudah tidak ada.
+1. Impor ulang CSV sumber Anda dari tab **Data**. Hasil impor menyebutkan berapa entri yang menjadi yatim, beserta rincian singkat, dan **Tinjau entri yatim** membuka tab ini. Selama masih ada entri yatim yang menunggu, tab Entri Yatim di bilah samping menampilkan jumlahnya.
+2. Mulailah dari **Hanya angka**: periksa satu atau dua pasangan, lalu gunakan **Terima semua perubahan angka**.
+3. Telusuri **Teks berubah**: pastikan setiap entri yatim dipasangkan dengan entri yang tepat, gunakan **ganti** jika belum, lalu **Terima**.
+4. Di **Tidak ada kecocokan**, pilih entri dengan **ganti** jika teksnya masih ada dalam bentuk lain, lalu hapus sisanya dengan **Hapus semua yang tidak cocok**.
+5. Setelah lintasan AI selesai, saring tab **Terjemahan** dengan **Perlu ditinjau** untuk memeriksa apa yang diubahnya.
 
-Ketika daftarnya kosong, setiap entri yang diimpor cocok dengan proyek saat
-ini — tidak ada yang menjadi yatim.
+Ketika antreannya kosong, setiap entri yang diimpor cocok dengan proyek saat ini — tidak ada yang menjadi yatim.

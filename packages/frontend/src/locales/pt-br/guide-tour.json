@@ -536,12 +536,12 @@
     },
     "practice-row": {
       "title": "Seu órfão de prática",
-      "what": "Esta entrada agora é um órfão. Ela não aparece mais na aba “Traduções”, e as traduções dela são mantidas.",
-      "why": "Os órfãos aparecem aqui depois de uma importação com “Substituição total”, para você decidir o que fazer com cada um."
+      "what": "Esta entrada agora é um órfão. Ela não aparece mais na aba “Traduções”, e as traduções dela são mantidas; a linha mostra quantas são.",
+      "why": "Depois de uma importação, os órfãos esperam nesta fila, agrupados pelo que mudou, até você decidir o que fazer com cada um."
     },
     "practice-options": {
       "title": "O que fazer com um órfão",
-      "what": "“Revincular” passa as traduções dele para outra entrada, por exemplo uma cujo texto só foi reescrito. “Excluir” o remove de vez.",
+      "what": "“Aceitar” passa as traduções dele para a entrada de destino: cada idioma é ajustado, enviado à IA ou transferido como está, conforme indica a linha dele. “Excluir órfão” o remove de vez.",
       "why": "Não mexa neste: o tour o coloca de volta na próxima etapa."
     },
     "recover": {
@@ -556,19 +556,19 @@
     },
     "done": {
       "title": "Isso é tudo sobre órfãos",
-      "what": "Os órfãos guardam as entradas e traduções que sua última importação deixou de fora, até você revinculá-las ou excluí-las.",
+      "what": "Os órfãos guardam as entradas e traduções que sua última importação deixou de fora, até você aceitá-los ou excluí-los.",
       "why": "Dê uma olhada nesta aba depois de cada importação com “Substituição total”."
     },
     "explain-list": {
-      "title": "A lista de órfãos",
-      "what": "Cada órfão mostra o texto de origem e quantas traduções mantém.",
-      "absentWhat": "Este projeto não tem órfãos agora. Quando uma importação deixa entradas de fora, cada uma aparece aqui com o texto de origem e quantas traduções mantém.",
-      "why": "Os que têm mais traduções vêm primeiro: são os que dão mais trabalho para refazer."
+      "title": "A fila de órfãos",
+      "what": "Cada órfão é pareado com a entrada em que ele provavelmente se transformou e agrupado pelo que mudou: “Apenas números”, “Texto alterado” ou “Sem correspondência”.",
+      "absentWhat": "Este projeto não tem órfãos agora. Quando uma importação deixa entradas de fora, cada uma aparece aqui, pareada com a entrada em que provavelmente se transformou e agrupada pelo que mudou.",
+      "why": "“Apenas números” vem primeiro: essas traduções podem ser ajustadas automaticamente. Em cada grupo, os órfãos com mais traduções ficam no topo."
     },
     "explain-options": {
-      "title": "Revincular ou excluir",
-      "what": "“Revincular” passa as traduções de um órfão para outra entrada, por exemplo uma cujo texto só foi reescrito. “Excluir” o remove de vez.",
-      "why": "Revincule quando o texto ainda existe de outra forma; exclua quando ele realmente sumiu."
+      "title": "Aceitar ou excluir",
+      "what": "“Aceitar” passa as traduções de um órfão para a entrada de destino: os números alterados são ajustados no lugar, e só os idiomas em que isso poderia dar errado vão para a IA. “Excluir órfão” o remove de vez.",
+      "why": "Aceite quando o texto ainda existe de outra forma; exclua quando ele realmente sumiu. Nada muda até você aceitar."
     },
     "actions": {
       "simulate": "Criar um órfão de prática",
@@ -596,7 +596,7 @@
       "backup": "Não foi possível criar o backup. Nada foi alterado.",
       "simulate": "Não foi possível criar o órfão de prática. Nada foi alterado.",
       "recover": "Ainda não foi possível colocar a entrada de volta. Ela está segura na aba “Órfãos”; tente de novo.",
-      "recoverRefused": "O tour não consegue colocar esta entrada de volta sem alterar outras entradas, então nada foi alterado. Use “Revincular” na aba “Órfãos” para passar as traduções dela, ou restaure o backup se você criou um.",
+      "recoverRefused": "O tour não consegue colocar esta entrada de volta sem alterar outras entradas, então nada foi alterado. Para passar as traduções dela, escolha uma entrada para ela na aba “Órfãos” e aceite, ou restaure o backup se você criou um.",
       "load": "Não foi possível verificar o órfão de prática. Clique em “Colocar de volta” para tentar de novo."
     },
     "banner": {

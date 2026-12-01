@@ -2,28 +2,49 @@
 
 ## Visão geral
 
-A aba **Órfãos** lista entradas que não estão mais presentes no CSV importado
-mais recentemente. Elas costumam aparecer depois de uma reimportação em que
-uma linha foi removida, renomeada, ou teve seu texto de origem alterado — as
-traduções antigas ficam guardadas aqui para você não perder o trabalho.
+Na aba **Órfãos** você revisa as entradas que ficaram de fora da sua última importação. Elas costumam aparecer depois de uma reimportação em que uma linha foi removida ou teve o texto de origem alterado: o texto alterado chega como uma entrada nova, e a antiga espera aqui com as traduções dela, para você não perder trabalho.
+
+Cada órfão é pareado com a entrada em que ele provavelmente se transformou, e a fila à esquerda agrupa os órfãos pelo que mudou:
+
+* **Apenas números**: só números mudaram, e a linha mostra a mudança, por exemplo **25 → 30**. Textos que diferem apenas em pontuação, espaços ou maiúsculas também aparecem aqui.
+* **Texto alterado**: a redação mudou. O órfão é pareado com a entrada mais parecida, e a linha mostra o quanto ela se parece.
+* **Sem correspondência**: nenhuma entrada é parecida o bastante.
+* **Pareamento pendente**: só aparece quando alguns órfãos não puderam ser pareados, porque eram muitos para uma só passada ou a similaridade de texto não está disponível neste banco de dados. Escolha a entrada deles manualmente ou volte depois de resolver os outros.
+
+O texto de script de cliente é pareado primeiro pelo Text Mapping ID, e essas linhas levam o selo **mesma chave**. Cada linha também mostra quantas traduções o órfão tem.
+
+A importação em si não muda nada aqui: cada pareamento e cada tradução proposta esperam até você aceitá-los.
 
 ## O que você pode fazer
 
-- **Excluir** um órfão para remover permanentemente o registro e suas
-  traduções (isso não pode ser desfeito).
-- **Revincular** um órfão para mover suas traduções para outra entrada.
-  Pesquise o destino pelo texto de origem; as traduções já existentes no
-  destino são mantidas, e só os idiomas vazios dele são preenchidos.
-- Selecione vários órfãos e **Excluir selecionadas** em massa, ou
-  **Atualizar** a lista.
+Selecione um órfão para ver o pareamento dele: a alteração do texto de origem, a entrada de destino (use **trocar** para escolher outra) e uma linha por idioma com a tradução do órfão, o texto proposto e o que vai acontecer com ele:
+
+* **ajustada**: o número novo é escrito na tradução existente, no mesmo formato que essa tradução já usa.
+* **passagem de IA**: a IA atualiza a tradução quando você aceita. Isso acontece quando a redação mudou, e quando uma simples troca de número poderia dar errado, por exemplo porque o número está escrito por extenso ou o número novo pede outra forma de plural.
+* **transferida**: a tradução passa sem alterações.
+* **mantida**: a entrada de destino já tem uma tradução própria, diferente, e ela fica. Você pode mudar a linha para usar a tradução do órfão no lugar.
+* **precisa de revisão**: a IA não pode rodar para este idioma (nenhum módulo com IA está ativado, ou a entrada não está marcada para tradução), então a tradução do órfão é transferida e marcada para revisão.
+* **já atualizada**: a entrada de destino já tem a tradução atualizada.
+
+Onde o texto proposto é editável, você pode alterá-lo antes de aceitar; sua edição conta como tradução manual. O texto ajustado ou transferido mantém a etiqueta de quem o escreveu: uma tradução manual continua manual, uma de IA continua de IA, e uma revisada continua revisada.
+
+* **Aceitar** (`Enter`) aplica as propostas e remove o órfão. As categorias, o tom e outros dados do órfão são copiados para a entrada de destino onde ela não tiver os seus, e o texto antigo fica no histórico dessa entrada, de onde você pode restaurá-lo.
+* **Retraduzir tudo com IA** (`R`) envia todos os idiomas para a IA em vez disso.
+* **Pular** (`S`) deixa o órfão para depois. `J` e `K`, ou as setas, movem você pela fila.
+* **Excluir órfão** (`Delete`) remove de vez o órfão e as traduções dele, depois de uma confirmação.
+* **Aceitar todas as mudanças de números** aceita de uma vez todo o grupo “Apenas números”. A linha abaixo diz quantas traduções serão ajustadas e quantas vão para a IA.
+* **Excluir todos sem correspondência** exclui o grupo “Sem correspondência” depois de uma confirmação. Órfãos com pareamento pendente nunca entram.
+* Marque órfãos para usar **Excluir selecionadas**, ou **Atualizar** a fila.
+* **Opções de IA** define o módulo, o modelo e o esforço de raciocínio de cada passagem de IA iniciada aqui. Ative **Revisão por IA das traduções ajustadas** para a IA revisar as traduções ajustadas toda vez que você aceitar.
+
+A IA mantém a redação e o tom da tradução existente e muda só o que o novo texto de origem exige. Ela roda em segundo plano e aparece na aba **Atividade**. Os resultados ficam marcados para revisão, e um resultado que reescreveu muito mais do que o necessário também traz um aviso.
 
 ## Fluxo de trabalho
 
-1. Reimporte seu CSV de origem pela aba **Dados**.
-2. Abra **Órfãos** e revise o que caiu fora.
-3. **Revincule** qualquer entrada cujo id ou texto de origem mudou, mas cujas
-   traduções ainda são válidas. No texto de script de cliente, a linha ativa com o mesmo Text Mapping ID é sugerida primeiro; é assim que as traduções são levadas depois que o inglês muda.
-4. **Exclua** as entradas que realmente sumiram.
+1. Reimporte seu CSV de origem pela aba **Dados**. O resultado da importação diz quantas entradas viraram órfãs, com um breve detalhamento, e **Revisar órfãos** abre esta aba. Enquanto houver órfãos esperando, a aba Órfãos mostra quantos são na barra lateral.
+2. Comece por **Apenas números**: confira um ou dois pareamentos e depois use **Aceitar todas as mudanças de números**.
+3. Passe por **Texto alterado**: confira se cada órfão está pareado com a entrada certa, use **trocar** se não estiver e depois **Aceitar**.
+4. Em **Sem correspondência**, escolha uma entrada com **trocar** quando o texto ainda existir de outra forma, e remova o resto com **Excluir todos sem correspondência**.
+5. Quando a passagem de IA terminar, filtre a aba **Traduções** por **Precisa de revisão** para conferir o que ela mudou.
 
-Quando a lista está vazia, toda entrada importada corresponde ao projeto
-atual — nada está órfão.
+Quando a fila está vazia, toda entrada importada corresponde ao projeto atual — nada está órfão.

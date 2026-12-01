@@ -536,12 +536,12 @@
     },
     "practice-row": {
       "title": "Your practice orphan",
-      "what": "This entry is now an orphan. It no longer shows on the Translations tab, and its translations are kept.",
-      "why": "Orphans appear here after a Full replace import, so you can decide what to do with each one."
+      "what": "This entry is now an orphan. It no longer shows on the Translations tab, and its translations are kept: the row shows how many.",
+      "why": "After an import, orphans wait in this queue, grouped by what changed, until you decide what to do with each one."
     },
     "practice-options": {
       "title": "What you can do with an orphan",
-      "what": "Relink moves its translations onto another entry, for example one whose text was only reworded. Delete removes it for good.",
+      "what": "Accept moves its translations onto the entry it became: each language is patched, sent to AI or carried over, as its row says. Delete removes it for good.",
       "why": "Leave them alone for this one: the tour puts it back in the next step."
     },
     "recover": {
@@ -556,19 +556,19 @@
     },
     "done": {
       "title": "That's orphans",
-      "what": "Orphans keep the entries and translations your last import left out, until you relink or delete them.",
+      "what": "Orphans keep the entries and translations your last import left out, until you accept or delete them.",
       "why": "Have a look at this tab after each Full replace import."
     },
     "explain-list": {
-      "title": "The orphans list",
-      "what": "Each orphan shows its source text and how many translations it keeps.",
-      "absentWhat": "This project has no orphans right now. When an import leaves entries out, each one shows here with its source text and how many translations it keeps.",
-      "why": "The ones with the most translations come first: they are the most work to redo."
+      "title": "The orphan queue",
+      "what": "Each orphan is paired with the entry it most likely became and grouped by what changed: Numbers only, Text changed or No match.",
+      "absentWhat": "This project has no orphans right now. When an import leaves entries out, each one shows here, paired with the entry it most likely became and grouped by what changed.",
+      "why": "Numbers only comes first: those translations can be patched for you. In each group, the orphans with the most translations lead."
     },
     "explain-options": {
-      "title": "Relink or delete",
-      "what": "Relink moves an orphan's translations onto another entry, for example one whose text was only reworded. Delete removes it for good.",
-      "why": "Relink when the text still exists in another form; delete when it is really gone."
+      "title": "Accept or delete",
+      "what": "Accept moves an orphan's translations onto the entry it became: changed numbers are patched in place, and only the languages where that could be wrong go to AI. Delete removes the orphan for good.",
+      "why": "Accept when the text still exists in another form; delete when it is really gone. Nothing changes until you accept."
     },
     "actions": {
       "simulate": "Create a practice orphan",
@@ -596,7 +596,7 @@
       "backup": "The backup could not be created. Nothing was changed.",
       "simulate": "The practice orphan could not be created. Nothing was changed.",
       "recover": "The entry could not be put back yet. It is safe in the Orphans tab; try again.",
-      "recoverRefused": "The tour cannot put this entry back without changing other entries, so nothing was changed. Use Relink in the Orphans tab to move its translations, or restore the backup if you took one.",
+      "recoverRefused": "The tour cannot put this entry back without changing other entries, so nothing was changed. To move its translations, pick an entry for it in the Orphans tab and accept, or restore the backup if you took one.",
       "load": "Could not check on the practice orphan. Press “Put it back” to try again."
     },
     "banner": {

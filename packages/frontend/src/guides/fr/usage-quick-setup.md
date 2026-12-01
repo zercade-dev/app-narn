@@ -26,7 +26,7 @@ Ces étapes se trouvent en **mode Avancé** et améliorent la qualité ou vous d
 
 ## *(Optional)* Réviser d’abord votre texte source
 
-Lancez une **révision IA de la source** sur la langue source avant de traduire — corriger fautes de frappe et formulations peu claires ici profite à chaque traduction faite ensuite. Si une correction modifie une entrée qui avait déjà des traductions, les anciennes traductions atterrissent dans l’onglet **Orphelins** — **réaffectez**-les, avec une retraduction optionnelle.
+Lancez une **révision IA de la source** sur la langue source avant de traduire — corriger fautes de frappe et formulations peu claires ici profite à chaque traduction faite ensuite. Si une correction modifie une entrée qui avait déjà des traductions, les anciennes traductions atterrissent dans l’onglet **Orphelins** — **acceptez**-les sur l’entrée corrigée, et l’IA reporte la correction dans ces traductions.
 
 ## *(Optional)* Activer des glossaires
 

@@ -61,4 +61,4 @@ O [cofre de credenciais](guide:usage-vault) é desbloqueado por sessão, não em
 
 ### Reimportei meu CSV e algumas traduções sumiram. Elas se perderam?
 
-Não. Quando uma reimportação não contém mais uma entrada, as traduções dela ficam guardadas na aba [Órfãos](guide:usage-orphans) em vez de serem apagadas. **Revincule** um órfão à entrada que o substituiu para mover as traduções; só os idiomas vazios do destino são preenchidos, então nada é sobrescrito. Além disso, um snapshot é tirado automaticamente logo antes de cada importação, então dá para reverter o projeto inteiro pela aba [Backup](guide:usage-backup).
+Não. Quando uma reimportação não contém mais uma entrada, as traduções dela ficam guardadas na aba [Órfãos](guide:usage-orphans) em vez de serem apagadas. Lá cada órfão é pareado com a entrada que o substituiu, e **Aceitar** passa as traduções dele, ajustando os números alterados para você; uma tradução diferente que essa entrada já tenha é mantida. Além disso, um snapshot é tirado automaticamente logo antes de cada importação, então dá para reverter o projeto inteiro pela aba [Backup](guide:usage-backup).

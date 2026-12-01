@@ -2,19 +2,49 @@
 
 ## Übersicht
 
-Der Tab **Waisen** listet Einträge auf, die in der zuletzt importierten CSV nicht mehr vorhanden sind. Sie tauchen meist nach einem erneuten Import auf, bei dem eine Zeile entfernt oder umbenannt wurde oder sich ihr Quelltext geändert hat — die alten Übersetzungen bleiben hier erhalten, damit keine Arbeit verloren geht.
+Im Tab **Waisen** gehst du die Einträge durch, die bei deinem letzten Import weggefallen sind. Sie tauchen meist nach einem erneuten Import auf, bei dem eine Zeile entfernt wurde oder sich ihr Quelltext geändert hat: Geänderter Text kommt als neuer Eintrag an, und der alte wartet hier mit seinen Übersetzungen, damit keine Arbeit verloren geht.
+
+Jede Waise wird dem Eintrag zugeordnet, zu dem sie wahrscheinlich geworden ist, und die Warteschlange links gruppiert die Waisen nach der Art der Änderung:
+
+* **Nur Zahlen geändert**: Es haben sich nur Zahlen geändert, und die Zeile zeigt die Änderung, etwa **25 → 30**. Text, der sich nur in Satzzeichen, Leerzeichen oder Groß- und Kleinschreibung unterscheidet, steht ebenfalls hier.
+* **Text geändert**: Die Formulierung hat sich geändert. Die Waise wird dem ähnlichsten Eintrag zugeordnet, und die Zeile zeigt, wie ähnlich er ist.
+* **Kein Treffer**: Kein Eintrag ist ähnlich genug.
+* **Noch nicht zugeordnet**: Erscheint nur, wenn sich manche Waisen nicht zuordnen ließen, weil es zu viele auf einmal waren oder die Textähnlichkeit in dieser Datenbank nicht verfügbar ist. Ihren Eintrag von Hand wählen oder zurückkommen, sobald die anderen erledigt sind.
+
+Client-Skript-Text wird zuerst über seine Text Mapping ID zugeordnet; diese Zeilen sind mit **gleicher Schlüssel** gekennzeichnet. Jede Zeile zeigt außerdem, wie viele Übersetzungen die Waise hat.
+
+Der Import selbst ändert hier nichts: Jede Zuordnung und jede vorgeschlagene Übersetzung wartet, bis du sie annimmst.
 
 ## Was sich damit tun lässt
 
-* Eine Waise **löschen**, um den Datensatz und seine Übersetzungen dauerhaft zu entfernen (das lässt sich nicht rückgängig machen).
-* Eine Waise **neu verknüpfen**, um ihre Übersetzungen auf einen anderen Eintrag zu übertragen. Nach dem Ziel wird anhand des Quelltexts gesucht; vorhandene Übersetzungen am Ziel bleiben erhalten, nur seine leeren Sprachen werden gefüllt.
-* Mehrere Waisen auswählen und in Bulk **löschen**, oder die Liste **aktualisieren**.
+Wähle eine Waise aus, um ihre Zuordnung zu sehen: die Quelltextänderung, den Zieleintrag (mit **ändern** wählst du einen anderen) und pro Sprache eine Zeile mit der Übersetzung der Waise, dem vorgeschlagenen Text und dem, was damit geschieht:
+
+* **angepasst**: Die neue Zahl wird in die vorhandene Übersetzung geschrieben, und zwar so, wie diese Übersetzung Zahlen bereits schreibt.
+* **KI-Durchlauf**: Beim Annehmen aktualisiert die KI die Übersetzung. Das geschieht, wenn sich die Formulierung geändert hat, und wenn ein einfacher Zahlentausch falsch sein könnte, etwa weil die Zahl als Wort ausgeschrieben ist oder die neue Zahl eine andere Pluralform braucht.
+* **übernommen**: Die Übersetzung wird unverändert übernommen.
+* **beibehalten**: Der Zieleintrag hat bereits eine eigene, abweichende Übersetzung, und die bleibt. Du kannst die Zeile umstellen, damit stattdessen die Übersetzung der Waise verwendet wird.
+* **zu prüfen**: Für diese Sprache kann keine KI laufen (kein KI-Modul ist aktiviert, oder der Eintrag ist als nicht übersetzungsbedürftig markiert), daher wird die Übersetzung der Waise übernommen und als zu prüfen markiert.
+* **bereits aktualisiert**: Der Zieleintrag hat die aktualisierte Übersetzung schon.
+
+Wo der vorgeschlagene Text bearbeitbar ist, kannst du ihn vor dem Annehmen ändern; deine Änderung zählt als manuelle Übersetzung. Angepasster und übernommener Text behält die Kennzeichnung dessen, der ihn geschrieben hat: Eine manuelle Übersetzung bleibt manuell, eine KI-Übersetzung bleibt eine KI-Übersetzung, und eine geprüfte bleibt geprüft.
+
+* **Zuordnung annehmen** (`Enter`) übernimmt die Vorschläge und entfernt die Waise. Kategorien, Tonfall und weitere Angaben der Waise werden auf den Zieleintrag kopiert, wo dieser keine eigenen hat, und der alte Text bleibt im Verlauf des Zieleintrags, wo du ihn wiederherstellen kannst.
+* **Alle mit KI neu übersetzen** (`R`) schickt stattdessen jede Sprache an die KI.
+* **Überspringen** (`S`) stellt die Waise zurück. Mit `J` und `K` oder den Pfeiltasten bewegst du dich durch die Warteschlange.
+* **Waise löschen** (`Entf`) entfernt die Waise und ihre Übersetzungen nach einer Bestätigung endgültig.
+* **Alle Zahlenänderungen annehmen** nimmt die ganze Gruppe „Nur Zahlen geändert“ auf einmal an. Die Zeile darunter sagt, wie viele Übersetzungen angepasst werden und wie viele an die KI gehen.
+* **Alle ohne Treffer löschen** löscht nach einer Bestätigung die Gruppe „Kein Treffer“. Noch nicht zugeordnete Waisen sind nie dabei.
+* Waisen ankreuzen, um **Auswahl löschen** zu nutzen, oder die Warteschlange **aktualisieren**.
+* **KI-Optionen** legt Modul, Modell und Reasoning-Aufwand für jeden KI-Durchlauf fest, der hier startet. Schalte **KI-Review für angepasste Übersetzungen** ein, um bei jedem Annehmen ein KI-Review der angepassten Übersetzungen zu starten.
+
+Die KI behält Formulierung und Tonfall der vorhandenen Übersetzung bei und ändert nur, was der neue Quelltext verlangt. Sie läuft im Hintergrund und erscheint im Tab **Aktivität**. Ihre Ergebnisse werden als zu prüfen markiert, und ein Ergebnis, das weit mehr als nötig umgeschrieben hat, trägt zusätzlich eine Warnung.
 
 ## Ablauf
 
-1. Die eigene Quell-CSV im Tab **Daten** erneut importieren.
-2. **Waisen** öffnen und durchsehen, was weggefallen ist.
-3. Jeden Eintrag, dessen ID oder Quelltext sich geändert hat, dessen Übersetzungen aber noch gültig sind, **neu verknüpfen**. Bei Client-Skript-Text wird die aktive Zeile mit derselben Text Mapping ID zuerst vorgeschlagen; so lassen sich Übersetzungen übernehmen, wenn sich der englische Text ändert.
-4. Einträge, die wirklich verschwunden sind, **löschen**.
+1. Die eigene Quell-CSV im Tab **Daten** erneut importieren. Das Importergebnis nennt die Zahl der verwaisten Einträge mit einer kurzen Aufschlüsselung, und **Waisen durchsehen** öffnet diesen Tab. Solange Waisen warten, zeigt der Tab Waisen in der Seitenleiste ihre Anzahl.
+2. Mit **Nur Zahlen geändert** beginnen: ein, zwei Zuordnungen ansehen und dann **Alle Zahlenänderungen annehmen** verwenden.
+3. **Text geändert** durchgehen: prüfen, ob jede Waise dem richtigen Eintrag zugeordnet ist, falls nicht mit **ändern** korrigieren, dann **Zuordnung annehmen**.
+4. Unter **Kein Treffer** mit **ändern** einen Eintrag wählen, wenn es den Text in anderer Form noch gibt, und den Rest mit **Alle ohne Treffer löschen** entfernen.
+5. Wenn der KI-Durchlauf fertig ist, den Tab **Übersetzungen** nach **Zu prüfen** filtern und nachsehen, was er geändert hat.
 
-Ist die Liste leer, stimmt jeder importierte Eintrag mit dem aktuellen Projekt überein — nichts ist verwaist.
+Ist die Warteschlange leer, stimmt jeder importierte Eintrag mit dem aktuellen Projekt überein — nichts ist verwaist.
