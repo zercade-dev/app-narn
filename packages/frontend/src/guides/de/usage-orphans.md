@@ -11,31 +11,32 @@ Jede Waise wird dem Eintrag zugeordnet, zu dem sie wahrscheinlich geworden ist, 
 * **Kein Treffer**: Kein Eintrag ist ähnlich genug.
 * **Noch nicht zugeordnet**: Erscheint nur, wenn sich manche Waisen nicht zuordnen ließen, weil es zu viele auf einmal waren oder die Textähnlichkeit in dieser Datenbank nicht verfügbar ist. Ihren Eintrag von Hand wählen oder zurückkommen, sobald die anderen erledigt sind.
 
-Client-Skript-Text wird zuerst über seine Text Mapping ID zugeordnet; diese Zeilen sind mit **gleicher Schlüssel** gekennzeichnet. Jede Zeile zeigt außerdem, wie viele Übersetzungen die Waise hat.
+Client-Skript-Text wird zuerst über seine Text Mapping ID zugeordnet; diese Zeilen sind mit **gleicher Schlüssel** gekennzeichnet.
 
 Der Import selbst ändert hier nichts: Jede Zuordnung und jede vorgeschlagene Übersetzung wartet, bis du sie annimmst.
 
 ## Was sich damit tun lässt
 
-Wähle eine Waise aus, um ihre Zuordnung zu sehen: die Quelltextänderung, den Zieleintrag (mit **ändern** wählst du einen anderen) und pro Sprache eine Zeile mit der Übersetzung der Waise, dem vorgeschlagenen Text und dem, was damit geschieht:
+Wähle eine Waise aus, um ihre Zuordnung zu sehen: die Quelltextänderung, den Zieleintrag (mit **ändern** wählst du einen anderen) und pro Sprache eine Zeile. Jede Zeile zeigt den Text, den die Sprache nach dem Annehmen hat, gegenüber der Übersetzung der Waise so markiert wie die Quelltextänderung. Die Farbe des Sprachkürzels zeigt, was mit der Übersetzung geschieht; fährst du mit der Maus darüber, steht es dort in Worten, wo vorhanden mit dem Grund:
 
-* **angepasst**: Die neue Zahl wird in die vorhandene Übersetzung geschrieben, und zwar so, wie diese Übersetzung Zahlen bereits schreibt.
-* **KI-Durchlauf**: Beim Annehmen aktualisiert die KI die Übersetzung. Das geschieht, wenn sich die Formulierung geändert hat, und wenn ein einfacher Zahlentausch falsch sein könnte, etwa weil die Zahl als Wort ausgeschrieben ist oder die neue Zahl eine andere Pluralform braucht.
-* **übernommen**: Die Übersetzung wird unverändert übernommen.
-* **aus Import beibehalten**: Der Zieleintrag hat bereits eine eigene, abweichende Übersetzung, und die bleibt. Du kannst die Zeile umstellen, damit stattdessen die Übersetzung der Waise verwendet wird.
-* **zu prüfen**: Für diese Sprache kann keine KI laufen (kein KI-Modul ist aktiviert, oder der Eintrag ist als nicht übersetzungsbedürftig markiert), daher wird die Übersetzung der Waise übernommen und als zu prüfen markiert.
-* **im Import bereits aktualisiert**: Der Zieleintrag hat die aktualisierte Übersetzung schon.
+* **angepasst** (grün): Die neue Zahl wird in die vorhandene Übersetzung geschrieben, und zwar so, wie diese Übersetzung Zahlen bereits schreibt.
+* **KI-Durchlauf** (blau): Beim Annehmen aktualisiert die KI die Übersetzung. Das geschieht, wenn sich die Formulierung geändert hat, und wenn ein einfacher Zahlentausch falsch sein könnte, etwa weil die Zahl als Wort ausgeschrieben ist oder die neue Zahl eine andere Pluralform braucht.
+* **übernommen** (grau): Die Übersetzung wird unverändert übernommen.
+* **aus Import beibehalten** (umrandet): Der Zieleintrag hat bereits eine eigene, abweichende Übersetzung, und die bleibt. Du kannst die Zeile umstellen, damit stattdessen die Übersetzung der Waise verwendet wird.
+* **zu prüfen** (gelb): Für diese Sprache kann keine KI laufen (kein KI-Modul ist aktiviert, oder der Eintrag ist als nicht übersetzungsbedürftig markiert), daher wird die Übersetzung der Waise übernommen und als zu prüfen markiert.
+* **im Import bereits aktualisiert** (umrandet): Der Zieleintrag hat die aktualisierte Übersetzung schon.
+* **bearbeitet**: Du hast den Text selbst geändert.
 
-Wo der vorgeschlagene Text bearbeitbar ist, kannst du ihn vor dem Annehmen ändern; deine Änderung zählt als manuelle Übersetzung. Angepasster und übernommener Text behält die Kennzeichnung dessen, der ihn geschrieben hat: Eine manuelle Übersetzung bleibt manuell, eine KI-Übersetzung bleibt eine KI-Übersetzung, und eine geprüfte bleibt geprüft.
+Mit dem Stift in jeder Zeile kannst du den Text vor dem Annehmen ändern, auch eine aus dem Import beibehaltene Übersetzung; `Esc` bricht die Bearbeitung ab, und deine Änderung zählt als manuelle Übersetzung. Angepasster und übernommener Text behält die Kennzeichnung dessen, der ihn geschrieben hat: Eine manuelle Übersetzung bleibt manuell, eine KI-Übersetzung bleibt eine KI-Übersetzung, und eine geprüfte bleibt geprüft.
 
 * **Zuordnung annehmen** (`Enter`) übernimmt die Vorschläge und entfernt die Waise. Kategorien, Tonfall und weitere Angaben der Waise werden auf den Zieleintrag kopiert, wo dieser keine eigenen hat, und der alte Text bleibt im Verlauf des Zieleintrags, wo du ihn wiederherstellen kannst.
 * **Alle mit KI neu übersetzen** (`R`) schickt stattdessen jede Sprache an die KI.
 * **Überspringen** (`S`) stellt die Waise zurück. Mit `J` und `K` oder den Pfeiltasten bewegst du dich durch die Warteschlange.
 * **Waise löschen** (`Entf`) entfernt die Waise und ihre Übersetzungen nach einer Bestätigung endgültig.
-* **Alle Zahlenänderungen annehmen** nimmt die ganze Gruppe „Nur Zahlen geändert“ auf einmal an. Die Zeile darunter sagt, wie viele Übersetzungen angepasst werden und wie viele an die KI gehen.
+* **Alle Zahlenänderungen annehmen** nimmt die ganze Gruppe „Nur Zahlen geändert“ auf einmal an. Sein Tooltip sagt, wie viele Übersetzungen angepasst werden und wie viele an die KI gehen.
 * **Alle ohne Treffer löschen** löscht nach einer Bestätigung die Gruppe „Kein Treffer“. Noch nicht zugeordnete Waisen sind nie dabei.
-* Waisen ankreuzen, um **Auswahl löschen** zu nutzen, oder die Warteschlange **aktualisieren**.
-* **KI-Optionen** legt Modul, Modell und Reasoning-Aufwand für jeden KI-Durchlauf fest, der hier startet. Schalte **KI-Review für angepasste Übersetzungen** ein, um bei jedem Annehmen ein KI-Review der angepassten Übersetzungen zu starten.
+* Waisen ankreuzen, um **Auswahl löschen** zu nutzen, oder die Warteschlange **aktualisieren**. Die Schaltflächen oben zeigen nur Symbole; fährst du mit der Maus darüber, erscheint ihr Name.
+* **KI-Optionen** legt Modul, Modell und Reasoning-Aufwand für jeden KI-Durchlauf fest, der hier startet. Das Zahnrad enthält zwei Einstellungen: **KI-Review für angepasste Übersetzungen** startet bei jedem Annehmen ein KI-Review der angepassten Übersetzungen, und **Text der Waise hat standardmäßig Vorrang** lässt jede aus dem Import beibehaltene Zeile stattdessen mit der Übersetzung der Waise beginnen.
 
 Die KI behält Formulierung und Tonfall der vorhandenen Übersetzung bei und ändert nur, was der neue Quelltext verlangt. Sie läuft im Hintergrund und erscheint im Tab **Aktivität**. Ihre Ergebnisse werden als zu prüfen markiert, und ein Ergebnis, das weit mehr als nötig umgeschrieben hat, trägt zusätzlich eine Warnung.
 

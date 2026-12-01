@@ -536,7 +536,7 @@
     },
     "practice-row": {
       "title": "Alıştırma yetiminiz",
-      "what": "Bu girdi artık bir yetim. “Çeviriler” sekmesinde artık görünmüyor ve çevirileri korunuyor: satırda kaç tane olduğu görünür.",
+      "what": "Bu girdi artık bir yetim. “Çeviriler” sekmesinde artık görünmüyor ve çevirileri onunla birlikte korunuyor.",
       "why": "Bir içe aktarmadan sonra yetimler bu kuyrukta, neyin değiştiğine göre gruplanmış olarak, her biri için karar verene kadar bekler."
     },
     "practice-options": {

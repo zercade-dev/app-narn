@@ -28,6 +28,11 @@
     "modulePlaceholder": "Chọn một mô-đun…",
     "noModules": "Chưa bật mô-đun nào dùng được AI — hãy bật một mô-đun ở Cấu hình chung để dùng tính năng AI dịch lại."
   },
+  "settings": {
+    "label": "Cài đặt rà soát",
+    "aiReviewPatchedHint": "Sau khi chấp nhận, AI sẽ rà soát các văn bản đã được thay số",
+    "orphanWinsHint": "Ở các hàng giữ theo lần nhập, bắt đầu từ bản dịch cũ (đã cập nhật) thay vào đó"
+  },
   "notPaired_other": "{{count}} mục mồ côi chưa được ghép cặp: quá nhiều cho một lượt, hoặc cơ sở dữ liệu này không hỗ trợ độ tương đồng văn bản. Hãy tự chọn mục được ghép cho chúng hoặc quay lại sau khi xử lý các mục khác.",
   "confirmDelete": {
     "title": "Xóa mục mồ côi?",
@@ -72,7 +77,6 @@
       "notPaired": "Chưa ghép cặp"
     },
     "sameKey": "cùng khóa",
-    "translationCount_other": "{{count}} bản dịch",
     "noTranslations": "không có bản dịch"
   },
   "detail": {
@@ -81,7 +85,20 @@
     "change": "đổi",
     "translations": "Bản dịch",
     "pickTargetHint": "Chọn một mục để ghép cặp và xem từng bản dịch sẽ ra sao",
-    "useOrphanTranslation": "Dùng bản dịch của mục mồ côi thay thế",
+    "useOldTranslation": {
+      "cosmetic": "Dùng bản dịch cũ thay thế",
+      "numbers": "Dùng bản dịch cũ thay thế, cập nhật theo số mới",
+      "text": "Dùng bản dịch cũ thay thế, cập nhật theo câu chữ mới"
+    },
+    "aiWrites": "AI sẽ viết bản dịch mới khi bạn chấp nhận",
+    "legend": "Ý nghĩa của màu",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "edit": "Sửa",
+    "editLabel": "Sửa bản dịch {{language}}",
+    "editDone": "Xong",
+    "editCancel": "Hủy",
     "deleteKey": "Del",
     "verdicts": {
       "patched": "đã thay số",
@@ -89,7 +106,16 @@
       "carried": "chuyển sang nguyên văn",
       "kept": "giữ theo lần nhập",
       "needsReview": "cần duyệt",
-      "alreadyUpdated": "đã cập nhật trong lần nhập"
+      "alreadyUpdated": "đã cập nhật trong lần nhập",
+      "edited": "đã sửa"
+    },
+    "verdictHints": {
+      "patched": "Số mới được ghi vào bản dịch cũ",
+      "ai": "AI cập nhật bản dịch cũ theo văn bản nguồn mới",
+      "carried": "Bản dịch cũ được chuyển sang nguyên văn",
+      "kept": "Tệp đã nhập có bản dịch riêng và bản dịch đó được giữ lại",
+      "alreadyUpdated": "Tệp đã nhập đã có bản dịch này với số mới",
+      "edited": "Nội dung bạn sửa được lưu thành bản dịch thủ công"
     },
     "reasons": {
       "spellingNotFound": "số được viết khác",
@@ -107,9 +133,8 @@
     },
     "columns": {
       "language": "Ngôn ngữ",
-      "orphanText": "Bản dịch của mục mồ côi",
-      "proposedText": "Bản dịch mới",
-      "outcome": "Kết quả"
+      "result": "Bản dịch sau khi chấp nhận",
+      "edit": "Sửa"
     },
     "actions": {
       "accept": "Chấp nhận",

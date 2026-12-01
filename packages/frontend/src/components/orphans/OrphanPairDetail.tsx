@@ -1,18 +1,29 @@
-import { useId, useImperativeHandle, useMemo, useState, type ReactNode, type Ref } from 'react';
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { useTranslation } from 'react-i18next';
+import { Check, CheckCheck, FileInput, Pencil, X, type LucideIcon } from 'lucide-react';
 import type {
   LanguageProposal,
   OrphanAcceptDecision,
   OrphanChangeClass,
   OrphanReviewPair,
+  NumberChange,
   ProposalReason,
   ProposalVerdict,
 } from '@zercade-dev/narn-shared';
+import { cn } from '@/lib/utils';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Checkbox } from '../ui/checkbox';
 import { ConfirmSheet } from '../ui/confirm-sheet';
-import { LangCodeChip } from '../ui/lang-code-chip';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Textarea } from '../ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
@@ -20,7 +31,8 @@ import { languageName } from '../../lib/log-presentation/registry.js';
 import { percentFormatter } from './OrphanQueue.js';
 import { OrphanSourceDiff } from './OrphanSourceDiff.js';
 import { OrphanTargetPicker } from './OrphanTargetPicker.js';
-import { hasEmptyText, type OrphanReviewState } from './use-orphan-review.js';
+import { OrphanTextDiff } from './OrphanTextDiff.js';
+import { defaultTextFor, hasEmptyText, type OrphanReviewState } from './use-orphan-review.js';
 
 export interface OrphanPairDetailProps {
   projectId: string;
@@ -48,40 +60,76 @@ export interface OrphanPairActions {
 
 const HEADING = 'mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground';
 
-/** Verdicts whose proposed text is written as shown, so the person may edit it first. */
-const EDITABLE = new Set<ProposalVerdict>(['patched', 'carried', 'needs-review']);
+/** What a row shows: the proposal's verdict, or the person's own edit. */
+type RowVerdict = ProposalVerdict | 'edited';
 
-const VERDICT_TONE: Record<ProposalVerdict, string> = {
-  patched: 'border-transparent bg-status-pass/15 text-status-pass',
-  'already-updated': 'border-status-pass/40 text-status-pass',
-  ai: 'border-transparent bg-status-info/15 text-status-info',
-  carried: 'border-transparent bg-muted text-foreground',
-  kept: 'border-border text-muted-foreground',
-  'needs-review': 'border-transparent bg-status-warn/15 text-status-warn',
+/** The order the legend lists the verdicts in. */
+const VERDICT_ORDER: RowVerdict[] = [
+  'patched',
+  'needs-review',
+  'ai',
+  'carried',
+  'kept',
+  'already-updated',
+  'edited',
+];
+
+/** The language badge's colours: one per verdict family. */
+const VERDICT_TONE: Record<RowVerdict, string> = {
+  patched: 'border-status-pass/40 bg-status-pass/15 text-status-pass',
+  'needs-review': 'border-status-warn/40 bg-status-warn/15 text-status-warn',
+  ai: 'border-status-info/40 bg-status-info/15 text-status-info',
+  carried: 'border-border bg-muted text-foreground',
+  kept: 'border-dashed border-border bg-transparent text-muted-foreground',
+  'already-updated': 'border-dashed border-border bg-transparent text-muted-foreground',
+  edited: 'border-primary/40 bg-primary/15 text-primary',
 };
 
-/** How one language's row reads, which for a kept row depends on the person's choice. */
+/** The legend's dot for each verdict. */
+const VERDICT_DOT: Record<RowVerdict, string> = {
+  patched: 'bg-status-pass',
+  'needs-review': 'bg-status-warn',
+  ai: 'bg-status-info',
+  carried: 'bg-muted-foreground',
+  kept: 'border border-dashed border-muted-foreground',
+  'already-updated': 'border border-dashed border-muted-foreground',
+  edited: 'bg-primary',
+};
+
+/** The two verdicts that leave the imported text alone share a colour, and tell apart by icon. */
+const VERDICT_ICON: Partial<Record<RowVerdict, LucideIcon>> = {
+  kept: FileInput,
+  'already-updated': CheckCheck,
+  edited: Pencil,
+};
+
+/** How one language's row reads, which depends on the person's choices. */
 interface RowView {
-  verdict: ProposalVerdict;
+  verdict: RowVerdict;
   reason?: ProposalReason;
   /** A kept row the person switched to the orphan's translation. */
   usesOrphan: boolean;
 }
 
 /**
- * A kept row switched to the orphan's translation shows what accepting does
- * with it: after a cosmetic source change that translation still fits and is
- * carried over; after any other change it goes to the AI pass, or, with no AI
- * module enabled, is carried over flagged for review.
+ * A row the person edited reads as their edit. A kept row switched to the
+ * orphan's translation shows what accepting does with it: after a cosmetic
+ * source change that translation still fits and is carried over; after any
+ * other change it goes to the AI pass, or, with no AI module enabled, is
+ * carried over flagged for review.
  */
 function rowView(
   proposal: LanguageProposal,
   decision: OrphanAcceptDecision | undefined,
+  orphanChosen: boolean,
   changeClass: OrphanChangeClass | undefined,
   aiAvailable: boolean,
 ): RowView {
-  const switched =
-    proposal.verdict === 'kept' && decision !== undefined && decision.kind !== 'keep-target';
+  const kept = proposal.verdict === 'kept';
+  if (decision?.kind === 'text' && decision.edited === true) {
+    return { verdict: 'edited', usesOrphan: kept && orphanChosen };
+  }
+  const switched = kept && decision !== undefined && decision.kind !== 'keep-target';
   if (!switched) return { verdict: proposal.verdict, reason: proposal.reason, usesOrphan: false };
   if (changeClass === 'cosmetic') return { verdict: 'carried', usesOrphan: true };
   if (!aiAvailable) return { verdict: 'needs-review', reason: 'no-ai', usesOrphan: true };
@@ -89,7 +137,8 @@ function rowView(
 }
 
 /** The text a row ends up with as far as it is known now; null when the AI pass will write it. */
-function shownText(proposal: LanguageProposal, view: RowView): string | null {
+function shownText(proposal: LanguageProposal, view: RowView, edit: string | undefined) {
+  if (edit !== undefined) return edit;
   if (view.verdict === 'ai') return null;
   return view.usesOrphan ? proposal.orphanText : proposal.proposedText;
 }
@@ -102,30 +151,96 @@ function Kbd({ children }: Readonly<{ children: string }>) {
   );
 }
 
-function VerdictTag({
-  verdict,
+/** A small icon button with its name as a tooltip. */
+function IconAction({
   label,
-  reason,
+  tooltip,
+  onClick,
+  disabled,
   testId,
-}: Readonly<{ verdict: ProposalVerdict; label: string; reason?: string; testId: string }>) {
-  const tag = (
-    <Badge variant="outline" className={VERDICT_TONE[verdict]} data-testid={testId}>
-      {label}
-    </Badge>
-  );
-  if (reason === undefined) return tag;
+  buttonRef,
+  children,
+}: Readonly<{
+  label: string;
+  tooltip: string;
+  onClick(): void;
+  disabled?: boolean;
+  testId: string;
+  buttonRef?: Ref<HTMLButtonElement>;
+  children: ReactNode;
+}>) {
   return (
     <Tooltip>
       <TooltipTrigger
-        type="button"
-        className="inline-flex cursor-help rounded-[var(--radius)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        render={
+          <Button
+            ref={buttonRef}
+            size="icon-xs"
+            variant="ghost"
+            className="text-muted-foreground hover:text-foreground"
+            onClick={onClick}
+            disabled={disabled}
+            aria-label={label}
+            data-testid={testId}
+          />
+        }
       >
-        {tag}
-        {/* Separated from the verdict, so the two are not read as one phrase. */}
-        <span className="sr-only">{`, ${reason}`}</span>
+        {children}
       </TooltipTrigger>
-      <TooltipContent side="top" className="text-xs">
-        {reason}
+      <TooltipContent side="top">{tooltip}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/**
+ * The language code, coloured by what accepting does with the language. The
+ * tooltip and the accessible name carry the verdict in words, so the colour
+ * is never the only clue.
+ */
+function LanguageBadge({
+  language,
+  verdict,
+  label,
+  reason,
+  hint,
+}: Readonly<{
+  language: string;
+  verdict: RowVerdict;
+  label: string;
+  /** Why the proposal has its verdict, as a short phrase. */
+  reason?: string;
+  /** What accepting does, as a sentence, for a verdict without a reason. */
+  hint?: string;
+}>) {
+  const { t } = useTranslation('orphans');
+  const Icon = VERDICT_ICON[verdict];
+  const values = { language: languageName(language), verdict: label };
+  let name = t('detail.badgeLabel', values);
+  if (reason !== undefined) name = t('detail.badgeLabelWithReason', { ...values, reason });
+  else if (hint !== undefined) name = t('detail.badgeLabelWithHint', { ...values, hint });
+  const detail = reason ?? hint;
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={name}
+            data-testid={`orphan-verdict-${language}`}
+            data-verdict={verdict}
+            className={cn(
+              'inline-flex cursor-help items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs uppercase tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+              VERDICT_TONE[verdict],
+            )}
+          />
+        }
+      >
+        {language}
+        {Icon && <Icon className="size-3" aria-hidden="true" />}
+      </TooltipTrigger>
+      <TooltipContent side="top" className="flex-col items-start gap-0.5 text-xs">
+        <span className="font-medium">{label}</span>
+        {detail !== undefined && <span>{detail}</span>}
       </TooltipContent>
     </Tooltip>
   );
@@ -135,14 +250,20 @@ interface ProposalRowProps {
   proposal: LanguageProposal;
   view: RowView;
   verdictLabel: string;
-  reasonLabel: string | undefined;
+  /** Why the proposal has its verdict, as a short phrase. */
+  reason: string | undefined;
+  /** What accepting does, as a sentence, for a verdict without a reason. */
+  hint: string | undefined;
   /** What the person typed over the proposal, when they did. */
   edit: string | undefined;
+  /** What the editor opens with when there is no edit yet. */
+  editorDefault: string;
+  numberChanges: NumberChange[] | undefined;
+  /** How the switch to the orphan's translation reads for this change. */
+  useOrphanLabel: string;
   /** The session default decides every kept row, so a row's own switch waits for it. */
   toggleLocked: boolean;
-  /** The id of the table's proposed-translation column header. */
-  proposedHeaderId: string;
-  onEdit(text: string): void;
+  onEdit(text: string | undefined): void;
   onToggle(): void;
 }
 
@@ -150,79 +271,197 @@ function ProposalRow({
   proposal,
   view,
   verdictLabel,
-  reasonLabel,
+  reason,
+  hint,
   edit,
+  editorDefault,
+  numberChanges,
+  useOrphanLabel,
   toggleLocked,
-  proposedHeaderId,
   onEdit,
   onToggle,
 }: Readonly<ProposalRowProps>) {
   const { t } = useTranslation('orphans');
-  const rowHeaderId = useId();
+  const languageNameId = useId();
   const toggleTextId = useId();
   const { language } = proposal;
 
-  let proposed: ReactNode;
-  if (EDITABLE.has(proposal.verdict)) {
-    const value = edit ?? proposal.proposedText;
-    proposed = (
+  // The editor opens on demand; cancelling puts back the edit it opened with.
+  const [editing, setEditing] = useState(false);
+  const [editBefore, setEditBefore] = useState<string | undefined>(undefined);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const pencilRef = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
+  useEffect(() => {
+    if (editing) {
+      editorRef.current?.focus();
+    } else if (returnFocus.current) {
+      returnFocus.current = false;
+      pencilRef.current?.focus();
+    }
+  }, [editing]);
+  const open = () => {
+    setEditBefore(edit);
+    setEditing(true);
+  };
+  const close = () => {
+    returnFocus.current = true;
+    setEditing(false);
+  };
+  const cancel = () => {
+    onEdit(editBefore);
+    close();
+  };
+
+  const value = edit ?? editorDefault;
+  const text = shownText(proposal, view, edit);
+  let shown: ReactNode;
+  if (editing) {
+    shown = (
       <Textarea
+        ref={editorRef}
         value={value}
         onChange={(e) => onEdit(e.target.value)}
-        rows={1}
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return;
+          e.preventDefault();
+          e.stopPropagation();
+          cancel();
+        }}
+        rows={2}
         className="min-h-9 py-1.5 text-sm"
-        aria-labelledby={`${rowHeaderId} ${proposedHeaderId}`}
-        // An emptied cell holds the accept back; the server refuses an empty text.
+        aria-label={t('detail.editLabel', { language: languageName(language) })}
+        // An emptied text holds the accept back; the server refuses an empty text.
         aria-invalid={value === '' ? true : undefined}
         data-testid={`orphan-proposal-text-${language}`}
       />
     );
+  } else if (text === null) {
+    // The AI pass writes this one: the old translation goes, the AI's replaces it.
+    shown = (
+      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+        {proposal.orphanText !== '' && (
+          <>
+            <span className="sr-only">{t('detail.diff.was')} </span>
+            <del className="rounded-sm bg-status-fail/15 px-0.5 text-status-fail line-through">
+              {proposal.orphanText}
+            </del>{' '}
+          </>
+        )}
+        <span className="text-xs italic text-muted-foreground">{t('detail.aiWrites')}</span>
+      </p>
+    );
+  } else if (text === '') {
+    shown = <span className="text-muted-foreground">—</span>;
   } else {
-    const text = shownText(proposal, view);
-    proposed =
-      text === null || text === '' ? (
-        <span className="text-muted-foreground">—</span>
-      ) : (
-        <p className="whitespace-pre-wrap break-words">{text}</p>
-      );
+    shown = (
+      <OrphanTextDiff
+        oldText={proposal.orphanText === '' ? text : proposal.orphanText}
+        newText={text}
+        numberChanges={numberChanges}
+        data-testid={`orphan-proposal-diff-${language}`}
+      />
+    );
   }
 
   return (
     <TableRow data-testid={`orphan-proposal-${language}`} className="hover:bg-transparent">
-      <TableHead scope="row" id={rowHeaderId} className="h-auto w-16 p-2 align-top font-normal">
-        <span aria-hidden="true">
-          <LangCodeChip code={language} />
-        </span>
-        <span className="sr-only">{languageName(language)}</span>
+      <TableHead scope="row" className="h-auto w-16 p-2 align-top font-normal">
+        <LanguageBadge
+          language={language}
+          verdict={view.verdict}
+          label={verdictLabel}
+          reason={reason}
+          hint={hint}
+        />
       </TableHead>
-      <TableCell className="w-[40%] whitespace-pre-wrap break-words align-top text-muted-foreground">
-        {proposal.orphanText === '' ? '—' : proposal.orphanText}
-      </TableCell>
       <TableCell className="whitespace-normal align-top">
-        {proposed}
+        {shown}
         {/* Only a target text of its own can give way to the orphan's, and only when the orphan has one. */}
         {proposal.verdict === 'kept' && proposal.orphanText !== '' && (
           <label className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
             <Checkbox
               checked={view.usesOrphan}
-              onCheckedChange={() => onToggle()}
+              onCheckedChange={() => {
+                // The switch decides the row again, so an edit made before it is dropped.
+                if (edit !== undefined) onEdit(undefined);
+                setEditing(false);
+                onToggle();
+              }}
               disabled={toggleLocked}
-              aria-labelledby={`${rowHeaderId} ${toggleTextId}`}
+              aria-labelledby={`${languageNameId} ${toggleTextId}`}
               data-testid={`orphan-use-orphan-${language}`}
             />
-            <span id={toggleTextId}>{t('detail.useOrphanTranslation')}</span>
+            {/* Names the switch by its language; the badge's own name also carries the verdict. */}
+            <span id={languageNameId} hidden>
+              {languageName(language)}
+            </span>
+            <span id={toggleTextId}>{useOrphanLabel}</span>
           </label>
         )}
       </TableCell>
-      <TableCell className="w-px whitespace-nowrap text-right align-top">
-        <VerdictTag
-          verdict={view.verdict}
-          label={verdictLabel}
-          reason={reasonLabel}
-          testId={`orphan-verdict-${language}`}
-        />
+      <TableCell className="w-px whitespace-nowrap p-1 text-right align-top">
+        {editing ? (
+          <span className="inline-flex gap-0.5">
+            <IconAction
+              label={t('detail.editDone')}
+              tooltip={t('detail.editDone')}
+              onClick={close}
+              disabled={value === ''}
+              testId={`orphan-edit-done-${language}`}
+            >
+              <Check aria-hidden="true" />
+            </IconAction>
+            <IconAction
+              label={t('detail.editCancel')}
+              tooltip={t('detail.editCancel')}
+              onClick={cancel}
+              testId={`orphan-edit-cancel-${language}`}
+            >
+              <X aria-hidden="true" />
+            </IconAction>
+          </span>
+        ) : (
+          <IconAction
+            label={t('detail.editLabel', { language: languageName(language) })}
+            tooltip={t('detail.edit')}
+            onClick={open}
+            testId={`orphan-edit-${language}`}
+            buttonRef={pencilRef}
+          >
+            <Pencil aria-hidden="true" />
+          </IconAction>
+        )}
       </TableCell>
     </TableRow>
+  );
+}
+
+/** The verdicts in use on this pair, each with its colour and label. */
+function VerdictLegend({
+  verdicts,
+  labels,
+}: Readonly<{ verdicts: Set<RowVerdict>; labels: Record<RowVerdict, string> }>) {
+  const { t } = useTranslation('orphans');
+  const shown = VERDICT_ORDER.filter((verdict) => verdicts.has(verdict));
+  if (shown.length === 0) return null;
+  return (
+    <ul
+      className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
+      aria-label={t('detail.legend')}
+      data-testid="orphan-verdict-legend"
+    >
+      {shown.map((verdict) => {
+        const Icon = VERDICT_ICON[verdict];
+        return (
+          <li key={verdict} className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className={cn('size-2 rounded-full', VERDICT_DOT[verdict])} />
+            {labels[verdict]}
+            {Icon && verdict !== 'edited' && <Icon className="size-3" aria-hidden="true" />}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -262,15 +501,30 @@ export function OrphanPairDetail({
       setChangingFor((now) => (now === id ? null : now));
     }
   };
-  const proposedHeaderId = useId();
-
-  const verdictLabel: Record<ProposalVerdict, string> = {
+  const verdictLabel: Record<RowVerdict, string> = {
     patched: t('detail.verdicts.patched'),
     ai: t('detail.verdicts.ai'),
     carried: t('detail.verdicts.carried'),
     kept: t('detail.verdicts.kept'),
     'needs-review': t('detail.verdicts.needsReview'),
     'already-updated': t('detail.verdicts.alreadyUpdated'),
+    edited: t('detail.verdicts.edited'),
+  };
+  // A verdict without a reason gets a sentence saying what accepting does.
+  const verdictHint: Partial<Record<RowVerdict, string>> = {
+    patched: t('detail.verdictHints.patched'),
+    ai: t('detail.verdictHints.ai'),
+    carried: t('detail.verdictHints.carried'),
+    kept: t('detail.verdictHints.kept'),
+    'already-updated': t('detail.verdictHints.alreadyUpdated'),
+    edited: t('detail.verdictHints.edited'),
+  };
+  // What the switch does depends on the change: after a cosmetic one the old
+  // translation fits as it is, after any other it is updated for the new source.
+  const useOrphanLabel: Record<OrphanChangeClass, string> = {
+    cosmetic: t('detail.useOldTranslation.cosmetic'),
+    'numbers-only': t('detail.useOldTranslation.numbers'),
+    text: t('detail.useOldTranslation.text'),
   };
   const reasonLabel: Record<ProposalReason, string> = {
     'spelling-not-found': t('detail.reasons.spellingNotFound'),
@@ -319,50 +573,64 @@ export function OrphanPairDetail({
   } else if (pair.proposals.length === 0) {
     translations = <p className="text-sm text-muted-foreground">{t('queue.noTranslations')}</p>;
   } else {
+    const orphanChosen = state.useOrphanFor[id];
+    const rows = pair.proposals.map((proposal) => {
+      const chosen = state.orphanWinsDefault || (orphanChosen?.has(proposal.language) ?? false);
+      return {
+        proposal,
+        chosen,
+        view: rowView(
+          proposal,
+          decisions[proposal.language],
+          chosen,
+          pair.changeClass,
+          aiAvailable,
+        ),
+      };
+    });
     translations = (
-      <Table aria-label={t('detail.translations')}>
-        {/* Column headers for assistive technology; the section heading names the table on screen. */}
-        <TableHeader className="[&_tr]:border-0">
-          <TableRow className="hover:bg-transparent">
-            <TableHead className="h-0 p-0">
-              <span className="sr-only">{t('detail.columns.language')}</span>
-            </TableHead>
-            <TableHead className="h-0 p-0">
-              <span className="sr-only">{t('detail.columns.orphanText')}</span>
-            </TableHead>
-            <TableHead id={proposedHeaderId} className="h-0 p-0">
-              <span className="sr-only">{t('detail.columns.proposedText')}</span>
-            </TableHead>
-            <TableHead className="h-0 p-0">
-              <span className="sr-only">{t('detail.columns.outcome')}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {pair.proposals.map((proposal) => {
-            const view = rowView(
-              proposal,
-              decisions[proposal.language],
-              pair.changeClass,
-              aiAvailable,
-            );
-            return (
+      <>
+        <VerdictLegend
+          verdicts={new Set(rows.map(({ view }) => view.verdict))}
+          labels={verdictLabel}
+        />
+        <Table aria-label={t('detail.translations')}>
+          {/* Column headers for assistive technology; the section heading names the table on screen. */}
+          <TableHeader className="[&_tr]:border-0">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="h-0 p-0">
+                <span className="sr-only">{t('detail.columns.language')}</span>
+              </TableHead>
+              <TableHead className="h-0 p-0">
+                <span className="sr-only">{t('detail.columns.result')}</span>
+              </TableHead>
+              <TableHead className="h-0 p-0">
+                <span className="sr-only">{t('detail.columns.edit')}</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map(({ proposal, chosen, view }) => (
               <ProposalRow
-                key={proposal.language}
+                // Per pair, so an editor left open never carries over to the next pair.
+                key={`${id}:${proposal.language}`}
                 proposal={proposal}
                 view={view}
                 verdictLabel={verdictLabel[view.verdict]}
-                reasonLabel={view.reason === undefined ? undefined : reasonLabel[view.reason]}
+                reason={view.reason === undefined ? undefined : reasonLabel[view.reason]}
+                hint={view.reason === undefined ? verdictHint[view.verdict] : undefined}
                 edit={edits?.[proposal.language]}
+                editorDefault={defaultTextFor(proposal, chosen)}
+                numberChanges={pair.numberChanges}
+                useOrphanLabel={useOrphanLabel[pair.changeClass ?? 'text']}
                 toggleLocked={state.orphanWinsDefault}
-                proposedHeaderId={proposedHeaderId}
                 onEdit={(text) => state.setEdit(id, proposal.language, text)}
                 onToggle={() => state.toggleUseOrphan(id, proposal.language)}
               />
-            );
-          })}
-        </TableBody>
-      </Table>
+            ))}
+          </TableBody>
+        </Table>
+      </>
     );
   }
 

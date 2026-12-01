@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link2Off, RefreshCw, Sparkles } from 'lucide-react';
+import { CheckCheck, Link2Off, ListX, RefreshCw, Settings2, Sparkles, Trash2 } from 'lucide-react';
 import type { OrphanReviewPair } from '@zercade-dev/narn-shared';
 import { toast } from '@/lib/toast';
 import { errorMessage } from '@/lib/utils';
@@ -18,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Checkbox } from '../ui/checkbox';
 import { ConfirmSheet } from '../ui/confirm-sheet';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { AiRunOptionsFields } from '../config/AiRunOptionsFields.js';
 import { OrphanQueue } from './OrphanQueue.js';
 import { OrphanPairDetail, type OrphanPairActions } from './OrphanPairDetail.js';
@@ -56,6 +57,26 @@ function numbersOnlyOutcome(
     }
   }
   return { patched, ai };
+}
+
+/** A count shown on an icon button, so the button stays small. */
+function Count({ value }: Readonly<{ value: number }>) {
+  return <span className="text-xs tabular-nums">{value}</span>;
+}
+
+/** A header button shown as an icon, with its name in a tooltip. */
+function HeaderButton({
+  tooltip,
+  trigger,
+}: Readonly<{ tooltip: ReactNode; trigger: React.ReactElement }>) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={trigger} />
+      <TooltipContent side="bottom" className="max-w-xs flex-col items-start gap-0.5">
+        {tooltip}
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
 /**
@@ -171,6 +192,25 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
     return () => globalThis.removeEventListener('keydown', onKey);
   }, [selectNext, selectPrev]);
 
+  const acceptAllHintId = useId();
+  const aiReviewHintId = useId();
+  const orphanWinsHintId = useId();
+  const acceptAllLabel = t('header.acceptAll', { count: numbersOnly.length });
+  const bulkDeleteLabel = t('actions.bulkDelete', { count: ticked.size });
+  const deleteUnmatchedLabel = t('header.deleteUnmatched', { count: unmatched.length });
+  let acceptAllHint: string | null = null;
+  if (numbersOnly.length > 0) {
+    acceptAllHint = aiAvailable
+      ? t('header.acceptAllHint', {
+          patched: t('header.acceptAllPatches', { count: outcome.patched }),
+          ai: t('header.acceptAllSendsToAi', { count: outcome.ai }),
+        })
+      : t('header.acceptAllHintNoAi', {
+          patched: t('header.acceptAllPatches', { count: outcome.patched }),
+          ai: t('header.acceptAllCarriedForReview', { count: outcome.ai }),
+        });
+  }
+
   let body;
   if (review === null) {
     body = null;
@@ -230,106 +270,180 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-start gap-2">
-          <div className="flex flex-col gap-0.5">
-            <Button
-              size="sm"
-              onClick={() => void state.acceptAllNumbersOnly()}
-              disabled={numbersOnly.length === 0}
-              data-testid="orphans-accept-all"
-            >
-              {t('header.acceptAll', { count: numbersOnly.length })}
-            </Button>
-            {numbersOnly.length > 0 && (
-              <span className="text-xs text-muted-foreground" data-testid="orphans-accept-all-hint">
-                {aiAvailable
-                  ? t('header.acceptAllHint', {
-                      patched: t('header.acceptAllPatches', { count: outcome.patched }),
-                      ai: t('header.acceptAllSendsToAi', { count: outcome.ai }),
-                    })
-                  : t('header.acceptAllHintNoAi', {
-                      patched: t('header.acceptAllPatches', { count: outcome.patched }),
-                      ai: t('header.acceptAllCarriedForReview', { count: outcome.ai }),
-                    })}
-              </span>
-            )}
-          </div>
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => setConfirmingBulkDelete(true)}
-            disabled={ticked.size === 0}
-            data-testid="orphans-bulk-delete"
-          >
-            {t('actions.bulkDelete', { count: ticked.size })}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setConfirmingUnmatched(true)}
-            disabled={unmatched.length === 0}
-            data-testid="orphans-delete-unmatched"
-          >
-            {t('header.deleteUnmatched', { count: unmatched.length })}
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => void reload()} disabled={loading}>
-            <RefreshCw className="size-3.5" aria-hidden="true" />
-            {t('actions.refresh')}
-          </Button>
-          <Popover>
-            <PopoverTrigger
-              render={<Button size="sm" variant="outline" data-testid="orphans-ai-options" />}
-            >
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              {t('aiOptions.label')}
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-80 space-y-4 p-3">
-              {modules.length > 0 && aiModules.length === 0 ? (
-                <p className="text-xs text-muted-foreground">{t('aiOptions.noModules')}</p>
-              ) : (
-                <AiRunOptionsFields
-                  idPrefix="orphan-review-ai"
-                  modules={aiModules}
-                  moduleId={aiModuleId}
-                  model={aiOptions.model ?? ''}
-                  reasoningEffort={aiOptions.reasoningEffort ?? ''}
-                  onModuleChange={handleAiModuleChange}
-                  onModelChange={(model) =>
-                    setAiOptions({ ...aiOptions, moduleId: aiModuleId, model })
-                  }
-                  onReasoningEffortChange={(effort) =>
-                    setAiOptions({
-                      ...aiOptions,
-                      moduleId: aiModuleId,
-                      reasoningEffort: effort ?? undefined,
-                    })
-                  }
-                  configuredModels={configuredModels}
-                  moduleLabel={t('aiOptions.module')}
-                  modelLabel={t('aiOptions.model')}
-                  reasoningEffortLabel={t('aiOptions.reasoningEffort')}
-                  modulePlaceholder={t('aiOptions.modulePlaceholder')}
-                />
-              )}
-            </PopoverContent>
-          </Popover>
-          <div className="ml-auto flex flex-col gap-1.5 text-sm">
-            <label className="flex items-center gap-2">
-              <Checkbox
-                checked={aiReviewPatched}
-                onCheckedChange={(on) => setAiReviewPatched(projectId, on === true)}
-                data-testid="orphans-ai-review-patched"
+        <div className="flex flex-wrap items-center gap-1.5">
+          <HeaderButton
+            tooltip={
+              <>
+                <span className="font-medium">{acceptAllLabel}</span>
+                {acceptAllHint !== null && <span>{acceptAllHint}</span>}
+              </>
+            }
+            trigger={
+              <Button
+                size="sm"
+                onClick={() => void state.acceptAllNumbersOnly()}
+                disabled={numbersOnly.length === 0}
+                aria-label={acceptAllLabel}
+                aria-describedby={acceptAllHint === null ? undefined : acceptAllHintId}
+                data-testid="orphans-accept-all"
+              >
+                <CheckCheck aria-hidden="true" />
+                <Count value={numbersOnly.length} />
+              </Button>
+            }
+          />
+          {acceptAllHint !== null && (
+            <span id={acceptAllHintId} className="sr-only" data-testid="orphans-accept-all-hint">
+              {acceptAllHint}
+            </span>
+          )}
+          <HeaderButton
+            tooltip={bulkDeleteLabel}
+            trigger={
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => setConfirmingBulkDelete(true)}
+                disabled={ticked.size === 0}
+                aria-label={bulkDeleteLabel}
+                data-testid="orphans-bulk-delete"
+              >
+                <Trash2 aria-hidden="true" />
+                <Count value={ticked.size} />
+              </Button>
+            }
+          />
+          <HeaderButton
+            tooltip={deleteUnmatchedLabel}
+            trigger={
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setConfirmingUnmatched(true)}
+                disabled={unmatched.length === 0}
+                aria-label={deleteUnmatchedLabel}
+                data-testid="orphans-delete-unmatched"
+              >
+                <ListX aria-hidden="true" />
+                <Count value={unmatched.length} />
+              </Button>
+            }
+          />
+          <HeaderButton
+            tooltip={t('actions.refresh')}
+            trigger={
+              <Button
+                size="icon-sm"
+                variant="outline"
+                onClick={() => void reload()}
+                disabled={loading}
+                aria-label={t('actions.refresh')}
+                data-testid="orphans-refresh"
+              >
+                <RefreshCw aria-hidden="true" />
+              </Button>
+            }
+          />
+          <div className="ml-auto flex items-center gap-1.5">
+            <Popover>
+              <HeaderButton
+                tooltip={t('aiOptions.label')}
+                trigger={
+                  <PopoverTrigger
+                    render={
+                      <Button
+                        size="icon-sm"
+                        variant="outline"
+                        aria-label={t('aiOptions.label')}
+                        data-testid="orphans-ai-options"
+                      />
+                    }
+                  >
+                    <Sparkles aria-hidden="true" />
+                  </PopoverTrigger>
+                }
               />
-              {t('header.aiReviewPatched')}
-            </label>
-            <label className="flex items-center gap-2">
-              <Checkbox
-                checked={state.orphanWinsDefault}
-                onCheckedChange={(on) => state.setOrphanWinsDefault(on === true)}
-                data-testid="orphans-orphan-wins"
+              <PopoverContent align="end" className="w-80 space-y-4 p-3">
+                {modules.length > 0 && aiModules.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">{t('aiOptions.noModules')}</p>
+                ) : (
+                  <AiRunOptionsFields
+                    idPrefix="orphan-review-ai"
+                    modules={aiModules}
+                    moduleId={aiModuleId}
+                    model={aiOptions.model ?? ''}
+                    reasoningEffort={aiOptions.reasoningEffort ?? ''}
+                    onModuleChange={handleAiModuleChange}
+                    onModelChange={(model) =>
+                      setAiOptions({ ...aiOptions, moduleId: aiModuleId, model })
+                    }
+                    onReasoningEffortChange={(effort) =>
+                      setAiOptions({
+                        ...aiOptions,
+                        moduleId: aiModuleId,
+                        reasoningEffort: effort ?? undefined,
+                      })
+                    }
+                    configuredModels={configuredModels}
+                    moduleLabel={t('aiOptions.module')}
+                    modelLabel={t('aiOptions.model')}
+                    reasoningEffortLabel={t('aiOptions.reasoningEffort')}
+                    modulePlaceholder={t('aiOptions.modulePlaceholder')}
+                  />
+                )}
+              </PopoverContent>
+            </Popover>
+            <Popover>
+              <HeaderButton
+                tooltip={t('settings.label')}
+                trigger={
+                  <PopoverTrigger
+                    render={
+                      <Button
+                        size="icon-sm"
+                        variant="outline"
+                        aria-label={t('settings.label')}
+                        data-testid="orphans-settings"
+                      />
+                    }
+                  >
+                    <Settings2 aria-hidden="true" />
+                  </PopoverTrigger>
+                }
               />
-              {t('header.orphanWins')}
-            </label>
+              <PopoverContent align="end" className="w-80 space-y-3 p-3">
+                <label className="flex items-start gap-2 text-sm">
+                  <Checkbox
+                    className="mt-0.5"
+                    checked={aiReviewPatched}
+                    onCheckedChange={(on) => setAiReviewPatched(projectId, on === true)}
+                    aria-describedby={aiReviewHintId}
+                    data-testid="orphans-ai-review-patched"
+                  />
+                  <span className="flex flex-col gap-0.5">
+                    {t('header.aiReviewPatched')}
+                    <span id={aiReviewHintId} className="text-xs text-muted-foreground">
+                      {t('settings.aiReviewPatchedHint')}
+                    </span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-2 text-sm">
+                  <Checkbox
+                    className="mt-0.5"
+                    checked={state.orphanWinsDefault}
+                    onCheckedChange={(on) => state.setOrphanWinsDefault(on === true)}
+                    aria-describedby={orphanWinsHintId}
+                    data-testid="orphans-orphan-wins"
+                  />
+                  <span className="flex flex-col gap-0.5">
+                    {t('header.orphanWins')}
+                    <span id={orphanWinsHintId} className="text-xs text-muted-foreground">
+                      {t('settings.orphanWinsHint')}
+                    </span>
+                  </span>
+                </label>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
       </CardHeader>

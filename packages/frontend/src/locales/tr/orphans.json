@@ -32,6 +32,11 @@
     "modulePlaceholder": "Bir modül seçin…",
     "noModules": "Yapay zekâ yeteneği olan hiçbir modül etkin değil — yapay zekâ ile yeniden çeviriyi kullanmak için Genel yapılandırmada bir modül etkinleştirin."
   },
+  "settings": {
+    "label": "İnceleme ayarları",
+    "aiReviewPatchedHint": "Kabul ettikten sonra yapay zekâ incelemesi, sayıları değiştirilen metinleri denetler",
+    "orphanWinsHint": "İçe aktarmadan korunan satırlarda bunun yerine eski çeviriyle (güncellenmiş) başla"
+  },
   "notPaired_one": "{{count}} yetim henüz eşlenmedi: tek seferde işlenemeyecek kadar çok, ya da bu veritabanında metin benzerliği kullanılamıyor. Hedeflerini elle seçin veya diğerlerini ele aldıktan sonra geri gelin.",
   "notPaired_other": "{{count}} yetim henüz eşlenmedi: tek seferde işlenemeyecek kadar çok, ya da bu veritabanında metin benzerliği kullanılamıyor. Hedeflerini elle seçin veya diğerlerini ele aldıktan sonra geri gelin.",
   "confirmDelete": {
@@ -81,8 +86,6 @@
       "notPaired": "Henüz eşlenmedi"
     },
     "sameKey": "aynı anahtar",
-    "translationCount_one": "{{count}} çeviri",
-    "translationCount_other": "{{count}} çeviri",
     "noTranslations": "çeviri yok"
   },
   "detail": {
@@ -91,7 +94,20 @@
     "change": "değiştir",
     "translations": "Çeviriler",
     "pickTargetHint": "Her çeviriye ne olacağını görmek için bir hedef girdi seçin",
-    "useOrphanTranslation": "Bunun yerine yetimin çevirisini kullan",
+    "useOldTranslation": {
+      "cosmetic": "Bunun yerine eski çeviriyi kullan",
+      "numbers": "Bunun yerine eski çeviriyi kullan, yeni sayılarla güncellensin",
+      "text": "Bunun yerine eski çeviriyi kullan, yeni ifadeye göre güncellensin"
+    },
+    "aiWrites": "Kabul ettiğinizde yapay zekâ yeni çeviriyi yazar",
+    "legend": "Renklerin anlamı",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "edit": "Düzenle",
+    "editLabel": "{{language}} çevirisini düzenle",
+    "editDone": "Bitti",
+    "editCancel": "İptal",
     "deleteKey": "Del",
     "verdicts": {
       "patched": "sayılar değiştirildi",
@@ -99,7 +115,16 @@
       "carried": "olduğu gibi aktarıldı",
       "kept": "içe aktarmadan korundu",
       "needsReview": "inceleme gerekli",
-      "alreadyUpdated": "içe aktarmada zaten güncel"
+      "alreadyUpdated": "içe aktarmada zaten güncel",
+      "edited": "düzenlendi"
+    },
+    "verdictHints": {
+      "patched": "Yeni sayılar eski çeviriye yazılır",
+      "ai": "Yapay zekâ eski çeviriyi yeni kaynak metne göre günceller",
+      "carried": "Eski çeviri değiştirilmeden aktarılır",
+      "kept": "İçe aktarılan dosyanın kendi çevirisi var ve bu çeviri korunur",
+      "alreadyUpdated": "İçe aktarılan dosyada bu çeviri yeni sayılarla zaten var",
+      "edited": "Düzenlemeniz el ile yapılmış çeviri olarak kaydedilir"
     },
     "reasons": {
       "spellingNotFound": "sayı farklı yazılmış",
@@ -117,9 +142,8 @@
     },
     "columns": {
       "language": "Dil",
-      "orphanText": "Yetimin çevirisi",
-      "proposedText": "Yeni çeviri",
-      "outcome": "Sonuç"
+      "result": "Kabulden sonraki çeviri",
+      "edit": "Düzenle"
     },
     "actions": {
       "accept": "Kabul et",

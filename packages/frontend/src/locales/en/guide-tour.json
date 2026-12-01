@@ -536,7 +536,7 @@
     },
     "practice-row": {
       "title": "Your practice orphan",
-      "what": "This entry is now an orphan. It no longer shows on the Translations tab, and its translations are kept: the row shows how many.",
+      "what": "This entry is now an orphan. It no longer shows on the Translations tab, and its translations are kept with it.",
       "why": "After an import, orphans wait in this queue, grouped by what changed, until you decide what to do with each one."
     },
     "practice-options": {

@@ -32,6 +32,11 @@
     "modulePlaceholder": "Select a module…",
     "noModules": "No AI-capable module is enabled — enable one in the global settings to use AI re-translation."
   },
+  "settings": {
+    "label": "Review settings",
+    "aiReviewPatchedHint": "After accepting, an AI review checks the texts whose numbers were swapped",
+    "orphanWinsHint": "On rows kept from the import, start with the old translation (updated) instead"
+  },
   "notPaired_one": "{{count}} orphan was not paired yet: too many for one pass, or text similarity is unavailable on this database. Pick its target by hand or come back after handling the others.",
   "notPaired_other": "{{count}} orphans were not paired yet: too many for one pass, or text similarity is unavailable on this database. Pick their targets by hand or come back after handling the others.",
   "confirmDelete": {
@@ -81,8 +86,6 @@
       "notPaired": "Not paired yet"
     },
     "sameKey": "same key",
-    "translationCount_one": "{{count}} translation",
-    "translationCount_other": "{{count}} translations",
     "noTranslations": "no translations"
   },
   "detail": {
@@ -91,7 +94,20 @@
     "change": "change",
     "translations": "Translations",
     "pickTargetHint": "Pick a target to see proposals",
-    "useOrphanTranslation": "Use the orphan's translation instead",
+    "useOldTranslation": {
+      "cosmetic": "Use the old translation instead",
+      "numbers": "Use the old translation instead, updated for the new numbers",
+      "text": "Use the old translation instead, updated for the new wording"
+    },
+    "aiWrites": "AI writes the new translation when you accept",
+    "legend": "What the colors mean",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "edit": "Edit",
+    "editLabel": "Edit the {{language}} translation",
+    "editDone": "Done",
+    "editCancel": "Cancel",
     "deleteKey": "Del",
     "verdicts": {
       "patched": "patched",
@@ -99,7 +115,16 @@
       "carried": "carried over",
       "kept": "kept from import",
       "needsReview": "needs review",
-      "alreadyUpdated": "already updated in import"
+      "alreadyUpdated": "already updated in import",
+      "edited": "edited"
+    },
+    "verdictHints": {
+      "patched": "The new numbers are written into the old translation",
+      "ai": "AI updates the old translation for the new source text",
+      "carried": "The old translation moves across unchanged",
+      "kept": "The imported file has its own translation, which is kept",
+      "alreadyUpdated": "The imported file already has this translation with the new numbers",
+      "edited": "Your edit is saved as a manual translation"
     },
     "reasons": {
       "spellingNotFound": "number spelled differently",
@@ -117,9 +142,8 @@
     },
     "columns": {
       "language": "Language",
-      "orphanText": "Orphan's translation",
-      "proposedText": "Proposed translation",
-      "outcome": "Outcome"
+      "result": "Translation after accepting",
+      "edit": "Edit"
     },
     "actions": {
       "accept": "Accept",

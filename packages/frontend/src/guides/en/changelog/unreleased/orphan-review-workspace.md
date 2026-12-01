@@ -2,6 +2,7 @@ Changed a number in a string? The Orphans tab now proposes the updated translati
 
 - After a re-import, each orphaned entry is paired with the entry it became and reviewed on one screen, no more sheets.
 - Number-only changes are proposed as patches to your existing translations; only languages where that could be wrong go to AI.
+- Each translation shows what changed, the color of its language badge says what will happen to it, and a pencil lets you edit any of them.
 - When AI does step in, it keeps your wording and tone and changes only what the new source requires.
 - The import result tells you how many orphans there are and takes you to the review.
 - Re-importing a file no longer resets translations that did not change, and imported translations now show as "manual (CSV)".

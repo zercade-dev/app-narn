@@ -536,7 +536,7 @@
     },
     "practice-row": {
       "title": "La tua orfana di prova",
-      "what": "Questa voce ora è un’orfana. Non compare più nella scheda “Traduzioni” e le sue traduzioni restano conservate; la riga mostra quante sono.",
+      "what": "Questa voce ora è un’orfana. Non compare più nella scheda “Traduzioni” e le sue traduzioni restano conservate insieme a lei.",
       "why": "Dopo un’importazione, le orfane aspettano in questa coda, raggruppate in base a cosa è cambiato, finché non decidi cosa fare di ciascuna."
     },
     "practice-options": {

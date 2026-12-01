@@ -11,31 +11,32 @@ Ogni orfana viene abbinata alla voce in cui probabilmente si è trasformata, e l
 * **Nessuna corrispondenza**: nessuna voce è abbastanza simile.
 * **Ancora da abbinare**: compare solo quando alcune orfane non si sono potute abbinare, perché erano troppe per un solo passaggio o la somiglianza tra testi non è disponibile su questo database. Scegli a mano la loro voce, oppure torna quando avrai sistemato le altre.
 
-Il testo dello script client viene abbinato prima tramite il suo Text Mapping ID, e quelle righe portano l'etichetta **stessa chiave**. Ogni riga mostra anche quante traduzioni ha l'orfana.
+Il testo dello script client viene abbinato prima tramite il suo Text Mapping ID, e quelle righe portano l'etichetta **stessa chiave**.
 
 L'importazione in sé non cambia nulla qui: ogni abbinamento e ogni traduzione proposta aspettano che tu li accetti.
 
 ## Cosa puoi fare
 
-Seleziona un'orfana per vederne l'abbinamento: la modifica del testo di origine, la voce di destinazione (con **cambia** ne scegli un'altra) e una riga per lingua con la traduzione dell'orfana, il testo proposto e cosa gli succederà:
+Seleziona un'orfana per vederne l'abbinamento: la modifica del testo di origine, la voce di destinazione (con **cambia** ne scegli un'altra) e una riga per lingua. Ogni riga mostra il testo che la lingua avrà dopo l'accettazione, evidenziato rispetto alla traduzione dell'orfana come la modifica del testo di origine. Il colore dell'etichetta della lingua indica cosa succederà alla traduzione; passa il puntatore sull'etichetta per leggerlo, con il motivo quando c'è:
 
-* **adattata**: il nuovo numero viene scritto nella traduzione esistente, nello stesso formato che quella traduzione usa già.
-* **passaggio con l'IA**: l'IA aggiorna la traduzione quando accetti. Succede quando è cambiata la formulazione, e quando una semplice sostituzione del numero potrebbe essere sbagliata, per esempio perché il numero è scritto in lettere o il nuovo numero richiede un'altra forma plurale.
-* **trasferita**: la traduzione passa senza modifiche.
-* **mantenuta dall'importazione**: la voce di destinazione ha già una sua traduzione, diversa, e resta quella. Puoi cambiare la riga per usare invece la traduzione dell'orfana.
-* **da revisionare**: l'IA non può intervenire per questa lingua (nessun modulo con IA è attivo, oppure la voce non è contrassegnata come da tradurre), quindi la traduzione dell'orfana viene trasferita e contrassegnata come da revisionare.
-* **già aggiornata nell'importazione**: la voce di destinazione ha già la traduzione aggiornata.
+* **adattata** (verde): il nuovo numero viene scritto nella traduzione esistente, nello stesso formato che quella traduzione usa già.
+* **passaggio con l'IA** (blu): l'IA aggiorna la traduzione quando accetti. Succede quando è cambiata la formulazione, e quando una semplice sostituzione del numero potrebbe essere sbagliata, per esempio perché il numero è scritto in lettere o il nuovo numero richiede un'altra forma plurale.
+* **trasferita** (grigio): la traduzione passa senza modifiche.
+* **mantenuta dall'importazione** (bordato): la voce di destinazione ha già una sua traduzione, diversa, e resta quella. Puoi cambiare la riga per usare invece la traduzione dell'orfana.
+* **da revisionare** (ambra): l'IA non può intervenire per questa lingua (nessun modulo con IA è attivo, oppure la voce non è contrassegnata come da tradurre), quindi la traduzione dell'orfana viene trasferita e contrassegnata come da revisionare.
+* **già aggiornata nell'importazione** (bordato): la voce di destinazione ha già la traduzione aggiornata.
+* **modificata**: hai cambiato tu il testo.
 
-Dove il testo proposto è modificabile, puoi cambiarlo prima di accettare; la tua modifica conta come traduzione manuale. Il testo adattato o trasferito mantiene l'etichetta di chi l'ha scritto: una traduzione manuale resta manuale, una dell'IA resta dell'IA e una revisionata resta revisionata.
+Con la matita di qualsiasi riga puoi cambiarne il testo prima di accettare, anche una traduzione mantenuta dall'importazione; `Esc` annulla la modifica, e la tua modifica conta come traduzione manuale. Il testo adattato o trasferito mantiene l'etichetta di chi l'ha scritto: una traduzione manuale resta manuale, una dell'IA resta dell'IA e una revisionata resta revisionata.
 
 * **Accetta** (`Invio`) applica le proposte e rimuove l'orfana. Categorie, tono e altri dati dell'orfana vengono copiati sulla voce di destinazione dove questa non ne ha di suoi, e il vecchio testo resta nella cronologia di quella voce, da cui puoi ripristinarlo.
 * **Ritraduci tutto con l'IA** (`R`) invia invece ogni lingua all'IA.
 * **Salta** (`S`) lascia l'orfana per dopo. `J` e `K`, o le frecce, ti spostano lungo la coda.
 * **Elimina l'orfana** (`Canc`) elimina definitivamente l'orfana e le sue traduzioni, dopo una conferma.
-* **Accetta tutte le modifiche numeriche** accetta in un colpo tutto il gruppo “Solo numeri”. La riga sotto indica quante traduzioni verranno adattate e quante passano all'IA.
+* **Accetta tutte le modifiche numeriche** accetta in un colpo tutto il gruppo “Solo numeri”. Il suo tooltip indica quante traduzioni verranno adattate e quante passano all'IA.
 * **Elimina le orfane senza corrispondenza** elimina il gruppo “Nessuna corrispondenza” dopo una conferma. Le orfane ancora da abbinare non sono mai incluse.
-* Spunta delle orfane per usare **Elimina la selezione**, oppure **Aggiorna** la coda.
-* **Opzioni IA** imposta il modulo, il modello e il livello di ragionamento di ogni passaggio con l'IA avviato qui. Attiva **Revisione IA delle traduzioni adattate** perché l'IA riveda le traduzioni adattate ogni volta che accetti.
+* Spunta delle orfane per usare **Elimina la selezione**, oppure **Aggiorna** la coda. I pulsanti dell'intestazione mostrano solo icone: passa il puntatore su uno per vederne il nome.
+* **Opzioni IA** imposta il modulo, il modello e il livello di ragionamento di ogni passaggio con l'IA avviato qui. Il pulsante con l'ingranaggio contiene due impostazioni: **Revisione IA delle traduzioni adattate** fa rivedere all'IA le traduzioni adattate ogni volta che accetti, e **Il testo dell'orfana prevale per impostazione predefinita** fa partire ogni riga mantenuta dall'importazione dalla traduzione dell'orfana.
 
 L'IA mantiene la formulazione e il tono della traduzione esistente e cambia solo ciò che il nuovo testo di origine richiede. Il passaggio si svolge in background e compare nella scheda **Attività**. I suoi risultati vengono contrassegnati come da revisionare, e un risultato che ha riscritto molto più del necessario porta anche un avviso.
 

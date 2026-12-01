@@ -32,6 +32,11 @@
     "modulePlaceholder": "Selecione um módulo…",
     "noModules": "Nenhum módulo com IA está ativado — ative um na Configuração global para usar a retradução por IA."
   },
+  "settings": {
+    "label": "Configurações da revisão",
+    "aiReviewPatchedHint": "Depois de aceitar, uma revisão por IA verifica os textos cujos números foram trocados",
+    "orphanWinsHint": "Nas linhas mantidas da importação, começar pela tradução antiga (atualizada)"
+  },
   "notPaired_one": "{{count}} órfão ainda não foi pareado: muitos para uma única passada, ou a similaridade de texto não está disponível neste banco de dados. Escolha o destino manualmente ou volte depois de resolver os outros.",
   "notPaired_other": "{{count}} órfãos ainda não foram pareados: muitos para uma única passada, ou a similaridade de texto não está disponível neste banco de dados. Escolha os destinos manualmente ou volte depois de resolver os outros.",
   "confirmDelete": {
@@ -81,8 +86,6 @@
       "notPaired": "Pareamento pendente"
     },
     "sameKey": "mesma chave",
-    "translationCount_one": "{{count}} tradução",
-    "translationCount_other": "{{count}} traduções",
     "noTranslations": "sem traduções"
   },
   "detail": {
@@ -91,7 +94,20 @@
     "change": "trocar",
     "translations": "Traduções",
     "pickTargetHint": "Escolha uma entrada de destino para ver o que acontecerá com cada tradução",
-    "useOrphanTranslation": "Usar a tradução do órfão no lugar",
+    "useOldTranslation": {
+      "cosmetic": "Usar a tradução antiga no lugar",
+      "numbers": "Usar a tradução antiga no lugar, atualizada com os números novos",
+      "text": "Usar a tradução antiga no lugar, atualizada para a nova redação"
+    },
+    "aiWrites": "A IA escreve a nova tradução quando você aceita",
+    "legend": "O que as cores significam",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "edit": "Editar",
+    "editLabel": "Editar a tradução em {{language}}",
+    "editDone": "Concluído",
+    "editCancel": "Cancelar",
     "deleteKey": "Del",
     "verdicts": {
       "patched": "ajustada",
@@ -99,7 +115,16 @@
       "carried": "transferida",
       "kept": "mantida da importação",
       "needsReview": "precisa de revisão",
-      "alreadyUpdated": "já atualizada na importação"
+      "alreadyUpdated": "já atualizada na importação",
+      "edited": "editada"
+    },
+    "verdictHints": {
+      "patched": "Os números novos são escritos na tradução antiga",
+      "ai": "A IA atualiza a tradução antiga para o novo texto de origem",
+      "carried": "A tradução antiga é transferida sem alterações",
+      "kept": "O arquivo importado tem a própria tradução, que é mantida",
+      "alreadyUpdated": "O arquivo importado já tem esta tradução com os números novos",
+      "edited": "Sua edição é salva como tradução manual"
     },
     "reasons": {
       "spellingNotFound": "número escrito de outra forma",
@@ -117,9 +142,8 @@
     },
     "columns": {
       "language": "Idioma",
-      "orphanText": "Tradução do órfão",
-      "proposedText": "Tradução proposta",
-      "outcome": "Resultado"
+      "result": "Tradução após aceitar",
+      "edit": "Editar"
     },
     "actions": {
       "accept": "Aceitar",

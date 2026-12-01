@@ -11,31 +11,32 @@ Chaque orphelin est apparié à l’entrée qui l’a probablement remplacé, et
 * **Aucune correspondance** : aucune entrée n’est assez proche.
 * **Appariement en attente** : n’apparaît que si certains orphelins n’ont pas pu être appariés, parce qu’ils étaient trop nombreux pour un seul passage ou que la similarité de texte n’est pas disponible sur cette base de données. Choisissez leur entrée à la main, ou revenez une fois les autres traités.
 
-Le texte de script client est d’abord apparié par son Text Mapping ID, et ces lignes portent le badge **même clé**. Chaque ligne indique aussi combien de traductions l’orphelin possède.
+Le texte de script client est d’abord apparié par son Text Mapping ID, et ces lignes portent le badge **même clé**.
 
 L’import lui-même ne change rien ici : chaque appariement et chaque traduction proposée attendent que vous les acceptiez.
 
 ## Ce que vous pouvez faire
 
-Sélectionnez un orphelin pour voir son appariement : la modification du texte source, l’entrée cible (**changer** permet d’en choisir une autre) et une ligne par langue avec la traduction de l’orphelin, le texte proposé et ce qu’il deviendra :
+Sélectionnez un orphelin pour voir son appariement : la modification du texte source, l’entrée cible (**changer** permet d’en choisir une autre) et une ligne par langue. Chaque ligne montre le texte qu’aura la langue après acceptation, marqué par rapport à la traduction de l’orphelin comme la modification du texte source. La couleur du badge de langue indique ce que deviendra la traduction ; survolez le badge pour le lire, avec la raison s’il y en a une :
 
-* **ajustée** : le nouveau nombre est écrit dans la traduction existante, dans le format que cette traduction utilise déjà.
-* **passe IA** : l’IA met la traduction à jour quand vous acceptez. C’est le cas quand la formulation a changé, et quand un simple remplacement de nombre pourrait être faux, par exemple parce que le nombre est écrit en toutes lettres ou que le nouveau nombre demande une autre forme du pluriel.
-* **transférée** : la traduction passe telle quelle.
-* **conservée de l’import** : l’entrée cible a déjà sa propre traduction, différente, et celle-ci reste. Vous pouvez basculer la ligne pour utiliser plutôt la traduction de l’orphelin.
-* **à réviser** : l’IA ne peut pas intervenir pour cette langue (aucun module IA n’est activé, ou l’entrée est marquée comme ne nécessitant pas de traduction), donc la traduction de l’orphelin est transférée et marquée à réviser.
-* **déjà à jour dans l’import** : l’entrée cible a déjà la traduction mise à jour.
+* **ajustée** (vert) : le nouveau nombre est écrit dans la traduction existante, dans le format que cette traduction utilise déjà.
+* **passe IA** (bleu) : l’IA met la traduction à jour quand vous acceptez. C’est le cas quand la formulation a changé, et quand un simple remplacement de nombre pourrait être faux, par exemple parce que le nombre est écrit en toutes lettres ou que le nouveau nombre demande une autre forme du pluriel.
+* **transférée** (gris) : la traduction passe telle quelle.
+* **conservée de l’import** (contour) : l’entrée cible a déjà sa propre traduction, différente, et celle-ci reste. Vous pouvez basculer la ligne pour utiliser plutôt la traduction de l’orphelin.
+* **à réviser** (ambre) : l’IA ne peut pas intervenir pour cette langue (aucun module IA n’est activé, ou l’entrée est marquée comme ne nécessitant pas de traduction), donc la traduction de l’orphelin est transférée et marquée à réviser.
+* **déjà à jour dans l’import** (contour) : l’entrée cible a déjà la traduction mise à jour.
+* **modifiée** : vous avez changé le texte vous-même.
 
-Quand le texte proposé est modifiable, vous pouvez le changer avant d’accepter ; votre modification compte comme une traduction manuelle. Le texte ajusté ou transféré garde l’étiquette de son auteur : une traduction manuelle reste manuelle, une traduction IA reste IA, et une traduction révisée reste révisée.
+Le crayon de chaque ligne permet de changer son texte avant d’accepter, même une traduction conservée de l’import ; `Échap` annule la modification, et votre modification compte comme une traduction manuelle. Le texte ajusté ou transféré garde l’étiquette de son auteur : une traduction manuelle reste manuelle, une traduction IA reste IA, et une traduction révisée reste révisée.
 
 * **Accepter** (`Entrée`) applique les propositions et retire l’orphelin. Les catégories, le ton et les autres informations de l’orphelin sont copiés vers l’entrée cible là où elle n’en a pas, et l’ancien texte reste dans l’historique de cette entrée, d’où vous pouvez le restaurer.
 * **Tout retraduire avec l’IA** (`R`) envoie plutôt toutes les langues à l’IA.
 * **Passer** (`S`) laisse l’orphelin pour plus tard. `J` et `K`, ou les flèches, permettent de parcourir la file.
 * **Supprimer l’orphelin** (`Suppr`) supprime définitivement l’orphelin et ses traductions, après confirmation.
-* **Accepter tous les changements de nombres** accepte d’un coup tout le groupe « Nombres uniquement ». La ligne en dessous indique combien de traductions seront ajustées et combien partent à l’IA.
+* **Accepter tous les changements de nombres** accepte d’un coup tout le groupe « Nombres uniquement ». Son infobulle indique combien de traductions seront ajustées et combien partent à l’IA.
 * **Supprimer les orphelins sans correspondance** supprime le groupe « Aucune correspondance » après confirmation. Les orphelins en attente d’appariement n’en font jamais partie.
-* Cochez des orphelins pour utiliser **Supprimer la sélection**, ou **Actualiser** la file.
-* **Options IA** définit le module, le modèle et l’effort de raisonnement de chaque passe IA lancée ici. Activez **Revue IA des traductions ajustées** pour que l’IA revoie les traductions ajustées à chaque acceptation.
+* Cochez des orphelins pour utiliser **Supprimer la sélection**, ou **Actualiser** la file. Les boutons de l’en-tête n’affichent que des icônes : survolez-en un pour voir son nom.
+* **Options IA** définit le module, le modèle et l’effort de raisonnement de chaque passe IA lancée ici. Le bouton en forme d’engrenage regroupe deux réglages : **Revue IA des traductions ajustées** fait revoir par l’IA les traductions ajustées à chaque acceptation, et **Le texte de l’orphelin l’emporte par défaut** fait partir chaque ligne conservée de l’import de la traduction de l’orphelin.
 
 L’IA garde la formulation et le ton de la traduction existante et ne change que ce qu’exige le nouveau texte source. La passe IA s’exécute en arrière-plan et apparaît dans l’onglet **Activité**. Ses résultats sont marqués à réviser, et un résultat qui a réécrit bien plus que nécessaire porte en plus un avertissement.
 

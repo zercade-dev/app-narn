@@ -123,7 +123,7 @@ export function OrphanQueue({
             </h3>
             <ul className="space-y-0.5">
               {rows.map((pair, index) => {
-                const { id, sourceText, textKey, translationCount } = pair.orphan;
+                const { id, sourceText, textKey } = pair.orphan;
                 const active = id === selectedId;
                 const hint = changeHint(pair, percent);
                 const sourceId = `${baseId}-${group}-${index}`;
@@ -166,21 +166,18 @@ export function OrphanQueue({
                       >
                         {sourceText}
                       </span>
-                      <span className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                        {hint !== null && (
-                          <span className="min-w-0 truncate font-mono tabular-nums">{hint}</span>
-                        )}
-                        {pair.matchReason === 'same-key' && (
-                          <Badge variant="outline" className="shrink-0">
-                            {t('queue.sameKey')}
-                          </Badge>
-                        )}
-                        <span className="ml-auto shrink-0">
-                          {translationCount === 0
-                            ? t('queue.noTranslations')
-                            : t('queue.translationCount', { count: translationCount })}
+                      {(hint !== null || pair.matchReason === 'same-key') && (
+                        <span className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                          {hint !== null && (
+                            <span className="min-w-0 truncate font-mono tabular-nums">{hint}</span>
+                          )}
+                          {pair.matchReason === 'same-key' && (
+                            <Badge variant="outline" className="shrink-0">
+                              {t('queue.sameKey')}
+                            </Badge>
+                          )}
                         </span>
-                      </span>
+                      )}
                     </button>
                   </li>
                 );

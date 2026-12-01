@@ -536,7 +536,7 @@
     },
     "practice-row": {
       "title": "Tu huérfana de práctica",
-      "what": "Esta entrada ahora es huérfana. Ya no aparece en la pestaña «Traducciones» y conserva sus traducciones; la fila muestra cuántas son.",
+      "what": "Esta entrada ahora es huérfana. Ya no aparece en la pestaña «Traducciones» y conserva consigo sus traducciones.",
       "why": "Tras una importación, las huérfanas esperan en esta cola, agrupadas según lo que cambió, hasta que decidas qué hacer con cada una."
     },
     "practice-options": {

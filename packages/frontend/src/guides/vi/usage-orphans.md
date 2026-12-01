@@ -11,31 +11,32 @@ Mỗi mục mồ côi được ghép với mục mà nhiều khả năng nó đ�
 * **Không có mục khớp**: không có mục nào đủ giống.
 * **Chưa ghép cặp**: chỉ hiện khi có mục mồ côi không ghép được, vì có quá nhiều mục cho một lượt hoặc tính năng so sánh độ giống văn bản không dùng được trên cơ sở dữ liệu này. Hãy tự chọn mục cho chúng, hoặc quay lại sau khi đã xử lý xong các mục khác.
 
-Văn bản tập lệnh máy khách được ghép theo Text Mapping ID trước, và các hàng đó có huy hiệu **cùng khóa**. Mỗi hàng cũng cho biết mục mồ côi có bao nhiêu bản dịch.
+Văn bản tập lệnh máy khách được ghép theo Text Mapping ID trước, và các hàng đó có huy hiệu **cùng khóa**.
 
 Bản thân lần nhập không thay đổi gì ở đây: mọi cặp ghép và mọi bản dịch được đề xuất đều chờ cho đến khi bạn chấp nhận.
 
 ## Bạn có thể làm gì
 
-Chọn một mục mồ côi để xem cặp ghép của nó: thay đổi ở văn bản nguồn, mục mà nó đã trở thành, kèm **đổi** để chọn mục khác, và mỗi ngôn ngữ một hàng với bản dịch của mục mồ côi, văn bản được đề xuất và điều sẽ xảy ra với nó:
+Chọn một mục mồ côi để xem cặp ghép của nó: thay đổi ở văn bản nguồn, mục mà nó đã trở thành, kèm **đổi** để chọn mục khác, và mỗi ngôn ngữ một hàng. Mỗi hàng cho thấy văn bản mà ngôn ngữ đó sẽ có sau khi bạn chấp nhận, được đánh dấu so với bản dịch của mục mồ côi giống như thay đổi ở văn bản nguồn. Màu của huy hiệu ngôn ngữ cho biết điều sẽ xảy ra với bản dịch; di chuột lên huy hiệu để đọc, kèm lý do nếu có:
 
-* **đã thay số**: con số mới được ghi vào bản dịch hiện có, theo đúng cách viết mà bản dịch đó đang dùng.
-* **lượt AI**: AI cập nhật bản dịch khi bạn chấp nhận. Điều này xảy ra khi cách diễn đạt đã đổi, và khi việc chỉ thay con số có thể sai, ví dụ vì con số được viết bằng chữ hoặc con số mới cần một dạng số nhiều khác.
-* **chuyển sang nguyên văn**: bản dịch được chuyển sang mà không thay đổi.
-* **giữ theo lần nhập**: mục mà nó đã trở thành đã có bản dịch riêng, khác với bản này, và bản đó được giữ lại. Bạn có thể chuyển hàng sang dùng bản dịch của mục mồ côi thay thế.
-* **cần duyệt**: không thể chạy AI cho ngôn ngữ này (không có mô-đun AI nào được bật, hoặc mục được đánh dấu là không cần dịch), nên bản dịch của mục mồ côi được chuyển sang nguyên văn và được đánh dấu cần duyệt.
-* **đã cập nhật trong lần nhập**: mục mà nó đã trở thành đã có bản dịch được cập nhật.
+* **đã thay số** (xanh lá): con số mới được ghi vào bản dịch hiện có, theo đúng cách viết mà bản dịch đó đang dùng.
+* **lượt AI** (xanh dương): AI cập nhật bản dịch khi bạn chấp nhận. Điều này xảy ra khi cách diễn đạt đã đổi, và khi việc chỉ thay con số có thể sai, ví dụ vì con số được viết bằng chữ hoặc con số mới cần một dạng số nhiều khác.
+* **chuyển sang nguyên văn** (xám): bản dịch được chuyển sang mà không thay đổi.
+* **giữ theo lần nhập** (viền): mục mà nó đã trở thành đã có bản dịch riêng, khác với bản này, và bản đó được giữ lại. Bạn có thể chuyển hàng sang dùng bản dịch của mục mồ côi thay thế.
+* **cần duyệt** (vàng): không thể chạy AI cho ngôn ngữ này (không có mô-đun AI nào được bật, hoặc mục được đánh dấu là không cần dịch), nên bản dịch của mục mồ côi được chuyển sang nguyên văn và được đánh dấu cần duyệt.
+* **đã cập nhật trong lần nhập** (viền): mục mà nó đã trở thành đã có bản dịch được cập nhật.
+* **đã sửa**: bạn đã tự sửa văn bản.
 
-Khi văn bản được đề xuất có thể sửa, bạn có thể thay đổi nó trước khi chấp nhận; nội dung bạn sửa được tính là bản dịch thủ công. Văn bản đã thay số và văn bản chuyển sang nguyên văn giữ thẻ của người đã viết nó: bản dịch thủ công vẫn là thủ công, bản dịch AI vẫn là AI, và bản dịch đã duyệt vẫn là đã duyệt.
+Dùng biểu tượng bút chì ở bất kỳ hàng nào để sửa văn bản trước khi chấp nhận, kể cả bản dịch giữ theo lần nhập; `Escape` hủy chỉnh sửa, và nội dung bạn sửa được tính là bản dịch thủ công. Văn bản đã thay số và văn bản chuyển sang nguyên văn giữ thẻ của người đã viết nó: bản dịch thủ công vẫn là thủ công, bản dịch AI vẫn là AI, và bản dịch đã duyệt vẫn là đã duyệt.
 
 * **Chấp nhận** (`Enter`) áp dụng các đề xuất và gỡ mục mồ côi. Danh mục, giọng điệu và các thông tin khác của mục mồ côi được sao chép sang mục mà nó đã trở thành ở những chỗ mục đó còn trống, và văn bản cũ vẫn nằm trong lịch sử phiên bản của mục đó, nơi bạn có thể khôi phục nó.
 * **Dịch lại tất cả bằng AI** (`R`) gửi mọi ngôn ngữ cho AI thay vào đó.
 * **Xem sau** (`S`) để mục mồ côi lại sau. `J` và `K`, hoặc các phím mũi tên, di chuyển trong hàng đợi.
 * **Xóa mục mồ côi** (`Delete`) xóa vĩnh viễn mục mồ côi cùng các bản dịch của nó, sau khi bạn xác nhận.
-* **Chấp nhận mọi thay đổi số** chấp nhận toàn bộ nhóm Chỉ đổi con số cùng lúc. Dòng bên dưới cho biết bao nhiêu bản dịch sẽ được thay số và bao nhiêu bản được gửi cho AI.
+* **Chấp nhận mọi thay đổi số** chấp nhận toàn bộ nhóm Chỉ đổi con số cùng lúc. Chú thích của nút cho biết bao nhiêu bản dịch sẽ được thay số và bao nhiêu bản được gửi cho AI.
 * **Xóa tất cả mục không khớp** xóa nhóm Không có mục khớp sau khi bạn xác nhận. Các mục mồ côi chưa ghép cặp không bao giờ bị tính vào.
-* Đánh dấu các mục mồ côi để dùng **Xóa mục đã chọn**, hoặc **Làm mới** hàng đợi.
-* **Tùy chọn AI** đặt mô-đun, mô hình và mức độ suy luận cho mọi lượt AI bắt đầu từ đây. Bật **Rà soát bằng AI các bản dịch đã thay số** để AI rà soát các bản dịch đã thay số mỗi khi bạn chấp nhận.
+* Đánh dấu các mục mồ côi để dùng **Xóa mục đã chọn**, hoặc **Làm mới** hàng đợi. Các nút ở đầu chỉ hiện biểu tượng: di chuột lên một nút để xem tên.
+* **Tùy chọn AI** đặt mô-đun, mô hình và mức độ suy luận cho mọi lượt AI bắt đầu từ đây. Nút bánh răng có hai cài đặt: **Rà soát bằng AI các bản dịch đã thay số** để AI rà soát các bản dịch đã thay số mỗi khi bạn chấp nhận, và **Mặc định ưu tiên văn bản của mục mồ côi** để mỗi hàng giữ theo lần nhập bắt đầu bằng bản dịch của mục mồ côi.
 
 AI giữ cách diễn đạt và giọng điệu của bản dịch hiện có và chỉ thay đổi những gì văn bản nguồn mới đòi hỏi. Nó chạy ở chế độ nền và hiện trong tab **Hoạt động**. Kết quả của nó được đánh dấu cần duyệt, và kết quả nào viết lại nhiều hơn mức cần thiết còn kèm một cảnh báo.
 

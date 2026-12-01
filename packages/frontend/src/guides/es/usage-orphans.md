@@ -11,31 +11,32 @@ Cada huérfana se empareja con la entrada en la que probablemente se convirtió,
 * **Sin coincidencia**: ninguna entrada se parece lo suficiente.
 * **Aún sin emparejar**: solo aparece cuando algunas huérfanas no se pudieron emparejar, porque eran demasiadas para una sola pasada o la similitud de texto no está disponible en esta base de datos. Elige su entrada a mano o vuelve cuando hayas resuelto las demás.
 
-El texto de script de cliente se empareja primero por su Text Mapping ID, y esas filas llevan la etiqueta **misma clave**. Cada fila muestra también cuántas traducciones tiene la huérfana.
+El texto de script de cliente se empareja primero por su Text Mapping ID, y esas filas llevan la etiqueta **misma clave**.
 
 La importación en sí no cambia nada aquí: cada emparejamiento y cada traducción propuesta esperan a que los aceptes.
 
 ## Qué puedes hacer
 
-Selecciona una huérfana para ver su pareja: el cambio en el texto de origen, la entrada destino (con **cambiar** eliges otra) y una fila por idioma con la traducción de la huérfana, el texto propuesto y lo que pasará con él:
+Selecciona una huérfana para ver su pareja: el cambio en el texto de origen, la entrada destino (con **cambiar** eliges otra) y una fila por idioma. Cada fila muestra el texto que tendrá el idioma al aceptar, marcado frente a la traducción de la huérfana igual que el cambio en el texto de origen. El color de la etiqueta del idioma indica qué pasará con la traducción; pasa el puntero sobre ella para leerlo, con el motivo cuando lo hay:
 
-* **ajustada**: el número nuevo se escribe en la traducción existente, con el mismo formato que esa traducción ya usa.
-* **paso de IA**: la IA actualiza la traducción cuando aceptas. Ocurre cuando cambió la redacción, y cuando un simple cambio de número podría salir mal, por ejemplo porque el número está escrito con letras o el número nuevo necesita otra forma de plural.
-* **trasladada**: la traducción pasa sin cambios.
-* **conservada de la importación**: la entrada destino ya tiene su propia traducción, distinta, y esa se queda. Puedes cambiar la fila para usar en su lugar la traducción de la huérfana.
-* **necesita revisión**: la IA no puede ejecutarse para este idioma (no hay ningún módulo de IA habilitado, o la entrada está marcada como que no necesita traducción), así que la traducción de la huérfana se traslada y se marca para revisión.
-* **ya actualizada en la importación**: la entrada destino ya tiene la traducción actualizada.
+* **ajustada** (verde): el número nuevo se escribe en la traducción existente, con el mismo formato que esa traducción ya usa.
+* **paso de IA** (azul): la IA actualiza la traducción cuando aceptas. Ocurre cuando cambió la redacción, y cuando un simple cambio de número podría salir mal, por ejemplo porque el número está escrito con letras o el número nuevo necesita otra forma de plural.
+* **trasladada** (gris): la traducción pasa sin cambios.
+* **conservada de la importación** (con borde): la entrada destino ya tiene su propia traducción, distinta, y esa se queda. Puedes cambiar la fila para usar en su lugar la traducción de la huérfana.
+* **necesita revisión** (ámbar): la IA no puede ejecutarse para este idioma (no hay ningún módulo de IA habilitado, o la entrada está marcada como que no necesita traducción), así que la traducción de la huérfana se traslada y se marca para revisión.
+* **ya actualizada en la importación** (con borde): la entrada destino ya tiene la traducción actualizada.
+* **editada**: cambiaste el texto tú.
 
-Donde el texto propuesto es editable, puedes cambiarlo antes de aceptar; tu edición cuenta como traducción manual. El texto ajustado o trasladado conserva la etiqueta de quien lo escribió: una traducción manual sigue siendo manual, una de IA sigue siendo de IA y una revisada sigue estando revisada.
+Con el lápiz de cualquier fila puedes cambiar su texto antes de aceptar, incluso una traducción conservada de la importación; `Escape` cancela la edición, y tu edición cuenta como traducción manual. El texto ajustado o trasladado conserva la etiqueta de quien lo escribió: una traducción manual sigue siendo manual, una de IA sigue siendo de IA y una revisada sigue estando revisada.
 
 * **Aceptar** (`Intro`) aplica las propuestas y quita la huérfana. Las categorías, el tono y otros datos de la huérfana se copian a la entrada destino allí donde esta no tenga los suyos, y el texto antiguo queda en el historial de esa entrada, desde donde puedes restaurarlo.
 * **Retraducir todo con IA** (`R`) envía en su lugar todos los idiomas a la IA.
 * **Saltar** (`S`) deja la huérfana para más tarde. `J` y `K`, o las flechas, te mueven por la cola.
 * **Eliminar huérfana** (`Supr`) borra la huérfana y sus traducciones para siempre, tras una confirmación.
-* **Aceptar todos los cambios numéricos** acepta de una vez todo el grupo «Solo números». La línea de debajo indica cuántas traducciones se ajustarán y cuántas van a la IA.
+* **Aceptar todos los cambios numéricos** acepta de una vez todo el grupo «Solo números». Su información emergente indica cuántas traducciones se ajustarán y cuántas van a la IA.
 * **Eliminar todas sin coincidencia** borra el grupo «Sin coincidencia» tras una confirmación. Las huérfanas aún sin emparejar nunca se incluyen.
-* Marca huérfanas para usar **Eliminar seleccionadas**, o **Actualizar** la cola.
-* **Opciones de IA** fija el módulo, el modelo y el esfuerzo de razonamiento de cada paso de IA que se inicie aquí. Activa **Revisión IA de las traducciones ajustadas** para que la IA revise las traducciones ajustadas cada vez que aceptas.
+* Marca huérfanas para usar **Eliminar seleccionadas**, o **Actualizar** la cola. Los botones de la cabecera solo muestran iconos: pasa el puntero sobre uno para ver su nombre.
+* **Opciones de IA** fija el módulo, el modelo y el esfuerzo de razonamiento de cada paso de IA que se inicie aquí. El botón del engranaje tiene dos ajustes: **Revisión IA de las traducciones ajustadas** hace que la IA revise las traducciones ajustadas cada vez que aceptas, y **El texto de la huérfana prevalece por defecto** hace que cada fila conservada de la importación empiece con la traducción de la huérfana.
 
 La IA conserva la redacción y el tono de la traducción existente y cambia solo lo que exige el nuevo texto de origen. Se ejecuta en segundo plano y aparece en la pestaña **Actividad**. Sus resultados quedan marcados para revisión, y un resultado que reescribió mucho más de lo necesario lleva además una advertencia.
 

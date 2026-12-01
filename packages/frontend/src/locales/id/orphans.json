@@ -28,6 +28,11 @@
     "modulePlaceholder": "Pilih modul…",
     "noModules": "Tidak ada modul berkemampuan AI yang aktif — aktifkan satu di Konfigurasi Global untuk memakai penerjemahan ulang AI."
   },
+  "settings": {
+    "label": "Pengaturan peninjauan",
+    "aiReviewPatchedHint": "Setelah diterima, tinjauan AI memeriksa teks yang angkanya diganti",
+    "orphanWinsHint": "Pada baris yang dipertahankan dari impor, mulai dari terjemahan lama (diperbarui)"
+  },
   "notPaired_other": "{{count}} entri yatim belum dipasangkan: terlalu banyak untuk satu kali proses, atau kemiripan teks tidak tersedia di database ini. Pilih targetnya secara manual atau kembali setelah menangani yang lain.",
   "confirmDelete": {
     "title": "Hapus entri yatim?",
@@ -72,7 +77,6 @@
       "notPaired": "Belum dipasangkan"
     },
     "sameKey": "kunci sama",
-    "translationCount_other": "{{count}} terjemahan",
     "noTranslations": "tidak ada terjemahan"
   },
   "detail": {
@@ -81,7 +85,20 @@
     "change": "ganti",
     "translations": "Terjemahan",
     "pickTargetHint": "Pilih entri tujuan untuk melihat apa yang terjadi pada tiap terjemahan",
-    "useOrphanTranslation": "Pakai terjemahan entri yatim sebagai gantinya",
+    "useOldTranslation": {
+      "cosmetic": "Pakai terjemahan lama sebagai gantinya",
+      "numbers": "Pakai terjemahan lama sebagai gantinya, diperbarui dengan angka baru",
+      "text": "Pakai terjemahan lama sebagai gantinya, diperbarui untuk kalimat baru"
+    },
+    "aiWrites": "AI menulis terjemahan baru saat Anda menerima",
+    "legend": "Arti warna",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "edit": "Edit",
+    "editLabel": "Edit terjemahan {{language}}",
+    "editDone": "Selesai",
+    "editCancel": "Batal",
     "deleteKey": "Del",
     "verdicts": {
       "patched": "angka diganti",
@@ -89,7 +106,16 @@
       "carried": "dibawa apa adanya",
       "kept": "dipertahankan dari impor",
       "needsReview": "perlu ditinjau",
-      "alreadyUpdated": "sudah diperbarui di impor"
+      "alreadyUpdated": "sudah diperbarui di impor",
+      "edited": "diedit"
+    },
+    "verdictHints": {
+      "patched": "Angka baru ditulis ke terjemahan lama",
+      "ai": "AI memperbarui terjemahan lama untuk teks sumber yang baru",
+      "carried": "Terjemahan lama dibawa tanpa perubahan",
+      "kept": "File yang diimpor punya terjemahan sendiri, dan terjemahan itu dipertahankan",
+      "alreadyUpdated": "File yang diimpor sudah berisi terjemahan ini dengan angka baru",
+      "edited": "Hasil edit Anda disimpan sebagai terjemahan manual"
     },
     "reasons": {
       "spellingNotFound": "angka ditulis berbeda",
@@ -107,9 +133,8 @@
     },
     "columns": {
       "language": "Bahasa",
-      "orphanText": "Terjemahan entri yatim",
-      "proposedText": "Terjemahan baru",
-      "outcome": "Hasil"
+      "result": "Terjemahan setelah diterima",
+      "edit": "Edit"
     },
     "actions": {
       "accept": "Terima",

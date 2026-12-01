@@ -536,7 +536,7 @@
     },
     "practice-row": {
       "title": "Deine Übungswaise",
-      "what": "Dieser Eintrag ist jetzt eine Waise. Er erscheint nicht mehr im Tab „Übersetzungen“, und seine Übersetzungen bleiben erhalten; ihre Anzahl steht in der Zeile.",
+      "what": "Dieser Eintrag ist jetzt eine Waise. Er erscheint nicht mehr im Tab „Übersetzungen“, und seine Übersetzungen bleiben bei ihm erhalten.",
       "why": "Nach einem Import warten Waisen in dieser Warteschlange, nach der Art der Änderung gruppiert, bis du für jede entschieden hast."
     },
     "practice-options": {

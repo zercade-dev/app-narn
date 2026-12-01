@@ -28,6 +28,11 @@
     "modulePlaceholder": "모듈을 선택하세요…",
     "noModules": "사용할 수 있는 AI 모듈이 없어요. AI 재번역을 쓰려면 글로벌 설정에서 하나를 활성화하세요."
   },
+  "settings": {
+    "label": "검토 설정",
+    "aiReviewPatchedHint": "수락한 뒤 숫자가 교체된 텍스트를 AI 검토로 확인해요",
+    "orphanWinsHint": "가져온 값을 유지하는 행에서 대신 이전 번역(업데이트됨)으로 시작해요"
+  },
   "notPaired_other": "미연결 항목 {{count}}개는 아직 짝짓지 않았어요. 한 번에 처리하기에 너무 많거나 이 데이터베이스에서 텍스트 유사도를 사용할 수 없어요. 대상을 직접 고르거나 다른 항목을 처리한 뒤 다시 확인하세요.",
   "confirmDelete": {
     "title": "미연결 항목을 삭제할까요?",
@@ -72,7 +77,6 @@
       "notPaired": "아직 짝짓지 않음"
     },
     "sameKey": "같은 키",
-    "translationCount_other": "번역 {{count}}개",
     "noTranslations": "번역 없음"
   },
   "detail": {
@@ -81,7 +85,20 @@
     "change": "변경",
     "translations": "번역",
     "pickTargetHint": "대상 항목을 고르면 번역마다 어떻게 처리될지 볼 수 있어요",
-    "useOrphanTranslation": "미연결 항목의 번역을 대신 사용하기",
+    "useOldTranslation": {
+      "cosmetic": "대신 이전 번역 사용하기",
+      "numbers": "대신 이전 번역 사용하기(새 숫자로 업데이트)",
+      "text": "대신 이전 번역 사용하기(새 문구에 맞게 업데이트)"
+    },
+    "aiWrites": "수락하면 AI가 새 번역을 작성해요",
+    "legend": "색상의 의미",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "edit": "편집",
+    "editLabel": "{{language}} 번역 편집",
+    "editDone": "완료",
+    "editCancel": "취소",
     "deleteKey": "Del",
     "verdicts": {
       "patched": "숫자 교체됨",
@@ -89,7 +106,16 @@
       "carried": "그대로 이전됨",
       "kept": "가져온 값 유지",
       "needsReview": "검토 필요",
-      "alreadyUpdated": "가져오기에서 업데이트됨"
+      "alreadyUpdated": "가져오기에서 업데이트됨",
+      "edited": "편집됨"
+    },
+    "verdictHints": {
+      "patched": "새 숫자를 이전 번역에 넣어요",
+      "ai": "AI가 새 원문에 맞게 이전 번역을 업데이트해요",
+      "carried": "이전 번역을 그대로 옮겨요",
+      "kept": "가져온 파일에 자체 번역이 있어 그 번역을 유지해요",
+      "alreadyUpdated": "가져온 파일에 이미 새 숫자가 반영된 이 번역이 있어요",
+      "edited": "편집한 내용은 수동 번역으로 저장돼요"
     },
     "reasons": {
       "spellingNotFound": "숫자 표기가 다름",
@@ -107,9 +133,8 @@
     },
     "columns": {
       "language": "언어",
-      "orphanText": "미연결 항목의 번역",
-      "proposedText": "새 번역",
-      "outcome": "결과"
+      "result": "수락 후 번역",
+      "edit": "편집"
     },
     "actions": {
       "accept": "수락",

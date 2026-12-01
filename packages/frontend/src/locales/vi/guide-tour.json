@@ -536,7 +536,7 @@
     },
     "practice-row": {
       "title": "Mục mồ côi tập dượt của bạn",
-      "what": "Mục này giờ là mục mồ côi. Nó không còn hiện trong thẻ “Bản dịch”, và bản dịch của nó vẫn được giữ: hàng của nó cho biết có bao nhiêu bản dịch.",
+      "what": "Mục này giờ là mục mồ côi. Nó không còn hiện trong thẻ “Bản dịch”, và bản dịch của nó vẫn được giữ cùng với nó.",
       "why": "Sau một lần nhập, mục mồ côi chờ trong hàng đợi này, được nhóm theo nội dung đã đổi, cho đến khi bạn quyết định xử lý từng mục."
     },
     "practice-options": {

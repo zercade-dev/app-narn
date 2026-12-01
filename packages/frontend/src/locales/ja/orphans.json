@@ -28,6 +28,11 @@
     "modulePlaceholder": "モジュールを選択…",
     "noModules": "AIに対応したモジュールが有効になっていません。AIによる再翻訳を使うには、グローバル設定で有効にしてください。"
   },
+  "settings": {
+    "label": "レビュー設定",
+    "aiReviewPatchedHint": "確定後、数値を置換したテキストをAIレビューで確認します",
+    "orphanWinsHint": "インポート版を維持する行で、代わりに旧翻訳（更新版）から始めます"
+  },
   "notPaired_other": "孤立エントリ{{count}}件はまだ対応付けされていません。1回で処理するには多すぎるか、このデータベースではテキスト類似度を使用できません。対象を手動で選ぶか、ほかの孤立エントリを処理してから戻ってください。",
   "confirmDelete": {
     "title": "孤立エントリを削除しますか？",
@@ -72,7 +77,6 @@
       "notPaired": "対応付け待ち"
     },
     "sameKey": "同じキー",
-    "translationCount_other": "翻訳{{count}}件",
     "noTranslations": "翻訳なし"
   },
   "detail": {
@@ -81,7 +85,20 @@
     "change": "変更",
     "translations": "翻訳",
     "pickTargetHint": "対象のエントリを選ぶと、各翻訳の扱いが表示されます",
-    "useOrphanTranslation": "代わりに孤立エントリの翻訳を使用する",
+    "useOldTranslation": {
+      "cosmetic": "代わりに旧翻訳を使用する",
+      "numbers": "代わりに旧翻訳を使用する（新しい数値に更新）",
+      "text": "代わりに旧翻訳を使用する（新しい文面に合わせて更新）"
+    },
+    "aiWrites": "確定するとAIが新しい翻訳を書き込みます",
+    "legend": "色の意味",
+    "badgeLabel": "{{language}}：{{verdict}}",
+    "badgeLabelWithReason": "{{language}}：{{verdict}}（{{reason}}）",
+    "badgeLabelWithHint": "{{language}}：{{verdict}}。{{hint}}",
+    "edit": "編集",
+    "editLabel": "{{language}}の翻訳を編集",
+    "editDone": "完了",
+    "editCancel": "キャンセル",
     "deleteKey": "Del",
     "verdicts": {
       "patched": "数値置換済み",
@@ -89,7 +106,16 @@
       "carried": "そのまま引き継ぎ",
       "kept": "インポート版を維持",
       "needsReview": "要レビュー",
-      "alreadyUpdated": "インポートで更新済み"
+      "alreadyUpdated": "インポートで更新済み",
+      "edited": "編集済み"
+    },
+    "verdictHints": {
+      "patched": "新しい数値を旧翻訳に書き込みます",
+      "ai": "新しい原文に合わせてAIが旧翻訳を更新します",
+      "carried": "旧翻訳をそのまま引き継ぎます",
+      "kept": "インポートしたファイルに独自の翻訳があり、それを維持します",
+      "alreadyUpdated": "インポートしたファイルにはすでに新しい数値のこの翻訳があります",
+      "edited": "編集内容は手動翻訳として保存されます"
     },
     "reasons": {
       "spellingNotFound": "数値の表記違い",
@@ -107,9 +133,8 @@
     },
     "columns": {
       "language": "言語",
-      "orphanText": "孤立エントリの翻訳",
-      "proposedText": "新しい翻訳",
-      "outcome": "結果"
+      "result": "確定後の翻訳",
+      "edit": "編集"
     },
     "actions": {
       "accept": "対応付けを確定",

@@ -536,7 +536,7 @@
     },
     "practice-row": {
       "title": "Entri yatim latihan Anda",
-      "what": "Entri ini sekarang yatim. Entri ini tidak lagi tampil di tab “Terjemahan”, dan terjemahannya tetap disimpan; barisnya menunjukkan jumlahnya.",
+      "what": "Entri ini sekarang yatim. Entri ini tidak lagi tampil di tab “Terjemahan”, dan terjemahannya tetap disimpan bersamanya.",
       "why": "Setelah impor, entri yatim menunggu di antrean ini, dikelompokkan menurut apa yang berubah, sampai Anda memutuskan nasib masing-masing."
     },
     "practice-options": {

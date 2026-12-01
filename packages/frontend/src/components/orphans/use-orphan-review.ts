@@ -52,7 +52,8 @@ export interface OrphanReviewState {
   skip(orphanId: string): void;
   /** Texts the person typed over a proposal, by orphan and then language. */
   edits: Record<string, Record<string, string>>;
-  setEdit(orphanId: string, lang: string, text: string): void;
+  /** Records a typed text; undefined drops the edit, so the row shows its proposal again. */
+  setEdit(orphanId: string, lang: string, text: string | undefined): void;
   /** Kept languages switched to the orphan's own text, by orphan. */
   useOrphanFor: Record<string, Set<string>>;
   toggleUseOrphan(orphanId: string, lang: string): void;
@@ -169,30 +170,40 @@ function withPairs(review: OrphanReviewResponse, pairs: OrphanReviewPair[]): Orp
 }
 
 /**
- * One language's decision. Every emptiness test is `!== ''` without a trim:
- * the server refuses an accept that leaves any non-empty orphan text without
- * a decision, so a decision never depends on what a trim would drop.
+ * The text a language shows before the person edits it, which is also what
+ * an editor opens with. For an AI-pass row the AI writes the text, so the
+ * editor opens with the orphan's own text for the person to work from.
  */
-function decisionFor(
+export function defaultTextFor(proposal: LanguageProposal, orphanWins: boolean): string {
+  switch (proposal.verdict) {
+    case 'ai':
+      return proposal.orphanText;
+    case 'kept':
+      return orphanWins && proposal.orphanText !== '' ? proposal.orphanText : proposal.proposedText;
+    default:
+      return proposal.proposedText;
+  }
+}
+
+/**
+ * One language's decision without an edit. Every emptiness test is `!== ''`
+ * without a trim: the server refuses an accept that leaves any non-empty
+ * orphan text without a decision, so a decision never depends on what a
+ * trim would drop.
+ */
+function proposedDecision(
   proposal: LanguageProposal,
-  edit: string | undefined,
   orphanWins: boolean,
   changeClass: OrphanChangeClass | undefined,
 ): OrphanAcceptDecision {
   switch (proposal.verdict) {
     case 'patched':
     case 'carried':
-      return {
-        kind: 'text',
-        text: edit ?? proposal.proposedText,
-        edited: edit !== undefined && edit !== proposal.proposedText,
-      };
+      return { kind: 'text', text: proposal.proposedText, edited: false };
     case 'needs-review':
-      // Unedited, the orphan's text is written flagged for review: an AI pass
-      // replaces it when one can run, and the flag stays when none can.
-      return edit !== undefined && edit !== proposal.proposedText
-        ? { kind: 'text', text: edit, edited: true }
-        : { kind: 'ai' };
+      // The orphan's text is written flagged for review: an AI pass replaces
+      // it when one can run, and the flag stays when none can.
+      return { kind: 'ai' };
     case 'ai':
       return { kind: 'ai' };
     case 'kept':
@@ -208,6 +219,23 @@ function decisionFor(
       // The target already holds what the patch would write.
       return { kind: 'keep-target' };
   }
+}
+
+/**
+ * One language's decision. Whatever the verdict, a text the person typed
+ * that differs from what the row showed is written as their own edit; one
+ * that ends up equal to it is not an edit.
+ */
+function decisionFor(
+  proposal: LanguageProposal,
+  edit: string | undefined,
+  orphanWins: boolean,
+  changeClass: OrphanChangeClass | undefined,
+): OrphanAcceptDecision {
+  if (edit !== undefined && edit !== defaultTextFor(proposal, orphanWins)) {
+    return { kind: 'text', text: edit, edited: true };
+  }
+  return proposedDecision(proposal, orphanWins, changeClass);
 }
 
 interface DecisionDrafts {
@@ -965,9 +993,15 @@ export function useOrphanReview(
   }, []);
 
   const setEdit = useCallback(
-    (orphanId: string, lang: string, text: string) => {
+    (orphanId: string, lang: string, text: string | undefined) => {
       noteDraftTarget(orphanId);
-      setEdits((prev) => ({ ...prev, [orphanId]: { ...prev[orphanId], [lang]: text } }));
+      setEdits((prev) => {
+        if (text !== undefined) {
+          return { ...prev, [orphanId]: { ...prev[orphanId], [lang]: text } };
+        }
+        if (prev[orphanId]?.[lang] === undefined) return prev;
+        return { ...prev, [orphanId]: omitKeys(prev[orphanId], [lang]) };
+      });
     },
     [noteDraftTarget],
   );

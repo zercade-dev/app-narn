@@ -32,6 +32,11 @@
     "modulePlaceholder": "Modul auswählen…",
     "noModules": "Es ist kein KI-fähiges Modul aktiviert — eines in der Globalen Konfiguration aktivieren, um die KI-Neuübersetzung zu nutzen."
   },
+  "settings": {
+    "label": "Review-Einstellungen",
+    "aiReviewPatchedHint": "Nach dem Annehmen prüft ein KI-Review die Texte, deren Zahlen ersetzt wurden",
+    "orphanWinsHint": "In aus dem Import beibehaltenen Zeilen stattdessen mit der alten Übersetzung (angepasst) beginnen"
+  },
   "notPaired_one": "{{count}} Waise wurde noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Ihr Ziel von Hand auswählen oder nach den anderen wiederkommen.",
   "notPaired_other": "{{count}} Waisen wurden noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Ihre Ziele von Hand auswählen oder nach den anderen wiederkommen.",
   "confirmDelete": {
@@ -81,8 +86,6 @@
       "notPaired": "Noch nicht zugeordnet"
     },
     "sameKey": "gleicher Schlüssel",
-    "translationCount_one": "{{count}} Übersetzung",
-    "translationCount_other": "{{count}} Übersetzungen",
     "noTranslations": "keine Übersetzungen"
   },
   "detail": {
@@ -91,7 +94,20 @@
     "change": "ändern",
     "translations": "Übersetzungen",
     "pickTargetHint": "Zieleintrag auswählen, um zu sehen, was mit jeder Übersetzung geschieht",
-    "useOrphanTranslation": "Stattdessen die Übersetzung der Waise verwenden",
+    "useOldTranslation": {
+      "cosmetic": "Stattdessen die alte Übersetzung verwenden",
+      "numbers": "Stattdessen die alte Übersetzung verwenden, an die neuen Zahlen angepasst",
+      "text": "Stattdessen die alte Übersetzung verwenden, an den neuen Wortlaut angepasst"
+    },
+    "aiWrites": "Die KI schreibt die neue Übersetzung beim Annehmen",
+    "legend": "Bedeutung der Farben",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "edit": "Bearbeiten",
+    "editLabel": "Übersetzung ({{language}}) bearbeiten",
+    "editDone": "Fertig",
+    "editCancel": "Abbrechen",
     "deleteKey": "Entf",
     "verdicts": {
       "patched": "angepasst",
@@ -99,7 +115,16 @@
       "carried": "übernommen",
       "kept": "aus Import beibehalten",
       "needsReview": "zu prüfen",
-      "alreadyUpdated": "im Import bereits aktualisiert"
+      "alreadyUpdated": "im Import bereits aktualisiert",
+      "edited": "bearbeitet"
+    },
+    "verdictHints": {
+      "patched": "Die neuen Zahlen werden in die alte Übersetzung eingesetzt",
+      "ai": "Die KI passt die alte Übersetzung an den neuen Quelltext an",
+      "carried": "Die alte Übersetzung wird unverändert übernommen",
+      "kept": "Die importierte Datei hat eine eigene Übersetzung, die beibehalten wird",
+      "alreadyUpdated": "Die importierte Datei enthält diese Übersetzung bereits mit den neuen Zahlen",
+      "edited": "Die Bearbeitung wird als manuelle Übersetzung gespeichert"
     },
     "reasons": {
       "spellingNotFound": "Zahl anders geschrieben",
@@ -117,9 +142,8 @@
     },
     "columns": {
       "language": "Sprache",
-      "orphanText": "Übersetzung der Waise",
-      "proposedText": "Neue Übersetzung",
-      "outcome": "Ergebnis"
+      "result": "Übersetzung nach dem Annehmen",
+      "edit": "Bearbeiten"
     },
     "actions": {
       "accept": "Zuordnung annehmen",

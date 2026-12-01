@@ -536,7 +536,7 @@
     },
     "practice-row": {
       "title": "Votre orphelin d’essai",
-      "what": "Cette entrée est maintenant un orphelin. Elle n’apparaît plus dans l’onglet « Traductions », et ses traductions sont conservées ; la ligne indique combien.",
+      "what": "Cette entrée est maintenant un orphelin. Elle n’apparaît plus dans l’onglet « Traductions », et ses traductions sont conservées avec elle.",
       "why": "Après un import, les orphelins attendent dans cette file, regroupés selon ce qui a changé, jusqu’à ce que vous décidiez quoi faire de chacun."
     },
     "practice-options": {

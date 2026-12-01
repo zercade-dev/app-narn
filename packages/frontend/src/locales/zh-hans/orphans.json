@@ -28,6 +28,11 @@
     "modulePlaceholder": "选择模块…",
     "noModules": "没有启用任何具备 AI 能力的模块——请在全局配置中启用一个，才能使用 AI 重新翻译。"
   },
+  "settings": {
+    "label": "审阅设置",
+    "aiReviewPatchedHint": "接受后，由 AI 审校已替换数字的文本",
+    "orphanWinsHint": "在保留导入内容的行中，改为从旧译文（已更新）开始"
+  },
   "notPaired_other": "{{count}} 个孤立条目尚未配对：数量过多，无法一次处理，或此数据库不支持文本相似度。请手动选择目标条目，或处理完其他条目后再回来。",
   "confirmDelete": {
     "title": "删除孤立条目？",
@@ -72,7 +77,6 @@
       "notPaired": "尚未配对"
     },
     "sameKey": "相同键",
-    "translationCount_other": "{{count}} 条译文",
     "noTranslations": "无译文"
   },
   "detail": {
@@ -81,7 +85,20 @@
     "change": "更换",
     "translations": "译文",
     "pickTargetHint": "选择目标条目，即可查看每条译文将如何处理",
-    "useOrphanTranslation": "改用孤立条目的译文",
+    "useOldTranslation": {
+      "cosmetic": "改用旧译文",
+      "numbers": "改用旧译文，并更新为新数字",
+      "text": "改用旧译文，并按新措辞更新"
+    },
+    "aiWrites": "接受后由 AI 写入新译文",
+    "legend": "颜色含义",
+    "badgeLabel": "{{language}}：{{verdict}}",
+    "badgeLabelWithReason": "{{language}}：{{verdict}}，{{reason}}",
+    "badgeLabelWithHint": "{{language}}：{{verdict}}。{{hint}}",
+    "edit": "编辑",
+    "editLabel": "编辑{{language}}译文",
+    "editDone": "完成",
+    "editCancel": "取消",
     "deleteKey": "Del",
     "verdicts": {
       "patched": "已替换数字",
@@ -89,7 +106,16 @@
       "carried": "原样沿用",
       "kept": "保留导入内容",
       "needsReview": "待审校",
-      "alreadyUpdated": "导入中已更新"
+      "alreadyUpdated": "导入中已更新",
+      "edited": "已编辑"
+    },
+    "verdictHints": {
+      "patched": "新数字会写入旧译文",
+      "ai": "AI 会根据新的源文本更新旧译文",
+      "carried": "旧译文原样沿用",
+      "kept": "导入的文件有自己的译文，并会保留该译文",
+      "alreadyUpdated": "导入的文件已包含带新数字的此译文",
+      "edited": "你的编辑会保存为手动译文"
     },
     "reasons": {
       "spellingNotFound": "数字写法不同",
@@ -107,9 +133,8 @@
     },
     "columns": {
       "language": "语言",
-      "orphanText": "孤立条目的译文",
-      "proposedText": "新译文",
-      "outcome": "结果"
+      "result": "接受后的译文",
+      "edit": "编辑"
     },
     "actions": {
       "accept": "接受",
