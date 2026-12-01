@@ -1015,7 +1015,7 @@ export function DataTab() {
                     : t('fullReplaceOrphanNotice', { count: currentPreview?.orphans ?? 0 })}
                 </p>
               )}
-            {/* Said when something moves to the Relink tab, or when the preview
+            {/* Said when something moves to the Orphans tab, or when the preview
                 could not tell (then the general rule is said instead). */}
             {pendingCollection === 'client' &&
               (currentPreview == null ||

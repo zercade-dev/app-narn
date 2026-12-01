@@ -160,7 +160,10 @@
     "detected": "원본 파일에 더 이상 없는 항목 {{count}}개를 찾았어요.",
     "detected_other": "원본 파일에 더 이상 없는 항목 {{count}}개를 찾았어요.",
     "linked": "미연결 항목을 연결했어요.",
-    "deleted": "미연결 항목을 삭제했어요."
+    "deleted": "미연결 항목을 삭제했어요.",
+    "accepted": "미연결 항목을 수락했어요.",
+    "acceptFailed": "미연결 항목을 수락하지 못했어요.",
+    "reviewPatchedNotStarted": "숫자 교체된 번역의 AI 검토를 시작하지 못했어요."
   },
   "tm": {
     "cleared": "번역 메모리를 비웠어요.",

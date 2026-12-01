@@ -266,6 +266,9 @@ export class OrphanManager {
    * fills a target slot that has no translation yet; `'all'` unconditionally
    * takes the orphan's translation for every language the orphan has,
    * overwriting whatever the target already had for that language.
+   *
+   * An `orphanId` that is not stamped as an orphan is refused as not found:
+   * the relink deletes it, so a live entry must never pass.
    */
   async relinkOrphan(
     projectId: string,
@@ -278,7 +281,7 @@ export class OrphanManager {
     }
     const entries = await this.ss.load(projectId);
     const orphan = entries.find((e) => e.id === orphanId);
-    if (!orphan) throw new EntryNotFoundError(orphanId);
+    if (orphan?.orphanedAt == null) throw new EntryNotFoundError(orphanId);
     const target = entries.find((e) => e.id === newSourceId);
     if (!target) throw new EntryNotFoundError(newSourceId);
     if (entryCollection(orphan) !== entryCollection(target)) {

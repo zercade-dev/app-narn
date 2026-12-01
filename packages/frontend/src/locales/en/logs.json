@@ -160,7 +160,10 @@
     "detected": "Found {{count}} string that's no longer in the source file.",
     "detected_other": "Found {{count}} strings that are no longer in the source file.",
     "linked": "Linked an orphaned string.",
-    "deleted": "Deleted an orphaned string."
+    "deleted": "Deleted an orphaned string.",
+    "accepted": "Accepted an orphaned string.",
+    "acceptFailed": "An orphaned string could not be accepted.",
+    "reviewPatchedNotStarted": "The AI review of the patched translations could not start."
   },
   "tm": {
     "cleared": "Translation memory cleared.",
