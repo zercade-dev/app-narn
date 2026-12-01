@@ -27,7 +27,8 @@ rows: a term the lexicon lacks goes in the additive queue in [`README.md`](READM
 it is a per-locale rule (write the key name as engraved on that locale's keyboard). French
 (AZERTY) renderings, settled 2026-08-10: `Enter` → **Entrée**, `Esc` → **Échap**,
 `Shift` → **Maj**. `Tab`, `Ctrl` and `Alt` do not currently occur as key names in any
-shipped `fr` string.
+shipped `fr` string. `Delete` → **Suppr**, added 2026-11-30 with the orphan review's key
+caps (`orphans:detail.deleteKey`).
 
 Shipped examples: `common:webSearch.hint` — "Appuyez sur **Entrée** pour rechercher dans un
 nouvel onglet"; `strings:compare.contextPlaceholder` / `tonePlaceholder` — "(**Entrée** pour
@@ -40,7 +41,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | project | projet | Masculine. |
 | workspace | espace de travail | Masculine; always the full phrase, so it never collapses into *projet*. |
 | entry | texte | What the shipped French counts in narration and in the failure lines; kept for every new log line. |
-| source text |  |  |
+| source text | texte source | Masculine. `orphans:queue.searchPlaceholder` is "Rechercher par texte source ou clé…". |
 | translation | traduction | Feminine. Already used throughout the shipped `strings` and `review` namespaces; the tab label is the plural "Traductions". The verb is "traduire", and "re-translate" is "retraduire" (`review:retranslate`). |
 | source label |  |  |
 | achievement |  |  |
@@ -54,11 +55,11 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | Pseudo Test |  |  |
 | run | exécution | Feminine. Already shipped: `batch:cancelRun` "Annuler l'exécution", `batch:runCancelled` "Exécution annulée :", `logs:translation.runQueued` "Exécution de traduction en file d'attente — position {{position}}." Noun only — never the anglicism "un run" (see `style/fr.md`); the verbs stay "traduire", "lancer", "générer". The Activity tab that lists runs is "Activité", a separate term. |
 | revert | annuler | Verb on the control; the badge and the toast agree the participle (*annulée*, *annulées*). The narration uses the noun *annulation*. |
-| Activity |  |  |
+| Activity | Activité | The tab label `strings:tabs.runs`; toasts point at it as "l’onglet Activité" (`orphans:toast.aiReviewStarted`). |
 | log |  |  |
 | batch | lot | Masculine. Already shipped: `config:module.batchMode` "Mode de lot", `config:batchGroupingLabel` "Regroupement des lots", `config:batchGroupingDescription` "…dans le même lot…". Keep it distinct from *run* ("exécution"), which contains several lots, and do not reuse "lot" for bulk operations over selected rows. |
 | batch grouping |  |  |
-| AI review |  |  |
+| AI review | revue IA | Feminine, so a participle agrees with it: `orphans:toast.aiReviewStarted` is "Revue IA démarrée — voir l’onglet Activité". The run badge `strings:runs.judgeBadge` is "Revue IA". |
 | judge |  |  |
 | source review |  |  |
 | finding |  |  |
@@ -70,7 +71,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | Review (the sidebar group) |  |  |
 | review queue |  |  |
 | back-translation |  |  |
-| module |  |  |
+| module | module | Masculine. `orphans:detail.reasons.noAi` is "aucun module IA activé". |
 | module instance | instance | Feminine. |
 | provider | fournisseur | The outside company/service behind a module. `config:enableModuleHelp` "Ajoutez un fournisseur d'IA ou de traduction à utiliser dans vos projets." The three English strings that mislabel a module-instance picker *Provider* (`colorText:assistant.instanceLabel`, `stage-details:chatInstanceLabel`, `config:routing.simplePlaceholder` "Choisissez un fournisseur") are translated as written and must not drag *module* toward this word anywhere else. |
 | model | modèle | Masculine. Already shipped: `config:routing.labelModelOverride` "Modèle personnalisé", `config:freeway.colModel` "Modèle", and throughout the Freeway guide. The collision `style/fr.md` warns about is still live — `sidebar:templateNone` ships as "Aucun modèle" — and the word stays with *model*: it is *template* that has to move to another rendering. Model ids themselves are never translated. |
@@ -99,7 +100,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | approve |  |  |
 | category |  |  |
 | tone |  |  |
-| orphan |  |  |
+| orphan | orphelin | Masculine: `orphans:title` is "Orphelins" and `orphans:toast.deleted` is "Orphelin supprimé". |
 | relink | réaffecter | Verb; the narration uses the participle *réaffecté*. |
 | backup | sauvegarde | Feminine. |
 | snapshot |  |  |

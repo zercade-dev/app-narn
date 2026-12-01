@@ -1,48 +1,46 @@
 {
   "title": "미연결 항목",
-  "subtitle": "가장 최근에 가져온 CSV에 더 이상 없는 항목이에요. 삭제하거나 번역을 다른 항목으로 재연결하세요.",
   "emptyTitle": "모두 연결되어 있어요",
   "empty": "미연결 항목이 없어요. 가져온 CSV가 현재 프로젝트와 일치해요.",
-  "columns": {
-    "select": "선택",
-    "source": "원문",
-    "translations": "번역",
-    "actions": "작업"
-  },
   "actions": {
     "delete": "삭제",
-    "relink": "재연결",
     "bulkDelete": "선택 항목 삭제 ({{count}})",
     "refresh": "새로 고침",
-    "cancel": "취소",
-    "back": "뒤로"
+    "cancel": "취소"
   },
+  "header": {
+    "progress_other": "미연결 항목 {{count}}개 · {{handled}}개 처리함",
+    "acceptAll": "숫자 변경 모두 수락 ({{count}})",
+    "acceptAllHint": "{{patched}}하고 {{ai}}",
+    "acceptAllHintNoAi": "{{patched}}함. {{ai}}",
+    "acceptAllPatches_other": "번역 {{count}}개의 숫자를 교체",
+    "acceptAllSendsToAi_other": "{{count}}개를 AI로 보냄",
+    "acceptAllCarriedForReview_other": "{{count}}개 언어는 그대로 이전되고 검토 필요로 표시됨",
+    "deleteUnmatched": "일치 없음 모두 삭제 ({{count}})",
+    "aiReviewPatched": "숫자 교체된 번역 AI 검토",
+    "orphanWins": "기본적으로 미연결 항목의 텍스트 우선"
+  },
+  "aiOptions": {
+    "label": "AI 옵션",
+    "module": "AI 모듈",
+    "model": "모델",
+    "reasoningEffort": "추론 강도",
+    "modulePlaceholder": "모듈을 선택하세요…",
+    "noModules": "사용할 수 있는 AI 모듈이 없어요. AI 재번역을 쓰려면 글로벌 설정에서 하나를 활성화하세요."
+  },
+  "notPaired_other": "미연결 항목 {{count}}개는 아직 짝짓지 않았어요. 한 번에 처리하기에 너무 많거나 이 데이터베이스에서 텍스트 유사도를 사용할 수 없어요. 대상을 직접 고르거나 다른 항목을 처리한 뒤 다시 확인하세요.",
   "confirmDelete": {
     "title": "미연결 항목을 삭제할까요?",
     "body": "미연결 항목과 그 번역을 영구적으로 삭제해요. 되돌릴 수 없어요.",
     "bulkTitle": "선택한 미연결 항목을 삭제할까요?",
-    "bulkBody_other": "미연결 항목 {{count}}개와 그 번역을 영구적으로 삭제해요. 되돌릴 수 없어요."
+    "bulkBody_other": "미연결 항목 {{count}}개와 그 번역을 영구적으로 삭제해요. 되돌릴 수 없어요.",
+    "unmatchedTitle": "일치 없는 미연결 항목을 모두 삭제할까요?",
+    "unmatchedBody_other": "일치 없는 미연결 항목 {{count}}개와 그 번역을 영구적으로 삭제해요. 아직 짝짓지 않은 항목은 남겨 둬요. 되돌릴 수 없어요."
   },
   "relink": {
-    "title": "미연결 항목 재연결",
-    "description": "이 미연결 항목의 번역을 다른 항목으로 옮겨요. 후보는 원문이 이 미연결 항목과 얼마나 비슷한지에 따라 정렬돼요.",
     "searchPlaceholder": "원문으로 항목 검색…",
     "noCandidates": "일치하는 항목이 없어요",
-    "suggested": "추천",
-    "submit": "계속",
-    "confirmTitle": "재연결 확인",
-    "confirmDescription": "재연결하기 전에 미연결 항목의 번역을 대상 항목에 어떻게 적용할지 선택하세요.",
-    "overrideModeLabel": "덮어쓰기 방식",
-    "overrideEmptyOnly": "비어 있는 번역만 채우기 (대상의 기존 번역은 유지)",
-    "overrideAll": "모든 번역을 미연결 항목의 번역으로 덮어쓰기",
-    "aiRetranslateLabel": "AI로 다시 번역하기",
-    "aiRetranslateHint": "재연결한 뒤 AI가 미연결 항목의 옛 원문과 대상의 새 원문을 비교해, 기존 번역에 같은 수정을 반영해요.",
-    "aiModuleLabel": "AI 모듈",
-    "aiModelLabel": "모델",
-    "aiReasoningEffortLabel": "추론 강도",
-    "aiModulePlaceholder": "모듈을 선택하세요…",
-    "aiNoModules": "사용할 수 있는 AI 모듈이 없어요. AI 재번역을 쓰려면 글로벌 설정에서 하나를 활성화하세요.",
-    "confirmSubmit": "재연결"
+    "suggested": "추천"
   },
   "toast": {
     "loadError": "미연결 항목을 불러오지 못했어요",
@@ -50,10 +48,74 @@
     "deleteError": "삭제하지 못했어요",
     "bulkDeleted": "미연결 항목 {{count}}개를 삭제했어요",
     "relinked": "번역을 옮겼어요",
-    "relinkError": "미연결 항목을 재연결하지 못했어요",
     "candidatesError": "재연결 후보를 불러오지 못했어요",
     "aiRetranslateStarted": "AI 재번역을 시작했어요 — 활동 탭에서 확인하세요",
     "aiRetranslateSkipped": "재연결했지만 재번역하지 않았어요. 이 행은 번역이 필요 없다고 표시되어 있어요",
-    "aiRetranslateUnavailable": "재연결했지만 AI 재번역을 시작하지 못했어요(사용할 수 있는 AI 모듈이 없어요)"
+    "aiRetranslateUnavailable": "재연결했지만 AI 재번역을 시작하지 못했어요(사용할 수 있는 AI 모듈이 없어요)",
+    "acceptError": "미연결 항목을 수락하지 못했어요",
+    "changeTargetError": "대상 항목을 바꾸지 못했어요",
+    "reviewStale": "이 미연결 항목이나 대상 항목이 바뀌었어요. 목록을 다시 불러왔어요",
+    "bulkAccepted_other": "미연결 항목 {{count}}개를 수락했어요",
+    "bulkAcceptFailed_other": "미연결 항목 {{count}}개를 수락하지 못했어요. 목록을 다시 불러왔어요",
+    "aiReviewStarted": "AI 검토를 시작했어요 — 활동 탭에서 확인하세요",
+    "aiRetranslateNotStarted": "AI 재번역을 시작하지 못했어요. 해당 번역은 검토 필요로 표시했어요"
+  },
+  "queue": {
+    "label": "미연결 항목 대기열",
+    "searchPlaceholder": "원문 또는 키로 검색…",
+    "noResults": "검색과 일치하는 미연결 항목이 없어요",
+    "selectForDelete": "삭제 대상으로 선택하기",
+    "groups": {
+      "numbersOnly": "숫자만 변경",
+      "textChanged": "텍스트 변경",
+      "noMatch": "일치 없음",
+      "notPaired": "아직 짝짓지 않음"
+    },
+    "sameKey": "같은 키",
+    "translationCount_other": "번역 {{count}}개",
+    "noTranslations": "번역 없음"
+  },
+  "detail": {
+    "sourceChange": "원문 변경",
+    "became": "대상 항목",
+    "change": "변경",
+    "translations": "번역",
+    "pickTargetHint": "대상 항목을 고르면 번역마다 어떻게 처리될지 볼 수 있어요",
+    "useOrphanTranslation": "미연결 항목의 번역을 대신 사용하기",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "숫자 교체됨",
+      "ai": "AI 재번역",
+      "carried": "그대로 이전됨",
+      "kept": "유지됨",
+      "needsReview": "검토 필요",
+      "alreadyUpdated": "이미 업데이트됨"
+    },
+    "reasons": {
+      "spellingNotFound": "숫자 표기가 다름",
+      "countMismatch": "숫자 개수가 다름",
+      "ambiguous": "같은 숫자가 두 값으로 바뀜",
+      "pluralCrossing": "복수형이나 숫자 형식이 바뀔 수 있음",
+      "lqa": "품질 검사 실패",
+      "textChanged": "문구가 바뀜",
+      "noAi": "활성화된 AI 모듈 없음",
+      "notTranslatable": "번역이 필요하다고 표시되지 않음"
+    },
+    "diff": {
+      "was": "변경 전",
+      "now": "변경 후"
+    },
+    "columns": {
+      "language": "언어",
+      "orphanText": "미연결 항목의 번역",
+      "proposedText": "새 번역",
+      "outcome": "결과"
+    },
+    "actions": {
+      "accept": "수락",
+      "retranslateAll": "모두 AI로 재번역",
+      "skip": "건너뛰기",
+      "delete": "미연결 항목 삭제"
+    }
   }
 }

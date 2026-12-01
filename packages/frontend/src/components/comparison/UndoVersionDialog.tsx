@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { DiffText } from '@/components/review/review-shared.js';
+import { originLabel } from '@/lib/translation-origin';
 
 /** Most recent previous versions shown in the picker (history holds up to 5). */
 const MAX_UNDO_VERSIONS = 4;
@@ -70,7 +71,7 @@ export function UndoVersionDialog({
               data-testid={`undo-version-row-${i}`}
             >
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="font-mono">{version.moduleId}</span>
+                <span className="font-mono">{originLabel(version.moduleId, t)}</span>
                 <span>{new Date(version.timestamp).toLocaleString(i18n.language)}</span>
                 <Button
                   size="sm"

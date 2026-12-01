@@ -1,49 +1,53 @@
 {
   "title": "Huérfanas",
-  "subtitle": "Entradas que ya no están en el último CSV importado. Elimínalas o reasigna sus traducciones a otra entrada.",
   "emptyTitle": "Todo está vinculado",
   "empty": "No hay registros huérfanos: los CSV importados coinciden con el proyecto actual.",
-  "columns": {
-    "select": "Seleccionar",
-    "source": "Origen",
-    "translations": "Traducciones",
-    "actions": "Acciones"
-  },
   "actions": {
     "delete": "Eliminar",
-    "relink": "Reasignar",
     "bulkDelete": "Eliminar seleccionadas ({{count}})",
     "refresh": "Actualizar",
-    "cancel": "Cancelar",
-    "back": "Atrás"
+    "cancel": "Cancelar"
   },
+  "header": {
+    "progress_one": "{{count}} huérfana · resueltas: {{handled}}",
+    "progress_other": "{{count}} huérfanas · resueltas: {{handled}}",
+    "acceptAll": "Aceptar todos los cambios numéricos ({{count}})",
+    "acceptAllHint": "{{patched}}, {{ai}}",
+    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllPatches_one": "ajusta {{count}} traducción",
+    "acceptAllPatches_other": "ajusta {{count}} traducciones",
+    "acceptAllSendsToAi_one": "envía {{count}} a la IA",
+    "acceptAllSendsToAi_other": "envía {{count}} a la IA",
+    "acceptAllCarriedForReview_one": "{{count}} idioma se trasladará marcado como necesita revisión",
+    "acceptAllCarriedForReview_other": "{{count}} idiomas se trasladarán marcados como necesita revisión",
+    "deleteUnmatched": "Eliminar todas sin coincidencia ({{count}})",
+    "aiReviewPatched": "Revisión IA de las traducciones ajustadas",
+    "orphanWins": "El texto de la huérfana prevalece por defecto"
+  },
+  "aiOptions": {
+    "label": "Opciones de IA",
+    "module": "Módulo de IA",
+    "model": "Modelo",
+    "reasoningEffort": "Esfuerzo de razonamiento",
+    "modulePlaceholder": "Selecciona un módulo…",
+    "noModules": "No hay ningún módulo con IA habilitado; habilita uno en la configuración global para usar la retraducción con IA."
+  },
+  "notPaired_one": "{{count}} huérfana aún no se ha emparejado: demasiadas para una sola pasada, o la similitud de texto no está disponible en esta base de datos. Elige su destino a mano o vuelve después de resolver las demás.",
+  "notPaired_other": "{{count}} huérfanas aún no se han emparejado: demasiadas para una sola pasada, o la similitud de texto no está disponible en esta base de datos. Elige sus destinos a mano o vuelve después de resolver las demás.",
   "confirmDelete": {
     "title": "¿Eliminar huérfana?",
     "body": "Esto elimina de forma permanente el registro huérfano y sus traducciones. No se puede deshacer.",
     "bulkTitle": "¿Eliminar las huérfanas seleccionadas?",
     "bulkBody_one": "Esto elimina de forma permanente {{count}} registro huérfano y sus traducciones. No se puede deshacer.",
-    "bulkBody_other": "Esto elimina de forma permanente {{count}} registros huérfanos y sus traducciones. No se puede deshacer."
+    "bulkBody_other": "Esto elimina de forma permanente {{count}} registros huérfanos y sus traducciones. No se puede deshacer.",
+    "unmatchedTitle": "¿Eliminar todas las huérfanas sin coincidencia?",
+    "unmatchedBody_one": "Esto elimina de forma permanente {{count}} huérfana sin coincidencia y sus traducciones. Las que aún no están emparejadas se conservan. No se puede deshacer.",
+    "unmatchedBody_other": "Esto elimina de forma permanente {{count}} huérfanas sin coincidencia y sus traducciones. Las que aún no están emparejadas se conservan. No se puede deshacer."
   },
   "relink": {
-    "title": "Reasignar huérfana",
-    "description": "Mueve las traducciones de esta entrada huérfana a otra, ordenadas por lo similar que es el texto de origen de cada candidata al de esta huérfana.",
     "searchPlaceholder": "Buscar entradas por texto de origen…",
     "noCandidates": "No hay entradas coincidentes",
-    "suggested": "Sugerido",
-    "submit": "Continuar",
-    "confirmTitle": "Confirmar reasignación",
-    "confirmDescription": "Elige cómo se aplican las traducciones de la huérfana a la entrada destino antes de reasignar.",
-    "overrideModeLabel": "Modo de sobrescritura",
-    "overrideEmptyOnly": "Rellenar solo las traducciones vacías (conservar las existentes del destino)",
-    "overrideAll": "Sobrescribir todas las traducciones con las de la huérfana",
-    "aiRetranslateLabel": "Usar IA para retraducir",
-    "aiRetranslateHint": "Tras reasignar, un paso de IA compara el texto de origen antiguo de la huérfana con el nuevo del destino y actualiza cada traducción existente para reflejar el mismo cambio.",
-    "aiModuleLabel": "Módulo de IA",
-    "aiModelLabel": "Modelo",
-    "aiReasoningEffortLabel": "Esfuerzo de razonamiento",
-    "aiModulePlaceholder": "Selecciona un módulo…",
-    "aiNoModules": "No hay ningún módulo con IA habilitado; habilita uno en la configuración global para usar la retraducción con IA.",
-    "confirmSubmit": "Reasignar"
+    "suggested": "Sugerido"
   },
   "toast": {
     "loadError": "No se pudieron cargar las huérfanas",
@@ -51,10 +55,77 @@
     "deleteError": "No se pudo eliminar la huérfana",
     "bulkDeleted": "Se eliminaron {{count}} huérfanas",
     "relinked": "Traducciones movidas",
-    "relinkError": "No se pudo reasignar la huérfana",
     "candidatesError": "No se pudieron cargar las entradas candidatas",
     "aiRetranslateStarted": "Retraducción IA iniciada — consulta la pestaña Actividad",
     "aiRetranslateSkipped": "Reasignado, pero sin retraducir: esta fila está marcada como que no necesita traducción",
-    "aiRetranslateUnavailable": "Reasignado, pero la retraducción IA no pudo iniciarse (no hay ningún módulo con IA disponible)"
+    "aiRetranslateUnavailable": "Reasignado, pero la retraducción IA no pudo iniciarse (no hay ningún módulo con IA disponible)",
+    "acceptError": "No se pudo aceptar la huérfana",
+    "changeTargetError": "No se pudo cambiar la entrada destino",
+    "reviewStale": "Esta huérfana o su entrada destino cambió; se recargó la lista",
+    "bulkAccepted_one": "{{count}} huérfana aceptada",
+    "bulkAccepted_other": "{{count}} huérfanas aceptadas",
+    "bulkAcceptFailed_one": "No se pudo aceptar {{count}} huérfana; se recargó la lista",
+    "bulkAcceptFailed_other": "No se pudieron aceptar {{count}} huérfanas; se recargó la lista",
+    "aiReviewStarted": "Revisión IA iniciada — consulta la pestaña Actividad",
+    "aiRetranslateNotStarted": "La retraducción IA no pudo iniciarse; las traducciones afectadas quedan marcadas como necesita revisión"
+  },
+  "queue": {
+    "label": "Cola de huérfanas",
+    "searchPlaceholder": "Buscar por texto de origen o clave…",
+    "noResults": "Ninguna huérfana coincide con tu búsqueda",
+    "selectForDelete": "Seleccionar para eliminar",
+    "groups": {
+      "numbersOnly": "Solo números",
+      "textChanged": "Texto cambiado",
+      "noMatch": "Sin coincidencia",
+      "notPaired": "Aún sin emparejar"
+    },
+    "sameKey": "misma clave",
+    "translationCount_one": "{{count}} traducción",
+    "translationCount_other": "{{count}} traducciones",
+    "noTranslations": "sin traducciones"
+  },
+  "detail": {
+    "sourceChange": "Cambio en el texto de origen",
+    "became": "Entrada destino",
+    "change": "cambiar",
+    "translations": "Traducciones",
+    "pickTargetHint": "Elige una entrada destino para ver qué pasará con cada traducción",
+    "useOrphanTranslation": "Usar la traducción de la huérfana en su lugar",
+    "deleteKey": "Supr",
+    "verdicts": {
+      "patched": "ajustada",
+      "ai": "paso de IA",
+      "carried": "trasladada",
+      "kept": "conservada",
+      "needsReview": "necesita revisión",
+      "alreadyUpdated": "ya actualizada"
+    },
+    "reasons": {
+      "spellingNotFound": "número escrito de otra forma",
+      "countMismatch": "cantidad de números distinta",
+      "ambiguous": "el mismo número pasa a dos valores",
+      "pluralCrossing": "puede cambiar la forma plural o el formato del número",
+      "lqa": "control de calidad fallido",
+      "textChanged": "redacción cambiada",
+      "noAi": "ningún módulo de IA habilitado",
+      "notTranslatable": "entrada no marcada para traducción"
+    },
+    "diff": {
+      "was": "antes",
+      "now": "ahora"
+    },
+    "columns": {
+      "language": "Idioma",
+      "orphanText": "Traducción de la huérfana",
+      "proposedText": "Traducción propuesta",
+      "outcome": "Resultado"
+    },
+    "actions": {
+      "accept": "Aceptar",
+      "retranslateAll": "Retraducir todo con IA",
+      "skip": "Saltar",
+      "delete": "Eliminar huérfana"
+    }
   }
 }

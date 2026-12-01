@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Órfãos",
       "what": "Entradas que sumiram numa importação posterior, guardadas com suas traduções.",
-      "why": "Nada se perde quando seu arquivo muda: vincule-as de novo ou exclua-as."
+      "why": "Nada se perde quando seu arquivo muda: revise cada órfã e aceite a correspondência ou exclua-a."
     },
     "backup": {
       "title": "Backup",

@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Entri Yatim",
       "what": "Entri yang hilang pada impor berikutnya, disimpan beserta terjemahannya.",
-      "why": "Tidak ada yang hilang saat berkas Anda berubah: tautkan kembali atau hapus."
+      "why": "Tidak ada yang hilang saat berkas Anda berubah: tinjau setiap entri, lalu terima kecocokannya atau hapus."
     },
     "backup": {
       "title": "Cadangan",

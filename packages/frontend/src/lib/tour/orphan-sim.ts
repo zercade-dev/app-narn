@@ -33,16 +33,16 @@ import {
   type StringEntry,
 } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../../hooks/use-api.js';
+import { ORPHANS_CHANGED_EVENT } from '../orphan-events.js';
 import { useGuideStore, type OrphanSim } from '../../stores/guide-store.js';
 import { ORPHANS_TOUR_ID } from './orphans-tour.js';
 import { useProjectStore, type ProjectAccessInfo } from '../../stores/project-store.js';
 import { useStringStore } from '../../stores/string-store.js';
 
+export { ORPHANS_CHANGED_EVENT };
+
 export type SimBlocker =
   'no-entries' | 'collaborator' | 'sourceless-rows' | 'unsafe-text' | 'comma-in-source-label';
-
-/** Fired after the practice orphan was created or put back, so the Orphans tab reloads. */
-export const ORPHANS_CHANGED_EVENT = 'guide:orphans-changed';
 
 const SOURCE_HEADER = 'Source';
 const NEEDS_TRANSLATION_HEADER = 'Need translation?';

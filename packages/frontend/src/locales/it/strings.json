@@ -561,5 +561,9 @@
     "manualEmptyState": "Nessuna modifica manuale registrata.",
     "manualNoBeforeText": "(aggiunto)",
     "manualRecordingPaused": "Registrazione in pausa — nessun collaboratore attivo"
+  },
+  "origin": {
+    "manual": "manuale",
+    "imported": "manuale (CSV)"
   }
 }

@@ -560,5 +560,9 @@
     "manualEmptyState": "Keine manuellen Bearbeitungen erfasst.",
     "manualNoBeforeText": "(hinzugefügt)",
     "manualRecordingPaused": "Aufzeichnung pausiert — keine aktiven Mitwirkenden"
+  },
+  "origin": {
+    "manual": "manuell",
+    "imported": "manuell (CSV)"
   }
 }

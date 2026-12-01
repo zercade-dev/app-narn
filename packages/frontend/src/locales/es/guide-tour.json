@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Huérfanas",
       "what": "Textos que desaparecieron en una importación posterior, guardados con sus traducciones.",
-      "why": "No se pierde nada cuando cambia tu archivo: vuelve a vincularlos o elimínalos."
+      "why": "No se pierde nada cuando cambia tu archivo: revisa cada huérfana y acepta su coincidencia o elimínala."
     },
     "backup": {
       "title": "Copia de seguridad",

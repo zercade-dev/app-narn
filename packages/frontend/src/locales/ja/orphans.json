@@ -1,48 +1,46 @@
 {
   "title": "孤立エントリ",
-  "subtitle": "最後にインポートしたCSVに存在しなくなったエントリです。削除するか、翻訳を別のエントリに再リンクしてください。",
   "emptyTitle": "すべてリンク済みです",
   "empty": "孤立エントリはありません。インポートしたCSVは現在のプロジェクトと一致しています。",
-  "columns": {
-    "select": "選択",
-    "source": "原文",
-    "translations": "翻訳",
-    "actions": "操作"
-  },
   "actions": {
     "delete": "削除",
-    "relink": "再リンク",
     "bulkDelete": "選択範囲を削除（{{count}}）",
     "refresh": "更新",
-    "cancel": "キャンセル",
-    "back": "戻る"
+    "cancel": "キャンセル"
   },
+  "header": {
+    "progress_other": "孤立エントリ{{count}}件 · 処理済み{{handled}}件",
+    "acceptAll": "数値の変更をすべて確定（{{count}}）",
+    "acceptAllHint": "{{patched}}、{{ai}}",
+    "acceptAllHintNoAi": "{{patched}}。{{ai}}",
+    "acceptAllPatches_other": "{{count}}件の翻訳の数値を置換",
+    "acceptAllSendsToAi_other": "{{count}}件をAIに送信",
+    "acceptAllCarriedForReview_other": "{{count}}言語はそのまま引き継ぎ、要レビューにします",
+    "deleteUnmatched": "一致なしをすべて削除（{{count}}）",
+    "aiReviewPatched": "数値置換した翻訳をAIレビュー",
+    "orphanWins": "既定で孤立エントリのテキストを優先"
+  },
+  "aiOptions": {
+    "label": "AIオプション",
+    "module": "AIモジュール",
+    "model": "モデル",
+    "reasoningEffort": "推論の強度",
+    "modulePlaceholder": "モジュールを選択…",
+    "noModules": "AIに対応したモジュールが有効になっていません。AIによる再翻訳を使うには、グローバル設定で有効にしてください。"
+  },
+  "notPaired_other": "孤立エントリ{{count}}件はまだ対応付けされていません。1回で処理するには多すぎるか、このデータベースではテキスト類似度を使用できません。対象を手動で選ぶか、ほかの孤立エントリを処理してから戻ってください。",
   "confirmDelete": {
     "title": "孤立エントリを削除しますか？",
     "body": "孤立エントリとその翻訳が完全に削除されます。この操作は取り消せません。",
     "bulkTitle": "選択した孤立エントリを削除しますか？",
-    "bulkBody_other": "孤立エントリ{{count}}件とその翻訳が完全に削除されます。この操作は取り消せません。"
+    "bulkBody_other": "孤立エントリ{{count}}件とその翻訳が完全に削除されます。この操作は取り消せません。",
+    "unmatchedTitle": "一致なしの孤立エントリをすべて削除しますか？",
+    "unmatchedBody_other": "一致なしの孤立エントリ{{count}}件とその翻訳が完全に削除されます。対応付け待ちの孤立エントリは残ります。この操作は取り消せません。"
   },
   "relink": {
-    "title": "孤立エントリの再リンク",
-    "description": "この孤立エントリの翻訳を別のエントリに移します。候補は、その原文がこの孤立エントリの原文とどれだけ似ているかの順に並びます。",
     "searchPlaceholder": "原文でエントリを検索…",
     "noCandidates": "一致するエントリがありません",
-    "suggested": "おすすめ",
-    "submit": "続ける",
-    "confirmTitle": "再リンクの確認",
-    "confirmDescription": "再リンクの前に、孤立エントリの翻訳を対象のエントリにどう適用するかを選んでください。",
-    "overrideModeLabel": "上書きモード",
-    "overrideEmptyOnly": "空の翻訳だけを埋める（対象の既存の翻訳は残す）",
-    "overrideAll": "すべての翻訳を孤立エントリの翻訳で上書きする",
-    "aiRetranslateLabel": "AIで再翻訳する",
-    "aiRetranslateHint": "再リンクの後、孤立エントリの古い原文と対象の新しい原文をAIが比較し、既存の翻訳を同じ変更が反映されるように更新します。",
-    "aiModuleLabel": "AIモジュール",
-    "aiModelLabel": "モデル",
-    "aiReasoningEffortLabel": "推論の強度",
-    "aiModulePlaceholder": "モジュールを選択…",
-    "aiNoModules": "AIに対応したモジュールが有効になっていません。AIによる再翻訳を使うには、グローバル設定で有効にしてください。",
-    "confirmSubmit": "再リンク"
+    "suggested": "おすすめ"
   },
   "toast": {
     "loadError": "孤立エントリを読み込めませんでした",
@@ -50,10 +48,74 @@
     "deleteError": "孤立エントリを削除できませんでした",
     "bulkDeleted": "孤立エントリ{{count}}件を削除しました",
     "relinked": "翻訳を移しました",
-    "relinkError": "孤立エントリを再リンクできませんでした",
     "candidatesError": "再リンクの候補を読み込めませんでした",
     "aiRetranslateStarted": "AIによる再翻訳を開始しました。アクティビティタブで確認できます",
     "aiRetranslateSkipped": "再リンクしましたが、再翻訳はしていません。この行は翻訳不要とマークされています",
-    "aiRetranslateUnavailable": "再リンクしましたが、AIによる再翻訳を開始できませんでした（AIに対応したモジュールがありません）"
+    "aiRetranslateUnavailable": "再リンクしましたが、AIによる再翻訳を開始できませんでした（AIに対応したモジュールがありません）",
+    "acceptError": "対応付けを確定できませんでした",
+    "changeTargetError": "対象のエントリを変更できませんでした",
+    "reviewStale": "この孤立エントリまたは対象のエントリが変更されました。リストを再読み込みしました",
+    "bulkAccepted_other": "孤立エントリ{{count}}件の対応付けを確定しました",
+    "bulkAcceptFailed_other": "孤立エントリ{{count}}件の対応付けを確定できませんでした。リストを再読み込みしました",
+    "aiReviewStarted": "AIレビューを開始しました。アクティビティタブで確認できます",
+    "aiRetranslateNotStarted": "AIによる再翻訳を開始できませんでした。対象の翻訳は要レビューにしました"
+  },
+  "queue": {
+    "label": "孤立エントリのキュー",
+    "searchPlaceholder": "原文またはキーで検索…",
+    "noResults": "検索条件に一致する孤立エントリはありません",
+    "selectForDelete": "削除対象として選択する",
+    "groups": {
+      "numbersOnly": "数値のみ",
+      "textChanged": "テキスト変更",
+      "noMatch": "一致なし",
+      "notPaired": "対応付け待ち"
+    },
+    "sameKey": "同じキー",
+    "translationCount_other": "翻訳{{count}}件",
+    "noTranslations": "翻訳なし"
+  },
+  "detail": {
+    "sourceChange": "原文の変更",
+    "became": "対象のエントリ",
+    "change": "変更",
+    "translations": "翻訳",
+    "pickTargetHint": "対象のエントリを選ぶと、各翻訳の扱いが表示されます",
+    "useOrphanTranslation": "代わりに孤立エントリの翻訳を使用する",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "数値置換済み",
+      "ai": "AI再翻訳",
+      "carried": "そのまま引き継ぎ",
+      "kept": "現状維持",
+      "needsReview": "要レビュー",
+      "alreadyUpdated": "更新済み"
+    },
+    "reasons": {
+      "spellingNotFound": "数値の表記違い",
+      "countMismatch": "数値の個数違い",
+      "ambiguous": "同じ数値が2つの値に対応",
+      "pluralCrossing": "複数形や数値の書式が変わる可能性",
+      "lqa": "品質チェック不合格",
+      "textChanged": "文言の変更",
+      "noAi": "有効なAIモジュールなし",
+      "notTranslatable": "翻訳対象外"
+    },
+    "diff": {
+      "was": "変更前",
+      "now": "変更後"
+    },
+    "columns": {
+      "language": "言語",
+      "orphanText": "孤立エントリの翻訳",
+      "proposedText": "新しい翻訳",
+      "outcome": "結果"
+    },
+    "actions": {
+      "accept": "対応付けを確定",
+      "retranslateAll": "すべてをAIで再翻訳",
+      "skip": "スキップ",
+      "delete": "孤立エントリを削除"
+    }
   }
 }

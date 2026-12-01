@@ -42,6 +42,12 @@ interface UiSettingsState {
   setDarkMode: (dark: boolean) => void;
   projectIcons: Record<string, string>;
   setProjectIcon: (id: string, icon: string) => void;
+  /**
+   * Per project, whether accepting an orphan also starts an AI review of the
+   * translations it patched. Persisted per browser.
+   */
+  orphanAiReviewPatched: Record<string, boolean>;
+  setOrphanAiReviewPatched: (projectId: string, on: boolean) => void;
   consoleFilter: ConsoleFilter;
   setConsoleFilter: (filter: ConsoleFilter) => void;
   /** The Friendly console's own tab; Raw keeps `consoleFilter`. Defaults to Info & up. */
@@ -117,6 +123,9 @@ export const useUiSettings = create<UiSettingsState>()(
       projectIcons: {},
       setProjectIcon: (id, icon) =>
         set((s) => ({ projectIcons: { ...s.projectIcons, [id]: icon } })),
+      orphanAiReviewPatched: {},
+      setOrphanAiReviewPatched: (projectId, on) =>
+        set((s) => ({ orphanAiReviewPatched: { ...s.orphanAiReviewPatched, [projectId]: on } })),
       consoleFilter: 'all',
       setConsoleFilter: (consoleFilter) => set({ consoleFilter }),
       consoleFriendlyFilter: 'info',
@@ -154,6 +163,7 @@ export const useUiSettings = create<UiSettingsState>()(
       partialize: (state) => ({
         language: state.language,
         projectIcons: state.projectIcons,
+        orphanAiReviewPatched: state.orphanAiReviewPatched,
         consoleFilter: state.consoleFilter,
         consoleFriendlyFilter: state.consoleFriendlyFilter,
         routingAdvanced: state.routingAdvanced,

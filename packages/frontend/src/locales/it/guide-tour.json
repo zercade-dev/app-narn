@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Orfane",
       "what": "Voci sparite in un’importazione successiva, conservate con le loro traduzioni.",
-      "why": "Non si perde nulla quando il file cambia: ricollegale o eliminale."
+      "why": "Non si perde nulla quando il file cambia: rivedi ogni orfana, poi accetta la corrispondenza o eliminala."
     },
     "backup": {
       "title": "Backup",

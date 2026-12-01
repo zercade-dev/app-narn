@@ -1,49 +1,53 @@
 {
   "title": "Orphans",
-  "subtitle": "Entries no longer present in the latest imported CSV. Delete them or relink translations onto a different entry.",
   "emptyTitle": "Everything's linked",
   "empty": "No orphaned records — imported CSVs match the current project.",
-  "columns": {
-    "select": "Select",
-    "source": "Source",
-    "translations": "Translations",
-    "actions": "Actions"
-  },
   "actions": {
     "delete": "Delete",
-    "relink": "Relink",
     "bulkDelete": "Delete selected ({{count}})",
     "refresh": "Refresh",
-    "cancel": "Cancel",
-    "back": "Back"
+    "cancel": "Cancel"
   },
+  "header": {
+    "progress_one": "{{count}} orphan · {{handled}} handled",
+    "progress_other": "{{count}} orphans · {{handled}} handled",
+    "acceptAll": "Accept all number-only ({{count}})",
+    "acceptAllHint": "{{patched}}, {{ai}}",
+    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllPatches_one": "patches {{count}} translation",
+    "acceptAllPatches_other": "patches {{count}} translations",
+    "acceptAllSendsToAi_one": "sends {{count}} to AI",
+    "acceptAllSendsToAi_other": "sends {{count}} to AI",
+    "acceptAllCarriedForReview_one": "{{count}} language will be carried over marked for review",
+    "acceptAllCarriedForReview_other": "{{count}} languages will be carried over marked for review",
+    "deleteUnmatched": "Delete all unmatched ({{count}})",
+    "aiReviewPatched": "AI-review patched translations",
+    "orphanWins": "Orphan text wins by default"
+  },
+  "aiOptions": {
+    "label": "AI options",
+    "module": "AI module",
+    "model": "Model",
+    "reasoningEffort": "Reasoning effort",
+    "modulePlaceholder": "Select a module…",
+    "noModules": "No AI-capable module is enabled — enable one in the global settings to use AI re-translation."
+  },
+  "notPaired_one": "{{count}} orphan was not paired yet: too many for one pass, or text similarity is unavailable on this database. Pick its target by hand or come back after handling the others.",
+  "notPaired_other": "{{count}} orphans were not paired yet: too many for one pass, or text similarity is unavailable on this database. Pick their targets by hand or come back after handling the others.",
   "confirmDelete": {
     "title": "Delete orphan?",
     "body": "This permanently deletes the orphaned record and its translations. This cannot be undone.",
     "bulkTitle": "Delete the selected orphans?",
     "bulkBody_one": "This permanently deletes {{count}} orphaned record and its translations. This cannot be undone.",
-    "bulkBody_other": "This permanently deletes {{count}} orphaned records and their translations. This cannot be undone."
+    "bulkBody_other": "This permanently deletes {{count}} orphaned records and their translations. This cannot be undone.",
+    "unmatchedTitle": "Delete all unmatched orphans?",
+    "unmatchedBody_one": "This permanently deletes {{count}} orphan with no match and its translations. Orphans not paired yet are kept. This cannot be undone.",
+    "unmatchedBody_other": "This permanently deletes {{count}} orphans with no match and their translations. Orphans not paired yet are kept. This cannot be undone."
   },
   "relink": {
-    "title": "Relink orphan",
-    "description": "Move translations from this orphan onto another entry, ranked by how similar each candidate's source text is to this orphan's.",
     "searchPlaceholder": "Search entries by source text…",
     "noCandidates": "No matching entries",
-    "suggested": "Suggested",
-    "submit": "Continue",
-    "confirmTitle": "Confirm relink",
-    "confirmDescription": "Choose how the orphan's translations are applied to the target entry before relinking.",
-    "overrideModeLabel": "Override mode",
-    "overrideEmptyOnly": "Only fill empty translations (keep the target's existing ones)",
-    "overrideAll": "Override all translations with the orphan's",
-    "aiRetranslateLabel": "Use AI to re-translate",
-    "aiRetranslateHint": "After relinking, an AI pass compares the orphan's old source text with the target's new source text and updates each existing translation to reflect the same edit.",
-    "aiModuleLabel": "AI module",
-    "aiModelLabel": "Model",
-    "aiReasoningEffortLabel": "Reasoning effort",
-    "aiModulePlaceholder": "Select a module…",
-    "aiNoModules": "No AI-capable module is enabled — enable one in the global settings to use AI re-translation.",
-    "confirmSubmit": "Relink"
+    "suggested": "Suggested"
   },
   "toast": {
     "loadError": "Failed to load orphans",
@@ -51,10 +55,77 @@
     "deleteError": "Failed to delete orphan",
     "bulkDeleted": "Deleted {{count}} orphans",
     "relinked": "Translations moved",
-    "relinkError": "Failed to relink orphan",
     "candidatesError": "Failed to load relink candidates",
     "aiRetranslateStarted": "AI re-translate started — see the Activity tab",
     "aiRetranslateSkipped": "Relinked, but not re-translated: this row is marked as not needing translation",
-    "aiRetranslateUnavailable": "Relinked, but AI re-translate could not start (no AI-capable module available)"
+    "aiRetranslateUnavailable": "Relinked, but AI re-translate could not start (no AI-capable module available)",
+    "acceptError": "Failed to accept orphan",
+    "changeTargetError": "Failed to change the target",
+    "reviewStale": "This orphan or its target changed; the list was reloaded",
+    "bulkAccepted_one": "{{count}} orphan accepted",
+    "bulkAccepted_other": "{{count}} orphans accepted",
+    "bulkAcceptFailed_one": "{{count}} orphan could not be accepted; the list was reloaded",
+    "bulkAcceptFailed_other": "{{count}} orphans could not be accepted; the list was reloaded",
+    "aiReviewStarted": "AI review started — see the Activity tab",
+    "aiRetranslateNotStarted": "AI re-translate could not start; the affected translations are marked for review"
+  },
+  "queue": {
+    "label": "Orphan queue",
+    "searchPlaceholder": "Search by source text or key…",
+    "noResults": "No orphans match your search",
+    "selectForDelete": "Select for deletion",
+    "groups": {
+      "numbersOnly": "Numbers only",
+      "textChanged": "Text changed",
+      "noMatch": "No match",
+      "notPaired": "Not paired yet"
+    },
+    "sameKey": "same key",
+    "translationCount_one": "{{count}} translation",
+    "translationCount_other": "{{count}} translations",
+    "noTranslations": "no translations"
+  },
+  "detail": {
+    "sourceChange": "Source change",
+    "became": "Became",
+    "change": "change",
+    "translations": "Translations",
+    "pickTargetHint": "Pick a target to see proposals",
+    "useOrphanTranslation": "Use the orphan's translation instead",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "patched",
+      "ai": "AI pass",
+      "carried": "carried over",
+      "kept": "kept",
+      "needsReview": "needs review",
+      "alreadyUpdated": "already updated"
+    },
+    "reasons": {
+      "spellingNotFound": "number spelled differently",
+      "countMismatch": "number count differs",
+      "ambiguous": "same number maps to two values",
+      "pluralCrossing": "plural form or number format may change",
+      "lqa": "quality check failed",
+      "textChanged": "wording changed",
+      "noAi": "no AI module enabled",
+      "notTranslatable": "not marked for translation"
+    },
+    "diff": {
+      "was": "was",
+      "now": "now"
+    },
+    "columns": {
+      "language": "Language",
+      "orphanText": "Orphan's translation",
+      "proposedText": "Proposed translation",
+      "outcome": "Outcome"
+    },
+    "actions": {
+      "accept": "Accept",
+      "retranslateAll": "Re-translate all with AI",
+      "skip": "Skip",
+      "delete": "Delete orphan"
+    }
   }
 }

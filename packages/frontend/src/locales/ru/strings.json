@@ -588,5 +588,9 @@
     "manualEmptyState": "Ручные правки не зафиксированы.",
     "manualNoBeforeText": "(добавлено)",
     "manualRecordingPaused": "Фиксация приостановлена — нет активных соредакторов"
+  },
+  "origin": {
+    "manual": "вручную",
+    "imported": "вручную (CSV)"
   }
 }

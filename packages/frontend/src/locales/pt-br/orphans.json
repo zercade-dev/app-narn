@@ -1,49 +1,53 @@
 {
   "title": "Órfãos",
-  "subtitle": "Entradas que não estão mais no CSV importado mais recente. Exclua-as ou revincule as traduções a outra entrada.",
   "emptyTitle": "Está tudo vinculado",
   "empty": "Nenhuma entrada órfã — os CSVs importados batem com o projeto atual.",
-  "columns": {
-    "select": "Selecionar",
-    "source": "Origem",
-    "translations": "Traduções",
-    "actions": "Ações"
-  },
   "actions": {
     "delete": "Excluir",
-    "relink": "Revincular",
     "bulkDelete": "Excluir selecionadas ({{count}})",
     "refresh": "Atualizar",
-    "cancel": "Cancelar",
-    "back": "Voltar"
+    "cancel": "Cancelar"
   },
+  "header": {
+    "progress_one": "{{count}} órfão · resolvidos: {{handled}}",
+    "progress_other": "{{count}} órfãos · resolvidos: {{handled}}",
+    "acceptAll": "Aceitar todas as mudanças de números ({{count}})",
+    "acceptAllHint": "{{patched}}, {{ai}}",
+    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllPatches_one": "ajusta {{count}} tradução",
+    "acceptAllPatches_other": "ajusta {{count}} traduções",
+    "acceptAllSendsToAi_one": "envia {{count}} para a IA",
+    "acceptAllSendsToAi_other": "envia {{count}} para a IA",
+    "acceptAllCarriedForReview_one": "{{count}} idioma será transferido e sinalizado como precisa de revisão",
+    "acceptAllCarriedForReview_other": "{{count}} idiomas serão transferidos e sinalizados como precisa de revisão",
+    "deleteUnmatched": "Excluir todos sem correspondência ({{count}})",
+    "aiReviewPatched": "Revisão por IA das traduções ajustadas",
+    "orphanWins": "O texto do órfão prevalece por padrão"
+  },
+  "aiOptions": {
+    "label": "Opções de IA",
+    "module": "Módulo de IA",
+    "model": "Modelo",
+    "reasoningEffort": "Esforço de raciocínio",
+    "modulePlaceholder": "Selecione um módulo…",
+    "noModules": "Nenhum módulo com IA está ativado — ative um na Configuração global para usar a retradução por IA."
+  },
+  "notPaired_one": "{{count}} órfão ainda não foi pareado: muitos para uma única passada, ou a similaridade de texto não está disponível neste banco de dados. Escolha o destino manualmente ou volte depois de resolver os outros.",
+  "notPaired_other": "{{count}} órfãos ainda não foram pareados: muitos para uma única passada, ou a similaridade de texto não está disponível neste banco de dados. Escolha os destinos manualmente ou volte depois de resolver os outros.",
   "confirmDelete": {
     "title": "Excluir o órfão?",
     "body": "Isso exclui permanentemente a entrada órfã e as traduções dela. Não é possível desfazer.",
     "bulkTitle": "Excluir os órfãos selecionados?",
     "bulkBody_one": "Isso exclui permanentemente {{count}} entrada órfã e as traduções dela. Não é possível desfazer.",
-    "bulkBody_other": "Isso exclui permanentemente {{count}} entradas órfãs e as traduções delas. Não é possível desfazer."
+    "bulkBody_other": "Isso exclui permanentemente {{count}} entradas órfãs e as traduções delas. Não é possível desfazer.",
+    "unmatchedTitle": "Excluir todos os órfãos sem correspondência?",
+    "unmatchedBody_one": "Isso exclui permanentemente {{count}} órfão sem correspondência e as traduções dele. Os órfãos ainda não pareados são mantidos. Não é possível desfazer.",
+    "unmatchedBody_other": "Isso exclui permanentemente {{count}} órfãos sem correspondência e as traduções deles. Os órfãos ainda não pareados são mantidos. Não é possível desfazer."
   },
   "relink": {
-    "title": "Revincular órfão",
-    "description": "Mova as traduções deste órfão para outra entrada, ordenadas pela semelhança entre o texto de origem de cada candidata e o deste órfão.",
     "searchPlaceholder": "Pesquisar entradas pelo texto de origem…",
     "noCandidates": "Nenhuma entrada corresponde",
-    "suggested": "Sugerido",
-    "submit": "Continuar",
-    "confirmTitle": "Confirmar a revinculação",
-    "confirmDescription": "Escolha como as traduções do órfão são aplicadas à entrada de destino antes de revincular.",
-    "overrideModeLabel": "Modo de substituição",
-    "overrideEmptyOnly": "Preencher apenas as traduções vazias (mantendo as existentes no destino)",
-    "overrideAll": "Substituir todas as traduções pelas do órfão",
-    "aiRetranslateLabel": "Usar IA para retraduzir",
-    "aiRetranslateHint": "Depois de revincular, uma passagem de IA compara o texto de origem antigo do órfão com o novo texto de origem do destino e atualiza cada tradução existente para refletir a mesma edição.",
-    "aiModuleLabel": "Módulo de IA",
-    "aiModelLabel": "Modelo",
-    "aiReasoningEffortLabel": "Esforço de raciocínio",
-    "aiModulePlaceholder": "Selecione um módulo…",
-    "aiNoModules": "Nenhum módulo com IA está ativado — ative um na Configuração global para usar a retradução por IA.",
-    "confirmSubmit": "Revincular"
+    "suggested": "Sugerido"
   },
   "toast": {
     "loadError": "Falha ao carregar os órfãos",
@@ -51,10 +55,77 @@
     "deleteError": "Não foi possível excluir",
     "bulkDeleted": "Órfãos excluídos: {{count}}",
     "relinked": "Traduções movidas",
-    "relinkError": "Falha ao revincular o órfão",
     "candidatesError": "Falha ao carregar as candidatas à revinculação",
     "aiRetranslateStarted": "Retradução por IA iniciada — veja a aba Atividade",
     "aiRetranslateSkipped": "Revinculado, mas não retraduzido: esta linha está marcada como sem necessidade de tradução",
-    "aiRetranslateUnavailable": "Revinculado, mas não foi possível iniciar a retradução por IA (nenhum módulo com IA disponível)"
+    "aiRetranslateUnavailable": "Revinculado, mas não foi possível iniciar a retradução por IA (nenhum módulo com IA disponível)",
+    "acceptError": "Falha ao aceitar o órfão",
+    "changeTargetError": "Falha ao trocar a entrada de destino",
+    "reviewStale": "Este órfão ou sua entrada de destino mudou; a lista foi recarregada",
+    "bulkAccepted_one": "{{count}} órfão aceito",
+    "bulkAccepted_other": "{{count}} órfãos aceitos",
+    "bulkAcceptFailed_one": "Não foi possível aceitar {{count}} órfão; a lista foi recarregada",
+    "bulkAcceptFailed_other": "Não foi possível aceitar {{count}} órfãos; a lista foi recarregada",
+    "aiReviewStarted": "Revisão por IA iniciada — veja a aba Atividade",
+    "aiRetranslateNotStarted": "Não foi possível iniciar a retradução por IA; as traduções afetadas foram sinalizadas como precisa de revisão"
+  },
+  "queue": {
+    "label": "Fila de órfãos",
+    "searchPlaceholder": "Pesquisar por texto de origem ou chave…",
+    "noResults": "Nenhum órfão corresponde à sua pesquisa",
+    "selectForDelete": "Selecionar para exclusão",
+    "groups": {
+      "numbersOnly": "Apenas números",
+      "textChanged": "Texto alterado",
+      "noMatch": "Sem correspondência",
+      "notPaired": "Pareamento pendente"
+    },
+    "sameKey": "mesma chave",
+    "translationCount_one": "{{count}} tradução",
+    "translationCount_other": "{{count}} traduções",
+    "noTranslations": "sem traduções"
+  },
+  "detail": {
+    "sourceChange": "Alteração do texto de origem",
+    "became": "Entrada de destino",
+    "change": "trocar",
+    "translations": "Traduções",
+    "pickTargetHint": "Escolha uma entrada de destino para ver o que acontecerá com cada tradução",
+    "useOrphanTranslation": "Usar a tradução do órfão no lugar",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "ajustada",
+      "ai": "passagem de IA",
+      "carried": "transferida",
+      "kept": "mantida",
+      "needsReview": "precisa de revisão",
+      "alreadyUpdated": "já atualizada"
+    },
+    "reasons": {
+      "spellingNotFound": "número escrito de outra forma",
+      "countMismatch": "quantidade de números diferente",
+      "ambiguous": "o mesmo número vira dois valores",
+      "pluralCrossing": "a forma plural ou o formato do número pode mudar",
+      "lqa": "a verificação de qualidade falhou",
+      "textChanged": "redação alterada",
+      "noAi": "nenhum módulo com IA ativado",
+      "notTranslatable": "entrada não marcada para tradução"
+    },
+    "diff": {
+      "was": "antes",
+      "now": "agora"
+    },
+    "columns": {
+      "language": "Idioma",
+      "orphanText": "Tradução do órfão",
+      "proposedText": "Tradução proposta",
+      "outcome": "Resultado"
+    },
+    "actions": {
+      "accept": "Aceitar",
+      "retranslateAll": "Retraduzir tudo com IA",
+      "skip": "Pular",
+      "delete": "Excluir órfão"
+    }
   }
 }

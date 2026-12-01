@@ -1,49 +1,53 @@
 {
   "title": "Orfane",
-  "subtitle": "Voci non più presenti nell'ultimo CSV importato. Eliminale oppure ricollega le loro traduzioni a un'altra voce.",
   "emptyTitle": "È tutto collegato",
   "empty": "Nessun record orfano: i CSV importati corrispondono al progetto attuale.",
-  "columns": {
-    "select": "Seleziona",
-    "source": "Origine",
-    "translations": "Traduzioni",
-    "actions": "Azioni"
-  },
   "actions": {
     "delete": "Elimina",
-    "relink": "Ricollega",
     "bulkDelete": "Elimina la selezione ({{count}})",
     "refresh": "Aggiorna",
-    "cancel": "Annulla",
-    "back": "Indietro"
+    "cancel": "Annulla"
   },
+  "header": {
+    "progress_one": "{{count}} orfana · gestite: {{handled}}",
+    "progress_other": "{{count}} orfane · gestite: {{handled}}",
+    "acceptAll": "Accetta tutte le modifiche numeriche ({{count}})",
+    "acceptAllHint": "{{patched}}, {{ai}}",
+    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllPatches_one": "adatta {{count}} traduzione",
+    "acceptAllPatches_other": "adatta {{count}} traduzioni",
+    "acceptAllSendsToAi_one": "ne invia {{count}} all'IA",
+    "acceptAllSendsToAi_other": "ne invia {{count}} all'IA",
+    "acceptAllCarriedForReview_one": "{{count}} lingua verrà trasferita e contrassegnata come da revisionare",
+    "acceptAllCarriedForReview_other": "{{count}} lingue verranno trasferite e contrassegnate come da revisionare",
+    "deleteUnmatched": "Elimina le orfane senza corrispondenza ({{count}})",
+    "aiReviewPatched": "Revisione IA delle traduzioni adattate",
+    "orphanWins": "Il testo dell'orfana prevale per impostazione predefinita"
+  },
+  "aiOptions": {
+    "label": "Opzioni IA",
+    "module": "Modulo di IA",
+    "model": "Modello",
+    "reasoningEffort": "Livello di ragionamento",
+    "modulePlaceholder": "Seleziona un modulo…",
+    "noModules": "Nessun modulo con IA è attivo: attivane uno in Configurazione globale per usare la ritraduzione con l'IA."
+  },
+  "notPaired_one": "{{count}} orfana non è ancora stata abbinata: troppe per un solo passaggio, oppure la similarità del testo non è disponibile su questo database. Scegli la destinazione a mano o torna dopo aver gestito le altre.",
+  "notPaired_other": "{{count}} orfane non sono ancora state abbinate: troppe per un solo passaggio, oppure la similarità del testo non è disponibile su questo database. Scegli le destinazioni a mano o torna dopo aver gestito le altre.",
   "confirmDelete": {
     "title": "Eliminare l'orfana?",
     "body": "Questa operazione elimina definitivamente il record orfano e le sue traduzioni. Non è possibile annullarla.",
     "bulkTitle": "Eliminare le orfane selezionate?",
     "bulkBody_one": "Questa operazione elimina definitivamente {{count}} record orfano e le sue traduzioni. Non è possibile annullarla.",
-    "bulkBody_other": "Questa operazione elimina definitivamente {{count}} record orfani e le loro traduzioni. Non è possibile annullarla."
+    "bulkBody_other": "Questa operazione elimina definitivamente {{count}} record orfani e le loro traduzioni. Non è possibile annullarla.",
+    "unmatchedTitle": "Eliminare tutte le orfane senza corrispondenza?",
+    "unmatchedBody_one": "Questa operazione elimina definitivamente {{count}} orfana senza corrispondenza e le sue traduzioni. Le orfane ancora da abbinare vengono mantenute. Non è possibile annullarla.",
+    "unmatchedBody_other": "Questa operazione elimina definitivamente {{count}} orfane senza corrispondenza e le loro traduzioni. Le orfane ancora da abbinare vengono mantenute. Non è possibile annullarla."
   },
   "relink": {
-    "title": "Ricollegare l'orfana",
-    "description": "Sposta le traduzioni da questa orfana a un'altra voce, in ordine di somiglianza fra il testo di origine di ciascun candidato e quello dell'orfana.",
     "searchPlaceholder": "Cerca le voci per testo di origine…",
     "noCandidates": "Nessuna voce corrisponde",
-    "suggested": "Suggerito",
-    "submit": "Continua",
-    "confirmTitle": "Conferma del ricollegamento",
-    "confirmDescription": "Scegli come applicare le traduzioni dell'orfana alla voce di destinazione prima di ricollegarla.",
-    "overrideModeLabel": "Modalità di sovrascrittura",
-    "overrideEmptyOnly": "Compila solo le traduzioni vuote (mantieni quelle esistenti della destinazione)",
-    "overrideAll": "Sovrascrivi tutte le traduzioni con quelle dell'orfana",
-    "aiRetranslateLabel": "Usa l'IA per ritradurre",
-    "aiRetranslateHint": "Dopo il ricollegamento, un passaggio con l'IA confronta il vecchio testo di origine dell'orfana con il nuovo testo di origine della destinazione e aggiorna ogni traduzione esistente perché rifletta la stessa modifica.",
-    "aiModuleLabel": "Modulo di IA",
-    "aiModelLabel": "Modello",
-    "aiReasoningEffortLabel": "Livello di ragionamento",
-    "aiModulePlaceholder": "Seleziona un modulo…",
-    "aiNoModules": "Nessun modulo con IA è attivo: attivane uno in Configurazione globale per usare la ritraduzione con l'IA.",
-    "confirmSubmit": "Ricollega"
+    "suggested": "Suggerito"
   },
   "toast": {
     "loadError": "Impossibile caricare le orfane",
@@ -51,10 +55,77 @@
     "deleteError": "Impossibile completare l'eliminazione",
     "bulkDeleted": "Orfane eliminate: {{count}}",
     "relinked": "Traduzioni spostate",
-    "relinkError": "Impossibile ricollegare l'orfana",
     "candidatesError": "Impossibile caricare i candidati per il ricollegamento",
     "aiRetranslateStarted": "Ritraduzione con l'IA avviata — vedi la scheda Attività",
     "aiRetranslateSkipped": "Ricollegata, ma non ritradotta: questa riga è contrassegnata come non da tradurre",
-    "aiRetranslateUnavailable": "Ricollegata, ma non è stato possibile avviare la ritraduzione con l'IA (nessun modulo con IA disponibile)"
+    "aiRetranslateUnavailable": "Ricollegata, ma non è stato possibile avviare la ritraduzione con l'IA (nessun modulo con IA disponibile)",
+    "acceptError": "Impossibile accettare l'orfana",
+    "changeTargetError": "Impossibile cambiare la voce di destinazione",
+    "reviewStale": "Questa orfana o la sua voce di destinazione è cambiata; l'elenco è stato ricaricato",
+    "bulkAccepted_one": "{{count}} orfana accettata",
+    "bulkAccepted_other": "{{count}} orfane accettate",
+    "bulkAcceptFailed_one": "Impossibile accettare {{count}} orfana; l'elenco è stato ricaricato",
+    "bulkAcceptFailed_other": "Impossibile accettare {{count}} orfane; l'elenco è stato ricaricato",
+    "aiReviewStarted": "Revisione IA avviata — vedi la scheda Attività",
+    "aiRetranslateNotStarted": "Impossibile avviare la ritraduzione con l'IA; le traduzioni interessate sono contrassegnate come da revisionare"
+  },
+  "queue": {
+    "label": "Coda delle orfane",
+    "searchPlaceholder": "Cerca per testo di origine o chiave…",
+    "noResults": "Nessuna orfana corrisponde alla ricerca",
+    "selectForDelete": "Seleziona per l'eliminazione",
+    "groups": {
+      "numbersOnly": "Solo numeri",
+      "textChanged": "Testo modificato",
+      "noMatch": "Nessuna corrispondenza",
+      "notPaired": "Ancora da abbinare"
+    },
+    "sameKey": "stessa chiave",
+    "translationCount_one": "{{count}} traduzione",
+    "translationCount_other": "{{count}} traduzioni",
+    "noTranslations": "nessuna traduzione"
+  },
+  "detail": {
+    "sourceChange": "Modifica del testo di origine",
+    "became": "Voce di destinazione",
+    "change": "cambia",
+    "translations": "Traduzioni",
+    "pickTargetHint": "Scegli una voce di destinazione per vedere cosa succederà a ogni traduzione",
+    "useOrphanTranslation": "Usa invece la traduzione dell'orfana",
+    "deleteKey": "Canc",
+    "verdicts": {
+      "patched": "adattata",
+      "ai": "passaggio con l'IA",
+      "carried": "trasferita",
+      "kept": "mantenuta",
+      "needsReview": "da revisionare",
+      "alreadyUpdated": "già aggiornata"
+    },
+    "reasons": {
+      "spellingNotFound": "numero scritto in altro modo",
+      "countMismatch": "quantità di numeri diversa",
+      "ambiguous": "lo stesso numero diventa due valori",
+      "pluralCrossing": "può cambiare la forma plurale o il formato del numero",
+      "lqa": "controllo di qualità non superato",
+      "textChanged": "formulazione cambiata",
+      "noAi": "nessun modulo con IA attivo",
+      "notTranslatable": "voce non contrassegnata come da tradurre"
+    },
+    "diff": {
+      "was": "prima",
+      "now": "ora"
+    },
+    "columns": {
+      "language": "Lingua",
+      "orphanText": "Traduzione dell'orfana",
+      "proposedText": "Traduzione proposta",
+      "outcome": "Esito"
+    },
+    "actions": {
+      "accept": "Accetta",
+      "retranslateAll": "Ritraduci tutto con l'IA",
+      "skip": "Salta",
+      "delete": "Elimina l'orfana"
+    }
   }
 }

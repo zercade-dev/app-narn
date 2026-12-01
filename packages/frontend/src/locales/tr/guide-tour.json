@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Yetimler",
       "what": "Sonraki bir içe aktarmada kaybolan girdiler, çevirileriyle birlikte saklanır.",
-      "why": "Dosyanız değiştiğinde hiçbir şey kaybolmaz: onları yeniden bağlayın veya silin."
+      "why": "Dosyanız değiştiğinde hiçbir şey kaybolmaz: her yetimi inceleyin, ardından eşleşmesini kabul edin veya silin."
     },
     "backup": {
       "title": "Yedekleme",

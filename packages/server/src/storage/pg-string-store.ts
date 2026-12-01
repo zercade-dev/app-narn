@@ -754,7 +754,7 @@ export class PgStringStore implements StringStore {
    * | sortIndex             | overwritten by import (current CSV row position)                    |
    * | assignedGlossaryIds   | overwritten by import for the term-matched portion (M20 re-derives it from source text on every import pass, run before bulkUpsert), UNIONED with prev's manualGlossaryIds so a manual override survives the pass that never saw it |
    * | manualGlossaryIds     | **preserved from prev** — parseRow never sets this; a manual override survives import as-is (see the assignedGlossaryIds row above for how it's re-applied) |
-   * | translations          | merged: a csv-import-sourced language record is gap-filled/refreshed by the incoming row; any other-sourced record (manual, DeepL, judge-corrected, etc.) is preserved as-is — except under `overwriteTranslations` (full replace), where a differing CSV cell replaces it, the old text moving to `previousVersions` |
+   * | translations          | merged per language: a cell that agrees with the stored text keeps the stored record untouched (status, review flag, history, verdict); a missing language is gap-filled; a csv-import-sourced record is refreshed by a differing cell; any other-sourced record (manual, DeepL, judge-corrected, etc.) is preserved as-is — except under `overwriteTranslations` (full replace), where a differing CSV cell replaces it. A replaced text moves to `previousVersions` and its stale verdict is dropped |
    * | categories            | **preserved from prev** — parseRow always sets `[]` (CSV carries no categories column) |
    * | metadata              | **preserved from prev** — parseRow always sets `{}` (CSV carries no metadata column) |
    * | overflowRatio         | **preserved from prev** — parseRow always sets the project's global default, never a per-entry curated value |
@@ -807,9 +807,13 @@ export class PgStringStore implements StringStore {
             const overwrittenLangs = new Set<string>();
             for (const [lang, record] of Object.entries(entry.translations)) {
               const prevRecord = prev.translations[lang];
-              if (!prevRecord || prevRecord.moduleId === 'csv-import') {
+              if (!prevRecord) {
                 mergedTranslations[lang] = record;
-              } else if (overwriteTranslations && prevRecord.text !== record.text) {
+              } else if (prevRecord.text === record.text) {
+                // A cell that agrees with the stored text changes nothing,
+                // whatever tagged the stored record.
+                continue;
+              } else if (prevRecord.moduleId === 'csv-import' || overwriteTranslations) {
                 mergedTranslations[lang] = withTranslationHistory(prevRecord, record);
                 overwrittenLangs.add(lang);
               }

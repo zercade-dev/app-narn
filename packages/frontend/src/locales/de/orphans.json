@@ -1,49 +1,53 @@
 {
   "title": "Waisen",
-  "subtitle": "Einträge, die in der zuletzt importierten CSV nicht mehr vorhanden sind. Diese Einträge löschen oder ihre Übersetzungen mit einem anderen Eintrag neu verknüpfen.",
   "emptyTitle": "Alles ist verknüpft",
   "empty": "Keine verwaisten Einträge — die importierten CSVs stimmen mit dem aktuellen Projekt überein.",
-  "columns": {
-    "select": "Auswählen",
-    "source": "Quelltext",
-    "translations": "Übersetzungen",
-    "actions": "Aktionen"
-  },
   "actions": {
     "delete": "Löschen",
-    "relink": "Neu verknüpfen",
     "bulkDelete": "Auswahl löschen ({{count}})",
     "refresh": "Aktualisieren",
-    "cancel": "Abbrechen",
-    "back": "Zurück"
+    "cancel": "Abbrechen"
   },
+  "header": {
+    "progress_one": "{{count}} Waise · {{handled}} erledigt",
+    "progress_other": "{{count}} Waisen · {{handled}} erledigt",
+    "acceptAll": "Alle Zahlenänderungen annehmen ({{count}})",
+    "acceptAllHint": "{{patched}}, {{ai}}",
+    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllPatches_one": "passt {{count}} Übersetzung an",
+    "acceptAllPatches_other": "passt {{count}} Übersetzungen an",
+    "acceptAllSendsToAi_one": "sendet {{count}} an die KI",
+    "acceptAllSendsToAi_other": "sendet {{count}} an die KI",
+    "acceptAllCarriedForReview_one": "{{count}} Sprache wird übernommen und als zu prüfen markiert",
+    "acceptAllCarriedForReview_other": "{{count}} Sprachen werden übernommen und als zu prüfen markiert",
+    "deleteUnmatched": "Alle ohne Treffer löschen ({{count}})",
+    "aiReviewPatched": "KI-Review für angepasste Übersetzungen",
+    "orphanWins": "Text der Waise hat standardmäßig Vorrang"
+  },
+  "aiOptions": {
+    "label": "KI-Optionen",
+    "module": "KI-Modul",
+    "model": "Modell",
+    "reasoningEffort": "Reasoning-Aufwand",
+    "modulePlaceholder": "Modul auswählen…",
+    "noModules": "Es ist kein KI-fähiges Modul aktiviert — eines in der Globalen Konfiguration aktivieren, um die KI-Neuübersetzung zu nutzen."
+  },
+  "notPaired_one": "{{count}} Waise wurde noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Ihr Ziel von Hand auswählen oder nach den anderen wiederkommen.",
+  "notPaired_other": "{{count}} Waisen wurden noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Ihre Ziele von Hand auswählen oder nach den anderen wiederkommen.",
   "confirmDelete": {
     "title": "Waise löschen?",
     "body": "Dadurch werden der verwaiste Eintrag und seine Übersetzungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
     "bulkTitle": "Ausgewählte Waisen löschen?",
     "bulkBody_one": "Dadurch werden {{count}} verwaister Eintrag und seine Übersetzungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
-    "bulkBody_other": "Dadurch werden {{count}} verwaiste Einträge und ihre Übersetzungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen."
+    "bulkBody_other": "Dadurch werden {{count}} verwaiste Einträge und ihre Übersetzungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
+    "unmatchedTitle": "Alle Waisen ohne Treffer löschen?",
+    "unmatchedBody_one": "Dadurch werden {{count}} verwaister Eintrag ohne Treffer und seine Übersetzungen dauerhaft gelöscht. Noch nicht zugeordnete Waisen bleiben erhalten. Das lässt sich nicht rückgängig machen.",
+    "unmatchedBody_other": "Dadurch werden {{count}} verwaiste Einträge ohne Treffer und ihre Übersetzungen dauerhaft gelöscht. Noch nicht zugeordnete Waisen bleiben erhalten. Das lässt sich nicht rückgängig machen."
   },
   "relink": {
-    "title": "Waise neu verknüpfen",
-    "description": "Übersetzungen von dieser Waise auf einen anderen Eintrag verschieben; die Kandidaten sind danach sortiert, wie ähnlich ihr Quelltext dem Quelltext dieser Waise ist.",
     "searchPlaceholder": "Einträge nach Quelltext durchsuchen…",
     "noCandidates": "Keine passenden Einträge",
-    "suggested": "Vorgeschlagen",
-    "submit": "Weiter",
-    "confirmTitle": "Neuverknüpfung bestätigen",
-    "confirmDescription": "Festlegen, wie die Übersetzungen der Waise vor der Neuverknüpfung auf den Zieleintrag angewendet werden.",
-    "overrideModeLabel": "Überschreibmodus",
-    "overrideEmptyOnly": "Nur leere Übersetzungen füllen (die vorhandenen des Zieleintrags behalten)",
-    "overrideAll": "Alle Übersetzungen mit denen der Waise überschreiben",
-    "aiRetranslateLabel": "Mit KI neu übersetzen",
-    "aiRetranslateHint": "Nach der Neuverknüpfung vergleicht ein KI-Durchlauf den alten Quelltext der Waise mit dem neuen Quelltext des Zieleintrags und passt jede vorhandene Übersetzung an dieselbe Änderung an.",
-    "aiModuleLabel": "KI-Modul",
-    "aiModelLabel": "Modell",
-    "aiReasoningEffortLabel": "Reasoning-Aufwand",
-    "aiModulePlaceholder": "Modul auswählen…",
-    "aiNoModules": "Es ist kein KI-fähiges Modul aktiviert — eines in der Globalen Konfiguration aktivieren, um die KI-Neuübersetzung zu nutzen.",
-    "confirmSubmit": "Neu verknüpfen"
+    "suggested": "Vorgeschlagen"
   },
   "toast": {
     "loadError": "Waisen konnten nicht geladen werden",
@@ -51,10 +55,77 @@
     "deleteError": "Löschen fehlgeschlagen",
     "bulkDeleted": "Gelöschte Waisen: {{count}}",
     "relinked": "Übersetzungen verschoben",
-    "relinkError": "Waise konnte nicht neu verknüpft werden",
     "candidatesError": "Kandidaten für die Neuverknüpfung konnten nicht geladen werden",
     "aiRetranslateStarted": "KI-Neuübersetzung gestartet — siehe Tab Aktivität",
     "aiRetranslateSkipped": "Neu verknüpft, aber nicht neu übersetzt: Diese Zeile ist als nicht übersetzungsbedürftig markiert",
-    "aiRetranslateUnavailable": "Neu verknüpft, aber die KI-Neuübersetzung konnte nicht gestartet werden (kein KI-fähiges Modul verfügbar)"
+    "aiRetranslateUnavailable": "Neu verknüpft, aber die KI-Neuübersetzung konnte nicht gestartet werden (kein KI-fähiges Modul verfügbar)",
+    "acceptError": "Zuordnung konnte nicht angenommen werden",
+    "changeTargetError": "Zieleintrag konnte nicht gewechselt werden",
+    "reviewStale": "Diese Waise oder ihr Zieleintrag hat sich geändert; die Liste wurde neu geladen",
+    "bulkAccepted_one": "{{count}} Zuordnung angenommen",
+    "bulkAccepted_other": "{{count}} Zuordnungen angenommen",
+    "bulkAcceptFailed_one": "{{count}} Zuordnung konnte nicht angenommen werden; die Liste wurde neu geladen",
+    "bulkAcceptFailed_other": "{{count}} Zuordnungen konnten nicht angenommen werden; die Liste wurde neu geladen",
+    "aiReviewStarted": "KI-Review gestartet — siehe Tab Aktivität",
+    "aiRetranslateNotStarted": "KI-Neuübersetzung konnte nicht gestartet werden; die betroffenen Übersetzungen sind als zu prüfen markiert"
+  },
+  "queue": {
+    "label": "Waisen-Warteschlange",
+    "searchPlaceholder": "Nach Quelltext oder Schlüssel suchen…",
+    "noResults": "Keine Waisen entsprechen deiner Suche",
+    "selectForDelete": "Zum Löschen auswählen",
+    "groups": {
+      "numbersOnly": "Nur Zahlen geändert",
+      "textChanged": "Text geändert",
+      "noMatch": "Kein Treffer",
+      "notPaired": "Noch nicht zugeordnet"
+    },
+    "sameKey": "gleicher Schlüssel",
+    "translationCount_one": "{{count}} Übersetzung",
+    "translationCount_other": "{{count}} Übersetzungen",
+    "noTranslations": "keine Übersetzungen"
+  },
+  "detail": {
+    "sourceChange": "Quelltextänderung",
+    "became": "Zieleintrag",
+    "change": "ändern",
+    "translations": "Übersetzungen",
+    "pickTargetHint": "Zieleintrag auswählen, um zu sehen, was mit jeder Übersetzung geschieht",
+    "useOrphanTranslation": "Stattdessen die Übersetzung der Waise verwenden",
+    "deleteKey": "Entf",
+    "verdicts": {
+      "patched": "angepasst",
+      "ai": "KI-Durchlauf",
+      "carried": "übernommen",
+      "kept": "beibehalten",
+      "needsReview": "zu prüfen",
+      "alreadyUpdated": "bereits aktualisiert"
+    },
+    "reasons": {
+      "spellingNotFound": "Zahl anders geschrieben",
+      "countMismatch": "Anzahl der Zahlen weicht ab",
+      "ambiguous": "gleiche Zahl wird zu zwei Werten",
+      "pluralCrossing": "Pluralform oder Zahlenformat kann sich ändern",
+      "lqa": "Qualitätsprüfung nicht bestanden",
+      "textChanged": "Formulierung geändert",
+      "noAi": "kein KI-Modul aktiviert",
+      "notTranslatable": "nicht als übersetzungsbedürftig markiert"
+    },
+    "diff": {
+      "was": "vorher",
+      "now": "jetzt"
+    },
+    "columns": {
+      "language": "Sprache",
+      "orphanText": "Übersetzung der Waise",
+      "proposedText": "Neue Übersetzung",
+      "outcome": "Ergebnis"
+    },
+    "actions": {
+      "accept": "Zuordnung annehmen",
+      "retranslateAll": "Alle mit KI neu übersetzen",
+      "skip": "Überspringen",
+      "delete": "Waise löschen"
+    }
   }
 }

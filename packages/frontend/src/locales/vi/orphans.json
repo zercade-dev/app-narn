@@ -1,48 +1,46 @@
 {
   "title": "Mục mồ côi",
-  "subtitle": "Những mục không còn trong tệp CSV nhập gần nhất. Hãy xóa chúng đi, hoặc liên kết lại bản dịch của chúng sang một mục khác.",
   "emptyTitle": "Mọi thứ đều đã được liên kết",
   "empty": "Không có mục mồ côi nào — các tệp CSV đã nhập khớp với dự án hiện tại.",
-  "columns": {
-    "select": "Chọn",
-    "source": "Nguồn",
-    "translations": "Bản dịch",
-    "actions": "Thao tác"
-  },
   "actions": {
     "delete": "Xóa",
-    "relink": "Liên kết lại",
     "bulkDelete": "Xóa mục đã chọn ({{count}})",
     "refresh": "Làm mới",
-    "cancel": "Hủy",
-    "back": "Quay lại"
+    "cancel": "Hủy"
   },
+  "header": {
+    "progress_other": "{{count}} mục mồ côi · đã xử lý {{handled}}",
+    "acceptAll": "Chấp nhận mọi thay đổi số ({{count}})",
+    "acceptAllHint": "{{patched}}, {{ai}}",
+    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllPatches_other": "thay số trong {{count}} bản dịch",
+    "acceptAllSendsToAi_other": "gửi {{count}} cho AI",
+    "acceptAllCarriedForReview_other": "{{count}} ngôn ngữ sẽ được chuyển sang nguyên văn và gắn cờ cần duyệt",
+    "deleteUnmatched": "Xóa tất cả mục không khớp ({{count}})",
+    "aiReviewPatched": "Rà soát bằng AI các bản dịch đã thay số",
+    "orphanWins": "Mặc định ưu tiên văn bản của mục mồ côi"
+  },
+  "aiOptions": {
+    "label": "Tùy chọn AI",
+    "module": "Mô-đun AI",
+    "model": "Mô hình",
+    "reasoningEffort": "Mức độ suy luận",
+    "modulePlaceholder": "Chọn một mô-đun…",
+    "noModules": "Chưa bật mô-đun nào dùng được AI — hãy bật một mô-đun ở Cấu hình chung để dùng tính năng AI dịch lại."
+  },
+  "notPaired_other": "{{count}} mục mồ côi chưa được ghép cặp: quá nhiều cho một lượt, hoặc cơ sở dữ liệu này không hỗ trợ độ tương đồng văn bản. Hãy tự chọn mục được ghép cho chúng hoặc quay lại sau khi xử lý các mục khác.",
   "confirmDelete": {
     "title": "Xóa mục mồ côi?",
     "body": "Thao tác này xóa vĩnh viễn mục mồ côi cùng các bản dịch của nó. Không thể hoàn tác.",
     "bulkTitle": "Xóa các mục mồ côi đã chọn?",
-    "bulkBody_other": "Thao tác này xóa vĩnh viễn {{count}} mục mồ côi cùng các bản dịch của chúng. Không thể hoàn tác."
+    "bulkBody_other": "Thao tác này xóa vĩnh viễn {{count}} mục mồ côi cùng các bản dịch của chúng. Không thể hoàn tác.",
+    "unmatchedTitle": "Xóa tất cả mục mồ côi không khớp?",
+    "unmatchedBody_other": "Thao tác này xóa vĩnh viễn {{count}} mục mồ côi không khớp cùng các bản dịch của chúng. Các mục chưa ghép cặp vẫn được giữ lại. Không thể hoàn tác."
   },
   "relink": {
-    "title": "Liên kết lại mục mồ côi",
-    "description": "Chuyển bản dịch từ mục mồ côi này sang một mục khác, xếp hạng theo mức giống nhau giữa văn bản nguồn của từng ứng viên và của mục mồ côi này.",
     "searchPlaceholder": "Tìm mục theo văn bản nguồn…",
     "noCandidates": "Không có mục nào khớp",
-    "suggested": "Đề xuất",
-    "submit": "Tiếp tục",
-    "confirmTitle": "Xác nhận liên kết lại",
-    "confirmDescription": "Chọn cách áp dụng bản dịch của mục mồ côi vào mục đích trước khi liên kết lại.",
-    "overrideModeLabel": "Chế độ ghi đè",
-    "overrideEmptyOnly": "Chỉ điền vào những bản dịch còn trống (giữ nguyên bản dịch sẵn có của mục đích)",
-    "overrideAll": "Ghi đè mọi bản dịch bằng bản dịch của mục mồ côi",
-    "aiRetranslateLabel": "Dùng AI để dịch lại",
-    "aiRetranslateHint": "Sau khi liên kết lại, một lượt AI sẽ so văn bản nguồn cũ của mục mồ côi với văn bản nguồn mới của mục đích, rồi cập nhật từng bản dịch sẵn có để phản ánh đúng thay đổi đó.",
-    "aiModuleLabel": "Mô-đun AI",
-    "aiModelLabel": "Mô hình",
-    "aiReasoningEffortLabel": "Mức độ suy luận",
-    "aiModulePlaceholder": "Chọn một mô-đun…",
-    "aiNoModules": "Chưa bật mô-đun nào dùng được AI — hãy bật một mô-đun ở Cấu hình chung để dùng tính năng AI dịch lại.",
-    "confirmSubmit": "Liên kết lại"
+    "suggested": "Đề xuất"
   },
   "toast": {
     "loadError": "Không tải được các mục mồ côi",
@@ -50,10 +48,74 @@
     "deleteError": "Không xóa được mục mồ côi",
     "bulkDeleted": "Đã xóa {{count}} mục mồ côi",
     "relinked": "Đã chuyển các bản dịch",
-    "relinkError": "Không liên kết lại được mục mồ côi",
     "candidatesError": "Không tải được danh sách ứng viên để liên kết lại",
     "aiRetranslateStarted": "Đã bắt đầu lượt AI dịch lại — xem ở tab Hoạt động",
     "aiRetranslateSkipped": "Đã liên kết lại nhưng không dịch lại: hàng này được đánh dấu là không cần dịch",
-    "aiRetranslateUnavailable": "Đã liên kết lại, nhưng lượt AI dịch lại không bắt đầu được (không có mô-đun nào dùng được AI)"
+    "aiRetranslateUnavailable": "Đã liên kết lại, nhưng lượt AI dịch lại không bắt đầu được (không có mô-đun nào dùng được AI)",
+    "acceptError": "Không chấp nhận được mục mồ côi",
+    "changeTargetError": "Không đổi được mục được ghép cặp",
+    "reviewStale": "Mục mồ côi này hoặc mục được ghép với nó đã thay đổi; danh sách đã được tải lại",
+    "bulkAccepted_other": "Đã chấp nhận {{count}} mục mồ côi",
+    "bulkAcceptFailed_other": "Không chấp nhận được {{count}} mục mồ côi; danh sách đã được tải lại",
+    "aiReviewStarted": "Đã bắt đầu lượt rà soát AI — xem ở tab Hoạt động",
+    "aiRetranslateNotStarted": "Không bắt đầu được lượt AI dịch lại; các bản dịch liên quan được gắn cờ là cần duyệt"
+  },
+  "queue": {
+    "label": "Hàng chờ mục mồ côi",
+    "searchPlaceholder": "Tìm theo văn bản nguồn hoặc khóa…",
+    "noResults": "Không có mục mồ côi nào khớp với tìm kiếm của bạn",
+    "selectForDelete": "Chọn để xóa",
+    "groups": {
+      "numbersOnly": "Chỉ đổi con số",
+      "textChanged": "Văn bản đã đổi",
+      "noMatch": "Không có mục khớp",
+      "notPaired": "Chưa ghép cặp"
+    },
+    "sameKey": "cùng khóa",
+    "translationCount_other": "{{count}} bản dịch",
+    "noTranslations": "không có bản dịch"
+  },
+  "detail": {
+    "sourceChange": "Thay đổi văn bản nguồn",
+    "became": "Mục được ghép",
+    "change": "đổi",
+    "translations": "Bản dịch",
+    "pickTargetHint": "Chọn một mục để ghép cặp và xem từng bản dịch sẽ ra sao",
+    "useOrphanTranslation": "Dùng bản dịch của mục mồ côi thay thế",
+    "deleteKey": "Del",
+    "verdicts": {
+      "patched": "đã thay số",
+      "ai": "lượt AI",
+      "carried": "chuyển sang nguyên văn",
+      "kept": "giữ nguyên",
+      "needsReview": "cần duyệt",
+      "alreadyUpdated": "đã cập nhật"
+    },
+    "reasons": {
+      "spellingNotFound": "số được viết khác",
+      "countMismatch": "số lượng con số khác nhau",
+      "ambiguous": "cùng một số đổi thành hai giá trị",
+      "pluralCrossing": "dạng số nhiều hoặc định dạng số có thể thay đổi",
+      "lqa": "kiểm tra chất lượng không đạt",
+      "textChanged": "câu chữ đã thay đổi",
+      "noAi": "chưa bật mô-đun AI nào",
+      "notTranslatable": "không được đánh dấu là cần dịch"
+    },
+    "diff": {
+      "was": "cũ",
+      "now": "mới"
+    },
+    "columns": {
+      "language": "Ngôn ngữ",
+      "orphanText": "Bản dịch của mục mồ côi",
+      "proposedText": "Bản dịch mới",
+      "outcome": "Kết quả"
+    },
+    "actions": {
+      "accept": "Chấp nhận",
+      "retranslateAll": "Dịch lại tất cả bằng AI",
+      "skip": "Xem sau",
+      "delete": "Xóa mục mồ côi"
+    }
   }
 }
