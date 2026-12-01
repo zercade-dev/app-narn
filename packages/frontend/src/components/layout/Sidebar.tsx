@@ -432,7 +432,8 @@ export function Sidebar() {
     total: MAJOR_STEP_COUNT,
   });
   const allowedTabs = visibleTabsFor(accessFor({ access }, activeProjectId), cloudManaged, uiMode);
-  const orphanCount = useOrphanCount(activeProjectId);
+  // No request at all when the Orphans tab is not offered here.
+  const orphanCount = useOrphanCount(allowedTabs.includes('orphans') ? activeProjectId : null);
 
   const handleConfirmLeave = async () => {
     const target = leaveTarget;
