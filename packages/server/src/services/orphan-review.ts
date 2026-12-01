@@ -494,7 +494,8 @@ function languagesWithText(orphan: StringEntry, target: StringEntry, project: Pr
  * What a numbers-only change makes of a target text of its own that still
  * carries an old changed number, as a spreadsheet written before the change
  * does: the numbers swapped in the target's text, or the AI pass when that
- * swap is in doubt. Undefined when the target's text holds none of the old
+ * swap is in doubt, including when only some old numbers are found. Undefined
+ * when the target's text holds none of the old
  * numbers, because it was already updated or is written differently, so it
  * is kept as it is.
  */
@@ -512,8 +513,7 @@ function staleTargetOutcome(
     numberSpellings(from, sourceLanguage, language).some((spelling) => tokens.has(spelling)),
   );
   if (!holdsOldNumber) return undefined;
-  const outcome = changeOutcome(change, oldSourceNumbers, targetText, sourceLanguage, language);
-  return outcome.verdict === 'ai' && outcome.reason === 'spelling-not-found' ? undefined : outcome;
+  return changeOutcome(change, oldSourceNumbers, targetText, sourceLanguage, language);
 }
 
 /**
