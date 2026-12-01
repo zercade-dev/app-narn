@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "Cosa puoi fare con un’orfana",
-      "what": "“Accetta” sposta le sue traduzioni sulla voce di destinazione: ogni lingua viene adattata, inviata all’IA o trasferita così com’è, come indica la sua riga. “Elimina l’orfana” la rimuove per sempre.",
+      "what": "“Accetta” sposta le sue traduzioni sulla voce di destinazione: ogni lingua viene adattata, inviata all’IA o trasferita così com’è, come indica la sua riga. Se non c’è corrispondenza, come qui, scegli prima la voce di destinazione con “cambia”, poi accetta. “Elimina l’orfana” la rimuove per sempre.",
       "why": "Con questa lasciali stare: il tour la rimette a posto nel passaggio successivo."
     },
     "recover": {

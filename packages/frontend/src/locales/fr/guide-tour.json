@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "Que faire d’un orphelin",
-      "what": "« Accepter » transfère ses traductions vers l’entrée cible : chaque langue est ajustée, envoyée à l’IA ou transférée telle quelle, comme l’indique sa ligne. « Supprimer l’orphelin » l’efface définitivement.",
+      "what": "« Accepter » transfère ses traductions vers l’entrée cible : chaque langue est ajustée, envoyée à l’IA ou transférée telle quelle, comme l’indique sa ligne. Si rien ne correspondait, comme ici, choisissez d’abord l’entrée cible avec « changer », puis acceptez. « Supprimer l’orphelin » l’efface définitivement.",
       "why": "N’y touchez pas pour celui-ci : la visite le remet en place à l’étape suivante."
     },
     "recover": {

@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "Qué puedes hacer con una huérfana",
-      "what": "«Aceptar» pasa sus traducciones a la entrada destino: cada idioma se ajusta, se envía a la IA o se traslada tal cual, según indique su fila. «Eliminar huérfana» la borra para siempre.",
+      "what": "«Aceptar» pasa sus traducciones a la entrada destino: cada idioma se ajusta, se envía a la IA o se traslada tal cual, según indique su fila. Si no hubo coincidencia, como aquí, elige primero la entrada destino con «cambiar» y luego acepta. «Eliminar huérfana» la borra para siempre.",
       "why": "No los uses con esta: el recorrido la devuelve en el siguiente paso."
     },
     "recover": {

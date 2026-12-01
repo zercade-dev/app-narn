@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "What you can do with an orphan",
-      "what": "Accept moves its translations onto the entry it became: each language is patched, sent to AI or carried over, as its row says. Delete removes it for good.",
+      "what": "Accept moves its translations onto the entry it became: each language is patched, sent to AI or carried over, as its row says. If nothing matched, as here, first pick the entry it became with “change”, then accept. Delete removes it for good.",
       "why": "Leave them alone for this one: the tour puts it back in the next step."
     },
     "recover": {

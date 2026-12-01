@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "Yang bisa dilakukan pada entri yatim",
-      "what": "“Terima” memindahkan terjemahannya ke entri tujuan: tiap bahasa diganti angkanya, dikirim ke AI, atau dibawa apa adanya, seperti tertulis di barisnya. “Hapus entri yatim” menghapusnya selamanya.",
+      "what": "“Terima” memindahkan terjemahannya ke entri tujuan: tiap bahasa diganti angkanya, dikirim ke AI, atau dibawa apa adanya, seperti tertulis di barisnya. Jika tidak ada yang cocok, seperti di sini, pilih dulu entri tujuan dengan “ganti”, lalu terima. “Hapus entri yatim” menghapusnya selamanya.",
       "why": "Jangan pakai keduanya untuk yang ini: tur mengembalikannya di langkah berikutnya."
     },
     "recover": {
