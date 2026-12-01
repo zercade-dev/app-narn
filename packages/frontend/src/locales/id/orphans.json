@@ -87,9 +87,9 @@
       "patched": "angka diganti",
       "ai": "lintasan AI",
       "carried": "dibawa apa adanya",
-      "kept": "dipertahankan",
+      "kept": "dipertahankan dari impor",
       "needsReview": "perlu ditinjau",
-      "alreadyUpdated": "sudah diperbarui"
+      "alreadyUpdated": "sudah diperbarui di impor"
     },
     "reasons": {
       "spellingNotFound": "angka ditulis berbeda",

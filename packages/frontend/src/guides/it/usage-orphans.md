@@ -22,9 +22,9 @@ Seleziona un'orfana per vederne l'abbinamento: la modifica del testo di origine,
 * **adattata**: il nuovo numero viene scritto nella traduzione esistente, nello stesso formato che quella traduzione usa già.
 * **passaggio con l'IA**: l'IA aggiorna la traduzione quando accetti. Succede quando è cambiata la formulazione, e quando una semplice sostituzione del numero potrebbe essere sbagliata, per esempio perché il numero è scritto in lettere o il nuovo numero richiede un'altra forma plurale.
 * **trasferita**: la traduzione passa senza modifiche.
-* **mantenuta**: la voce di destinazione ha già una sua traduzione, diversa, e resta quella. Puoi cambiare la riga per usare invece la traduzione dell'orfana.
+* **mantenuta dall'importazione**: la voce di destinazione ha già una sua traduzione, diversa, e resta quella. Puoi cambiare la riga per usare invece la traduzione dell'orfana.
 * **da revisionare**: l'IA non può intervenire per questa lingua (nessun modulo con IA è attivo, oppure la voce non è contrassegnata come da tradurre), quindi la traduzione dell'orfana viene trasferita e contrassegnata come da revisionare.
-* **già aggiornata**: la voce di destinazione ha già la traduzione aggiornata.
+* **già aggiornata nell'importazione**: la voce di destinazione ha già la traduzione aggiornata.
 
 Dove il testo proposto è modificabile, puoi cambiarlo prima di accettare; la tua modifica conta come traduzione manuale. Il testo adattato o trasferito mantiene l'etichetta di chi l'ha scritto: una traduzione manuale resta manuale, una dell'IA resta dell'IA e una revisionata resta revisionata.
 

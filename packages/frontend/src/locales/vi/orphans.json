@@ -87,9 +87,9 @@
       "patched": "đã thay số",
       "ai": "lượt AI",
       "carried": "chuyển sang nguyên văn",
-      "kept": "giữ nguyên",
+      "kept": "giữ theo lần nhập",
       "needsReview": "cần duyệt",
-      "alreadyUpdated": "đã cập nhật"
+      "alreadyUpdated": "đã cập nhật trong lần nhập"
     },
     "reasons": {
       "spellingNotFound": "số được viết khác",

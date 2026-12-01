@@ -22,9 +22,9 @@ Wähle eine Waise aus, um ihre Zuordnung zu sehen: die Quelltextänderung, den Z
 * **angepasst**: Die neue Zahl wird in die vorhandene Übersetzung geschrieben, und zwar so, wie diese Übersetzung Zahlen bereits schreibt.
 * **KI-Durchlauf**: Beim Annehmen aktualisiert die KI die Übersetzung. Das geschieht, wenn sich die Formulierung geändert hat, und wenn ein einfacher Zahlentausch falsch sein könnte, etwa weil die Zahl als Wort ausgeschrieben ist oder die neue Zahl eine andere Pluralform braucht.
 * **übernommen**: Die Übersetzung wird unverändert übernommen.
-* **beibehalten**: Der Zieleintrag hat bereits eine eigene, abweichende Übersetzung, und die bleibt. Du kannst die Zeile umstellen, damit stattdessen die Übersetzung der Waise verwendet wird.
+* **aus Import beibehalten**: Der Zieleintrag hat bereits eine eigene, abweichende Übersetzung, und die bleibt. Du kannst die Zeile umstellen, damit stattdessen die Übersetzung der Waise verwendet wird.
 * **zu prüfen**: Für diese Sprache kann keine KI laufen (kein KI-Modul ist aktiviert, oder der Eintrag ist als nicht übersetzungsbedürftig markiert), daher wird die Übersetzung der Waise übernommen und als zu prüfen markiert.
-* **bereits aktualisiert**: Der Zieleintrag hat die aktualisierte Übersetzung schon.
+* **im Import bereits aktualisiert**: Der Zieleintrag hat die aktualisierte Übersetzung schon.
 
 Wo der vorgeschlagene Text bearbeitbar ist, kannst du ihn vor dem Annehmen ändern; deine Änderung zählt als manuelle Übersetzung. Angepasster und übernommener Text behält die Kennzeichnung dessen, der ihn geschrieben hat: Eine manuelle Übersetzung bleibt manuell, eine KI-Übersetzung bleibt eine KI-Übersetzung, und eine geprüfte bleibt geprüft.
 

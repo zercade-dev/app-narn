@@ -97,9 +97,9 @@
       "patched": "patched",
       "ai": "AI pass",
       "carried": "carried over",
-      "kept": "kept",
+      "kept": "kept from import",
       "needsReview": "needs review",
-      "alreadyUpdated": "already updated"
+      "alreadyUpdated": "already updated in import"
     },
     "reasons": {
       "spellingNotFound": "number spelled differently",

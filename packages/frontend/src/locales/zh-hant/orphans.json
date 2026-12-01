@@ -87,9 +87,9 @@
       "patched": "已替換數字",
       "ai": "AI 重新翻譯",
       "carried": "原樣沿用",
-      "kept": "保留",
+      "kept": "保留匯入內容",
       "needsReview": "待審校",
-      "alreadyUpdated": "已更新"
+      "alreadyUpdated": "匯入中已更新"
     },
     "reasons": {
       "spellingNotFound": "數字寫法不同",

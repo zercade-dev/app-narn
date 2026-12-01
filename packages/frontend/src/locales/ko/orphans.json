@@ -87,9 +87,9 @@
       "patched": "숫자 교체됨",
       "ai": "AI 재번역",
       "carried": "그대로 이전됨",
-      "kept": "유지됨",
+      "kept": "가져온 값 유지",
       "needsReview": "검토 필요",
-      "alreadyUpdated": "이미 업데이트됨"
+      "alreadyUpdated": "가져오기에서 업데이트됨"
     },
     "reasons": {
       "spellingNotFound": "숫자 표기가 다름",

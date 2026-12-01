@@ -97,9 +97,9 @@
       "patched": "ajustada",
       "ai": "passagem de IA",
       "carried": "transferida",
-      "kept": "mantida",
+      "kept": "mantida da importação",
       "needsReview": "precisa de revisão",
-      "alreadyUpdated": "já atualizada"
+      "alreadyUpdated": "já atualizada na importação"
     },
     "reasons": {
       "spellingNotFound": "número escrito de outra forma",

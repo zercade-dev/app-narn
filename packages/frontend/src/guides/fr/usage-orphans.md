@@ -22,9 +22,9 @@ Sélectionnez un orphelin pour voir son appariement : la modification du texte 
 * **ajustée** : le nouveau nombre est écrit dans la traduction existante, dans le format que cette traduction utilise déjà.
 * **passe IA** : l’IA met la traduction à jour quand vous acceptez. C’est le cas quand la formulation a changé, et quand un simple remplacement de nombre pourrait être faux, par exemple parce que le nombre est écrit en toutes lettres ou que le nouveau nombre demande une autre forme du pluriel.
 * **transférée** : la traduction passe telle quelle.
-* **conservée** : l’entrée cible a déjà sa propre traduction, différente, et celle-ci reste. Vous pouvez basculer la ligne pour utiliser plutôt la traduction de l’orphelin.
+* **conservée de l’import** : l’entrée cible a déjà sa propre traduction, différente, et celle-ci reste. Vous pouvez basculer la ligne pour utiliser plutôt la traduction de l’orphelin.
 * **à réviser** : l’IA ne peut pas intervenir pour cette langue (aucun module IA n’est activé, ou l’entrée est marquée comme ne nécessitant pas de traduction), donc la traduction de l’orphelin est transférée et marquée à réviser.
-* **déjà à jour** : l’entrée cible a déjà la traduction mise à jour.
+* **déjà à jour dans l’import** : l’entrée cible a déjà la traduction mise à jour.
 
 Quand le texte proposé est modifiable, vous pouvez le changer avant d’accepter ; votre modification compte comme une traduction manuelle. Le texte ajusté ou transféré garde l’étiquette de son auteur : une traduction manuelle reste manuelle, une traduction IA reste IA, et une traduction révisée reste révisée.
 

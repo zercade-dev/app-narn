@@ -97,9 +97,9 @@
       "patched": "angepasst",
       "ai": "KI-Durchlauf",
       "carried": "übernommen",
-      "kept": "beibehalten",
+      "kept": "aus Import beibehalten",
       "needsReview": "zu prüfen",
-      "alreadyUpdated": "bereits aktualisiert"
+      "alreadyUpdated": "im Import bereits aktualisiert"
     },
     "reasons": {
       "spellingNotFound": "Zahl anders geschrieben",

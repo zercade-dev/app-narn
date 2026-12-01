@@ -97,9 +97,9 @@
       "patched": "sayılar değiştirildi",
       "ai": "yapay zekâ geçişi",
       "carried": "olduğu gibi aktarıldı",
-      "kept": "korundu",
+      "kept": "içe aktarmadan korundu",
       "needsReview": "inceleme gerekli",
-      "alreadyUpdated": "zaten güncel"
+      "alreadyUpdated": "içe aktarmada zaten güncel"
     },
     "reasons": {
       "spellingNotFound": "sayı farklı yazılmış",

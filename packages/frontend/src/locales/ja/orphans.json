@@ -87,9 +87,9 @@
       "patched": "数値置換済み",
       "ai": "AI再翻訳",
       "carried": "そのまま引き継ぎ",
-      "kept": "現状維持",
+      "kept": "インポート版を維持",
       "needsReview": "要レビュー",
-      "alreadyUpdated": "更新済み"
+      "alreadyUpdated": "インポートで更新済み"
     },
     "reasons": {
       "spellingNotFound": "数値の表記違い",

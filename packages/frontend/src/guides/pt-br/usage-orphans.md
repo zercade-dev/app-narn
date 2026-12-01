@@ -22,9 +22,9 @@ Selecione um órfão para ver o pareamento dele: a alteração do texto de orige
 * **ajustada**: o número novo é escrito na tradução existente, no mesmo formato que essa tradução já usa.
 * **passagem de IA**: a IA atualiza a tradução quando você aceita. Isso acontece quando a redação mudou, e quando uma simples troca de número poderia dar errado, por exemplo porque o número está escrito por extenso ou o número novo pede outra forma de plural.
 * **transferida**: a tradução passa sem alterações.
-* **mantida**: a entrada de destino já tem uma tradução própria, diferente, e ela fica. Você pode mudar a linha para usar a tradução do órfão no lugar.
+* **mantida da importação**: a entrada de destino já tem uma tradução própria, diferente, e ela fica. Você pode mudar a linha para usar a tradução do órfão no lugar.
 * **precisa de revisão**: a IA não pode rodar para este idioma (nenhum módulo com IA está ativado, ou a entrada não está marcada para tradução), então a tradução do órfão é transferida e marcada para revisão.
-* **já atualizada**: a entrada de destino já tem a tradução atualizada.
+* **já atualizada na importação**: a entrada de destino já tem a tradução atualizada.
 
 Onde o texto proposto é editável, você pode alterá-lo antes de aceitar; sua edição conta como tradução manual. O texto ajustado ou transferido mantém a etiqueta de quem o escreveu: uma tradução manual continua manual, uma de IA continua de IA, e uma revisada continua revisada.
 

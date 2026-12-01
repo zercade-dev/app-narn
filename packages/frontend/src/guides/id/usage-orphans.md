@@ -22,9 +22,9 @@ Pilih sebuah entri yatim untuk melihat pasangannya: perubahan teks sumber, entri
 * **angka diganti**: angka baru dituliskan ke terjemahan yang ada, dengan gaya penulisan angka yang sudah dipakai terjemahan itu.
 * **lintasan AI**: AI memperbarui terjemahannya saat Anda menerima. Ini terjadi jika susunan katanya berubah, dan jika sekadar mengganti angka bisa keliru, misalnya karena angkanya ditulis dengan huruf atau angka baru memerlukan bentuk jamak yang berbeda.
 * **dibawa apa adanya**: terjemahannya dipindahkan tanpa perubahan.
-* **dipertahankan**: entri tujuan sudah punya terjemahannya sendiri yang berbeda, dan itulah yang dipakai. Anda bisa mengubah baris itu agar memakai terjemahan entri yatim sebagai gantinya.
+* **dipertahankan dari impor**: entri tujuan sudah punya terjemahannya sendiri yang berbeda, dan itulah yang dipakai. Anda bisa mengubah baris itu agar memakai terjemahan entri yatim sebagai gantinya.
 * **perlu ditinjau**: AI tidak dapat dijalankan untuk bahasa ini (tidak ada modul AI yang aktif, atau entrinya ditandai tidak perlu diterjemahkan), jadi terjemahan entri yatim dibawa apa adanya dan ditandai perlu ditinjau.
-* **sudah diperbarui**: entri tujuan sudah memiliki terjemahan yang diperbarui.
+* **sudah diperbarui di impor**: entri tujuan sudah memiliki terjemahan yang diperbarui.
 
 Jika teks yang diusulkan bisa disunting, Anda dapat mengubahnya sebelum menerima; suntingan Anda dihitung sebagai terjemahan manual. Teks yang diganti angkanya atau dibawa apa adanya tetap memakai label penulisnya: terjemahan manual tetap manual, terjemahan AI tetap AI, dan terjemahan yang sudah ditinjau tetap berstatus ditinjau.
 

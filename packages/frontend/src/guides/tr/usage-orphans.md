@@ -22,9 +22,9 @@ Eşlemesini görmek için bir yetim seçin: kaynak metindeki değişiklik, başk
 * **sayılar değiştirildi**: yeni sayı, mevcut çeviriye o çevirinin zaten kullandığı biçimde yazılır.
 * **yapay zekâ geçişi**: kabul ettiğinizde çeviriyi yapay zekâ günceller. Bu, ifade değiştiğinde ve basit bir sayı değişiminin yanlış olabileceği durumlarda olur; örneğin sayı yazıyla yazılmışsa ya da yeni sayı farklı bir çoğul biçimi gerektiriyorsa.
 * **olduğu gibi aktarıldı**: çeviri değişmeden taşınır.
-* **korundu**: dönüştüğü girdinin zaten kendine ait, farklı bir çevirisi vardır ve o çeviri kalır. Satırı, bunun yerine yetimin çevirisini kullanacak şekilde değiştirebilirsiniz.
+* **içe aktarmadan korundu**: dönüştüğü girdinin zaten kendine ait, farklı bir çevirisi vardır ve o çeviri kalır. Satırı, bunun yerine yetimin çevirisini kullanacak şekilde değiştirebilirsiniz.
 * **inceleme gerekli**: bu dil için yapay zekâ çalıştırılamaz (etkin bir yapay zekâ modülü yoktur ya da girdi çeviri gerektirmiyor olarak işaretlenmiştir), bu yüzden yetimin çevirisi olduğu gibi aktarılır ve inceleme için işaretlenir.
-* **zaten güncel**: dönüştüğü girdide güncellenmiş çeviri zaten vardır.
+* **içe aktarmada zaten güncel**: dönüştüğü girdide güncellenmiş çeviri zaten vardır.
 
 Önerilen metin düzenlenebiliyorsa, kabul etmeden önce değiştirebilirsiniz; düzenlemeniz elle yapılmış bir çeviri sayılır. Sayıları değiştirilen ve olduğu gibi aktarılan metin, onu yazanın etiketini korur: elle yapılan çeviri elle yapılmış, yapay zekâ çevirisi yapay zekâ çevirisi, incelenmiş bir çeviri de incelenmiş olarak kalır.
 

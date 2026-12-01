@@ -22,9 +22,9 @@ Selecciona una huérfana para ver su pareja: el cambio en el texto de origen, la
 * **ajustada**: el número nuevo se escribe en la traducción existente, con el mismo formato que esa traducción ya usa.
 * **paso de IA**: la IA actualiza la traducción cuando aceptas. Ocurre cuando cambió la redacción, y cuando un simple cambio de número podría salir mal, por ejemplo porque el número está escrito con letras o el número nuevo necesita otra forma de plural.
 * **trasladada**: la traducción pasa sin cambios.
-* **conservada**: la entrada destino ya tiene su propia traducción, distinta, y esa se queda. Puedes cambiar la fila para usar en su lugar la traducción de la huérfana.
+* **conservada de la importación**: la entrada destino ya tiene su propia traducción, distinta, y esa se queda. Puedes cambiar la fila para usar en su lugar la traducción de la huérfana.
 * **necesita revisión**: la IA no puede ejecutarse para este idioma (no hay ningún módulo de IA habilitado, o la entrada está marcada como que no necesita traducción), así que la traducción de la huérfana se traslada y se marca para revisión.
-* **ya actualizada**: la entrada destino ya tiene la traducción actualizada.
+* **ya actualizada en la importación**: la entrada destino ya tiene la traducción actualizada.
 
 Donde el texto propuesto es editable, puedes cambiarlo antes de aceptar; tu edición cuenta como traducción manual. El texto ajustado o trasladado conserva la etiqueta de quien lo escribió: una traducción manual sigue siendo manual, una de IA sigue siendo de IA y una revisada sigue estando revisada.
 

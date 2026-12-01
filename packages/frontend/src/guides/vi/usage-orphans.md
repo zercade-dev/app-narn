@@ -22,9 +22,9 @@ Chọn một mục mồ côi để xem cặp ghép của nó: thay đổi ở v�
 * **đã thay số**: con số mới được ghi vào bản dịch hiện có, theo đúng cách viết mà bản dịch đó đang dùng.
 * **lượt AI**: AI cập nhật bản dịch khi bạn chấp nhận. Điều này xảy ra khi cách diễn đạt đã đổi, và khi việc chỉ thay con số có thể sai, ví dụ vì con số được viết bằng chữ hoặc con số mới cần một dạng số nhiều khác.
 * **chuyển sang nguyên văn**: bản dịch được chuyển sang mà không thay đổi.
-* **giữ nguyên**: mục mà nó đã trở thành đã có bản dịch riêng, khác với bản này, và bản đó được giữ lại. Bạn có thể chuyển hàng sang dùng bản dịch của mục mồ côi thay thế.
+* **giữ theo lần nhập**: mục mà nó đã trở thành đã có bản dịch riêng, khác với bản này, và bản đó được giữ lại. Bạn có thể chuyển hàng sang dùng bản dịch của mục mồ côi thay thế.
 * **cần duyệt**: không thể chạy AI cho ngôn ngữ này (không có mô-đun AI nào được bật, hoặc mục được đánh dấu là không cần dịch), nên bản dịch của mục mồ côi được chuyển sang nguyên văn và được đánh dấu cần duyệt.
-* **đã cập nhật**: mục mà nó đã trở thành đã có bản dịch được cập nhật.
+* **đã cập nhật trong lần nhập**: mục mà nó đã trở thành đã có bản dịch được cập nhật.
 
 Khi văn bản được đề xuất có thể sửa, bạn có thể thay đổi nó trước khi chấp nhận; nội dung bạn sửa được tính là bản dịch thủ công. Văn bản đã thay số và văn bản chuyển sang nguyên văn giữ thẻ của người đã viết nó: bản dịch thủ công vẫn là thủ công, bản dịch AI vẫn là AI, và bản dịch đã duyệt vẫn là đã duyệt.
 

@@ -87,9 +87,9 @@
       "patched": "แทนที่ตัวเลขแล้ว",
       "ai": "การแปลใหม่ด้วย AI",
       "carried": "ย้ายมาตามเดิม",
-      "kept": "คงไว้",
+      "kept": "คงไว้จากการนำเข้า",
       "needsReview": "ต้องตรวจทาน",
-      "alreadyUpdated": "อัปเดตแล้ว"
+      "alreadyUpdated": "อัปเดตแล้วในการนำเข้า"
     },
     "reasons": {
       "spellingNotFound": "ตัวเลขเขียนต่างกัน",

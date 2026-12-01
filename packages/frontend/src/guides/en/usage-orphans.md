@@ -22,9 +22,9 @@ Select an orphan to see its pair: the source change, the entry it became, with *
 * **patched**: the new number is written into the existing translation, in the style that translation already uses.
 * **AI pass**: AI updates the translation when you accept. This happens when the wording changed, and when a plain number swap could be wrong, for example because the number is written as a word or the new number needs a different plural form.
 * **carried over**: the translation moves across unchanged.
-* **kept**: the entry it became already has its own, different translation, and that one stays. You can switch the row to use the orphan's translation instead.
+* **kept from import**: the entry it became already has its own, different translation, and that one stays. You can switch the row to use the orphan's translation instead.
 * **needs review**: AI cannot run for this language (no AI module is enabled, or the entry is marked as not needing translation), so the orphan's translation is carried over and marked for review.
-* **already updated**: the entry it became already has the updated translation.
+* **already updated in import**: the entry it became already has the updated translation.
 
 Where the proposed text is editable, you can change it before you accept; your edit counts as a manual translation. Patched and carried-over text keeps the tag of whoever wrote it: a manual translation stays manual, an AI translation stays AI, and a reviewed one stays reviewed.
 
