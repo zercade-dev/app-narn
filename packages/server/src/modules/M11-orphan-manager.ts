@@ -1,4 +1,5 @@
 import type {
+  LanguageProposal,
   OrphanAcceptDecision,
   OrphanAiDraftRecord,
   OrphanEntry,
@@ -13,7 +14,7 @@ import { getStringStore } from '../storage/registry.js';
 import { logger } from './M15-console-logger.js';
 import { lqaGate } from './M10-lqa-gate.js';
 import { EntryNotFoundError, OrphanReviewStaleError, ValidationError } from '../types/errors.js';
-import { acceptedDraft, largeRewriteIssue } from '../services/orphan-drafts.js';
+import { acceptedDraft, currentDraft, largeRewriteIssue } from '../services/orphan-drafts.js';
 
 // Defined with the other HTTP-mapped errors, so the error handler can answer it
 // without importing this module.
@@ -52,11 +53,12 @@ export interface AcceptOrphanInput {
   decisions: Record<string, OrphanAcceptDecision>;
   /**
    * Audits into `manual_edits`, as an editor save does, the texts the person
-   * edited in place: `text` decisions marked `edited`, and those naming an AI
-   * draft they do not match. Patched, carried, AI-draft and flagged texts are
-   * nobody's edit and are never audited.
+   * edited in place: `text` decisions marked `edited`, and texts or flagged
+   * drafts other than what the review proposes. Patched, carried, AI-draft and
+   * flagged texts are nobody's edit and are never audited. A function is
+   * asked only when the accept writes such a text.
    */
-  recordManualEdits?: boolean;
+  recordManualEdits?: boolean | (() => Promise<boolean>);
 }
 
 export interface AcceptOrphanOutcome {
@@ -181,6 +183,28 @@ function draftRecord(
   return record;
 }
 
+/**
+ * The texts of a proposal's outcomes with one of these verdicts: the row's
+ * own outcome and, on a kept row, what choosing the orphan's text makes of it.
+ */
+function textsWithVerdict(
+  proposal: LanguageProposal | undefined,
+  verdicts: ReadonlyArray<LanguageProposal['verdict']>,
+): Set<string> {
+  const texts = new Set<string>();
+  if (!proposal) return texts;
+  const outcomes = [
+    { verdict: proposal.verdict, text: proposal.proposedText },
+    proposal.alternative,
+  ];
+  for (const outcome of outcomes) {
+    if (outcome && outcome.text !== '' && verdicts.includes(outcome.verdict)) {
+      texts.add(outcome.text);
+    }
+  }
+  return texts;
+}
+
 /** A value an import leaves behind: absent, an empty string, array or object. */
 function isImportDefault(value: unknown): boolean {
   if (value === undefined || value === null || value === '') return true;
@@ -241,14 +265,19 @@ export class OrphanManager {
   }
 
   /**
-   * Maps each entry to an `OrphanEntry` (adding its translation count) and
+   * Maps each entry to an `OrphanEntry` (adding its translation count, without
+   * the review's AI drafts) and
    * sorts descending by `translationCount` so the most-translated orphans
    * surface first (highest effort to recreate). Shared by {@link detectOrphans}
    * and {@link listOrphans}, which differ only in how they pick the entries.
    */
   private toSortedOrphans(entries: StringEntry[]): OrphanEntry[] {
+    // The review's AI drafts reach the client on its proposals, never here.
     return entries
-      .map((e) => ({ ...e, translationCount: countTranslations(e) }))
+      .map(({ orphanAiDrafts: _drafts, ...e }) => ({
+        ...e,
+        translationCount: countTranslations(e),
+      }))
       .sort((a, b) => b.translationCount - a.translationCount);
   }
 
@@ -371,14 +400,20 @@ export class OrphanManager {
    * Per language, with the orphan's record and the target's:
    * - `text` writes the text on the orphan's record (the target's when the
    *   orphan has none); an edited text is saved as an editor save would be.
-   *   A text that names the orphan's stored AI draft for this target and
-   *   matches it is saved as an AI translation by the draft's module; one
-   *   that does not match is saved as an edited text. The orphan's prior
-   *   versions, and its text when the accepted text differs, are added to the
-   *   target's history.
+   *   A text that names the orphan's stored AI draft for this target must
+   *   match it and is saved as an AI translation by the draft's module; a
+   *   draft that changed or went stale since the review loaded throws
+   *   `OrphanReviewStaleError`. An unedited text equal to a ready stored
+   *   draft is that draft, whatever the request says of it. Any other
+   *   unedited text must be what the review proposes for the row, a patch or
+   *   a carried text, or the base's own text; one that is not is saved as an
+   *   edited text. The orphan's prior versions, and its text when the
+   *   accepted text differs, are added to the target's history.
    * - `ai` writes the orphan's text, or its `draft`, flagged for review, so a
    *   reviewed record drops to translated because its source changed: no AI
-   *   draft was accepted for it, and the person reviews it later.
+   *   draft was accepted for it, and the person reviews it later. A `draft`
+   *   other than the one the review proposes, the plural draft, is saved as
+   *   an edited text instead.
    * - `keep-target` keeps the target's record and adds the orphan's prior
    *   versions and text to its history, where they stay restorable.
    *
@@ -449,9 +484,31 @@ export class OrphanManager {
       translations[lang] = targetRecord;
       seedHistory[lang] = seed;
     };
-    for (const [lang, decision] of Object.entries(decisions)) {
+    // What the review proposes, worked out only when a text needs checking.
+    // Imported on first use: a static import would add the review's pairing
+    // and LQA wiring to everything that imports this module.
+    let proposals: Promise<Map<string, LanguageProposal>> | undefined;
+    const proposalFor = async (lang: string): Promise<LanguageProposal | undefined> => {
+      proposals ??= import('../services/orphan-review.js')
+        .then(({ proposalsWithoutAi }) => proposalsWithoutAi(projectId, orphan, target))
+        .then((list) => new Map(list.map((proposal) => [proposal.language, proposal])));
+      return (await proposals).get(lang);
+    };
+    for (const [lang, requested] of Object.entries(decisions)) {
       const orphanRecord = ownRecord(orphan, lang);
       const targetRecord = ownRecord(target, lang);
+      let decision = requested;
+      // A flagged draft other than the review's is the person's own text.
+      if (
+        decision.kind === 'ai' &&
+        decision.draft !== undefined &&
+        decision.draft !== '' &&
+        orphanRecord?.text &&
+        decision.draft !== orphanRecord.text &&
+        !textsWithVerdict(await proposalFor(lang), ['needs-review']).has(decision.draft)
+      ) {
+        decision = { kind: 'text', text: decision.draft, edited: true };
+      }
       switch (decision.kind) {
         case 'text': {
           if (decision.text === '') {
@@ -462,12 +519,25 @@ export class OrphanManager {
             throw new ValidationError(`neither entry has a ${lang} translation to accept`);
           }
           const changed = decision.text !== orphanRecord?.text;
-          const draft =
-            decision.provenance && decision.edited !== true
-              ? acceptedDraft(orphan, target, lang, decision.text, decision.provenance)
-              : undefined;
-          // Provenance that names no stored draft makes the text the person's own.
-          const edited = decision.edited === true || (decision.provenance && !draft) === true;
+          let edited = decision.edited === true;
+          let draft: OrphanAiDraftRecord | undefined;
+          if (!edited && decision.provenance) {
+            draft = acceptedDraft(orphan, target, lang, decision.text, decision.provenance);
+            if (!draft) {
+              throw new OrphanReviewStaleError(
+                `the review is out of date: the ${lang} AI draft is not the one stored for this pair`,
+              );
+            }
+          } else if (!edited && decision.text !== base.text) {
+            const stored = currentDraft(orphan, target, lang);
+            if (stored?.state === 'ready' && stored.text === decision.text) {
+              draft = stored;
+            } else {
+              edited = !textsWithVerdict(await proposalFor(lang), ['patched', 'carried']).has(
+                decision.text,
+              );
+            }
+          }
           translations[lang] = draft
             ? draftRecord(base, draft, decision.text, now)
             : acceptedText(base, decision.text, edited, now);
@@ -543,6 +613,8 @@ export class OrphanManager {
     }
     // Only the texts the person typed are manual edits; the same write also
     // carries patched, carried, AI-draft and flagged texts.
+    const auditsEdits = async (): Promise<boolean> =>
+      typeof recordManualEdits === 'function' ? recordManualEdits() : recordManualEdits === true;
 
     const entry = await this.ss.updateEntry(
       projectId,
@@ -555,7 +627,7 @@ export class OrphanManager {
       },
       {
         seedHistory,
-        ...(recordManualEdits && editedLanguages.length > 0
+        ...(editedLanguages.length > 0 && (await auditsEdits())
           ? { recordManualEdits: editedLanguages }
           : {}),
       },

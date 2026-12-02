@@ -160,7 +160,12 @@ export interface OrphanBulkAcceptResult {
 
 /** Asks for AI drafts of some languages of some orphans, each on its target. */
 export interface OrphanDraftsRequest {
-  items: Array<{ orphanId: string; targetId: string; languages: string[] }>;
+  /**
+   * The orphans to draft, each on its target. A language whose draft is
+   * ready is drafted again only with `regenerate`; one whose draft is being
+   * made never is.
+   */
+  items: Array<{ orphanId: string; targetId: string; languages: string[]; regenerate?: boolean }>;
   aiOptions?: OrphanAiOptions;
 }
 
@@ -169,6 +174,6 @@ export interface OrphanDraftsResult {
   runIds: string[];
   /** The orphans whose drafts are being made, each with the run making them. */
   started: Array<{ orphanId: string; runId: string }>;
-  /** Why some or all of the drafts could not start, when they could not. */
-  error?: string;
+  /** The orphans whose drafts could not start, each with the reason. */
+  failed: Array<{ orphanId: string; error: string }>;
 }

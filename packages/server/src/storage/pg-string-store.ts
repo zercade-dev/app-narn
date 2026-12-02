@@ -767,6 +767,7 @@ export class PgStringStore implements StringStore {
    * | createdAt             | **preserved from prev** — true creation time; parseRow always stamps `now` |
    * | flaggedNew            | **preserved/OR'd**: true if either side says true, else carries `prev`'s exact value forward unchanged (not forced to a fresh `false`) — a still-pending flag survives, a user-cleared flag is never resurrected, and a genuinely-untouched row stays byte-identical to `prev` for the diff above |
    * | orphanedAt            | **cleared on re-import** (both modes): an id that reappears in a CSV is live again — deliberate exception to the "preserved automatically" pattern |
+   * | orphanAiDrafts        | **cleared on re-import** with `orphanedAt`: an orphan review's AI drafts belong to the orphan, never to a live entry |
    * | updatedAt             | bumped to `Date.now()` only when the merged row actually differs from `prev`; an unchanged row keeps its old `updatedAt` and isn't written at all |
    * | ignoreOverflow, ignored, promptOptions, sourceReview, reviewSortIndex, achievementType, achievementId | **preserved automatically** — parseRow never sets these keys at all, so the `{...prev, ...entry}` base has nothing from `entry` to clobber `prev`'s value with |
    */
@@ -871,6 +872,9 @@ export class PgStringStore implements StringStore {
             // this is a no-op and the row stays byte-identical to `prev` for
             // the diff-only check below.
             delete candidate.orphanedAt;
+            // Its AI drafts were made for it as an orphan, so they go with
+            // the stamp; a live entry has none.
+            delete candidate.orphanAiDrafts;
             if (entriesEqual(candidate, prev)) {
               // Nothing actually changed — keep the stored row exactly as-is.
               existingMap.set(entry.id, prev);

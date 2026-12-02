@@ -293,8 +293,15 @@ function LanguageBadge({
   );
 }
 
-/** A small info icon next to a flagged row's badge, its tooltip saying why the row is flagged. */
-function ReasonInfo({ language, reason }: Readonly<{ language: string; reason: string }>) {
+/**
+ * A small info icon next to a flagged row's badge, its tooltip saying why the
+ * row is flagged and, for a row without an AI draft, what accepting does.
+ */
+function ReasonInfo({
+  language,
+  reason,
+  note,
+}: Readonly<{ language: string; reason?: string; note?: string }>) {
   const { t } = useTranslation('orphans');
   return (
     <Tooltip>
@@ -302,7 +309,12 @@ function ReasonInfo({ language, reason }: Readonly<{ language: string; reason: s
         render={
           <button
             type="button"
-            aria-label={t('detail.reasonLabel', { language: languageName(language), reason })}
+            aria-label={
+              reason === undefined
+                ? note
+                : t('detail.reasonLabel', { language: languageName(language), reason })
+            }
+            aria-description={reason === undefined ? undefined : note}
             data-testid={`orphan-reason-${language}`}
             className="inline-flex cursor-help items-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           />
@@ -310,8 +322,9 @@ function ReasonInfo({ language, reason }: Readonly<{ language: string; reason: s
       >
         <Info className="size-3.5" aria-hidden="true" />
       </TooltipTrigger>
-      <TooltipContent side="top" className="max-w-xs text-xs">
-        <span className="block first-letter:uppercase">{reason}</span>
+      <TooltipContent side="top" className="max-w-xs flex-col items-start gap-0.5 text-xs">
+        {reason !== undefined && <span className="block first-letter:uppercase">{reason}</span>}
+        {note !== undefined && <span className="block">{note}</span>}
       </TooltipContent>
     </Tooltip>
   );
@@ -418,19 +431,6 @@ function ProposalRow({
         {t('detail.draftGenerating')}
       </p>
     );
-  } else if (view.undrafted === true && edit === undefined) {
-    // No AI draft: accepting carries the orphan's text over for review.
-    shown = (
-      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
-        {text}{' '}
-        <span
-          className="text-xs italic text-muted-foreground"
-          data-testid={`orphan-no-draft-${language}`}
-        >
-          {t('detail.noDraft')}
-        </span>
-      </p>
-    );
   } else if (text === '') {
     shown = <span className="text-muted-foreground">—</span>;
   } else {
@@ -470,6 +470,9 @@ function ProposalRow({
   const switchable = proposal.verdict === 'kept' && proposal.alternative !== undefined;
   const flagged =
     (view.verdict === 'needs-review' || view.verdict === 'ai') && reason !== undefined;
+  // Without an AI draft, accepting carries the orphan's text over for review;
+  // the row says so on hover, next to why it needs AI.
+  const note = view.undrafted === true && edit === undefined ? t('detail.noDraft') : undefined;
 
   return (
     <TableRow data-testid={`orphan-proposal-${language}`} className="hover:bg-transparent">
@@ -482,7 +485,9 @@ function ProposalRow({
             reason={reason}
             hint={hint}
           />
-          {flagged && <ReasonInfo language={language} reason={reason} />}
+          {(flagged || note !== undefined) && (
+            <ReasonInfo language={language} reason={flagged ? reason : undefined} note={note} />
+          )}
         </span>
       </TableHead>
       <TableCell className="whitespace-normal align-top">{shown}</TableCell>

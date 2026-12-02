@@ -19,7 +19,12 @@ import {
   type RelinkDraftRequest,
 } from '../modules/M30-relink-retranslate-engine.js';
 import { logger } from '../modules/M15-console-logger.js';
-import { buildOrphanReview, proposalsForPair, takesAiPass } from '../services/orphan-review.js';
+import {
+  buildOrphanReview,
+  isActiveRunStatus,
+  proposalsForPair,
+  type DraftRunStatus,
+} from '../services/orphan-review.js';
 import { draftInputKey } from '../services/orphan-drafts.js';
 import { validateBody } from '../middleware/validate.js';
 import { asyncHandler } from '../http/index.js';
@@ -314,6 +319,7 @@ export const draftsSchema = z.object({
         orphanId: z.string().min(1),
         targetId: z.string().min(1),
         languages: z.array(z.string().min(1)).min(1),
+        regenerate: z.boolean().optional(),
       }),
     )
     .min(1)
@@ -361,16 +367,12 @@ async function acceptOne(
   recordManualEdits: () => Promise<boolean>,
 ): Promise<AcceptOrphanOutcome> {
   await assertOrphan(projectId, orphanId);
-  // A text naming an AI draft may turn out to be the person's own, so the
-  // audit setting is looked up for it too.
-  const edited = Object.values(request.decisions).some(
-    (decision) =>
-      decision.kind === 'text' && (decision.edited === true || decision.provenance !== undefined),
-  );
+  // Whether a text is the person's own is settled by the manager, which asks
+  // for the audit setting only then.
   const outcome = await orphanManager.acceptOrphan(projectId, orphanId, {
     targetId: request.targetId,
     decisions: request.decisions,
-    ...(edited ? { recordManualEdits: await recordManualEdits() } : {}),
+    recordManualEdits,
   });
   removeOrphanId(projectId, orphanId);
   return outcome;
@@ -450,6 +452,7 @@ orphansRouter.get(
     const review = await buildOrphanReview(projectId, {
       summaryOnly: req.query.summary === '1',
       aiAvailable,
+      draftRunStatus,
     });
     res.json(review);
   }),
@@ -467,7 +470,9 @@ orphansRouter.get(
     if (!targetId) throw new ValidationError('targetId is required');
     await assertOrphan(projectId, orphanId);
     const aiAvailable = await relinkRetranslateEngine.canRetranslate(projectId, getSessionId(res));
-    res.json(await proposalsForPair(projectId, orphanId, targetId, { aiAvailable }));
+    res.json(
+      await proposalsForPair(projectId, orphanId, targetId, { aiAvailable, draftRunStatus }),
+    );
   }),
 );
 
@@ -577,10 +582,40 @@ function textsOf(entry: StringEntry): Record<string, string> {
 }
 
 /**
+ * The status the draft engine holds for a run. The engine keeps its runs in
+ * memory, so a run a restart cut off is unknown to it and counts as ended.
+ */
+const draftRunStatus: DraftRunStatus = (runId) => relinkRetranslateEngine.getStatus(runId)?.status;
+
+/**
+ * The draft run each orphan language was last sent to by this process, keyed
+ * by project, orphan and language. Two requests close together cannot both
+ * start a draft: the second sees the first's run before that run has marked
+ * the draft as generating.
+ */
+const draftRunOf = new Map<string, string>();
+
+function draftKey(projectId: string, orphanId: string, language: string): string {
+  return `${projectId}\0${orphanId}\0${language}`;
+}
+
+/** Whether a draft for the language was sent to a run that has not ended. */
+function draftInFlight(projectId: string, orphanId: string, language: string): boolean {
+  const key = draftKey(projectId, orphanId, language);
+  const runId = draftRunOf.get(key);
+  if (runId === undefined) return false;
+  if (isActiveRunStatus(draftRunStatus(runId))) return true;
+  draftRunOf.delete(key);
+  return false;
+}
+
+/**
  * The draft request for one orphan on its target, or undefined when it has
- * nothing to draft: the target takes no AI pass, or none of the languages
- * has an orphan text to start from. Refuses (404) an orphan that is not one,
- * and (400) a target that is the orphan, another collection's or an orphan.
+ * nothing to draft. Only a language the review sends to AI is drafted, and
+ * never one whose draft is being made; one whose draft is ready is drafted
+ * again only when the item asks to regenerate. Refuses (404) an orphan that
+ * is not one, and (400) a target that is the orphan, another collection's or
+ * an orphan.
  */
 async function draftRequest(
   projectId: string,
@@ -593,14 +628,23 @@ async function draftRequest(
   const store = getStringStore();
   const orphan = await store.getById(projectId, item.orphanId);
   if (orphan.orphanedAt == null) throw new EntryNotFoundError(item.orphanId);
+  // Refuses a target the review would not pair, as the proposal route does.
+  // AI is taken to be available: whether it is, the run itself finds out.
+  const { proposals } = await proposalsForPair(projectId, item.orphanId, item.targetId, {
+    aiAvailable: true,
+    draftRunStatus,
+  });
   const target = await store.getById(projectId, item.targetId);
-  if (entryCollection(orphan) !== entryCollection(target)) {
-    throw new ValidationError('orphan and target must belong to the same collection');
-  }
-  if (target.orphanedAt != null) throw new ValidationError('the target is itself an orphan');
-  if (!takesAiPass(orphan, target)) return undefined;
+  const byLanguage = new Map(proposals.map((proposal) => [proposal.language, proposal]));
   const previousTranslations = textsOf(orphan);
-  const languages = item.languages.filter((lang) => !!previousTranslations[lang]);
+  const languages = item.languages.filter((lang) => {
+    const proposal = byLanguage.get(lang);
+    if (!proposal || !previousTranslations[lang]) return false;
+    if (proposal.verdict !== 'ai' && proposal.alternative?.verdict !== 'ai') return false;
+    const state = proposal.aiDraft?.state;
+    if (state === 'generating' || draftInFlight(projectId, orphan.id, lang)) return false;
+    return state !== 'ready' || item.regenerate === true;
+  });
   if (languages.length === 0) return undefined;
   return {
     entryId: target.id,
@@ -621,7 +665,8 @@ async function draftRequest(
 // POST /api/projects/:id/orphans/drafts — AI drafts for some languages of
 // some orphans, each on its target, made by background runs of up to
 // DRAFT_RUN_SIZE orphans that write no translation. An item that cannot be
-// drafted is left out; a run that cannot start is reported, not thrown.
+// drafted, and every item of a run that cannot start, is reported with its
+// reason in `failed`, not thrown.
 orphansRouter.post(
   '/:id/orphans/drafts',
   requireUnlockedVault,
@@ -635,7 +680,7 @@ orphansRouter.post(
     // A run sends one call per target, so a target is drafted once per request.
     const targets = new Set<string>();
     const requests: RelinkDraftRequest[] = [];
-    let error: string | undefined;
+    const failed: OrphanDraftsResult['failed'] = [];
     for (const item of body.items) {
       if (targets.has(item.targetId)) continue;
       let request: RelinkDraftRequest | undefined;
@@ -644,10 +689,13 @@ orphansRouter.post(
       } catch (err) {
         // A single-item request answers with the refusal itself.
         if (body.items.length === 1) throw err;
-        error ??= toErrorMessage(err);
+        failed.push({ orphanId: item.orphanId, error: toErrorMessage(err) });
         continue;
       }
-      if (!request) continue;
+      if (!request) {
+        failed.push({ orphanId: item.orphanId, error: 'nothing to draft' });
+        continue;
+      }
       targets.add(item.targetId);
       requests.push(request);
     }
@@ -660,16 +708,19 @@ orphansRouter.post(
       try {
         const run = await relinkRetranslateEngine.enqueueDrafts(projectId, chunk, sessionId);
         runIds.push(run.runId);
-        started.push(
-          ...chunk.map((request) => ({ orphanId: request.draft.orphanId, runId: run.runId })),
-        );
+        for (const request of chunk) {
+          started.push({ orphanId: request.draft.orphanId, runId: run.runId });
+          for (const lang of request.languages ?? []) {
+            draftRunOf.set(draftKey(projectId, request.draft.orphanId, lang), run.runId);
+          }
+        }
       } catch (err) {
-        error ??= toErrorMessage(err);
+        const error = toErrorMessage(err);
+        failed.push(...chunk.map((request) => ({ orphanId: request.draft.orphanId, error })));
       }
     }
-    if (requests.length === 0) error ??= 'nothing to draft';
 
-    const result: OrphanDraftsResult = { runIds, started, ...(error ? { error } : {}) };
+    const result: OrphanDraftsResult = { runIds, started, failed };
     res.json(result);
   }),
 );

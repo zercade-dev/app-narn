@@ -1154,7 +1154,8 @@ export function useOrphanReview(
         );
         toast.success(tr('toast.draftsStarted', { count: runOf.size }));
       }
-      if (result.error !== undefined) {
+      // Each orphan that could not start keeps its rows as they were.
+      if (result.failed.length > 0) {
         toast.warning(tr(runOf.size > 0 ? 'toast.draftsSomeNotStarted' : 'toast.draftsNotStarted'));
       }
     },
@@ -1173,7 +1174,8 @@ export function useOrphanReview(
         orphanWinsDefault: now.orphanWinsDefault,
       });
       if (languages.length === 0) return;
-      await requestDrafts([{ orphanId, targetId: pair.target.id, languages }]);
+      // The pair's own button makes its ready drafts again too.
+      await requestDrafts([{ orphanId, targetId: pair.target.id, languages, regenerate: true }]);
     },
     [requestDrafts],
   );

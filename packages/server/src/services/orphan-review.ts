@@ -81,7 +81,17 @@ export interface OrphanReviewOptions {
   summaryOnly?: boolean;
   /** Whether an AI pass can run; without one, a language that needs it is proposed for review. */
   aiAvailable: boolean;
+  /**
+   * The status this process's draft engine holds for a run, undefined for a
+   * run it does not know. The engine keeps runs in memory, so a run a restart
+   * cut off is unknown to it while the run store still says it is running.
+   * Without it, the run store alone says whether a run has ended.
+   */
+  draftRunStatus?: DraftRunStatus;
 }
+
+/** The status the draft engine holds for a run, undefined for a run it does not know. */
+export type DraftRunStatus = (runId: string) => RunStatusCode | undefined;
 
 type ChangeInfo = ReturnType<typeof classifyChange>;
 
@@ -440,6 +450,11 @@ interface ProposalContext {
   endedRuns: ReadonlySet<string>;
 }
 
+/** Whether a run's status is one of a run that has not ended. */
+export function isActiveRunStatus(status: RunStatusCode | undefined): boolean {
+  return status !== undefined && ACTIVE_RUN_STATUSES.has(status);
+}
+
 const ACTIVE_RUN_STATUSES = new Set<RunStatusCode>([
   RunStatusCode.Pending,
   RunStatusCode.Queued,
@@ -449,10 +464,16 @@ const ACTIVE_RUN_STATUSES = new Set<RunStatusCode>([
 
 /**
  * The draft runs among these orphans' generating drafts that have ended or
- * are gone, as after a restart. A run whose status cannot be read counts as
- * still running.
+ * are gone, as after a restart. With the draft engine's statuses, a run the
+ * engine does not know has ended: a restart cut it off, and the run store,
+ * which still says it is running, is never asked. Otherwise a run whose
+ * status cannot be read counts as still running.
  */
-async function endedDraftRuns(projectId: string, orphans: StringEntry[]): Promise<Set<string>> {
+async function endedDraftRuns(
+  projectId: string,
+  orphans: StringEntry[],
+  draftRunStatus?: DraftRunStatus,
+): Promise<Set<string>> {
   const runIds = new Set<string>();
   for (const orphan of orphans) {
     for (const draft of Object.values(orphan.orphanAiDrafts ?? {})) {
@@ -460,6 +481,12 @@ async function endedDraftRuns(projectId: string, orphans: StringEntry[]): Promis
     }
   }
   const ended = new Set<string>();
+  if (draftRunStatus) {
+    for (const runId of runIds) {
+      if (!isActiveRunStatus(draftRunStatus(runId))) ended.add(runId);
+    }
+    return ended;
+  }
   const runStore = getRunStore();
   for (const runId of runIds) {
     try {
@@ -760,7 +787,7 @@ export async function buildOrphanReview(
     aiAvailable: opts.aiAvailable,
     endedRuns: opts.summaryOnly
       ? new Set()
-      : await endedDraftRuns(projectId, entries.filter(isOrphan)),
+      : await endedDraftRuns(projectId, entries.filter(isOrphan), opts.draftRunStatus),
   };
   const pairs: OrphanReviewPair[] = [];
   let proposed = 0;
@@ -810,7 +837,7 @@ export async function proposalsForPair(
   projectId: string,
   orphanId: string,
   targetId: string,
-  opts: { aiAvailable: boolean },
+  opts: { aiAvailable: boolean; draftRunStatus?: DraftRunStatus },
 ): Promise<OrphanPairProposal> {
   if (orphanId === targetId) {
     throw new ValidationError('orphanId and targetId must differ');
@@ -830,7 +857,7 @@ export async function proposalsForPair(
     projectId,
     project,
     aiAvailable: opts.aiAvailable,
-    endedRuns: await endedDraftRuns(projectId, [orphan]),
+    endedRuns: await endedDraftRuns(projectId, [orphan], opts.draftRunStatus),
   });
   return {
     target: reviewTarget(target),
@@ -838,4 +865,25 @@ export async function proposalsForPair(
     numberChanges: change.numberChanges,
     proposals,
   };
+}
+
+/**
+ * What the review proposes for each language of an orphan on a target, as
+ * when no AI pass can run: a language that would go to AI is proposed for
+ * review with the text accepting it writes, the plural draft when there is
+ * one. An accept checks the texts it is sent against these.
+ */
+export async function proposalsWithoutAi(
+  projectId: string,
+  orphan: StringEntry,
+  target: StringEntry,
+): Promise<LanguageProposal[]> {
+  const project = await getProjectStore().loadProject(projectId);
+  const change = classifyChange(orphan.sourceText, target.sourceText);
+  return proposeTranslations(orphan, target, change, {
+    projectId,
+    project,
+    aiAvailable: false,
+    endedRuns: new Set(),
+  });
 }
