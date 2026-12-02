@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckCheck, Link2Off, ListX, RefreshCw, Settings2, Sparkles, Trash2 } from 'lucide-react';
-import type { OrphanReviewPair } from '@zercade-dev/narn-shared';
+import {
+  CheckCheck,
+  Link2Off,
+  ListX,
+  RefreshCw,
+  Settings2,
+  Sparkles,
+  Trash2,
+  WandSparkles,
+} from 'lucide-react';
+import { FREEWAY_MODULE_ID, type OrphanReviewPair } from '@zercade-dev/narn-shared';
 import { toast } from '@/lib/toast';
 import { errorMessage } from '@/lib/utils';
 import { PracticeRecoverRefusedError, recoverPracticeOrphan } from '../../lib/tour/orphan-sim.js';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
+import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
 import {
   basesWithInstances,
   isEnabledModule,
@@ -40,23 +50,25 @@ const OPEN_POPUP = '[role="dialog"], [role="alertdialog"], [role="menu"], [role=
 
 /**
  * What accepting the whole Numbers only group does: translations patched,
- * and languages that go to the AI pass, or with no AI module are carried
- * over marked for review.
+ * AI drafts written, and languages carried over marked for review.
  */
 function numbersOnlyOutcome(
   pairs: OrphanReviewPair[],
   state: OrphanReviewState,
-): { patched: number; ai: number } {
+): { patched: number; drafts: number; flagged: number } {
   let patched = 0;
-  let ai = 0;
+  let drafts = 0;
+  let flagged = 0;
   for (const pair of pairs) {
     const decisions = state.decisionsFor(pair);
     for (const proposal of pair.proposals) {
-      if (decisions[proposal.language]?.kind === 'ai') ai += 1;
+      const decision = decisions[proposal.language];
+      if (decision?.kind === 'ai') flagged += 1;
+      else if (decision?.kind === 'text' && decision.provenance !== undefined) drafts += 1;
       else if (proposal.verdict === 'patched') patched += 1;
     }
   }
-  return { patched, ai };
+  return { patched, drafts, flagged };
 }
 
 /** A count shown on an icon button, so the button stays small. */
@@ -88,10 +100,26 @@ function HeaderButton({
 export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   const { t } = useTranslation('orphans');
   const { t: tTour } = useTranslation('guide-tour');
+  const { t: tConfig } = useTranslation('config');
 
   const aiReviewPatched = useUiSettings((s) => s.orphanAiReviewPatched[projectId] ?? false);
   const setAiReviewPatched = useUiSettings((s) => s.setOrphanAiReviewPatched);
-  const state = useOrphanReview(projectId, { aiReviewPatched });
+  const modules = useModules();
+  const configuredModels = useConfiguredModels();
+  const freewayUsable = useFreewayUsable();
+  const realAiModules = useMemo(() => {
+    const withInstances = basesWithInstances(modules);
+    return modules
+      .filter(
+        (m) => m.supportsAiRetranslate && isOfferableModule(m, withInstances) && isEnabledModule(m),
+      )
+      .sort((a, b) => COST_TIER_ORDER[a.costTier] - COST_TIER_ORDER[b.costTier]);
+  }, [modules]);
+  // The module a run uses when the person picked none: Freeway when it can
+  // serve, else the server's own default, the cheapest AI-capable module.
+  const defaultAiModuleId =
+    freewayUsable && realAiModules.length > 0 ? FREEWAY_MODULE_ID : undefined;
+  const state = useOrphanReview(projectId, { aiReviewPatched, defaultAiModuleId });
   const { review, loading, selectedId, heldId, practiceId } = state;
   const pairs = useMemo(() => review?.pairs ?? [], [review]);
   const pair = pairs.find((p) => p.orphan.id === selectedId) ?? null;
@@ -122,19 +150,27 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   const notPaired = review?.counts.notPaired ?? 0;
   const outcome = numbersOnlyOutcome(numbersOnly, state);
 
-  // AI options: the cheapest AI-capable module unless the person picks another.
-  const modules = useModules();
-  const configuredModels = useConfiguredModels();
-  const aiModules = useMemo(() => {
-    const withInstances = basesWithInstances(modules);
-    return modules
-      .filter(
-        (m) => m.supportsAiRetranslate && isOfferableModule(m, withInstances) && isEnabledModule(m),
-      )
-      .sort((a, b) => COST_TIER_ORDER[a.costTier] - COST_TIER_ORDER[b.costTier]);
-  }, [modules]);
+  // AI options: NARN Freeway when it can serve, else the cheapest AI-capable
+  // module, unless the person picks another. Freeway is offered next to the
+  // real modules, never alone, as the other run dialogs offer it.
+  const aiModules = useMemo(
+    () =>
+      realAiModules.length === 0
+        ? realAiModules
+        : [
+            ...realAiModules,
+            {
+              id: FREEWAY_MODULE_ID,
+              name: tConfig('routing.freewayLabel'),
+              instanceable: false,
+              enabled: true,
+            },
+          ],
+    [realAiModules, tConfig],
+  );
+  const moduleNames = useMemo(() => new Map(modules.map((m) => [m.id, m.name])), [modules]);
   const { aiOptions, setAiOptions } = state;
-  const aiModuleId = aiOptions.moduleId ?? aiModules[0]?.id ?? '';
+  const aiModuleId = aiOptions.moduleId ?? defaultAiModuleId ?? realAiModules[0]?.id ?? '';
   const handleAiModuleChange = useCallback(
     // The old module's model and effort do not carry over.
     (moduleId: string) => setAiOptions({ moduleId }),
@@ -181,7 +217,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
       else if (e.key === 'Enter') {
         if (target?.closest(ACTIVATES_ON_ENTER)) return;
         run = () => actions.current?.accept();
-      } else if (e.code === 'KeyR') run = () => actions.current?.retranslateAll();
+      } else if (e.code === 'KeyR') run = () => actions.current?.generate();
       else if (e.code === 'KeyS') run = () => actions.current?.skip();
       else if (e.key === 'Delete') run = () => actions.current?.requestDelete();
       if (!run) return;
@@ -200,16 +236,28 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   const deleteUnmatchedLabel = t('header.deleteUnmatched', { count: unmatched.length });
   let acceptAllHint: string | null = null;
   if (numbersOnly.length > 0) {
-    acceptAllHint = aiAvailable
-      ? t('header.acceptAllHint', {
-          patched: t('header.acceptAllPatches', { count: outcome.patched }),
-          ai: t('header.acceptAllSendsToAi', { count: outcome.ai }),
-        })
-      : t('header.acceptAllHintNoAi', {
-          patched: t('header.acceptAllPatches', { count: outcome.patched }),
-          ai: t('header.acceptAllCarriedForReview', { count: outcome.ai }),
-        });
+    const patched = t('header.acceptAllPatches', { count: outcome.patched });
+    const flagged = t('header.acceptAllCarriedForReview', { count: outcome.flagged });
+    acceptAllHint =
+      outcome.drafts > 0
+        ? t('header.acceptAllHintWithDrafts', {
+            patched,
+            drafts: t('header.acceptAllWritesDrafts', { count: outcome.drafts }),
+            flagged,
+          })
+        : t('header.acceptAllHint', { patched, flagged });
   }
+
+  // Generate AI drafts: for the ticked orphans when some are ticked, else for
+  // the whole queue; each pair for its rows that need AI and have no draft.
+  const draftScope = ticked.size > 0 ? pairs.filter((p) => ticked.has(p.orphan.id)) : pairs;
+  const draftable = draftScope.filter(
+    (p) => p.orphan.id !== heldId && state.draftLanguagesFor(p, { missingOnly: true }).length > 0,
+  );
+  const generateLabel =
+    ticked.size > 0
+      ? t('header.generateSelected', { count: draftable.length })
+      : t('header.generateAll', { count: draftable.length });
 
   let body;
   if (review === null) {
@@ -248,6 +296,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
               state={state}
               held={pair.orphan.id === heldId}
               aiAvailable={aiAvailable}
+              moduleNames={moduleNames}
               actionsRef={actions}
             />
           )}
@@ -297,6 +346,27 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
               {acceptAllHint}
             </span>
           )}
+          <HeaderButton
+            tooltip={
+              <>
+                <span className="font-medium">{generateLabel}</span>
+                <span>{aiAvailable ? t('header.generateHint') : t('detail.generateOff.noAi')}</span>
+              </>
+            }
+            trigger={
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void state.generateMany(draftable.map((p) => p.orphan.id))}
+                disabled={!aiAvailable || draftable.length === 0}
+                aria-label={generateLabel}
+                data-testid="orphans-generate-drafts"
+              >
+                <WandSparkles aria-hidden="true" />
+                <Count value={draftable.length} />
+              </Button>
+            }
+          />
           <HeaderButton
             tooltip={bulkDeleteLabel}
             trigger={
@@ -363,7 +433,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
               }
             />
             <PopoverContent align="start" className="w-80 space-y-4 p-3">
-              {modules.length > 0 && aiModules.length === 0 ? (
+              {modules.length > 0 && realAiModules.length === 0 ? (
                 <p className="text-xs text-muted-foreground">{t('aiOptions.noModules')}</p>
               ) : (
                 <AiRunOptionsFields
@@ -388,7 +458,13 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
                   modelLabel={t('aiOptions.model')}
                   reasoningEffortLabel={t('aiOptions.reasoningEffort')}
                   modulePlaceholder={t('aiOptions.modulePlaceholder')}
+                  hideModelFields={aiModuleId === FREEWAY_MODULE_ID}
                 />
+              )}
+              {aiModuleId === FREEWAY_MODULE_ID && (
+                <p className="text-xs text-muted-foreground" data-testid="orphans-ai-freeway-hint">
+                  {t('aiOptions.freewayHint')}
+                </p>
               )}
             </PopoverContent>
           </Popover>

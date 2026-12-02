@@ -482,6 +482,7 @@
     "typeGlossaryGeneration": "Generación de glosario",
     "typeCategoryGeneration": "Generación de categorías",
     "typeRelinkRetranslate": "Retraducción IA de reenlace",
+    "typeOrphanAiDraft": "Borradores de IA de huérfanas",
     "typeStageDetailsTranslation": "Traducción de detalles del escenario",
     "typeChatTextStyler": "Chat del asistente (Estilizador de texto)",
     "typeChatStageDetails": "Chat del asistente (Detalles del escenario)",

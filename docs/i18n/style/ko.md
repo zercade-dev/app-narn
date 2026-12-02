@@ -293,7 +293,7 @@ exactly and does not re-decide.
 | Quality | 품질 | `strings:tabs.quality` | `strings:guide.topicQuality`. `quality:title` is a different English string ("Quality Dashboard") and ships “품질 대시보드” |
 | Glossary (tab) | 용어집 | `strings:tabs.glossary` | `strings:guide.topicGlossary` “용어집 탭”, `glossary:glossaries` |
 | Category (tab) | 카테고리 | `strings:tabs.category` | `strings:guide.topicCategory` “카테고리 탭”, `category:title` — English's singular tab / plural page title carries nothing into Korean |
-| Activity | 활동 | `strings:tabs.runs` | `strings:guide.topicActivity`. The **page title expands deliberately**: `strings:runs.title` is “번역 활동”. Named in prose by `review:sourceAi.progressActivityNote` and `orphans:toast.aiRetranslateStarted` |
+| Activity | 활동 | `strings:tabs.runs` | `strings:guide.topicActivity`. The **page title expands deliberately**: `strings:runs.title` is “번역 활동”. Named in prose by `review:sourceAi.progressActivityNote` and `orphans:toast.draftsStarted_other` |
 | Sharing | 공유 | `strings:tabs.sharing` | `collab:sharing.pageTitle` — exact equality with the rail item, and they do co-render; licensed because English is byte-identical in both homes |
 | Stage details | 스테이지 상세 | `strings:tabs` (stage-details) | `stage-details:title` |
 | Text Styler | 텍스트 스타일러 | `strings:tabs` (color-text) | `sidebar:colorText`, `colorText:title` — all three agree |

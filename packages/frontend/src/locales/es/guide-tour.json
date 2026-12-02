@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "Qué puedes hacer con una huérfana",
-      "what": "«Aceptar» pasa sus traducciones a la entrada destino: cada idioma se ajusta, se envía a la IA o se traslada tal cual, según indique su fila. Si no hubo coincidencia, como aquí, elige primero la entrada destino con «cambiar» y luego acepta. «Eliminar huérfana» la borra para siempre.",
+      "what": "«Aceptar» pasa sus traducciones a la entrada destino: cada idioma se ajusta, toma su borrador de IA o se traslada tal cual, según indique su fila. Si no hubo coincidencia, como aquí, elige primero la entrada destino con «cambiar» y luego acepta. «Eliminar huérfana» la borra para siempre.",
       "why": "No los uses con esta: el recorrido la devuelve en el siguiente paso."
     },
     "recover": {
@@ -567,7 +567,7 @@
     },
     "explain-options": {
       "title": "Aceptar o eliminar",
-      "what": "«Aceptar» pasa las traducciones de una huérfana a la entrada destino: los números cambiados se ajustan en su sitio, y solo los idiomas en los que eso podría fallar van a la IA. «Eliminar huérfana» la borra para siempre.",
+      "what": "«Aceptar» pasa las traducciones de una huérfana a la entrada destino: los números cambiados se ajustan en su sitio, y para los idiomas en los que eso podría fallar, «Generar con IA» escribe borradores que revisas antes de aceptar. «Eliminar huérfana» la borra para siempre.",
       "why": "Acepta cuando el texto sigue existiendo de otra forma; elimina cuando de verdad ya no está. Nada cambia hasta que aceptas."
     },
     "actions": {

@@ -12,15 +12,20 @@
     "progress_one": "{{count}} Waise · {{handled}} erledigt",
     "progress_other": "{{count}} Waisen · {{handled}} erledigt",
     "acceptAll": "Alle Zahlenänderungen annehmen ({{count}})",
-    "acceptAllHint": "{{patched}}, {{ai}}",
-    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} und {{drafts}}; {{flagged}}",
     "acceptAllPatches_one": "passt {{count}} Übersetzung an",
     "acceptAllPatches_other": "passt {{count}} Übersetzungen an",
-    "acceptAllSendsToAi_one": "sendet {{count}} an die KI",
-    "acceptAllSendsToAi_other": "sendet {{count}} an die KI",
+    "acceptAllWritesDrafts_one": "übernimmt {{count}} KI-Entwurf",
+    "acceptAllWritesDrafts_other": "übernimmt {{count}} KI-Entwürfe",
     "acceptAllCarriedForReview_one": "{{count}} Sprache wird übernommen und als zu prüfen markiert",
     "acceptAllCarriedForReview_other": "{{count}} Sprachen werden übernommen und als zu prüfen markiert",
     "deleteUnmatched": "Alle ohne Treffer löschen ({{count}})",
+    "generateAll_one": "KI-Entwürfe für {{count}} Waise erstellen",
+    "generateAll_other": "KI-Entwürfe für {{count}} Waisen erstellen",
+    "generateSelected_one": "KI-Entwürfe für {{count}} ausgewählte Waise erstellen",
+    "generateSelected_other": "KI-Entwürfe für {{count}} ausgewählte Waisen erstellen",
+    "generateHint": "Erstellt Entwürfe für die Zeilen, die KI brauchen und noch keinen Entwurf haben. Gespeichert wird erst beim Annehmen.",
     "aiReviewPatched": "KI-Review für angepasste Übersetzungen",
     "orphanWins": "Text der Waise hat standardmäßig Vorrang"
   },
@@ -30,7 +35,8 @@
     "model": "Modell",
     "reasoningEffort": "Reasoning-Aufwand",
     "modulePlaceholder": "Modul auswählen…",
-    "noModules": "Es ist kein KI-fähiges Modul aktiviert — eines in der Globalen Konfiguration aktivieren, um die KI-Neuübersetzung zu nutzen."
+    "noModules": "Es ist kein KI-fähiges Modul aktiviert — eines in der Globalen Konfiguration aktivieren, um KI-Entwürfe zu erstellen.",
+    "freewayHint": "NARN Freeway wählt für jeden Lauf ein kostenloses Modell aus — eine Auswahl von Modell oder Reasoning-Aufwand ist nicht nötig."
   },
   "settings": {
     "label": "Review-Einstellungen",
@@ -61,9 +67,11 @@
     "bulkDeleted": "Gelöschte Waisen: {{count}}",
     "relinked": "Übersetzungen verschoben",
     "candidatesError": "Kandidaten für die Neuverknüpfung konnten nicht geladen werden",
-    "aiRetranslateStarted": "KI-Neuübersetzung gestartet — siehe Tab Aktivität",
-    "aiRetranslateSkipped": "Angenommen, aber nicht neu übersetzt: Dieser Eintrag wird ignoriert oder ist als nicht übersetzungsbedürftig markiert. Die betroffenen Übersetzungen bleiben als zu prüfen markiert",
-    "aiRetranslateUnavailable": "Angenommen, aber die KI-Neuübersetzung konnte nicht gestartet werden; die betroffenen Übersetzungen bleiben als zu prüfen markiert",
+    "draftsStarted_one": "KI-Entwürfe für {{count}} Waise werden erstellt — siehe Tab Aktivität",
+    "draftsStarted_other": "KI-Entwürfe für {{count}} Waisen werden erstellt — siehe Tab Aktivität",
+    "draftsNotStarted": "Die KI-Entwürfe konnten nicht gestartet werden. Prüfe die KI-Optionen und versuche es erneut.",
+    "draftsSomeNotStarted": "Einige KI-Entwürfe konnten nicht gestartet werden; diese Zeilen bleiben, wie sie waren.",
+    "draftsError": "Fehler beim Starten der KI-Entwürfe",
     "acceptError": "Zuordnung konnte nicht angenommen werden",
     "changeTargetError": "Zieleintrag konnte nicht gewechselt werden",
     "reviewStale": "Diese Waise oder ihr Zieleintrag hat sich geändert; die Liste wurde neu geladen",
@@ -71,8 +79,7 @@
     "bulkAccepted_other": "{{count}} Zuordnungen angenommen",
     "bulkAcceptFailed_one": "{{count}} Zuordnung konnte nicht angenommen werden; die Liste wurde neu geladen",
     "bulkAcceptFailed_other": "{{count}} Zuordnungen konnten nicht angenommen werden; die Liste wurde neu geladen",
-    "aiReviewStarted": "KI-Review gestartet — siehe Tab Aktivität",
-    "aiRetranslateNotStarted": "KI-Neuübersetzung konnte nicht gestartet werden; die betroffenen Übersetzungen sind als zu prüfen markiert"
+    "aiReviewStarted": "KI-Review gestartet — siehe Tab Aktivität"
   },
   "queue": {
     "label": "Waisen-Warteschlange",
@@ -99,7 +106,12 @@
       "numbers": "Stattdessen die alte Übersetzung verwenden, an die neuen Zahlen angepasst",
       "text": "Stattdessen die alte Übersetzung verwenden, an den neuen Wortlaut angepasst"
     },
-    "aiWrites": "Die KI schreibt die neue Übersetzung beim Annehmen",
+    "draftGenerating": "KI-Entwurf wird erstellt…",
+    "noDraft": "Noch kein KI-Entwurf: Beim Annehmen wird dieser Text übernommen und als zu prüfen markiert",
+    "draftFailed": "der KI-Entwurf konnte nicht erstellt werden",
+    "draftBy": "Geschrieben von {{source}}.",
+    "draftByFreeway": "Geschrieben von {{source}} über NARN Freeway.",
+    "draftLargeRewrite": "Er ändert viel mehr, als die Quelländerung erfordert, und bleibt daher als zu prüfen markiert.",
     "noAiNotice": "Es ist kein KI-Modul aktiviert, daher werden Zeilen, die KI brauchen, übernommen und als zu prüfen markiert.",
     "noAiNoticeLink": "Globale Konfiguration öffnen",
     "legend": "Bedeutung der Farben",
@@ -114,7 +126,8 @@
     "deleteKey": "Entf",
     "verdicts": {
       "patched": "angepasst",
-      "ai": "KI-Durchlauf",
+      "ai": "braucht KI",
+      "aiDraft": "KI-Entwurf",
       "carried": "übernommen",
       "kept": "aus Import beibehalten",
       "needsReview": "zu prüfen",
@@ -123,7 +136,8 @@
     },
     "verdictHints": {
       "patched": "Die neuen Zahlen werden in die alte Übersetzung eingesetzt",
-      "ai": "Die KI passt die alte Übersetzung an den neuen Quelltext an",
+      "ai": "„Mit KI erstellen“ entwirft die Anpassung; ohne Entwurf wird die alte Übersetzung beim Annehmen übernommen und als zu prüfen markiert",
+      "aiDraft": "Beim Annehmen wird dieser KI-Entwurf als KI-Übersetzung gespeichert",
       "carried": "Die alte Übersetzung wird unverändert übernommen",
       "kept": "Die importierte Datei hat eine eigene Übersetzung, die beibehalten wird",
       "alreadyUpdated": "Die importierte Datei enthält diese Übersetzung bereits mit den neuen Zahlen",
@@ -158,14 +172,14 @@
     },
     "actions": {
       "accept": "Zuordnung annehmen",
-      "retranslateAll": "Alle mit KI neu übersetzen",
+      "generate": "Mit KI erstellen",
       "skip": "Überspringen",
       "delete": "Waise löschen"
     },
-    "retranslateOff": {
-      "noAi": "Es ist kein KI-Modul aktiviert. Eines in der Globalen Konfiguration aktivieren, um mit KI neu zu übersetzen.",
-      "nothing": "Jede Sprache behält die importierte Übersetzung, die KI hat also nichts zu schreiben.",
-      "emptyText": "Eine bearbeitete Übersetzung ist leer."
+    "generateOff": {
+      "noAi": "Es ist kein KI-Modul aktiviert. Eines in der Globalen Konfiguration aktivieren, um KI-Entwürfe zu erstellen.",
+      "nothing": "Keine Zeile braucht hier KI, es gibt also nichts zu entwerfen.",
+      "generating": "Die KI-Entwürfe für diese Waise werden gerade erstellt."
     }
   }
 }

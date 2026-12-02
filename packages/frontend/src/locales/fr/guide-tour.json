@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "Que faire d’un orphelin",
-      "what": "« Accepter » transfère ses traductions vers l’entrée cible : chaque langue est ajustée, envoyée à l’IA ou transférée telle quelle, comme l’indique sa ligne. Si rien ne correspondait, comme ici, choisissez d’abord l’entrée cible avec « changer », puis acceptez. « Supprimer l’orphelin » l’efface définitivement.",
+      "what": "« Accepter » transfère ses traductions vers l’entrée cible : chaque langue est ajustée, reprise de son brouillon IA ou transférée telle quelle, comme l’indique sa ligne. Si rien ne correspondait, comme ici, choisissez d’abord l’entrée cible avec « changer », puis acceptez. « Supprimer l’orphelin » l’efface définitivement.",
       "why": "N’y touchez pas pour celui-ci : la visite le remet en place à l’étape suivante."
     },
     "recover": {
@@ -567,7 +567,7 @@
     },
     "explain-options": {
       "title": "Accepter ou supprimer",
-      "what": "« Accepter » transfère les traductions d’un orphelin vers l’entrée cible : les nombres modifiés sont ajustés sur place, et seules les langues où cela pourrait être faux partent à l’IA. « Supprimer l’orphelin » l’efface définitivement.",
+      "what": "« Accepter » transfère les traductions d’un orphelin vers l’entrée cible : les nombres modifiés sont ajustés sur place, et pour les langues où cela pourrait être faux, « Générer avec l’IA » écrit des brouillons que vous vérifiez avant d’accepter. « Supprimer l’orphelin » l’efface définitivement.",
       "why": "Acceptez quand le texte existe encore sous une autre forme ; supprimez quand il a vraiment disparu. Rien ne change tant que vous n’acceptez pas."
     },
     "actions": {

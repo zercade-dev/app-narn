@@ -291,6 +291,9 @@ export interface StringStore {
    * consecutive identical texts collapsed and capped at MAX_PREVIOUS_VERSIONS
    * (oldest evicted). Applies even when the incoming text equals the stored
    * text. Other languages behave as without the option.
+   *
+   * `partial.orphanAiDrafts` merges into the stored drafts by language, as
+   * `lqaResults` does, so one language's draft never drops another's.
    */
   updateEntry(
     projectId: string,

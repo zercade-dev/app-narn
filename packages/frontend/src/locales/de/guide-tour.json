@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "Was du mit einer Waise tun kannst",
-      "what": "„Zuordnung annehmen“ überträgt ihre Übersetzungen auf den Zieleintrag: Jede Sprache wird angepasst, an die KI geschickt oder übernommen, wie es in ihrer Zeile steht. Gab es wie hier keinen Treffer, wähle zuerst mit „ändern“ den Zieleintrag und nimm dann die Zuordnung an. „Waise löschen“ entfernt sie endgültig.",
+      "what": "„Zuordnung annehmen“ überträgt ihre Übersetzungen auf den Zieleintrag: Jede Sprache wird angepasst, aus ihrem KI-Entwurf geschrieben oder unverändert übernommen, wie es in ihrer Zeile steht. Gab es wie hier keinen Treffer, wähle zuerst mit „ändern“ den Zieleintrag und nimm dann die Zuordnung an. „Waise löschen“ entfernt sie endgültig.",
       "why": "Lass bei dieser beides sein: Die Tour holt sie im nächsten Schritt zurück."
     },
     "recover": {
@@ -567,7 +567,7 @@
     },
     "explain-options": {
       "title": "Annehmen oder löschen",
-      "what": "„Zuordnung annehmen“ überträgt die Übersetzungen einer Waise auf den Zieleintrag: Geänderte Zahlen werden direkt angepasst, und nur die Sprachen, in denen das falsch sein könnte, gehen an die KI. „Waise löschen“ entfernt sie endgültig.",
+      "what": "„Zuordnung annehmen“ überträgt die Übersetzungen einer Waise auf den Zieleintrag: Geänderte Zahlen werden direkt angepasst, und für die Sprachen, in denen das falsch sein könnte, schreibt „Mit KI erstellen“ Entwürfe, die du vor dem Annehmen prüfst. „Waise löschen“ entfernt sie endgültig.",
       "why": "Nimm die Zuordnung an, wenn es den Text in anderer Form noch gibt; lösche die Waise, wenn er wirklich weg ist. Bis du annimmst, ändert sich nichts."
     },
     "actions": {

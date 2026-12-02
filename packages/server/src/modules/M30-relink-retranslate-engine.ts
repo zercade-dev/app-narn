@@ -25,6 +25,11 @@
  * the result is measured against it: a reply that rewrote far more than the
  * source edit needed is still stored, with a warning on its quality verdict.
  *
+ * The orphan review uses the same prompt and check in draft mode: a draft run
+ * writes no translation, only each result as a draft on the orphan (see
+ * {@link RelinkRetranslateEngine.enqueueDrafts}), for the person to accept or
+ * edit before the orphan is accepted.
+ *
  * Modeled as a run persisted via the RunStore so it shows up in the Activity
  * tab with progress/cancel/history/cost for free, exactly like M25/M26/M28/M29
  * — all extend the shared {@link BackgroundRunEngine} base (M9/run-engine.ts).
@@ -38,11 +43,13 @@
  * requests.
  */
 import {
+  FREEWAY_MODULE_ID,
   type BatchDispatchOptions,
   type GlobalConfig,
   type GlossaryTerm,
   type LQAIssue,
   type LQAResult,
+  type OrphanAiDraftRecord,
   type Project,
   type RunCharTotals,
   type RunDetailEntry,
@@ -84,8 +91,16 @@ import {
   verifyMaskedTranslation,
 } from './M17-translation-masker.js';
 import { defaultPricingProvider, type PricingProvider } from './M9/usage-pricing.js';
-import { selectCapableModule, type ModuleLogFn } from './M9/module-selection.js';
-import { BackgroundRunEngine, type LoggerLike } from './M9/run-engine.js';
+import {
+  selectCapableModule,
+  selectFreewayBackgroundModule,
+  type ModuleLogFn,
+} from './M9/module-selection.js';
+import { BackgroundRunEngine, type FreewayBatchBinding, type LoggerLike } from './M9/run-engine.js';
+import { FREEWAY_BACKGROUND_RESERVE } from './M32/background-select.js';
+import type { BucketSourceDeps } from './M32/bucket-source.js';
+import type { BucketView } from './M32/types.js';
+import { largeRewriteIssue } from '../services/orphan-drafts.js';
 import { classifyFailure } from './M9/failure-code.js';
 import { assertRunCapacity } from './M9/run-capacity.js';
 
@@ -120,7 +135,10 @@ export interface RelinkRetranslateRequest {
    * Absent: every translated language.
    */
   languages?: string[];
-  /** Explicit module selection; otherwise the cheapest AI-capable module. */
+  /**
+   * Explicit module selection, `freeway` for a free-tier bucket; otherwise
+   * the cheapest AI-capable module.
+   */
   moduleId?: string;
   /** Per-run model override. */
   model?: string;
@@ -130,11 +148,41 @@ export interface RelinkRetranslateRequest {
   verbose?: boolean;
 }
 
+/** Where a draft run puts one entry's results: on this orphan, made from these texts. */
+export interface OrphanDraftTarget {
+  orphanId: string;
+  /** Each language's draft input fingerprint (see `draftInputKey`). */
+  inputKeys: Record<string, string>;
+}
+
+/**
+ * A draft-mode request: `entryId` is the target the orphan would be accepted
+ * onto, `previousTranslations` the orphan's texts and `currentTranslations`
+ * the target's, and `languages` the languages to draft, each of which the
+ * orphan has a text in.
+ */
+export interface RelinkDraftRequest extends RelinkRetranslateRequest {
+  draft: OrphanDraftTarget;
+}
+
+/** Whether a run writes translations or only drafts them onto orphans. */
+type RunMode = 'write' | 'draft';
+
 /** The request fields that pick the run's module; one module serves the whole run. */
 type RelinkModuleOptions = Pick<
   RelinkRetranslateRequest,
   'moduleId' | 'model' | 'reasoningEffort' | 'verbose'
 >;
+
+/** The module a batch dispatches through, and the free-tier bucket it spends against, if any. */
+interface RelinkSelection {
+  module: TranslationModule;
+  moduleId: string;
+  /** The bucket's view, for a Freeway run: its tier is stamped on what the batch writes. */
+  bucket?: BucketView;
+  /** The model the selection pinned, for a Freeway run. */
+  modelId?: string;
+}
 
 interface RelinkRetranslateItem {
   /** Index within the batch (kept for parity with the other item shapes). */
@@ -226,9 +274,6 @@ export const REWRITE_FLOOR = 0.35;
 /** See {@link REWRITE_FLOOR}. */
 export const REWRITE_FACTOR = 3;
 
-/** Check id of the rewrite warning, which this engine adds rather than the LQA pipeline. */
-const MINIMAL_EDIT_CHECK_ID = 'relink-minimal-edit';
-
 /**
  * The warning for a result that rewrote far more of its base translation than
  * the source edit needed (`sourceRatio` is the old → new source edit ratio),
@@ -243,13 +288,7 @@ function largeRewriteWarning(
   if (!base) return undefined;
   const limit = Math.max(REWRITE_FLOOR, REWRITE_FACTOR * sourceRatio);
   if (editRatio(base, translatedText) <= limit) return undefined;
-  return {
-    type: 'large-rewrite',
-    checkId: MINIMAL_EDIT_CHECK_ID,
-    severity: 'warning',
-    detail:
-      'The AI changed much more of this translation than the source edit needed; compare it with the previous version.',
-  };
+  return largeRewriteIssue();
 }
 
 /**
@@ -274,6 +313,26 @@ function retranslateLanguages(entry: StringEntry, only: string[] | undefined): s
         !!rec?.text && lang !== PSEUDO_LANGUAGE_CODE && (!wanted || wanted.has(lang)),
     )
     .map(([lang]) => lang);
+}
+
+/**
+ * The languages one draft request drafts: those of `request.languages` the
+ * orphan has a text in, never the pseudo-test language. The target's own
+ * state is the caller's to check, as the review decides which rows need AI.
+ */
+function draftLanguages(request: RelinkRetranslateRequest): string[] {
+  const previous = request.previousTranslations ?? {};
+  return [...new Set(request.languages ?? [])].filter(
+    (lang) => lang !== PSEUDO_LANGUAGE_CODE && !!previous[lang],
+  );
+}
+
+function moduleOptionsModel(request: RelinkRetranslateRequest): string | undefined {
+  return request.moduleId === FREEWAY_MODULE_ID ? undefined : request.model;
+}
+
+function isDraftRequest(request: RelinkRetranslateRequest): request is RelinkDraftRequest {
+  return (request as Partial<RelinkDraftRequest>).draft !== undefined;
 }
 
 /** Splits items into one batch per entry, keeping first-seen order. */
@@ -393,6 +452,8 @@ export interface RelinkRetranslateEngineDeps {
   logger?: LoggerLike;
   pricing?: PricingProvider;
   lqaGate?: RelinkLqaGate;
+  /** Bucket-source overrides used when a run selects the free-tier target. */
+  freeway?: BucketSourceDeps;
 }
 
 export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetranslateRecord> {
@@ -418,6 +479,8 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
   // below overrides this with the real M10 check; the engine persists the
   // verdict itself.
   private readonly lqaGate: RelinkLqaGate;
+  /** Injected Freeway bucket-source overrides (ledger / status / cloud mode). */
+  private readonly freewayOverrides: BucketSourceDeps;
 
   constructor(deps: RelinkRetranslateEngineDeps = {}) {
     super({
@@ -428,6 +491,7 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
     });
     this.moduleRegistry = deps.moduleRegistry ?? defaultModuleRegistry;
     this.lqaGate = deps.lqaGate ?? (async () => undefined);
+    this.freewayOverrides = deps.freeway ?? {};
     this._stringStore = deps.stringStore;
     this._projectStore = deps.projectStore;
     this._globalConfigStore = deps.globalConfigStore;
@@ -460,13 +524,13 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
   }
 
   /**
-   * Picks the retranslate module/model. Precedence: an explicit request
-   * override, then the cheapest enabled module capable of `retryWithFeedback`
-   * (the AI SDK provider layer's marker for "reads context", present on every
-   * LLM module and absent on classical-MT/QA modules). Throws
-   * RelinkRetranslateNotPossibleError when nothing qualifies.
+   * Picks an enabled module that can AI-retranslate. Precedence: an explicit
+   * request override, then the cheapest enabled module capable of
+   * `retryWithFeedback` (the AI SDK provider layer's marker for "reads
+   * context", present on every LLM module and absent on classical-MT/QA
+   * modules). Throws RelinkRetranslateNotPossibleError when nothing qualifies.
    */
-  private selectModule(
+  private selectRealModule(
     project: Project,
     global: GlobalConfig,
     sessionId: string | undefined,
@@ -476,14 +540,50 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
     return selectCapableModule(this.moduleRegistry, project, global, sessionId, {
       ...(options.moduleId !== undefined ? { requestedId: options.moduleId } : {}),
       ...(options.model ? { requestedModel: options.model } : {}),
+      ...this.selectionOptions(options, logSink),
+      requestedFailLabel: `module "${options.moduleId}" cannot AI-retranslate`,
+    });
+  }
+
+  private selectionOptions(options: RelinkModuleOptions, logSink?: ModuleLogFn) {
+    return {
       ...(options.reasoningEffort ? { requestedEffort: options.reasoningEffort } : {}),
       ...(options.verbose ? { verbose: true } : {}),
       ...(logSink ? { logSink } : {}),
-      capability: (m) => typeof m.retryWithFeedback === 'function',
-      notPossible: (msg) => new RelinkRetranslateNotPossibleError(msg),
-      requestedFailLabel: `module "${options.moduleId}" cannot AI-retranslate`,
+      capability: (m: TranslationModule) => typeof m.retryWithFeedback === 'function',
+      notPossible: (msg: string) => new RelinkRetranslateNotPossibleError(msg),
       noneAvailableMessage: 'no enabled AI-capable module available to retranslate',
-    });
+    };
+  }
+
+  /**
+   * Picks the run's module/model as {@link selectRealModule} does, except
+   * that the free-tier target (`moduleId: 'freeway'`) resolves to a concrete
+   * bucket, as the review engines resolve it. `reserveRequests` is the
+   * reserve the free-tier selector fences: one call per entry.
+   */
+  private async selectModule(
+    project: Project,
+    global: GlobalConfig,
+    sessionId: string | undefined,
+    options: RelinkModuleOptions,
+    logSink: ModuleLogFn | undefined,
+    reserveRequests: number,
+  ): Promise<
+    { module: TranslationModule; moduleId: string } & (
+      | { bucketKey: string; bucket: BucketView; deps: BucketSourceDeps; modelId: string }
+      | { bucketKey?: undefined; bucket?: undefined; deps?: undefined; modelId?: undefined }
+    )
+  > {
+    if (options.moduleId === FREEWAY_MODULE_ID) {
+      return selectFreewayBackgroundModule(this.moduleRegistry, project, global, sessionId, {
+        ...this.selectionOptions(options, logSink),
+        deps: this.freewayOverrides,
+        reserveRequests,
+        noneAvailableMessage: 'no free-tier model is currently available to retranslate',
+      });
+    }
+    return this.selectRealModule(project, global, sessionId, options, logSink);
   }
 
   /**
@@ -496,7 +596,7 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
     const project = await this.projectStore.loadProject(projectId);
     const global = await this.globalConfigStore.load();
     try {
-      this.selectModule(project, global, sessionId, {});
+      this.selectRealModule(project, global, sessionId, {});
       return true;
     } catch (err) {
       if (err instanceof RelinkRetranslateNotPossibleError) return false;
@@ -516,7 +616,7 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
     request: RelinkRetranslateRequest,
     sessionId?: string,
   ): Promise<{ runId: string; total: number; status: RunStatusCode }> {
-    return this.enqueueRequests(projectId, [request], sessionId, 'complete');
+    return this.enqueueRequests(projectId, [request], sessionId, 'complete', 'write');
   }
 
   /**
@@ -535,19 +635,38 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
     requests: RelinkRetranslateRequest[],
     sessionId?: string,
   ): Promise<{ runId: string; total: number; status: RunStatusCode }> {
-    return this.enqueueRequests(projectId, requests, sessionId, 'reject');
+    return this.enqueueRequests(projectId, requests, sessionId, 'reject', 'write');
   }
 
   /**
-   * Behind both {@link enqueue} and {@link enqueueMany}, which differ only in
-   * what an empty scope does: `complete` starts a run that is Completed at once
-   * with no items, `reject` throws before creating one.
+   * Starts ONE draft run for the orphan review: the same prompt, masking and
+   * rewrite check as {@link enqueueMany}, but nothing is written to the
+   * target. Each language's result is stored on its orphan as a draft, with
+   * the module, model and Freeway tier that wrote it and the rewrite warning;
+   * a failed language stores its error. Every language is marked as
+   * generating before the run's first call. Throws
+   * RelinkRetranslateNotPossibleError('nothing to retranslate') when no
+   * request has a language to draft.
+   */
+  async enqueueDrafts(
+    projectId: string,
+    requests: RelinkDraftRequest[],
+    sessionId?: string,
+  ): Promise<{ runId: string; total: number; status: RunStatusCode }> {
+    return this.enqueueRequests(projectId, requests, sessionId, 'reject', 'draft');
+  }
+
+  /**
+   * Behind {@link enqueue}, {@link enqueueMany} and {@link enqueueDrafts}.
+   * An empty scope: `complete` starts a run that is Completed at once with no
+   * items, `reject` throws before creating one.
    */
   private async enqueueRequests(
     projectId: string,
     requests: RelinkRetranslateRequest[],
     sessionId: string | undefined,
     emptyScope: 'complete' | 'reject',
+    mode: RunMode,
   ): Promise<{ runId: string; total: number; status: RunStatusCode }> {
     // Per-tenant run-concurrency cap: refuse before creating the run when the
     // tenant is already at MAX_CONCURRENT_RUNS_PER_TENANT.
@@ -573,7 +692,9 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
       }
       requestsByEntry.set(entry.id, request);
       entriesById.set(entry.id, entry);
-      retranslateLanguages(entry, request.languages).forEach((targetLanguage, i) => {
+      const languages =
+        mode === 'draft' ? draftLanguages(request) : retranslateLanguages(entry, request.languages);
+      languages.forEach((targetLanguage, i) => {
         items.push({ i, entryId: entry.id, targetLanguage });
       });
     }
@@ -595,6 +716,20 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
     // read `sourceLanguage` without a second `loadProject` call per batch —
     // `enqueueBatched` resolves `buildItems` strictly before invoking `dispatch`.
     let loadedProject!: Project;
+    // Set by `selectModule` below, which `enqueueBatched` resolves strictly
+    // before it invokes `dispatch`: the run's current selection, which each
+    // batch copies when it starts, and the free-tier bucket it spends against
+    // (undefined for an ordinary module).
+    let target: RelinkSelection | undefined;
+    let freeway: FreewayBatchBinding | undefined;
+    // Builds a batch's re-route: on a rate-limit exhaustion it re-selects,
+    // then moves BOTH the run (so batches that start later begin on the new
+    // bucket) and that batch's OWN selection copy, as the review engines do.
+    let makeFreewayReroute:
+      ((selection: RelinkSelection) => () => Promise<FreewayBatchBinding | undefined>) | undefined;
+    const moduleOptions: RelinkModuleOptions = requests[0] ?? {};
+    // One provider call per entry, fenced at least at the flat default.
+    const reserveRequests = Math.max(FREEWAY_BACKGROUND_RESERVE, requestsByEntry.size);
 
     return this.enqueueBatched<RelinkRetranslateItem>({
       projectId,
@@ -602,14 +737,50 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
         project: await this.projectStore.loadProject(projectId),
         global: await this.globalConfigStore.load(),
       }),
-      selectModule: (project, global, logSink) =>
-        this.selectModule(project, global, sessionId, requests[0] ?? {}, logSink),
+      selectModule: async (project, global, logSink) => {
+        const select = () =>
+          this.selectModule(project, global, sessionId, moduleOptions, logSink, reserveRequests);
+        const selected = await select();
+        target = {
+          module: selected.module,
+          moduleId: selected.moduleId,
+          ...(selected.bucket ? { bucket: selected.bucket, modelId: selected.modelId } : {}),
+        };
+        if (selected.bucketKey !== undefined) {
+          freeway = { bucketKey: selected.bucketKey, deps: selected.deps };
+          makeFreewayReroute = (selection) => async () => {
+            try {
+              // The struck bucket is cooled before this runs, so the selector
+              // offers a different one (or nothing, and the batch fails).
+              const next = await select();
+              if (next.bucketKey === undefined) return undefined;
+              const binding = { bucketKey: next.bucketKey, deps: next.deps };
+              target = {
+                module: next.module,
+                moduleId: next.moduleId,
+                bucket: next.bucket,
+                modelId: next.modelId,
+              };
+              freeway = binding;
+              Object.assign(selection, target);
+              return binding;
+            } catch (err) {
+              this.logger.warn(`${this.logPrefix}:freeway-reroute-select-failed`, {
+                projectId,
+                error: toErrorMessage(err),
+              });
+              return undefined;
+            }
+          };
+        }
+        return selected;
+      },
       buildItems: async (project) => {
         loadedProject = project;
         return { items, entriesById };
       },
       summary: {
-        kind: 'relink-retranslate',
+        kind: mode === 'draft' ? 'orphan-draft' : 'relink-retranslate',
         relinkRetranslateSummary: { updated: 0, failed: 0 },
         request: { entryIds, targetLanguages, reTranslate: false, pairs },
       },
@@ -624,56 +795,162 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
       batchSize: 1, // unused — customBatchSizeOverride wins; kept for the options type
       customBatchSizeOverride: 0,
       dispatch: ({ runId, module, moduleId, records, batches, dispatchOptions }) => {
-        this.details.set(runId, {
-          pairKeys: new Set(),
-          entries: [],
-          previousValues: [],
-          chars: { inputTotal: 0, inputSource: 0, outputTotal: 0, outputUsed: 0 },
-        });
+        // A draft run writes no translation, so it has nothing to revert and
+        // keeps no run details.
+        if (mode === 'write') {
+          this.details.set(runId, {
+            pairKeys: new Set(),
+            entries: [],
+            previousValues: [],
+            chars: { inputTotal: 0, inputSource: 0, outputTotal: 0, outputUsed: 0 },
+          });
+        }
         const project = loadedProject;
         const batchesByEntry = groupByEntry(batches.flat());
         for (const [entryId, request] of requestsByEntry) {
           const batch = batchesByEntry.get(entryId);
           // An entry with nothing to retranslate has no batch.
           if (!batch) continue;
-          const body = () =>
-            this.processBatch(
+          // Every draft shows as generating before the batch's call, and the
+          // batch writes its results only after that mark has landed.
+          const marked =
+            mode === 'draft' && isDraftRequest(request)
+              ? this.markGenerating(projectId, runId, request, batch, tenant)
+              : Promise.resolve();
+          const body = async () => {
+            await marked;
+            // Read when the batch actually starts (so it begins on whatever
+            // bucket the run is on by then) and COPIED, so a sibling's hop
+            // cannot swap the module out from under it mid-retry.
+            const selection: RelinkSelection = target ? { ...target } : { module, moduleId };
+            return this.processBatch(
               runId,
               projectId,
-              module,
-              moduleId,
+              selection,
               batch,
               request,
               project,
               entriesById,
               records,
               dispatchOptions,
+              mode,
+              freeway,
+              makeFreewayReroute?.(selection),
             );
+          };
           this.queue.add(runId, tenant ? () => runWithTenant(tenant, body) : body);
         }
       },
     });
   }
 
+  /**
+   * Marks a draft request's languages as generating by this run. A failure
+   * (the orphan was accepted or deleted meanwhile, say) is logged; the
+   * batch's own writes then fail and are counted as failures.
+   */
+  private markGenerating(
+    projectId: string,
+    runId: string,
+    request: RelinkDraftRequest,
+    batch: RelinkRetranslateItem[],
+    tenant: ReturnType<typeof getCurrentTenant>,
+  ): Promise<void> {
+    const now = Date.now();
+    const drafts: Record<string, OrphanAiDraftRecord> = {};
+    for (const { targetLanguage } of batch) {
+      drafts[targetLanguage] = {
+        state: 'generating',
+        runId,
+        targetId: request.entryId,
+        inputKey: request.draft.inputKeys[targetLanguage] ?? '',
+        createdAt: now,
+      };
+    }
+    const write = async () => {
+      try {
+        await this.stringStore.updateEntry(projectId, request.draft.orphanId, {
+          orphanAiDrafts: drafts,
+        });
+      } catch (err) {
+        this.logger.warn(`${this.logPrefix}:draft-mark-failed`, {
+          runId,
+          orphanId: request.draft.orphanId,
+          error: toErrorMessage(err),
+        });
+      }
+    };
+    return tenant ? runWithTenant(tenant, write) : write();
+  }
+
+  /** Stores one language's draft result on the orphan. */
+  private async writeDraft(
+    projectId: string,
+    request: RelinkDraftRequest,
+    language: string,
+    draft: Omit<OrphanAiDraftRecord, 'targetId' | 'inputKey' | 'createdAt'>,
+  ): Promise<void> {
+    await this.stringStore.updateEntry(projectId, request.draft.orphanId, {
+      orphanAiDrafts: {
+        [language]: {
+          ...draft,
+          targetId: request.entryId,
+          inputKey: request.draft.inputKeys[language] ?? '',
+          createdAt: Date.now(),
+        },
+      },
+    });
+  }
+
+  /** The model, and for a Freeway run the bucket's tier and key, a draft records. */
+  private servingFacts(
+    selection: RelinkSelection,
+    reportedModel: string | undefined,
+    requestedModel: string | undefined,
+  ): Pick<OrphanAiDraftRecord, 'model' | 'freewayTier' | 'freewayBucketKey'> {
+    const model = reportedModel ?? selection.modelId ?? requestedModel;
+    const bucket = selection.bucket;
+    return {
+      ...(model ? { model } : {}),
+      ...(bucket ? { freewayTier: bucket.qualityTier, freewayBucketKey: bucket.bucketKey } : {}),
+    };
+  }
+
   private async processBatch(
     runId: string,
     projectId: string,
-    module: TranslationModule,
-    moduleId: string,
+    /** Held by reference: a mid-run re-route replaces the module in place. */
+    selection: RelinkSelection,
     batch: RelinkRetranslateItem[],
     request: RelinkRetranslateRequest,
     project: Project,
     entriesById: Map<string, StringEntry>,
     records: RelinkRetranslateRecord[],
     dispatchOptions: BatchDispatchOptions | undefined,
+    mode: RunMode,
+    freeway?: FreewayBatchBinding,
+    freewayReroute?: () => Promise<FreewayBatchBinding | undefined>,
   ): Promise<void> {
     const entry = entriesById.get(request.entryId);
+    const draftRequest = mode === 'draft' && isDraftRequest(request) ? request : undefined;
+    // A draft's "old text" is the orphan's: the target's own text is not what
+    // the draft replaces.
     const oldTextByLanguage = new Map(
       batch.map((item) => [
         item.targetLanguage,
-        entry?.translations[item.targetLanguage]?.text ?? '',
+        draftRequest
+          ? (request.previousTranslations?.[item.targetLanguage] ?? '')
+          : (entry?.translations[item.targetLanguage]?.text ?? ''),
       ]),
     );
+    // Only a free-tier-bound batch has an answer to a typed 429 — the bucket
+    // cool and the one re-route hop — so only it asks the provider layer to
+    // surface one instead of flattening it into per-item error results.
+    const callOptions: BatchDispatchOptions | undefined = freeway
+      ? { ...dispatchOptions, surfaceTypedErrors: true }
+      : dispatchOptions;
+    // The model that answered, as the provider reports it on the call's usage.
+    let reportedModel: string | undefined;
 
     // One context string shared by every job (see buildEditTransferContext).
     // Fallbacks when the route didn't capture pre-relink snapshots: current
@@ -704,9 +981,11 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
 
     await this.runBatchWithUsage<RelinkRetranslateItem, TranslationResult>({
       runId,
-      moduleId,
+      moduleId: selection.moduleId,
       batch,
-      dispatchOptions,
+      dispatchOptions: callOptions,
+      ...(freeway ? { freeway } : {}),
+      ...(freewayReroute ? { freewayReroute } : {}),
       call: (signal) => {
         const jobs: TranslationJob[] = batch.map((item) => ({
           entryId: item.entryId,
@@ -715,11 +994,13 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
           targetLanguage: item.targetLanguage,
           taskInstruction: context,
         }));
-        return module.translate(jobs, signal, dispatchOptions);
+        return selection.module.translate(jobs, signal, callOptions);
       },
       failureKey: (item) => ({ entryId: item.entryId, targetLanguage: item.targetLanguage }),
       usageOf: (result) => result.usage,
       onResult: async (result, status) => {
+        const moduleId = selection.moduleId;
+        reportedModel ??= result.usage?.model;
         const acc = this.details.get(runId);
         if (acc && result.usage) {
           acc.chars.inputTotal += result.usage.promptChars ?? 0;
@@ -745,6 +1026,19 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
             newText: '',
             error: message,
           });
+          if (draftRequest) {
+            await this.writeDraft(projectId, draftRequest, result.targetLanguage, {
+              state: 'failed',
+              runId,
+              moduleId,
+              error: message,
+            }).catch((err: unknown) => {
+              this.logger.warn(`${this.logPrefix}:draft-save-failed`, {
+                runId,
+                error: toErrorMessage(err),
+              });
+            });
+          }
           return;
         }
         // Hold the reply to the source's placeholder inventory and unmask it
@@ -786,6 +1080,71 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
             ? largeRewriteWarning(base, translatedText, sourceRatio)
             : undefined;
         const pairKey = `${result.entryId}\0${result.targetLanguage}`;
+        if (draftRequest) {
+          // A draft whose reply broke the source's placeholders is a failed
+          // draft: the person sees why and the row is carried over for review.
+          const draft: Omit<OrphanAiDraftRecord, 'targetId' | 'inputKey' | 'createdAt'> =
+            maskIssues.length > 0
+              ? {
+                  state: 'failed',
+                  runId,
+                  moduleId,
+                  error: maskIssues.map((issue) => issue.detail).join('; '),
+                }
+              : {
+                  state: 'ready',
+                  runId,
+                  text: translatedText,
+                  moduleId,
+                  ...this.servingFacts(selection, reportedModel, moduleOptionsModel(request)),
+                  ...(rewriteWarning ? { largeRewrite: true as const } : {}),
+                };
+          const ok = await this.writeDraft(projectId, draftRequest, result.targetLanguage, draft)
+            .then(() => true)
+            .catch((err: unknown) => {
+              this.recordFailure(
+                status,
+                { entryId: result.entryId, targetLanguage: result.targetLanguage },
+                toErrorMessage(err),
+                classifyFailure(err),
+              );
+              return false;
+            });
+          const summary = (status.relinkRetranslateSummary ??= { updated: 0, failed: 0 });
+          if (!ok || draft.state === 'failed') {
+            if (ok) {
+              this.recordFailure(
+                status,
+                { entryId: result.entryId, targetLanguage: result.targetLanguage },
+                draft.error ?? 'mask mismatch',
+                'unknown',
+              );
+            }
+            summary.failed++;
+            records.push({
+              entryId: result.entryId,
+              targetLanguage: result.targetLanguage,
+              oldText,
+              newText: '',
+              error: draft.error ?? 'draft not saved',
+            });
+            return;
+          }
+          status.completed++;
+          summary.updated++;
+          records.push({
+            entryId: result.entryId,
+            targetLanguage: result.targetLanguage,
+            oldText,
+            newText: translatedText,
+          });
+          this.logger.info('relink-retranslate:done', {
+            runId,
+            entryId: result.entryId,
+            targetLanguage: result.targetLanguage,
+          });
+          return;
+        }
         if (acc && !acc.pairKeys.has(pairKey)) {
           acc.pairKeys.add(pairKey);
           acc.previousValues.push({
@@ -800,10 +1159,9 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
           });
         }
         try {
-          // No `freewayTier` stamp here: `selectModule` above calls
-          // `selectCapableModule` directly with no `requestedId === FREEWAY_MODULE_ID`
-          // branch (unlike M25/M26/M29), so this engine can never resolve a
-          // Freeway bucket — `moduleId` is always a real registered module id.
+          // A Freeway run stamps the serving bucket's tier and ledger key, as
+          // M9 does, with `moduleId` the instance the bucket dispatched to.
+          const bucket = selection.bucket;
           await this.stringStore.setTranslation(projectId, result.entryId, result.targetLanguage, {
             text: translatedText,
             status: 'translated',
@@ -811,6 +1169,9 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
             timestamp: Date.now(),
             needsReview: true,
             runId,
+            ...(bucket
+              ? { freewayTier: bucket.qualityTier, freewayBucketKey: bucket.bucketKey }
+              : {}),
           });
           // Recompute this language's LQA verdict against the text that was
           // just written — see the RelinkLqaGate doc comment above — and

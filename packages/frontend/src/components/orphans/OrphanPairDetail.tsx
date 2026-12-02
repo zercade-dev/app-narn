@@ -15,14 +15,17 @@ import {
   FileInput,
   History,
   Info,
+  Loader2,
   Pencil,
   Rows2,
+  Sparkles,
   X,
   type LucideIcon,
 } from 'lucide-react';
 import type {
   LanguageProposal,
   OrphanAcceptDecision,
+  OrphanAiDraft,
   OrphanChangeClass,
   OrphanReviewPair,
   NumberChange,
@@ -43,7 +46,12 @@ import { percentFormatter } from './OrphanQueue.js';
 import { OrphanSourceDiff } from './OrphanSourceDiff.js';
 import { OrphanTargetPicker } from './OrphanTargetPicker.js';
 import { OrphanTextDiff } from './OrphanTextDiff.js';
-import { defaultTextFor, hasEmptyText, type OrphanReviewState } from './use-orphan-review.js';
+import {
+  chosenDraft,
+  defaultTextFor,
+  hasEmptyText,
+  type OrphanReviewState,
+} from './use-orphan-review.js';
 
 export interface OrphanPairDetailProps {
   projectId: string;
@@ -51,8 +59,10 @@ export interface OrphanPairDetailProps {
   state: OrphanReviewState;
   /** The Orphans tour holds this orphan: nothing here may accept, delete or re-pair it. */
   held: boolean;
-  /** An AI-capable module is enabled, so an AI pass can run. */
+  /** An AI-capable module is enabled, so AI drafts can be made. */
   aiAvailable: boolean;
+  /** Display names of the modules, by id, for saying which one wrote a draft. */
+  moduleNames?: ReadonlyMap<string, string>;
   /** Receives the pair's actions, so keyboard shortcuts obey the same blocks as the buttons. */
   actionsRef?: Ref<OrphanPairActions>;
 }
@@ -63,7 +73,8 @@ export interface OrphanPairDetailProps {
  */
 export interface OrphanPairActions {
   accept(): void;
-  retranslateAll(): void;
+  /** Starts AI drafts for the rows that need AI. */
+  generate(): void;
   skip(): void;
   /** Opens the delete confirmation. */
   requestDelete(): void;
@@ -71,14 +82,15 @@ export interface OrphanPairActions {
 
 const HEADING = 'mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground';
 
-/** What a row shows: the proposal's verdict, or the person's own edit. */
-type RowVerdict = ProposalVerdict | 'edited';
+/** What a row shows: the proposal's verdict, its AI draft, or the person's own edit. */
+type RowVerdict = ProposalVerdict | 'ai-draft' | 'edited';
 
 /** The order the legend lists the verdicts in. */
 const VERDICT_ORDER: RowVerdict[] = [
   'patched',
   'needs-review',
   'ai',
+  'ai-draft',
   'carried',
   'kept',
   'already-updated',
@@ -90,6 +102,7 @@ const VERDICT_TONE: Record<RowVerdict, string> = {
   patched: 'border-status-pass/40 bg-status-pass/15 text-status-pass',
   'needs-review': 'border-status-warn/40 bg-status-warn/15 text-status-warn',
   ai: 'border-status-info/40 bg-status-info/15 text-status-info',
+  'ai-draft': 'border-status-info/40 bg-status-info/15 text-status-info',
   carried: 'border-border bg-muted text-foreground',
   kept: 'border-dashed border-border bg-transparent text-muted-foreground',
   'already-updated': 'border-dashed border-border bg-transparent text-muted-foreground',
@@ -101,6 +114,7 @@ const VERDICT_DOT: Record<RowVerdict, string> = {
   patched: 'bg-status-pass',
   'needs-review': 'bg-status-warn',
   ai: 'bg-status-info',
+  'ai-draft': 'bg-status-info',
   carried: 'bg-muted-foreground',
   kept: 'border border-dashed border-muted-foreground',
   'already-updated': 'border border-dashed border-muted-foreground',
@@ -109,6 +123,7 @@ const VERDICT_DOT: Record<RowVerdict, string> = {
 
 /** The two verdicts that leave the imported text alone share a colour, and tell apart by icon. */
 const VERDICT_ICON: Partial<Record<RowVerdict, LucideIcon>> = {
+  'ai-draft': Sparkles,
   kept: FileInput,
   'already-updated': CheckCheck,
   edited: Pencil,
@@ -120,12 +135,18 @@ interface RowView {
   reason?: ProposalReason;
   /** A kept row the person switched to the orphan's translation. */
   usesOrphan: boolean;
+  /** The row's AI draft, when its outcome is the AI one and a draft was asked for. */
+  draft?: OrphanAiDraft;
+  /** An AI row without a ready draft: accepting carries the orphan's text over for review. */
+  undrafted?: boolean;
 }
 
 /**
  * A row the person edited reads as their edit. A kept row switched to the
  * orphan's translation reads as the proposal's alternative: what the source
- * change makes of that translation, worked out as for any other row.
+ * change makes of that translation, worked out as for any other row. A row
+ * that needs AI reads as its AI draft once the draft is ready, and as needing
+ * review when making the draft failed.
  */
 function rowView(
   proposal: LanguageProposal,
@@ -136,16 +157,27 @@ function rowView(
   if (decision?.kind === 'text' && decision.edited === true) {
     return { verdict: 'edited', usesOrphan: switchable && orphanChosen };
   }
-  if (!switchable || !orphanChosen || proposal.alternative === undefined) {
-    return { verdict: proposal.verdict, reason: proposal.reason, usesOrphan: false };
-  }
-  const { verdict, reason } = proposal.alternative;
-  return { verdict, reason, usesOrphan: true };
+  const usesOrphan = switchable && orphanChosen && proposal.alternative !== undefined;
+  const { verdict, reason } = usesOrphan ? proposal.alternative! : proposal;
+  const view: RowView = { verdict, reason, usesOrphan };
+  if (verdict !== 'ai') return view;
+  const draft = chosenDraft(proposal, orphanChosen);
+  if (draft !== undefined) view.draft = draft;
+  // An unedited ready draft is what the accept writes (edits returned above).
+  if (draft?.state === 'ready') return { ...view, verdict: 'ai-draft', reason: undefined };
+  if (draft?.state === 'failed') return { ...view, verdict: 'needs-review', undrafted: true };
+  return draft?.state === 'generating' ? view : { ...view, undrafted: true };
 }
 
-/** The text a row ends up with as far as it is known now; null when the AI pass will write it. */
+/**
+ * The text a row ends up with as far as it is known now; null while its AI
+ * draft is being made, and the orphan's text, carried over for review, for an
+ * AI row without a draft.
+ */
 function shownText(proposal: LanguageProposal, view: RowView, edit: string | undefined) {
   if (edit !== undefined) return edit;
+  if (view.verdict === 'ai-draft') return view.draft?.text ?? '';
+  if (view.undrafted === true) return proposal.orphanText;
   if (view.verdict === 'ai') return null;
   if (view.usesOrphan) return proposal.alternative?.text ?? proposal.orphanText;
   return proposal.proposedText;
@@ -376,18 +408,27 @@ function ProposalRow({
       />
     );
   } else if (text === null) {
-    // The AI pass writes this one: the old translation goes, the AI's replaces it.
+    // The AI draft is being made.
+    shown = (
+      <p
+        className="inline-flex items-center gap-1.5 text-xs italic text-muted-foreground"
+        data-testid={`orphan-draft-generating-${language}`}
+      >
+        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+        {t('detail.draftGenerating')}
+      </p>
+    );
+  } else if (view.undrafted === true && edit === undefined) {
+    // No AI draft: accepting carries the orphan's text over for review.
     shown = (
       <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
-        {proposal.orphanText !== '' && (
-          <>
-            <span className="sr-only">{t('detail.diff.was')} </span>
-            <del className="rounded-sm bg-status-fail/15 px-0.5 text-status-fail line-through">
-              {proposal.orphanText}
-            </del>{' '}
-          </>
-        )}
-        <span className="text-xs italic text-muted-foreground">{t('detail.aiWrites')}</span>
+        {text}{' '}
+        <span
+          className="text-xs italic text-muted-foreground"
+          data-testid={`orphan-no-draft-${language}`}
+        >
+          {t('detail.noDraft')}
+        </span>
       </p>
     );
   } else if (text === '') {
@@ -552,7 +593,7 @@ function DisabledReason({
   return (
     <Tooltip>
       <TooltipTrigger
-        render={<span className="inline-flex" data-testid="orphan-retranslate-reason" />}
+        render={<span className="inline-flex" data-testid="orphan-generate-reason" />}
       >
         {children}
       </TooltipTrigger>
@@ -595,7 +636,7 @@ function VerdictLegend({
  * The active pair of the orphan review: how the source text changed, the
  * entry the orphan became with a control to pick another, one row per
  * language with the orphan's translation, the proposed one and its verdict,
- * and the pair's actions. Accept, re-translate and delete go through the
+ * and the pair's actions. Accept, AI drafts and delete go through the
  * review state; delete asks first.
  */
 export function OrphanPairDetail({
@@ -604,6 +645,7 @@ export function OrphanPairDetail({
   state,
   held,
   aiAvailable,
+  moduleNames,
   actionsRef,
 }: Readonly<OrphanPairDetailProps>) {
   const { t, i18n } = useTranslation('orphans');
@@ -630,6 +672,7 @@ export function OrphanPairDetail({
   const verdictLabel: Record<RowVerdict, string> = {
     patched: t('detail.verdicts.patched'),
     ai: t('detail.verdicts.ai'),
+    'ai-draft': t('detail.verdicts.aiDraft'),
     carried: t('detail.verdicts.carried'),
     kept: t('detail.verdicts.kept'),
     'needs-review': t('detail.verdicts.needsReview'),
@@ -640,6 +683,7 @@ export function OrphanPairDetail({
   const verdictHint: Partial<Record<RowVerdict, string>> = {
     patched: t('detail.verdictHints.patched'),
     ai: t('detail.verdictHints.ai'),
+    'ai-draft': t('detail.verdictHints.aiDraft'),
     carried: t('detail.verdictHints.carried'),
     kept: t('detail.verdictHints.kept'),
     'already-updated': t('detail.verdictHints.alreadyUpdated'),
@@ -665,25 +709,37 @@ export function OrphanPairDetail({
 
   const decisions = state.decisionsFor(pair);
   // The server refuses an accept that would write an empty text, so the
-  // buttons wait while the accept they start would write one.
+  // button waits while the accept it starts would write one.
   const acceptBlocked = hasEmptyText(decisions);
-  const retranslateDecisions = state.decisionsFor(pair, { retranslateAll: true });
-  const retranslateEmpty = hasEmptyText(retranslateDecisions);
-  // Every language keeps its own text, so there is nothing for the AI to write.
-  const retranslateNothing = !Object.values(retranslateDecisions).some(
-    (decision) => decision.kind === 'ai',
-  );
-  const retranslateBlocked = retranslateEmpty || retranslateNothing;
+  const draftLanguages = state.draftLanguagesFor(pair);
   const edits = state.edits[id];
+  const orphanChosen = state.useOrphanFor[id];
+  const chosenFor = (language: string) =>
+    state.orphanWinsDefault || (orphanChosen?.has(language) ?? false);
+  const generating = pair.proposals.some(
+    (proposal) => chosenDraft(proposal, chosenFor(proposal.language))?.state === 'generating',
+  );
 
   const canAccept = target !== undefined && !held && !changing && !acceptBlocked;
-  const canRetranslate =
-    target !== undefined && !held && !changing && aiAvailable && !retranslateBlocked;
-  // Why re-translating is off, when the pair itself is the reason.
-  let retranslateOff: string | undefined;
-  if (!aiAvailable) retranslateOff = t('detail.retranslateOff.noAi');
-  else if (retranslateNothing) retranslateOff = t('detail.retranslateOff.nothing');
-  else if (retranslateEmpty) retranslateOff = t('detail.retranslateOff.emptyText');
+  const canGenerate =
+    target !== undefined && !held && !changing && aiAvailable && draftLanguages.length > 0;
+  // Why generating is off, when the pair itself is the reason.
+  let generateOff: string | undefined;
+  if (!aiAvailable) generateOff = t('detail.generateOff.noAi');
+  else if (draftLanguages.length === 0) {
+    generateOff = generating ? t('detail.generateOff.generating') : t('detail.generateOff.nothing');
+  }
+  // Who wrote a draft, for its badge: the module and model, through Freeway when it was.
+  const draftHint = (draft: OrphanAiDraft | undefined): string | undefined => {
+    if (draft?.moduleId === undefined) return undefined;
+    const name = moduleNames?.get(draft.moduleId) ?? draft.moduleId;
+    const source = draft.model === undefined ? name : `${name} · ${draft.model}`;
+    const by =
+      draft.freewayTier === undefined
+        ? t('detail.draftBy', { source })
+        : t('detail.draftByFreeway', { source });
+    return draft.largeRewrite === true ? `${by} ${t('detail.draftLargeRewrite')}` : by;
+  };
   const setView = useViewStore((s) => s.setView);
   const layoutSetting = useUiSettings((s) => s.orphanDiffLayout);
   const layout: OrphanDiffLayout = layoutSetting === 'separate' ? 'separate' : 'inline';
@@ -691,8 +747,8 @@ export function OrphanPairDetail({
     accept: () => {
       if (canAccept) void state.accept(id);
     },
-    retranslateAll: () => {
-      if (canRetranslate) void state.accept(id, { retranslateAll: true });
+    generate: () => {
+      if (canGenerate) void state.generate(id);
     },
     skip: () => {
       if (!held) state.skip(id);
@@ -709,9 +765,8 @@ export function OrphanPairDetail({
   } else if (pair.proposals.length === 0) {
     translations = <p className="text-sm text-muted-foreground">{t('queue.noTranslations')}</p>;
   } else {
-    const orphanChosen = state.useOrphanFor[id];
     const rows = pair.proposals.map((proposal) => {
-      const chosen = state.orphanWinsDefault || (orphanChosen?.has(proposal.language) ?? false);
+      const chosen = chosenFor(proposal.language);
       return {
         proposal,
         chosen,
@@ -740,25 +795,33 @@ export function OrphanPairDetail({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map(({ proposal, chosen, view }) => (
-              <ProposalRow
-                // Per pair, so an editor left open never carries over to the next pair.
-                key={`${id}:${proposal.language}`}
-                proposal={proposal}
-                view={view}
-                verdictLabel={verdictLabel[view.verdict]}
-                reason={view.reason === undefined ? undefined : reasonLabel[view.reason]}
-                hint={view.reason === undefined ? verdictHint[view.verdict] : undefined}
-                edit={edits?.[proposal.language]}
-                editorDefault={defaultTextFor(proposal, chosen)}
-                numberChanges={pair.numberChanges}
-                layout={layout}
-                useOrphanLabel={useOrphanLabel[pair.changeClass ?? 'text']}
-                toggleLocked={state.orphanWinsDefault}
-                onEdit={(text) => state.setEdit(id, proposal.language, text)}
-                onToggle={() => state.toggleUseOrphan(id, proposal.language)}
-              />
-            ))}
+            {rows.map(({ proposal, chosen, view }) => {
+              // A failed draft says why it failed where the reason would be.
+              const failed = view.draft?.state === 'failed' && view.verdict === 'needs-review';
+              let reason = view.reason === undefined ? undefined : reasonLabel[view.reason];
+              if (failed) reason = view.draft?.error ?? t('detail.draftFailed');
+              let hint = reason === undefined ? verdictHint[view.verdict] : undefined;
+              if (view.verdict === 'ai-draft') hint = draftHint(view.draft) ?? hint;
+              return (
+                <ProposalRow
+                  // Per pair, so an editor left open never carries over to the next pair.
+                  key={`${id}:${proposal.language}`}
+                  proposal={proposal}
+                  view={view}
+                  verdictLabel={verdictLabel[view.verdict]}
+                  reason={reason}
+                  hint={hint}
+                  edit={edits?.[proposal.language]}
+                  editorDefault={defaultTextFor(proposal, chosen)}
+                  numberChanges={pair.numberChanges}
+                  layout={layout}
+                  useOrphanLabel={useOrphanLabel[pair.changeClass ?? 'text']}
+                  toggleLocked={state.orphanWinsDefault}
+                  onEdit={(text) => state.setEdit(id, proposal.language, text)}
+                  onToggle={() => state.toggleUseOrphan(id, proposal.language)}
+                />
+              );
+            })}
           </TableBody>
         </Table>
       </>
@@ -862,16 +925,17 @@ export function OrphanPairDetail({
               {t('detail.actions.accept')}
               <Kbd>↵</Kbd>
             </Button>
-            <DisabledReason reason={canRetranslate ? undefined : retranslateOff}>
+            <DisabledReason reason={canGenerate ? undefined : generateOff}>
               <Button
                 size="sm"
                 variant="outline"
-                onClick={actions.retranslateAll}
-                disabled={!canRetranslate}
+                onClick={actions.generate}
+                disabled={!canGenerate}
                 aria-keyshortcuts="R"
-                data-testid={`orphan-retranslate-${id}`}
+                data-testid={`orphan-generate-${id}`}
               >
-                {t('detail.actions.retranslateAll')}
+                <Sparkles aria-hidden="true" />
+                {t('detail.actions.generate')}
                 <Kbd>R</Kbd>
               </Button>
             </DisabledReason>

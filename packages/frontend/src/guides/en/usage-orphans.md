@@ -20,9 +20,10 @@ The import itself changes nothing here: every pairing and every proposed transla
 Select an orphan to see its pair: the source change, the entry it became, with **change** to pick another, and one row per language. Each row shows the text the language will have after you accept, marked against the orphan's translation the same way as the source change. The color of the language badge says what will happen to the translation; hover over the badge to read it, with the reason where there is one:
 
 * **patched** (green): the new number is written into the existing translation, in the style that translation already uses.
-* **AI pass** (blue): AI updates the translation when you accept. This happens when the wording changed, and when a plain number swap could be wrong, for example because the number is written as a word or the new number needs a different plural form.
+* **needs AI** (blue): the translation needs AI, because the wording changed or a plain number swap could be wrong, for example because the number is written as a word or the new number needs a different plural form. **Generate with AI** drafts it; without a draft, accepting carries the old translation over marked for review. While a draft is being made the row shows a spinner, and if it fails the info icon says why.
+* **AI draft** (blue): AI has drafted the updated translation, marked against the old one like the other rows. Hover over the badge to see which module and model wrote it. Accepting saves it as an AI translation; a draft that rewrote much more than the source edit needed carries a warning and stays marked for review. Change it with the pencil and it is saved as your manual translation instead.
 * **carried over** (gray): the translation moves across unchanged.
-* **kept from import** (outlined): the entry it became already has its own, different translation, and that one stays. Hover over the text to see that it came from the import. The clock button next to the pencil switches the row to the orphan's translation instead, updated for the new numbers the same way as the other rows, or sent to AI when that could be wrong.
+* **kept from import** (outlined): the entry it became already has its own, different translation, and that one stays. Hover over the text to see that it came from the import. The clock button next to the pencil switches the row to the orphan's translation instead, updated for the new numbers the same way as the other rows, or left for an AI draft when that could be wrong.
 * **needs review** (amber): AI cannot run for this language (no AI module is enabled, or the entry is marked as not needing translation), so the orphan's translation is carried over and marked for review. When only the plural form is in doubt, the new number is already written in, so you only fix the words around it. The info icon next to the badge says why a row needs a look.
 * **already updated in import** (outlined): the entry it became already has the updated translation.
 * **edited**: you changed the text yourself.
@@ -30,22 +31,23 @@ Select an orphan to see its pair: the source change, the entry it became, with *
 Use the pencil on any row to change its text before you accept, even a translation kept from the import; `Escape` cancels the edit, and your edit counts as a manual translation. Patched and carried-over text keeps the tag of whoever wrote it: a manual translation stays manual, an AI translation stays AI, and a reviewed one stays reviewed. The toggle beside **Translations** shows each change inline or puts the old translation on its own line above the new one; this browser remembers your choice. When no AI module is enabled, a note above the translations says so and links to **Global Config**.
 
 * **Accept** (`Enter`) applies the proposals and removes the orphan. The orphan's categories, tone and other details are copied to the entry it became wherever that entry has none, and the old text stays in that entry's version history, where you can restore it.
-* **Re-translate all with AI** (`R`) sends every language to AI instead.
+* **Generate with AI** (`R`) drafts every row of this orphan that needs AI. Nothing is saved until you accept, and a draft is dropped when the orphan or the texts it was made from change.
 * **Skip** (`S`) leaves the orphan for later. `J` and `K`, or the arrow keys, move through the queue.
 * **Delete orphan** (`Delete`) removes the orphan and its translations for good, after a confirmation.
-* **Accept all number-only** accepts the whole Numbers only group at once. Its tooltip says how many translations will be patched and how many go to AI.
+* **Accept all number-only** accepts the whole Numbers only group at once. Its tooltip says how many translations will be patched, how many AI drafts will be saved and how many languages are carried over for review.
+* **Generate AI drafts** drafts the rows that need AI and have no draft yet, for every orphan or only the ticked ones.
 * **Delete all unmatched** deletes the No match group after a confirmation. Orphans that are not paired yet are never included.
 * Tick orphans to use **Delete selected**, or **Refresh** the queue. The header buttons show icons only: hover over one to see its name.
-* **AI options** sets the module, model and reasoning effort for every AI pass started here. The gear button holds two settings: **AI-review patched translations** has AI review the patched translations each time you accept, and **Orphan text wins by default** starts every row kept from the import with the orphan's translation instead.
+* **AI options** sets the module, model and reasoning effort for the AI drafts and AI reviews started here. When NARN Freeway is available it is the default, and it picks a free model for each run. The gear button holds two settings: **AI-review patched translations** has AI review the patched translations each time you accept, and **Orphan text wins by default** starts every row kept from the import with the orphan's translation instead.
 
-AI keeps the existing translation's wording and tone and changes only what the new source requires. It runs in the background and shows in the **Activity** tab. Its results are marked for review, and a result that rewrote much more than needed also carries a warning.
+AI keeps the existing translation's wording and tone and changes only what the new source requires. Drafts run in the background, show in the **Activity** tab and appear in their rows when ready. They are saved with the orphan, so they survive a reload, and nothing reaches the entry until you accept.
 
 ## Workflow
 
 1. Re-import your source CSV from the **Data** tab. The import result says how many entries were orphaned, with a short breakdown, and **Review orphans** opens this tab. While orphans are waiting, the Orphans tab shows their count in the sidebar.
 2. Start with **Numbers only**: check a pair or two, then use **Accept all number-only**.
-3. Go through **Text changed**: check that each orphan is paired with the right entry, use **change** if it is not, then **Accept**.
+3. Go through **Text changed**: check that each orphan is paired with the right entry, use **change** if it is not, then **Generate with AI**, check the drafts and **Accept**.
 4. In **No match**, pick an entry with **change** when the text still exists in another form, and remove the rest with **Delete all unmatched**.
-5. When the AI pass is done, filter the **Translations** tab by **Needs review** to check what it changed.
+5. Filter the **Translations** tab by **Needs review** to check the translations that were carried over, and any AI draft that rewrote more than needed.
 
 When the queue is empty, every imported entry matches the current project — nothing is orphaned.

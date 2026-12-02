@@ -42,6 +42,9 @@ export const RAW_ONLY_KEYS: ReadonlySet<string> = new Set<string>([
   'glossary-gen:cancelled-usage-update-failed',
   'glossary-gen:save-empty-suggestions-failed',
   'relink-retranslate:details-save-failed',
+  'relink-retranslate:freeway-reroute-select-failed',
+  'relink-retranslate:draft-mark-failed',
+  'relink-retranslate:draft-save-failed',
 
   'translation:progress',
   'translation:store-update-failed',

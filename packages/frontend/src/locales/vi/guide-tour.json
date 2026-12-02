@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "Bạn có thể làm gì với mục mồ côi",
-      "what": "“Chấp nhận” chuyển bản dịch của nó sang mục mà nó đã trở thành: mỗi ngôn ngữ được thay số, gửi cho AI hoặc chuyển sang nguyên văn, đúng như hàng của ngôn ngữ đó ghi. Nếu không có mục khớp, như ở đây, trước hết hãy chọn mục mà nó đã trở thành bằng “đổi”, rồi chấp nhận. “Xóa mục mồ côi” loại bỏ nó vĩnh viễn.",
+      "what": "“Chấp nhận” chuyển bản dịch của nó sang mục mà nó đã trở thành: mỗi ngôn ngữ được thay số, lấy từ bản nháp AI hoặc chuyển sang nguyên văn, đúng như hàng của ngôn ngữ đó ghi. Nếu không có mục khớp, như ở đây, trước hết hãy chọn mục mà nó đã trở thành bằng “đổi”, rồi chấp nhận. “Xóa mục mồ côi” loại bỏ nó vĩnh viễn.",
       "why": "Đừng dùng chúng với mục này: hướng dẫn sẽ đưa nó trở lại ở bước tiếp theo."
     },
     "recover": {
@@ -567,7 +567,7 @@
     },
     "explain-options": {
       "title": "Chấp nhận hoặc xóa",
-      "what": "“Chấp nhận” chuyển bản dịch của một mục mồ côi sang mục mà nó đã trở thành: con số thay đổi được thay ngay tại chỗ, và chỉ những ngôn ngữ mà cách đó có thể sai mới được gửi cho AI. “Xóa mục mồ côi” loại bỏ mục mồ côi vĩnh viễn.",
+      "what": "“Chấp nhận” chuyển bản dịch của một mục mồ côi sang mục mà nó đã trở thành: con số thay đổi được thay ngay tại chỗ, còn với những ngôn ngữ mà cách đó có thể sai, “Tạo bằng AI” viết bản nháp để bạn kiểm tra trước khi chấp nhận. “Xóa mục mồ côi” loại bỏ mục mồ côi vĩnh viễn.",
       "why": "Chấp nhận khi văn bản vẫn còn ở dạng khác; xóa khi nó thật sự không còn. Không có gì thay đổi cho đến khi bạn chấp nhận."
     },
     "actions": {

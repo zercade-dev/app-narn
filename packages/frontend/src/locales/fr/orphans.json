@@ -12,15 +12,20 @@
     "progress_one": "{{count}} orphelin · traités : {{handled}}",
     "progress_other": "{{count}} orphelins · traités : {{handled}}",
     "acceptAll": "Accepter tous les changements de nombres ({{count}})",
-    "acceptAllHint": "{{patched}}, {{ai}}",
-    "acceptAllHintNoAi": "{{patched}} ; {{ai}}",
+    "acceptAllHint": "{{patched}} ; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} et {{drafts}} ; {{flagged}}",
     "acceptAllPatches_one": "ajuste {{count}} traduction",
     "acceptAllPatches_other": "ajuste {{count}} traductions",
-    "acceptAllSendsToAi_one": "envoie {{count}} à l’IA",
-    "acceptAllSendsToAi_other": "envoie {{count}} à l’IA",
+    "acceptAllWritesDrafts_one": "écrit {{count}} brouillon IA",
+    "acceptAllWritesDrafts_other": "écrit {{count}} brouillons IA",
     "acceptAllCarriedForReview_one": "{{count}} langue sera transférée et marquée à réviser",
     "acceptAllCarriedForReview_other": "{{count}} langues seront transférées et marquées à réviser",
     "deleteUnmatched": "Supprimer les orphelins sans correspondance ({{count}})",
+    "generateAll_one": "Générer des brouillons IA pour {{count}} orphelin",
+    "generateAll_other": "Générer des brouillons IA pour {{count}} orphelins",
+    "generateSelected_one": "Générer des brouillons IA pour {{count}} orphelin sélectionné",
+    "generateSelected_other": "Générer des brouillons IA pour {{count}} orphelins sélectionnés",
+    "generateHint": "Rédige les lignes qui demandent l’IA et n’ont pas encore de brouillon. Rien n’est enregistré avant que vous acceptiez.",
     "aiReviewPatched": "Revue IA des traductions ajustées",
     "orphanWins": "Le texte de l’orphelin l’emporte par défaut"
   },
@@ -30,7 +35,8 @@
     "model": "Modèle",
     "reasoningEffort": "Effort de raisonnement",
     "modulePlaceholder": "Sélectionnez un module…",
-    "noModules": "Aucun module compatible IA n’est activé — activez-en un dans les paramètres globaux pour utiliser la retraduction par IA."
+    "noModules": "Aucun module compatible IA n’est activé — activez-en un dans les paramètres globaux pour générer des brouillons IA.",
+    "freewayHint": "NARN Freeway choisit un modèle gratuit pour chaque exécution — aucun choix de modèle ni d’effort de raisonnement n’est nécessaire."
   },
   "settings": {
     "label": "Paramètres de la revue",
@@ -61,9 +67,11 @@
     "bulkDeleted": "{{count}} orphelins supprimés",
     "relinked": "Traductions déplacées",
     "candidatesError": "Impossible de charger les entrées candidates",
-    "aiRetranslateStarted": "Retraduction IA démarrée — voir l’onglet Activité",
-    "aiRetranslateSkipped": "Accepté, mais non retraduit : cette entrée est ignorée ou marquée comme n’ayant pas besoin de traduction. Les traductions concernées restent marquées à réviser",
-    "aiRetranslateUnavailable": "Accepté, mais la retraduction IA n’a pas pu démarrer ; les traductions concernées restent marquées à réviser",
+    "draftsStarted_one": "Génération de brouillons IA pour {{count}} orphelin — voir l’onglet Activité",
+    "draftsStarted_other": "Génération de brouillons IA pour {{count}} orphelins — voir l’onglet Activité",
+    "draftsNotStarted": "Les brouillons IA n’ont pas pu démarrer. Vérifiez les options IA et réessayez.",
+    "draftsSomeNotStarted": "Certains brouillons IA n’ont pas pu démarrer ; ces lignes restent inchangées.",
+    "draftsError": "Échec du lancement des brouillons IA",
     "acceptError": "Impossible d’accepter l’orphelin",
     "changeTargetError": "Impossible de changer d’entrée cible",
     "reviewStale": "Cet orphelin ou son entrée cible a changé ; la liste a été rechargée",
@@ -71,8 +79,7 @@
     "bulkAccepted_other": "{{count}} orphelins acceptés",
     "bulkAcceptFailed_one": "{{count}} orphelin n’a pas pu être accepté ; la liste a été rechargée",
     "bulkAcceptFailed_other": "{{count}} orphelins n’ont pas pu être acceptés ; la liste a été rechargée",
-    "aiReviewStarted": "Revue IA démarrée — voir l’onglet Activité",
-    "aiRetranslateNotStarted": "La retraduction IA n’a pas pu démarrer ; les traductions concernées sont marquées à réviser"
+    "aiReviewStarted": "Revue IA démarrée — voir l’onglet Activité"
   },
   "queue": {
     "label": "File des orphelins",
@@ -99,7 +106,12 @@
       "numbers": "Utiliser plutôt l’ancienne traduction, mise à jour avec les nouveaux nombres",
       "text": "Utiliser plutôt l’ancienne traduction, mise à jour pour la nouvelle formulation"
     },
-    "aiWrites": "L’IA écrit la nouvelle traduction quand vous acceptez",
+    "draftGenerating": "Génération du brouillon IA…",
+    "noDraft": "Pas encore de brouillon IA : accepter transfère ce texte et le marque à réviser",
+    "draftFailed": "le brouillon IA n’a pas pu être créé",
+    "draftBy": "Écrit par {{source}}.",
+    "draftByFreeway": "Écrit par {{source}} via NARN Freeway.",
+    "draftLargeRewrite": "Il modifie bien plus que ne l’exigeait la modification de la source, il reste donc marqué à réviser.",
     "noAiNotice": "Aucun module IA n’est activé, donc les lignes qui demandent l’IA sont transférées et marquées à réviser.",
     "noAiNoticeLink": "Ouvrir la configuration globale",
     "legend": "Signification des couleurs",
@@ -114,7 +126,8 @@
     "deleteKey": "Suppr",
     "verdicts": {
       "patched": "ajustée",
-      "ai": "passe IA",
+      "ai": "demande l’IA",
+      "aiDraft": "brouillon IA",
       "carried": "transférée",
       "kept": "conservée de l’import",
       "needsReview": "à réviser",
@@ -123,7 +136,8 @@
     },
     "verdictHints": {
       "patched": "Les nouveaux nombres sont écrits dans l’ancienne traduction",
-      "ai": "L’IA met à jour l’ancienne traduction pour le nouveau texte source",
+      "ai": "« Générer avec l’IA » rédige la mise à jour ; sans brouillon, accepter transfère l’ancienne traduction et la marque à réviser",
+      "aiDraft": "Accepter enregistre ce brouillon IA comme traduction IA",
       "carried": "L’ancienne traduction est transférée sans changement",
       "kept": "Le fichier importé a sa propre traduction, qui est conservée",
       "alreadyUpdated": "Le fichier importé a déjà cette traduction avec les nouveaux nombres",
@@ -158,14 +172,14 @@
     },
     "actions": {
       "accept": "Accepter",
-      "retranslateAll": "Tout retraduire avec l’IA",
+      "generate": "Générer avec l’IA",
       "skip": "Passer",
       "delete": "Supprimer l’orphelin"
     },
-    "retranslateOff": {
-      "noAi": "Aucun module IA n’est activé. Activez-en un dans la configuration globale pour retraduire avec l’IA.",
-      "nothing": "Chaque langue garde la traduction importée, l’IA n’a donc rien à écrire.",
-      "emptyText": "Une traduction modifiée est vide."
+    "generateOff": {
+      "noAi": "Aucun module IA n’est activé. Activez-en un dans la configuration globale pour générer des brouillons IA.",
+      "nothing": "Aucune ligne ne demande l’IA ici, il n’y a donc rien à rédiger.",
+      "generating": "Les brouillons IA de cet orphelin sont en cours de génération."
     }
   }
 }

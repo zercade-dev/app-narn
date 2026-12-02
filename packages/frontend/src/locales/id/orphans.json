@@ -11,12 +11,15 @@
   "header": {
     "progress_other": "{{count}} entri yatim · {{handled}} selesai",
     "acceptAll": "Terima semua perubahan angka ({{count}})",
-    "acceptAllHint": "{{patched}}, {{ai}}",
-    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} dan {{drafts}}; {{flagged}}",
     "acceptAllPatches_other": "mengganti angka di {{count}} terjemahan",
-    "acceptAllSendsToAi_other": "mengirim {{count}} ke AI",
+    "acceptAllWritesDrafts_other": "menulis {{count}} draf AI",
     "acceptAllCarriedForReview_other": "{{count}} bahasa akan dibawa apa adanya dan ditandai perlu ditinjau",
     "deleteUnmatched": "Hapus semua yang tidak cocok ({{count}})",
+    "generateAll_other": "Buat draf AI untuk {{count}} entri yatim",
+    "generateSelected_other": "Buat draf AI untuk {{count}} entri yatim yang dipilih",
+    "generateHint": "Membuat draf untuk baris yang memerlukan AI dan belum punya draf. Tidak ada yang disimpan sampai Anda menerima.",
     "aiReviewPatched": "Tinjauan AI atas terjemahan yang angkanya diganti",
     "orphanWins": "Teks entri yatim diutamakan secara default"
   },
@@ -26,7 +29,8 @@
     "model": "Model",
     "reasoningEffort": "Upaya penalaran",
     "modulePlaceholder": "Pilih modul…",
-    "noModules": "Tidak ada modul berkemampuan AI yang aktif — aktifkan satu di Konfigurasi Global untuk memakai penerjemahan ulang AI."
+    "noModules": "Tidak ada modul berkemampuan AI yang aktif — aktifkan satu di Konfigurasi Global untuk membuat draf AI.",
+    "freewayHint": "NARN Freeway memilih model gratis untuk setiap proses — tidak perlu memilih model atau upaya penalaran."
   },
   "settings": {
     "label": "Pengaturan peninjauan",
@@ -54,16 +58,16 @@
     "bulkDeleted": "{{count}} entri yatim dihapus",
     "relinked": "Terjemahan dipindahkan",
     "candidatesError": "Gagal memuat kandidat penghubungan ulang",
-    "aiRetranslateStarted": "Penerjemahan ulang AI dimulai — lihat tab Aktivitas",
-    "aiRetranslateSkipped": "Sudah diterima, tetapi tidak diterjemahkan ulang: entri ini diabaikan atau ditandai tidak perlu diterjemahkan. Terjemahan yang terdampak tetap ditandai perlu ditinjau",
-    "aiRetranslateUnavailable": "Sudah diterima, tetapi penerjemahan ulang AI tidak bisa dimulai; terjemahan yang terdampak tetap ditandai perlu ditinjau",
+    "draftsStarted_other": "Membuat draf AI untuk {{count}} entri yatim — lihat tab Aktivitas",
+    "draftsNotStarted": "Draf AI tidak dapat dimulai. Periksa opsi AI lalu coba lagi.",
+    "draftsSomeNotStarted": "Sebagian draf AI tidak dapat dimulai; baris tersebut tetap seperti semula.",
+    "draftsError": "Gagal memulai draf AI",
     "acceptError": "Gagal menerima entri yatim",
     "changeTargetError": "Gagal mengganti entri tujuan",
     "reviewStale": "Entri yatim ini atau entri tujuannya berubah; daftar dimuat ulang",
     "bulkAccepted_other": "{{count}} entri yatim diterima",
     "bulkAcceptFailed_other": "{{count}} entri yatim tidak bisa diterima; daftar dimuat ulang",
-    "aiReviewStarted": "Tinjauan AI dimulai — lihat tab Aktivitas",
-    "aiRetranslateNotStarted": "Penerjemahan ulang AI tidak bisa dimulai; terjemahan yang terdampak ditandai perlu ditinjau"
+    "aiReviewStarted": "Tinjauan AI dimulai — lihat tab Aktivitas"
   },
   "queue": {
     "label": "Antrean entri yatim",
@@ -90,7 +94,12 @@
       "numbers": "Pakai terjemahan lama sebagai gantinya, diperbarui dengan angka baru",
       "text": "Pakai terjemahan lama sebagai gantinya, diperbarui untuk kalimat baru"
     },
-    "aiWrites": "AI menulis terjemahan baru saat Anda menerima",
+    "draftGenerating": "Membuat draf AI…",
+    "noDraft": "Belum ada draf AI: saat diterima, teks ini dibawa apa adanya dan ditandai perlu ditinjau",
+    "draftFailed": "draf AI tidak dapat dibuat",
+    "draftBy": "Ditulis oleh {{source}}.",
+    "draftByFreeway": "Ditulis oleh {{source}} melalui NARN Freeway.",
+    "draftLargeRewrite": "Draf ini mengubah jauh lebih banyak daripada yang diperlukan perubahan sumber, jadi tetap ditandai perlu ditinjau.",
     "noAiNotice": "Tidak ada modul AI yang aktif, jadi baris yang memerlukan AI dibawa apa adanya dan ditandai perlu ditinjau.",
     "noAiNoticeLink": "Buka Konfigurasi Global",
     "legend": "Arti warna",
@@ -105,7 +114,8 @@
     "deleteKey": "Del",
     "verdicts": {
       "patched": "angka diganti",
-      "ai": "lintasan AI",
+      "ai": "perlu AI",
+      "aiDraft": "draf AI",
       "carried": "dibawa apa adanya",
       "kept": "dipertahankan dari impor",
       "needsReview": "perlu ditinjau",
@@ -114,7 +124,8 @@
     },
     "verdictHints": {
       "patched": "Angka baru ditulis ke terjemahan lama",
-      "ai": "AI memperbarui terjemahan lama untuk teks sumber yang baru",
+      "ai": "“Buat dengan AI” membuat draf pembaruannya; tanpa draf, saat diterima terjemahan lama dibawa apa adanya dan ditandai perlu ditinjau",
+      "aiDraft": "Saat diterima, draf AI ini disimpan sebagai terjemahan AI",
       "carried": "Terjemahan lama dibawa tanpa perubahan",
       "kept": "File yang diimpor punya terjemahan sendiri, dan terjemahan itu dipertahankan",
       "alreadyUpdated": "File yang diimpor sudah berisi terjemahan ini dengan angka baru",
@@ -149,14 +160,14 @@
     },
     "actions": {
       "accept": "Terima",
-      "retranslateAll": "Terjemahkan ulang semua dengan AI",
+      "generate": "Buat dengan AI",
       "skip": "Lewati",
       "delete": "Hapus entri yatim"
     },
-    "retranslateOff": {
-      "noAi": "Tidak ada modul AI yang aktif. Aktifkan satu di Konfigurasi Global untuk menerjemahkan ulang dengan AI.",
-      "nothing": "Setiap bahasa mempertahankan terjemahan yang diimpor, jadi tidak ada yang perlu ditulis AI.",
-      "emptyText": "Ada terjemahan hasil edit yang kosong."
+    "generateOff": {
+      "noAi": "Tidak ada modul AI yang aktif. Aktifkan satu di Konfigurasi Global untuk membuat draf AI.",
+      "nothing": "Tidak ada baris di sini yang memerlukan AI, jadi tidak ada draf yang perlu dibuat.",
+      "generating": "Draf AI untuk entri yatim ini sedang dibuat."
     }
   }
 }

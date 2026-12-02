@@ -6,23 +6,29 @@ import {
   type OrphanAcceptDecision,
   type OrphanAcceptRequest,
   type OrphanAcceptResult,
+  type OrphanAiDraft,
   type OrphanAiOptions,
   type OrphanBulkAcceptRequest,
   type OrphanBulkAcceptResult,
   type OrphanChangeClass,
+  type OrphanDraftsRequest,
+  type OrphanDraftsResult,
   type OrphanPairProposal,
   type OrphanReviewCounts,
   type OrphanReviewGroup,
   type OrphanReviewPair,
   type OrphanReviewResponse,
   type ProposalVerdict,
+  type RunStatus,
 } from '@zercade-dev/narn-shared';
 import { ApiError, apiRequest } from '../../hooks/use-api.js';
 import { ORPHANS_CHANGED_EVENT } from '../../lib/orphan-events.js';
 import { toast } from '../../lib/toast.js';
 import { ORPHANS_TOUR_ID } from '../../lib/tour/orphans-tour.js';
+import { isRunActive } from '../../lib/run-kind.js';
 import { errorMessage } from '../../lib/utils.js';
 import { useGuideStore } from '../../stores/guide-store.js';
+import { useRunStore } from '../../stores/run-store.js';
 
 /** The decision for each language of one pair, as an accept sends it. */
 export type OrphanDecisionDraft = Record<string, OrphanAcceptDecision>;
@@ -61,13 +67,22 @@ export interface OrphanReviewState {
   /** Every kept language takes the orphan's text, for this visit. */
   orphanWinsDefault: boolean;
   setOrphanWinsDefault(on: boolean): void;
-  /** Module, model and reasoning effort for every AI pass started here. */
+  /** Module, model and reasoning effort for every AI draft made here. */
   aiOptions: OrphanAiOptions;
   setAiOptions(o: OrphanAiOptions): void;
-  /** The decisions an accept of this pair sends; with `retranslateAll`, those of a re-translate-all accept. */
-  decisionsFor(pair: OrphanReviewPair, opts?: { retranslateAll?: boolean }): OrphanDecisionDraft;
+  /** The decisions an accept of this pair sends. */
+  decisionsFor(pair: OrphanReviewPair): OrphanDecisionDraft;
+  /** The languages Generate with AI drafts for this pair (see {@link draftableLanguages}). */
+  draftLanguagesFor(pair: OrphanReviewPair, opts?: { missingOnly?: boolean }): string[];
   /** Accepts the pair; nothing is sent while one of its texts is empty, which the server refuses. */
-  accept(orphanId: string, opts?: { retranslateAll?: boolean }): Promise<void>;
+  accept(orphanId: string): Promise<void>;
+  /** Starts AI drafts for every row of the pair that needs AI and is not edited. */
+  generate(orphanId: string): Promise<void>;
+  /**
+   * Starts AI drafts for these orphans, or every orphan in the queue, each
+   * for its rows that need AI and have no draft yet.
+   */
+  generateMany(ids?: string[]): Promise<void>;
   /**
    * Accepts the whole Numbers only group, skipped orphans included. A pair
    * with an emptied text, or a second pair onto a target already sent, stays
@@ -97,6 +112,9 @@ export const GROUP_ORDER: readonly OrphanReviewGroup[] = [
   'no-match',
   'not-paired',
 ];
+
+/** Items per drafts request, the most the server takes at once. */
+const DRAFTS_CHUNK = 500;
 
 /** Pairs per accept-bulk request. */
 const BULK_ACCEPT_CHUNK = 50;
@@ -185,14 +203,28 @@ function chosenOutcome(
   return { verdict: proposal.verdict, text: proposal.proposedText };
 }
 
+/** The row's AI draft, when the outcome it stands for is the AI one. */
+export function chosenDraft(
+  proposal: LanguageProposal,
+  orphanWins: boolean,
+): OrphanAiDraft | undefined {
+  return chosenOutcome(proposal, orphanWins).verdict === 'ai' ? proposal.aiDraft : undefined;
+}
+
+/** The draft's text, when the draft is ready. */
+function readyText(draft: OrphanAiDraft | undefined): string | undefined {
+  return draft?.state === 'ready' ? draft.text : undefined;
+}
+
 /**
  * The text a language shows before the person edits it, which is also what
- * an editor opens with. For an AI-pass row the AI writes the text, so the
- * editor opens with the orphan's own text for the person to work from.
+ * an editor opens with. A row that needs AI shows its ready draft, or else
+ * the orphan's own text, which accepting carries over for review.
  */
 export function defaultTextFor(proposal: LanguageProposal, orphanWins: boolean): string {
   const { verdict, text } = chosenOutcome(proposal, orphanWins);
-  return verdict === 'ai' ? proposal.orphanText : text;
+  if (verdict !== 'ai') return text;
+  return readyText(chosenDraft(proposal, orphanWins)) ?? proposal.orphanText;
 }
 
 /**
@@ -212,8 +244,25 @@ function proposedDecision(proposal: LanguageProposal, orphanWins: boolean): Orph
       // one can run, and the flag stays when none can. A text other than the
       // orphan's is a draft with the numbers already swapped.
       return text === proposal.orphanText ? { kind: 'ai' } : { kind: 'ai', draft: text };
-    case 'ai':
-      return { kind: 'ai' };
+    case 'ai': {
+      // A ready draft is accepted as what it is; without one the orphan's
+      // text is carried over flagged for review.
+      const draft = chosenDraft(proposal, orphanWins);
+      const draftText = readyText(draft);
+      if (draft === undefined || draftText === undefined || draft.moduleId === undefined) {
+        return { kind: 'ai' };
+      }
+      return {
+        kind: 'text',
+        text: draftText,
+        edited: false,
+        provenance: {
+          moduleId: draft.moduleId,
+          ...(draft.model === undefined ? {} : { model: draft.model }),
+          ...(draft.freewayTier === undefined ? {} : { freewayTier: draft.freewayTier }),
+        },
+      };
+    }
     case 'kept':
     case 'already-updated':
       // The target keeps its own text, which may already hold what the patch would write.
@@ -241,7 +290,6 @@ interface DecisionDrafts {
   edits: Record<string, string> | undefined;
   useOrphan: Set<string> | undefined;
   orphanWinsDefault: boolean;
-  retranslateAll: boolean;
 }
 
 /**
@@ -256,11 +304,6 @@ function buildDecisions(pair: OrphanReviewPair, drafts: DecisionDrafts): OrphanD
   const decisions: OrphanDecisionDraft = {};
   for (const proposal of pair.proposals) {
     const { language } = proposal;
-    // The pseudo-localization language is carried as it is, never sent to a model.
-    if (drafts.retranslateAll && proposal.orphanText !== '' && language !== PSEUDO_LANGUAGE_CODE) {
-      decisions[language] = { kind: 'ai' };
-      continue;
-    }
     const edit: string | undefined = drafts.edits?.[language];
     const orphanWins = drafts.orphanWinsDefault || (drafts.useOrphan?.has(language) ?? false);
     decisions[language] = decisionFor(proposal, edit, orphanWins);
@@ -268,19 +311,82 @@ function buildDecisions(pair: OrphanReviewPair, drafts: DecisionDrafts): OrphanD
   return decisions;
 }
 
-/** The AI fields of an accept, leaving out empty ones so the server picks its defaults. */
-function aiFields(
-  aiOptions: OrphanAiOptions,
-  aiReviewPatched: boolean,
-): Pick<OrphanAcceptRequest, 'aiOptions' | 'aiReviewPatched'> {
+/**
+ * The languages of a pair that Generate with AI drafts: rows whose outcome is
+ * the AI one, with no edit of the person's and no draft being made. The
+ * pseudo-localization language never goes to a model. With `missingOnly`,
+ * also none with a ready draft.
+ */
+export function draftableLanguages(
+  pair: OrphanReviewPair,
+  drafts: DecisionDrafts,
+  opts?: { missingOnly?: boolean },
+): string[] {
+  if (!pair.target) return [];
+  const languages: string[] = [];
+  for (const proposal of pair.proposals) {
+    const { language } = proposal;
+    if (language === PSEUDO_LANGUAGE_CODE || proposal.orphanText === '') continue;
+    const orphanWins = drafts.orphanWinsDefault || (drafts.useOrphan?.has(language) ?? false);
+    if (chosenOutcome(proposal, orphanWins).verdict !== 'ai') continue;
+    if (drafts.edits?.[language] !== undefined) continue;
+    const state = chosenDraft(proposal, orphanWins)?.state;
+    if (state === 'generating') continue;
+    if (opts?.missingOnly === true && state === 'ready') continue;
+    languages.push(language);
+  }
+  return languages;
+}
+
+/** The AI options, leaving out empty ones so the server picks its defaults. */
+function aiOptionFields(aiOptions: OrphanAiOptions): Pick<OrphanDraftsRequest, 'aiOptions'> {
   const options: OrphanAiOptions = {};
   if (aiOptions.moduleId) options.moduleId = aiOptions.moduleId;
   if (aiOptions.model) options.model = aiOptions.model;
   if (aiOptions.reasoningEffort) options.reasoningEffort = aiOptions.reasoningEffort;
+  return Object.keys(options).length > 0 ? { aiOptions: options } : {};
+}
+
+/** The AI fields of an accept: the options, for the AI review it may start. */
+function aiFields(
+  aiOptions: OrphanAiOptions,
+  aiReviewPatched: boolean,
+): Pick<OrphanAcceptRequest, 'aiOptions' | 'aiReviewPatched'> {
   return {
-    ...(Object.keys(options).length > 0 ? { aiOptions: options } : {}),
+    ...aiOptionFields(aiOptions),
     ...(aiReviewPatched ? { aiReviewPatched: true } : {}),
   };
+}
+
+/** The pair with its drafts marked as being made by these runs. */
+function markGenerating(
+  pair: OrphanReviewPair,
+  languages: ReadonlySet<string>,
+  runId: string,
+): OrphanReviewPair {
+  return {
+    ...pair,
+    proposals: pair.proposals.map((proposal) =>
+      languages.has(proposal.language)
+        ? { ...proposal, aiDraft: { state: 'generating', runId } }
+        : proposal,
+    ),
+  };
+}
+
+/** The runs making the drafts of these pairs, with the orphans each one drafts. */
+function generatingRuns(pairs: OrphanReviewPair[]): Map<string, string[]> {
+  const runs = new Map<string, string[]>();
+  for (const pair of pairs) {
+    for (const proposal of pair.proposals) {
+      const draft = proposal.aiDraft;
+      if (draft?.state !== 'generating') continue;
+      const ids = runs.get(draft.runId) ?? [];
+      if (!ids.includes(pair.orphan.id)) ids.push(pair.orphan.id);
+      runs.set(draft.runId, ids);
+    }
+  }
+  return runs;
 }
 
 function groupOfChange(
@@ -431,6 +537,7 @@ interface Live {
   edits: Record<string, Record<string, string>>;
   useOrphanFor: Record<string, Set<string>>;
   orphanWinsDefault: boolean;
+  /** The person's AI options, with the default module when they picked none. */
   aiOptions: OrphanAiOptions;
   aiReviewPatched: boolean;
   /** Targets the person picked, by orphan. */
@@ -450,9 +557,14 @@ interface Live {
  */
 export function useOrphanReview(
   projectId: string,
-  opts: { aiReviewPatched: boolean },
+  opts: {
+    aiReviewPatched: boolean;
+    /** The module used when the person picked none; absent leaves it to the server. */
+    defaultAiModuleId?: string;
+  },
 ): OrphanReviewState {
   const { aiReviewPatched } = opts;
+  const defaultAiModuleId = opts.defaultAiModuleId;
   const { t } = useTranslation('orphans');
 
   const [review, setReview] = useState<OrphanReviewResponse | null>(null);
@@ -520,7 +632,10 @@ export function useOrphanReview(
       edits,
       useOrphanFor: orphanTextFor,
       orphanWinsDefault,
-      aiOptions,
+      aiOptions:
+        aiOptions.moduleId === undefined && defaultAiModuleId !== undefined
+          ? { ...aiOptions, moduleId: defaultAiModuleId }
+          : aiOptions,
       aiReviewPatched,
       picked,
       draftTargets,
@@ -719,18 +834,31 @@ export function useOrphanReview(
   );
 
   const decisionsFor = useCallback(
-    (pair: OrphanReviewPair, decideOpts?: { retranslateAll?: boolean }): OrphanDecisionDraft =>
+    (pair: OrphanReviewPair): OrphanDecisionDraft =>
       buildDecisions(pair, {
         edits: edits[pair.orphan.id],
         useOrphan: orphanTextFor[pair.orphan.id],
         orphanWinsDefault,
-        retranslateAll: decideOpts?.retranslateAll === true,
       }),
     [edits, orphanTextFor, orphanWinsDefault],
   );
 
+  const draftLanguagesFor = useCallback(
+    (pair: OrphanReviewPair, draftOpts?: { missingOnly?: boolean }): string[] =>
+      draftableLanguages(
+        pair,
+        {
+          edits: edits[pair.orphan.id],
+          useOrphan: orphanTextFor[pair.orphan.id],
+          orphanWinsDefault,
+        },
+        draftOpts,
+      ),
+    [edits, orphanTextFor, orphanWinsDefault],
+  );
+
   const accept = useCallback(
-    async (orphanId: string, acceptOpts?: { retranslateAll?: boolean }) => {
+    async (orphanId: string) => {
       const now = live.current;
       if (!now || orphanId === now.heldId) return;
       const pair = now.review?.pairs.find((p) => p.orphan.id === orphanId);
@@ -739,7 +867,6 @@ export function useOrphanReview(
         edits: now.edits[orphanId],
         useOrphan: now.useOrphanFor[orphanId],
         orphanWinsDefault: now.orphanWinsDefault,
-        retranslateAll: acceptOpts?.retranslateAll === true,
       });
       // The server refuses an empty text; the emptied cell stays for the person to fill.
       if (hasEmptyText(decisions)) return;
@@ -764,11 +891,6 @@ export function useOrphanReview(
       forgetOrphans([orphanId]);
       setHandled((n) => n + 1);
       toast.success(tr('toast.relinked'));
-      if (result.aiLanguages.length > 0) {
-        if (result.retranslateRunId) toast.success(tr('toast.aiRetranslateStarted'));
-        else if (result.retranslateSkipped) toast.warning(tr('toast.aiRetranslateSkipped'));
-        else if (result.retranslateError) toast.warning(tr('toast.aiRetranslateUnavailable'));
-      }
       if (result.judgeRunId) toast.success(tr('toast.aiReviewStarted'));
     },
     [forgetOrphans, takeOutWhile],
@@ -792,7 +914,6 @@ export function useOrphanReview(
         edits: now.edits[pair.orphan.id],
         useOrphan: now.useOrphanFor[pair.orphan.id],
         orphanWinsDefault: now.orphanWinsDefault,
-        retranslateAll: false,
       });
       // The server refuses an emptied text, and a second pair onto one target
       // would overwrite the first: both stay in the queue for the person.
@@ -808,8 +929,6 @@ export function useOrphanReview(
 
     const version = reviewVersion.current;
     const accepted = new Set<string>();
-    const runIds: string[] = [];
-    let retranslateError: string | undefined;
     let judgeStarted = false;
     let lockDismissed = false;
     if (items.length > 0) {
@@ -835,8 +954,6 @@ export function useOrphanReview(
             },
           );
           for (const id of result.accepted) accepted.add(id);
-          runIds.push(...result.retranslateRunIds);
-          retranslateError ??= result.retranslateError;
           if (result.judgeRunId) judgeStarted = true;
         } catch (err) {
           // The rest is not sent: the reload below shows what is still there.
@@ -857,8 +974,6 @@ export function useOrphanReview(
       forgetOrphans(acceptedIds);
       setHandled((n) => n + acceptedIds.length);
       toast.success(tr('toast.bulkAccepted', { count: acceptedIds.length }));
-      if (runIds.length > 0) toast.success(tr('toast.aiRetranslateStarted'));
-      if (retranslateError) toast.warning(tr('toast.aiRetranslateNotStarted'));
       if (judgeStarted) toast.success(tr('toast.aiReviewStarted'));
     }
     const unaccepted = sent.filter((pair) => !accepted.has(pair.orphan.id));
@@ -962,6 +1077,164 @@ export function useOrphanReview(
     [forgetDrafts, isCurrent, reload, updatePairs],
   );
 
+  /**
+   * Puts fresh proposals on the pairs of these orphans, as long as each is
+   * still paired with the target they were loaded for. A pair already gone
+   * is left alone; a failed load changes nothing.
+   */
+  const refreshPairs = useCallback(
+    async (pid: string, orphanIds: string[]) => {
+      const pairs = (live.current?.review?.pairs ?? []).filter(
+        (pair) => orphanIds.includes(pair.orphan.id) && pair.target !== undefined,
+      );
+      const loaded = await Promise.all(
+        pairs.map((pair) =>
+          apiRequest<OrphanPairProposal>(proposalUrl(pid, pair.orphan.id, pair.target!.id)).then(
+            (proposal) => ({ pair, proposal }),
+            () => undefined,
+          ),
+        ),
+      );
+      if (!isCurrent(pid)) return;
+      const fresh = new Map<string, OrphanPairProposal>();
+      for (const item of loaded) {
+        if (item) fresh.set(`${item.pair.orphan.id}\0${item.pair.target!.id}`, item.proposal);
+      }
+      if (fresh.size === 0) return;
+      updatePairs((current) =>
+        current.map((pair) => {
+          const proposal = fresh.get(`${pair.orphan.id}\0${pair.target?.id ?? ''}`);
+          return proposal ? { ...pair, proposals: proposal.proposals } : pair;
+        }),
+      );
+    },
+    [isCurrent, updatePairs],
+  );
+
+  /**
+   * Asks the server for AI drafts of these items and marks their rows as
+   * generating. The runs show in the Activity tab, and the rows fill in when
+   * each run ends. A 404 or 409 reloads the review, which changed since it
+   * loaded.
+   */
+  const requestDrafts = useCallback(
+    async (items: OrphanDraftsRequest['items']) => {
+      const now = live.current;
+      if (!now || items.length === 0) return;
+      const pid = now.projectId;
+      const tr = tRef.current;
+      const request: OrphanDraftsRequest = { items, ...aiOptionFields(now.aiOptions) };
+      let result: OrphanDraftsResult;
+      try {
+        result = await apiRequest<OrphanDraftsResult>(`/projects/${pid}/orphans/drafts`, {
+          method: 'POST',
+          body: JSON.stringify(request),
+          onVaultLockedRetry: awaitUnlockedRetry,
+        });
+      } catch (err) {
+        if (!isCurrent(pid)) return;
+        if (isStaleReview(err)) {
+          toast.warning(tr('toast.reviewStale'));
+          await reload();
+          return;
+        }
+        if (!isVaultLocked(err)) toast.error(errorMessage(err, tr('toast.draftsError')));
+        return;
+      }
+      if (!isCurrent(pid)) return;
+      const languages = new Map(items.map((item) => [item.orphanId, new Set(item.languages)]));
+      const runOf = new Map(result.started.map(({ orphanId, runId }) => [orphanId, runId]));
+      if (runOf.size > 0) {
+        updatePairs((pairs) =>
+          pairs.map((pair) => {
+            const runId = runOf.get(pair.orphan.id);
+            const langs = languages.get(pair.orphan.id);
+            return runId !== undefined && langs ? markGenerating(pair, langs, runId) : pair;
+          }),
+        );
+        toast.success(tr('toast.draftsStarted', { count: runOf.size }));
+      }
+      if (result.error !== undefined) {
+        toast.warning(tr(runOf.size > 0 ? 'toast.draftsSomeNotStarted' : 'toast.draftsNotStarted'));
+      }
+    },
+    [isCurrent, reload, updatePairs],
+  );
+
+  const generate = useCallback(
+    async (orphanId: string) => {
+      const now = live.current;
+      if (!now || orphanId === now.heldId) return;
+      const pair = now.review?.pairs.find((p) => p.orphan.id === orphanId);
+      if (!pair?.target) return;
+      const languages = draftableLanguages(pair, {
+        edits: now.edits[orphanId],
+        useOrphan: now.useOrphanFor[orphanId],
+        orphanWinsDefault: now.orphanWinsDefault,
+      });
+      if (languages.length === 0) return;
+      await requestDrafts([{ orphanId, targetId: pair.target.id, languages }]);
+    },
+    [requestDrafts],
+  );
+
+  const generateMany = useCallback(
+    async (ids?: string[]) => {
+      const now = live.current;
+      if (!now?.review) return;
+      const wanted = ids ? new Set(ids) : undefined;
+      // A target takes one orphan's drafts per request.
+      const claimed = new Set<string>();
+      const items: OrphanDraftsRequest['items'] = [];
+      for (const pair of queueOrder(now.review.pairs)) {
+        if (!pair.target || pair.orphan.id === now.heldId) continue;
+        if (wanted && !wanted.has(pair.orphan.id)) continue;
+        if (claimed.has(pair.target.id)) continue;
+        const languages = draftableLanguages(
+          pair,
+          {
+            edits: now.edits[pair.orphan.id],
+            useOrphan: now.useOrphanFor[pair.orphan.id],
+            orphanWinsDefault: now.orphanWinsDefault,
+          },
+          { missingOnly: true },
+        );
+        if (languages.length === 0) continue;
+        claimed.add(pair.target.id);
+        items.push({ orphanId: pair.orphan.id, targetId: pair.target.id, languages });
+      }
+      // The server takes at most 500 items per request.
+      for (let start = 0; start < items.length; start += DRAFTS_CHUNK) {
+        await requestDrafts(items.slice(start, start + DRAFTS_CHUNK));
+      }
+    },
+    [requestDrafts],
+  );
+
+  // Draft runs are watched through the shared run list, as other runs are:
+  // while a row is generating the list is polled, and once a run ends the
+  // pairs it drafted load their proposals again.
+  const startPolling = useRunStore((s) => s.startPolling);
+  const draftRuns = useMemo(() => generatingRuns(review?.pairs ?? []), [review]);
+  const settledRuns = useRef(new Set<string>());
+  useEffect(() => {
+    if (draftRuns.size === 0) return;
+    startPolling(projectId);
+    const check = (runs: RunStatus[]) => {
+      for (const [runId, orphanIds] of draftRuns) {
+        if (settledRuns.current.has(runId)) continue;
+        const run = runs.find((r) => r.runId === runId);
+        if (!run || isRunActive(run)) continue;
+        settledRuns.current.add(runId);
+        void refreshPairs(projectId, orphanIds);
+      }
+    };
+    const unsubscribe = useRunStore.subscribe((s) => check(s.runs));
+    // A run that ended before this subscription is caught on the next tick.
+    void Promise.resolve().then(() => check(useRunStore.getState().runs));
+    return unsubscribe;
+  }, [draftRuns, projectId, refreshPairs, startPolling]);
+
   const selectStep = useCallback((step: 1 | -1) => {
     const now = live.current;
     if (!now || now.visible.length === 0) return;
@@ -1037,7 +1310,10 @@ export function useOrphanReview(
     aiOptions,
     setAiOptions,
     decisionsFor,
+    draftLanguagesFor,
     accept,
+    generate,
+    generateMany,
     acceptAllNumbersOnly,
     deleteOrphan,
     deleteMany,

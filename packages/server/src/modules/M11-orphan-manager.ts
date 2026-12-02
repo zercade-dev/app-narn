@@ -1,5 +1,6 @@
 import type {
   OrphanAcceptDecision,
+  OrphanAiDraftRecord,
   OrphanEntry,
   StringEntry,
   TranslationRecord,
@@ -12,6 +13,7 @@ import { getStringStore } from '../storage/registry.js';
 import { logger } from './M15-console-logger.js';
 import { lqaGate } from './M10-lqa-gate.js';
 import { EntryNotFoundError, OrphanReviewStaleError, ValidationError } from '../types/errors.js';
+import { acceptedDraft, largeRewriteIssue } from '../services/orphan-drafts.js';
 
 // Defined with the other HTTP-mapped errors, so the error handler can answer it
 // without importing this module.
@@ -50,8 +52,9 @@ export interface AcceptOrphanInput {
   decisions: Record<string, OrphanAcceptDecision>;
   /**
    * Audits into `manual_edits`, as an editor save does, the texts the person
-   * edited in place: `text` decisions marked `edited`. Patched, carried and
-   * AI-pass texts are nobody's edit and are never audited.
+   * edited in place: `text` decisions marked `edited`, and those naming an AI
+   * draft they do not match. Patched, carried, AI-draft and flagged texts are
+   * nobody's edit and are never audited.
    */
   recordManualEdits?: boolean;
 }
@@ -59,10 +62,15 @@ export interface AcceptOrphanInput {
 export interface AcceptOrphanOutcome {
   /** The target as stored after the accept. */
   entry: StringEntry;
-  /** Languages left on the orphan's text or a draft, flagged for review, for an AI pass to replace. */
+  /** Languages left on the orphan's text or a draft, flagged for review: no AI draft was accepted. */
   aiLanguages: string[];
-  /** Languages a `text` decision wrote with a text that differs from the orphan's own. */
+  /**
+   * Languages a `text` decision wrote with a text that differs from the
+   * orphan's own, other than an accepted AI draft.
+   */
   patchedLanguages: string[];
+  /** Languages that took an AI draft as it was. */
+  draftLanguages: string[];
   /** The orphan's source text: the "previous source" of an AI pass. */
   oldSourceText: string;
   /** The orphan's non-empty texts by language, read before the write. */
@@ -141,6 +149,35 @@ function acceptedText(
   delete record.freewayTier;
   delete record.freewayBelowTarget;
   delete record.freewayBucketKey;
+  return record;
+}
+
+/**
+ * The record an accepted AI draft writes on its base record: an AI
+ * translation by the draft's module, with the draft's Freeway tier when a
+ * free-tier bucket wrote it. A person read it on screen before accepting, so
+ * it is not flagged for review, unless the draft rewrote much more than the
+ * source edit needed.
+ */
+function draftRecord(
+  base: TranslationRecord,
+  draft: OrphanAiDraftRecord,
+  text: string,
+  now: number,
+): TranslationRecord {
+  const record: TranslationRecord = {
+    ...carriedRecord(base),
+    text,
+    status: 'translated',
+    moduleId: draft.moduleId ?? base.moduleId,
+    timestamp: now,
+    needsReview: draft.largeRewrite === true,
+  };
+  delete record.freewayTier;
+  delete record.freewayBelowTarget;
+  delete record.freewayBucketKey;
+  if (draft.freewayTier !== undefined) record.freewayTier = draft.freewayTier;
+  if (draft.freewayBucketKey !== undefined) record.freewayBucketKey = draft.freewayBucketKey;
   return record;
 }
 
@@ -334,10 +371,14 @@ export class OrphanManager {
    * Per language, with the orphan's record and the target's:
    * - `text` writes the text on the orphan's record (the target's when the
    *   orphan has none); an edited text is saved as an editor save would be.
-   *   The orphan's prior versions, and its text when the accepted text
-   *   differs, are added to the target's history.
-   * - `ai` writes the orphan's text flagged for review, so a reviewed record
-   *   drops to translated because its source changed; an AI pass replaces it.
+   *   A text that names the orphan's stored AI draft for this target and
+   *   matches it is saved as an AI translation by the draft's module; one
+   *   that does not match is saved as an edited text. The orphan's prior
+   *   versions, and its text when the accepted text differs, are added to the
+   *   target's history.
+   * - `ai` writes the orphan's text, or its `draft`, flagged for review, so a
+   *   reviewed record drops to translated because its source changed: no AI
+   *   draft was accepted for it, and the person reviews it later.
    * - `keep-target` keeps the target's record and adds the orphan's prior
    *   versions and text to its history, where they stay restorable.
    *
@@ -391,6 +432,11 @@ export class OrphanManager {
     const writtenTexts = new Map<string, string>();
     const aiLanguages: string[] = [];
     const patchedLanguages: string[] = [];
+    const draftLanguages: string[] = [];
+    // Texts written as the person's own, audited as manual edits.
+    const editedLanguages: string[] = [];
+    // Accepted drafts that carry the rewrite warning onto their verdict.
+    const rewriteWarned = new Set<string>();
     // Keeps the target's record, adding the orphan record's prior versions and
     // its text, if it has one, to that record's history.
     const keepTarget = (
@@ -416,17 +462,31 @@ export class OrphanManager {
             throw new ValidationError(`neither entry has a ${lang} translation to accept`);
           }
           const changed = decision.text !== orphanRecord?.text;
-          translations[lang] = acceptedText(base, decision.text, decision.edited === true, now);
+          const draft =
+            decision.provenance && decision.edited !== true
+              ? acceptedDraft(orphan, target, lang, decision.text, decision.provenance)
+              : undefined;
+          // Provenance that names no stored draft makes the text the person's own.
+          const edited = decision.edited === true || (decision.provenance && !draft) === true;
+          translations[lang] = draft
+            ? draftRecord(base, draft, decision.text, now)
+            : acceptedText(base, decision.text, edited, now);
           seedHistory[lang] = orphanHistory(orphanRecord, changed);
           writtenTexts.set(lang, decision.text);
-          if (changed) patchedLanguages.push(lang);
+          if (draft) {
+            draftLanguages.push(lang);
+            if (draft.largeRewrite) rewriteWarned.add(lang);
+          } else if (changed) {
+            patchedLanguages.push(lang);
+          }
+          if (edited) editedLanguages.push(lang);
           break;
         }
         case 'ai': {
-          // The review offers an AI pass only for a text the orphan has.
+          // The review asks for AI only for a text the orphan has.
           if (!orphanRecord?.text) {
             throw new OrphanReviewStaleError(
-              `the review is out of date: the orphan has no ${lang} text to carry into an AI pass`,
+              `the review is out of date: the orphan has no ${lang} text to carry over for review`,
             );
           }
           if (decision.draft === '') {
@@ -474,13 +534,15 @@ export class OrphanManager {
     const curatedTarget: StringEntry = { ...target, ...curation };
     const lqaResults: StringEntry['lqaResults'] = {};
     for (const [lang, text] of writtenTexts) {
-      lqaResults[lang] = await lqaGate.check(curatedTarget, text, lang, { projectId });
+      const verdict = await lqaGate.check(curatedTarget, text, lang, { projectId });
+      // The rewrite warning goes with the draft, as the AI pass adds it; a
+      // warning never changes `passed`.
+      lqaResults[lang] = rewriteWarned.has(lang)
+        ? { ...verdict, issues: [...verdict.issues, largeRewriteIssue()] }
+        : verdict;
     }
     // Only the texts the person typed are manual edits; the same write also
-    // carries patched, carried and AI-pass texts.
-    const editedLanguages = Object.entries(decisions)
-      .filter(([, decision]) => decision.kind === 'text' && decision.edited === true)
-      .map(([lang]) => lang);
+    // carries patched, carried, AI-draft and flagged texts.
 
     const entry = await this.ss.updateEntry(
       projectId,
@@ -505,11 +567,13 @@ export class OrphanManager {
       targetId,
       aiLanguages,
       patchedLanguages,
+      draftLanguages,
     });
     return {
       entry,
       aiLanguages,
       patchedLanguages,
+      draftLanguages,
       oldSourceText: orphan.sourceText,
       previousTranslations,
       currentTranslations,

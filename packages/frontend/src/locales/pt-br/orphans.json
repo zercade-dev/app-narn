@@ -12,15 +12,20 @@
     "progress_one": "{{count}} órfão · resolvidos: {{handled}}",
     "progress_other": "{{count}} órfãos · resolvidos: {{handled}}",
     "acceptAll": "Aceitar todas as mudanças de números ({{count}})",
-    "acceptAllHint": "{{patched}}, {{ai}}",
-    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} e {{drafts}}; {{flagged}}",
     "acceptAllPatches_one": "ajusta {{count}} tradução",
     "acceptAllPatches_other": "ajusta {{count}} traduções",
-    "acceptAllSendsToAi_one": "envia {{count}} para a IA",
-    "acceptAllSendsToAi_other": "envia {{count}} para a IA",
+    "acceptAllWritesDrafts_one": "grava {{count}} rascunho de IA",
+    "acceptAllWritesDrafts_other": "grava {{count}} rascunhos de IA",
     "acceptAllCarriedForReview_one": "{{count}} idioma será transferido e sinalizado como precisa de revisão",
     "acceptAllCarriedForReview_other": "{{count}} idiomas serão transferidos e sinalizados como precisa de revisão",
     "deleteUnmatched": "Excluir todos sem correspondência ({{count}})",
+    "generateAll_one": "Gerar rascunhos de IA para {{count}} órfão",
+    "generateAll_other": "Gerar rascunhos de IA para {{count}} órfãos",
+    "generateSelected_one": "Gerar rascunhos de IA para {{count}} órfão selecionado",
+    "generateSelected_other": "Gerar rascunhos de IA para {{count}} órfãos selecionados",
+    "generateHint": "Rascunha as linhas que precisam de IA e ainda não têm rascunho. Nada é salvo até você aceitar.",
     "aiReviewPatched": "Revisão por IA das traduções ajustadas",
     "orphanWins": "O texto do órfão prevalece por padrão"
   },
@@ -30,7 +35,8 @@
     "model": "Modelo",
     "reasoningEffort": "Esforço de raciocínio",
     "modulePlaceholder": "Selecione um módulo…",
-    "noModules": "Nenhum módulo com IA está ativado — ative um na Configuração global para usar a retradução por IA."
+    "noModules": "Nenhum módulo com IA está ativado — ative um na Configuração global para gerar rascunhos de IA.",
+    "freewayHint": "O NARN Freeway escolhe um modelo gratuito para cada execução — não é preciso escolher modelo nem esforço de raciocínio."
   },
   "settings": {
     "label": "Configurações da revisão",
@@ -61,9 +67,11 @@
     "bulkDeleted": "Órfãos excluídos: {{count}}",
     "relinked": "Traduções movidas",
     "candidatesError": "Falha ao carregar as candidatas à revinculação",
-    "aiRetranslateStarted": "Retradução por IA iniciada — veja a aba Atividade",
-    "aiRetranslateSkipped": "Aceito, mas não retraduzido: esta entrada está ignorada ou marcada como sem necessidade de tradução. As traduções afetadas continuam sinalizadas como precisa de revisão",
-    "aiRetranslateUnavailable": "Aceito, mas não foi possível iniciar a retradução por IA; as traduções afetadas continuam sinalizadas como precisa de revisão",
+    "draftsStarted_one": "Gerando rascunhos de IA para {{count}} órfão — veja a aba Atividade",
+    "draftsStarted_other": "Gerando rascunhos de IA para {{count}} órfãos — veja a aba Atividade",
+    "draftsNotStarted": "Não foi possível iniciar os rascunhos de IA. Confira as opções de IA e tente de novo.",
+    "draftsSomeNotStarted": "Alguns rascunhos de IA não puderam começar; essas linhas continuam como estavam.",
+    "draftsError": "Falha ao iniciar os rascunhos de IA",
     "acceptError": "Falha ao aceitar o órfão",
     "changeTargetError": "Falha ao trocar a entrada de destino",
     "reviewStale": "Este órfão ou sua entrada de destino mudou; a lista foi recarregada",
@@ -71,8 +79,7 @@
     "bulkAccepted_other": "{{count}} órfãos aceitos",
     "bulkAcceptFailed_one": "Não foi possível aceitar {{count}} órfão; a lista foi recarregada",
     "bulkAcceptFailed_other": "Não foi possível aceitar {{count}} órfãos; a lista foi recarregada",
-    "aiReviewStarted": "Revisão por IA iniciada — veja a aba Atividade",
-    "aiRetranslateNotStarted": "Não foi possível iniciar a retradução por IA; as traduções afetadas foram sinalizadas como precisa de revisão"
+    "aiReviewStarted": "Revisão por IA iniciada — veja a aba Atividade"
   },
   "queue": {
     "label": "Fila de órfãos",
@@ -99,7 +106,12 @@
       "numbers": "Usar a tradução antiga no lugar, atualizada com os números novos",
       "text": "Usar a tradução antiga no lugar, atualizada para a nova redação"
     },
-    "aiWrites": "A IA escreve a nova tradução quando você aceita",
+    "draftGenerating": "Gerando rascunho de IA…",
+    "noDraft": "Ainda sem rascunho de IA: ao aceitar, este texto é transferido e sinalizado como precisa de revisão",
+    "draftFailed": "não foi possível criar o rascunho de IA",
+    "draftBy": "Escrito por {{source}}.",
+    "draftByFreeway": "Escrito por {{source}} pelo NARN Freeway.",
+    "draftLargeRewrite": "Ele mudou muito mais do que a edição da origem exigia, então continua sinalizado como precisa de revisão.",
     "noAiNotice": "Nenhum módulo com IA está ativado, então as linhas que precisam de IA são transferidas e sinalizadas como precisa de revisão.",
     "noAiNoticeLink": "Abrir Configuração global",
     "legend": "O que as cores significam",
@@ -114,7 +126,8 @@
     "deleteKey": "Del",
     "verdicts": {
       "patched": "ajustada",
-      "ai": "passagem de IA",
+      "ai": "precisa de IA",
+      "aiDraft": "rascunho de IA",
       "carried": "transferida",
       "kept": "mantida da importação",
       "needsReview": "precisa de revisão",
@@ -123,7 +136,8 @@
     },
     "verdictHints": {
       "patched": "Os números novos são escritos na tradução antiga",
-      "ai": "A IA atualiza a tradução antiga para o novo texto de origem",
+      "ai": "“Gerar com IA” rascunha a atualização; sem rascunho, ao aceitar a tradução antiga é transferida e sinalizada como precisa de revisão",
+      "aiDraft": "Ao aceitar, este rascunho de IA é salvo como tradução de IA",
       "carried": "A tradução antiga é transferida sem alterações",
       "kept": "O arquivo importado tem a própria tradução, que é mantida",
       "alreadyUpdated": "O arquivo importado já tem esta tradução com os números novos",
@@ -158,14 +172,14 @@
     },
     "actions": {
       "accept": "Aceitar",
-      "retranslateAll": "Retraduzir tudo com IA",
+      "generate": "Gerar com IA",
       "skip": "Pular",
       "delete": "Excluir órfão"
     },
-    "retranslateOff": {
-      "noAi": "Nenhum módulo com IA está ativado. Ative um na Configuração global para retraduzir com IA.",
-      "nothing": "Todos os idiomas mantêm a tradução importada, então a IA não tem nada para escrever.",
-      "emptyText": "Uma tradução editada está vazia."
+    "generateOff": {
+      "noAi": "Nenhum módulo com IA está ativado. Ative um na Configuração global para gerar rascunhos de IA.",
+      "nothing": "Nenhuma linha aqui precisa de IA, então não há nada para rascunhar.",
+      "generating": "Os rascunhos de IA deste órfão estão sendo gerados."
     }
   }
 }

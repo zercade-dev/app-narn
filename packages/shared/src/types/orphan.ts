@@ -1,4 +1,4 @@
-import type { StringEntry } from './string-entry.js';
+import type { OrphanAiDraftRecord, StringEntry } from './string-entry.js';
 
 /**
  * A string entry that exists in the project store but is no longer present in
@@ -36,13 +36,19 @@ export interface ProposalAlternative {
   reason?: ProposalReason;
 }
 
+/** An AI draft as the review shows it: what the person accepts or edits. */
+export type OrphanAiDraft = Pick<
+  OrphanAiDraftRecord,
+  'state' | 'runId' | 'text' | 'moduleId' | 'model' | 'freewayTier' | 'largeRewrite' | 'error'
+>;
+
 /**
  * One language's proposed outcome for an orphan/target pair. For a
  * `needs-review` verdict `proposedText` is the text written flagged for
  * review: the orphan's text, or its draft with the numbers swapped when only
  * a plural form is in doubt. For `ai` it is the empty string. The reason of a
- * `needs-review` verdict is why the language needed the AI pass, or
- * `not-translatable` when the entry takes none.
+ * `needs-review` verdict is why the language needed AI, or `not-translatable`
+ * when the entry takes none.
  */
 export interface LanguageProposal {
   language: string;
@@ -53,6 +59,11 @@ export interface LanguageProposal {
   reason?: ProposalReason;
   /** For a `kept` language the orphan has text in: the outcome of choosing the orphan's text. */
   alternative?: ProposalAlternative;
+  /**
+   * The language's AI draft, when one was generated for this target and these
+   * texts. Given when the verdict, or the alternative's, is `ai`.
+   */
+  aiDraft?: OrphanAiDraft;
 }
 
 export interface OrphanReviewTarget {
@@ -94,11 +105,23 @@ export type OrphanPairProposal = Pick<
 >;
 
 /**
+ * Names the AI draft a `text` decision accepts unedited. The server writes it
+ * as an AI translation only when it matches the draft it stored for that
+ * orphan and language, text included; otherwise the text is a manual one.
+ */
+export interface OrphanDraftProvenance {
+  moduleId: string;
+  model?: string;
+  freewayTier?: number;
+}
+
+/**
  * One language's resolution. An `ai` decision writes the orphan's text, or
- * its `draft` when given, flagged for review until an AI pass replaces it.
+ * its `draft` when given, flagged for review: no AI draft was accepted for
+ * it. A `text` decision with `provenance` accepts an AI draft as it is.
  */
 export type OrphanAcceptDecision =
-  | { kind: 'text'; text: string; edited?: boolean }
+  | { kind: 'text'; text: string; edited?: boolean; provenance?: OrphanDraftProvenance }
   | { kind: 'ai'; draft?: string }
   | { kind: 'keep-target' };
 
@@ -117,11 +140,9 @@ export interface OrphanAcceptRequest {
 
 export interface OrphanAcceptResult {
   entry: StringEntry;
+  /** Languages carried over flagged for review because no AI draft was accepted for them. */
   aiLanguages: string[];
   patchedLanguages: string[];
-  retranslateRunId?: string;
-  retranslateError?: string;
-  retranslateSkipped?: boolean;
   judgeRunId?: string;
 }
 
@@ -134,7 +155,20 @@ export interface OrphanBulkAcceptRequest {
 export interface OrphanBulkAcceptResult {
   accepted: string[];
   failed: Array<{ orphanId: string; status: number; error: string }>;
-  retranslateRunIds: string[];
-  retranslateError?: string;
   judgeRunId?: string;
+}
+
+/** Asks for AI drafts of some languages of some orphans, each on its target. */
+export interface OrphanDraftsRequest {
+  items: Array<{ orphanId: string; targetId: string; languages: string[] }>;
+  aiOptions?: OrphanAiOptions;
+}
+
+export interface OrphanDraftsResult {
+  /** The runs making the drafts; each shows in the Activity tab. */
+  runIds: string[];
+  /** The orphans whose drafts are being made, each with the run making them. */
+  started: Array<{ orphanId: string; runId: string }>;
+  /** Why some or all of the drafts could not start, when they could not. */
+  error?: string;
 }

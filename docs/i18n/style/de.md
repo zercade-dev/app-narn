@@ -84,8 +84,9 @@ without ever saying it was keys.
   All three are advice about a setting the reader is choosing, licensed by the register section's
   own clause; none is a corrective error. The first two are siblings one paragraph apart in the
   same panel and carry the same verb.
-- **Pointing the reader at another surface** — `orphans:toast.aiRetranslateStarted`, "KI-Neu­
-  übersetzung gestartet — **siehe** Tab Aktivität", added by the whole-language sweep. It sits
+- **Pointing the reader at another surface** — `orphans:toast.draftsStarted_other`, "KI-Entwürfe
+  für {{count}} Waisen werden erstellt — **siehe** Tab Aktivität" (it replaced the sweep's original
+  key, which said the same after its own em dash). It sits
   **after an em dash**, which is the exact position the method note below flags as the one a
   comma-based scan misses, and it is the tenth key. **It is also the one form here that is not a
   register choice:** *siehe* is morphologically a 2sg imperative of *sehen* (with the e→ie stem
@@ -642,8 +643,8 @@ because the English is loose and a plausible German could have overstated or und
 - `orphans:relink.aiRetranslateHint` — the route captures the orphan's OLD source text and both
   entries' pre-merge translations, then enqueues a background run
   (`relinkRetranslateEngine.enqueue`). It really is a **run**, so the German is "ein
-  KI-Durchlauf" per the **run** row's compound head, and `orphans:toast.aiRetranslateStarted` really can
-  say "siehe Tab Aktivität".
+  KI-Durchlauf" per the **run** row's compound head. The orphan review's AI drafts are runs too, so
+  `orphans:toast.draftsStarted_other` really can say "siehe Tab Aktivität".
 - `backup:confirmBody` and `restoreDescription` — restore verifies **all** checksums before
   anything is applied (`restoreBackup`: "Validate ALL checksums before any write") and then
   applies a Postgres snapshot in one transaction. Nothing is written to disk: `filesRestored` is

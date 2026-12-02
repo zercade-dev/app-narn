@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "用語集の生成",
     "typeCategoryGeneration": "カテゴリの生成",
     "typeRelinkRetranslate": "再リンク後のAI再翻訳",
+    "typeOrphanAiDraft": "孤立エントリのAI下書き",
     "typeStageDetailsTranslation": "ステージ詳細の翻訳",
     "typeChatTextStyler": "アシスタントチャット（テキスト装飾）",
     "typeChatStageDetails": "アシスタントチャット（ステージ詳細）",

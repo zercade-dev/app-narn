@@ -6,6 +6,7 @@ import type {
   OrphanAcceptResult,
   OrphanAiOptions,
   OrphanBulkAcceptResult,
+  OrphanDraftsResult,
   ProjectAccess,
   RunEntryLanguagePair,
   StringEntry,
@@ -15,10 +16,11 @@ import { orphanManager, type AcceptOrphanOutcome } from '../modules/M11-orphan-m
 import { getOrphanIds, removeOrphanId } from '../modules/orphan-id-store.js';
 import {
   relinkRetranslateEngine,
-  type RelinkRetranslateRequest,
+  type RelinkDraftRequest,
 } from '../modules/M30-relink-retranslate-engine.js';
 import { logger } from '../modules/M15-console-logger.js';
-import { buildOrphanReview, proposalsForPair } from '../services/orphan-review.js';
+import { buildOrphanReview, proposalsForPair, takesAiPass } from '../services/orphan-review.js';
+import { draftInputKey } from '../services/orphan-drafts.js';
 import { validateBody } from '../middleware/validate.js';
 import { asyncHandler } from '../http/index.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
@@ -254,12 +256,24 @@ const aiOptionsSchema = z.object({
   reasoningEffort: z.string().min(1).optional(),
 });
 
+/** The AI draft a `text` decision accepts as it is; checked against the stored draft. */
+const provenanceSchema = z.object({
+  moduleId: z.string().min(1),
+  model: z.string().min(1).optional(),
+  freewayTier: z.number().int().min(1).max(4).optional(),
+});
+
 /**
  * One language's resolution. An empty `text` passes here and is refused by
  * the accept itself, so in a bulk request it fails only its own item.
  */
 const decisionSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('text'), text: z.string(), edited: z.boolean().optional() }),
+  z.object({
+    kind: z.literal('text'),
+    text: z.string(),
+    edited: z.boolean().optional(),
+    provenance: provenanceSchema.optional(),
+  }),
   z.object({ kind: z.literal('ai'), draft: z.string().optional() }),
   z.object({ kind: z.literal('keep-target') }),
 ]);
@@ -268,7 +282,7 @@ export const acceptSchema = z.object({
   targetId: z.string().min(1),
   /** The resolution for each language, keyed by language code. */
   decisions: z.record(z.string(), decisionSchema),
-  /** Module, model and effort for the AI pass and the AI review the accept starts. */
+  /** Module, model and effort for the AI review the accept starts. */
   aiOptions: aiOptionsSchema.optional(),
   /** Also queues an AI review of the translations the accept patched. */
   aiReviewPatched: z.boolean().optional(),
@@ -277,8 +291,8 @@ export const acceptSchema = z.object({
 export const bulkAcceptSchema = z.object({
   /**
    * The orphans to accept, each with its target and decisions. An item's own
-   * AI options or review flag are dropped: one module serves a whole AI run,
-   * so the request's apply to every item.
+   * AI options or review flag are dropped: one module serves the whole AI
+   * review, so the request's apply to every item.
    */
   items: z
     .array(
@@ -292,12 +306,27 @@ export const bulkAcceptSchema = z.object({
   aiReviewPatched: z.boolean().optional(),
 });
 
+export const draftsSchema = z.object({
+  /** The orphans to draft, each on its target, with the languages to draft. */
+  items: z
+    .array(
+      z.object({
+        orphanId: z.string().min(1),
+        targetId: z.string().min(1),
+        languages: z.array(z.string().min(1)).min(1),
+      }),
+    )
+    .min(1)
+    .max(500),
+  aiOptions: aiOptionsSchema.optional(),
+});
+
 /**
- * Entries per AI-pass run of a bulk accept. A run sends one provider call per
- * entry, two at a time, under a 10-minute wall-clock ceiling, so a much larger
- * run could time out before its last entries.
+ * Orphans per draft run. A run sends one provider call per orphan, two at a
+ * time, under a 10-minute wall-clock ceiling, so a much larger run could time
+ * out before its last orphans.
  */
-const RETRANSLATE_RUN_SIZE = 40;
+const DRAFT_RUN_SIZE = 40;
 
 /**
  * Refuses (404) an `orphanId` that is not an orphan, that is, not stamped
@@ -332,8 +361,11 @@ async function acceptOne(
   recordManualEdits: () => Promise<boolean>,
 ): Promise<AcceptOrphanOutcome> {
   await assertOrphan(projectId, orphanId);
+  // A text naming an AI draft may turn out to be the person's own, so the
+  // audit setting is looked up for it too.
   const edited = Object.values(request.decisions).some(
-    (decision) => decision.kind === 'text' && decision.edited === true,
+    (decision) =>
+      decision.kind === 'text' && (decision.edited === true || decision.provenance !== undefined),
   );
   const outcome = await orphanManager.acceptOrphan(projectId, orphanId, {
     targetId: request.targetId,
@@ -342,26 +374,6 @@ async function acceptOne(
   });
   removeOrphanId(projectId, orphanId);
   return outcome;
-}
-
-/** Whether an AI pass may run on the entry: it needs translation and is not excluded from AI. */
-function takesAiPass(entry: StringEntry): boolean {
-  return entry.needsTranslation !== false && !isExcludedFromAi(entry);
-}
-
-/** The AI pass for an accept: its AI languages, with the texts captured before it wrote. */
-function retranslateRequest(
-  outcome: AcceptOrphanOutcome,
-  aiOptions: OrphanAiOptions,
-): RelinkRetranslateRequest {
-  return {
-    entryId: outcome.entry.id,
-    oldSourceText: outcome.oldSourceText,
-    previousTranslations: outcome.previousTranslations,
-    currentTranslations: outcome.currentTranslations,
-    languages: outcome.aiLanguages,
-    ...aiOptions,
-  };
 }
 
 function patchedPairs(outcome: AcceptOrphanOutcome): RunEntryLanguagePair[] {
@@ -459,7 +471,10 @@ orphansRouter.get(
   }),
 );
 
-// POST /api/projects/:id/orphans/:orphanId/accept
+// POST /api/projects/:id/orphans/:orphanId/accept — writes what the review
+// shows: patched and carried texts, edits, accepted AI drafts, and the
+// languages without a draft carried over flagged for review. It starts no AI
+// pass; AI drafts are made before, through the drafts route.
 orphansRouter.post(
   '/:id/orphans/:orphanId/accept',
   requireUnlockedVault,
@@ -468,7 +483,6 @@ orphansRouter.post(
     const projectId = req.params.id as string;
     const access = await assertProjectAccess(projectId, { type: 'manage' });
     const body = req.body as z.infer<typeof acceptSchema>;
-    const aiOptions = body.aiOptions ?? {};
     const outcome = await acceptOne(
       projectId,
       req.params.orphanId as string,
@@ -476,38 +490,23 @@ orphansRouter.post(
       manualEditAudit(projectId, access),
     );
     const { entry, aiLanguages, patchedLanguages } = outcome;
-    const sessionId = getSessionId(res);
 
-    // The AI pass and the review are background runs started once the accept
-    // is written. One that cannot start never fails the accept: the response
-    // says so instead, and the AI languages stay flagged for review.
-    let retranslateRunId: string | undefined;
-    let retranslateError: string | undefined;
-    const retranslateSkipped = aiLanguages.length > 0 && !takesAiPass(entry);
-    if (aiLanguages.length > 0 && !retranslateSkipped) {
-      try {
-        const run = await relinkRetranslateEngine.enqueueMany(
-          projectId,
-          [retranslateRequest(outcome, aiOptions)],
-          sessionId,
-        );
-        retranslateRunId = run.runId;
-      } catch (err) {
-        retranslateError = toErrorMessage(err);
-      }
-    }
+    // The review is a background run started once the accept is written. One
+    // that cannot start never fails the accept.
     const judgeRunId =
       body.aiReviewPatched === true && patchedLanguages.length > 0 && !isExcludedFromAi(entry)
-        ? await startPatchedReview(projectId, sessionId, patchedPairs(outcome), aiOptions)
+        ? await startPatchedReview(
+            projectId,
+            getSessionId(res),
+            patchedPairs(outcome),
+            body.aiOptions ?? {},
+          )
         : undefined;
 
     const result: OrphanAcceptResult = {
       entry,
       aiLanguages,
       patchedLanguages,
-      ...(retranslateRunId ? { retranslateRunId } : {}),
-      ...(retranslateError ? { retranslateError } : {}),
-      ...(retranslateSkipped ? { retranslateSkipped } : {}),
       ...(judgeRunId ? { judgeRunId } : {}),
     };
     res.json(result);
@@ -531,18 +530,13 @@ orphansRouter.post(
       }
       targets.add(targetId);
     }
-    const sessionId = getSessionId(res);
     const recordManualEdits = manualEditAudit(projectId, access);
-    // The request's options serve every run and the review: one module serves
-    // a whole run.
-    const aiOptions = body.aiOptions ?? {};
     const review = body.aiReviewPatched === true;
 
     // Each item stands alone: one that fails is reported and the others go on,
     // as a bulk delete does.
     const accepted: string[] = [];
     const failed: OrphanBulkAcceptResult['failed'] = [];
-    const retranslate: RelinkRetranslateRequest[] = [];
     const reviewPairs: RunEntryLanguagePair[] = [];
     for (const item of body.items) {
       let outcome: AcceptOrphanOutcome;
@@ -553,42 +547,129 @@ orphansRouter.post(
         continue;
       }
       accepted.push(item.orphanId);
-      if (outcome.aiLanguages.length > 0 && takesAiPass(outcome.entry)) {
-        retranslate.push(retranslateRequest(outcome, aiOptions));
-      }
       if (review && outcome.patchedLanguages.length > 0 && !isExcludedFromAi(outcome.entry)) {
         reviewPairs.push(...patchedPairs(outcome));
       }
     }
 
-    // Runs that cannot start leave their accepts standing, with the AI
-    // languages flagged for review; the first error is reported.
-    const retranslateRunIds: string[] = [];
-    let retranslateError: string | undefined;
-    for (let start = 0; start < retranslate.length; start += RETRANSLATE_RUN_SIZE) {
-      try {
-        const run = await relinkRetranslateEngine.enqueueMany(
-          projectId,
-          retranslate.slice(start, start + RETRANSLATE_RUN_SIZE),
-          sessionId,
-        );
-        retranslateRunIds.push(run.runId);
-      } catch (err) {
-        retranslateError ??= toErrorMessage(err);
-      }
-    }
+    // The request's options serve the review: one module serves a whole run.
     const judgeRunId =
       reviewPairs.length > 0
-        ? await startPatchedReview(projectId, sessionId, reviewPairs, aiOptions)
+        ? await startPatchedReview(projectId, getSessionId(res), reviewPairs, body.aiOptions ?? {})
         : undefined;
 
     const result: OrphanBulkAcceptResult = {
       accepted,
       failed,
-      retranslateRunIds,
-      ...(retranslateError ? { retranslateError } : {}),
       ...(judgeRunId ? { judgeRunId } : {}),
     };
+    res.json(result);
+  }),
+);
+
+/** Non-empty translation texts keyed by language. */
+function textsOf(entry: StringEntry): Record<string, string> {
+  const texts: Record<string, string> = {};
+  for (const [lang, rec] of Object.entries(entry.translations)) {
+    if (rec?.text) texts[lang] = rec.text;
+  }
+  return texts;
+}
+
+/**
+ * The draft request for one orphan on its target, or undefined when it has
+ * nothing to draft: the target takes no AI pass, or none of the languages
+ * has an orphan text to start from. Refuses (404) an orphan that is not one,
+ * and (400) a target that is the orphan, another collection's or an orphan.
+ */
+async function draftRequest(
+  projectId: string,
+  item: z.infer<typeof draftsSchema>['items'][number],
+  aiOptions: OrphanAiOptions,
+): Promise<RelinkDraftRequest | undefined> {
+  if (item.orphanId === item.targetId) {
+    throw new ValidationError('orphanId and targetId must differ');
+  }
+  const store = getStringStore();
+  const orphan = await store.getById(projectId, item.orphanId);
+  if (orphan.orphanedAt == null) throw new EntryNotFoundError(item.orphanId);
+  const target = await store.getById(projectId, item.targetId);
+  if (entryCollection(orphan) !== entryCollection(target)) {
+    throw new ValidationError('orphan and target must belong to the same collection');
+  }
+  if (target.orphanedAt != null) throw new ValidationError('the target is itself an orphan');
+  if (!takesAiPass(orphan, target)) return undefined;
+  const previousTranslations = textsOf(orphan);
+  const languages = item.languages.filter((lang) => !!previousTranslations[lang]);
+  if (languages.length === 0) return undefined;
+  return {
+    entryId: target.id,
+    oldSourceText: orphan.sourceText,
+    previousTranslations,
+    currentTranslations: textsOf(target),
+    languages,
+    ...aiOptions,
+    draft: {
+      orphanId: orphan.id,
+      inputKeys: Object.fromEntries(
+        languages.map((lang) => [lang, draftInputKey(orphan, target, lang)]),
+      ),
+    },
+  };
+}
+
+// POST /api/projects/:id/orphans/drafts — AI drafts for some languages of
+// some orphans, each on its target, made by background runs of up to
+// DRAFT_RUN_SIZE orphans that write no translation. An item that cannot be
+// drafted is left out; a run that cannot start is reported, not thrown.
+orphansRouter.post(
+  '/:id/orphans/drafts',
+  requireUnlockedVault,
+  validateBody(draftsSchema),
+  asyncHandler(async (req, res) => {
+    const projectId = req.params.id as string;
+    await assertProjectAccess(projectId, { type: 'manage' });
+    const body = req.body as z.infer<typeof draftsSchema>;
+    const aiOptions = body.aiOptions ?? {};
+
+    // A run sends one call per target, so a target is drafted once per request.
+    const targets = new Set<string>();
+    const requests: RelinkDraftRequest[] = [];
+    let error: string | undefined;
+    for (const item of body.items) {
+      if (targets.has(item.targetId)) continue;
+      let request: RelinkDraftRequest | undefined;
+      try {
+        request = await draftRequest(projectId, item, aiOptions);
+      } catch (err) {
+        // A single-item request answers with the refusal itself.
+        if (body.items.length === 1) throw err;
+        error ??= toErrorMessage(err);
+        continue;
+      }
+      if (!request) continue;
+      targets.add(item.targetId);
+      requests.push(request);
+    }
+
+    const sessionId = getSessionId(res);
+    const runIds: string[] = [];
+    const started: OrphanDraftsResult['started'] = [];
+    for (let start = 0; start < requests.length; start += DRAFT_RUN_SIZE) {
+      const chunk = requests.slice(start, start + DRAFT_RUN_SIZE);
+      try {
+        const run = await relinkRetranslateEngine.enqueueDrafts(projectId, chunk, sessionId);
+        runIds.push(run.runId);
+        started.push(
+          ...chunk.map((request) => ({ orphanId: request.draft.orphanId, runId: run.runId })),
+        );
+      } catch (err) {
+        error ??= toErrorMessage(err);
+      }
+    }
+    if (requests.length === 0) error ??= 'nothing to draft';
+
+    const result: OrphanDraftsResult = { runIds, started, ...(error ? { error } : {}) };
     res.json(result);
   }),
 );

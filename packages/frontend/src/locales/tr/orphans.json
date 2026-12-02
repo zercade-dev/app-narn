@@ -12,15 +12,20 @@
     "progress_one": "{{count}} yetim · {{handled}} işlendi",
     "progress_other": "{{count}} yetim · {{handled}} işlendi",
     "acceptAll": "Tüm sayı değişikliklerini kabul et ({{count}})",
-    "acceptAllHint": "{{patched}}, {{ai}}",
-    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} ve {{drafts}}; {{flagged}}",
     "acceptAllPatches_one": "{{count}} çevirideki sayıları değiştirir",
     "acceptAllPatches_other": "{{count}} çevirideki sayıları değiştirir",
-    "acceptAllSendsToAi_one": "{{count}} tanesini yapay zekâya gönderir",
-    "acceptAllSendsToAi_other": "{{count}} tanesini yapay zekâya gönderir",
+    "acceptAllWritesDrafts_one": "{{count}} yapay zekâ taslağını yazar",
+    "acceptAllWritesDrafts_other": "{{count}} yapay zekâ taslağını yazar",
     "acceptAllCarriedForReview_one": "{{count}} dil olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
     "acceptAllCarriedForReview_other": "{{count}} dil olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
     "deleteUnmatched": "Eşleşmeyenlerin tümünü sil ({{count}})",
+    "generateAll_one": "{{count}} yetim için yapay zekâ taslakları oluştur",
+    "generateAll_other": "{{count}} yetim için yapay zekâ taslakları oluştur",
+    "generateSelected_one": "Seçili {{count}} yetim için yapay zekâ taslakları oluştur",
+    "generateSelected_other": "Seçili {{count}} yetim için yapay zekâ taslakları oluştur",
+    "generateHint": "Yapay zekâ gerektiren ve henüz taslağı olmayan satırlar için taslak hazırlar. Kabul edene kadar hiçbir şey kaydedilmez.",
     "aiReviewPatched": "Sayıları değiştirilen çevirileri yapay zekâyla incele",
     "orphanWins": "Varsayılan olarak yetimin metni geçerli olsun"
   },
@@ -30,7 +35,8 @@
     "model": "Model",
     "reasoningEffort": "Akıl yürütme çabası",
     "modulePlaceholder": "Bir modül seçin…",
-    "noModules": "Yapay zekâ yeteneği olan hiçbir modül etkin değil — yapay zekâ ile yeniden çeviriyi kullanmak için Genel yapılandırmada bir modül etkinleştirin."
+    "noModules": "Yapay zekâ yeteneği olan hiçbir modül etkin değil — yapay zekâ taslakları oluşturmak için Genel yapılandırmada bir modül etkinleştirin.",
+    "freewayHint": "NARN Freeway her çalıştırma için ücretsiz bir model seçer — model veya akıl yürütme çabası seçimi gerekmez."
   },
   "settings": {
     "label": "İnceleme ayarları",
@@ -61,9 +67,11 @@
     "bulkDeleted": "{{count}} yetim silindi",
     "relinked": "Çeviriler taşındı",
     "candidatesError": "Yeniden bağlama adayları yüklenemedi",
-    "aiRetranslateStarted": "Yapay zekâ ile yeniden çeviri başlatıldı — Etkinlik sekmesine bakın",
-    "aiRetranslateSkipped": "Kabul edildi, ancak yeniden çevrilmedi: bu girdi yok sayılıyor veya çeviri gerektirmiyor olarak işaretli. İlgili çeviriler inceleme gerekli olarak işaretli kalıyor",
-    "aiRetranslateUnavailable": "Kabul edildi, ancak yapay zekâ ile yeniden çeviri başlatılamadı; ilgili çeviriler inceleme gerekli olarak işaretli kalıyor",
+    "draftsStarted_one": "{{count}} yetim için yapay zekâ taslakları oluşturuluyor — Etkinlik sekmesine bakın",
+    "draftsStarted_other": "{{count}} yetim için yapay zekâ taslakları oluşturuluyor — Etkinlik sekmesine bakın",
+    "draftsNotStarted": "Yapay zekâ taslakları başlatılamadı. Yapay zekâ seçeneklerini kontrol edip yeniden deneyin.",
+    "draftsSomeNotStarted": "Bazı yapay zekâ taslakları başlatılamadı; o satırlar olduğu gibi kalıyor.",
+    "draftsError": "Yapay zekâ taslakları başlatılırken hata oluştu",
     "acceptError": "Yetim kabul edilemedi",
     "changeTargetError": "Hedef girdi değiştirilemedi",
     "reviewStale": "Bu yetim veya hedef girdisi değişti; liste yeniden yüklendi",
@@ -71,8 +79,7 @@
     "bulkAccepted_other": "{{count}} yetim kabul edildi",
     "bulkAcceptFailed_one": "{{count}} yetim kabul edilemedi; liste yeniden yüklendi",
     "bulkAcceptFailed_other": "{{count}} yetim kabul edilemedi; liste yeniden yüklendi",
-    "aiReviewStarted": "Yapay zekâ incelemesi başlatıldı — Etkinlik sekmesine bakın",
-    "aiRetranslateNotStarted": "Yapay zekâ ile yeniden çeviri başlatılamadı; ilgili çeviriler inceleme gerekli olarak işaretlendi"
+    "aiReviewStarted": "Yapay zekâ incelemesi başlatıldı — Etkinlik sekmesine bakın"
   },
   "queue": {
     "label": "Yetim kuyruğu",
@@ -99,7 +106,12 @@
       "numbers": "Bunun yerine eski çeviriyi kullan, yeni sayılarla güncellensin",
       "text": "Bunun yerine eski çeviriyi kullan, yeni ifadeye göre güncellensin"
     },
-    "aiWrites": "Kabul ettiğinizde yapay zekâ yeni çeviriyi yazar",
+    "draftGenerating": "Yapay zekâ taslağı oluşturuluyor…",
+    "noDraft": "Henüz yapay zekâ taslağı yok: kabul edince bu metin olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
+    "draftFailed": "yapay zekâ taslağı oluşturulamadı",
+    "draftBy": "Yazan: {{source}}.",
+    "draftByFreeway": "Yazan: NARN Freeway üzerinden {{source}}.",
+    "draftLargeRewrite": "Kaynaktaki değişikliğin gerektirdiğinden çok daha fazlasını değiştirdiği için inceleme gerekli olarak işaretli kalır.",
     "noAiNotice": "Etkin yapay zekâ modülü yok, bu yüzden yapay zekâ gerektiren satırlar olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir.",
     "noAiNoticeLink": "Genel yapılandırmayı aç",
     "legend": "Renklerin anlamı",
@@ -114,7 +126,8 @@
     "deleteKey": "Del",
     "verdicts": {
       "patched": "sayılar değiştirildi",
-      "ai": "yapay zekâ geçişi",
+      "ai": "yapay zekâ gerekli",
+      "aiDraft": "yapay zekâ taslağı",
       "carried": "olduğu gibi aktarıldı",
       "kept": "içe aktarmadan korundu",
       "needsReview": "inceleme gerekli",
@@ -123,7 +136,8 @@
     },
     "verdictHints": {
       "patched": "Yeni sayılar eski çeviriye yazılır",
-      "ai": "Yapay zekâ eski çeviriyi yeni kaynak metne göre günceller",
+      "ai": "“Yapay zekâ ile oluştur” güncellemenin taslağını hazırlar; taslak yoksa kabul edince eski çeviri olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
+      "aiDraft": "Kabul edince bu yapay zekâ taslağı yapay zekâ çevirisi olarak kaydedilir",
       "carried": "Eski çeviri değiştirilmeden aktarılır",
       "kept": "İçe aktarılan dosyanın kendi çevirisi var ve bu çeviri korunur",
       "alreadyUpdated": "İçe aktarılan dosyada bu çeviri yeni sayılarla zaten var",
@@ -158,14 +172,14 @@
     },
     "actions": {
       "accept": "Kabul et",
-      "retranslateAll": "Tümünü yapay zekâ ile yeniden çevir",
+      "generate": "Yapay zekâ ile oluştur",
       "skip": "Atla",
       "delete": "Yetimi sil"
     },
-    "retranslateOff": {
-      "noAi": "Etkin yapay zekâ modülü yok. Yapay zekâ ile yeniden çevirmek için Genel yapılandırmada bir modül etkinleştirin.",
-      "nothing": "Her dil içe aktarılan çeviriyi koruyor, bu yüzden yapay zekânın yazacağı bir şey yok.",
-      "emptyText": "Düzenlenen bir çeviri boş."
+    "generateOff": {
+      "noAi": "Etkin yapay zekâ modülü yok. Yapay zekâ taslakları oluşturmak için Genel yapılandırmada bir modül etkinleştirin.",
+      "nothing": "Burada yapay zekâ gerektiren satır yok, bu yüzden hazırlanacak taslak yok.",
+      "generating": "Bu yetimin yapay zekâ taslakları oluşturuluyor."
     }
   }
 }

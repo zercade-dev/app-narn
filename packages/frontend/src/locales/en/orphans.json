@@ -12,15 +12,20 @@
     "progress_one": "{{count}} orphan · {{handled}} handled",
     "progress_other": "{{count}} orphans · {{handled}} handled",
     "acceptAll": "Accept all number-only ({{count}})",
-    "acceptAllHint": "{{patched}}, {{ai}}",
-    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} and {{drafts}}; {{flagged}}",
     "acceptAllPatches_one": "patches {{count}} translation",
     "acceptAllPatches_other": "patches {{count}} translations",
-    "acceptAllSendsToAi_one": "sends {{count}} to AI",
-    "acceptAllSendsToAi_other": "sends {{count}} to AI",
+    "acceptAllWritesDrafts_one": "writes {{count}} AI draft",
+    "acceptAllWritesDrafts_other": "writes {{count}} AI drafts",
     "acceptAllCarriedForReview_one": "{{count}} language will be carried over marked for review",
     "acceptAllCarriedForReview_other": "{{count}} languages will be carried over marked for review",
     "deleteUnmatched": "Delete all unmatched ({{count}})",
+    "generateAll_one": "Generate AI drafts for {{count}} orphan",
+    "generateAll_other": "Generate AI drafts for {{count}} orphans",
+    "generateSelected_one": "Generate AI drafts for {{count}} selected orphan",
+    "generateSelected_other": "Generate AI drafts for {{count}} selected orphans",
+    "generateHint": "Drafts the rows that need AI and have no draft yet. Nothing is saved until you accept.",
     "aiReviewPatched": "AI-review patched translations",
     "orphanWins": "Orphan text wins by default"
   },
@@ -30,7 +35,8 @@
     "model": "Model",
     "reasoningEffort": "Reasoning effort",
     "modulePlaceholder": "Select a module…",
-    "noModules": "No AI-capable module is enabled — enable one in the global settings to use AI re-translation."
+    "noModules": "No AI-capable module is enabled — enable one in the global settings to generate AI drafts.",
+    "freewayHint": "NARN Freeway picks a free model for each run — no model or reasoning-effort choice needed."
   },
   "settings": {
     "label": "Review settings",
@@ -61,9 +67,11 @@
     "bulkDeleted": "Deleted {{count}} orphans",
     "relinked": "Translations moved",
     "candidatesError": "Failed to load relink candidates",
-    "aiRetranslateStarted": "AI re-translate started — see the Activity tab",
-    "aiRetranslateSkipped": "Accepted, but not re-translated: this entry is ignored or marked as not needing translation. The affected translations stay marked for review",
-    "aiRetranslateUnavailable": "Accepted, but AI re-translate could not start; the affected translations stay marked for review",
+    "draftsStarted_one": "Generating AI drafts for {{count}} orphan — see the Activity tab",
+    "draftsStarted_other": "Generating AI drafts for {{count}} orphans — see the Activity tab",
+    "draftsNotStarted": "AI drafts could not start. Check the AI options and try again.",
+    "draftsSomeNotStarted": "Some AI drafts could not start; those rows stay as they were.",
+    "draftsError": "Failed to start AI drafts",
     "acceptError": "Failed to accept orphan",
     "changeTargetError": "Failed to change the target",
     "reviewStale": "This orphan or its target changed; the list was reloaded",
@@ -71,8 +79,7 @@
     "bulkAccepted_other": "{{count}} orphans accepted",
     "bulkAcceptFailed_one": "{{count}} orphan could not be accepted; the list was reloaded",
     "bulkAcceptFailed_other": "{{count}} orphans could not be accepted; the list was reloaded",
-    "aiReviewStarted": "AI review started — see the Activity tab",
-    "aiRetranslateNotStarted": "AI re-translate could not start; the affected translations are marked for review"
+    "aiReviewStarted": "AI review started — see the Activity tab"
   },
   "queue": {
     "label": "Orphan queue",
@@ -99,7 +106,12 @@
       "numbers": "Use the old translation instead, updated for the new numbers",
       "text": "Use the old translation instead, updated for the new wording"
     },
-    "aiWrites": "AI writes the new translation when you accept",
+    "draftGenerating": "Generating AI draft…",
+    "noDraft": "No AI draft yet: accepting carries this over marked for review",
+    "draftFailed": "the AI draft could not be made",
+    "draftBy": "Written by {{source}}.",
+    "draftByFreeway": "Written by {{source}} through NARN Freeway.",
+    "draftLargeRewrite": "It changed much more than the source edit needed, so it stays marked for review.",
     "noAiNotice": "No AI module is enabled, so rows that need AI are carried over flagged for review.",
     "noAiNoticeLink": "Open Global Config",
     "legend": "What the colors mean",
@@ -114,7 +126,8 @@
     "deleteKey": "Del",
     "verdicts": {
       "patched": "patched",
-      "ai": "AI pass",
+      "ai": "needs AI",
+      "aiDraft": "AI draft",
       "carried": "carried over",
       "kept": "kept from import",
       "needsReview": "needs review",
@@ -123,7 +136,8 @@
     },
     "verdictHints": {
       "patched": "The new numbers are written into the old translation",
-      "ai": "AI updates the old translation for the new source text",
+      "ai": "Generate with AI drafts the update; without a draft, accepting carries the old translation over marked for review",
+      "aiDraft": "Accepting saves this AI draft as an AI translation",
       "carried": "The old translation moves across unchanged",
       "kept": "The imported file has its own translation, which is kept",
       "alreadyUpdated": "The imported file already has this translation with the new numbers",
@@ -158,14 +172,14 @@
     },
     "actions": {
       "accept": "Accept",
-      "retranslateAll": "Re-translate all with AI",
+      "generate": "Generate with AI",
       "skip": "Skip",
       "delete": "Delete orphan"
     },
-    "retranslateOff": {
-      "noAi": "No AI module is enabled. Enable one in Global Config to re-translate with AI.",
-      "nothing": "Every language keeps the imported translation, so there is nothing for AI to write.",
-      "emptyText": "An edited translation is empty."
+    "generateOff": {
+      "noAi": "No AI module is enabled. Enable one in Global Config to generate AI drafts.",
+      "nothing": "No row here needs AI, so there is nothing to draft.",
+      "generating": "The AI drafts for this orphan are being made."
     }
   }
 }

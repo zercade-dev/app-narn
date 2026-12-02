@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "What you can do with an orphan",
-      "what": "Accept moves its translations onto the entry it became: each language is patched, sent to AI or carried over, as its row says. If nothing matched, as here, first pick the entry it became with “change”, then accept. Delete removes it for good.",
+      "what": "Accept moves its translations onto the entry it became: each language is patched, taken from its AI draft or carried over, as its row says. If nothing matched, as here, first pick the entry it became with “change”, then accept. Delete removes it for good.",
       "why": "Leave them alone for this one: the tour puts it back in the next step."
     },
     "recover": {
@@ -567,7 +567,7 @@
     },
     "explain-options": {
       "title": "Accept or delete",
-      "what": "Accept moves an orphan's translations onto the entry it became: changed numbers are patched in place, and only the languages where that could be wrong go to AI. Delete removes the orphan for good.",
+      "what": "Accept moves an orphan's translations onto the entry it became: changed numbers are patched in place, and for the languages where that could be wrong, Generate with AI writes drafts you check before accepting. Delete removes the orphan for good.",
       "why": "Accept when the text still exists in another form; delete when it is really gone. Nothing changes until you accept."
     },
     "actions": {

@@ -12,15 +12,20 @@
     "progress_one": "{{count}} huérfana · resueltas: {{handled}}",
     "progress_other": "{{count}} huérfanas · resueltas: {{handled}}",
     "acceptAll": "Aceptar todos los cambios numéricos ({{count}})",
-    "acceptAllHint": "{{patched}}, {{ai}}",
-    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} y {{drafts}}; {{flagged}}",
     "acceptAllPatches_one": "ajusta {{count}} traducción",
     "acceptAllPatches_other": "ajusta {{count}} traducciones",
-    "acceptAllSendsToAi_one": "envía {{count}} a la IA",
-    "acceptAllSendsToAi_other": "envía {{count}} a la IA",
+    "acceptAllWritesDrafts_one": "escribe {{count}} borrador de IA",
+    "acceptAllWritesDrafts_other": "escribe {{count}} borradores de IA",
     "acceptAllCarriedForReview_one": "{{count}} idioma se trasladará marcado como necesita revisión",
     "acceptAllCarriedForReview_other": "{{count}} idiomas se trasladarán marcados como necesita revisión",
     "deleteUnmatched": "Eliminar todas sin coincidencia ({{count}})",
+    "generateAll_one": "Generar borradores de IA para {{count}} huérfana",
+    "generateAll_other": "Generar borradores de IA para {{count}} huérfanas",
+    "generateSelected_one": "Generar borradores de IA para {{count}} huérfana seleccionada",
+    "generateSelected_other": "Generar borradores de IA para {{count}} huérfanas seleccionadas",
+    "generateHint": "Redacta las filas que necesitan IA y aún no tienen borrador. No se guarda nada hasta que aceptes.",
     "aiReviewPatched": "Revisión IA de las traducciones ajustadas",
     "orphanWins": "El texto de la huérfana prevalece por defecto"
   },
@@ -30,7 +35,8 @@
     "model": "Modelo",
     "reasoningEffort": "Esfuerzo de razonamiento",
     "modulePlaceholder": "Selecciona un módulo…",
-    "noModules": "No hay ningún módulo con IA habilitado; habilita uno en la configuración global para usar la retraducción con IA."
+    "noModules": "No hay ningún módulo con IA habilitado; habilita uno en la configuración global para generar borradores de IA.",
+    "freewayHint": "NARN Freeway elige un modelo gratuito para cada ejecución — no hace falta elegir modelo ni esfuerzo de razonamiento."
   },
   "settings": {
     "label": "Ajustes de la revisión",
@@ -61,9 +67,11 @@
     "bulkDeleted": "Se eliminaron {{count}} huérfanas",
     "relinked": "Traducciones movidas",
     "candidatesError": "No se pudieron cargar las entradas candidatas",
-    "aiRetranslateStarted": "Retraducción IA iniciada — consulta la pestaña Actividad",
-    "aiRetranslateSkipped": "Aceptada, pero sin retraducir: esta entrada está ignorada o marcada como que no necesita traducción. Las traducciones afectadas siguen marcadas como necesita revisión",
-    "aiRetranslateUnavailable": "Aceptada, pero la retraducción IA no pudo iniciarse; las traducciones afectadas siguen marcadas como necesita revisión",
+    "draftsStarted_one": "Generando borradores de IA para {{count}} huérfana — consulta la pestaña Actividad",
+    "draftsStarted_other": "Generando borradores de IA para {{count}} huérfanas — consulta la pestaña Actividad",
+    "draftsNotStarted": "No se pudieron iniciar los borradores de IA. Revisa las opciones de IA e inténtalo de nuevo.",
+    "draftsSomeNotStarted": "Algunos borradores de IA no se pudieron iniciar; esas filas quedan como estaban.",
+    "draftsError": "Error al iniciar los borradores de IA",
     "acceptError": "No se pudo aceptar la huérfana",
     "changeTargetError": "No se pudo cambiar la entrada destino",
     "reviewStale": "Esta huérfana o su entrada destino cambió; se recargó la lista",
@@ -71,8 +79,7 @@
     "bulkAccepted_other": "{{count}} huérfanas aceptadas",
     "bulkAcceptFailed_one": "No se pudo aceptar {{count}} huérfana; se recargó la lista",
     "bulkAcceptFailed_other": "No se pudieron aceptar {{count}} huérfanas; se recargó la lista",
-    "aiReviewStarted": "Revisión IA iniciada — consulta la pestaña Actividad",
-    "aiRetranslateNotStarted": "La retraducción IA no pudo iniciarse; las traducciones afectadas quedan marcadas como necesita revisión"
+    "aiReviewStarted": "Revisión IA iniciada — consulta la pestaña Actividad"
   },
   "queue": {
     "label": "Cola de huérfanas",
@@ -99,7 +106,12 @@
       "numbers": "Usar la traducción antigua en su lugar, actualizada con los números nuevos",
       "text": "Usar la traducción antigua en su lugar, actualizada para la nueva redacción"
     },
-    "aiWrites": "La IA escribe la nueva traducción cuando aceptas",
+    "draftGenerating": "Generando borrador de IA…",
+    "noDraft": "Aún sin borrador de IA: al aceptar, este texto se traslada marcado como necesita revisión",
+    "draftFailed": "no se pudo crear el borrador de IA",
+    "draftBy": "Escrito por {{source}}.",
+    "draftByFreeway": "Escrito por {{source}} a través de NARN Freeway.",
+    "draftLargeRewrite": "Cambió mucho más de lo que requería la edición del origen, así que sigue marcado como necesita revisión.",
     "noAiNotice": "No hay ningún módulo de IA habilitado, así que las filas que necesitan IA se trasladan marcadas como necesita revisión.",
     "noAiNoticeLink": "Abrir la configuración global",
     "legend": "Qué significan los colores",
@@ -114,7 +126,8 @@
     "deleteKey": "Supr",
     "verdicts": {
       "patched": "ajustada",
-      "ai": "paso de IA",
+      "ai": "necesita IA",
+      "aiDraft": "borrador de IA",
       "carried": "trasladada",
       "kept": "conservada de la importación",
       "needsReview": "necesita revisión",
@@ -123,7 +136,8 @@
     },
     "verdictHints": {
       "patched": "Los números nuevos se escriben en la traducción antigua",
-      "ai": "La IA actualiza la traducción antigua para el nuevo texto de origen",
+      "ai": "«Generar con IA» redacta la actualización; sin borrador, al aceptar se traslada la traducción antigua marcada como necesita revisión",
+      "aiDraft": "Al aceptar, este borrador de IA se guarda como traducción de IA",
       "carried": "La traducción antigua se traslada sin cambios",
       "kept": "El archivo importado tiene su propia traducción, que se conserva",
       "alreadyUpdated": "El archivo importado ya tiene esta traducción con los números nuevos",
@@ -158,14 +172,14 @@
     },
     "actions": {
       "accept": "Aceptar",
-      "retranslateAll": "Retraducir todo con IA",
+      "generate": "Generar con IA",
       "skip": "Saltar",
       "delete": "Eliminar huérfana"
     },
-    "retranslateOff": {
-      "noAi": "No hay ningún módulo de IA habilitado. Habilita uno en la configuración global para retraducir con IA.",
-      "nothing": "Todos los idiomas conservan la traducción importada, así que la IA no tiene nada que escribir.",
-      "emptyText": "Una traducción editada está vacía."
+    "generateOff": {
+      "noAi": "No hay ningún módulo de IA habilitado. Habilita uno en la configuración global para generar borradores de IA.",
+      "nothing": "Ninguna fila necesita IA aquí, así que no hay nada que redactar.",
+      "generating": "Se están generando los borradores de IA de esta huérfana."
     }
   }
 }

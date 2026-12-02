@@ -321,8 +321,8 @@ full-width digits.
   `orphans:toast.deleted` 「孤立エントリを削除しました」, whose English has no period).
   **The one shape it produces that looks wrong and is not:** an em-dash split into two sentences
   inside a value whose English has no final period ends with an internal 。 and no closing one —
-  `orphans:toast.aiRetranslateStarted`
-  「AIによる再翻訳を開始しました。アクティビティタブで確認できます」. The internal stop is the
+  `orphans:toast.draftsStarted_other`
+  「{{count}}件の孤立エントリのAI下書きを作成しています。アクティビティタブで確認できます」. The internal stop is the
   em-dash's (narration rule 2); the missing final one is English's.
 - Quoting a value uses 「…」, whatever mark English used. `config:instances.slugReserved`
   turns English's curly quotes into 「{{slug}}」; `config:duplicateSuccess` turns English's

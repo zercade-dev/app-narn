@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "Bir yetimle neler yapabilirsiniz",
-      "what": "“Kabul et”, çevirilerini dönüştüğü girdiye taşır: her dil, satırında yazdığı gibi sayıları değiştirilerek, yapay zekâya gönderilerek ya da olduğu gibi aktarılır. Burada olduğu gibi eşleşme yoksa önce “değiştir” ile dönüştüğü girdiyi seçin, sonra kabul edin. “Yetimi sil” onu kalıcı olarak kaldırır.",
+      "what": "“Kabul et”, çevirilerini dönüştüğü girdiye taşır: her dil, satırında yazdığı gibi sayıları değiştirilerek, yapay zekâ taslağından alınarak ya da olduğu gibi aktarılır. Burada olduğu gibi eşleşme yoksa önce “değiştir” ile dönüştüğü girdiyi seçin, sonra kabul edin. “Yetimi sil” onu kalıcı olarak kaldırır.",
       "why": "Bunda ikisini de kullanmayın: tur onu bir sonraki adımda geri koyar."
     },
     "recover": {
@@ -567,7 +567,7 @@
     },
     "explain-options": {
       "title": "Kabul edin ya da silin",
-      "what": "“Kabul et”, bir yetimin çevirilerini dönüştüğü girdiye taşır: değişen sayılar yerinde değiştirilir ve yalnızca bunun yanlış olabileceği diller yapay zekâya gider. “Yetimi sil” yetimi kalıcı olarak kaldırır.",
+      "what": "“Kabul et”, bir yetimin çevirilerini dönüştüğü girdiye taşır: değişen sayılar yerinde değiştirilir; bunun yanlış olabileceği diller için “Yapay zekâ ile oluştur”, kabul etmeden önce kontrol edeceğiniz taslaklar yazar. “Yetimi sil” yetimi kalıcı olarak kaldırır.",
       "why": "Metin başka bir biçimde hâlâ varsa kabul edin; gerçekten yoksa silin. Siz kabul edene kadar hiçbir şey değişmez."
     },
     "actions": {

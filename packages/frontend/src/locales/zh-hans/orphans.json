@@ -11,12 +11,15 @@
   "header": {
     "progress_other": "{{count}} 个孤立条目 · 已处理 {{handled}} 个",
     "acceptAll": "全部接受数字变化（{{count}}）",
-    "acceptAllHint": "{{patched}}，{{ai}}",
-    "acceptAllHintNoAi": "{{patched}}；{{ai}}",
+    "acceptAllHint": "{{patched}}；{{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}}，{{drafts}}；{{flagged}}",
     "acceptAllPatches_other": "替换 {{count}} 条译文中的数字",
-    "acceptAllSendsToAi_other": "{{count}} 条交给 AI",
+    "acceptAllWritesDrafts_other": "写入 {{count}} 份 AI 草稿",
     "acceptAllCarriedForReview_other": "{{count}} 种语言将原样沿用并标记为待审校",
     "deleteUnmatched": "删除所有无匹配项（{{count}}）",
+    "generateAll_other": "为 {{count}} 个孤立条目生成 AI 草稿",
+    "generateSelected_other": "为选中的 {{count}} 个孤立条目生成 AI 草稿",
+    "generateHint": "为需要 AI 且还没有草稿的行生成草稿。在你接受之前，不会保存任何内容。",
     "aiReviewPatched": "AI 审校已替换数字的译文",
     "orphanWins": "默认以孤立条目的文本为准"
   },
@@ -26,7 +29,8 @@
     "model": "模型",
     "reasoningEffort": "推理强度",
     "modulePlaceholder": "选择模块…",
-    "noModules": "没有启用任何具备 AI 能力的模块——请在全局配置中启用一个，才能使用 AI 重新翻译。"
+    "noModules": "没有启用任何具备 AI 能力的模块——请在全局配置中启用一个，才能生成 AI 草稿。",
+    "freewayHint": "NARN Freeway 会为每次运行自动选择免费模型——无需选择模型或推理强度。"
   },
   "settings": {
     "label": "审阅设置",
@@ -54,16 +58,16 @@
     "bulkDeleted": "已删除 {{count}} 个孤立条目",
     "relinked": "译文已移动",
     "candidatesError": "加载重新关联候选项失败",
-    "aiRetranslateStarted": "AI 重新翻译已开始——请查看活动标签页",
-    "aiRetranslateSkipped": "已接受，但未重新翻译：此条目已忽略或已标记为无需翻译。相关译文仍标记为待审校",
-    "aiRetranslateUnavailable": "已接受，但 AI 重新翻译无法启动，相关译文仍标记为待审校",
+    "draftsStarted_other": "正在为 {{count}} 个孤立条目生成 AI 草稿——请查看活动标签页",
+    "draftsNotStarted": "无法开始生成 AI 草稿。请检查 AI 选项后重试。",
+    "draftsSomeNotStarted": "部分 AI 草稿无法开始生成；这些行保持不变。",
+    "draftsError": "启动 AI 草稿失败",
     "acceptError": "接受孤立条目失败",
     "changeTargetError": "更换目标条目失败",
     "reviewStale": "此孤立条目或其目标条目已更改，已重新加载列表",
     "bulkAccepted_other": "已接受 {{count}} 个孤立条目",
     "bulkAcceptFailed_other": "有 {{count}} 个孤立条目未能接受，已重新加载列表",
-    "aiReviewStarted": "AI 审校已开始——请查看活动标签页",
-    "aiRetranslateNotStarted": "AI 重新翻译无法启动，相关译文已标记为待审校"
+    "aiReviewStarted": "AI 审校已开始——请查看活动标签页"
   },
   "queue": {
     "label": "孤立条目队列",
@@ -90,7 +94,12 @@
       "numbers": "改用旧译文，并更新为新数字",
       "text": "改用旧译文，并按新措辞更新"
     },
-    "aiWrites": "接受后由 AI 写入新译文",
+    "draftGenerating": "正在生成 AI 草稿…",
+    "noDraft": "尚无 AI 草稿：接受后，此文本将原样沿用并标记为待审校",
+    "draftFailed": "无法生成 AI 草稿",
+    "draftBy": "由 {{source}} 撰写。",
+    "draftByFreeway": "由 {{source}} 通过 NARN Freeway 撰写。",
+    "draftLargeRewrite": "它的改动远超源文本修改所需，因此仍标记为待审校。",
     "noAiNotice": "未启用 AI 模块，因此需要 AI 的行将原样沿用并标记为待审校。",
     "noAiNoticeLink": "打开全局配置",
     "legend": "颜色含义",
@@ -105,7 +114,8 @@
     "deleteKey": "Del",
     "verdicts": {
       "patched": "已替换数字",
-      "ai": "AI 重新翻译",
+      "ai": "需要 AI",
+      "aiDraft": "AI 草稿",
       "carried": "原样沿用",
       "kept": "保留导入内容",
       "needsReview": "待审校",
@@ -114,7 +124,8 @@
     },
     "verdictHints": {
       "patched": "新数字会写入旧译文",
-      "ai": "AI 会根据新的源文本更新旧译文",
+      "ai": "“用 AI 生成”会起草更新；没有草稿时，接受后旧译文将原样沿用并标记为待审校",
+      "aiDraft": "接受后，此 AI 草稿将保存为 AI 译文",
       "carried": "旧译文原样沿用",
       "kept": "导入的文件有自己的译文，并会保留该译文",
       "alreadyUpdated": "导入的文件已包含带新数字的此译文",
@@ -149,14 +160,14 @@
     },
     "actions": {
       "accept": "接受",
-      "retranslateAll": "全部用 AI 重新翻译",
+      "generate": "用 AI 生成",
       "skip": "跳过",
       "delete": "删除孤立条目"
     },
-    "retranslateOff": {
-      "noAi": "未启用 AI 模块。请在全局配置中启用一个，才能用 AI 重新翻译。",
-      "nothing": "所有语言都保留导入的译文，AI 没有需要写入的内容。",
-      "emptyText": "有一条编辑后的译文为空。"
+    "generateOff": {
+      "noAi": "未启用 AI 模块。请在全局配置中启用一个，才能生成 AI 草稿。",
+      "nothing": "这里没有需要 AI 的行，因此没有要起草的内容。",
+      "generating": "正在为这个孤立条目生成 AI 草稿。"
     }
   }
 }

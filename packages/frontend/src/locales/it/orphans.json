@@ -12,15 +12,20 @@
     "progress_one": "{{count}} orfana · gestite: {{handled}}",
     "progress_other": "{{count}} orfane · gestite: {{handled}}",
     "acceptAll": "Accetta tutte le modifiche numeriche ({{count}})",
-    "acceptAllHint": "{{patched}}, {{ai}}",
-    "acceptAllHintNoAi": "{{patched}}; {{ai}}",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} e {{drafts}}; {{flagged}}",
     "acceptAllPatches_one": "adatta {{count}} traduzione",
     "acceptAllPatches_other": "adatta {{count}} traduzioni",
-    "acceptAllSendsToAi_one": "ne invia {{count}} all'IA",
-    "acceptAllSendsToAi_other": "ne invia {{count}} all'IA",
+    "acceptAllWritesDrafts_one": "scrive {{count}} bozza IA",
+    "acceptAllWritesDrafts_other": "scrive {{count}} bozze IA",
     "acceptAllCarriedForReview_one": "{{count}} lingua verrà trasferita e contrassegnata come da revisionare",
     "acceptAllCarriedForReview_other": "{{count}} lingue verranno trasferite e contrassegnate come da revisionare",
     "deleteUnmatched": "Elimina le orfane senza corrispondenza ({{count}})",
+    "generateAll_one": "Genera bozze IA per {{count}} orfana",
+    "generateAll_other": "Genera bozze IA per {{count}} orfane",
+    "generateSelected_one": "Genera bozze IA per {{count}} orfana selezionata",
+    "generateSelected_other": "Genera bozze IA per {{count}} orfane selezionate",
+    "generateHint": "Prepara una bozza per le righe che richiedono l'IA e non ne hanno ancora una. Nulla viene salvato finché non accetti.",
     "aiReviewPatched": "Revisione IA delle traduzioni adattate",
     "orphanWins": "Il testo dell'orfana prevale per impostazione predefinita"
   },
@@ -30,7 +35,8 @@
     "model": "Modello",
     "reasoningEffort": "Livello di ragionamento",
     "modulePlaceholder": "Seleziona un modulo…",
-    "noModules": "Nessun modulo con IA è attivo: attivane uno in Configurazione globale per usare la ritraduzione con l'IA."
+    "noModules": "Nessun modulo con IA è attivo: attivane uno in Configurazione globale per generare bozze IA.",
+    "freewayHint": "NARN Freeway sceglie un modello gratuito per ogni esecuzione — non serve scegliere un modello o un livello di ragionamento."
   },
   "settings": {
     "label": "Impostazioni della revisione",
@@ -61,9 +67,11 @@
     "bulkDeleted": "Orfane eliminate: {{count}}",
     "relinked": "Traduzioni spostate",
     "candidatesError": "Impossibile caricare i candidati per il ricollegamento",
-    "aiRetranslateStarted": "Ritraduzione con l'IA avviata — vedi la scheda Attività",
-    "aiRetranslateSkipped": "Accettata, ma non ritradotta: questa voce è ignorata o contrassegnata come non da tradurre. Le traduzioni interessate restano contrassegnate come da revisionare",
-    "aiRetranslateUnavailable": "Accettata, ma non è stato possibile avviare la ritraduzione con l'IA; le traduzioni interessate restano contrassegnate come da revisionare",
+    "draftsStarted_one": "Generazione di bozze IA per {{count}} orfana — vedi la scheda Attività",
+    "draftsStarted_other": "Generazione di bozze IA per {{count}} orfane — vedi la scheda Attività",
+    "draftsNotStarted": "Non è stato possibile avviare le bozze IA. Controlla le opzioni IA e riprova.",
+    "draftsSomeNotStarted": "Alcune bozze IA non sono partite; quelle righe restano com'erano.",
+    "draftsError": "Impossibile avviare le bozze IA",
     "acceptError": "Impossibile accettare l'orfana",
     "changeTargetError": "Impossibile cambiare la voce di destinazione",
     "reviewStale": "Questa orfana o la sua voce di destinazione è cambiata; l'elenco è stato ricaricato",
@@ -71,8 +79,7 @@
     "bulkAccepted_other": "{{count}} orfane accettate",
     "bulkAcceptFailed_one": "Impossibile accettare {{count}} orfana; l'elenco è stato ricaricato",
     "bulkAcceptFailed_other": "Impossibile accettare {{count}} orfane; l'elenco è stato ricaricato",
-    "aiReviewStarted": "Revisione IA avviata — vedi la scheda Attività",
-    "aiRetranslateNotStarted": "Impossibile avviare la ritraduzione con l'IA; le traduzioni interessate sono contrassegnate come da revisionare"
+    "aiReviewStarted": "Revisione IA avviata — vedi la scheda Attività"
   },
   "queue": {
     "label": "Coda delle orfane",
@@ -99,7 +106,12 @@
       "numbers": "Usa invece la traduzione precedente, aggiornata con i nuovi numeri",
       "text": "Usa invece la traduzione precedente, aggiornata per la nuova formulazione"
     },
-    "aiWrites": "L'IA scrive la nuova traduzione quando accetti",
+    "draftGenerating": "Generazione della bozza IA…",
+    "noDraft": "Nessuna bozza IA: accettando, questo testo viene trasferito e contrassegnato come da revisionare",
+    "draftFailed": "non è stato possibile creare la bozza IA",
+    "draftBy": "Scritta da {{source}}.",
+    "draftByFreeway": "Scritta da {{source}} tramite NARN Freeway.",
+    "draftLargeRewrite": "Cambia molto più di quanto richiedesse la modifica del testo di origine, quindi resta contrassegnata come da revisionare.",
     "noAiNotice": "Nessun modulo con IA è attivo, quindi le righe che richiedono l'IA vengono trasferite e contrassegnate come da revisionare.",
     "noAiNoticeLink": "Apri Configurazione globale",
     "legend": "Significato dei colori",
@@ -114,7 +126,8 @@
     "deleteKey": "Canc",
     "verdicts": {
       "patched": "adattata",
-      "ai": "passaggio con l'IA",
+      "ai": "richiede l'IA",
+      "aiDraft": "bozza IA",
       "carried": "trasferita",
       "kept": "mantenuta dall'importazione",
       "needsReview": "da revisionare",
@@ -123,7 +136,8 @@
     },
     "verdictHints": {
       "patched": "I nuovi numeri vengono scritti nella traduzione precedente",
-      "ai": "L'IA aggiorna la traduzione precedente per il nuovo testo di origine",
+      "ai": "“Genera con l'IA” prepara la bozza dell'aggiornamento; senza bozza, accettando la traduzione precedente viene trasferita e contrassegnata come da revisionare",
+      "aiDraft": "Accettando, questa bozza IA viene salvata come traduzione IA",
       "carried": "La traduzione precedente viene trasferita senza modifiche",
       "kept": "Il file importato ha una propria traduzione, che viene mantenuta",
       "alreadyUpdated": "Il file importato contiene già questa traduzione con i nuovi numeri",
@@ -158,14 +172,14 @@
     },
     "actions": {
       "accept": "Accetta",
-      "retranslateAll": "Ritraduci tutto con l'IA",
+      "generate": "Genera con l'IA",
       "skip": "Salta",
       "delete": "Elimina l'orfana"
     },
-    "retranslateOff": {
-      "noAi": "Nessun modulo con IA è attivo. Attivane uno in Configurazione globale per ritradurre con l'IA.",
-      "nothing": "Ogni lingua mantiene la traduzione importata, quindi l'IA non ha nulla da scrivere.",
-      "emptyText": "Una traduzione modificata è vuota."
+    "generateOff": {
+      "noAi": "Nessun modulo con IA è attivo. Attivane uno in Configurazione globale per generare bozze IA.",
+      "nothing": "Nessuna riga qui richiede l'IA, quindi non c'è nulla da preparare.",
+      "generating": "Le bozze IA per questa orfana sono in preparazione."
     }
   }
 }

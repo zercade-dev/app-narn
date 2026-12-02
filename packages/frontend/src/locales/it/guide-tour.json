@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "Cosa puoi fare con un’orfana",
-      "what": "“Accetta” sposta le sue traduzioni sulla voce di destinazione: ogni lingua viene adattata, inviata all’IA o trasferita così com’è, come indica la sua riga. Se non c’è corrispondenza, come qui, scegli prima la voce di destinazione con “cambia”, poi accetta. “Elimina l’orfana” la rimuove per sempre.",
+      "what": "“Accetta” sposta le sue traduzioni sulla voce di destinazione: ogni lingua viene adattata, presa dalla sua bozza IA o trasferita così com’è, come indica la sua riga. Se non c’è corrispondenza, come qui, scegli prima la voce di destinazione con “cambia”, poi accetta. “Elimina l’orfana” la rimuove per sempre.",
       "why": "Con questa lasciali stare: il tour la rimette a posto nel passaggio successivo."
     },
     "recover": {
@@ -567,7 +567,7 @@
     },
     "explain-options": {
       "title": "Accetta o elimina",
-      "what": "“Accetta” sposta le traduzioni di un’orfana sulla voce di destinazione: i numeri cambiati vengono adattati sul posto, e solo le lingue in cui ciò potrebbe essere sbagliato passano all’IA. “Elimina l’orfana” la rimuove per sempre.",
+      "what": "“Accetta” sposta le traduzioni di un’orfana sulla voce di destinazione: i numeri cambiati vengono adattati sul posto, e per le lingue in cui ciò potrebbe essere sbagliato “Genera con l’IA” scrive bozze da controllare prima di accettare. “Elimina l’orfana” la rimuove per sempre.",
       "why": "Accetta quando il testo esiste ancora in un’altra forma; elimina quando è davvero sparito. Finché non accetti, non cambia nulla."
     },
     "actions": {

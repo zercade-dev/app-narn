@@ -15,6 +15,7 @@
  */
 import type {
   LanguageProposal,
+  OrphanAiDraft,
   OrphanChangeClass,
   OrphanEntry,
   OrphanMatchReason,
@@ -40,10 +41,12 @@ import {
   numberSpellings,
   parseNumber,
   proposePatch,
+  RunStatusCode,
   slotNumbers,
 } from '@zercade-dev/narn-shared';
 import { LQAGate } from '../modules/M10-lqa-gate.js';
-import { getProjectStore, getStringStore } from '../storage/registry.js';
+import { getProjectStore, getRunStore, getStringStore } from '../storage/registry.js';
+import { currentDraft, draftView } from './orphan-drafts.js';
 import type { ScoredCandidate, StringStore } from '../storage/types.js';
 import { ValidationError } from '../types/errors.js';
 
@@ -433,6 +436,55 @@ interface ProposalContext {
   projectId: string;
   project: Project;
   aiAvailable: boolean;
+  /** Runs that made drafts and are no longer running: a draft still generating there never will. */
+  endedRuns: ReadonlySet<string>;
+}
+
+const ACTIVE_RUN_STATUSES = new Set<RunStatusCode>([
+  RunStatusCode.Pending,
+  RunStatusCode.Queued,
+  RunStatusCode.Running,
+  RunStatusCode.Paused,
+]);
+
+/**
+ * The draft runs among these orphans' generating drafts that have ended or
+ * are gone, as after a restart. A run whose status cannot be read counts as
+ * still running.
+ */
+async function endedDraftRuns(projectId: string, orphans: StringEntry[]): Promise<Set<string>> {
+  const runIds = new Set<string>();
+  for (const orphan of orphans) {
+    for (const draft of Object.values(orphan.orphanAiDrafts ?? {})) {
+      if (draft.state === 'generating') runIds.add(draft.runId);
+    }
+  }
+  const ended = new Set<string>();
+  const runStore = getRunStore();
+  for (const runId of runIds) {
+    try {
+      const run = await runStore.getRun(projectId, runId);
+      if (!run || !ACTIVE_RUN_STATUSES.has(run.status)) ended.add(runId);
+    } catch {
+      // Unknown: shown as still generating until a later load can tell.
+    }
+  }
+  return ended;
+}
+
+/** The language's AI draft as the review shows it; one whose run ended unfinished failed. */
+function draftFor(
+  orphan: StringEntry,
+  target: StringEntry,
+  language: string,
+  ctx: ProposalContext,
+): OrphanAiDraft | undefined {
+  const draft = currentDraft(orphan, target, language);
+  if (!draft) return undefined;
+  if (draft.state === 'generating' && ctx.endedRuns.has(draft.runId)) {
+    return { ...draftView(draft), state: 'failed' };
+  }
+  return draftView(draft);
 }
 
 type ChangeOutcome =
@@ -468,7 +520,7 @@ function changeOutcome(
  * Whether the target takes an AI pass. The accept copies the orphan's ignore
  * flag onto a target that has none, so the orphan's flag counts too.
  */
-function takesAiPass(orphan: StringEntry, target: StringEntry): boolean {
+export function takesAiPass(orphan: StringEntry, target: StringEntry): boolean {
   if (target.needsTranslation === false) return false;
   return !isExcludedFromAi({
     ignored: target.ignored ?? orphan.ignored,
@@ -637,7 +689,12 @@ async function proposeTranslations(
   const pair = { orphan, target, change, oldNumbers: slotNumbers(orphan.sourceText).numbers };
   const proposals: LanguageProposal[] = [];
   for (const language of languagesWithText(orphan, target, ctx.project)) {
-    proposals.push(await proposeLanguage(language, pair, ctx));
+    const proposal = await proposeLanguage(language, pair, ctx);
+    const aiDraft =
+      proposal.verdict === 'ai' || proposal.alternative?.verdict === 'ai'
+        ? draftFor(orphan, target, language, ctx)
+        : undefined;
+    proposals.push(aiDraft ? { ...proposal, aiDraft } : proposal);
   }
   return proposals;
 }
@@ -669,10 +726,15 @@ export async function buildOrphanReview(
   const project = await getProjectStore().loadProject(projectId);
   const entries = await store.load(projectId);
   const isOrphan = (entry: StringEntry): boolean => entry.orphanedAt != null;
+  // The drafts reach the client on each proposal, not on the orphan.
   const orphans = inQueueOrder(
-    entries
-      .filter(isOrphan)
-      .map((entry) => ({ ...entry, translationCount: countTranslations(entry) })),
+    entries.filter(isOrphan).map(({ orphanAiDrafts: _drafts, ...entry }) => ({
+      ...entry,
+      translationCount: countTranslations(entry),
+    })),
+  );
+  const draftsById = new Map(
+    entries.filter(isOrphan).map((entry) => [entry.id, entry.orphanAiDrafts]),
   );
   const live = entries.filter((entry) => !isOrphan(entry));
   const pairings = await pairOrphans({
@@ -692,7 +754,14 @@ export async function buildOrphanReview(
     patchable: 0,
     aiPass: 0,
   };
-  const ctx: ProposalContext = { projectId, project, aiAvailable: opts.aiAvailable };
+  const ctx: ProposalContext = {
+    projectId,
+    project,
+    aiAvailable: opts.aiAvailable,
+    endedRuns: opts.summaryOnly
+      ? new Set()
+      : await endedDraftRuns(projectId, entries.filter(isOrphan)),
+  };
   const pairs: OrphanReviewPair[] = [];
   let proposed = 0;
   for (const orphan of orphans) {
@@ -707,7 +776,13 @@ export async function buildOrphanReview(
     const group = groupOf(change.changeClass);
     counts[COUNT_OF_GROUP[group]] += 1;
     if (opts.summaryOnly) continue;
-    const proposals = await proposeTranslations(orphan, target, change, ctx);
+    const drafts = draftsById.get(orphan.id);
+    const proposals = await proposeTranslations(
+      drafts ? { ...orphan, orphanAiDrafts: drafts } : orphan,
+      target,
+      change,
+      ctx,
+    );
     proposed += 1;
     if (proposed % PAIRS_PER_YIELD === 0) await yieldToEventLoop();
     counts.patchable += proposals.filter((p) => p.verdict === 'patched').length;
@@ -755,6 +830,7 @@ export async function proposalsForPair(
     projectId,
     project,
     aiAvailable: opts.aiAvailable,
+    endedRuns: await endedDraftRuns(projectId, [orphan]),
   });
   return {
     target: reviewTarget(target),

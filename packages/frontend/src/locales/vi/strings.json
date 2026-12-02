@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "Sinh bảng thuật ngữ",
     "typeCategoryGeneration": "Sinh danh mục",
     "typeRelinkRetranslate": "Liên kết lại — AI dịch lại",
+    "typeOrphanAiDraft": "Bản nháp AI cho mục mồ côi",
     "typeStageDetailsTranslation": "Dịch chi tiết màn chơi",
     "typeChatTextStyler": "Trò chuyện với trợ lý (Tạo kiểu văn bản)",
     "typeChatStageDetails": "Trò chuyện với trợ lý (Chi tiết màn chơi)",

@@ -11,12 +11,15 @@
   "header": {
     "progress_other": "孤立エントリ{{count}}件 · 処理済み{{handled}}件",
     "acceptAll": "数値の変更をすべて確定（{{count}}）",
-    "acceptAllHint": "{{patched}}、{{ai}}",
-    "acceptAllHintNoAi": "{{patched}}。{{ai}}",
+    "acceptAllHint": "{{patched}}。{{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}}、{{drafts}}。{{flagged}}",
     "acceptAllPatches_other": "{{count}}件の翻訳の数値を置換",
-    "acceptAllSendsToAi_other": "{{count}}件をAIに送信",
+    "acceptAllWritesDrafts_other": "{{count}}件のAI下書きを適用",
     "acceptAllCarriedForReview_other": "{{count}}言語はそのまま引き継ぎ、要レビューにします",
     "deleteUnmatched": "一致なしをすべて削除（{{count}}）",
+    "generateAll_other": "{{count}}件の孤立エントリのAI下書きを作成",
+    "generateSelected_other": "選択した{{count}}件の孤立エントリのAI下書きを作成",
+    "generateHint": "AIが必要で、まだ下書きがない行の下書きを作成します。確定するまで何も保存されません。",
     "aiReviewPatched": "数値置換した翻訳をAIレビュー",
     "orphanWins": "既定で孤立エントリのテキストを優先"
   },
@@ -26,7 +29,8 @@
     "model": "モデル",
     "reasoningEffort": "推論の強度",
     "modulePlaceholder": "モジュールを選択…",
-    "noModules": "AIに対応したモジュールが有効になっていません。AIによる再翻訳を使うには、グローバル設定で有効にしてください。"
+    "noModules": "AIに対応したモジュールが有効になっていません。AI下書きを作成するには、グローバル設定で有効にしてください。",
+    "freewayHint": "NARN Freewayは実行ごとに無料モデルを自動で選択するため、モデルや推論の強度を選ぶ必要はありません。"
   },
   "settings": {
     "label": "レビュー設定",
@@ -54,16 +58,16 @@
     "bulkDeleted": "孤立エントリ{{count}}件を削除しました",
     "relinked": "翻訳を移しました",
     "candidatesError": "再リンクの候補を読み込めませんでした",
-    "aiRetranslateStarted": "AIによる再翻訳を開始しました。アクティビティタブで確認できます",
-    "aiRetranslateSkipped": "対応付けを確定しましたが、再翻訳はしていません。このエントリは無視中か、翻訳不要とマークされています。対象の翻訳は要レビューのままです",
-    "aiRetranslateUnavailable": "対応付けを確定しましたが、AIによる再翻訳を開始できませんでした。対象の翻訳は要レビューのままです",
+    "draftsStarted_other": "{{count}}件の孤立エントリのAI下書きを作成しています。アクティビティタブで確認できます",
+    "draftsNotStarted": "AI下書きを開始できませんでした。AIオプションを確認して、もう一度お試しください。",
+    "draftsSomeNotStarted": "一部のAI下書きを開始できませんでした。該当する行は変わりません。",
+    "draftsError": "AI下書きの開始に失敗しました",
     "acceptError": "対応付けを確定できませんでした",
     "changeTargetError": "対象のエントリを変更できませんでした",
     "reviewStale": "この孤立エントリまたは対象のエントリが変更されました。リストを再読み込みしました",
     "bulkAccepted_other": "孤立エントリ{{count}}件の対応付けを確定しました",
     "bulkAcceptFailed_other": "孤立エントリ{{count}}件の対応付けを確定できませんでした。リストを再読み込みしました",
-    "aiReviewStarted": "AIレビューを開始しました。アクティビティタブで確認できます",
-    "aiRetranslateNotStarted": "AIによる再翻訳を開始できませんでした。対象の翻訳は要レビューにしました"
+    "aiReviewStarted": "AIレビューを開始しました。アクティビティタブで確認できます"
   },
   "queue": {
     "label": "孤立エントリのキュー",
@@ -90,7 +94,12 @@
       "numbers": "代わりに旧翻訳を使用する（新しい数値に更新）",
       "text": "代わりに旧翻訳を使用する（新しい文面に合わせて更新）"
     },
-    "aiWrites": "確定するとAIが新しい翻訳を書き込みます",
+    "draftGenerating": "AI下書きを作成中…",
+    "noDraft": "AI下書きはまだありません。確定すると、このテキストをそのまま引き継ぎ、要レビューにします",
+    "draftFailed": "AI下書きを作成できませんでした",
+    "draftBy": "{{source}}が作成しました。",
+    "draftByFreeway": "NARN Freeway経由で{{source}}が作成しました。",
+    "draftLargeRewrite": "原文の変更に必要な範囲を大きく超えて書き換えているため、要レビューのままになります。",
     "noAiNotice": "AIモジュールが有効になっていないため、AIが必要な行はそのまま引き継ぎ、要レビューにします。",
     "noAiNoticeLink": "グローバル設定を開く",
     "legend": "色の意味",
@@ -105,7 +114,8 @@
     "deleteKey": "Del",
     "verdicts": {
       "patched": "数値置換済み",
-      "ai": "AI再翻訳",
+      "ai": "AIが必要",
+      "aiDraft": "AI下書き",
       "carried": "そのまま引き継ぎ",
       "kept": "インポート版を維持",
       "needsReview": "要レビュー",
@@ -114,7 +124,8 @@
     },
     "verdictHints": {
       "patched": "新しい数値を旧翻訳に書き込みます",
-      "ai": "新しい原文に合わせてAIが旧翻訳を更新します",
+      "ai": "「AIで作成」で更新の下書きを作成します。下書きがない場合、確定すると旧翻訳をそのまま引き継ぎ、要レビューにします",
+      "aiDraft": "確定すると、このAI下書きをAI翻訳として保存します",
       "carried": "旧翻訳をそのまま引き継ぎます",
       "kept": "インポートしたファイルに独自の翻訳があり、それを維持します",
       "alreadyUpdated": "インポートしたファイルにはすでに新しい数値のこの翻訳があります",
@@ -149,14 +160,14 @@
     },
     "actions": {
       "accept": "対応付けを確定",
-      "retranslateAll": "すべてをAIで再翻訳",
+      "generate": "AIで作成",
       "skip": "スキップ",
       "delete": "孤立エントリを削除"
     },
-    "retranslateOff": {
-      "noAi": "AIモジュールが有効になっていません。AIで再翻訳するには、グローバル設定で有効にしてください。",
-      "nothing": "すべての言語がインポートした翻訳を維持するため、AIが書き込むものはありません。",
-      "emptyText": "編集した翻訳が空です。"
+    "generateOff": {
+      "noAi": "AIモジュールが有効になっていません。AI下書きを作成するには、グローバル設定で有効にしてください。",
+      "nothing": "AIが必要な行がないため、作成する下書きはありません。",
+      "generating": "この孤立エントリのAI下書きを作成中です。"
     }
   }
 }

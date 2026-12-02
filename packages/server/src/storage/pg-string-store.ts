@@ -357,9 +357,14 @@ export class PgStringStore implements StringStore {
         const mergedLqaResults = partial.lqaResults
           ? { ...current.lqaResults, ...partial.lqaResults }
           : current.lqaResults;
+        // Drafts are written one language at a time by concurrent run batches.
+        const mergedDrafts = partial.orphanAiDrafts
+          ? { ...current.orphanAiDrafts, ...partial.orphanAiDrafts }
+          : current.orphanAiDrafts;
         const updated: StringEntry = {
           ...current,
           ...partial,
+          ...(mergedDrafts ? { orphanAiDrafts: mergedDrafts } : {}),
           translations: mergedTranslations,
           lqaResults: clearStaleLqaResults(
             mergedLqaResults,

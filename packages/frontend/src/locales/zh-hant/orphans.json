@@ -11,12 +11,15 @@
   "header": {
     "progress_other": "{{count}} 個孤立條目 · 已處理 {{handled}} 個",
     "acceptAll": "全部接受數字變更（{{count}}）",
-    "acceptAllHint": "{{patched}}，{{ai}}",
-    "acceptAllHintNoAi": "{{patched}}；{{ai}}",
+    "acceptAllHint": "{{patched}}；{{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}}，{{drafts}}；{{flagged}}",
     "acceptAllPatches_other": "替換 {{count}} 條譯文中的數字",
-    "acceptAllSendsToAi_other": "{{count}} 條交給 AI",
+    "acceptAllWritesDrafts_other": "寫入 {{count}} 份 AI 草稿",
     "acceptAllCarriedForReview_other": "{{count}} 種語言將原樣沿用並標記為待審校",
     "deleteUnmatched": "刪除所有無符合項（{{count}}）",
+    "generateAll_other": "為 {{count}} 個孤立條目產生 AI 草稿",
+    "generateSelected_other": "為選取的 {{count}} 個孤立條目產生 AI 草稿",
+    "generateHint": "為需要 AI 且還沒有草稿的列產生草稿。在你接受之前，不會儲存任何內容。",
     "aiReviewPatched": "AI 審閱已替換數字的譯文",
     "orphanWins": "預設以孤立條目的文字為準"
   },
@@ -26,7 +29,8 @@
     "model": "模型",
     "reasoningEffort": "推理強度",
     "modulePlaceholder": "選擇模組…",
-    "noModules": "沒有已啟用且具備 AI 能力的模組——請在全域設定中啟用一個，才能使用 AI 重新翻譯。"
+    "noModules": "沒有已啟用且具備 AI 能力的模組——請在全域設定中啟用一個，才能產生 AI 草稿。",
+    "freewayHint": "NARN Freeway 會為每次執行自動選擇免費模型——不需要選擇模型或推理強度。"
   },
   "settings": {
     "label": "審閱設定",
@@ -54,16 +58,16 @@
     "bulkDeleted": "已刪除 {{count}} 個孤立條目",
     "relinked": "譯文已移轉",
     "candidatesError": "無法載入重新連結的候選條目",
-    "aiRetranslateStarted": "AI 重新翻譯已開始——請查看活動分頁",
-    "aiRetranslateSkipped": "已接受，但未重新翻譯：此條目已忽略或已標記為不需翻譯。相關譯文仍標記為待審校",
-    "aiRetranslateUnavailable": "已接受，但 AI 重新翻譯無法開始，相關譯文仍標記為待審校",
+    "draftsStarted_other": "正在為 {{count}} 個孤立條目產生 AI 草稿——請查看活動分頁",
+    "draftsNotStarted": "無法開始產生 AI 草稿。請檢查 AI 選項後再試一次。",
+    "draftsSomeNotStarted": "部分 AI 草稿無法開始產生；這些列維持不變。",
+    "draftsError": "啟動 AI 草稿失敗",
     "acceptError": "無法接受孤立條目",
     "changeTargetError": "無法更換目標條目",
     "reviewStale": "此孤立條目或其目標條目已變更，已重新載入清單",
     "bulkAccepted_other": "已接受 {{count}} 個孤立條目",
     "bulkAcceptFailed_other": "有 {{count}} 個孤立條目無法接受，已重新載入清單",
-    "aiReviewStarted": "AI 審閱已開始——請查看活動分頁",
-    "aiRetranslateNotStarted": "AI 重新翻譯無法開始，相關譯文已標記為待審校"
+    "aiReviewStarted": "AI 審閱已開始——請查看活動分頁"
   },
   "queue": {
     "label": "孤立條目佇列",
@@ -90,7 +94,12 @@
       "numbers": "改用舊譯文，並更新為新數字",
       "text": "改用舊譯文，並依新措辭更新"
     },
-    "aiWrites": "接受後由 AI 寫入新譯文",
+    "draftGenerating": "正在產生 AI 草稿…",
+    "noDraft": "尚無 AI 草稿：接受後，此文字將原樣沿用並標記為待審校",
+    "draftFailed": "無法產生 AI 草稿",
+    "draftBy": "由 {{source}} 撰寫。",
+    "draftByFreeway": "由 {{source}} 透過 NARN Freeway 撰寫。",
+    "draftLargeRewrite": "它的改動遠超來源文字修改所需，因此仍標記為待審校。",
     "noAiNotice": "未啟用 AI 模組，因此需要 AI 的列將原樣沿用並標記為待審校。",
     "noAiNoticeLink": "開啟全域設定",
     "legend": "顏色含義",
@@ -105,7 +114,8 @@
     "deleteKey": "Del",
     "verdicts": {
       "patched": "已替換數字",
-      "ai": "AI 重新翻譯",
+      "ai": "需要 AI",
+      "aiDraft": "AI 草稿",
       "carried": "原樣沿用",
       "kept": "保留匯入內容",
       "needsReview": "待審校",
@@ -114,7 +124,8 @@
     },
     "verdictHints": {
       "patched": "新數字會寫入舊譯文",
-      "ai": "AI 會根據新的來源文字更新舊譯文",
+      "ai": "「用 AI 產生」會起草更新；沒有草稿時，接受後舊譯文將原樣沿用並標記為待審校",
+      "aiDraft": "接受後，此 AI 草稿將儲存為 AI 譯文",
       "carried": "舊譯文原樣沿用",
       "kept": "匯入的檔案有自己的譯文，並會保留該譯文",
       "alreadyUpdated": "匯入的檔案已包含帶新數字的此譯文",
@@ -149,14 +160,14 @@
     },
     "actions": {
       "accept": "接受",
-      "retranslateAll": "全部用 AI 重新翻譯",
+      "generate": "用 AI 產生",
       "skip": "跳過",
       "delete": "刪除孤立條目"
     },
-    "retranslateOff": {
-      "noAi": "未啟用 AI 模組。請在全域設定中啟用一個，才能用 AI 重新翻譯。",
-      "nothing": "所有語言都保留匯入的譯文，AI 沒有需要寫入的內容。",
-      "emptyText": "有一筆編輯後的譯文為空。"
+    "generateOff": {
+      "noAi": "未啟用 AI 模組。請在全域設定中啟用一個，才能產生 AI 草稿。",
+      "nothing": "這裡沒有需要 AI 的列，因此沒有要起草的內容。",
+      "generating": "正在為這個孤立條目產生 AI 草稿。"
     }
   }
 }

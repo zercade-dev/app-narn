@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "การสร้างอภิธานศัพท์",
     "typeCategoryGeneration": "การสร้างหมวดหมู่",
     "typeRelinkRetranslate": "เชื่อมใหม่แล้วให้ AI แปลใหม่",
+    "typeOrphanAiDraft": "ฉบับร่าง AI ของรายการกำพร้า",
     "typeStageDetailsTranslation": "การแปลรายละเอียดด่าน",
     "typeChatTextStyler": "แชทผู้ช่วย (ตัวแต่งข้อความ)",
     "typeChatStageDetails": "แชทผู้ช่วย (รายละเอียดด่าน)",

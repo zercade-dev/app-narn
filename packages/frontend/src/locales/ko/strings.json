@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "용어집 생성",
     "typeCategoryGeneration": "카테고리 생성",
     "typeRelinkRetranslate": "재연결 AI 재번역",
+    "typeOrphanAiDraft": "미연결 항목 AI 초안",
     "typeStageDetailsTranslation": "스테이지 상세 번역",
     "typeChatTextStyler": "어시스턴트 대화 (텍스트 스타일러)",
     "typeChatStageDetails": "어시스턴트 대화 (스테이지 상세)",

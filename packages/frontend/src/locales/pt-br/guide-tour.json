@@ -541,7 +541,7 @@
     },
     "practice-options": {
       "title": "O que fazer com um órfão",
-      "what": "“Aceitar” passa as traduções dele para a entrada de destino: cada idioma é ajustado, enviado à IA ou transferido como está, conforme indica a linha dele. Se nada correspondeu, como aqui, escolha primeiro a entrada de destino com “trocar” e depois aceite. “Excluir órfão” o remove de vez.",
+      "what": "“Aceitar” passa as traduções dele para a entrada de destino: cada idioma é ajustado, tirado do rascunho de IA ou transferido como está, conforme indica a linha dele. Se nada correspondeu, como aqui, escolha primeiro a entrada de destino com “trocar” e depois aceite. “Excluir órfão” o remove de vez.",
       "why": "Não mexa neste: o tour o coloca de volta na próxima etapa."
     },
     "recover": {
@@ -567,7 +567,7 @@
     },
     "explain-options": {
       "title": "Aceitar ou excluir",
-      "what": "“Aceitar” passa as traduções de um órfão para a entrada de destino: os números alterados são ajustados no lugar, e só os idiomas em que isso poderia dar errado vão para a IA. “Excluir órfão” o remove de vez.",
+      "what": "“Aceitar” passa as traduções de um órfão para a entrada de destino: os números alterados são ajustados no lugar, e para os idiomas em que isso poderia dar errado, “Gerar com IA” escreve rascunhos que você confere antes de aceitar. “Excluir órfão” o remove de vez.",
       "why": "Aceite quando o texto ainda existe de outra forma; exclua quando ele realmente sumiu. Nada muda até você aceitar."
     },
     "actions": {
