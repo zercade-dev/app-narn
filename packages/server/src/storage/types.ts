@@ -12,6 +12,7 @@ import type {
   JudgeVerdictRecord,
   ModuleInstance,
   NotificationRecord,
+  OrphanAiDraftRecord,
   CsvCollection,
   Project,
   ProjectTemplate,
@@ -275,6 +276,19 @@ export interface StringStore {
     projectId: string,
     fn: (entries: StringEntry[]) => StringEntry[] | void | Promise<StringEntry[] | void>,
   ): Promise<void>;
+  /**
+   * Writes AI drafts onto an orphan under the project's write lock. `decide`
+   * gets the stored entry and returns the drafts to merge in, by language.
+   * Nothing is written when the entry is gone or is no longer an orphan (a
+   * re-import revived it), or when `decide` returns none. Returns the drafts
+   * written.
+   */
+  updateOrphanDrafts(
+    projectId: string,
+    orphanId: string,
+    decide: (orphan: StringEntry) => Record<string, OrphanAiDraftRecord>,
+  ): Promise<Record<string, OrphanAiDraftRecord>>;
+
   /**
    * `opts.recordManualEdits` (default false, existing callers unchanged): when
    * true, records one `manual_edits` audit row per language whose incoming

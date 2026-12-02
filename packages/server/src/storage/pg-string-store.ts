@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type {
   CsvCollection,
   LQAResult,
+  OrphanAiDraftRecord,
   StringEntry,
   TranslationRecord,
   TranslationVersion,
@@ -307,6 +308,33 @@ export class PgStringStore implements StringStore {
         const entries = await this.loadTx(tx, projectId);
         const result = await fn(entries);
         await this.replaceAll(tx, projectId, result ?? entries);
+      }),
+    );
+  }
+
+  async updateOrphanDrafts(
+    projectId: string,
+    orphanId: string,
+    decide: (orphan: StringEntry) => Record<string, OrphanAiDraftRecord>,
+  ): Promise<Record<string, OrphanAiDraftRecord>> {
+    return this.writeLock.withLock(projectId, () =>
+      withTransaction(this.db, async (tx) => {
+        const current = await this.selectOne(projectId, orphanId, tx);
+        // A revived entry is live again, and a live entry carries no drafts.
+        if (!current || current.orphanedAt == null) return {};
+        const drafts = decide(current);
+        if (Object.keys(drafts).length === 0) return {};
+        await this.updateOne(
+          projectId,
+          orphanId,
+          {
+            ...current,
+            orphanAiDrafts: { ...current.orphanAiDrafts, ...drafts },
+            updatedAt: Date.now(),
+          },
+          tx,
+        );
+        return drafts;
       }),
     );
   }

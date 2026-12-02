@@ -445,7 +445,10 @@ export function createRelinkLqaGate(gate: Pick<LQAGate, 'check'> = lqaGate): Rel
 export interface RelinkRetranslateEngineDeps {
   concurrency?: number;
   moduleRegistry?: Pick<ModuleRegistry, 'listModules' | 'createWithConfig'>;
-  stringStore?: Pick<StringStore, 'getById' | 'setTranslation' | 'updateEntry'>;
+  stringStore?: Pick<
+    StringStore,
+    'getById' | 'setTranslation' | 'updateEntry' | 'updateOrphanDrafts'
+  >;
   projectStore?: Pick<ProjectStore, 'loadProject'>;
   runStore?: RunStore;
   globalConfigStore?: Pick<GlobalConfigStore, 'load'>;
@@ -463,8 +466,14 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
   // Resolve dependent stores lazily so a later per-test injection is honored
   // even by the module-level singleton — a bare `?? getXStore()` constructor
   // default would capture the store at import time and defeat the test seam.
-  private readonly _stringStore?: Pick<StringStore, 'getById' | 'setTranslation' | 'updateEntry'>;
-  private get stringStore(): Pick<StringStore, 'getById' | 'setTranslation' | 'updateEntry'> {
+  private readonly _stringStore?: Pick<
+    StringStore,
+    'getById' | 'setTranslation' | 'updateEntry' | 'updateOrphanDrafts'
+  >;
+  private get stringStore(): Pick<
+    StringStore,
+    'getById' | 'setTranslation' | 'updateEntry' | 'updateOrphanDrafts'
+  > {
     return this._stringStore ?? getStringStore();
   }
   private readonly _projectStore?: Pick<ProjectStore, 'loadProject'>;
@@ -845,9 +854,11 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
   }
 
   /**
-   * Marks a draft request's languages as generating by this run. A failure
-   * (the orphan was accepted or deleted meanwhile, say) is logged; the
-   * batch's own writes then fail and are counted as failures.
+   * Marks a draft request's languages as generating by this run, which makes
+   * the run their owner: only the owner's results are stored. A language
+   * another run of this engine is still drafting is left to that run, and an
+   * entry a re-import revived is left alone. A failure is logged; the batch's
+   * own writes then fail and are counted as failures.
    */
   private markGenerating(
     projectId: string,
@@ -857,20 +868,28 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
     tenant: ReturnType<typeof getCurrentTenant>,
   ): Promise<void> {
     const now = Date.now();
-    const drafts: Record<string, OrphanAiDraftRecord> = {};
-    for (const { targetLanguage } of batch) {
-      drafts[targetLanguage] = {
-        state: 'generating',
-        runId,
-        targetId: request.entryId,
-        inputKey: request.draft.inputKeys[targetLanguage] ?? '',
-        createdAt: now,
-      };
-    }
     const write = async () => {
       try {
-        await this.stringStore.updateEntry(projectId, request.draft.orphanId, {
-          orphanAiDrafts: drafts,
+        await this.stringStore.updateOrphanDrafts(projectId, request.draft.orphanId, (orphan) => {
+          const drafts: Record<string, OrphanAiDraftRecord> = {};
+          for (const { targetLanguage } of batch) {
+            const stored = orphan.orphanAiDrafts?.[targetLanguage];
+            if (
+              stored?.state === 'generating' &&
+              stored.runId !== runId &&
+              this.isActiveRun(stored.runId)
+            ) {
+              continue;
+            }
+            drafts[targetLanguage] = {
+              state: 'generating',
+              runId,
+              targetId: request.entryId,
+              inputKey: request.draft.inputKeys[targetLanguage] ?? '',
+              createdAt: now,
+            };
+          }
+          return drafts;
         });
       } catch (err) {
         this.logger.warn(`${this.logPrefix}:draft-mark-failed`, {
@@ -883,23 +902,47 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
     return tenant ? runWithTenant(tenant, write) : write();
   }
 
-  /** Stores one language's draft result on the orphan. */
+  /** Whether this engine holds a run that has not ended. */
+  private isActiveRun(runId: string): boolean {
+    const status = this.getStatus(runId)?.status;
+    return (
+      status === RunStatusCode.Pending ||
+      status === RunStatusCode.Queued ||
+      status === RunStatusCode.Running ||
+      status === RunStatusCode.Paused
+    );
+  }
+
+  /**
+   * Stores one language's draft result on the orphan, when the run still
+   * owns that language's draft: the stored draft names this run. Throws when
+   * it does not, or the orphan is gone or was revived, so the result counts
+   * as a failure.
+   */
   private async writeDraft(
     projectId: string,
     request: RelinkDraftRequest,
     language: string,
     draft: Omit<OrphanAiDraftRecord, 'targetId' | 'inputKey' | 'createdAt'>,
   ): Promise<void> {
-    await this.stringStore.updateEntry(projectId, request.draft.orphanId, {
-      orphanAiDrafts: {
-        [language]: {
-          ...draft,
-          targetId: request.entryId,
-          inputKey: request.draft.inputKeys[language] ?? '',
-          createdAt: Date.now(),
-        },
-      },
-    });
+    const written = await this.stringStore.updateOrphanDrafts(
+      projectId,
+      request.draft.orphanId,
+      (orphan) =>
+        orphan.orphanAiDrafts?.[language]?.runId === draft.runId
+          ? {
+              [language]: {
+                ...draft,
+                targetId: request.entryId,
+                inputKey: request.draft.inputKeys[language] ?? '',
+                createdAt: Date.now(),
+              },
+            }
+          : {},
+    );
+    if (!Object.hasOwn(written, language)) {
+      throw new Error(`the ${language} draft no longer belongs to this run`);
+    }
   }
 
   /** The model, and for a Freeway run the bucket's tier and key, a draft records. */

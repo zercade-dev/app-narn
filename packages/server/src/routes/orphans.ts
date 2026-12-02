@@ -587,33 +587,71 @@ function textsOf(entry: StringEntry): Record<string, string> {
  */
 const draftRunStatus: DraftRunStatus = (runId) => relinkRetranslateEngine.getStatus(runId)?.status;
 
+/** A reservation of an orphan language for a draft whose run has not started yet. */
+interface PendingDraft {
+  readonly pending: true;
+}
+
 /**
- * The draft run each orphan language was last sent to by this process, keyed
- * by project, orphan and language. Two requests close together cannot both
- * start a draft: the second sees the first's run before that run has marked
- * the draft as generating.
+ * Who is drafting each orphan language in this process, keyed by project,
+ * orphan and language: a request that reserved it and has not started its
+ * run yet, or the run it started. A request reserves its languages before it
+ * awaits anything more, so two requests close together never both draft
+ * one: the second finds the first's reservation, or its run, even before the
+ * run has marked the draft as generating.
  */
-const draftRunOf = new Map<string, string>();
+const draftOwners = new Map<string, PendingDraft | string>();
 
 function draftKey(projectId: string, orphanId: string, language: string): string {
   return `${projectId}\0${orphanId}\0${language}`;
 }
 
-/** Whether a draft for the language was sent to a run that has not ended. */
-function draftInFlight(projectId: string, orphanId: string, language: string): boolean {
-  const key = draftKey(projectId, orphanId, language);
-  const runId = draftRunOf.get(key);
-  if (runId === undefined) return false;
-  if (isActiveRunStatus(draftRunStatus(runId))) return true;
-  draftRunOf.delete(key);
+/** Whether the language is reserved, or was sent to a run that has not ended. */
+function draftInFlight(key: string): boolean {
+  const owner = draftOwners.get(key);
+  if (owner === undefined) return false;
+  if (typeof owner !== 'string') return true;
+  if (isActiveRunStatus(draftRunStatus(owner))) return true;
+  draftOwners.delete(key);
   return false;
 }
 
+/** Forgets the runs that have ended; a reservation stays until its request settles it. */
+function pruneDraftOwners(): void {
+  for (const [key, owner] of draftOwners) {
+    if (typeof owner === 'string' && !isActiveRunStatus(draftRunStatus(owner))) {
+      draftOwners.delete(key);
+    }
+  }
+}
+
+/** A draft request with the reservation of its languages. */
+interface ReservedDraft {
+  request: RelinkDraftRequest;
+  reservation: PendingDraft;
+}
+
+/** Hands a request's reserved languages to its run, or frees them when it did not start. */
+function settleDraftOwners(
+  projectId: string,
+  { request, reservation }: ReservedDraft,
+  runId: string | undefined,
+): void {
+  for (const lang of request.languages ?? []) {
+    const key = draftKey(projectId, request.draft.orphanId, lang);
+    if (draftOwners.get(key) !== reservation) continue;
+    if (runId === undefined) draftOwners.delete(key);
+    else draftOwners.set(key, runId);
+  }
+}
+
 /**
- * The draft request for one orphan on its target, or undefined when it has
- * nothing to draft. Only a language the review sends to AI is drafted, and
- * never one whose draft is being made; one whose draft is ready is drafted
- * again only when the item asks to regenerate. Refuses (404) an orphan that
+ * The draft request for one orphan on its target, its languages reserved for
+ * it, or undefined when it has nothing to draft. Only a language the review
+ * sends to AI is drafted, and never one whose draft is being made or is
+ * reserved by another request; one whose draft is ready is drafted again only
+ * when the item asks to regenerate. The caller must settle the reservation.
+ * Refuses (404) an orphan that
  * is not one, and (400) a target that is the orphan, another collection's or
  * an orphan.
  */
@@ -621,7 +659,7 @@ async function draftRequest(
   projectId: string,
   item: z.infer<typeof draftsSchema>['items'][number],
   aiOptions: OrphanAiOptions,
-): Promise<RelinkDraftRequest | undefined> {
+): Promise<ReservedDraft | undefined> {
   if (item.orphanId === item.targetId) {
     throw new ValidationError('orphanId and targetId must differ');
   }
@@ -637,16 +675,22 @@ async function draftRequest(
   const target = await store.getById(projectId, item.targetId);
   const byLanguage = new Map(proposals.map((proposal) => [proposal.language, proposal]));
   const previousTranslations = textsOf(orphan);
+  // From here to the return nothing is awaited: the check and the
+  // reservation happen at once, so no other request can slip in between.
   const languages = item.languages.filter((lang) => {
     const proposal = byLanguage.get(lang);
     if (!proposal || !previousTranslations[lang]) return false;
     if (proposal.verdict !== 'ai' && proposal.alternative?.verdict !== 'ai') return false;
     const state = proposal.aiDraft?.state;
-    if (state === 'generating' || draftInFlight(projectId, orphan.id, lang)) return false;
+    if (state === 'generating' || draftInFlight(draftKey(projectId, orphan.id, lang))) {
+      return false;
+    }
     return state !== 'ready' || item.regenerate === true;
   });
   if (languages.length === 0) return undefined;
-  return {
+  const reservation: PendingDraft = { pending: true };
+  for (const lang of languages) draftOwners.set(draftKey(projectId, orphan.id, lang), reservation);
+  const request: RelinkDraftRequest = {
     entryId: target.id,
     oldSourceText: orphan.sourceText,
     previousTranslations,
@@ -660,6 +704,7 @@ async function draftRequest(
       ),
     },
   };
+  return { request, reservation };
 }
 
 // POST /api/projects/:id/orphans/drafts — AI drafts for some languages of
@@ -677,47 +722,62 @@ orphansRouter.post(
     const body = req.body as z.infer<typeof draftsSchema>;
     const aiOptions = body.aiOptions ?? {};
 
+    pruneDraftOwners();
     // A run sends one call per target, so a target is drafted once per request.
     const targets = new Set<string>();
-    const requests: RelinkDraftRequest[] = [];
+    const reserved: ReservedDraft[] = [];
     const failed: OrphanDraftsResult['failed'] = [];
-    for (const item of body.items) {
-      if (targets.has(item.targetId)) continue;
-      let request: RelinkDraftRequest | undefined;
-      try {
-        request = await draftRequest(projectId, item, aiOptions);
-      } catch (err) {
-        // A single-item request answers with the refusal itself.
-        if (body.items.length === 1) throw err;
-        failed.push({ orphanId: item.orphanId, error: toErrorMessage(err) });
-        continue;
-      }
-      if (!request) {
-        failed.push({ orphanId: item.orphanId, error: 'nothing to draft' });
-        continue;
-      }
-      targets.add(item.targetId);
-      requests.push(request);
-    }
-
-    const sessionId = getSessionId(res);
     const runIds: string[] = [];
     const started: OrphanDraftsResult['started'] = [];
-    for (let start = 0; start < requests.length; start += DRAFT_RUN_SIZE) {
-      const chunk = requests.slice(start, start + DRAFT_RUN_SIZE);
-      try {
-        const run = await relinkRetranslateEngine.enqueueDrafts(projectId, chunk, sessionId);
-        runIds.push(run.runId);
-        for (const request of chunk) {
-          started.push({ orphanId: request.draft.orphanId, runId: run.runId });
-          for (const lang of request.languages ?? []) {
-            draftRunOf.set(draftKey(projectId, request.draft.orphanId, lang), run.runId);
+    try {
+      for (const item of body.items) {
+        if (targets.has(item.targetId)) continue;
+        let draft: ReservedDraft | undefined;
+        try {
+          draft = await draftRequest(projectId, item, aiOptions);
+        } catch (err) {
+          // A single-item request answers with the refusal itself.
+          if (body.items.length === 1) throw err;
+          failed.push({ orphanId: item.orphanId, error: toErrorMessage(err) });
+          continue;
+        }
+        if (!draft) {
+          failed.push({ orphanId: item.orphanId, error: 'nothing to draft' });
+          continue;
+        }
+        targets.add(item.targetId);
+        reserved.push(draft);
+      }
+
+      const sessionId = getSessionId(res);
+      for (let start = 0; start < reserved.length; start += DRAFT_RUN_SIZE) {
+        const chunk = reserved.slice(start, start + DRAFT_RUN_SIZE);
+        try {
+          const run = await relinkRetranslateEngine.enqueueDrafts(
+            projectId,
+            chunk.map(({ request }) => request),
+            sessionId,
+          );
+          runIds.push(run.runId);
+          for (const draft of chunk) {
+            settleDraftOwners(projectId, draft, run.runId);
+            started.push({
+              orphanId: draft.request.draft.orphanId,
+              runId: run.runId,
+              languages: draft.request.languages ?? [],
+            });
+          }
+        } catch (err) {
+          const error = toErrorMessage(err);
+          for (const draft of chunk) {
+            settleDraftOwners(projectId, draft, undefined);
+            failed.push({ orphanId: draft.request.draft.orphanId, error });
           }
         }
-      } catch (err) {
-        const error = toErrorMessage(err);
-        failed.push(...chunk.map((request) => ({ orphanId: request.draft.orphanId, error })));
       }
+    } finally {
+      // Whatever did not reach a run frees its languages.
+      for (const draft of reserved) settleDraftOwners(projectId, draft, undefined);
     }
 
     const result: OrphanDraftsResult = { runIds, started, failed };

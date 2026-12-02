@@ -1142,14 +1142,14 @@ export function useOrphanReview(
         return;
       }
       if (!isCurrent(pid)) return;
-      const languages = new Map(items.map((item) => [item.orphanId, new Set(item.languages)]));
-      const runOf = new Map(result.started.map(({ orphanId, runId }) => [orphanId, runId]));
+      // Only the languages the server queued are being drafted; it skips one
+      // already being drafted, or one with a ready draft it was not asked to redo.
+      const runOf = new Map(result.started.map((start) => [start.orphanId, start]));
       if (runOf.size > 0) {
         updatePairs((pairs) =>
           pairs.map((pair) => {
-            const runId = runOf.get(pair.orphan.id);
-            const langs = languages.get(pair.orphan.id);
-            return runId !== undefined && langs ? markGenerating(pair, langs, runId) : pair;
+            const start = runOf.get(pair.orphan.id);
+            return start ? markGenerating(pair, new Set(start.languages), start.runId) : pair;
           }),
         );
         toast.success(tr('toast.draftsStarted', { count: runOf.size }));

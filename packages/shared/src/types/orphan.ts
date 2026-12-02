@@ -172,8 +172,8 @@ export interface OrphanDraftsRequest {
 export interface OrphanDraftsResult {
   /** The runs making the drafts; each shows in the Activity tab. */
   runIds: string[];
-  /** The orphans whose drafts are being made, each with the run making them. */
-  started: Array<{ orphanId: string; runId: string }>;
+  /** The orphans whose drafts are being made, each with the run and the languages it drafts. */
+  started: Array<{ orphanId: string; runId: string; languages: string[] }>;
   /** The orphans whose drafts could not start, each with the reason. */
   failed: Array<{ orphanId: string; error: string }>;
 }
