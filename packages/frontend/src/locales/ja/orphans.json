@@ -97,6 +97,7 @@
     "draftGenerating": "AI下書きを作成中…",
     "noDraft": "AI下書きはまだありません。確定すると、このテキストをそのまま引き継ぎ、要レビューにします",
     "draftFailed": "AI下書きを作成できませんでした",
+    "draftFailedKeeps": "AI下書きを作成できませんでした（{{error}}）。確定すると、この行の提案が使われます。",
     "draftBy": "{{source}}が作成しました。",
     "draftByFreeway": "NARN Freeway経由で{{source}}が作成しました。",
     "draftLargeRewrite": "原文の変更に必要な範囲を大きく超えて書き換えているため、要レビューのままになります。",
@@ -112,6 +113,7 @@
     "editDone": "完了",
     "editCancel": "キャンセル",
     "deleteKey": "Del",
+    "cancelKey": "Esc",
     "verdicts": {
       "patched": "数値置換済み",
       "ai": "AIが必要",
@@ -161,13 +163,30 @@
     "actions": {
       "accept": "対応付けを確定",
       "generate": "AIで作成",
+      "generatePicked": "{{number}}件を作成",
       "skip": "スキップ",
       "delete": "孤立エントリを削除"
     },
     "generateOff": {
       "noAi": "AIモジュールが有効になっていません。AI下書きを作成するには、グローバル設定で有効にしてください。",
-      "nothing": "AIが必要な行がないため、作成する下書きはありません。",
+      "nothing": "下書きの元になる旧翻訳がある行はありません。",
       "generating": "この孤立エントリのAI下書きを作成中です。"
+    },
+    "acceptOff": {
+      "picking": "先にチェックした行を作成するか、キャンセルしてください。"
+    },
+    "pick": {
+      "all": "下書きを作成できるすべての行",
+      "row": "{{language}}をAIで下書き",
+      "drafting": "この行のAI下書きを作成中です。"
+    },
+    "discardDraft": {
+      "patched": "AI下書きを破棄して、数値置換済みのテキストを使用",
+      "carried": "AI下書きを破棄して、そのまま引き継いだテキストを使用",
+      "needsReview": "AI下書きを破棄して、要レビューのテキストを使用",
+      "alreadyUpdated": "AI下書きを破棄して、インポートで更新済みの翻訳を維持",
+      "kept": "AI下書きを破棄して、インポートした翻訳を維持",
+      "ai": "AI下書きを破棄して、旧翻訳を要レビューとして引き継ぐ"
     }
   }
 }

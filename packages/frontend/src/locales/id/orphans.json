@@ -97,6 +97,7 @@
     "draftGenerating": "Membuat draf AI…",
     "noDraft": "Belum ada draf AI: saat diterima, teks ini dibawa apa adanya dan ditandai perlu ditinjau",
     "draftFailed": "draf AI tidak dapat dibuat",
+    "draftFailedKeeps": "Draf AI tidak dapat dibuat ({{error}}), jadi saat diterima, usulan baris ini yang dipakai.",
     "draftBy": "Ditulis oleh {{source}}.",
     "draftByFreeway": "Ditulis oleh {{source}} melalui NARN Freeway.",
     "draftLargeRewrite": "Draf ini mengubah jauh lebih banyak daripada yang diperlukan perubahan sumber, jadi tetap ditandai perlu ditinjau.",
@@ -112,6 +113,7 @@
     "editDone": "Selesai",
     "editCancel": "Batal",
     "deleteKey": "Del",
+    "cancelKey": "Esc",
     "verdicts": {
       "patched": "angka diganti",
       "ai": "perlu AI",
@@ -161,13 +163,30 @@
     "actions": {
       "accept": "Terima",
       "generate": "Buat dengan AI",
+      "generatePicked": "Buat {{number}}",
       "skip": "Lewati",
       "delete": "Hapus entri yatim"
     },
     "generateOff": {
       "noAi": "Tidak ada modul AI yang aktif. Aktifkan satu di Konfigurasi Global untuk membuat draf AI.",
-      "nothing": "Tidak ada baris di sini yang memerlukan AI, jadi tidak ada draf yang perlu dibuat.",
+      "nothing": "Tidak ada baris di sini yang punya terjemahan lama untuk dijadikan dasar draf.",
       "generating": "Draf AI untuk entri yatim ini sedang dibuat."
+    },
+    "acceptOff": {
+      "picking": "Buat baris yang dicentang dulu atau batalkan."
+    },
+    "pick": {
+      "all": "Semua baris yang bisa dibuatkan draf",
+      "row": "Buat draf {{language}} dengan AI",
+      "drafting": "Draf AI untuk baris ini sedang dibuat."
+    },
+    "discardDraft": {
+      "patched": "Buang draf AI dan pakai teks yang angkanya diganti",
+      "carried": "Buang draf AI dan pakai teks yang dibawa apa adanya",
+      "needsReview": "Buang draf AI dan pakai teks yang ditandai perlu ditinjau",
+      "alreadyUpdated": "Buang draf AI dan pertahankan terjemahan yang sudah diperbarui di impor",
+      "kept": "Buang draf AI dan pertahankan terjemahan hasil impor",
+      "ai": "Buang draf AI dan bawa terjemahan lama dengan tanda perlu ditinjau"
     }
   }
 }

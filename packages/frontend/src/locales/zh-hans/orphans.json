@@ -97,6 +97,7 @@
     "draftGenerating": "正在生成 AI 草稿…",
     "noDraft": "尚无 AI 草稿：接受后，此文本将原样沿用并标记为待审校",
     "draftFailed": "无法生成 AI 草稿",
+    "draftFailedKeeps": "无法生成 AI 草稿（{{error}}），因此接受时将使用此行的建议。",
     "draftBy": "由 {{source}} 撰写。",
     "draftByFreeway": "由 {{source}} 通过 NARN Freeway 撰写。",
     "draftLargeRewrite": "它的改动远超源文本修改所需，因此仍标记为待审校。",
@@ -112,6 +113,7 @@
     "editDone": "完成",
     "editCancel": "取消",
     "deleteKey": "Del",
+    "cancelKey": "Esc",
     "verdicts": {
       "patched": "已替换数字",
       "ai": "需要 AI",
@@ -161,13 +163,30 @@
     "actions": {
       "accept": "接受",
       "generate": "用 AI 生成",
+      "generatePicked": "生成 {{number}} 项",
       "skip": "跳过",
       "delete": "删除孤立条目"
     },
     "generateOff": {
       "noAi": "未启用 AI 模块。请在全局配置中启用一个，才能生成 AI 草稿。",
-      "nothing": "这里没有需要 AI 的行，因此没有要起草的内容。",
+      "nothing": "这里没有带旧译文、可作为起草依据的行。",
       "generating": "正在为这个孤立条目生成 AI 草稿。"
+    },
+    "acceptOff": {
+      "picking": "请先生成已勾选的行，或取消。"
+    },
+    "pick": {
+      "all": "所有可以起草的行",
+      "row": "用 AI 起草{{language}}",
+      "drafting": "正在生成此行的 AI 草稿。"
+    },
+    "discardDraft": {
+      "patched": "丢弃 AI 草稿，使用已替换数字的文本",
+      "carried": "丢弃 AI 草稿，使用原样沿用的文本",
+      "needsReview": "丢弃 AI 草稿，使用标记为待审校的文本",
+      "alreadyUpdated": "丢弃 AI 草稿，保留导入中已更新的译文",
+      "kept": "丢弃 AI 草稿，保留导入的译文",
+      "ai": "丢弃 AI 草稿，沿用旧译文并标记为待审校"
     }
   }
 }

@@ -109,6 +109,7 @@
     "draftGenerating": "Yapay zekâ taslağı oluşturuluyor…",
     "noDraft": "Henüz yapay zekâ taslağı yok: kabul edince bu metin olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
     "draftFailed": "yapay zekâ taslağı oluşturulamadı",
+    "draftFailedKeeps": "Yapay zekâ taslağı oluşturulamadı ({{error}}), bu yüzden kabul edince bu satırın önerisi kullanılır.",
     "draftBy": "Yazan: {{source}}.",
     "draftByFreeway": "Yazan: NARN Freeway üzerinden {{source}}.",
     "draftLargeRewrite": "Kaynaktaki değişikliğin gerektirdiğinden çok daha fazlasını değiştirdiği için inceleme gerekli olarak işaretli kalır.",
@@ -124,6 +125,7 @@
     "editDone": "Bitti",
     "editCancel": "İptal",
     "deleteKey": "Del",
+    "cancelKey": "Esc",
     "verdicts": {
       "patched": "sayılar değiştirildi",
       "ai": "yapay zekâ gerekli",
@@ -173,13 +175,30 @@
     "actions": {
       "accept": "Kabul et",
       "generate": "Yapay zekâ ile oluştur",
+      "generatePicked": "{{number}} oluştur",
       "skip": "Atla",
       "delete": "Yetimi sil"
     },
     "generateOff": {
       "noAi": "Etkin yapay zekâ modülü yok. Yapay zekâ taslakları oluşturmak için Genel yapılandırmada bir modül etkinleştirin.",
-      "nothing": "Burada yapay zekâ gerektiren satır yok, bu yüzden hazırlanacak taslak yok.",
+      "nothing": "Burada taslağa temel olacak eski çevirisi olan satır yok.",
       "generating": "Bu yetimin yapay zekâ taslakları oluşturuluyor."
+    },
+    "acceptOff": {
+      "picking": "Önce işaretli satırları oluşturun ya da iptal edin."
+    },
+    "pick": {
+      "all": "Taslağı hazırlanabilecek tüm satırlar",
+      "row": "{{language}} için yapay zekâ taslağı hazırla",
+      "drafting": "Bu satırın yapay zekâ taslağı hazırlanıyor."
+    },
+    "discardDraft": {
+      "patched": "Yapay zekâ taslağını at ve sayıları değiştirilmiş metni kullan",
+      "carried": "Yapay zekâ taslağını at ve olduğu gibi aktarılan metni kullan",
+      "needsReview": "Yapay zekâ taslağını at ve inceleme gerekli olarak işaretli metni kullan",
+      "alreadyUpdated": "Yapay zekâ taslağını at ve içe aktarmada zaten güncellenmiş çeviriyi koru",
+      "kept": "Yapay zekâ taslağını at ve içe aktarılan çeviriyi koru",
+      "ai": "Yapay zekâ taslağını at ve eski çeviriyi inceleme gerekli olarak aktar"
     }
   }
 }

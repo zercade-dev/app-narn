@@ -19,6 +19,7 @@ import {
   Pencil,
   Rows2,
   Sparkles,
+  Undo2,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -35,6 +36,7 @@ import type {
 import { cn } from '@/lib/utils';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+import { Checkbox } from '../ui/checkbox';
 import { ConfirmSheet } from '../ui/confirm-sheet';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Textarea } from '../ui/textarea';
@@ -50,6 +52,7 @@ import {
   chosenDraft,
   defaultTextFor,
   hasEmptyText,
+  pickState,
   type OrphanReviewState,
 } from './use-orphan-review.js';
 
@@ -73,8 +76,13 @@ export interface OrphanPairDetailProps {
  */
 export interface OrphanPairActions {
   accept(): void;
-  /** Starts AI drafts for the rows that need AI. */
+  /**
+   * Turns the rows into a pick list for AI drafts, the rows that need AI
+   * ticked; while the list is open, drafts the ticked rows.
+   */
   generate(): void;
+  /** Closes the pick list without drafting; true when one was open. */
+  cancelPick(): boolean;
   skip(): void;
   /** Opens the delete confirmation. */
   requestDelete(): void;
@@ -135,7 +143,9 @@ interface RowView {
   reason?: ProposalReason;
   /** A kept row the person switched to the orphan's translation. */
   usesOrphan: boolean;
-  /** The row's AI draft, when its outcome is the AI one and a draft was asked for. */
+  /** The verdict of the proposal itself, which a row showing its AI draft goes back to. */
+  baseVerdict: ProposalVerdict;
+  /** The row's AI draft, when one was asked for and the person did not set it aside. */
   draft?: OrphanAiDraft;
   /** An AI row without a ready draft: accepting carries the orphan's text over for review. */
   undrafted?: boolean;
@@ -144,27 +154,29 @@ interface RowView {
 /**
  * A row the person edited reads as their edit. A kept row switched to the
  * orphan's translation reads as the proposal's alternative: what the source
- * change makes of that translation, worked out as for any other row. A row
- * that needs AI reads as its AI draft once the draft is ready, and as needing
- * review when making the draft failed.
+ * change makes of that translation, worked out as for any other row. Any row
+ * reads as its AI draft once the draft is ready, unless the person set it
+ * aside. A row that needs AI reads as needing review when making the draft
+ * failed; another row keeps its proposal.
  */
 function rowView(
   proposal: LanguageProposal,
   decision: OrphanAcceptDecision | undefined,
   orphanChosen: boolean,
+  discarded: boolean,
 ): RowView {
   const switchable = proposal.verdict === 'kept' && proposal.alternative !== undefined;
-  if (decision?.kind === 'text' && decision.edited === true) {
-    return { verdict: 'edited', usesOrphan: switchable && orphanChosen };
-  }
   const usesOrphan = switchable && orphanChosen && proposal.alternative !== undefined;
   const { verdict, reason } = usesOrphan ? proposal.alternative! : proposal;
-  const view: RowView = { verdict, reason, usesOrphan };
-  if (verdict !== 'ai') return view;
-  const draft = chosenDraft(proposal, orphanChosen);
+  if (decision?.kind === 'text' && decision.edited === true) {
+    return { verdict: 'edited', usesOrphan, baseVerdict: verdict };
+  }
+  const view: RowView = { verdict, reason, usesOrphan, baseVerdict: verdict };
+  const draft = chosenDraft(proposal, orphanChosen, discarded);
   if (draft !== undefined) view.draft = draft;
   // An unedited ready draft is what the accept writes (edits returned above).
   if (draft?.state === 'ready') return { ...view, verdict: 'ai-draft', reason: undefined };
+  if (verdict !== 'ai') return view;
   if (draft?.state === 'failed') return { ...view, verdict: 'needs-review', undrafted: true };
   return draft?.state === 'generating' ? view : { ...view, undrafted: true };
 }
@@ -178,7 +190,7 @@ function shownText(proposal: LanguageProposal, view: RowView, edit: string | und
   if (edit !== undefined) return edit;
   if (view.verdict === 'ai-draft') return view.draft?.text ?? '';
   if (view.undrafted === true) return proposal.orphanText;
-  if (view.verdict === 'ai') return null;
+  if (view.verdict === 'ai' || view.draft?.state === 'generating') return null;
   if (view.usesOrphan) return proposal.alternative?.text ?? proposal.orphanText;
   return proposal.proposedText;
 }
@@ -348,8 +360,59 @@ interface ProposalRowProps {
   useOrphanLabel: string;
   /** The session default decides every kept row, so a row's own switch waits for it. */
   toggleLocked: boolean;
+  /** Why making the row's AI draft failed, for a row that keeps its proposal. */
+  draftFailure?: string;
+  /** What setting the AI draft aside goes back to; absent when the row shows no ready draft. */
+  discardLabel?: string;
+  /** The row's tick while the person picks rows to draft; absent outside the pick list. */
+  pick?: RowPick;
   onEdit(text: string | undefined): void;
   onToggle(): void;
+  onDiscard(): void;
+}
+
+/** A row in the pick list: a row without an old translation cannot be picked. */
+interface RowPick {
+  state: 'pickable' | 'drafting' | undefined;
+  checked: boolean;
+  onChange(checked: boolean): void;
+}
+
+/** The row's tick in the pick list, before its language badge. */
+function PickBox({ language, pick }: Readonly<{ language: string; pick: RowPick }>) {
+  const { t } = useTranslation('orphans');
+  // A row that cannot be picked keeps the space, so the badges stay in line.
+  if (pick.state === undefined) return <span className="size-4 shrink-0" aria-hidden="true" />;
+  const name = t('detail.pick.row', { language: languageName(language) });
+  if (pick.state === 'pickable') {
+    return (
+      <Checkbox
+        checked={pick.checked}
+        onCheckedChange={(checked) => pick.onChange(checked)}
+        aria-label={name}
+        data-testid={`orphan-pick-${language}`}
+      />
+    );
+  }
+  // A disabled control gets no pointer events, so the hover hangs on a wrapper.
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={<span className="inline-flex" data-testid={`orphan-pick-drafting-${language}`} />}
+      >
+        <Checkbox
+          checked={false}
+          disabled
+          aria-label={name}
+          aria-description={t('detail.pick.drafting')}
+          data-testid={`orphan-pick-${language}`}
+        />
+      </TooltipTrigger>
+      <TooltipContent side="top" className="max-w-xs text-xs">
+        {t('detail.pick.drafting')}
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
 function ProposalRow({
@@ -364,8 +427,12 @@ function ProposalRow({
   layout,
   useOrphanLabel,
   toggleLocked,
+  draftFailure,
+  discardLabel,
+  pick,
   onEdit,
   onToggle,
+  onDiscard,
 }: Readonly<ProposalRowProps>) {
   const { t } = useTranslation('orphans');
   const { language } = proposal;
@@ -472,12 +539,14 @@ function ProposalRow({
     (view.verdict === 'needs-review' || view.verdict === 'ai') && reason !== undefined;
   // Without an AI draft, accepting carries the orphan's text over for review;
   // the row says so on hover, next to why it needs AI.
-  const note = view.undrafted === true && edit === undefined ? t('detail.noDraft') : undefined;
+  let note = view.undrafted === true && edit === undefined ? t('detail.noDraft') : undefined;
+  if (note === undefined && edit === undefined) note = draftFailure;
 
   return (
     <TableRow data-testid={`orphan-proposal-${language}`} className="hover:bg-transparent">
       <TableHead scope="row" className="h-auto w-px whitespace-nowrap p-2 align-top font-normal">
         <span className="inline-flex items-center gap-1">
+          {pick !== undefined && <PickBox language={language} pick={pick} />}
           <LanguageBadge
             language={language}
             verdict={view.verdict}
@@ -493,6 +562,19 @@ function ProposalRow({
       <TableCell className="whitespace-normal align-top">{shown}</TableCell>
       <TableCell className="w-px whitespace-nowrap p-1 text-right align-top">
         <span className="inline-flex gap-0.5">
+          {discardLabel !== undefined && edit === undefined && !editing && (
+            <IconAction
+              label={t('detail.badgeLabel', {
+                language: languageName(language),
+                verdict: discardLabel,
+              })}
+              tooltip={discardLabel}
+              onClick={onDiscard}
+              testId={`orphan-discard-draft-${language}`}
+            >
+              <Undo2 aria-hidden="true" />
+            </IconAction>
+          )}
           {switchable && (
             <IconAction
               // Named by its language, as the badge is: "German: use the old translation…".
@@ -592,14 +674,13 @@ function DiffLayoutToggle() {
  */
 function DisabledReason({
   reason,
+  testId = 'orphan-generate-reason',
   children,
-}: Readonly<{ reason: string | undefined; children: ReactNode }>) {
+}: Readonly<{ reason: string | undefined; testId?: string; children: ReactNode }>) {
   if (reason === undefined) return children;
   return (
     <Tooltip>
-      <TooltipTrigger
-        render={<span className="inline-flex" data-testid="orphan-generate-reason" />}
-      >
+      <TooltipTrigger render={<span className="inline-flex" data-testid={testId} />}>
         {children}
       </TooltipTrigger>
       <TooltipContent side="top" className="max-w-xs text-xs">
@@ -701,6 +782,15 @@ export function OrphanPairDetail({
     'numbers-only': t('detail.useOldTranslation.numbers'),
     text: t('detail.useOldTranslation.text'),
   };
+  // Setting a ready AI draft aside goes back to the row's own proposal.
+  const discardLabel: Record<ProposalVerdict, string> = {
+    patched: t('detail.discardDraft.patched'),
+    carried: t('detail.discardDraft.carried'),
+    'needs-review': t('detail.discardDraft.needsReview'),
+    'already-updated': t('detail.discardDraft.alreadyUpdated'),
+    kept: t('detail.discardDraft.kept'),
+    ai: t('detail.discardDraft.ai'),
+  };
   const reasonLabel: Record<ProposalReason, string> = {
     'spelling-not-found': t('detail.reasons.spellingNotFound'),
     'count-mismatch': t('detail.reasons.countMismatch'),
@@ -716,22 +806,41 @@ export function OrphanPairDetail({
   // The server refuses an accept that would write an empty text, so the
   // button waits while the accept it starts would write one.
   const acceptBlocked = hasEmptyText(decisions);
-  const draftLanguages = state.draftLanguagesFor(pair);
   const edits = state.edits[id];
   const orphanChosen = state.useOrphanFor[id];
+  const discarded = state.discardedDrafts[id];
   const chosenFor = (language: string) =>
     state.orphanWinsDefault || (orphanChosen?.has(language) ?? false);
-  const generating = pair.proposals.some(
-    (proposal) => chosenDraft(proposal, chosenFor(proposal.language))?.state === 'generating',
-  );
+  const pickStates = new Map(pair.proposals.map((p) => [p.language, pickState(p)]));
+  const pickable = pair.proposals
+    .map((p) => p.language)
+    .filter((language) => pickStates.get(language) === 'pickable');
+  const generating = [...pickStates.values()].includes('drafting');
 
-  const canAccept = target !== undefined && !held && !changing && !acceptBlocked;
+  // The pick list of rows to draft belongs to the pair it was opened for.
+  const [picking, setPicking] = useState<{ id: string; checked: Set<string> } | null>(null);
+  if (picking !== null && picking.id !== id) setPicking(null);
+  const picked = picking === null ? null : pickable.filter((lang) => picking.checked.has(lang));
+  const setChecked = (languages: string[], on: boolean) =>
+    setPicking((now) => {
+      if (now === null) return now;
+      const checked = new Set(now.checked);
+      for (const language of languages) {
+        if (on) checked.add(language);
+        else checked.delete(language);
+      }
+      return { ...now, checked };
+    });
+
+  const canAccept =
+    target !== undefined && !held && !changing && !acceptBlocked && picking === null;
   const canGenerate =
-    target !== undefined && !held && !changing && aiAvailable && draftLanguages.length > 0;
+    target !== undefined && !held && !changing && aiAvailable && pickable.length > 0;
+  const canConfirm = canGenerate && picked !== null && picked.length > 0;
   // Why generating is off, when the pair itself is the reason.
   let generateOff: string | undefined;
   if (!aiAvailable) generateOff = t('detail.generateOff.noAi');
-  else if (draftLanguages.length === 0) {
+  else if (pickable.length === 0) {
     generateOff = generating ? t('detail.generateOff.generating') : t('detail.generateOff.nothing');
   }
   // Who wrote a draft, for its badge: the module and model, through Freeway when it was.
@@ -753,10 +862,24 @@ export function OrphanPairDetail({
       if (canAccept) void state.accept(id);
     },
     generate: () => {
-      if (canGenerate) void state.generate(id);
+      if (picking === null) {
+        // The rows that need AI start ticked; any other row can be ticked by hand.
+        if (canGenerate) setPicking({ id, checked: new Set(state.draftLanguagesFor(pair)) });
+        return;
+      }
+      if (!canConfirm) return;
+      setPicking(null);
+      void state.generate(id, picked);
+    },
+    cancelPick: () => {
+      if (picking === null) return false;
+      setPicking(null);
+      return true;
     },
     skip: () => {
-      if (!held) state.skip(id);
+      if (held) return;
+      setPicking(null);
+      state.skip(id);
     },
     requestDelete: () => {
       if (!held) setConfirmingDelete(id);
@@ -772,10 +895,12 @@ export function OrphanPairDetail({
   } else {
     const rows = pair.proposals.map((proposal) => {
       const chosen = chosenFor(proposal.language);
+      const setAside = discarded?.has(proposal.language) ?? false;
       return {
         proposal,
         chosen,
-        view: rowView(proposal, decisions[proposal.language], chosen),
+        setAside,
+        view: rowView(proposal, decisions[proposal.language], chosen, setAside),
       };
     });
     translations = (
@@ -800,11 +925,17 @@ export function OrphanPairDetail({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map(({ proposal, chosen, view }) => {
-              // A failed draft says why it failed where the reason would be.
-              const failed = view.draft?.state === 'failed' && view.verdict === 'needs-review';
+            {rows.map(({ proposal, chosen, setAside, view }) => {
+              const { language } = proposal;
+              // A failed draft on a row that needs AI says why it failed where
+              // the reason would be; any other row keeps its proposal and says so.
+              const draftError =
+                view.draft?.state === 'failed'
+                  ? (view.draft.error ?? t('detail.draftFailed'))
+                  : undefined;
+              const failed = draftError !== undefined && view.undrafted === true;
               let reason = view.reason === undefined ? undefined : reasonLabel[view.reason];
-              if (failed) reason = view.draft?.error ?? t('detail.draftFailed');
+              if (failed) reason = draftError;
               let hint = reason === undefined ? verdictHint[view.verdict] : undefined;
               if (view.verdict === 'ai-draft') hint = draftHint(view.draft) ?? hint;
               return (
@@ -817,13 +948,31 @@ export function OrphanPairDetail({
                   reason={reason}
                   hint={hint}
                   edit={edits?.[proposal.language]}
-                  editorDefault={defaultTextFor(proposal, chosen)}
+                  editorDefault={defaultTextFor(proposal, chosen, setAside)}
                   numberChanges={pair.numberChanges}
                   layout={layout}
                   useOrphanLabel={useOrphanLabel[pair.changeClass ?? 'text']}
                   toggleLocked={state.orphanWinsDefault}
-                  onEdit={(text) => state.setEdit(id, proposal.language, text)}
-                  onToggle={() => state.toggleUseOrphan(id, proposal.language)}
+                  draftFailure={
+                    draftError !== undefined && !failed
+                      ? t('detail.draftFailedKeeps', { error: draftError })
+                      : undefined
+                  }
+                  discardLabel={
+                    view.verdict === 'ai-draft' ? discardLabel[view.baseVerdict] : undefined
+                  }
+                  pick={
+                    picking === null
+                      ? undefined
+                      : {
+                          state: pickStates.get(language),
+                          checked: picking.checked.has(language),
+                          onChange: (on) => setChecked([language], on),
+                        }
+                  }
+                  onEdit={(text) => state.setEdit(id, language, text)}
+                  onToggle={() => state.toggleUseOrphan(id, language)}
+                  onDiscard={() => state.discardDraft(id, language)}
                 />
               );
             })}
@@ -907,7 +1056,19 @@ export function OrphanPairDetail({
 
       <section>
         <div className="flex items-center justify-between gap-2">
-          <h3 className={HEADING}>{t('detail.translations')}</h3>
+          <div className="flex items-center gap-2">
+            {picking !== null && picked !== null && pickable.length > 0 && (
+              <Checkbox
+                className="mb-1"
+                checked={picked.length === pickable.length}
+                indeterminate={picked.length > 0 && picked.length < pickable.length}
+                onCheckedChange={(on) => setChecked(pickable, on)}
+                aria-label={t('detail.pick.all')}
+                data-testid="orphan-pick-all"
+              />
+            )}
+            <h3 className={HEADING}>{t('detail.translations')}</h3>
+          </div>
           {target !== undefined && pair.proposals.length > 0 && <DiffLayoutToggle />}
         </div>
         {translations}
@@ -920,30 +1081,63 @@ export function OrphanPairDetail({
         {/* Without a target there is nothing to accept: the pair offers Skip and Delete. */}
         {target !== undefined && (
           <>
-            <Button
-              size="sm"
-              onClick={actions.accept}
-              disabled={!canAccept}
-              aria-keyshortcuts="Enter"
-              data-testid={`orphan-accept-${id}`}
+            <DisabledReason
+              reason={picking === null ? undefined : t('detail.acceptOff.picking')}
+              testId="orphan-accept-reason"
             >
-              {t('detail.actions.accept')}
-              <Kbd>↵</Kbd>
-            </Button>
-            <DisabledReason reason={canGenerate ? undefined : generateOff}>
               <Button
                 size="sm"
-                variant="outline"
-                onClick={actions.generate}
-                disabled={!canGenerate}
-                aria-keyshortcuts="R"
-                data-testid={`orphan-generate-${id}`}
+                onClick={actions.accept}
+                disabled={!canAccept}
+                aria-keyshortcuts="Enter"
+                data-testid={`orphan-accept-${id}`}
               >
-                <Sparkles aria-hidden="true" />
-                {t('detail.actions.generate')}
-                <Kbd>R</Kbd>
+                {t('detail.actions.accept')}
+                <Kbd>↵</Kbd>
               </Button>
             </DisabledReason>
+            {picking === null ? (
+              <DisabledReason reason={canGenerate ? undefined : generateOff}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={actions.generate}
+                  disabled={!canGenerate}
+                  aria-keyshortcuts="R"
+                  data-testid={`orphan-generate-${id}`}
+                >
+                  <Sparkles aria-hidden="true" />
+                  {t('detail.actions.generate')}
+                  <Kbd>R</Kbd>
+                </Button>
+              </DisabledReason>
+            ) : (
+              <>
+                <DisabledReason reason={canGenerate ? undefined : generateOff}>
+                  <Button
+                    size="sm"
+                    onClick={actions.generate}
+                    disabled={!canConfirm}
+                    aria-keyshortcuts="R"
+                    data-testid={`orphan-generate-confirm-${id}`}
+                  >
+                    <Sparkles aria-hidden="true" />
+                    {t('detail.actions.generatePicked', { number: picked?.length ?? 0 })}
+                    <Kbd>R</Kbd>
+                  </Button>
+                </DisabledReason>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => actions.cancelPick()}
+                  aria-keyshortcuts="Escape"
+                  data-testid={`orphan-generate-cancel-${id}`}
+                >
+                  {t('actions.cancel')}
+                  <Kbd>{t('detail.cancelKey')}</Kbd>
+                </Button>
+              </>
+            )}
           </>
         )}
         <Button

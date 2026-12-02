@@ -109,6 +109,7 @@
     "draftGenerating": "Generating AI draft…",
     "noDraft": "No AI draft yet: accepting carries this over marked for review",
     "draftFailed": "the AI draft could not be made",
+    "draftFailedKeeps": "The AI draft could not be made ({{error}}), so accepting uses this row's proposal.",
     "draftBy": "Written by {{source}}.",
     "draftByFreeway": "Written by {{source}} through NARN Freeway.",
     "draftLargeRewrite": "It changed much more than the source edit needed, so it stays marked for review.",
@@ -124,6 +125,7 @@
     "editDone": "Done",
     "editCancel": "Cancel",
     "deleteKey": "Del",
+    "cancelKey": "Esc",
     "verdicts": {
       "patched": "patched",
       "ai": "needs AI",
@@ -173,13 +175,30 @@
     "actions": {
       "accept": "Accept",
       "generate": "Generate with AI",
+      "generatePicked": "Generate {{number}}",
       "skip": "Skip",
       "delete": "Delete orphan"
     },
     "generateOff": {
       "noAi": "No AI module is enabled. Enable one in Global Config to generate AI drafts.",
-      "nothing": "No row here needs AI, so there is nothing to draft.",
+      "nothing": "No row here has an old translation to draft from.",
       "generating": "The AI drafts for this orphan are being made."
+    },
+    "acceptOff": {
+      "picking": "Generate the ticked rows or cancel first."
+    },
+    "pick": {
+      "all": "Every row that can be drafted",
+      "row": "Draft {{language}} with AI",
+      "drafting": "This row's AI draft is being made."
+    },
+    "discardDraft": {
+      "patched": "Discard the AI draft and use the patched text",
+      "carried": "Discard the AI draft and use the carried-over text",
+      "needsReview": "Discard the AI draft and use the text marked for review",
+      "alreadyUpdated": "Discard the AI draft and keep the translation already updated in the import",
+      "kept": "Discard the AI draft and keep the imported translation",
+      "ai": "Discard the AI draft and carry the old translation over marked for review"
     }
   }
 }

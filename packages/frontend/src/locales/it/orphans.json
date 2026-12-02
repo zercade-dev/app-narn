@@ -109,6 +109,7 @@
     "draftGenerating": "Generazione della bozza IA…",
     "noDraft": "Nessuna bozza IA: accettando, questo testo viene trasferito e contrassegnato come da revisionare",
     "draftFailed": "non è stato possibile creare la bozza IA",
+    "draftFailedKeeps": "Non è stato possibile creare la bozza IA ({{error}}), quindi accettando si usa la proposta di questa riga.",
     "draftBy": "Scritta da {{source}}.",
     "draftByFreeway": "Scritta da {{source}} tramite NARN Freeway.",
     "draftLargeRewrite": "Cambia molto più di quanto richiedesse la modifica del testo di origine, quindi resta contrassegnata come da revisionare.",
@@ -124,6 +125,7 @@
     "editDone": "Fatto",
     "editCancel": "Annulla",
     "deleteKey": "Canc",
+    "cancelKey": "Esc",
     "verdicts": {
       "patched": "adattata",
       "ai": "richiede l'IA",
@@ -173,13 +175,30 @@
     "actions": {
       "accept": "Accetta",
       "generate": "Genera con l'IA",
+      "generatePicked": "Genera {{number}}",
       "skip": "Salta",
       "delete": "Elimina l'orfana"
     },
     "generateOff": {
       "noAi": "Nessun modulo con IA è attivo. Attivane uno in Configurazione globale per generare bozze IA.",
-      "nothing": "Nessuna riga qui richiede l'IA, quindi non c'è nulla da preparare.",
+      "nothing": "Nessuna riga qui ha una traduzione precedente da cui preparare una bozza.",
       "generating": "Le bozze IA per questa orfana sono in preparazione."
+    },
+    "acceptOff": {
+      "picking": "Genera prima le righe selezionate oppure annulla."
+    },
+    "pick": {
+      "all": "Tutte le righe per cui si può preparare una bozza",
+      "row": "Prepara una bozza IA per {{language}}",
+      "drafting": "La bozza IA di questa riga è in preparazione."
+    },
+    "discardDraft": {
+      "patched": "Scarta la bozza IA e usa il testo adattato",
+      "carried": "Scarta la bozza IA e usa il testo trasferito",
+      "needsReview": "Scarta la bozza IA e usa il testo contrassegnato come da revisionare",
+      "alreadyUpdated": "Scarta la bozza IA e mantieni la traduzione già aggiornata nell'importazione",
+      "kept": "Scarta la bozza IA e mantieni la traduzione importata",
+      "ai": "Scarta la bozza IA e trasferisci la traduzione precedente contrassegnata come da revisionare"
     }
   }
 }

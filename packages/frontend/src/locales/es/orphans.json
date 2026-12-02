@@ -109,6 +109,7 @@
     "draftGenerating": "Generando borrador de IA…",
     "noDraft": "Aún sin borrador de IA: al aceptar, este texto se traslada marcado como necesita revisión",
     "draftFailed": "no se pudo crear el borrador de IA",
+    "draftFailedKeeps": "No se pudo crear el borrador de IA ({{error}}), así que al aceptar se usa la propuesta de esta fila.",
     "draftBy": "Escrito por {{source}}.",
     "draftByFreeway": "Escrito por {{source}} a través de NARN Freeway.",
     "draftLargeRewrite": "Cambió mucho más de lo que requería la edición del origen, así que sigue marcado como necesita revisión.",
@@ -124,6 +125,7 @@
     "editDone": "Listo",
     "editCancel": "Cancelar",
     "deleteKey": "Supr",
+    "cancelKey": "Esc",
     "verdicts": {
       "patched": "ajustada",
       "ai": "necesita IA",
@@ -173,13 +175,30 @@
     "actions": {
       "accept": "Aceptar",
       "generate": "Generar con IA",
+      "generatePicked": "Generar {{number}}",
       "skip": "Saltar",
       "delete": "Eliminar huérfana"
     },
     "generateOff": {
       "noAi": "No hay ningún módulo de IA habilitado. Habilita uno en la configuración global para generar borradores de IA.",
-      "nothing": "Ninguna fila necesita IA aquí, así que no hay nada que redactar.",
+      "nothing": "Ninguna fila tiene aquí una traducción antigua de la que partir para un borrador.",
       "generating": "Se están generando los borradores de IA de esta huérfana."
+    },
+    "acceptOff": {
+      "picking": "Genera primero las filas marcadas o cancela."
+    },
+    "pick": {
+      "all": "Todas las filas que se pueden redactar",
+      "row": "Redactar {{language}} con IA",
+      "drafting": "Se está creando el borrador de IA de esta fila."
+    },
+    "discardDraft": {
+      "patched": "Descartar el borrador de IA y usar el texto ajustado",
+      "carried": "Descartar el borrador de IA y usar el texto trasladado",
+      "needsReview": "Descartar el borrador de IA y usar el texto marcado para revisión",
+      "alreadyUpdated": "Descartar el borrador de IA y conservar la traducción ya actualizada en la importación",
+      "kept": "Descartar el borrador de IA y conservar la traducción importada",
+      "ai": "Descartar el borrador de IA y trasladar la traducción antigua marcada para revisión"
     }
   }
 }

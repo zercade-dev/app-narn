@@ -97,6 +97,7 @@
     "draftGenerating": "Đang tạo bản nháp AI…",
     "noDraft": "Chưa có bản nháp AI: khi chấp nhận, văn bản này được chuyển sang nguyên văn và gắn cờ cần duyệt",
     "draftFailed": "không tạo được bản nháp AI",
+    "draftFailedKeeps": "Không tạo được bản nháp AI ({{error}}), nên khi chấp nhận sẽ dùng đề xuất của hàng này.",
     "draftBy": "Do {{source}} viết.",
     "draftByFreeway": "Do {{source}} viết qua NARN Freeway.",
     "draftLargeRewrite": "Bản nháp thay đổi nhiều hơn hẳn mức mà chỉnh sửa nguồn cần, nên vẫn được gắn cờ cần duyệt.",
@@ -112,6 +113,7 @@
     "editDone": "Xong",
     "editCancel": "Hủy",
     "deleteKey": "Del",
+    "cancelKey": "Esc",
     "verdicts": {
       "patched": "đã thay số",
       "ai": "cần AI",
@@ -161,13 +163,30 @@
     "actions": {
       "accept": "Chấp nhận",
       "generate": "Tạo bằng AI",
+      "generatePicked": "Tạo {{number}}",
       "skip": "Xem sau",
       "delete": "Xóa mục mồ côi"
     },
     "generateOff": {
       "noAi": "Chưa bật mô-đun AI nào. Hãy bật một mô-đun ở Cấu hình chung để tạo bản nháp AI.",
-      "nothing": "Không có hàng nào ở đây cần AI, nên không có gì để soạn nháp.",
+      "nothing": "Không có hàng nào ở đây có bản dịch cũ để làm cơ sở soạn nháp.",
       "generating": "Đang tạo bản nháp AI cho mục mồ côi này."
+    },
+    "acceptOff": {
+      "picking": "Hãy tạo các hàng đã đánh dấu hoặc hủy trước."
+    },
+    "pick": {
+      "all": "Mọi hàng có thể soạn nháp",
+      "row": "Soạn nháp {{language}} bằng AI",
+      "drafting": "Bản nháp AI của hàng này đang được tạo."
+    },
+    "discardDraft": {
+      "patched": "Bỏ bản nháp AI và dùng văn bản đã thay số",
+      "carried": "Bỏ bản nháp AI và dùng văn bản chuyển sang nguyên văn",
+      "needsReview": "Bỏ bản nháp AI và dùng văn bản được gắn cờ cần duyệt",
+      "alreadyUpdated": "Bỏ bản nháp AI và giữ bản dịch đã cập nhật trong lần nhập",
+      "kept": "Bỏ bản nháp AI và giữ bản dịch đã nhập",
+      "ai": "Bỏ bản nháp AI và chuyển bản dịch cũ sang, gắn cờ cần duyệt"
     }
   }
 }

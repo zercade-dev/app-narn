@@ -64,6 +64,10 @@ export interface OrphanReviewState {
   /** Kept languages switched to the orphan's own text, by orphan. */
   useOrphanFor: Record<string, Set<string>>;
   toggleUseOrphan(orphanId: string, lang: string): void;
+  /** Languages whose AI draft the person set aside for the row's proposal, by orphan. */
+  discardedDrafts: Record<string, Set<string>>;
+  /** Sets the row's AI draft aside for this visit, so the row shows and accepts its proposal. */
+  discardDraft(orphanId: string, lang: string): void;
   /** Every kept language takes the orphan's text, for this visit. */
   orphanWinsDefault: boolean;
   setOrphanWinsDefault(on: boolean): void;
@@ -76,8 +80,14 @@ export interface OrphanReviewState {
   draftLanguagesFor(pair: OrphanReviewPair, opts?: { missingOnly?: boolean }): string[];
   /** Accepts the pair; nothing is sent while one of its texts is empty, which the server refuses. */
   accept(orphanId: string): Promise<void>;
-  /** Starts AI drafts for every row of the pair that needs AI and is not edited. */
-  generate(orphanId: string): Promise<void>;
+  /**
+   * Starts AI drafts for every row of the pair that needs AI and is not
+   * edited, or for exactly these languages when the person picked them,
+   * whatever their proposal. A picked row drops its edit and any draft set
+   * aside, a picked kept row switches to the orphan's translation, and a
+   * picked row with a ready draft is drafted again.
+   */
+  generate(orphanId: string, languages?: string[]): Promise<void>;
   /**
    * Starts AI drafts for these orphans, or every orphan in the queue, each
    * for its rows that need AI and have no draft yet.
@@ -203,12 +213,19 @@ function chosenOutcome(
   return { verdict: proposal.verdict, text: proposal.proposedText };
 }
 
-/** The row's AI draft, when the outcome it stands for is the AI one. */
+/**
+ * The AI draft the row shows, whatever its verdict: none once the person
+ * discarded it, and none on a kept row left on the target's own text, since
+ * a draft updates the orphan's translation.
+ */
 export function chosenDraft(
   proposal: LanguageProposal,
   orphanWins: boolean,
+  discarded = false,
 ): OrphanAiDraft | undefined {
-  return chosenOutcome(proposal, orphanWins).verdict === 'ai' ? proposal.aiDraft : undefined;
+  if (discarded) return undefined;
+  if (proposal.verdict === 'kept' && !orphanWins) return undefined;
+  return proposal.aiDraft;
 }
 
 /** The draft's text, when the draft is ready. */
@@ -218,13 +235,19 @@ function readyText(draft: OrphanAiDraft | undefined): string | undefined {
 
 /**
  * The text a language shows before the person edits it, which is also what
- * an editor opens with. A row that needs AI shows its ready draft, or else
- * the orphan's own text, which accepting carries over for review.
+ * an editor opens with: its ready AI draft, whatever the verdict; else the
+ * proposal's text, or for a row that needs AI the orphan's own text, which
+ * accepting carries over for review.
  */
-export function defaultTextFor(proposal: LanguageProposal, orphanWins: boolean): string {
+export function defaultTextFor(
+  proposal: LanguageProposal,
+  orphanWins: boolean,
+  discarded = false,
+): string {
+  const drafted = readyText(chosenDraft(proposal, orphanWins, discarded));
+  if (drafted !== undefined) return drafted;
   const { verdict, text } = chosenOutcome(proposal, orphanWins);
-  if (verdict !== 'ai') return text;
-  return readyText(chosenDraft(proposal, orphanWins)) ?? proposal.orphanText;
+  return verdict === 'ai' ? proposal.orphanText : text;
 }
 
 /**
@@ -233,7 +256,27 @@ export function defaultTextFor(proposal: LanguageProposal, orphanWins: boolean):
  * orphan text without a decision, so a decision never depends on what a
  * trim would drop.
  */
-function proposedDecision(proposal: LanguageProposal, orphanWins: boolean): OrphanAcceptDecision {
+function proposedDecision(
+  proposal: LanguageProposal,
+  orphanWins: boolean,
+  discarded: boolean,
+): OrphanAcceptDecision {
+  // A ready draft is accepted as what it is, on any row; the stored draft
+  // makes its AI tag legitimate, whatever the row's verdict.
+  const draft = chosenDraft(proposal, orphanWins, discarded);
+  const draftText = readyText(draft);
+  if (draft !== undefined && draftText !== undefined && draft.moduleId !== undefined) {
+    return {
+      kind: 'text',
+      text: draftText,
+      edited: false,
+      provenance: {
+        moduleId: draft.moduleId,
+        ...(draft.model === undefined ? {} : { model: draft.model }),
+        ...(draft.freewayTier === undefined ? {} : { freewayTier: draft.freewayTier }),
+      },
+    };
+  }
   const { verdict, text } = chosenOutcome(proposal, orphanWins);
   switch (verdict) {
     case 'patched':
@@ -244,25 +287,9 @@ function proposedDecision(proposal: LanguageProposal, orphanWins: boolean): Orph
       // one can run, and the flag stays when none can. A text other than the
       // orphan's is a draft with the numbers already swapped.
       return text === proposal.orphanText ? { kind: 'ai' } : { kind: 'ai', draft: text };
-    case 'ai': {
-      // A ready draft is accepted as what it is; without one the orphan's
-      // text is carried over flagged for review.
-      const draft = chosenDraft(proposal, orphanWins);
-      const draftText = readyText(draft);
-      if (draft === undefined || draftText === undefined || draft.moduleId === undefined) {
-        return { kind: 'ai' };
-      }
-      return {
-        kind: 'text',
-        text: draftText,
-        edited: false,
-        provenance: {
-          moduleId: draft.moduleId,
-          ...(draft.model === undefined ? {} : { model: draft.model }),
-          ...(draft.freewayTier === undefined ? {} : { freewayTier: draft.freewayTier }),
-        },
-      };
-    }
+    case 'ai':
+      // Without a ready draft the orphan's text is carried over flagged for review.
+      return { kind: 'ai' };
     case 'kept':
     case 'already-updated':
       // The target keeps its own text, which may already hold what the patch would write.
@@ -279,17 +306,20 @@ function decisionFor(
   proposal: LanguageProposal,
   edit: string | undefined,
   orphanWins: boolean,
+  discarded: boolean,
 ): OrphanAcceptDecision {
-  if (edit !== undefined && edit !== defaultTextFor(proposal, orphanWins)) {
+  if (edit !== undefined && edit !== defaultTextFor(proposal, orphanWins, discarded)) {
     return { kind: 'text', text: edit, edited: true };
   }
-  return proposedDecision(proposal, orphanWins);
+  return proposedDecision(proposal, orphanWins, discarded);
 }
 
 interface DecisionDrafts {
   edits: Record<string, string> | undefined;
   useOrphan: Set<string> | undefined;
   orphanWinsDefault: boolean;
+  /** Languages whose AI draft the person set aside for the row's proposal. */
+  discarded?: Set<string>;
 }
 
 /**
@@ -306,14 +336,16 @@ function buildDecisions(pair: OrphanReviewPair, drafts: DecisionDrafts): OrphanD
     const { language } = proposal;
     const edit: string | undefined = drafts.edits?.[language];
     const orphanWins = drafts.orphanWinsDefault || (drafts.useOrphan?.has(language) ?? false);
-    decisions[language] = decisionFor(proposal, edit, orphanWins);
+    const discarded = drafts.discarded?.has(language) ?? false;
+    decisions[language] = decisionFor(proposal, edit, orphanWins, discarded);
   }
   return decisions;
 }
 
 /**
- * The languages of a pair that Generate with AI drafts: rows whose outcome is
- * the AI one, with no edit of the person's and no draft being made. The
+ * The languages of a pair that Generate with AI drafts, or ticks for drafting
+ * when the person picks rows: rows whose outcome is the AI one, with no edit
+ * of the person's, no draft being made and no draft they discarded. The
  * pseudo-localization language never goes to a model. With `missingOnly`,
  * also none with a ready draft.
  */
@@ -330,12 +362,24 @@ export function draftableLanguages(
     const orphanWins = drafts.orphanWinsDefault || (drafts.useOrphan?.has(language) ?? false);
     if (chosenOutcome(proposal, orphanWins).verdict !== 'ai') continue;
     if (drafts.edits?.[language] !== undefined) continue;
-    const state = chosenDraft(proposal, orphanWins)?.state;
+    if (drafts.discarded?.has(language) === true) continue;
+    const state = proposal.aiDraft?.state;
     if (state === 'generating') continue;
     if (opts?.missingOnly === true && state === 'ready') continue;
     languages.push(language);
   }
   return languages;
+}
+
+/**
+ * Whether the person can pick a row to draft with AI: any row with an old
+ * translation, other than the pseudo-localization language, which never goes
+ * to a model. `drafting` means its draft is being made, so it cannot be
+ * picked now.
+ */
+export function pickState(proposal: LanguageProposal): 'pickable' | 'drafting' | undefined {
+  if (proposal.language === PSEUDO_LANGUAGE_CODE || proposal.orphanText === '') return undefined;
+  return proposal.aiDraft?.state === 'generating' ? 'drafting' : 'pickable';
 }
 
 /** The AI options, leaving out empty ones so the server picks its defaults. */
@@ -536,6 +580,7 @@ interface Live {
   skipped: Set<string>;
   edits: Record<string, Record<string, string>>;
   useOrphanFor: Record<string, Set<string>>;
+  discardedDrafts: Record<string, Set<string>>;
   orphanWinsDefault: boolean;
   /** The person's AI options, with the default module when they picked none. */
   aiOptions: OrphanAiOptions;
@@ -573,6 +618,7 @@ export function useOrphanReview(
   const [skipped, setSkipped] = useState<Set<string>>(() => new Set());
   const [edits, setEdits] = useState<Record<string, Record<string, string>>>({});
   const [orphanTextFor, setOrphanTextFor] = useState<Record<string, Set<string>>>({});
+  const [discardedDrafts, setDiscardedDrafts] = useState<Record<string, Set<string>>>({});
   const [draftTargets, setDraftTargets] = useState<Record<string, string>>({});
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [orphanWinsDefault, setOrphanWinsDefault] = useState(false);
@@ -592,6 +638,7 @@ export function useOrphanReview(
     setSkipped(new Set());
     setEdits({});
     setOrphanTextFor({});
+    setDiscardedDrafts({});
     setDraftTargets({});
     setPicked({});
     setQuery('');
@@ -631,6 +678,7 @@ export function useOrphanReview(
       skipped,
       edits,
       useOrphanFor: orphanTextFor,
+      discardedDrafts,
       orphanWinsDefault,
       aiOptions:
         aiOptions.moduleId === undefined && defaultAiModuleId !== undefined
@@ -671,6 +719,7 @@ export function useOrphanReview(
   const forgetDrafts = useCallback((ids: string[]) => {
     setEdits((prev) => omitKeys(prev, ids));
     setOrphanTextFor((prev) => omitKeys(prev, ids));
+    setDiscardedDrafts((prev) => omitKeys(prev, ids));
     setDraftTargets((prev) => omitKeys(prev, ids));
   }, []);
 
@@ -839,8 +888,9 @@ export function useOrphanReview(
         edits: edits[pair.orphan.id],
         useOrphan: orphanTextFor[pair.orphan.id],
         orphanWinsDefault,
+        discarded: discardedDrafts[pair.orphan.id],
       }),
-    [edits, orphanTextFor, orphanWinsDefault],
+    [edits, orphanTextFor, orphanWinsDefault, discardedDrafts],
   );
 
   const draftLanguagesFor = useCallback(
@@ -851,10 +901,11 @@ export function useOrphanReview(
           edits: edits[pair.orphan.id],
           useOrphan: orphanTextFor[pair.orphan.id],
           orphanWinsDefault,
+          discarded: discardedDrafts[pair.orphan.id],
         },
         draftOpts,
       ),
-    [edits, orphanTextFor, orphanWinsDefault],
+    [edits, orphanTextFor, orphanWinsDefault, discardedDrafts],
   );
 
   const accept = useCallback(
@@ -867,6 +918,7 @@ export function useOrphanReview(
         edits: now.edits[orphanId],
         useOrphan: now.useOrphanFor[orphanId],
         orphanWinsDefault: now.orphanWinsDefault,
+        discarded: now.discardedDrafts[orphanId],
       });
       // The server refuses an empty text; the emptied cell stays for the person to fill.
       if (hasEmptyText(decisions)) return;
@@ -914,6 +966,7 @@ export function useOrphanReview(
         edits: now.edits[pair.orphan.id],
         useOrphan: now.useOrphanFor[pair.orphan.id],
         orphanWinsDefault: now.orphanWinsDefault,
+        discarded: now.discardedDrafts[pair.orphan.id],
       });
       // The server refuses an emptied text, and a second pair onto one target
       // would overwrite the first: both stay in the queue for the person.
@@ -1111,6 +1164,15 @@ export function useOrphanReview(
     [isCurrent, updatePairs],
   );
 
+  /** Records the target a draft is made for, so a reload that re-pairs the orphan drops it. */
+  const noteDraftTarget = useCallback((orphanId: string) => {
+    const targetId = live.current?.review?.pairs.find((p) => p.orphan.id === orphanId)?.target?.id;
+    if (targetId === undefined) return;
+    setDraftTargets((prev) =>
+      prev[orphanId] === targetId ? prev : { ...prev, [orphanId]: targetId },
+    );
+  }, []);
+
   /**
    * Asks the server for AI drafts of these items and marks their rows as
    * generating. The runs show in the Activity tab, and the rows fill in when
@@ -1163,21 +1225,58 @@ export function useOrphanReview(
   );
 
   const generate = useCallback(
-    async (orphanId: string) => {
+    async (orphanId: string, picked?: string[]) => {
       const now = live.current;
       if (!now || orphanId === now.heldId) return;
       const pair = now.review?.pairs.find((p) => p.orphan.id === orphanId);
       if (!pair?.target) return;
+      if (picked !== undefined) {
+        const byLanguage = new Map(pair.proposals.map((p) => [p.language, p]));
+        const languages = picked.filter((lang) => {
+          const proposal = byLanguage.get(lang);
+          return proposal !== undefined && pickState(proposal) === 'pickable';
+        });
+        if (languages.length === 0) return;
+        // Each picked row shows the draft once it is made: its edit and any
+        // draft set aside go, and a kept row switches to the orphan's
+        // translation, which the draft updates.
+        noteDraftTarget(orphanId);
+        const dropped = new Set(languages);
+        setEdits((prev) =>
+          prev[orphanId] === undefined
+            ? prev
+            : { ...prev, [orphanId]: omitKeys(prev[orphanId], languages) },
+        );
+        setDiscardedDrafts((prev) => {
+          const langs = prev[orphanId];
+          if (!langs || !languages.some((lang) => langs.has(lang))) return prev;
+          return { ...prev, [orphanId]: new Set([...langs].filter((l) => !dropped.has(l))) };
+        });
+        const switched = now.orphanWinsDefault
+          ? []
+          : languages.filter((lang) => byLanguage.get(lang)?.verdict === 'kept');
+        if (switched.length > 0) {
+          setOrphanTextFor((prev) => ({
+            ...prev,
+            [orphanId]: new Set([...(prev[orphanId] ?? []), ...switched]),
+          }));
+        }
+        await requestDrafts([
+          { orphanId, targetId: pair.target.id, languages, regenerate: true, picked: true },
+        ]);
+        return;
+      }
       const languages = draftableLanguages(pair, {
         edits: now.edits[orphanId],
         useOrphan: now.useOrphanFor[orphanId],
         orphanWinsDefault: now.orphanWinsDefault,
+        discarded: now.discardedDrafts[orphanId],
       });
       if (languages.length === 0) return;
       // The pair's own button makes its ready drafts again too.
       await requestDrafts([{ orphanId, targetId: pair.target.id, languages, regenerate: true }]);
     },
-    [requestDrafts],
+    [noteDraftTarget, requestDrafts],
   );
 
   const generateMany = useCallback(
@@ -1198,6 +1297,7 @@ export function useOrphanReview(
             edits: now.edits[pair.orphan.id],
             useOrphan: now.useOrphanFor[pair.orphan.id],
             orphanWinsDefault: now.orphanWinsDefault,
+            discarded: now.discardedDrafts[pair.orphan.id],
           },
           { missingOnly: true },
         );
@@ -1257,15 +1357,6 @@ export function useOrphanReview(
     }
   }, []);
 
-  /** Records the target a draft is made for, so a reload that re-pairs the orphan drops it. */
-  const noteDraftTarget = useCallback((orphanId: string) => {
-    const targetId = live.current?.review?.pairs.find((p) => p.orphan.id === orphanId)?.target?.id;
-    if (targetId === undefined) return;
-    setDraftTargets((prev) =>
-      prev[orphanId] === targetId ? prev : { ...prev, [orphanId]: targetId },
-    );
-  }, []);
-
   const setEdit = useCallback(
     (orphanId: string, lang: string, text: string | undefined) => {
       noteDraftTarget(orphanId);
@@ -1293,6 +1384,18 @@ export function useOrphanReview(
     [noteDraftTarget],
   );
 
+  const discardDraft = useCallback(
+    (orphanId: string, lang: string) => {
+      noteDraftTarget(orphanId);
+      setDiscardedDrafts((prev) =>
+        prev[orphanId]?.has(lang) === true
+          ? prev
+          : { ...prev, [orphanId]: new Set(prev[orphanId]).add(lang) },
+      );
+    },
+    [noteDraftTarget],
+  );
+
   return {
     review,
     loading,
@@ -1307,6 +1410,8 @@ export function useOrphanReview(
     setEdit,
     useOrphanFor: orphanTextFor,
     toggleUseOrphan,
+    discardedDrafts,
+    discardDraft,
     orphanWinsDefault,
     setOrphanWinsDefault,
     aiOptions,

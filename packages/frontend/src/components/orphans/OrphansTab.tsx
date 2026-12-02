@@ -214,7 +214,11 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
       else if (e.key === 'ArrowUp' || e.code === 'KeyK') run = selectPrev;
       // Only moving may repeat: a held key must not accept, skip or start AI runs one after another.
       else if (e.repeat) return;
-      else if (e.key === 'Enter') {
+      else if (e.key === 'Escape') {
+        // Escape closes the pick list of rows to draft, and is left alone otherwise.
+        if (actions.current?.cancelPick() === true) e.preventDefault();
+        return;
+      } else if (e.key === 'Enter') {
         if (target?.closest(ACTIVATES_ON_ENTER)) return;
         run = () => actions.current?.accept();
       } else if (e.code === 'KeyR') run = () => actions.current?.generate();

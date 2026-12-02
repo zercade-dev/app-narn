@@ -109,6 +109,7 @@
     "draftGenerating": "Gerando rascunho de IA…",
     "noDraft": "Ainda sem rascunho de IA: ao aceitar, este texto é transferido e sinalizado como precisa de revisão",
     "draftFailed": "não foi possível criar o rascunho de IA",
+    "draftFailedKeeps": "Não foi possível criar o rascunho de IA ({{error}}), então, ao aceitar, a proposta desta linha é usada.",
     "draftBy": "Escrito por {{source}}.",
     "draftByFreeway": "Escrito por {{source}} pelo NARN Freeway.",
     "draftLargeRewrite": "Ele mudou muito mais do que a edição da origem exigia, então continua sinalizado como precisa de revisão.",
@@ -124,6 +125,7 @@
     "editDone": "Concluído",
     "editCancel": "Cancelar",
     "deleteKey": "Del",
+    "cancelKey": "Esc",
     "verdicts": {
       "patched": "ajustada",
       "ai": "precisa de IA",
@@ -173,13 +175,30 @@
     "actions": {
       "accept": "Aceitar",
       "generate": "Gerar com IA",
+      "generatePicked": "Gerar {{number}}",
       "skip": "Pular",
       "delete": "Excluir órfão"
     },
     "generateOff": {
       "noAi": "Nenhum módulo com IA está ativado. Ative um na Configuração global para gerar rascunhos de IA.",
-      "nothing": "Nenhuma linha aqui precisa de IA, então não há nada para rascunhar.",
+      "nothing": "Nenhuma linha aqui tem uma tradução antiga para servir de base a um rascunho.",
       "generating": "Os rascunhos de IA deste órfão estão sendo gerados."
+    },
+    "acceptOff": {
+      "picking": "Gere primeiro as linhas marcadas ou cancele."
+    },
+    "pick": {
+      "all": "Todas as linhas que podem ser rascunhadas",
+      "row": "Rascunhar {{language}} com IA",
+      "drafting": "O rascunho de IA desta linha está sendo criado."
+    },
+    "discardDraft": {
+      "patched": "Descartar o rascunho de IA e usar o texto ajustado",
+      "carried": "Descartar o rascunho de IA e usar o texto transferido",
+      "needsReview": "Descartar o rascunho de IA e usar o texto marcado para revisão",
+      "alreadyUpdated": "Descartar o rascunho de IA e manter a tradução já atualizada na importação",
+      "kept": "Descartar o rascunho de IA e manter a tradução importada",
+      "ai": "Descartar o rascunho de IA e transferir a tradução antiga marcada para revisão"
     }
   }
 }

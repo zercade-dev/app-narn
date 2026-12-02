@@ -109,6 +109,7 @@
     "draftGenerating": "Génération du brouillon IA…",
     "noDraft": "Pas encore de brouillon IA : accepter transfère ce texte et le marque à réviser",
     "draftFailed": "le brouillon IA n’a pas pu être créé",
+    "draftFailedKeeps": "Le brouillon IA n’a pas pu être créé ({{error}}), donc accepter utilise la proposition de cette ligne.",
     "draftBy": "Écrit par {{source}}.",
     "draftByFreeway": "Écrit par {{source}} via NARN Freeway.",
     "draftLargeRewrite": "Il modifie bien plus que ne l’exigeait la modification de la source, il reste donc marqué à réviser.",
@@ -124,6 +125,7 @@
     "editDone": "Terminé",
     "editCancel": "Annuler",
     "deleteKey": "Suppr",
+    "cancelKey": "Échap",
     "verdicts": {
       "patched": "ajustée",
       "ai": "demande l’IA",
@@ -173,13 +175,30 @@
     "actions": {
       "accept": "Accepter",
       "generate": "Générer avec l’IA",
+      "generatePicked": "Générer {{number}}",
       "skip": "Passer",
       "delete": "Supprimer l’orphelin"
     },
     "generateOff": {
       "noAi": "Aucun module IA n’est activé. Activez-en un dans la configuration globale pour générer des brouillons IA.",
-      "nothing": "Aucune ligne ne demande l’IA ici, il n’y a donc rien à rédiger.",
+      "nothing": "Aucune ligne n’a ici d’ancienne traduction à partir de laquelle rédiger.",
       "generating": "Les brouillons IA de cet orphelin sont en cours de génération."
+    },
+    "acceptOff": {
+      "picking": "Générez d’abord les lignes cochées ou annulez."
+    },
+    "pick": {
+      "all": "Toutes les lignes pouvant être rédigées",
+      "row": "Rédiger {{language}} avec l’IA",
+      "drafting": "Le brouillon IA de cette ligne est en cours de création."
+    },
+    "discardDraft": {
+      "patched": "Abandonner le brouillon IA et utiliser le texte ajusté",
+      "carried": "Abandonner le brouillon IA et utiliser le texte transféré",
+      "needsReview": "Abandonner le brouillon IA et utiliser le texte marqué à réviser",
+      "alreadyUpdated": "Abandonner le brouillon IA et garder la traduction déjà à jour dans l’import",
+      "kept": "Abandonner le brouillon IA et garder la traduction importée",
+      "ai": "Abandonner le brouillon IA et transférer l’ancienne traduction marquée à réviser"
     }
   }
 }

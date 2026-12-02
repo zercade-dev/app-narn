@@ -109,6 +109,7 @@
     "draftGenerating": "KI-Entwurf wird erstellt…",
     "noDraft": "Noch kein KI-Entwurf: Beim Annehmen wird dieser Text übernommen und als zu prüfen markiert",
     "draftFailed": "der KI-Entwurf konnte nicht erstellt werden",
+    "draftFailedKeeps": "Der KI-Entwurf konnte nicht erstellt werden ({{error}}), daher wird beim Annehmen der Vorschlag dieser Zeile verwendet.",
     "draftBy": "Geschrieben von {{source}}.",
     "draftByFreeway": "Geschrieben von {{source}} über NARN Freeway.",
     "draftLargeRewrite": "Er ändert viel mehr, als die Quelländerung erfordert, und bleibt daher als zu prüfen markiert.",
@@ -124,6 +125,7 @@
     "editDone": "Fertig",
     "editCancel": "Abbrechen",
     "deleteKey": "Entf",
+    "cancelKey": "Esc",
     "verdicts": {
       "patched": "angepasst",
       "ai": "braucht KI",
@@ -173,13 +175,30 @@
     "actions": {
       "accept": "Zuordnung annehmen",
       "generate": "Mit KI erstellen",
+      "generatePicked": "{{number}} erstellen",
       "skip": "Überspringen",
       "delete": "Waise löschen"
     },
     "generateOff": {
       "noAi": "Es ist kein KI-Modul aktiviert. Eines in der Globalen Konfiguration aktivieren, um KI-Entwürfe zu erstellen.",
-      "nothing": "Keine Zeile braucht hier KI, es gibt also nichts zu entwerfen.",
+      "nothing": "Keine Zeile hat hier eine alte Übersetzung, aus der ein Entwurf entstehen könnte.",
       "generating": "Die KI-Entwürfe für diese Waise werden gerade erstellt."
+    },
+    "acceptOff": {
+      "picking": "Erstelle zuerst die angehakten Zeilen oder brich ab."
+    },
+    "pick": {
+      "all": "Alle Zeilen, die entworfen werden können",
+      "row": "{{language}} mit KI entwerfen",
+      "drafting": "Der KI-Entwurf dieser Zeile wird gerade erstellt."
+    },
+    "discardDraft": {
+      "patched": "KI-Entwurf verwerfen und den angepassten Text verwenden",
+      "carried": "KI-Entwurf verwerfen und den übernommenen Text verwenden",
+      "needsReview": "KI-Entwurf verwerfen und den als zu prüfen markierten Text verwenden",
+      "alreadyUpdated": "KI-Entwurf verwerfen und die im Import bereits aktualisierte Übersetzung behalten",
+      "kept": "KI-Entwurf verwerfen und die importierte Übersetzung behalten",
+      "ai": "KI-Entwurf verwerfen und die alte Übersetzung als zu prüfen markiert übernehmen"
     }
   }
 }

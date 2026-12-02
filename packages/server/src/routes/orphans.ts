@@ -11,7 +11,12 @@ import type {
   RunEntryLanguagePair,
   StringEntry,
 } from '@zercade-dev/narn-shared';
-import { entryCollection, isExcludedFromAi, toErrorMessage } from '@zercade-dev/narn-shared';
+import {
+  PSEUDO_LANGUAGE_CODE,
+  entryCollection,
+  isExcludedFromAi,
+  toErrorMessage,
+} from '@zercade-dev/narn-shared';
 import { orphanManager, type AcceptOrphanOutcome } from '../modules/M11-orphan-manager.js';
 import { getOrphanIds, removeOrphanId } from '../modules/orphan-id-store.js';
 import {
@@ -320,6 +325,8 @@ export const draftsSchema = z.object({
         targetId: z.string().min(1),
         languages: z.array(z.string().min(1)).min(1),
         regenerate: z.boolean().optional(),
+        /** Drafts the listed languages whatever their proposal, as the person picked them. */
+        picked: z.boolean().optional(),
       }),
     )
     .min(1)
@@ -647,8 +654,10 @@ function settleDraftOwners(
 
 /**
  * The draft request for one orphan on its target, its languages reserved for
- * it, or undefined when it has nothing to draft. Only a language the review
- * sends to AI is drafted, and never one whose draft is being made or is
+ * it, or undefined when it has nothing to draft. Only a language with an old
+ * translation that the review sends to AI is drafted, or any language with an
+ * old translation when the person picked the item's languages; never the
+ * pseudo-localization language, and never one whose draft is being made or is
  * reserved by another request; one whose draft is ready is drafted again only
  * when the item asks to regenerate. The caller must settle the reservation.
  * Refuses (404) an orphan that
@@ -680,7 +689,10 @@ async function draftRequest(
   const languages = item.languages.filter((lang) => {
     const proposal = byLanguage.get(lang);
     if (!proposal || !previousTranslations[lang]) return false;
-    if (proposal.verdict !== 'ai' && proposal.alternative?.verdict !== 'ai') return false;
+    // The pseudo-localization language never goes to a model.
+    if (lang === PSEUDO_LANGUAGE_CODE) return false;
+    const sentToAi = proposal.verdict === 'ai' || proposal.alternative?.verdict === 'ai';
+    if (!sentToAi && item.picked !== true) return false;
     const state = proposal.aiDraft?.state;
     if (state === 'generating' || draftInFlight(draftKey(projectId, orphan.id, lang))) {
       return false;

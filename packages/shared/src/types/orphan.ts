@@ -61,7 +61,7 @@ export interface LanguageProposal {
   alternative?: ProposalAlternative;
   /**
    * The language's AI draft, when one was generated for this target and these
-   * texts. Given when the verdict, or the alternative's, is `ai`.
+   * texts, whatever the verdict: the person may ask for a draft of any row.
    */
   aiDraft?: OrphanAiDraft;
 }
@@ -163,9 +163,17 @@ export interface OrphanDraftsRequest {
   /**
    * The orphans to draft, each on its target. A language whose draft is
    * ready is drafted again only with `regenerate`; one whose draft is being
-   * made never is.
+   * made never is. Only languages the review sends to AI are drafted, unless
+   * the item is `picked`: then every listed language with an old translation
+   * is, whatever its proposal.
    */
-  items: Array<{ orphanId: string; targetId: string; languages: string[]; regenerate?: boolean }>;
+  items: Array<{
+    orphanId: string;
+    targetId: string;
+    languages: string[];
+    regenerate?: boolean;
+    picked?: boolean;
+  }>;
   aiOptions?: OrphanAiOptions;
 }
 

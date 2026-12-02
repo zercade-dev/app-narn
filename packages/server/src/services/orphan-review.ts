@@ -717,10 +717,8 @@ async function proposeTranslations(
   const proposals: LanguageProposal[] = [];
   for (const language of languagesWithText(orphan, target, ctx.project)) {
     const proposal = await proposeLanguage(language, pair, ctx);
-    const aiDraft =
-      proposal.verdict === 'ai' || proposal.alternative?.verdict === 'ai'
-        ? draftFor(orphan, target, language, ctx)
-        : undefined;
+    // Any row may carry a draft: the person can ask for one whatever the verdict.
+    const aiDraft = draftFor(orphan, target, language, ctx);
     proposals.push(aiDraft ? { ...proposal, aiDraft } : proposal);
   }
   return proposals;
