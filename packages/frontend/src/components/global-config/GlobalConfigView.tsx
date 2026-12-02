@@ -450,10 +450,14 @@ export function GlobalConfigView({
                   {m.name}
                 </SelectItem>
               ))}
-            {/* Always offered (even when the base module is already enabled and
-                filtered out above) so adding more instances stays discoverable. */}
+            {/* Offered only once the base already has an instance (enabled or
+                not), so adding more stays discoverable. A base with no instance
+                yet shows only the plain entry above; listing both read as a
+                duplicate. */}
             {availableModules
-              .filter((m) => m.instanceable !== false && !m.baseModuleId)
+              .filter(
+                (m) => m.instanceable !== false && !m.baseModuleId && baseInstanceSet.has(m.id),
+              )
               .map((m) => (
                 <SelectItem
                   key={`${ADD_INSTANCE_VALUE_PREFIX}${m.id}`}

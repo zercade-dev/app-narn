@@ -403,7 +403,7 @@ export function credentialKeyForProvider(provider: ProviderType): string {
 // they are not auto-updated here.
 export function defaultModelForProvider(provider: ProviderType): string {
   const defaults: Record<ProviderType, string> = {
-    google: 'gemini-2.5-flash',
+    google: 'gemini-3.5-flash-lite',
     deepseek: 'deepseek-reasoner',
     openai: 'gpt-4o',
     anthropic: 'claude-3-5-sonnet-20241022',
