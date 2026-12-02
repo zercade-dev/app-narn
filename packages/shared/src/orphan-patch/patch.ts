@@ -21,8 +21,14 @@ export interface PatchInput {
   targetLanguage: string;
 }
 
+/**
+ * A patch, or why the language needs the AI pass instead. A plural crossing
+ * whose numbers were all placed with certainty carries the swapped text as a
+ * `draft`: the numbers are right, the words around them may not agree.
+ */
 export type PatchOutcome =
-  { verdict: 'patched'; text: string } | { verdict: 'ai'; reason: PatchFailureReason };
+  | { verdict: 'patched'; text: string }
+  | { verdict: 'ai'; reason: PatchFailureReason; draft?: string };
 
 /** Every occurrence of one changed number in the old source, and the single new text they all become. */
 interface ChangedNumber {
@@ -46,6 +52,8 @@ function valueKey(token: string, language: string): string {
  * existing translation, or says why that language needs the AI pass instead.
  * A patch is proposed only when every changed number can be placed with
  * certainty: any doubt about which number is which sends the language to AI.
+ * A number that only moves to another plural form is still placed, and the
+ * result comes back as the AI verdict's draft.
  */
 export function proposePatch(input: PatchInput): PatchOutcome {
   const { oldSourceNumbers, numberChanges, oldTranslation, sourceLanguage, targetLanguage } = input;
@@ -81,16 +89,21 @@ export function proposePatch(input: PatchInput): PatchOutcome {
     changed.push({ froms, to: first.to, occurrences: occurrences.length, matches: [] });
   }
 
+  let crossesPlural = false;
   for (const g of changed) {
     for (const from of g.froms) {
       // A number with no exact value has no known plural form and is never rewritten.
       if (
         exactDecimal(from, sourceLanguage) === undefined ||
-        exactDecimal(g.to, sourceLanguage) === undefined ||
-        pluralCategory(from, sourceLanguage, targetLanguage) !==
-          pluralCategory(g.to, sourceLanguage, targetLanguage)
+        exactDecimal(g.to, sourceLanguage) === undefined
       ) {
-        return ai('plural-crossing');
+        return ai('unknown-number');
+      }
+      if (
+        pluralCategory(from, sourceLanguage, targetLanguage) !==
+        pluralCategory(g.to, sourceLanguage, targetLanguage)
+      ) {
+        crossesPlural = true;
       }
     }
   }
@@ -137,5 +150,6 @@ export function proposePatch(input: PatchInput): PatchOutcome {
   for (const edit of edits) {
     text = text.slice(0, edit.token.start) + edit.text + text.slice(edit.token.end);
   }
+  if (crossesPlural) return { verdict: 'ai', reason: 'plural-crossing', draft: text };
   return { verdict: 'patched', text };
 }

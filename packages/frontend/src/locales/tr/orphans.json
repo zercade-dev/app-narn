@@ -100,10 +100,13 @@
       "text": "Bunun yerine eski çeviriyi kullan, yeni ifadeye göre güncellensin"
     },
     "aiWrites": "Kabul ettiğinizde yapay zekâ yeni çeviriyi yazar",
+    "noAiNotice": "Etkin yapay zekâ modülü yok, bu yüzden yapay zekâ gerektiren satırlar olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir.",
+    "noAiNoticeLink": "Genel yapılandırmayı aç",
     "legend": "Renklerin anlamı",
     "badgeLabel": "{{language}}: {{verdict}}",
     "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
     "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "{{language}} neden kontrol edilmeli: {{reason}}",
     "edit": "Düzenle",
     "editLabel": "{{language}} çevirisini düzenle",
     "editDone": "Bitti",
@@ -126,14 +129,17 @@
       "alreadyUpdated": "İçe aktarılan dosyada bu çeviri yeni sayılarla zaten var",
       "edited": "Düzenlemeniz el ile yapılmış çeviri olarak kaydedilir"
     },
+    "textHints": {
+      "kept": "Bu metin içe aktarılan dosyada güncellendi"
+    },
     "reasons": {
       "spellingNotFound": "sayı farklı yazılmış",
       "countMismatch": "sayı adedi farklı",
       "ambiguous": "aynı sayı iki farklı değere dönüşüyor",
-      "pluralCrossing": "çoğul biçimi veya sayı biçimi değişebilir",
+      "pluralCrossing": "sayının çoğul biçimi değişiyor; çevresindeki ifadeyi kontrol edin",
+      "unknownNumber": "sayı biçimi tanınmadı",
       "lqa": "kalite denetimi başarısız oldu",
       "textChanged": "ifade değişti",
-      "noAi": "etkin yapay zekâ modülü yok",
       "notTranslatable": "çeviri gerektiriyor olarak işaretli değil"
     },
     "diff": {
@@ -145,11 +151,21 @@
       "result": "Kabulden sonraki çeviri",
       "edit": "Düzenle"
     },
+    "layout": {
+      "label": "Değişiklikleri göster",
+      "inline": "Satır içi değişiklikler",
+      "separate": "Ayrı satırlar"
+    },
     "actions": {
       "accept": "Kabul et",
       "retranslateAll": "Tümünü yapay zekâ ile yeniden çevir",
       "skip": "Atla",
       "delete": "Yetimi sil"
+    },
+    "retranslateOff": {
+      "noAi": "Etkin yapay zekâ modülü yok. Yapay zekâ ile yeniden çevirmek için Genel yapılandırmada bir modül etkinleştirin.",
+      "nothing": "Her dil içe aktarılan çeviriyi koruyor, bu yüzden yapay zekânın yazacağı bir şey yok.",
+      "emptyText": "Düzenlenen bir çeviri boş."
     }
   }
 }

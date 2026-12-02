@@ -22,12 +22,12 @@ Selecione um órfão para ver o pareamento dele: a alteração do texto de orige
 * **ajustada** (verde): o número novo é escrito na tradução existente, no mesmo formato que essa tradução já usa.
 * **passagem de IA** (azul): a IA atualiza a tradução quando você aceita. Isso acontece quando a redação mudou, e quando uma simples troca de número poderia dar errado, por exemplo porque o número está escrito por extenso ou o número novo pede outra forma de plural.
 * **transferida** (cinza): a tradução passa sem alterações.
-* **mantida da importação** (contornado): a entrada de destino já tem uma tradução própria, diferente, e ela fica. Você pode mudar a linha para usar a tradução do órfão no lugar.
-* **precisa de revisão** (âmbar): a IA não pode rodar para este idioma (nenhum módulo com IA está ativado, ou a entrada não está marcada para tradução), então a tradução do órfão é transferida e marcada para revisão.
+* **mantida da importação** (contornado): a entrada de destino já tem uma tradução própria, diferente, e ela fica. Passe o ponteiro sobre o texto para ver que ele veio da importação. O botão de relógio ao lado do lápis muda a linha para a tradução do órfão, atualizada com os números novos como as outras linhas, ou enviada para a IA quando isso puder dar errado.
+* **precisa de revisão** (âmbar): a IA não pode rodar para este idioma (nenhum módulo com IA está ativado, ou a entrada não está marcada para tradução), então a tradução do órfão é transferida e marcada para revisão. Quando só a forma plural está em dúvida, o número novo já vem escrito, e você só corrige as palavras ao redor. O ícone de informação ao lado do selo diz por que uma linha precisa de revisão.
 * **já atualizada na importação** (contornado): a entrada de destino já tem a tradução atualizada.
 * **editada**: você mesmo alterou o texto.
 
-Use o lápis de qualquer linha para alterar o texto antes de aceitar, até uma tradução mantida da importação; `Escape` cancela a edição, e sua edição conta como tradução manual. O texto ajustado ou transferido mantém a etiqueta de quem o escreveu: uma tradução manual continua manual, uma de IA continua de IA, e uma revisada continua revisada.
+Use o lápis de qualquer linha para alterar o texto antes de aceitar, até uma tradução mantida da importação; `Escape` cancela a edição, e sua edição conta como tradução manual. O texto ajustado ou transferido mantém a etiqueta de quem o escreveu: uma tradução manual continua manual, uma de IA continua de IA, e uma revisada continua revisada. O seletor ao lado de **Traduções** mostra cada alteração na própria linha ou coloca a tradução antiga em uma linha separada acima da nova; este navegador lembra a sua escolha. Quando nenhum módulo com IA está ativado, um aviso acima das traduções informa isso e leva à **Configuração global**.
 
 * **Aceitar** (`Enter`) aplica as propostas e remove o órfão. As categorias, o tom e outros dados do órfão são copiados para a entrada de destino onde ela não tiver os seus, e o texto antigo fica no histórico dessa entrada, de onde você pode restaurá-lo.
 * **Retraduzir tudo com IA** (`R`) envia todos os idiomas para a IA em vez disso.

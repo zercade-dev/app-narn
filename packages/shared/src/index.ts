@@ -72,6 +72,7 @@ export type {
   ProposalReason,
   NumberChange,
   LanguageProposal,
+  ProposalAlternative,
   OrphanReviewTarget,
   OrphanReviewPair,
   OrphanReviewCounts,

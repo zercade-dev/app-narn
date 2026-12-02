@@ -15,9 +15,8 @@ export type OrphanReviewGroup = 'numbers-only' | 'text-changed' | 'no-match' | '
 export type ProposalVerdict =
   'patched' | 'ai' | 'carried' | 'kept' | 'needs-review' | 'already-updated';
 export type PatchFailureReason =
-  'spelling-not-found' | 'count-mismatch' | 'ambiguous' | 'plural-crossing';
-export type ProposalReason =
-  PatchFailureReason | 'lqa' | 'text-changed' | 'no-ai' | 'not-translatable';
+  'spelling-not-found' | 'count-mismatch' | 'ambiguous' | 'plural-crossing' | 'unknown-number';
+export type ProposalReason = PatchFailureReason | 'lqa' | 'text-changed' | 'not-translatable';
 
 export interface NumberChange {
   index: number;
@@ -26,9 +25,24 @@ export interface NumberChange {
 }
 
 /**
+ * What a `kept` language becomes when the person takes the orphan's
+ * translation instead of the target's own: worked out from the orphan's text
+ * as any other language's proposal is, so `text` follows the same rules as
+ * `LanguageProposal.proposedText`.
+ */
+export interface ProposalAlternative {
+  verdict: Extract<ProposalVerdict, 'patched' | 'ai' | 'carried' | 'needs-review'>;
+  text: string;
+  reason?: ProposalReason;
+}
+
+/**
  * One language's proposed outcome for an orphan/target pair. For a
- * `needs-review` verdict `proposedText` is the orphan's text; for `ai` it is
- * the empty string.
+ * `needs-review` verdict `proposedText` is the text written flagged for
+ * review: the orphan's text, or its draft with the numbers swapped when only
+ * a plural form is in doubt. For `ai` it is the empty string. The reason of a
+ * `needs-review` verdict is why the language needed the AI pass, or
+ * `not-translatable` when the entry takes none.
  */
 export interface LanguageProposal {
   language: string;
@@ -37,6 +51,8 @@ export interface LanguageProposal {
   proposedText: string;
   verdict: ProposalVerdict;
   reason?: ProposalReason;
+  /** For a `kept` language the orphan has text in: the outcome of choosing the orphan's text. */
+  alternative?: ProposalAlternative;
 }
 
 export interface OrphanReviewTarget {
@@ -77,8 +93,14 @@ export type OrphanPairProposal = Pick<
   'target' | 'changeClass' | 'numberChanges' | 'proposals'
 >;
 
+/**
+ * One language's resolution. An `ai` decision writes the orphan's text, or
+ * its `draft` when given, flagged for review until an AI pass replaces it.
+ */
 export type OrphanAcceptDecision =
-  { kind: 'text'; text: string; edited?: boolean } | { kind: 'ai' } | { kind: 'keep-target' };
+  | { kind: 'text'; text: string; edited?: boolean }
+  | { kind: 'ai'; draft?: string }
+  | { kind: 'keep-target' };
 
 export interface OrphanAiOptions {
   moduleId?: string;

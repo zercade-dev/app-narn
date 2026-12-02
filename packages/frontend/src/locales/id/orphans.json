@@ -91,10 +91,13 @@
       "text": "Pakai terjemahan lama sebagai gantinya, diperbarui untuk kalimat baru"
     },
     "aiWrites": "AI menulis terjemahan baru saat Anda menerima",
+    "noAiNotice": "Tidak ada modul AI yang aktif, jadi baris yang memerlukan AI dibawa apa adanya dan ditandai perlu ditinjau.",
+    "noAiNoticeLink": "Buka Konfigurasi Global",
     "legend": "Arti warna",
     "badgeLabel": "{{language}}: {{verdict}}",
     "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
     "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "Alasan {{language}} perlu dicek: {{reason}}",
     "edit": "Edit",
     "editLabel": "Edit terjemahan {{language}}",
     "editDone": "Selesai",
@@ -117,14 +120,17 @@
       "alreadyUpdated": "File yang diimpor sudah berisi terjemahan ini dengan angka baru",
       "edited": "Hasil edit Anda disimpan sebagai terjemahan manual"
     },
+    "textHints": {
+      "kept": "Teks ini diperbarui di file yang diimpor"
+    },
     "reasons": {
       "spellingNotFound": "angka ditulis berbeda",
       "countMismatch": "jumlah angka berbeda",
       "ambiguous": "angka yang sama berubah menjadi dua nilai",
-      "pluralCrossing": "bentuk jamak atau format angka bisa berubah",
+      "pluralCrossing": "angka berganti bentuk jamak; periksa kata-kata di sekitarnya",
+      "unknownNumber": "format angka tidak dikenali",
       "lqa": "pemeriksaan kualitas gagal",
       "textChanged": "susunan kata berubah",
-      "noAi": "tidak ada modul AI yang aktif",
       "notTranslatable": "tidak ditandai perlu diterjemahkan"
     },
     "diff": {
@@ -136,11 +142,21 @@
       "result": "Terjemahan setelah diterima",
       "edit": "Edit"
     },
+    "layout": {
+      "label": "Tampilkan perubahan",
+      "inline": "Perubahan sebaris",
+      "separate": "Baris terpisah"
+    },
     "actions": {
       "accept": "Terima",
       "retranslateAll": "Terjemahkan ulang semua dengan AI",
       "skip": "Lewati",
       "delete": "Hapus entri yatim"
+    },
+    "retranslateOff": {
+      "noAi": "Tidak ada modul AI yang aktif. Aktifkan satu di Konfigurasi Global untuk menerjemahkan ulang dengan AI.",
+      "nothing": "Setiap bahasa mempertahankan terjemahan yang diimpor, jadi tidak ada yang perlu ditulis AI.",
+      "emptyText": "Ada terjemahan hasil edit yang kosong."
     }
   }
 }

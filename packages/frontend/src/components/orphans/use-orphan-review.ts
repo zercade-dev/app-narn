@@ -15,6 +15,7 @@ import {
   type OrphanReviewGroup,
   type OrphanReviewPair,
   type OrphanReviewResponse,
+  type ProposalVerdict,
 } from '@zercade-dev/narn-shared';
 import { ApiError, apiRequest } from '../../hooks/use-api.js';
 import { ORPHANS_CHANGED_EVENT } from '../../lib/orphan-events.js';
@@ -170,19 +171,28 @@ function withPairs(review: OrphanReviewResponse, pairs: OrphanReviewPair[]): Orp
 }
 
 /**
+ * The outcome a row stands for: its own proposal, or, for a kept row the
+ * person switched to the orphan's translation, the proposal's alternative.
+ */
+function chosenOutcome(
+  proposal: LanguageProposal,
+  orphanWins: boolean,
+): { verdict: ProposalVerdict; text: string } {
+  const { alternative } = proposal;
+  if (proposal.verdict === 'kept' && orphanWins && alternative !== undefined) {
+    return { verdict: alternative.verdict, text: alternative.text };
+  }
+  return { verdict: proposal.verdict, text: proposal.proposedText };
+}
+
+/**
  * The text a language shows before the person edits it, which is also what
  * an editor opens with. For an AI-pass row the AI writes the text, so the
  * editor opens with the orphan's own text for the person to work from.
  */
 export function defaultTextFor(proposal: LanguageProposal, orphanWins: boolean): string {
-  switch (proposal.verdict) {
-    case 'ai':
-      return proposal.orphanText;
-    case 'kept':
-      return orphanWins && proposal.orphanText !== '' ? proposal.orphanText : proposal.proposedText;
-    default:
-      return proposal.proposedText;
-  }
+  const { verdict, text } = chosenOutcome(proposal, orphanWins);
+  return verdict === 'ai' ? proposal.orphanText : text;
 }
 
 /**
@@ -191,32 +201,22 @@ export function defaultTextFor(proposal: LanguageProposal, orphanWins: boolean):
  * orphan text without a decision, so a decision never depends on what a
  * trim would drop.
  */
-function proposedDecision(
-  proposal: LanguageProposal,
-  orphanWins: boolean,
-  changeClass: OrphanChangeClass | undefined,
-): OrphanAcceptDecision {
-  switch (proposal.verdict) {
+function proposedDecision(proposal: LanguageProposal, orphanWins: boolean): OrphanAcceptDecision {
+  const { verdict, text } = chosenOutcome(proposal, orphanWins);
+  switch (verdict) {
     case 'patched':
     case 'carried':
-      return { kind: 'text', text: proposal.proposedText, edited: false };
+      return { kind: 'text', text, edited: false };
     case 'needs-review':
-      // The orphan's text is written flagged for review: an AI pass replaces
-      // it when one can run, and the flag stays when none can.
-      return { kind: 'ai' };
+      // The text is written flagged for review: an AI pass replaces it when
+      // one can run, and the flag stays when none can. A text other than the
+      // orphan's is a draft with the numbers already swapped.
+      return text === proposal.orphanText ? { kind: 'ai' } : { kind: 'ai', draft: text };
     case 'ai':
       return { kind: 'ai' };
     case 'kept':
-      // The target keeps its own text unless the person chose the orphan's.
-      // That text was written for the old source: after a cosmetic change it
-      // still fits as it is, after any other change it goes to the AI pass,
-      // flagged for review until the pass replaces it.
-      if (!orphanWins || proposal.orphanText === '') return { kind: 'keep-target' };
-      return changeClass === 'cosmetic'
-        ? { kind: 'text', text: proposal.orphanText }
-        : { kind: 'ai' };
     case 'already-updated':
-      // The target already holds what the patch would write.
+      // The target keeps its own text, which may already hold what the patch would write.
       return { kind: 'keep-target' };
   }
 }
@@ -230,12 +230,11 @@ function decisionFor(
   proposal: LanguageProposal,
   edit: string | undefined,
   orphanWins: boolean,
-  changeClass: OrphanChangeClass | undefined,
 ): OrphanAcceptDecision {
   if (edit !== undefined && edit !== defaultTextFor(proposal, orphanWins)) {
     return { kind: 'text', text: edit, edited: true };
   }
-  return proposedDecision(proposal, orphanWins, changeClass);
+  return proposedDecision(proposal, orphanWins);
 }
 
 interface DecisionDrafts {
@@ -264,7 +263,7 @@ function buildDecisions(pair: OrphanReviewPair, drafts: DecisionDrafts): OrphanD
     }
     const edit: string | undefined = drafts.edits?.[language];
     const orphanWins = drafts.orphanWinsDefault || (drafts.useOrphan?.has(language) ?? false);
-    decisions[language] = decisionFor(proposal, edit, orphanWins, pair.changeClass);
+    decisions[language] = decisionFor(proposal, edit, orphanWins);
   }
   return decisions;
 }

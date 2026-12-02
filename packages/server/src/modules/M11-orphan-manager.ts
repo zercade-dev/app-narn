@@ -59,9 +59,9 @@ export interface AcceptOrphanInput {
 export interface AcceptOrphanOutcome {
   /** The target as stored after the accept. */
   entry: StringEntry;
-  /** Languages left on the orphan's text, flagged for review, for an AI pass to replace. */
+  /** Languages left on the orphan's text or a draft, flagged for review, for an AI pass to replace. */
   aiLanguages: string[];
-  /** Languages written with a text that differs from the orphan's own. */
+  /** Languages a `text` decision wrote with a text that differs from the orphan's own. */
   patchedLanguages: string[];
   /** The orphan's source text: the "previous source" of an AI pass. */
   oldSourceText: string;
@@ -429,13 +429,21 @@ export class OrphanManager {
               `the review is out of date: the orphan has no ${lang} text to carry into an AI pass`,
             );
           }
+          if (decision.draft === '') {
+            throw new ValidationError(`the ${lang} draft is empty`);
+          }
+          // A draft is written on the orphan's record, keeping its module tag
+          // as a patched text does; the orphan's own text goes to the history.
+          const text = decision.draft ?? orphanRecord.text;
+          const drafted = text !== orphanRecord.text;
           translations[lang] = {
             ...carriedRecord(orphanRecord),
+            text,
             needsReview: true,
             timestamp: now,
           };
-          seedHistory[lang] = orphanHistory(orphanRecord, false);
-          writtenTexts.set(lang, orphanRecord.text);
+          seedHistory[lang] = orphanHistory(orphanRecord, drafted);
+          writtenTexts.set(lang, text);
           aiLanguages.push(lang);
           break;
         }

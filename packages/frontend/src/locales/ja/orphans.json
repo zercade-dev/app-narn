@@ -91,10 +91,13 @@
       "text": "代わりに旧翻訳を使用する（新しい文面に合わせて更新）"
     },
     "aiWrites": "確定するとAIが新しい翻訳を書き込みます",
+    "noAiNotice": "AIモジュールが有効になっていないため、AIが必要な行はそのまま引き継ぎ、要レビューにします。",
+    "noAiNoticeLink": "グローバル設定を開く",
     "legend": "色の意味",
     "badgeLabel": "{{language}}：{{verdict}}",
     "badgeLabelWithReason": "{{language}}：{{verdict}}（{{reason}}）",
     "badgeLabelWithHint": "{{language}}：{{verdict}}。{{hint}}",
+    "reasonLabel": "{{language}}の確認が必要な理由：{{reason}}",
     "edit": "編集",
     "editLabel": "{{language}}の翻訳を編集",
     "editDone": "完了",
@@ -117,14 +120,17 @@
       "alreadyUpdated": "インポートしたファイルにはすでに新しい数値のこの翻訳があります",
       "edited": "編集内容は手動翻訳として保存されます"
     },
+    "textHints": {
+      "kept": "このテキストはインポートしたファイルで更新されています"
+    },
     "reasons": {
       "spellingNotFound": "数値の表記違い",
       "countMismatch": "数値の個数違い",
       "ambiguous": "同じ数値が2つの値に対応",
-      "pluralCrossing": "複数形や数値の書式が変わる可能性",
+      "pluralCrossing": "数値の複数形が変わります。前後の文言を確認してください",
+      "unknownNumber": "数値の書式を認識できません",
       "lqa": "品質チェック不合格",
       "textChanged": "文言の変更",
-      "noAi": "有効なAIモジュールなし",
       "notTranslatable": "翻訳対象外"
     },
     "diff": {
@@ -136,11 +142,21 @@
       "result": "確定後の翻訳",
       "edit": "編集"
     },
+    "layout": {
+      "label": "変更の表示",
+      "inline": "インラインで表示",
+      "separate": "行を分けて表示"
+    },
     "actions": {
       "accept": "対応付けを確定",
       "retranslateAll": "すべてをAIで再翻訳",
       "skip": "スキップ",
       "delete": "孤立エントリを削除"
+    },
+    "retranslateOff": {
+      "noAi": "AIモジュールが有効になっていません。AIで再翻訳するには、グローバル設定で有効にしてください。",
+      "nothing": "すべての言語がインポートした翻訳を維持するため、AIが書き込むものはありません。",
+      "emptyText": "編集した翻訳が空です。"
     }
   }
 }

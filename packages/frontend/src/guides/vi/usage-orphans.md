@@ -22,12 +22,12 @@ Chọn một mục mồ côi để xem cặp ghép của nó: thay đổi ở v�
 * **đã thay số** (xanh lá): con số mới được ghi vào bản dịch hiện có, theo đúng cách viết mà bản dịch đó đang dùng.
 * **lượt AI** (xanh dương): AI cập nhật bản dịch khi bạn chấp nhận. Điều này xảy ra khi cách diễn đạt đã đổi, và khi việc chỉ thay con số có thể sai, ví dụ vì con số được viết bằng chữ hoặc con số mới cần một dạng số nhiều khác.
 * **chuyển sang nguyên văn** (xám): bản dịch được chuyển sang mà không thay đổi.
-* **giữ theo lần nhập** (viền): mục mà nó đã trở thành đã có bản dịch riêng, khác với bản này, và bản đó được giữ lại. Bạn có thể chuyển hàng sang dùng bản dịch của mục mồ côi thay thế.
-* **cần duyệt** (vàng): không thể chạy AI cho ngôn ngữ này (không có mô-đun AI nào được bật, hoặc mục được đánh dấu là không cần dịch), nên bản dịch của mục mồ côi được chuyển sang nguyên văn và được đánh dấu cần duyệt.
+* **giữ theo lần nhập** (viền): mục mà nó đã trở thành đã có bản dịch riêng, khác với bản này, và bản đó được giữ lại. Di chuột lên văn bản để thấy nó đến từ lần nhập. Nút đồng hồ cạnh bút chì chuyển hàng sang bản dịch của mục mồ côi, được cập nhật theo số mới giống các hàng khác, hoặc được gửi cho AI khi việc thay số có thể sai.
+* **cần duyệt** (vàng): không thể chạy AI cho ngôn ngữ này (không có mô-đun AI nào được bật, hoặc mục được đánh dấu là không cần dịch), nên bản dịch của mục mồ côi được chuyển sang nguyên văn và được đánh dấu cần duyệt. Khi chỉ dạng số nhiều là chưa chắc, số mới đã được điền sẵn, bạn chỉ cần sửa câu chữ xung quanh. Biểu tượng thông tin cạnh huy hiệu cho biết vì sao một hàng cần xem lại.
 * **đã cập nhật trong lần nhập** (viền): mục mà nó đã trở thành đã có bản dịch được cập nhật.
 * **đã sửa**: bạn đã tự sửa văn bản.
 
-Dùng biểu tượng bút chì ở bất kỳ hàng nào để sửa văn bản trước khi chấp nhận, kể cả bản dịch giữ theo lần nhập; `Escape` hủy chỉnh sửa, và nội dung bạn sửa được tính là bản dịch thủ công. Văn bản đã thay số và văn bản chuyển sang nguyên văn giữ thẻ của người đã viết nó: bản dịch thủ công vẫn là thủ công, bản dịch AI vẫn là AI, và bản dịch đã duyệt vẫn là đã duyệt.
+Dùng biểu tượng bút chì ở bất kỳ hàng nào để sửa văn bản trước khi chấp nhận, kể cả bản dịch giữ theo lần nhập; `Escape` hủy chỉnh sửa, và nội dung bạn sửa được tính là bản dịch thủ công. Văn bản đã thay số và văn bản chuyển sang nguyên văn giữ thẻ của người đã viết nó: bản dịch thủ công vẫn là thủ công, bản dịch AI vẫn là AI, và bản dịch đã duyệt vẫn là đã duyệt. Nút chuyển cạnh **Bản dịch** hiển thị mỗi thay đổi trên cùng dòng hoặc đặt bản dịch cũ trên một dòng riêng phía trên bản mới; trình duyệt này ghi nhớ lựa chọn của bạn. Khi chưa bật mô-đun AI nào, một ghi chú phía trên các bản dịch cho biết điều đó và dẫn đến **Cấu hình chung**.
 
 * **Chấp nhận** (`Enter`) áp dụng các đề xuất và gỡ mục mồ côi. Danh mục, giọng điệu và các thông tin khác của mục mồ côi được sao chép sang mục mà nó đã trở thành ở những chỗ mục đó còn trống, và văn bản cũ vẫn nằm trong lịch sử phiên bản của mục đó, nơi bạn có thể khôi phục nó.
 * **Dịch lại tất cả bằng AI** (`R`) gửi mọi ngôn ngữ cho AI thay vào đó.

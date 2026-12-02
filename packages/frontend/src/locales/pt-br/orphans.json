@@ -100,10 +100,13 @@
       "text": "Usar a tradução antiga no lugar, atualizada para a nova redação"
     },
     "aiWrites": "A IA escreve a nova tradução quando você aceita",
+    "noAiNotice": "Nenhum módulo com IA está ativado, então as linhas que precisam de IA são transferidas e sinalizadas como precisa de revisão.",
+    "noAiNoticeLink": "Abrir Configuração global",
     "legend": "O que as cores significam",
     "badgeLabel": "{{language}}: {{verdict}}",
     "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
     "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "Por que {{language}} precisa de revisão: {{reason}}",
     "edit": "Editar",
     "editLabel": "Editar a tradução em {{language}}",
     "editDone": "Concluído",
@@ -126,14 +129,17 @@
       "alreadyUpdated": "O arquivo importado já tem esta tradução com os números novos",
       "edited": "Sua edição é salva como tradução manual"
     },
+    "textHints": {
+      "kept": "Este texto foi atualizado no arquivo importado"
+    },
     "reasons": {
       "spellingNotFound": "número escrito de outra forma",
       "countMismatch": "quantidade de números diferente",
       "ambiguous": "o mesmo número vira dois valores",
-      "pluralCrossing": "a forma plural ou o formato do número pode mudar",
+      "pluralCrossing": "o número muda de forma plural; confira as palavras ao redor",
+      "unknownNumber": "formato de número não reconhecido",
       "lqa": "a verificação de qualidade falhou",
       "textChanged": "redação alterada",
-      "noAi": "nenhum módulo com IA ativado",
       "notTranslatable": "entrada não marcada para tradução"
     },
     "diff": {
@@ -145,11 +151,21 @@
       "result": "Tradução após aceitar",
       "edit": "Editar"
     },
+    "layout": {
+      "label": "Mostrar alterações",
+      "inline": "Alterações na linha",
+      "separate": "Linhas separadas"
+    },
     "actions": {
       "accept": "Aceitar",
       "retranslateAll": "Retraduzir tudo com IA",
       "skip": "Pular",
       "delete": "Excluir órfão"
+    },
+    "retranslateOff": {
+      "noAi": "Nenhum módulo com IA está ativado. Ative um na Configuração global para retraduzir com IA.",
+      "nothing": "Todos os idiomas mantêm a tradução importada, então a IA não tem nada para escrever.",
+      "emptyText": "Uma tradução editada está vazia."
     }
   }
 }

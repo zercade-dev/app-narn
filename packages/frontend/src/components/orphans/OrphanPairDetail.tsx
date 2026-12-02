@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useId,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -9,7 +8,18 @@ import {
   type Ref,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, CheckCheck, FileInput, Pencil, X, type LucideIcon } from 'lucide-react';
+import {
+  AlignLeft,
+  Check,
+  CheckCheck,
+  FileInput,
+  History,
+  Info,
+  Pencil,
+  Rows2,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import type {
   LanguageProposal,
   OrphanAcceptDecision,
@@ -22,12 +32,13 @@ import type {
 import { cn } from '@/lib/utils';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { Checkbox } from '../ui/checkbox';
 import { ConfirmSheet } from '../ui/confirm-sheet';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Textarea } from '../ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { languageName } from '../../lib/log-presentation/registry.js';
+import { useUiSettings, type OrphanDiffLayout } from '../../stores/ui-settings-store.js';
+import { useViewStore } from '../../stores/view-store.js';
 import { percentFormatter } from './OrphanQueue.js';
 import { OrphanSourceDiff } from './OrphanSourceDiff.js';
 import { OrphanTargetPicker } from './OrphanTargetPicker.js';
@@ -113,34 +124,31 @@ interface RowView {
 
 /**
  * A row the person edited reads as their edit. A kept row switched to the
- * orphan's translation shows what accepting does with it: after a cosmetic
- * source change that translation still fits and is carried over; after any
- * other change it goes to the AI pass, or, with no AI module enabled, is
- * carried over flagged for review.
+ * orphan's translation reads as the proposal's alternative: what the source
+ * change makes of that translation, worked out as for any other row.
  */
 function rowView(
   proposal: LanguageProposal,
   decision: OrphanAcceptDecision | undefined,
   orphanChosen: boolean,
-  changeClass: OrphanChangeClass | undefined,
-  aiAvailable: boolean,
 ): RowView {
-  const kept = proposal.verdict === 'kept';
+  const switchable = proposal.verdict === 'kept' && proposal.alternative !== undefined;
   if (decision?.kind === 'text' && decision.edited === true) {
-    return { verdict: 'edited', usesOrphan: kept && orphanChosen };
+    return { verdict: 'edited', usesOrphan: switchable && orphanChosen };
   }
-  const switched = kept && decision !== undefined && decision.kind !== 'keep-target';
-  if (!switched) return { verdict: proposal.verdict, reason: proposal.reason, usesOrphan: false };
-  if (changeClass === 'cosmetic') return { verdict: 'carried', usesOrphan: true };
-  if (!aiAvailable) return { verdict: 'needs-review', reason: 'no-ai', usesOrphan: true };
-  return { verdict: 'ai', usesOrphan: true };
+  if (!switchable || !orphanChosen || proposal.alternative === undefined) {
+    return { verdict: proposal.verdict, reason: proposal.reason, usesOrphan: false };
+  }
+  const { verdict, reason } = proposal.alternative;
+  return { verdict, reason, usesOrphan: true };
 }
 
 /** The text a row ends up with as far as it is known now; null when the AI pass will write it. */
 function shownText(proposal: LanguageProposal, view: RowView, edit: string | undefined) {
   if (edit !== undefined) return edit;
   if (view.verdict === 'ai') return null;
-  return view.usesOrphan ? proposal.orphanText : proposal.proposedText;
+  if (view.usesOrphan) return proposal.alternative?.text ?? proposal.orphanText;
+  return proposal.proposedText;
 }
 
 function Kbd({ children }: Readonly<{ children: string }>) {
@@ -157,6 +165,7 @@ function IconAction({
   tooltip,
   onClick,
   disabled,
+  pressed,
   testId,
   buttonRef,
   children,
@@ -165,6 +174,8 @@ function IconAction({
   tooltip: string;
   onClick(): void;
   disabled?: boolean;
+  /** Makes the button a toggle, shown pressed while on. */
+  pressed?: boolean;
   testId: string;
   buttonRef?: Ref<HTMLButtonElement>;
   children: ReactNode;
@@ -177,10 +188,14 @@ function IconAction({
             ref={buttonRef}
             size="icon-xs"
             variant="ghost"
-            className="text-muted-foreground hover:text-foreground"
+            className={cn(
+              'text-muted-foreground hover:text-foreground',
+              pressed === true && 'bg-accent text-accent-foreground',
+            )}
             onClick={onClick}
             disabled={disabled}
             aria-label={label}
+            aria-pressed={pressed}
             data-testid={testId}
           />
         }
@@ -246,6 +261,30 @@ function LanguageBadge({
   );
 }
 
+/** A small info icon next to a flagged row's badge, its tooltip saying why the row is flagged. */
+function ReasonInfo({ language, reason }: Readonly<{ language: string; reason: string }>) {
+  const { t } = useTranslation('orphans');
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={t('detail.reasonLabel', { language: languageName(language), reason })}
+            data-testid={`orphan-reason-${language}`}
+            className="inline-flex cursor-help items-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          />
+        }
+      >
+        <Info className="size-3.5" aria-hidden="true" />
+      </TooltipTrigger>
+      <TooltipContent side="top" className="max-w-xs text-xs">
+        <span className="block first-letter:uppercase">{reason}</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 interface ProposalRowProps {
   proposal: LanguageProposal;
   view: RowView;
@@ -259,6 +298,7 @@ interface ProposalRowProps {
   /** What the editor opens with when there is no edit yet. */
   editorDefault: string;
   numberChanges: NumberChange[] | undefined;
+  layout: OrphanDiffLayout;
   /** How the switch to the orphan's translation reads for this change. */
   useOrphanLabel: string;
   /** The session default decides every kept row, so a row's own switch waits for it. */
@@ -276,14 +316,13 @@ function ProposalRow({
   edit,
   editorDefault,
   numberChanges,
+  layout,
   useOrphanLabel,
   toggleLocked,
   onEdit,
   onToggle,
 }: Readonly<ProposalRowProps>) {
   const { t } = useTranslation('orphans');
-  const languageNameId = useId();
-  const toggleTextId = useId();
   const { language } = proposal;
 
   // The editor opens on demand; cancelling puts back the edit it opened with.
@@ -359,81 +398,168 @@ function ProposalRow({
         oldText={proposal.orphanText === '' ? text : proposal.orphanText}
         newText={text}
         numberChanges={numberChanges}
+        layout={layout}
         data-testid={`orphan-proposal-diff-${language}`}
       />
     );
   }
 
+  // A text the import brought says so on hover, as its badge does.
+  let textHint: string | undefined;
+  if (!editing && view.verdict === 'kept') textHint = t('detail.textHints.kept');
+  else if (!editing && view.verdict === 'already-updated') {
+    textHint = t('detail.verdictHints.alreadyUpdated');
+  }
+  if (textHint !== undefined) {
+    shown = (
+      <Tooltip>
+        <TooltipTrigger
+          render={<div className="cursor-default" data-testid={`orphan-text-hint-${language}`} />}
+        >
+          {shown}
+        </TooltipTrigger>
+        <TooltipContent side="top" className="max-w-xs text-xs">
+          {textHint}
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  // Only a target text of its own can give way to the orphan's, and only when the orphan has one.
+  const switchable = proposal.verdict === 'kept' && proposal.alternative !== undefined;
+  const flagged =
+    (view.verdict === 'needs-review' || view.verdict === 'ai') && reason !== undefined;
+
   return (
     <TableRow data-testid={`orphan-proposal-${language}`} className="hover:bg-transparent">
-      <TableHead scope="row" className="h-auto w-16 p-2 align-top font-normal">
-        <LanguageBadge
-          language={language}
-          verdict={view.verdict}
-          label={verdictLabel}
-          reason={reason}
-          hint={hint}
-        />
+      <TableHead scope="row" className="h-auto w-px whitespace-nowrap p-2 align-top font-normal">
+        <span className="inline-flex items-center gap-1">
+          <LanguageBadge
+            language={language}
+            verdict={view.verdict}
+            label={verdictLabel}
+            reason={reason}
+            hint={hint}
+          />
+          {flagged && <ReasonInfo language={language} reason={reason} />}
+        </span>
       </TableHead>
-      <TableCell className="whitespace-normal align-top">
-        {shown}
-        {/* Only a target text of its own can give way to the orphan's, and only when the orphan has one. */}
-        {proposal.verdict === 'kept' && proposal.orphanText !== '' && (
-          <label className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-            <Checkbox
-              checked={view.usesOrphan}
-              onCheckedChange={() => {
+      <TableCell className="whitespace-normal align-top">{shown}</TableCell>
+      <TableCell className="w-px whitespace-nowrap p-1 text-right align-top">
+        <span className="inline-flex gap-0.5">
+          {switchable && (
+            <IconAction
+              // Named by its language, as the badge is: "German: use the old translation…".
+              label={t('detail.badgeLabel', {
+                language: languageName(language),
+                verdict: useOrphanLabel,
+              })}
+              tooltip={useOrphanLabel}
+              pressed={view.usesOrphan}
+              onClick={() => {
                 // The switch decides the row again, so an edit made before it is dropped.
                 if (edit !== undefined) onEdit(undefined);
                 setEditing(false);
                 onToggle();
               }}
               disabled={toggleLocked}
-              aria-labelledby={`${languageNameId} ${toggleTextId}`}
-              data-testid={`orphan-use-orphan-${language}`}
-            />
-            {/* Names the switch by its language; the badge's own name also carries the verdict. */}
-            <span id={languageNameId} hidden>
-              {languageName(language)}
-            </span>
-            <span id={toggleTextId}>{useOrphanLabel}</span>
-          </label>
-        )}
-      </TableCell>
-      <TableCell className="w-px whitespace-nowrap p-1 text-right align-top">
-        {editing ? (
-          <span className="inline-flex gap-0.5">
-            <IconAction
-              label={t('detail.editDone')}
-              tooltip={t('detail.editDone')}
-              onClick={close}
-              disabled={value === ''}
-              testId={`orphan-edit-done-${language}`}
+              testId={`orphan-use-orphan-${language}`}
             >
-              <Check aria-hidden="true" />
+              <History aria-hidden="true" />
             </IconAction>
+          )}
+          {editing ? (
+            <>
+              <IconAction
+                label={t('detail.editDone')}
+                tooltip={t('detail.editDone')}
+                onClick={close}
+                disabled={value === ''}
+                testId={`orphan-edit-done-${language}`}
+              >
+                <Check aria-hidden="true" />
+              </IconAction>
+              <IconAction
+                label={t('detail.editCancel')}
+                tooltip={t('detail.editCancel')}
+                onClick={cancel}
+                testId={`orphan-edit-cancel-${language}`}
+              >
+                <X aria-hidden="true" />
+              </IconAction>
+            </>
+          ) : (
             <IconAction
-              label={t('detail.editCancel')}
-              tooltip={t('detail.editCancel')}
-              onClick={cancel}
-              testId={`orphan-edit-cancel-${language}`}
+              label={t('detail.editLabel', { language: languageName(language) })}
+              tooltip={t('detail.edit')}
+              onClick={open}
+              testId={`orphan-edit-${language}`}
+              buttonRef={pencilRef}
             >
-              <X aria-hidden="true" />
+              <Pencil aria-hidden="true" />
             </IconAction>
-          </span>
-        ) : (
-          <IconAction
-            label={t('detail.editLabel', { language: languageName(language) })}
-            tooltip={t('detail.edit')}
-            onClick={open}
-            testId={`orphan-edit-${language}`}
-            buttonRef={pencilRef}
-          >
-            <Pencil aria-hidden="true" />
-          </IconAction>
-        )}
+          )}
+        </span>
       </TableCell>
     </TableRow>
+  );
+}
+
+/** Switches between the change shown inline and the old and new translations on separate lines. */
+function DiffLayoutToggle() {
+  const { t } = useTranslation('orphans');
+  const stored = useUiSettings((s) => s.orphanDiffLayout);
+  const setLayout = useUiSettings((s) => s.setOrphanDiffLayout);
+  // A stored value this version does not know reads as the default.
+  const layout: OrphanDiffLayout = stored === 'separate' ? 'separate' : 'inline';
+  const options: Array<{ value: OrphanDiffLayout; label: string; Icon: LucideIcon }> = [
+    { value: 'inline', label: t('detail.layout.inline'), Icon: AlignLeft },
+    { value: 'separate', label: t('detail.layout.separate'), Icon: Rows2 },
+  ];
+  return (
+    <div
+      role="group"
+      aria-label={t('detail.layout.label')}
+      className="inline-flex gap-0.5"
+      data-testid="orphan-diff-layout"
+    >
+      {options.map(({ value, label, Icon }) => (
+        <IconAction
+          key={value}
+          label={label}
+          tooltip={label}
+          pressed={layout === value}
+          onClick={() => setLayout(value)}
+          testId={`orphan-diff-layout-${value}`}
+        >
+          <Icon aria-hidden="true" />
+        </IconAction>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A control with the reason it is disabled as a tooltip. A disabled button
+ * gets no pointer events, so the tooltip hangs on a wrapper that does. The
+ * wrapper takes no focus: Enter on it would reach the accept shortcut.
+ */
+function DisabledReason({
+  reason,
+  children,
+}: Readonly<{ reason: string | undefined; children: ReactNode }>) {
+  if (reason === undefined) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={<span className="inline-flex" data-testid="orphan-retranslate-reason" />}
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent side="top" className="max-w-xs text-xs">
+        {reason}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -531,9 +657,9 @@ export function OrphanPairDetail({
     'count-mismatch': t('detail.reasons.countMismatch'),
     ambiguous: t('detail.reasons.ambiguous'),
     'plural-crossing': t('detail.reasons.pluralCrossing'),
+    'unknown-number': t('detail.reasons.unknownNumber'),
     lqa: t('detail.reasons.lqa'),
     'text-changed': t('detail.reasons.textChanged'),
-    'no-ai': t('detail.reasons.noAi'),
     'not-translatable': t('detail.reasons.notTranslatable'),
   };
 
@@ -542,15 +668,25 @@ export function OrphanPairDetail({
   // buttons wait while the accept they start would write one.
   const acceptBlocked = hasEmptyText(decisions);
   const retranslateDecisions = state.decisionsFor(pair, { retranslateAll: true });
-  const retranslateBlocked =
-    hasEmptyText(retranslateDecisions) ||
-    // Every language keeps its own text, so there is nothing for the AI to write.
-    !Object.values(retranslateDecisions).some((decision) => decision.kind === 'ai');
+  const retranslateEmpty = hasEmptyText(retranslateDecisions);
+  // Every language keeps its own text, so there is nothing for the AI to write.
+  const retranslateNothing = !Object.values(retranslateDecisions).some(
+    (decision) => decision.kind === 'ai',
+  );
+  const retranslateBlocked = retranslateEmpty || retranslateNothing;
   const edits = state.edits[id];
 
   const canAccept = target !== undefined && !held && !changing && !acceptBlocked;
   const canRetranslate =
     target !== undefined && !held && !changing && aiAvailable && !retranslateBlocked;
+  // Why re-translating is off, when the pair itself is the reason.
+  let retranslateOff: string | undefined;
+  if (!aiAvailable) retranslateOff = t('detail.retranslateOff.noAi');
+  else if (retranslateNothing) retranslateOff = t('detail.retranslateOff.nothing');
+  else if (retranslateEmpty) retranslateOff = t('detail.retranslateOff.emptyText');
+  const setView = useViewStore((s) => s.setView);
+  const layoutSetting = useUiSettings((s) => s.orphanDiffLayout);
+  const layout: OrphanDiffLayout = layoutSetting === 'separate' ? 'separate' : 'inline';
   const actions: OrphanPairActions = {
     accept: () => {
       if (canAccept) void state.accept(id);
@@ -579,13 +715,7 @@ export function OrphanPairDetail({
       return {
         proposal,
         chosen,
-        view: rowView(
-          proposal,
-          decisions[proposal.language],
-          chosen,
-          pair.changeClass,
-          aiAvailable,
-        ),
+        view: rowView(proposal, decisions[proposal.language], chosen),
       };
     });
     translations = (
@@ -622,6 +752,7 @@ export function OrphanPairDetail({
                 edit={edits?.[proposal.language]}
                 editorDefault={defaultTextFor(proposal, chosen)}
                 numberChanges={pair.numberChanges}
+                layout={layout}
                 useOrphanLabel={useOrphanLabel[pair.changeClass ?? 'text']}
                 toggleLocked={state.orphanWinsDefault}
                 onEdit={(text) => state.setEdit(id, proposal.language, text)}
@@ -647,15 +778,16 @@ export function OrphanPairDetail({
 
       <section>
         <h3 className={HEADING}>{t('detail.became')}</h3>
+        {/* The controls follow the text, so the eye finds them where it stops reading. */}
         <div className="flex items-start gap-3">
           {target === undefined ? (
-            <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+            <p className="min-w-0 text-sm text-muted-foreground">
               {pair.group === 'not-paired'
                 ? t('queue.groups.notPaired')
                 : t('queue.groups.noMatch')}
             </p>
           ) : (
-            <div className="min-w-0 flex-1" data-testid="orphan-target">
+            <div className="min-w-0" data-testid="orphan-target">
               {target.textKey !== undefined && target.textKey !== '' && (
                 <span className="block truncate font-mono text-[11px] text-muted-foreground">
                   {target.textKey}
@@ -686,8 +818,30 @@ export function OrphanPairDetail({
         </div>
       </section>
 
+      {target !== undefined && !aiAvailable && (
+        <p
+          role="note"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground"
+          data-testid="orphan-no-ai-notice"
+        >
+          <Info className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{t('detail.noAiNotice')}</span>
+          <button
+            type="button"
+            className="text-primary underline-offset-4 hover:underline"
+            onClick={() => setView('global-config')}
+            data-testid="orphan-no-ai-config-link"
+          >
+            {t('detail.noAiNoticeLink')}
+          </button>
+        </p>
+      )}
+
       <section>
-        <h3 className={HEADING}>{t('detail.translations')}</h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className={HEADING}>{t('detail.translations')}</h3>
+          {target !== undefined && pair.proposals.length > 0 && <DiffLayoutToggle />}
+        </div>
         {translations}
       </section>
 
@@ -708,17 +862,19 @@ export function OrphanPairDetail({
               {t('detail.actions.accept')}
               <Kbd>↵</Kbd>
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={actions.retranslateAll}
-              disabled={!canRetranslate}
-              aria-keyshortcuts="R"
-              data-testid={`orphan-retranslate-${id}`}
-            >
-              {t('detail.actions.retranslateAll')}
-              <Kbd>R</Kbd>
-            </Button>
+            <DisabledReason reason={canRetranslate ? undefined : retranslateOff}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={actions.retranslateAll}
+                disabled={!canRetranslate}
+                aria-keyshortcuts="R"
+                data-testid={`orphan-retranslate-${id}`}
+              >
+                {t('detail.actions.retranslateAll')}
+                <Kbd>R</Kbd>
+              </Button>
+            </DisabledReason>
           </>
         )}
         <Button

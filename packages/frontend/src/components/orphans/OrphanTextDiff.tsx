@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { findNumberTokens, type NumberChange } from '@zercade-dev/narn-shared';
 import { cn } from '@/lib/utils';
@@ -11,6 +11,12 @@ export interface OrphanTextDiffProps {
   newText?: string;
   /** The numbers that changed, by their place among the text's numbers. */
   numberChanges?: NumberChange[];
+  /**
+   * `inline` (the default) shows one line with each change where it stands;
+   * `separate` shows the old text muted above the new one, each marking only
+   * its own side of the change.
+   */
+  layout?: 'inline' | 'separate';
   className?: string;
   'data-testid'?: string;
 }
@@ -85,53 +91,84 @@ function diffSegments(
   return diffWords(oldText, newText);
 }
 
+function Removed({ text }: Readonly<{ text: string }>) {
+  const { t } = useTranslation('orphans');
+  // Struck-out and highlighted text sit side by side, so a screen reader
+  // hears which is which instead of the two run together.
+  return (
+    <>
+      <span className="sr-only">{t('detail.diff.was')} </span>
+      <del className="rounded-sm bg-status-fail/15 px-0.5 text-status-fail line-through">
+        {text}
+      </del>
+    </>
+  );
+}
+
+function Added({ text }: Readonly<{ text: string }>) {
+  const { t } = useTranslation('orphans');
+  return (
+    <>
+      <span className="sr-only"> {t('detail.diff.now')} </span>
+      <ins className="rounded-sm bg-status-pass/20 px-0.5 text-status-pass no-underline">
+        {text}
+      </ins>
+    </>
+  );
+}
+
+const LINE = 'whitespace-pre-wrap break-words text-sm leading-relaxed';
+
 /**
- * Two texts as one inline diff: removed text struck out, added text
- * highlighted, and a changed number replaced exactly where it stands. A
- * screen reader hears "was" and "now" before each side of a change.
+ * Two texts as a diff: removed text struck out, added text highlighted, and
+ * a changed number replaced exactly where it stands. Inline, both sides share
+ * one line; separate, the old text sits muted above the new one. A screen
+ * reader hears "was" and "now" before each side of a change.
  */
 export function OrphanTextDiff({
   oldText,
   newText,
   numberChanges,
+  layout = 'inline',
   className,
   'data-testid': testId,
 }: Readonly<OrphanTextDiffProps>) {
-  const { t } = useTranslation('orphans');
   const segments = useMemo(
     () => diffSegments(oldText, newText, numberChanges),
     [oldText, newText, numberChanges],
   );
+  // Segments are positional and fully re-derived whenever either text changes.
+  const keyOf = (segment: DiffSegment, i: number) => `${segment.type}-${i}`;
+  const changed = segments.some((segment) => segment.type !== 'equal');
+  if (layout === 'separate' && changed) {
+    return (
+      <div className={cn('space-y-0.5', className)} data-testid={testId}>
+        <p className={cn(LINE, 'text-muted-foreground')} data-testid={testId && `${testId}-old`}>
+          {segments.map((segment, i) => {
+            if (segment.type === 'added') return null;
+            if (segment.type === 'removed') {
+              return <Removed key={keyOf(segment, i)} text={segment.text} />;
+            }
+            return <span key={keyOf(segment, i)}>{segment.text}</span>;
+          })}
+        </p>
+        <p className={LINE} data-testid={testId && `${testId}-new`}>
+          {segments.map((segment, i) => {
+            if (segment.type === 'removed') return null;
+            if (segment.type === 'added')
+              return <Added key={keyOf(segment, i)} text={segment.text} />;
+            return <span key={keyOf(segment, i)}>{segment.text}</span>;
+          })}
+        </p>
+      </div>
+    );
+  }
   return (
-    <p
-      className={cn('whitespace-pre-wrap break-words text-sm leading-relaxed', className)}
-      data-testid={testId}
-    >
+    <p className={cn(LINE, className)} data-testid={testId}>
       {segments.map((segment, i) => {
-        // Segments are positional and fully re-derived whenever either text changes.
-        const key = `${segment.type}-${i}`;
-        if (segment.type === 'removed') {
-          // Struck-out and highlighted text sit side by side, so a screen reader
-          // hears which is which instead of the two run together.
-          return (
-            <Fragment key={key}>
-              <span className="sr-only">{t('detail.diff.was')} </span>
-              <del className="rounded-sm bg-status-fail/15 px-0.5 text-status-fail line-through">
-                {segment.text}
-              </del>
-            </Fragment>
-          );
-        }
-        if (segment.type === 'added') {
-          return (
-            <Fragment key={key}>
-              <span className="sr-only"> {t('detail.diff.now')} </span>
-              <ins className="rounded-sm bg-status-pass/20 px-0.5 text-status-pass no-underline">
-                {segment.text}
-              </ins>
-            </Fragment>
-          );
-        }
+        const key = keyOf(segment, i);
+        if (segment.type === 'removed') return <Removed key={key} text={segment.text} />;
+        if (segment.type === 'added') return <Added key={key} text={segment.text} />;
         return <span key={key}>{segment.text}</span>;
       })}
     </p>

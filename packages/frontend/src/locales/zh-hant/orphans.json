@@ -91,10 +91,13 @@
       "text": "改用舊譯文，並依新措辭更新"
     },
     "aiWrites": "接受後由 AI 寫入新譯文",
+    "noAiNotice": "未啟用 AI 模組，因此需要 AI 的列將原樣沿用並標記為待審校。",
+    "noAiNoticeLink": "開啟全域設定",
     "legend": "顏色含義",
     "badgeLabel": "{{language}}：{{verdict}}",
     "badgeLabelWithReason": "{{language}}：{{verdict}}，{{reason}}",
     "badgeLabelWithHint": "{{language}}：{{verdict}}。{{hint}}",
+    "reasonLabel": "{{language}}需要檢查的原因：{{reason}}",
     "edit": "編輯",
     "editLabel": "編輯{{language}}譯文",
     "editDone": "完成",
@@ -117,14 +120,17 @@
       "alreadyUpdated": "匯入的檔案已包含帶新數字的此譯文",
       "edited": "你的編輯會儲存為手動譯文"
     },
+    "textHints": {
+      "kept": "此文字已在匯入的檔案中更新"
+    },
     "reasons": {
       "spellingNotFound": "數字寫法不同",
       "countMismatch": "數字個數不同",
       "ambiguous": "同一數字對應兩個值",
-      "pluralCrossing": "複數形式或數字格式可能改變",
+      "pluralCrossing": "數字的複數形式改變；請檢查其前後的措辭",
+      "unknownNumber": "無法辨識數字格式",
       "lqa": "品質檢查未通過",
       "textChanged": "措辭有變更",
-      "noAi": "未啟用 AI 模組",
       "notTranslatable": "未標記為需要翻譯"
     },
     "diff": {
@@ -136,11 +142,21 @@
       "result": "接受後的譯文",
       "edit": "編輯"
     },
+    "layout": {
+      "label": "變更顯示方式",
+      "inline": "行內顯示變更",
+      "separate": "分行顯示"
+    },
     "actions": {
       "accept": "接受",
       "retranslateAll": "全部用 AI 重新翻譯",
       "skip": "跳過",
       "delete": "刪除孤立條目"
+    },
+    "retranslateOff": {
+      "noAi": "未啟用 AI 模組。請在全域設定中啟用一個，才能用 AI 重新翻譯。",
+      "nothing": "所有語言都保留匯入的譯文，AI 沒有需要寫入的內容。",
+      "emptyText": "有一筆編輯後的譯文為空。"
     }
   }
 }

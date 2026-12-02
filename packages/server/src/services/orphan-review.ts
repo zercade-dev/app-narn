@@ -25,6 +25,7 @@ import type {
   OrphanReviewResponse,
   OrphanReviewTarget,
   Project,
+  ProposalAlternative,
   ProposalReason,
   ProposalVerdict,
   StringEntry,
@@ -437,7 +438,7 @@ interface ProposalContext {
 type ChangeOutcome =
   | { verdict: 'carried' }
   | { verdict: 'patched'; text: string }
-  | { verdict: 'ai'; reason: ProposalReason };
+  | { verdict: 'ai'; reason: ProposalReason; draft?: string };
 
 /** What the source change alone makes of one language's text. */
 function changeOutcome(
@@ -516,6 +517,51 @@ function staleTargetOutcome(
   return changeOutcome(change, oldSourceNumbers, targetText, sourceLanguage, language);
 }
 
+/** A language's outcome once the LQA gate and the AI pass's availability have had their say. */
+interface Resolved {
+  verdict: ProposalAlternative['verdict'];
+  text: string;
+  reason?: ProposalReason;
+}
+
+/**
+ * Settles what the source change makes of a text into what accepting does:
+ * a carried text as it is, a patch that passes the LQA gate, or else the AI
+ * pass. An AI pass that cannot run, because no AI module is available or the
+ * target is not translated or is excluded from AI, leaves the text flagged
+ * for review instead: the patch's draft when only a plural form is in doubt,
+ * else `fallback`, the text as it stands. Such a row keeps the reason the AI
+ * pass was wanted, unless the target takes none at all.
+ */
+async function resolveOutcome(
+  outcome: ChangeOutcome,
+  fallback: string,
+  language: string,
+  pair: { orphan: StringEntry; target: StringEntry },
+  ctx: ProposalContext,
+): Promise<Resolved> {
+  if (outcome.verdict === 'carried') return { verdict: 'carried', text: fallback };
+  let reason: ProposalReason;
+  let draft: string | undefined;
+  if (outcome.verdict === 'patched') {
+    const lqa = await proposalGate().check(pair.target, outcome.text, language, {
+      projectId: ctx.projectId,
+      project: ctx.project,
+    });
+    if (lqa.passed) return { verdict: 'patched', text: outcome.text };
+    reason = 'lqa';
+  } else {
+    reason = outcome.reason;
+    draft = outcome.draft;
+  }
+  const flagged = draft ?? fallback;
+  if (!takesAiPass(pair.orphan, pair.target)) {
+    return { verdict: 'needs-review', text: flagged, reason: 'not-translatable' };
+  }
+  if (!ctx.aiAvailable) return { verdict: 'needs-review', text: flagged, reason };
+  return { verdict: 'ai', text: '', reason };
+}
+
 /**
  * One language's proposal:
  * - with no orphan text there is nothing to move, so the target's text is kept;
@@ -523,14 +569,13 @@ function staleTargetOutcome(
  *   what the patch would write. A target text equal to the orphan's is the old
  *   translation the CSV wrote back, so it counts as no text of its own. In a
  *   numbers-only change, a target text that still carries an old number is
- *   patched, or sent to the AI pass, like the orphan's text would be;
+ *   patched, or sent to the AI pass, like the orphan's text would be. A kept
+ *   row also carries what choosing the orphan's text instead would make of it;
  * - the pseudo-test language is carried over as it is, never patched;
  * - a cosmetic change carries the text over, a numbers-only change patches the
  *   numbers when that is certain and the result passes the LQA gate, and
- *   anything else goes to the AI pass;
- * - an AI pass that cannot run, because no AI module is available or the
- *   target is not translated or is excluded from AI, leaves the orphan's text
- *   flagged for review instead.
+ *   anything else goes to the AI pass, or is flagged for review when none can
+ *   run.
  */
 async function proposeLanguage(
   language: string,
@@ -540,55 +585,51 @@ async function proposeLanguage(
   const { orphan, target, change } = pair;
   const orphanText = ownText(orphan, language);
   const targetText = ownText(target, language);
-  const row = (
-    verdict: ProposalVerdict,
-    proposedText: string,
-    reason?: ProposalReason,
-  ): LanguageProposal => ({
+  const row = ({
+    verdict,
+    text,
+    reason,
+  }: {
+    verdict: ProposalVerdict;
+    text: string;
+    reason?: ProposalReason;
+  }): LanguageProposal => ({
     language,
     orphanText,
     targetText,
-    proposedText,
+    proposedText: text,
     verdict,
     ...(reason === undefined ? {} : { reason }),
   });
+  const kept = (alternative: Resolved): LanguageProposal => ({
+    ...row({ verdict: 'kept', text: targetText }),
+    alternative,
+  });
 
-  if (!orphanText) return row('kept', targetText);
+  if (!orphanText) return row({ verdict: 'kept', text: targetText });
   const targetHasOwnText = targetText !== '' && targetText !== orphanText;
   if (language === PSEUDO_LANGUAGE_CODE) {
-    return targetHasOwnText ? row('kept', targetText) : row('carried', orphanText);
+    return targetHasOwnText
+      ? kept({ verdict: 'carried', text: orphanText })
+      : row({ verdict: 'carried', text: orphanText });
   }
-  let outcome = changeOutcome(
+  const outcome = changeOutcome(
     change,
     pair.oldNumbers,
     orphanText,
     ctx.project.sourceLanguage,
     language,
   );
-  if (targetHasOwnText) {
-    const stale = staleTargetOutcome(change, pair.oldNumbers, targetText, ctx, language);
-    if (stale === undefined) {
-      const already = outcome.verdict === 'patched' && outcome.text === targetText;
-      return row(already ? 'already-updated' : 'kept', targetText);
-    }
-    outcome = stale;
-  }
-  if (outcome.verdict === 'carried') return row('carried', orphanText);
+  if (!targetHasOwnText) return row(await resolveOutcome(outcome, orphanText, language, pair, ctx));
 
-  let reason: ProposalReason;
-  if (outcome.verdict === 'patched') {
-    const lqa = await proposalGate().check(target, outcome.text, language, {
-      projectId: ctx.projectId,
-      project: ctx.project,
-    });
-    if (lqa.passed) return row('patched', outcome.text);
-    reason = 'lqa';
-  } else {
-    reason = outcome.reason;
+  const stale = staleTargetOutcome(change, pair.oldNumbers, targetText, ctx, language);
+  if (stale !== undefined) {
+    return row(await resolveOutcome(stale, orphanText, language, pair, ctx));
   }
-  if (!takesAiPass(orphan, target)) return row('needs-review', orphanText, 'not-translatable');
-  if (!ctx.aiAvailable) return row('needs-review', orphanText, 'no-ai');
-  return row('ai', '', reason);
+  if (outcome.verdict === 'patched' && outcome.text === targetText) {
+    return row({ verdict: 'already-updated', text: targetText });
+  }
+  return kept(await resolveOutcome(outcome, orphanText, language, pair, ctx));
 }
 
 async function proposeTranslations(

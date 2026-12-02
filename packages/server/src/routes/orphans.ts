@@ -260,7 +260,7 @@ const aiOptionsSchema = z.object({
  */
 const decisionSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('text'), text: z.string(), edited: z.boolean().optional() }),
-  z.object({ kind: z.literal('ai') }),
+  z.object({ kind: z.literal('ai'), draft: z.string().optional() }),
   z.object({ kind: z.literal('keep-target') }),
 ]);
 

@@ -91,10 +91,13 @@
       "text": "대신 이전 번역 사용하기(새 문구에 맞게 업데이트)"
     },
     "aiWrites": "수락하면 AI가 새 번역을 작성해요",
+    "noAiNotice": "활성화된 AI 모듈이 없어서 AI가 필요한 행은 그대로 이전되고 검토 필요로 표시돼요.",
+    "noAiNoticeLink": "글로벌 설정 열기",
     "legend": "색상의 의미",
     "badgeLabel": "{{language}}: {{verdict}}",
     "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
     "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "{{language}} 확인이 필요한 이유: {{reason}}",
     "edit": "편집",
     "editLabel": "{{language}} 번역 편집",
     "editDone": "완료",
@@ -117,14 +120,17 @@
       "alreadyUpdated": "가져온 파일에 이미 새 숫자가 반영된 이 번역이 있어요",
       "edited": "편집한 내용은 수동 번역으로 저장돼요"
     },
+    "textHints": {
+      "kept": "이 텍스트는 가져온 파일에서 업데이트되었어요"
+    },
     "reasons": {
       "spellingNotFound": "숫자 표기가 다름",
       "countMismatch": "숫자 개수가 다름",
       "ambiguous": "같은 숫자가 두 값으로 바뀜",
-      "pluralCrossing": "복수형이나 숫자 형식이 바뀔 수 있음",
+      "pluralCrossing": "숫자의 복수형이 바뀌어요. 주변 문구를 확인하세요",
+      "unknownNumber": "숫자 형식을 인식할 수 없음",
       "lqa": "품질 검사 실패",
       "textChanged": "문구가 바뀜",
-      "noAi": "활성화된 AI 모듈 없음",
       "notTranslatable": "번역이 필요하다고 표시되지 않음"
     },
     "diff": {
@@ -136,11 +142,21 @@
       "result": "수락 후 번역",
       "edit": "편집"
     },
+    "layout": {
+      "label": "변경 사항 표시",
+      "inline": "인라인 변경",
+      "separate": "줄 나눠 보기"
+    },
     "actions": {
       "accept": "수락",
       "retranslateAll": "모두 AI로 재번역",
       "skip": "건너뛰기",
       "delete": "미연결 항목 삭제"
+    },
+    "retranslateOff": {
+      "noAi": "활성화된 AI 모듈이 없어요. AI로 재번역하려면 글로벌 설정에서 하나를 활성화하세요.",
+      "nothing": "모든 언어가 가져온 번역을 유지해서 AI가 작성할 내용이 없어요.",
+      "emptyText": "편집한 번역이 비어 있어요."
     }
   }
 }

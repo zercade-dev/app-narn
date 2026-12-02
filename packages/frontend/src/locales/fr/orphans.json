@@ -100,10 +100,13 @@
       "text": "Utiliser plutôt l’ancienne traduction, mise à jour pour la nouvelle formulation"
     },
     "aiWrites": "L’IA écrit la nouvelle traduction quand vous acceptez",
+    "noAiNotice": "Aucun module IA n’est activé, donc les lignes qui demandent l’IA sont transférées et marquées à réviser.",
+    "noAiNoticeLink": "Ouvrir la configuration globale",
     "legend": "Signification des couleurs",
     "badgeLabel": "{{language}} : {{verdict}}",
     "badgeLabelWithReason": "{{language}} : {{verdict}}, {{reason}}",
     "badgeLabelWithHint": "{{language}} : {{verdict}}. {{hint}}",
+    "reasonLabel": "Pourquoi {{language}} est à vérifier : {{reason}}",
     "edit": "Modifier",
     "editLabel": "Modifier la traduction en {{language}}",
     "editDone": "Terminé",
@@ -126,14 +129,17 @@
       "alreadyUpdated": "Le fichier importé a déjà cette traduction avec les nouveaux nombres",
       "edited": "Votre modification est enregistrée comme traduction manuelle"
     },
+    "textHints": {
+      "kept": "Ce texte a été mis à jour dans le fichier importé"
+    },
     "reasons": {
       "spellingNotFound": "nombre écrit autrement",
       "countMismatch": "décompte des nombres différent",
       "ambiguous": "un même nombre devient deux valeurs",
-      "pluralCrossing": "la forme du pluriel ou le format du nombre peut changer",
+      "pluralCrossing": "le nombre change de forme du pluriel ; vérifiez la formulation autour",
+      "unknownNumber": "format de nombre non reconnu",
       "lqa": "contrôle qualité échoué",
       "textChanged": "formulation modifiée",
-      "noAi": "aucun module IA activé",
       "notTranslatable": "entrée non marquée comme à traduire"
     },
     "diff": {
@@ -145,11 +151,21 @@
       "result": "Traduction après acceptation",
       "edit": "Modifier"
     },
+    "layout": {
+      "label": "Afficher les modifications",
+      "inline": "Modifications en ligne",
+      "separate": "Lignes séparées"
+    },
     "actions": {
       "accept": "Accepter",
       "retranslateAll": "Tout retraduire avec l’IA",
       "skip": "Passer",
       "delete": "Supprimer l’orphelin"
+    },
+    "retranslateOff": {
+      "noAi": "Aucun module IA n’est activé. Activez-en un dans la configuration globale pour retraduire avec l’IA.",
+      "nothing": "Chaque langue garde la traduction importée, l’IA n’a donc rien à écrire.",
+      "emptyText": "Une traduction modifiée est vide."
     }
   }
 }

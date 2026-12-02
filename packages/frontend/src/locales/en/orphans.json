@@ -100,10 +100,13 @@
       "text": "Use the old translation instead, updated for the new wording"
     },
     "aiWrites": "AI writes the new translation when you accept",
+    "noAiNotice": "No AI module is enabled, so rows that need AI are carried over flagged for review.",
+    "noAiNoticeLink": "Open Global Config",
     "legend": "What the colors mean",
     "badgeLabel": "{{language}}: {{verdict}}",
     "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
     "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "Why {{language}} needs a look: {{reason}}",
     "edit": "Edit",
     "editLabel": "Edit the {{language}} translation",
     "editDone": "Done",
@@ -126,14 +129,17 @@
       "alreadyUpdated": "The imported file already has this translation with the new numbers",
       "edited": "Your edit is saved as a manual translation"
     },
+    "textHints": {
+      "kept": "This text was updated in the imported file"
+    },
     "reasons": {
       "spellingNotFound": "number spelled differently",
       "countMismatch": "number count differs",
       "ambiguous": "same number maps to two values",
-      "pluralCrossing": "plural form or number format may change",
+      "pluralCrossing": "the number changes plural form; check the wording around it",
+      "unknownNumber": "number format not recognized",
       "lqa": "quality check failed",
       "textChanged": "wording changed",
-      "noAi": "no AI module enabled",
       "notTranslatable": "not marked for translation"
     },
     "diff": {
@@ -145,11 +151,21 @@
       "result": "Translation after accepting",
       "edit": "Edit"
     },
+    "layout": {
+      "label": "Show changes",
+      "inline": "Inline changes",
+      "separate": "Separate lines"
+    },
     "actions": {
       "accept": "Accept",
       "retranslateAll": "Re-translate all with AI",
       "skip": "Skip",
       "delete": "Delete orphan"
+    },
+    "retranslateOff": {
+      "noAi": "No AI module is enabled. Enable one in Global Config to re-translate with AI.",
+      "nothing": "Every language keeps the imported translation, so there is nothing for AI to write.",
+      "emptyText": "An edited translation is empty."
     }
   }
 }

@@ -22,12 +22,12 @@ Select an orphan to see its pair: the source change, the entry it became, with *
 * **patched** (green): the new number is written into the existing translation, in the style that translation already uses.
 * **AI pass** (blue): AI updates the translation when you accept. This happens when the wording changed, and when a plain number swap could be wrong, for example because the number is written as a word or the new number needs a different plural form.
 * **carried over** (gray): the translation moves across unchanged.
-* **kept from import** (outlined): the entry it became already has its own, different translation, and that one stays. You can switch the row to use the orphan's translation instead.
-* **needs review** (amber): AI cannot run for this language (no AI module is enabled, or the entry is marked as not needing translation), so the orphan's translation is carried over and marked for review.
+* **kept from import** (outlined): the entry it became already has its own, different translation, and that one stays. Hover over the text to see that it came from the import. The clock button next to the pencil switches the row to the orphan's translation instead, updated for the new numbers the same way as the other rows, or sent to AI when that could be wrong.
+* **needs review** (amber): AI cannot run for this language (no AI module is enabled, or the entry is marked as not needing translation), so the orphan's translation is carried over and marked for review. When only the plural form is in doubt, the new number is already written in, so you only fix the words around it. The info icon next to the badge says why a row needs a look.
 * **already updated in import** (outlined): the entry it became already has the updated translation.
 * **edited**: you changed the text yourself.
 
-Use the pencil on any row to change its text before you accept, even a translation kept from the import; `Escape` cancels the edit, and your edit counts as a manual translation. Patched and carried-over text keeps the tag of whoever wrote it: a manual translation stays manual, an AI translation stays AI, and a reviewed one stays reviewed.
+Use the pencil on any row to change its text before you accept, even a translation kept from the import; `Escape` cancels the edit, and your edit counts as a manual translation. Patched and carried-over text keeps the tag of whoever wrote it: a manual translation stays manual, an AI translation stays AI, and a reviewed one stays reviewed. The toggle beside **Translations** shows each change inline or puts the old translation on its own line above the new one; this browser remembers your choice. When no AI module is enabled, a note above the translations says so and links to **Global Config**.
 
 * **Accept** (`Enter`) applies the proposals and removes the orphan. The orphan's categories, tone and other details are copied to the entry it became wherever that entry has none, and the old text stays in that entry's version history, where you can restore it.
 * **Re-translate all with AI** (`R`) sends every language to AI instead.

@@ -100,10 +100,13 @@
       "text": "Stattdessen die alte Übersetzung verwenden, an den neuen Wortlaut angepasst"
     },
     "aiWrites": "Die KI schreibt die neue Übersetzung beim Annehmen",
+    "noAiNotice": "Es ist kein KI-Modul aktiviert, daher werden Zeilen, die KI brauchen, übernommen und als zu prüfen markiert.",
+    "noAiNoticeLink": "Globale Konfiguration öffnen",
     "legend": "Bedeutung der Farben",
     "badgeLabel": "{{language}}: {{verdict}}",
     "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
     "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "Warum {{language}} geprüft werden sollte: {{reason}}",
     "edit": "Bearbeiten",
     "editLabel": "Übersetzung ({{language}}) bearbeiten",
     "editDone": "Fertig",
@@ -126,14 +129,17 @@
       "alreadyUpdated": "Die importierte Datei enthält diese Übersetzung bereits mit den neuen Zahlen",
       "edited": "Die Bearbeitung wird als manuelle Übersetzung gespeichert"
     },
+    "textHints": {
+      "kept": "Dieser Text wurde in der importierten Datei aktualisiert"
+    },
     "reasons": {
       "spellingNotFound": "Zahl anders geschrieben",
       "countMismatch": "Anzahl der Zahlen weicht ab",
       "ambiguous": "gleiche Zahl wird zu zwei Werten",
-      "pluralCrossing": "Pluralform oder Zahlenformat kann sich ändern",
+      "pluralCrossing": "die Zahl wechselt die Pluralform; den Wortlaut um sie herum prüfen",
+      "unknownNumber": "Zahlenformat nicht erkannt",
       "lqa": "Qualitätsprüfung nicht bestanden",
       "textChanged": "Formulierung geändert",
-      "noAi": "kein KI-Modul aktiviert",
       "notTranslatable": "nicht als übersetzungsbedürftig markiert"
     },
     "diff": {
@@ -145,11 +151,21 @@
       "result": "Übersetzung nach dem Annehmen",
       "edit": "Bearbeiten"
     },
+    "layout": {
+      "label": "Änderungen anzeigen",
+      "inline": "Änderungen im Text",
+      "separate": "Getrennte Zeilen"
+    },
     "actions": {
       "accept": "Zuordnung annehmen",
       "retranslateAll": "Alle mit KI neu übersetzen",
       "skip": "Überspringen",
       "delete": "Waise löschen"
+    },
+    "retranslateOff": {
+      "noAi": "Es ist kein KI-Modul aktiviert. Eines in der Globalen Konfiguration aktivieren, um mit KI neu zu übersetzen.",
+      "nothing": "Jede Sprache behält die importierte Übersetzung, die KI hat also nichts zu schreiben.",
+      "emptyText": "Eine bearbeitete Übersetzung ist leer."
     }
   }
 }

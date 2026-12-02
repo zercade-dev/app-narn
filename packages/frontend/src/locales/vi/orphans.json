@@ -91,10 +91,13 @@
       "text": "Dùng bản dịch cũ thay thế, cập nhật theo câu chữ mới"
     },
     "aiWrites": "AI sẽ viết bản dịch mới khi bạn chấp nhận",
+    "noAiNotice": "Chưa bật mô-đun AI nào, nên các hàng cần AI được chuyển sang nguyên văn và gắn cờ cần duyệt.",
+    "noAiNoticeLink": "Mở Cấu hình chung",
     "legend": "Ý nghĩa của màu",
     "badgeLabel": "{{language}}: {{verdict}}",
     "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
     "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "Lý do {{language}} cần xem lại: {{reason}}",
     "edit": "Sửa",
     "editLabel": "Sửa bản dịch {{language}}",
     "editDone": "Xong",
@@ -117,14 +120,17 @@
       "alreadyUpdated": "Tệp đã nhập đã có bản dịch này với số mới",
       "edited": "Nội dung bạn sửa được lưu thành bản dịch thủ công"
     },
+    "textHints": {
+      "kept": "Văn bản này đã được cập nhật trong tệp đã nhập"
+    },
     "reasons": {
       "spellingNotFound": "số được viết khác",
       "countMismatch": "số lượng con số khác nhau",
       "ambiguous": "cùng một số đổi thành hai giá trị",
-      "pluralCrossing": "dạng số nhiều hoặc định dạng số có thể thay đổi",
+      "pluralCrossing": "số chuyển sang dạng số nhiều khác; hãy kiểm tra câu chữ xung quanh",
+      "unknownNumber": "không nhận dạng được định dạng số",
       "lqa": "kiểm tra chất lượng không đạt",
       "textChanged": "câu chữ đã thay đổi",
-      "noAi": "chưa bật mô-đun AI nào",
       "notTranslatable": "không được đánh dấu là cần dịch"
     },
     "diff": {
@@ -136,11 +142,21 @@
       "result": "Bản dịch sau khi chấp nhận",
       "edit": "Sửa"
     },
+    "layout": {
+      "label": "Hiển thị thay đổi",
+      "inline": "Thay đổi trên cùng dòng",
+      "separate": "Tách dòng"
+    },
     "actions": {
       "accept": "Chấp nhận",
       "retranslateAll": "Dịch lại tất cả bằng AI",
       "skip": "Xem sau",
       "delete": "Xóa mục mồ côi"
+    },
+    "retranslateOff": {
+      "noAi": "Chưa bật mô-đun AI nào. Hãy bật một mô-đun ở Cấu hình chung để dịch lại bằng AI.",
+      "nothing": "Mọi ngôn ngữ đều giữ bản dịch đã nhập, nên AI không có gì để viết.",
+      "emptyText": "Có bản dịch đã sửa bị trống."
     }
   }
 }
