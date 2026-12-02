@@ -492,29 +492,24 @@ function languagesWithText(orphan: StringEntry, target: StringEntry, project: Pr
 }
 
 /**
- * What a numbers-only change makes of a target text of its own that still
- * carries an old changed number, as a spreadsheet written before the change
- * does: the numbers swapped in the target's text, or the AI pass when that
- * swap is in doubt, including when only some old numbers are found. Undefined
- * when the target's text holds none of the old
- * numbers, because it was already updated or is written differently, so it
- * is kept as it is.
+ * Whether a target text of its own still carries an old changed number of a
+ * numbers-only change, as a spreadsheet written before the change does. Such
+ * a text is an outdated copy, so the orphan's text is worked on instead. A
+ * target text holding none of the old numbers was already updated or is
+ * written differently, and is kept as it is.
  */
-function staleTargetOutcome(
+function targetIsStale(
   change: ChangeInfo,
-  oldSourceNumbers: string[],
   targetText: string,
   ctx: ProposalContext,
   language: string,
-): ChangeOutcome | undefined {
-  if (change.changeClass !== 'numbers-only') return undefined;
+): boolean {
+  if (change.changeClass !== 'numbers-only') return false;
   const sourceLanguage = ctx.project.sourceLanguage;
   const tokens = new Set(findLocalizedNumberTokens(targetText, language).map((t) => t.value));
-  const holdsOldNumber = change.numberChanges.some(({ from }) =>
+  return change.numberChanges.some(({ from }) =>
     numberSpellings(from, sourceLanguage, language).some((spelling) => tokens.has(spelling)),
   );
-  if (!holdsOldNumber) return undefined;
-  return changeOutcome(change, oldSourceNumbers, targetText, sourceLanguage, language);
 }
 
 /** A language's outcome once the LQA gate and the AI pass's availability have had their say. */
@@ -568,8 +563,9 @@ async function resolveOutcome(
  * - a target text of its own wins (`kept`), or is `already-updated` when it is
  *   what the patch would write. A target text equal to the orphan's is the old
  *   translation the CSV wrote back, so it counts as no text of its own. In a
- *   numbers-only change, a target text that still carries an old number is
- *   patched, or sent to the AI pass, like the orphan's text would be. A kept
+ *   numbers-only change, a target text that still carries an old number is an
+ *   outdated copy, so the orphan's text is proposed as if the target had none
+ *   and the stale text goes to history on accept. A kept
  *   row also carries what choosing the orphan's text instead would make of it;
  * - the pseudo-test language is carried over as it is, never patched;
  * - a cosmetic change carries the text over, a numbers-only change patches the
@@ -620,11 +616,10 @@ async function proposeLanguage(
     ctx.project.sourceLanguage,
     language,
   );
-  if (!targetHasOwnText) return row(await resolveOutcome(outcome, orphanText, language, pair, ctx));
-
-  const stale = staleTargetOutcome(change, pair.oldNumbers, targetText, ctx, language);
-  if (stale !== undefined) {
-    return row(await resolveOutcome(stale, orphanText, language, pair, ctx));
+  // A stale target text is an outdated copy: the orphan's text, often edited
+  // in the app since, is what gets patched, drafted or sent to the AI pass.
+  if (!targetHasOwnText || targetIsStale(change, targetText, ctx, language)) {
+    return row(await resolveOutcome(outcome, orphanText, language, pair, ctx));
   }
   if (outcome.verdict === 'patched' && outcome.text === targetText) {
     return row({ verdict: 'already-updated', text: targetText });
