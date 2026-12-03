@@ -32,7 +32,7 @@ catalog:
   # automation used to scrape provider pricing and capability pages.
   playwright: 1.65.1
   '@eslint/js': 10.0.1
-  globals: 17.14.0
+  globals: 17.15.0
   eslint-config-prettier: 10.1.9
   eslint-plugin-react-hooks: 7.1.1
   '@typescript-eslint/eslint-plugin': 8.74.0
