@@ -16,6 +16,7 @@
     "acceptAllPatches_other": "替换 {{count}} 条译文中的数字",
     "acceptAllWritesDrafts_other": "写入 {{count}} 份 AI 草稿",
     "acceptAllCarriedForReview_other": "{{count}} 种语言将原样沿用并标记为待审校",
+    "acceptAllPickedDrafts_other": "其中 {{count}} 份 AI 草稿位于你勾选的行，将替换这些行已替换数字或原样沿用的文本。",
     "deleteUnmatched": "删除所有无匹配项（{{count}}）",
     "generateAll_other": "为 {{count}} 个孤立条目生成 AI 草稿",
     "generateSelected_other": "为选中的 {{count}} 个孤立条目生成 AI 草稿",
@@ -170,7 +171,8 @@
     "generateOff": {
       "noAi": "未启用 AI 模块。请在全局配置中启用一个，才能生成 AI 草稿。",
       "nothing": "这里没有带旧译文、可作为起草依据的行。",
-      "generating": "正在为这个孤立条目生成 AI 草稿。"
+      "generating": "正在为这个孤立条目生成 AI 草稿。",
+      "notTranslatable": "此条目不经过 AI 处理（已被忽略或未标记为需要翻译），因此无法起草。"
     },
     "acceptOff": {
       "picking": "请先生成已勾选的行，或取消。"

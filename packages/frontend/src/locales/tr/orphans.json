@@ -20,6 +20,8 @@
     "acceptAllWritesDrafts_other": "{{count}} yapay zekâ taslağını yazar",
     "acceptAllCarriedForReview_one": "{{count}} dil olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
     "acceptAllCarriedForReview_other": "{{count}} dil olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
+    "acceptAllPickedDrafts_one": "Bu yapay zekâ taslaklarından {{count}} tanesi işaretlediğiniz bir satırda ve o satırın sayıları değiştirilmiş ya da olduğu gibi aktarılan metninin yerini alır.",
+    "acceptAllPickedDrafts_other": "Bu yapay zekâ taslaklarından {{count}} tanesi işaretlediğiniz satırlarda ve bu satırların sayıları değiştirilmiş ya da olduğu gibi aktarılan metninin yerini alır.",
     "deleteUnmatched": "Eşleşmeyenlerin tümünü sil ({{count}})",
     "generateAll_one": "{{count}} yetim için yapay zekâ taslakları oluştur",
     "generateAll_other": "{{count}} yetim için yapay zekâ taslakları oluştur",
@@ -182,7 +184,8 @@
     "generateOff": {
       "noAi": "Etkin yapay zekâ modülü yok. Yapay zekâ taslakları oluşturmak için Genel yapılandırmada bir modül etkinleştirin.",
       "nothing": "Burada taslağa temel olacak eski çevirisi olan satır yok.",
-      "generating": "Bu yetimin yapay zekâ taslakları oluşturuluyor."
+      "generating": "Bu yetimin yapay zekâ taslakları oluşturuluyor.",
+      "notTranslatable": "Bu giriş yapay zekâdan geçmez (yok sayılıyor ya da çeviri için işaretli değil), bu yüzden taslak hazırlanamaz."
     },
     "acceptOff": {
       "picking": "Önce işaretli satırları oluşturun ya da iptal edin."

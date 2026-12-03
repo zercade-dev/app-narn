@@ -20,6 +20,8 @@
     "acceptAllWritesDrafts_other": "scrive {{count}} bozze IA",
     "acceptAllCarriedForReview_one": "{{count}} lingua verrà trasferita e contrassegnata come da revisionare",
     "acceptAllCarriedForReview_other": "{{count}} lingue verranno trasferite e contrassegnate come da revisionare",
+    "acceptAllPickedDrafts_one": "{{count}} di queste bozze IA è su una riga che hai selezionato e sostituisce il suo testo adattato o trasferito.",
+    "acceptAllPickedDrafts_other": "{{count}} di queste bozze IA sono su righe che hai selezionato e sostituiscono il loro testo adattato o trasferito.",
     "deleteUnmatched": "Elimina le orfane senza corrispondenza ({{count}})",
     "generateAll_one": "Genera bozze IA per {{count}} orfana",
     "generateAll_other": "Genera bozze IA per {{count}} orfane",
@@ -182,7 +184,8 @@
     "generateOff": {
       "noAi": "Nessun modulo con IA è attivo. Attivane uno in Configurazione globale per generare bozze IA.",
       "nothing": "Nessuna riga qui ha una traduzione precedente da cui preparare una bozza.",
-      "generating": "Le bozze IA per questa orfana sono in preparazione."
+      "generating": "Le bozze IA per questa orfana sono in preparazione.",
+      "notTranslatable": "Questa voce non passa dall'IA (è ignorata o non contrassegnata per la traduzione), quindi non si può preparare nessuna bozza."
     },
     "acceptOff": {
       "picking": "Genera prima le righe selezionate oppure annulla."

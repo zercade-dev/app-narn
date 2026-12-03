@@ -12,6 +12,7 @@ import type {
   OrphanDraftProvenance,
   StringEntry,
 } from '@zercade-dev/narn-shared';
+import { isExcludedFromAi } from '@zercade-dev/narn-shared';
 
 function ownText(entry: StringEntry, language: string): string {
   return Object.hasOwn(entry.translations, language)
@@ -36,6 +37,18 @@ export function draftInputKey(orphan: StringEntry, target: StringEntry, language
       ]),
     )
     .digest('hex');
+}
+
+/**
+ * Whether the target takes an AI pass. The accept copies the orphan's ignore
+ * flag onto a target that has none, so the orphan's flag counts too.
+ */
+export function takesAiPass(orphan: StringEntry, target: StringEntry): boolean {
+  if (target.needsTranslation === false) return false;
+  return !isExcludedFromAi({
+    ignored: target.ignored ?? orphan.ignored,
+    orphanedAt: target.orphanedAt,
+  });
 }
 
 /** The orphan's stored draft for a language, when it was made for this target and these texts. */

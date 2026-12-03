@@ -16,6 +16,7 @@
     "acceptAllPatches_other": "{{count}}件の翻訳の数値を置換",
     "acceptAllWritesDrafts_other": "{{count}}件のAI下書きを適用",
     "acceptAllCarriedForReview_other": "{{count}}言語はそのまま引き継ぎ、要レビューにします",
+    "acceptAllPickedDrafts_other": "このうち{{count}}件のAI下書きはチェックした行のもので、数値置換済みまたはそのまま引き継いだテキストを置き換えます。",
     "deleteUnmatched": "一致なしをすべて削除（{{count}}）",
     "generateAll_other": "{{count}}件の孤立エントリのAI下書きを作成",
     "generateSelected_other": "選択した{{count}}件の孤立エントリのAI下書きを作成",
@@ -170,7 +171,8 @@
     "generateOff": {
       "noAi": "AIモジュールが有効になっていません。AI下書きを作成するには、グローバル設定で有効にしてください。",
       "nothing": "下書きの元になる旧翻訳がある行はありません。",
-      "generating": "この孤立エントリのAI下書きを作成中です。"
+      "generating": "この孤立エントリのAI下書きを作成中です。",
+      "notTranslatable": "このエントリはAIの対象外です（無視されているか、翻訳対象としてマークされていません）。そのため下書きは作成できません。"
     },
     "acceptOff": {
       "picking": "先にチェックした行を作成するか、キャンセルしてください。"

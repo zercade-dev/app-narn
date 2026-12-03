@@ -20,6 +20,8 @@
     "acceptAllWritesDrafts_other": "writes {{count}} AI drafts",
     "acceptAllCarriedForReview_one": "{{count}} language will be carried over marked for review",
     "acceptAllCarriedForReview_other": "{{count}} languages will be carried over marked for review",
+    "acceptAllPickedDrafts_one": "{{count}} of these AI drafts is on a row you picked, and replaces its patched or carried-over text.",
+    "acceptAllPickedDrafts_other": "{{count}} of these AI drafts are on rows you picked, and replace their patched or carried-over text.",
     "deleteUnmatched": "Delete all unmatched ({{count}})",
     "generateAll_one": "Generate AI drafts for {{count}} orphan",
     "generateAll_other": "Generate AI drafts for {{count}} orphans",
@@ -182,7 +184,8 @@
     "generateOff": {
       "noAi": "No AI module is enabled. Enable one in Global Config to generate AI drafts.",
       "nothing": "No row here has an old translation to draft from.",
-      "generating": "The AI drafts for this orphan are being made."
+      "generating": "The AI drafts for this orphan are being made.",
+      "notTranslatable": "This entry takes no AI pass (it is ignored or not marked for translation), so nothing can be drafted."
     },
     "acceptOff": {
       "picking": "Generate the ticked rows or cancel first."

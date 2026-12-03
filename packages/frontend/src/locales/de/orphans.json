@@ -20,6 +20,8 @@
     "acceptAllWritesDrafts_other": "übernimmt {{count}} KI-Entwürfe",
     "acceptAllCarriedForReview_one": "{{count}} Sprache wird übernommen und als zu prüfen markiert",
     "acceptAllCarriedForReview_other": "{{count}} Sprachen werden übernommen und als zu prüfen markiert",
+    "acceptAllPickedDrafts_one": "{{count}} dieser KI-Entwürfe steht in einer Zeile, die du angehakt hast, und ersetzt deren angepassten oder übernommenen Text.",
+    "acceptAllPickedDrafts_other": "{{count}} dieser KI-Entwürfe stehen in Zeilen, die du angehakt hast, und ersetzen deren angepassten oder übernommenen Text.",
     "deleteUnmatched": "Alle ohne Treffer löschen ({{count}})",
     "generateAll_one": "KI-Entwürfe für {{count}} Waise erstellen",
     "generateAll_other": "KI-Entwürfe für {{count}} Waisen erstellen",
@@ -182,7 +184,8 @@
     "generateOff": {
       "noAi": "Es ist kein KI-Modul aktiviert. Eines in der Globalen Konfiguration aktivieren, um KI-Entwürfe zu erstellen.",
       "nothing": "Keine Zeile hat hier eine alte Übersetzung, aus der ein Entwurf entstehen könnte.",
-      "generating": "Die KI-Entwürfe für diese Waise werden gerade erstellt."
+      "generating": "Die KI-Entwürfe für diese Waise werden gerade erstellt.",
+      "notTranslatable": "Dieser Eintrag erhält keinen KI-Durchgang (er wird ignoriert oder ist nicht zur Übersetzung markiert), daher kann nichts entworfen werden."
     },
     "acceptOff": {
       "picking": "Erstelle zuerst die angehakten Zeilen oder brich ab."

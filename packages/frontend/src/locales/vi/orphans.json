@@ -16,6 +16,7 @@
     "acceptAllPatches_other": "thay số trong {{count}} bản dịch",
     "acceptAllWritesDrafts_other": "ghi {{count}} bản nháp AI",
     "acceptAllCarriedForReview_other": "{{count}} ngôn ngữ sẽ được chuyển sang nguyên văn và gắn cờ cần duyệt",
+    "acceptAllPickedDrafts_other": "{{count}} bản nháp AI trong số này nằm ở các hàng bạn đã đánh dấu, và thay cho văn bản đã thay số hoặc chuyển sang nguyên văn.",
     "deleteUnmatched": "Xóa tất cả mục không khớp ({{count}})",
     "generateAll_other": "Tạo bản nháp AI cho {{count}} mục mồ côi",
     "generateSelected_other": "Tạo bản nháp AI cho {{count}} mục mồ côi đã chọn",
@@ -170,7 +171,8 @@
     "generateOff": {
       "noAi": "Chưa bật mô-đun AI nào. Hãy bật một mô-đun ở Cấu hình chung để tạo bản nháp AI.",
       "nothing": "Không có hàng nào ở đây có bản dịch cũ để làm cơ sở soạn nháp.",
-      "generating": "Đang tạo bản nháp AI cho mục mồ côi này."
+      "generating": "Đang tạo bản nháp AI cho mục mồ côi này.",
+      "notTranslatable": "Mục này không qua AI (bị bỏ qua hoặc không được đánh dấu để dịch), nên không thể soạn nháp."
     },
     "acceptOff": {
       "picking": "Hãy tạo các hàng đã đánh dấu hoặc hủy trước."

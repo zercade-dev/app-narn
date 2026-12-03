@@ -20,6 +20,8 @@
     "acceptAllWritesDrafts_other": "grava {{count}} rascunhos de IA",
     "acceptAllCarriedForReview_one": "{{count}} idioma será transferido e sinalizado como precisa de revisão",
     "acceptAllCarriedForReview_other": "{{count}} idiomas serão transferidos e sinalizados como precisa de revisão",
+    "acceptAllPickedDrafts_one": "{{count}} destes rascunhos de IA está em uma linha que você marcou e substitui o texto ajustado ou transferido dela.",
+    "acceptAllPickedDrafts_other": "{{count}} destes rascunhos de IA estão em linhas que você marcou e substituem o texto ajustado ou transferido delas.",
     "deleteUnmatched": "Excluir todos sem correspondência ({{count}})",
     "generateAll_one": "Gerar rascunhos de IA para {{count}} órfão",
     "generateAll_other": "Gerar rascunhos de IA para {{count}} órfãos",
@@ -182,7 +184,8 @@
     "generateOff": {
       "noAi": "Nenhum módulo com IA está ativado. Ative um na Configuração global para gerar rascunhos de IA.",
       "nothing": "Nenhuma linha aqui tem uma tradução antiga para servir de base a um rascunho.",
-      "generating": "Os rascunhos de IA deste órfão estão sendo gerados."
+      "generating": "Os rascunhos de IA deste órfão estão sendo gerados.",
+      "notTranslatable": "Esta entrada não passa pela IA (é ignorada ou não está marcada para tradução), então nada pode ser rascunhado."
     },
     "acceptOff": {
       "picking": "Gere primeiro as linhas marcadas ou cancele."

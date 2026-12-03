@@ -71,6 +71,12 @@ export interface OrphanReviewTarget {
   sourceText: string;
   textKey?: string;
   similarity?: number;
+  /**
+   * Set when the target takes no AI pass (it is ignored, inherits the
+   * orphan's ignore, or is not marked for translation): no row of the pair
+   * can be drafted.
+   */
+  noAiPass?: true;
 }
 
 export interface OrphanReviewPair {

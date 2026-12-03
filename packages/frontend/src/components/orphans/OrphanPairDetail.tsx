@@ -373,7 +373,7 @@ interface ProposalRowProps {
 
 /** A row in the pick list: a row without an old translation cannot be picked. */
 interface RowPick {
-  state: 'pickable' | 'drafting' | undefined;
+  state: ReturnType<typeof pickState>;
   checked: boolean;
   onChange(checked: boolean): void;
 }
@@ -395,21 +395,25 @@ function PickBox({ language, pick }: Readonly<{ language: string; pick: RowPick 
     );
   }
   // A disabled control gets no pointer events, so the hover hangs on a wrapper.
+  const why =
+    pick.state === 'drafting' ? t('detail.pick.drafting') : t('detail.generateOff.notTranslatable');
   return (
     <Tooltip>
       <TooltipTrigger
-        render={<span className="inline-flex" data-testid={`orphan-pick-drafting-${language}`} />}
+        render={
+          <span className="inline-flex" data-testid={`orphan-pick-${pick.state}-${language}`} />
+        }
       >
         <Checkbox
           checked={false}
           disabled
           aria-label={name}
-          aria-description={t('detail.pick.drafting')}
+          aria-description={why}
           data-testid={`orphan-pick-${language}`}
         />
       </TooltipTrigger>
       <TooltipContent side="top" className="max-w-xs text-xs">
-        {t('detail.pick.drafting')}
+        {why}
       </TooltipContent>
     </Tooltip>
   );
@@ -811,15 +815,18 @@ export function OrphanPairDetail({
   const discarded = state.discardedDrafts[id];
   const chosenFor = (language: string) =>
     state.orphanWinsDefault || (orphanChosen?.has(language) ?? false);
-  const pickStates = new Map(pair.proposals.map((p) => [p.language, pickState(p)]));
+  const pickStates = new Map(pair.proposals.map((p) => [p.language, pickState(p, target)]));
   const pickable = pair.proposals
     .map((p) => p.language)
     .filter((language) => pickStates.get(language) === 'pickable');
   const generating = [...pickStates.values()].includes('drafting');
+  const noAiPass = [...pickStates.values()].includes('no-ai');
 
-  // The pick list of rows to draft belongs to the pair it was opened for.
-  const [picking, setPicking] = useState<{ id: string; checked: Set<string> } | null>(null);
-  if (picking !== null && picking.id !== id) setPicking(null);
+  // The pick list of rows to draft belongs to the pair it was opened for:
+  // another orphan, or this one paired with another target, closes it.
+  const pickKey = `${id}\0${target?.id ?? ''}`;
+  const [picking, setPicking] = useState<{ key: string; checked: Set<string> } | null>(null);
+  if (picking !== null && picking.key !== pickKey) setPicking(null);
   const picked = picking === null ? null : pickable.filter((lang) => picking.checked.has(lang));
   const setChecked = (languages: string[], on: boolean) =>
     setPicking((now) => {
@@ -841,7 +848,9 @@ export function OrphanPairDetail({
   let generateOff: string | undefined;
   if (!aiAvailable) generateOff = t('detail.generateOff.noAi');
   else if (pickable.length === 0) {
-    generateOff = generating ? t('detail.generateOff.generating') : t('detail.generateOff.nothing');
+    if (noAiPass) generateOff = t('detail.generateOff.notTranslatable');
+    else if (generating) generateOff = t('detail.generateOff.generating');
+    else generateOff = t('detail.generateOff.nothing');
   }
   // Who wrote a draft, for its badge: the module and model, through Freeway when it was.
   const draftHint = (draft: OrphanAiDraft | undefined): string | undefined => {
@@ -864,7 +873,9 @@ export function OrphanPairDetail({
     generate: () => {
       if (picking === null) {
         // The rows that need AI start ticked; any other row can be ticked by hand.
-        if (canGenerate) setPicking({ id, checked: new Set(state.draftLanguagesFor(pair)) });
+        if (canGenerate) {
+          setPicking({ key: pickKey, checked: new Set(state.draftLanguagesFor(pair)) });
+        }
         return;
       }
       if (!canConfirm) return;

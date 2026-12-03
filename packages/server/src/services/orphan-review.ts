@@ -36,7 +36,6 @@ import {
   classifyChange,
   entryCollection,
   findLocalizedNumberTokens,
-  isExcludedFromAi,
   normalizeCosmetic,
   numberSpellings,
   parseNumber,
@@ -46,7 +45,7 @@ import {
 } from '@zercade-dev/narn-shared';
 import { LQAGate } from '../modules/M10-lqa-gate.js';
 import { getProjectStore, getRunStore, getStringStore } from '../storage/registry.js';
-import { currentDraft, draftView } from './orphan-drafts.js';
+import { currentDraft, draftView, takesAiPass } from './orphan-drafts.js';
 import type { ScoredCandidate, StringStore } from '../storage/types.js';
 import { ValidationError } from '../types/errors.js';
 
@@ -543,18 +542,6 @@ function changeOutcome(
   }
 }
 
-/**
- * Whether the target takes an AI pass. The accept copies the orphan's ignore
- * flag onto a target that has none, so the orphan's flag counts too.
- */
-export function takesAiPass(orphan: StringEntry, target: StringEntry): boolean {
-  if (target.needsTranslation === false) return false;
-  return !isExcludedFromAi({
-    ignored: target.ignored ?? orphan.ignored,
-    orphanedAt: target.orphanedAt,
-  });
-}
-
 /** Every language either entry has text for, in the project's language order, then by code. */
 function languagesWithText(orphan: StringEntry, target: StringEntry, project: Project): string[] {
   const languages = new Set<string>();
@@ -724,12 +711,17 @@ async function proposeTranslations(
   return proposals;
 }
 
-function reviewTarget(target: StringEntry, similarity?: number): OrphanReviewTarget {
+function reviewTarget(
+  orphan: StringEntry,
+  target: StringEntry,
+  similarity?: number,
+): OrphanReviewTarget {
   return {
     id: target.id,
     sourceText: target.sourceText,
     ...(target.textKey == null ? {} : { textKey: target.textKey }),
     ...(similarity === undefined ? {} : { similarity }),
+    ...(takesAiPass(orphan, target) ? {} : { noAiPass: true as const }),
   };
 }
 
@@ -816,7 +808,7 @@ export async function buildOrphanReview(
       orphan,
       group,
       matchReason,
-      target: reviewTarget(target, similarity),
+      target: reviewTarget(orphan, target, similarity),
       changeClass: change.changeClass,
       numberChanges: change.numberChanges,
       proposals,
@@ -858,7 +850,7 @@ export async function proposalsForPair(
     endedRuns: await endedDraftRuns(projectId, [orphan], opts.draftRunStatus),
   });
   return {
-    target: reviewTarget(target),
+    target: reviewTarget(orphan, target),
     changeClass: change.changeClass,
     numberChanges: change.numberChanges,
     proposals,

@@ -16,6 +16,7 @@
     "acceptAllPatches_other": "替換 {{count}} 條譯文中的數字",
     "acceptAllWritesDrafts_other": "寫入 {{count}} 份 AI 草稿",
     "acceptAllCarriedForReview_other": "{{count}} 種語言將原樣沿用並標記為待審校",
+    "acceptAllPickedDrafts_other": "其中 {{count}} 份 AI 草稿位於你勾選的列，將取代這些列已替換數字或原樣沿用的文字。",
     "deleteUnmatched": "刪除所有無符合項（{{count}}）",
     "generateAll_other": "為 {{count}} 個孤立條目產生 AI 草稿",
     "generateSelected_other": "為選取的 {{count}} 個孤立條目產生 AI 草稿",
@@ -170,7 +171,8 @@
     "generateOff": {
       "noAi": "未啟用 AI 模組。請在全域設定中啟用一個，才能產生 AI 草稿。",
       "nothing": "這裡沒有帶舊譯文、可作為起草依據的列。",
-      "generating": "正在為這個孤立條目產生 AI 草稿。"
+      "generating": "正在為這個孤立條目產生 AI 草稿。",
+      "notTranslatable": "此條目不經過 AI 處理（已被忽略或未標記為需要翻譯），因此無法起草。"
     },
     "acceptOff": {
       "picking": "請先產生已勾選的列，或取消。"

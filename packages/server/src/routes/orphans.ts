@@ -30,7 +30,7 @@ import {
   proposalsForPair,
   type DraftRunStatus,
 } from '../services/orphan-review.js';
-import { draftInputKey } from '../services/orphan-drafts.js';
+import { draftInputKey, takesAiPass } from '../services/orphan-drafts.js';
 import { validateBody } from '../middleware/validate.js';
 import { asyncHandler } from '../http/index.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
@@ -682,6 +682,8 @@ async function draftRequest(
     draftRunStatus,
   });
   const target = await store.getById(projectId, item.targetId);
+  // A target that takes no AI pass is never sent to a model, picked or not.
+  const aiAllowed = takesAiPass(orphan, target);
   const byLanguage = new Map(proposals.map((proposal) => [proposal.language, proposal]));
   const previousTranslations = textsOf(orphan);
   // From here to the return nothing is awaited: the check and the
@@ -692,7 +694,7 @@ async function draftRequest(
     // The pseudo-localization language never goes to a model.
     if (lang === PSEUDO_LANGUAGE_CODE) return false;
     const sentToAi = proposal.verdict === 'ai' || proposal.alternative?.verdict === 'ai';
-    if (!sentToAi && item.picked !== true) return false;
+    if (!sentToAi && (item.picked !== true || !aiAllowed)) return false;
     const state = proposal.aiDraft?.state;
     if (state === 'generating' || draftInFlight(draftKey(projectId, orphan.id, lang))) {
       return false;

@@ -20,6 +20,8 @@
     "acceptAllWritesDrafts_other": "écrit {{count}} brouillons IA",
     "acceptAllCarriedForReview_one": "{{count}} langue sera transférée et marquée à réviser",
     "acceptAllCarriedForReview_other": "{{count}} langues seront transférées et marquées à réviser",
+    "acceptAllPickedDrafts_one": "{{count}} de ces brouillons IA est sur une ligne que vous avez cochée et remplace son texte ajusté ou transféré.",
+    "acceptAllPickedDrafts_other": "{{count}} de ces brouillons IA sont sur des lignes que vous avez cochées et remplacent leur texte ajusté ou transféré.",
     "deleteUnmatched": "Supprimer les orphelins sans correspondance ({{count}})",
     "generateAll_one": "Générer des brouillons IA pour {{count}} orphelin",
     "generateAll_other": "Générer des brouillons IA pour {{count}} orphelins",
@@ -182,7 +184,8 @@
     "generateOff": {
       "noAi": "Aucun module IA n’est activé. Activez-en un dans la configuration globale pour générer des brouillons IA.",
       "nothing": "Aucune ligne n’a ici d’ancienne traduction à partir de laquelle rédiger.",
-      "generating": "Les brouillons IA de cet orphelin sont en cours de génération."
+      "generating": "Les brouillons IA de cet orphelin sont en cours de génération.",
+      "notTranslatable": "Cette entrée ne passe pas par l’IA (elle est ignorée ou n’est pas marquée à traduire), donc rien ne peut être rédigé."
     },
     "acceptOff": {
       "picking": "Générez d’abord les lignes cochées ou annulez."

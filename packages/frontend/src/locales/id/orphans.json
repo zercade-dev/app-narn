@@ -16,6 +16,7 @@
     "acceptAllPatches_other": "mengganti angka di {{count}} terjemahan",
     "acceptAllWritesDrafts_other": "menulis {{count}} draf AI",
     "acceptAllCarriedForReview_other": "{{count}} bahasa akan dibawa apa adanya dan ditandai perlu ditinjau",
+    "acceptAllPickedDrafts_other": "{{count}} dari draf AI ini ada di baris yang Anda centang, dan menggantikan teks yang angkanya diganti atau dibawa apa adanya.",
     "deleteUnmatched": "Hapus semua yang tidak cocok ({{count}})",
     "generateAll_other": "Buat draf AI untuk {{count}} entri yatim",
     "generateSelected_other": "Buat draf AI untuk {{count}} entri yatim yang dipilih",
@@ -170,7 +171,8 @@
     "generateOff": {
       "noAi": "Tidak ada modul AI yang aktif. Aktifkan satu di Konfigurasi Global untuk membuat draf AI.",
       "nothing": "Tidak ada baris di sini yang punya terjemahan lama untuk dijadikan dasar draf.",
-      "generating": "Draf AI untuk entri yatim ini sedang dibuat."
+      "generating": "Draf AI untuk entri yatim ini sedang dibuat.",
+      "notTranslatable": "Entri ini tidak melewati AI (diabaikan atau tidak ditandai untuk diterjemahkan), jadi tidak ada yang bisa dibuatkan draf."
     },
     "acceptOff": {
       "picking": "Buat baris yang dicentang dulu atau batalkan."

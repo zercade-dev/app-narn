@@ -50,25 +50,29 @@ const OPEN_POPUP = '[role="dialog"], [role="alertdialog"], [role="menu"], [role=
 
 /**
  * What accepting the whole Numbers only group does: translations patched,
- * AI drafts written, and languages carried over marked for review.
+ * AI drafts written, of which `picked` on rows the person asked to draft
+ * though they need no AI, and languages carried over marked for review.
  */
 function numbersOnlyOutcome(
   pairs: OrphanReviewPair[],
   state: OrphanReviewState,
-): { patched: number; drafts: number; flagged: number } {
+): { patched: number; drafts: number; picked: number; flagged: number } {
   let patched = 0;
   let drafts = 0;
+  let picked = 0;
   let flagged = 0;
   for (const pair of pairs) {
     const decisions = state.decisionsFor(pair);
     for (const proposal of pair.proposals) {
       const decision = decisions[proposal.language];
       if (decision?.kind === 'ai') flagged += 1;
-      else if (decision?.kind === 'text' && decision.provenance !== undefined) drafts += 1;
-      else if (proposal.verdict === 'patched') patched += 1;
+      else if (decision?.kind === 'text' && decision.provenance !== undefined) {
+        drafts += 1;
+        if (proposal.verdict !== 'ai' && proposal.alternative?.verdict !== 'ai') picked += 1;
+      } else if (proposal.verdict === 'patched') patched += 1;
     }
   }
-  return { patched, drafts, flagged };
+  return { patched, drafts, picked, flagged };
 }
 
 /** A count shown on an icon button, so the button stays small. */
@@ -251,6 +255,11 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
           })
         : t('header.acceptAllHint', { patched, flagged });
   }
+  // Drafts on rows the person picked replace a patch or a carried text, which is worth saying.
+  const pickedDraftsNote =
+    numbersOnly.length > 0 && outcome.picked > 0
+      ? t('header.acceptAllPickedDrafts', { count: outcome.picked })
+      : null;
 
   // Generate AI drafts: for the ticked orphans when some are ticked, else for
   // the whole queue; each pair for its rows that need AI and have no draft.
@@ -329,6 +338,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
               <>
                 <span className="font-medium">{acceptAllLabel}</span>
                 {acceptAllHint !== null && <span>{acceptAllHint}</span>}
+                {pickedDraftsNote !== null && <span>{pickedDraftsNote}</span>}
               </>
             }
             trigger={
@@ -348,6 +358,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
           {acceptAllHint !== null && (
             <span id={acceptAllHintId} className="sr-only" data-testid="orphans-accept-all-hint">
               {acceptAllHint}
+              {pickedDraftsNote !== null && ` ${pickedDraftsNote}`}
             </span>
           )}
           <HeaderButton

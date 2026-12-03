@@ -20,6 +20,8 @@
     "acceptAllWritesDrafts_other": "escribe {{count}} borradores de IA",
     "acceptAllCarriedForReview_one": "{{count}} idioma se trasladará marcado como necesita revisión",
     "acceptAllCarriedForReview_other": "{{count}} idiomas se trasladarán marcados como necesita revisión",
+    "acceptAllPickedDrafts_one": "{{count}} de estos borradores de IA está en una fila que marcaste y sustituye su texto ajustado o trasladado.",
+    "acceptAllPickedDrafts_other": "{{count}} de estos borradores de IA están en filas que marcaste y sustituyen su texto ajustado o trasladado.",
     "deleteUnmatched": "Eliminar todas sin coincidencia ({{count}})",
     "generateAll_one": "Generar borradores de IA para {{count}} huérfana",
     "generateAll_other": "Generar borradores de IA para {{count}} huérfanas",
@@ -182,7 +184,8 @@
     "generateOff": {
       "noAi": "No hay ningún módulo de IA habilitado. Habilita uno en la configuración global para generar borradores de IA.",
       "nothing": "Ninguna fila tiene aquí una traducción antigua de la que partir para un borrador.",
-      "generating": "Se están generando los borradores de IA de esta huérfana."
+      "generating": "Se están generando los borradores de IA de esta huérfana.",
+      "notTranslatable": "Esta entrada no pasa por la IA (se ignora o no está marcada para traducir), así que no se puede redactar nada."
     },
     "acceptOff": {
       "picking": "Genera primero las filas marcadas o cancela."

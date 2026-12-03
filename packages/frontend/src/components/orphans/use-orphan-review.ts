@@ -18,6 +18,7 @@ import {
   type OrphanReviewGroup,
   type OrphanReviewPair,
   type OrphanReviewResponse,
+  type OrphanReviewTarget,
   type ProposalVerdict,
   type RunStatus,
 } from '@zercade-dev/narn-shared';
@@ -375,10 +376,15 @@ export function draftableLanguages(
  * Whether the person can pick a row to draft with AI: any row with an old
  * translation, other than the pseudo-localization language, which never goes
  * to a model. `drafting` means its draft is being made, so it cannot be
- * picked now.
+ * picked now; `no-ai` means the target takes no AI pass (ignored, or not
+ * marked for translation), so no row of the pair can be drafted.
  */
-export function pickState(proposal: LanguageProposal): 'pickable' | 'drafting' | undefined {
+export function pickState(
+  proposal: LanguageProposal,
+  target: OrphanReviewTarget | undefined,
+): 'pickable' | 'drafting' | 'no-ai' | undefined {
   if (proposal.language === PSEUDO_LANGUAGE_CODE || proposal.orphanText === '') return undefined;
+  if (target?.noAiPass === true) return 'no-ai';
   return proposal.aiDraft?.state === 'generating' ? 'drafting' : 'pickable';
 }
 
@@ -1180,9 +1186,9 @@ export function useOrphanReview(
    * loaded.
    */
   const requestDrafts = useCallback(
-    async (items: OrphanDraftsRequest['items']) => {
+    async (items: OrphanDraftsRequest['items']): Promise<OrphanDraftsResult | undefined> => {
       const now = live.current;
-      if (!now || items.length === 0) return;
+      if (!now || items.length === 0) return undefined;
       const pid = now.projectId;
       const tr = tRef.current;
       const request: OrphanDraftsRequest = { items, ...aiOptionFields(now.aiOptions) };
@@ -1194,16 +1200,16 @@ export function useOrphanReview(
           onVaultLockedRetry: awaitUnlockedRetry,
         });
       } catch (err) {
-        if (!isCurrent(pid)) return;
+        if (!isCurrent(pid)) return undefined;
         if (isStaleReview(err)) {
           toast.warning(tr('toast.reviewStale'));
           await reload();
-          return;
+          return undefined;
         }
         if (!isVaultLocked(err)) toast.error(errorMessage(err, tr('toast.draftsError')));
-        return;
+        return undefined;
       }
-      if (!isCurrent(pid)) return;
+      if (!isCurrent(pid)) return undefined;
       // Only the languages the server queued are being drafted; it skips one
       // already being drafted, or one with a ready draft it was not asked to redo.
       const runOf = new Map(result.started.map((start) => [start.orphanId, start]));
@@ -1220,6 +1226,7 @@ export function useOrphanReview(
       if (result.failed.length > 0) {
         toast.warning(tr(runOf.size > 0 ? 'toast.draftsSomeNotStarted' : 'toast.draftsNotStarted'));
       }
+      return result;
     },
     [isCurrent, reload, updatePairs],
   );
@@ -1234,36 +1241,45 @@ export function useOrphanReview(
         const byLanguage = new Map(pair.proposals.map((p) => [p.language, p]));
         const languages = picked.filter((lang) => {
           const proposal = byLanguage.get(lang);
-          return proposal !== undefined && pickState(proposal) === 'pickable';
+          return proposal !== undefined && pickState(proposal, pair.target) === 'pickable';
         });
         if (languages.length === 0) return;
-        // Each picked row shows the draft once it is made: its edit and any
+        const targetId = pair.target.id;
+        const result = await requestDrafts([
+          { orphanId, targetId, languages, regenerate: true, picked: true },
+        ]);
+        // Only a row the server started drafting is changed: its edit and any
         // draft set aside go, and a kept row switches to the orphan's
-        // translation, which the draft updates.
+        // translation, which the draft updates. A row that did not start
+        // keeps everything the person had.
+        const started = new Set(
+          result?.started.find((start) => start.orphanId === orphanId)?.languages ?? [],
+        );
+        const after = live.current;
+        const stillPaired =
+          after?.review?.pairs.find((p) => p.orphan.id === orphanId)?.target?.id === targetId;
+        if (started.size === 0 || !after || !stillPaired) return;
         noteDraftTarget(orphanId);
-        const dropped = new Set(languages);
+        const startedLanguages = [...started];
         setEdits((prev) =>
           prev[orphanId] === undefined
             ? prev
-            : { ...prev, [orphanId]: omitKeys(prev[orphanId], languages) },
+            : { ...prev, [orphanId]: omitKeys(prev[orphanId], startedLanguages) },
         );
         setDiscardedDrafts((prev) => {
           const langs = prev[orphanId];
-          if (!langs || !languages.some((lang) => langs.has(lang))) return prev;
-          return { ...prev, [orphanId]: new Set([...langs].filter((l) => !dropped.has(l))) };
+          if (!langs || !startedLanguages.some((lang) => langs.has(lang))) return prev;
+          return { ...prev, [orphanId]: new Set([...langs].filter((l) => !started.has(l))) };
         });
-        const switched = now.orphanWinsDefault
+        const switched = after.orphanWinsDefault
           ? []
-          : languages.filter((lang) => byLanguage.get(lang)?.verdict === 'kept');
+          : startedLanguages.filter((lang) => byLanguage.get(lang)?.verdict === 'kept');
         if (switched.length > 0) {
           setOrphanTextFor((prev) => ({
             ...prev,
             [orphanId]: new Set([...(prev[orphanId] ?? []), ...switched]),
           }));
         }
-        await requestDrafts([
-          { orphanId, targetId: pair.target.id, languages, regenerate: true, picked: true },
-        ]);
         return;
       }
       const languages = draftableLanguages(pair, {
