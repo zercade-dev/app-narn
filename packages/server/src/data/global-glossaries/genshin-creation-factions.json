@@ -3,7 +3,7 @@
   "name": "Creation factions",
   "readOnly": true,
   "createdAt": 1783555200000,
-  "updatedAt": 1783555200000,
+  "updatedAt": 1796333313487,
   "terms": [
     {
       "id": "genshin-creation-factions-slime",
@@ -216,7 +216,7 @@
         "es": "Eremita",
         "fr": "Érémites",
         "ru": "Пустынник",
-        "th": "Eremite",
+        "th": "กลุ่ม Eremite",
         "vi": "Eremite",
         "de": "Goldbrigade",
         "id": "Eremite",
@@ -269,10 +269,10 @@
       "id": "genshin-creation-factions-nobushi",
       "source": "Nobushi",
       "translations": {
-        "zh-hans": "野伏",
-        "zh-hant": "野伏",
-        "ko": "노부시",
-        "ja": "野伏",
+        "zh-hans": "野伏众",
+        "zh-hant": "野伏眾",
+        "ko": "노부시패",
+        "ja": "野伏衆",
         "es": "Nobushi",
         "fr": "Nobushi",
         "ru": "Нобуси",
@@ -314,7 +314,7 @@
         "ko": "대영혼의 화신",
         "ja": "大霊の化身",
         "es": "Manifestación Wayob",
-        "fr": "Wayob",
+        "fr": "Manifestation de Wayob",
         "ru": "Воплощение Вайоб",
         "th": "Wayob Manifestation",
         "vi": "Hóa Thân Wayob",
@@ -322,7 +322,7 @@
         "id": "Wayob Manifestation",
         "pt-br": "Manifestação Wayob",
         "tr": "Wayob Tezahürü",
-        "it": "Wayob"
+        "it": "Manifestazione della Wayob"
       }
     }
   ]
