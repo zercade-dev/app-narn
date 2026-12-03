@@ -30,7 +30,7 @@ catalog:
   eslint: 10.16.0
   # Maintenance scripts (e.g. scripts/update-provider-pricing.ts) — the browser
   # automation used to scrape provider pricing and capability pages.
-  playwright: 1.65.1
+  playwright: 1.65.2
   '@eslint/js': 10.0.1
   globals: 17.14.0
   eslint-config-prettier: 10.1.9
