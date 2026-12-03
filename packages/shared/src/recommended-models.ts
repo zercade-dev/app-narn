@@ -15,7 +15,7 @@ export type RecommendedProvider =
 export const RECOMMENDED_MODELS: Record<RecommendedProvider, readonly string[]> = {
   anthropic: ['claude-sonnet-5', 'claude-opus-4-8', 'claude-haiku-4-5-20251001'],
   openai: ['gpt-5.1', 'gpt-5-mini', 'gpt-5'],
-  google: ['gemini-2.5-pro', 'gemini-2.5-flash'],
+  google: ['gemini-2.5-pro', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'],
   deepseek: ['deepseek-v4-pro', 'deepseek-v4-flash'],
   // OpenRouter ids are namespaced `vendor/model`.
   openrouter: [

@@ -5,7 +5,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock, LockOpen } from 'lucide-react';
-import type { BatchGroupingDimension, ProjectTemplate } from '@zercade-dev/narn-shared';
+import {
+  DEFAULT_INSTANCE_SLUG,
+  type BatchGroupingDimension,
+  type ProjectTemplate,
+} from '@zercade-dev/narn-shared';
 import { ModuleSettingsPanel } from '../config/ModuleSettingsPanel.js';
 import { FreewayPanel } from '../config/FreewayPanel.js';
 import {
@@ -21,7 +25,6 @@ import { useTemplateStore } from '../../stores/template-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
 import { toast } from '@/lib/toast';
-import { isOfferableModule, basesWithInstances } from '@/lib/module-options';
 import { AutoSaveStatus } from '../config/AutoSaveStatus.js';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -76,6 +79,86 @@ const ADD_INSTANCE_VALUE_PREFIX = '__add-instance__:';
  * one step (no instance-id prompt), so a fresh workspace lists each provider.
  */
 const CREATE_DEFAULT_VALUE_PREFIX = '__create-default__:';
+
+/** One line of the enable-module picker: a single entry per provider. */
+interface ProviderPickerEntry {
+  /** The provider (base module) the entry is labelled with. */
+  base: ModuleOption;
+  /** Select value: a module/instance id, or a sentinel-prefixed base id. */
+  value: string;
+  testId: string;
+  /** Muted one-line suffix, e.g. "add another" or a non-default instance name. */
+  hint?: string;
+}
+
+/**
+ * What tells a non-default instance apart on its provider's entry, without
+ * repeating the provider name: "Claude (staging)" gives "staging", "Claude
+ * work" gives "work", a name equal to the provider's gives the instance slug,
+ * and a name that does not start with the provider's is shown whole.
+ */
+function instanceHint(base: ModuleOption, instance: ModuleOption): string {
+  const name = instance.name.trim();
+  if (name === base.name) return instance.id.slice(instance.id.indexOf(':') + 1);
+  if (!name.startsWith(`${base.name} `)) return name;
+  const rest = name.slice(base.name.length).trim();
+  return /^\(.+\)$/.test(rest) ? rest.slice(1, -1) : rest;
+}
+
+/**
+ * Builds the enable-module picker, one entry per provider in module-list order.
+ * What choosing the entry does depends on the provider's state:
+ *  - a non-instanceable base (e.g. DeepL) enables directly, and is omitted
+ *    once enabled;
+ *  - an instanceable base with no instance creates `<base>:default`;
+ *  - one with a disabled instance re-enables it (the default instance first),
+ *    because the picker is the only way back to a disabled instance;
+ *  - one whose instances are all enabled opens the "add another" form.
+ */
+function providerPickerEntries(
+  modules: readonly ModuleOption[],
+  enabledIds: ReadonlySet<string>,
+  addAnotherHint: string,
+): ProviderPickerEntry[] {
+  const entries: ProviderPickerEntry[] = [];
+  for (const base of modules) {
+    if (base.baseModuleId) continue;
+    if (base.instanceable === false) {
+      if (!enabledIds.has(base.id)) {
+        entries.push({ base, value: base.id, testId: `enable-module-option-${base.id}` });
+      }
+      continue;
+    }
+    const instances = modules.filter((m) => m.baseModuleId === base.id);
+    if (instances.length === 0) {
+      entries.push({
+        base,
+        value: `${CREATE_DEFAULT_VALUE_PREFIX}${base.id}`,
+        testId: `enable-module-default-${base.id}`,
+      });
+      continue;
+    }
+    const disabled = instances.filter((m) => !enabledIds.has(m.id));
+    if (disabled.length > 0) {
+      const defaultId = `${base.id}:${DEFAULT_INSTANCE_SLUG}`;
+      const target = disabled.find((m) => m.id === defaultId) ?? disabled[0]!;
+      entries.push({
+        base,
+        value: target.id,
+        testId: `enable-module-option-${target.id}`,
+        hint: target.id === defaultId ? undefined : instanceHint(base, target),
+      });
+      continue;
+    }
+    entries.push({
+      base,
+      value: `${ADD_INSTANCE_VALUE_PREFIX}${base.id}`,
+      testId: `enable-module-add-instance-${base.id}`,
+      hint: addAnotherHint,
+    });
+  }
+  return entries;
+}
 
 interface GlobalConfigViewProps {
   onUnlockVault: () => void;
@@ -276,9 +359,11 @@ export function GlobalConfigView({
       .catch(() => undefined);
   }, []);
 
-  // Base modules that already have named instances are managed through those
-  // instances, so they are not offered as standalone enable options below.
-  const baseInstanceSet = basesWithInstances(availableModules);
+  const pickerEntries = providerPickerEntries(
+    availableModules,
+    enabledIds,
+    t('enableModuleAddAnotherHint'),
+  );
 
   return (
     <div className="space-y-4" data-testid="global-config-view">
@@ -416,53 +501,23 @@ export function GlobalConfigView({
             <SelectValue placeholder={t('enableModulePlaceholder')} />
           </SelectTrigger>
           <SelectContent>
-            {availableModules
-              // Named instances and non-instanceable modules (e.g. deepl) are
-              // directly enable-able here. An instanceable base is managed through
-              // instances, so it is offered solely via the "Add instance" items
-              // below: isOfferableModule already excludes a base that *has*
-              // instances, and the extra guard excludes a bare instanceable base
-              // with *no* instances yet (which would otherwise show up twice —
-              // once bare here and once as "Add instance" below).
-              .filter(
-                (m) =>
-                  !enabledIds.has(m.id) &&
-                  isOfferableModule(m, baseInstanceSet) &&
-                  !(m.instanceable !== false && !m.baseModuleId && !baseInstanceSet.has(m.id)),
-              )
-              .map((m) => (
-                <SelectItem key={m.id} value={m.id} data-testid={`enable-module-option-${m.id}`}>
-                  {m.name}
-                </SelectItem>
-              ))}
-            {/* A base with no instances yet gets a plain "<Provider>" entry that
-                creates its `default` instance in one step. */}
-            {availableModules
-              .filter(
-                (m) => m.instanceable !== false && !m.baseModuleId && !baseInstanceSet.has(m.id),
-              )
-              .map((m) => (
-                <SelectItem
-                  key={`${CREATE_DEFAULT_VALUE_PREFIX}${m.id}`}
-                  value={`${CREATE_DEFAULT_VALUE_PREFIX}${m.id}`}
-                  data-testid={`enable-module-default-${m.id}`}
-                >
-                  {m.name}
-                </SelectItem>
-              ))}
-            {/* Always offered (even when the base module is already enabled and
-                filtered out above) so adding more instances stays discoverable. */}
-            {availableModules
-              .filter((m) => m.instanceable !== false && !m.baseModuleId)
-              .map((m) => (
-                <SelectItem
-                  key={`${ADD_INSTANCE_VALUE_PREFIX}${m.id}`}
-                  value={`${ADD_INSTANCE_VALUE_PREFIX}${m.id}`}
-                  data-testid={`enable-module-add-instance-${m.id}`}
-                >
-                  {t('enableModuleAddInstance', { name: m.name })}
-                </SelectItem>
-              ))}
+            {pickerEntries.map((entry) => (
+              <SelectItem
+                key={entry.value}
+                value={entry.value}
+                data-testid={entry.testId}
+                label={entry.base.name}
+                aria-label={entry.hint ? `${entry.base.name}, ${entry.hint}` : entry.base.name}
+              >
+                {entry.base.name}
+                {entry.hint && (
+                  <span className="text-xs text-muted-foreground">
+                    <span aria-hidden="true">· </span>
+                    {entry.hint}
+                  </span>
+                )}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
         {addInstanceBase && (

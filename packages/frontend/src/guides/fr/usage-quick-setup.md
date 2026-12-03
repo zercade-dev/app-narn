@@ -7,7 +7,7 @@ Nouveau sur NARN ? Le parcours court ci-dessous vous mène de zéro à une tradu
 ## Le parcours court
 
 1. **Créez le mot de passe de votre coffre.** Vos clés de fournisseur sont chiffrées avec lui — voir le guide [Coffre de credentials](guide:usage-vault). Sur la version cloud, les étapes 1 et 2 se font ensemble sur la page du coffre.
-2. **Ajoutez une clé gratuite.** Une clé Google AI est le moyen le plus simple de démarrer — obtenez-en une sur [aistudio.google.com/apikey](https://aistudio.google.com/apikey), ou choisissez **Utiliser mon propre fournisseur**. [NARN Freeway](guide:usage-freeway) choisit ensuite des modèles gratuits pour vous.
+2. **Ajoutez une clé gratuite.** Une clé API Gemini est le moyen le plus simple de démarrer — obtenez-en une sur [aistudio.google.com/apikey](https://aistudio.google.com/apikey), ou choisissez **Utiliser mon propre fournisseur**. [NARN Freeway](guide:usage-freeway) choisit ensuite des modèles gratuits pour vous.
 3. **Créez un projet et importez votre texte.** Créez un projet, puis dans l’onglet **Données** choisissez la langue source et les langues cibles, et utilisez **Importer CSV**.
 4. **Traduisez.** Dans **Traductions**, sélectionnez toutes les entrées et cliquez sur **Traduire**. NARN Freeway choisit des modèles gratuits pour vous ; suivez la progression dans **Activité**.
 5. **Exportez.** Téléchargez le fichier traduit depuis le projet.
@@ -20,7 +20,7 @@ Ces étapes se trouvent en **mode Avancé** et améliorent la qualité ou vous d
 
 ## Ajouter d’autres fournisseurs et identifiants
 
-1. Ouvrez **Configuration globale** et **activez un module** pour chaque fournisseur souhaité (Anthropic, OpenAI, DeepL, et ainsi de suite) depuis la liste **Activer un module** — DeepL y figure sous son nom, tandis que les fournisseurs d’IA apparaissent sous la forme **Ajouter une autre instance de …**, qui crée la première instance du fournisseur. Un module peut avoir plusieurs **instances nommées** — utile pour deux configurations d’un même fournisseur avec des clés ou des réglages par défaut différents.
+1. Ouvrez **Configuration globale** et **activez un module** pour chaque fournisseur souhaité (Claude, OpenAI, DeepL, et ainsi de suite) depuis la liste **Activer un module**, qui affiche chaque fournisseur une seule fois. Choisir un fournisseur le configure, ou réactive son instance si vous l’avez désactivée. Un module peut avoir plusieurs **instances nommées** — utile pour deux configurations d’un même fournisseur avec des clés ou des réglages par défaut différents. Pour en ajouter une autre, choisissez un fournisseur que vous utilisez déjà (marqué *ajouter une autre*) ou cliquez sur **Ajouter une instance** (+) sur sa carte.
 2. Les identifiants de fournisseur sont stockés dans le **coffre de credentials** chiffré — configurez-le à la première utilisation et déverrouillez-le une fois par session. Voir le guide *Coffre de credentials* pour son fonctionnement.
 3. Choisissez un **modèle** (et un **effort de raisonnement** optionnel) par module ou instance. Les modèles moins chers traduisent moins bien, attendez-vous donc à quelques essais avant de trouver votre équilibre. Surveillez l’**effort de raisonnement** — sur les modèles à raisonnement, il peut multiplier rapidement la facturation.
 
@@ -45,7 +45,7 @@ Enrichissez vos glossaires avant une traduction en masse : ajoutez des termes m
 Avant une exécution de traduction complète, utilisez l’onglet **Comparer** pour régler une langue que vous pouvez juger vous-même :
 
 - Affinez le **contexte** de chaque entrée (personnage, ton, notes) et ses glossaires jusqu’à ce que la traduction sonne juste. Le contexte est stocké par entrée, pas par langue, donc le travail se répercute automatiquement sur toutes les autres langues.
-- Comme vous itérez entrée par entrée, un modèle bon marché ou gratuit convient très bien ici — par exemple une clé Gemini gratuite (voir le guide *Google AI (Gemini)*), ajoutée comme sa propre **instance de module** avec le routage pointé temporairement dessus. Le palier gratuit a un plafond quotidien, préférez donc des requêtes groupées.
+- Comme vous itérez entrée par entrée, un modèle bon marché ou gratuit convient très bien ici — par exemple une clé Gemini gratuite (voir le guide *Gemini*), ajoutée comme sa propre **instance de module** avec le routage pointé temporairement dessus. Le palier gratuit a un plafond quotidien, préférez donc des requêtes groupées.
 - Satisfait des résultats ? Traduisez le lot complet une fois avec les mêmes réglages pour confirmer que ça tient en masse.
 
 ## Traduire en masse

@@ -1,4 +1,4 @@
-# Modul Anthropic (Claude)
+# Modul Claude
 
 ## Ringkasan
 
@@ -15,7 +15,7 @@ sandi.
 1. Buka **Konfigurasi Global** dari bilah sisi.
 2. Jika Anda belum menyiapkan brankasnya, buat dulu: pilih kata sandi
    brankas (yang akan Anda pakai lagi setiap sesi) lalu buka kuncinya.
-3. Di bagian **Aktifkan sebuah modul**, pilih **Anthropic (Claude)**. Jika
+3. Di bagian **Aktifkan sebuah modul**, pilih **Claude**. Jika
    kunci yang diperlukan belum ada, editor brankas otomatis terbuka pada
    kunci yang tepat — jika tidak, klik **Kelola brankas kredensial**.
 4. Di editor brankas, tambahkan kredensial: pilih kunci `ANTHROPIC_API_KEY`,

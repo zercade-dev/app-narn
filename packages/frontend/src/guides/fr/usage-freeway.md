@@ -18,7 +18,7 @@ Deux conditions d'abord : au moins un fournisseur gratuit doit avoir sa clé enr
 
 Freeway puise dans les offres gratuites des fournisseurs que vous avez déjà configurés en modules. Aujourd'hui, il sait utiliser :
 
-* **Google AI (Gemini)** — la plus grosse allocation gratuite, et la source de la plupart des modèles les plus solides du pool.
+* **Gemini** — la plus grosse allocation gratuite, et la source de la plupart des modèles les plus solides du pool.
 * **Groq** — rapide, avec un nombre de requêtes quotidien généreux.
 * **OpenRouter** — les modèles gratuits qu'il héberge.
 * **DeepL** — l'allocation mensuelle de caractères de son offre gratuite, pour la traduction automatique classique.

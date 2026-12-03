@@ -17,7 +17,7 @@ Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo m�
 
 ## Chạy nhiều điểm cuối bằng các thực thể
 
-Generic AI hỗ trợ **thực thể có tên riêng**, nên bạn có thể đăng ký nhiều điểm cuối cùng lúc (ví dụ một nhà cung cấp đám mây và một máy chủ cục bộ). Dùng **Thêm một thực thể Generic AI nữa…** ở Cấu hình chung. Mỗi thực thể có khóa kho bảo mật dẫn xuất riêng — ví dụ `GENERIC_API_KEY__MY-OLLAMA` — mà bạn điền trong cùng trình soạn kho bảo mật đó.
+Generic AI hỗ trợ **thực thể có tên riêng**, nên bạn có thể đăng ký nhiều điểm cuối cùng lúc (ví dụ một nhà cung cấp đám mây và một máy chủ cục bộ). Sau khi đã thiết lập Generic AI, hãy chọn lại nó trong danh sách **Bật một mô-đun** ở Cấu hình chung (có ghi *thêm một cái nữa*), hoặc nhấp **Thêm thực thể** (+) trên thẻ của nó. Mỗi thực thể có khóa kho bảo mật dẫn xuất riêng — ví dụ `GENERIC_API_KEY__MY-OLLAMA` — mà bạn điền trong cùng trình soạn kho bảo mật đó.
 
 ## Chọn điểm cuối và mô hình
 

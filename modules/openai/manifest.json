@@ -1,6 +1,6 @@
 {
   "id": "openai",
-  "name": "OpenAI (GPT)",
+  "name": "OpenAI",
   "version": "1.0.0",
   "entry": "./src/index.ts",
   "capabilities": ["translate", "batch"],

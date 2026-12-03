@@ -1,8 +1,8 @@
-# Google-AI-Modul (Gemini)
+# Gemini-Modul
 
 ## Übersicht
 
-Das **Google-AI**-Modul übersetzt mit den Gemini-Modellen von Google. Es braucht einen Google-AI-Studio-API-Schlüssel, gespeichert im Zugangsdaten-Tresor unter dem Schlüssel `GOOGLE_API_KEY`.
+Das **Gemini**-Modul übersetzt mit den Gemini-Modellen von Google. Es braucht einen Google-AI-Studio-API-Schlüssel, gespeichert im Zugangsdaten-Tresor unter dem Schlüssel `GOOGLE_API_KEY`.
 
 ## Schlüssel im Zugangsdaten-Tresor speichern
 
@@ -10,7 +10,7 @@ Zugangsdaten von Anbietern liegen in einem verschlüsselten **Zugangsdaten-Treso
 
 1. **Globale Konfiguration** in der Seitenleiste öffnen.
 2. Falls der Tresor noch nicht eingerichtet ist: einrichten — ein Tresor-Passwort wählen (das du in jeder Sitzung wiederverwendest) und entsperren.
-3. Unter **Modul aktivieren** **Google AI (Gemini)** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls auf **Zugangsdaten-Tresor verwalten** klicken.
+3. Unter **Modul aktivieren** **Gemini** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls auf **Zugangsdaten-Tresor verwalten** klicken.
 4. Im Tresor-Editor eine Zugangsdaten hinzufügen: den Schlüssel `GOOGLE_API_KEY` auswählen, den eigenen Schlüssel als Wert einfügen, das **Tresor-Passwort** eingeben und auf **Speichern** klicken.
 
 Zeigt eine Karte später *Tresor gesperrt*, vor dem Übersetzen auf **Tresor entsperren** klicken.

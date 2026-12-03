@@ -7,7 +7,7 @@ Baru di NARN? Jalur singkat di bawah membawa Anda dari nol hingga terjemahan yan
 ## Jalur singkat
 
 1. **Buat kata sandi brankas Anda.** Kunci penyedia Anda dienkripsi dengannya — lihat panduan [Brankas Kredensial](guide:usage-vault). Pada versi cloud, langkah 1 dan 2 dilakukan bersamaan di halaman brankas.
-2. **Tambahkan satu kunci gratis.** Kunci Google AI adalah awal yang paling mudah — dapatkan di [aistudio.google.com/apikey](https://aistudio.google.com/apikey), atau pilih **Gunakan penyedia saya sendiri**. [NARN Freeway](guide:usage-freeway) lalu memilihkan model gratis untuk Anda.
+2. **Tambahkan satu kunci gratis.** Kunci API Gemini adalah awal yang paling mudah — dapatkan di [aistudio.google.com/apikey](https://aistudio.google.com/apikey), atau pilih **Gunakan penyedia saya sendiri**. [NARN Freeway](guide:usage-freeway) lalu memilihkan model gratis untuk Anda.
 3. **Buat proyek dan impor teks Anda.** Buat proyek, lalu di tab **Data** pilih bahasa sumber dan bahasa tujuan terjemahan, dan gunakan **Impor CSV**.
 4. **Terjemahkan.** Di **Terjemahan**, pilih semua entri lalu klik **Terjemahkan**. NARN Freeway memilihkan model gratis untuk Anda; pantau kemajuan di **Aktivitas**.
 5. **Ekspor.** Unduh berkas terjemahan Anda dari proyek.
@@ -20,7 +20,7 @@ Langkah-langkah ini ada di **mode Lanjutan** dan meningkatkan kualitas atau memb
 
 ## Tambahkan penyedia dan kredensial lain
 
-1. Buka **Konfigurasi Global** dan **aktifkan sebuah modul** untuk setiap penyedia yang Anda inginkan (Anthropic, OpenAI, DeepL, dan sebagainya) dari daftar **Aktifkan sebuah modul** — DeepL tercantum dengan namanya, sedangkan penyedia AI muncul sebagai **Tambahkan instans … lagi…**, yang membuat instans pertama penyedia itu. Sebuah modul bisa memiliki beberapa **instans bernama** — berguna untuk dua konfigurasi dari penyedia yang sama dengan kunci atau bawaan yang berbeda.
+1. Buka **Konfigurasi Global** dan **aktifkan sebuah modul** untuk setiap penyedia yang Anda inginkan (Claude, OpenAI, DeepL, dan sebagainya) dari daftar **Aktifkan sebuah modul**, yang menampilkan setiap penyedia satu kali saja. Memilih penyedia akan menyiapkannya, atau mengaktifkan kembali instansnya jika sebelumnya Anda nonaktifkan. Sebuah modul bisa memiliki beberapa **instans bernama** — berguna untuk dua konfigurasi dari penyedia yang sama dengan kunci atau bawaan yang berbeda. Untuk menambah instans, pilih penyedia yang sudah Anda pakai (bertanda *tambah lagi*) atau klik **Tambah instans** (+) pada kartunya.
 2. Kredensial penyedia disimpan dalam **brankas kredensial** terenkripsi —
    siapkan saat pertama kali dipakai dan buka kuncinya sekali per sesi.
    Lihat panduan *Brankas Kredensial* untuk cara kerjanya.
@@ -78,7 +78,7 @@ menyempurnakan satu bahasa yang bisa Anda nilai sendiri:
   bahasa lain.
 - Karena Anda menyempurnakan entri demi entri, model murah atau gratis
   sudah cukup di sini — misalnya kunci Gemini gratis (lihat panduan
-  *Google AI (Gemini)*), ditambahkan sebagai **instans modul**-nya sendiri
+  *Gemini*), ditambahkan sebagai **instans modul**-nya sendiri
   dengan penyaluran diarahkan ke sana untuk sementara. Tingkat gratisnya
   punya batas harian, jadi lebih baik kelompokkan permintaannya.
 - Puas dengan hasilnya? Terjemahkan seluruh batch sekali dengan pengaturan

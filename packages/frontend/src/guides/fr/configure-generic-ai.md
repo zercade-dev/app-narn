@@ -17,7 +17,7 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 
 ## Faire fonctionner plusieurs points d’accès avec des instances
 
-Generic AI prend en charge les **instances nommées**, ce qui vous permet d’enregistrer plusieurs points d’accès côte à côte (par exemple un fournisseur cloud et un serveur local). Utilisez **Ajouter une autre instance de Generic AI** dans Configuration globale. Chaque instance obtient sa propre clé de coffre dérivée — par exemple `GENERIC_API_KEY__MY-OLLAMA` — que vous renseignez dans le même éditeur du coffre.
+Generic AI prend en charge les **instances nommées**, ce qui vous permet d’enregistrer plusieurs points d’accès côte à côte (par exemple un fournisseur cloud et un serveur local). Une fois Generic AI configuré, choisissez-le à nouveau dans la liste **Activer un module** de Configuration globale (marqué *ajouter une autre*), ou cliquez sur **Ajouter une instance** (+) sur sa carte. Chaque instance obtient sa propre clé de coffre dérivée — par exemple `GENERIC_API_KEY__MY-OLLAMA` — que vous renseignez dans le même éditeur du coffre.
 
 ## Choisir le point d’accès et le modèle
 

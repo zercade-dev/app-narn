@@ -106,7 +106,7 @@
   "enableModuleSelectLabel": "モジュールを有効化",
   "enableModuleHelp": "プロジェクト全体で使うAIまたは翻訳のプロバイダーを追加します。",
   "enableModulePlaceholder": "有効にするモジュールを選択…",
-  "enableModuleAddInstance": "{{name}}のインスタンスをもう1つ追加…",
+  "enableModuleAddAnotherHint": "もう1つ追加",
   "module": {
     "selectProjectFirst": "先にプロジェクトを選択してください",
     "inheritGlobal": "グローバル設定を継承",

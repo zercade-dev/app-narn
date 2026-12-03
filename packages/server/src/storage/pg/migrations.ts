@@ -1228,4 +1228,28 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
        end $$`,
     ],
   },
+  {
+    // Providers renamed to their official product names (Claude, Gemini,
+    // OpenAI). Instance display names are stored, so instances created under
+    // the old names keep them. This renames only names the user never
+    // customised: the exact old name, or the generated "<old name> (<slug>)"
+    // form, whose suffix is kept. module_instances has FORCE row level
+    // security and migrations run as the owner with no tenant GUC set, so FORCE
+    // is toggled off for the update and restored (as in 0019). Idempotent: a
+    // re-run matches no rows.
+    name: '0033_official_provider_names',
+    statements: [
+      `alter table module_instances no force row level security`,
+      `update module_instances mi
+         set display_name = v.new_name || substr(mi.display_name, length(v.old_name) + 1)
+         from (values ('anthropic', 'Anthropic (Claude)', 'Claude'),
+                      ('google', 'Google AI (Gemini)', 'Gemini'),
+                      ('openai', 'OpenAI (GPT)', 'OpenAI')) as v(base_module_id, old_name, new_name)
+         where mi.base_module_id = v.base_module_id
+           and (mi.display_name = v.old_name
+                or (left(mi.display_name, length(v.old_name) + 2) = v.old_name || ' ('
+                    and right(mi.display_name, 1) = ')'))`,
+      `alter table module_instances force row level security`,
+    ],
+  },
 ];

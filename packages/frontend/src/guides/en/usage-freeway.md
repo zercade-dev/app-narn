@@ -18,7 +18,7 @@ Two things have to be in place first: at least one free provider needs a key sto
 
 Freeway draws on the free tiers of providers you have already configured as modules. Today it knows how to use:
 
-* **Google AI (Gemini)** — the largest free allowance, and the source of most of the pool's strongest models.
+* **Gemini** — the largest free allowance, and the source of most of the pool's strongest models.
 * **Groq** — fast, with a generous daily request count.
 * **OpenRouter** — the free models it hosts.
 * **DeepL** — its free plan's monthly character allowance, for classical machine translation.

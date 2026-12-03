@@ -118,7 +118,7 @@
   "enableModuleSelectLabel": "Включить модуль",
   "enableModuleHelp": "Добавьте поставщика ИИ или сервиса перевода для использования во всех проектах.",
   "enableModulePlaceholder": "Выберите модуль для включения…",
-  "enableModuleAddInstance": "Добавить еще один экземпляр {{name}}…",
+  "enableModuleAddAnotherHint": "добавить еще один",
   "module": {
     "selectProjectFirst": "Сначала выберите проект",
     "inheritGlobal": "Наследовать из глобальной конфигурации",

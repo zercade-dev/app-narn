@@ -17,7 +17,7 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 
 ## Örneklerle birden fazla uç nokta çalıştırma
 
-Generic AI, **adlandırılmış örnekleri** destekler; böylece birkaç uç noktayı (örneğin bir bulut sağlayıcısı ve bir yerel sunucu) yan yana kaydedebilirsiniz. Genel yapılandırmada **Başka bir Generic AI örneği ekle…** seçeneğini kullanın. Her örnek kendi türetilmiş kasa anahtarını alır — örneğin `GENERIC_API_KEY__MY-OLLAMA` — bunu da aynı kasa düzenleyicisinde doldurursunuz.
+Generic AI, **adlandırılmış örnekleri** destekler; böylece birkaç uç noktayı (örneğin bir bulut sağlayıcısı ve bir yerel sunucu) yan yana kaydedebilirsiniz. Generic AI kurulduktan sonra Genel yapılandırmadaki **Bir modül etkinleştir** listesinden onu yeniden seçin (*bir tane daha ekle* işaretli) ya da kartındaki **Örnek ekle** (+) düğmesine tıklayın. Her örnek kendi türetilmiş kasa anahtarını alır — örneğin `GENERIC_API_KEY__MY-OLLAMA` — bunu da aynı kasa düzenleyicisinde doldurursunuz.
 
 ## Uç nokta ve model seçimi
 

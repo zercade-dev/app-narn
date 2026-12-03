@@ -7,7 +7,7 @@ New to NARN? The short path below takes you from nothing to an exported translat
 ## The short path
 
 1. **Create your vault password.** Your provider keys are encrypted with it — see the [Credential Vault](guide:usage-vault) guide. On the cloud version, steps 1 and 2 happen together on the vault page.
-2. **Add one free key.** A Google AI key is the easiest start — get one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey), or choose **Use my own provider**. [NARN Freeway](guide:usage-freeway) then picks free models for you.
+2. **Add one free key.** A Gemini API key is the easiest start — get one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey), or choose **Use my own provider**. [NARN Freeway](guide:usage-freeway) then picks free models for you.
 3. **Create a project and import your text.** Create a project, then in the **Data** tab choose the source language and the languages to translate into, and use **Import CSV**.
 4. **Translate.** In **Translations**, select all entries and click **Translate**. NARN Freeway picks free models for you; follow progress in **Activity**.
 5. **Export.** Download your translated file from the project.
@@ -20,7 +20,7 @@ These steps live in **Advanced mode** and improve quality or give you finer cont
 
 ## Add more providers and credentials
 
-1. Open **Global Config** and **enable a module** for each provider you want (Anthropic, OpenAI, DeepL, and so on) from the **Enable a module** list — DeepL is listed by name, while the AI providers appear as **Add another … instance…**, which creates the provider's first instance. A module can have several **named instances** — useful for two configs of the same provider with different keys or defaults.
+1. Open **Global Config** and **enable a module** for each provider you want (Claude, OpenAI, DeepL, and so on) from the **Enable a module** list, which shows each provider once. Picking a provider sets it up, or turns its instance back on if you switched it off. A module can have several **named instances** — useful for two configs of the same provider with different keys or defaults. To add another, pick a provider you already use (marked *add another*) or click **Add instance** (+) on its card.
 2. Provider credentials are stored in the encrypted **credential vault** — set it up on first use and unlock it once per session. See the *Credential Vault* guide for how it works.
 3. Pick a **model** (and optional **reasoning effort**) per module or instance. Cheaper models translate worse, so expect some trial and error to find your sweet spot. Watch **reasoning effort** — on thinking models it can multiply billing quickly.
 
@@ -45,7 +45,7 @@ Grow your glossaries before bulk translation: add terms manually, run **Generate
 Before a full translation run, use the **Compare** tab to dial in one language you can personally judge:
 
 - Refine each entry's **context** (character, tone, notes) and glossaries until the translation reads right. Context is stored per entry, not per language, so the work carries over to every other language automatically.
-- Since you're iterating entry by entry, a cheap or free model is fine here — for example a free Gemini key (see the *Google AI (Gemini)* guide), added as its own **module instance** with routing pointed at it temporarily. The free tier has a daily cap, so prefer grouped requests.
+- Since you're iterating entry by entry, a cheap or free model is fine here — for example a free Gemini key (see the *Gemini* guide), added as its own **module instance** with routing pointed at it temporarily. The free tier has a daily cap, so prefer grouped requests.
 - Happy with the results? Translate the full batch once with the same settings to confirm it holds up in bulk.
 
 ## Translate in bulk
