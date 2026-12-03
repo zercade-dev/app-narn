@@ -40,6 +40,7 @@ audit-report.json
 # ----------------------------------------------------------------------------
 # Encrypted credential vault (VAULT_FILE, AES-256-GCM module API keys)
 .translator-vault.json
+.translator-vault/
 # Workspace-wide module config (GLOBAL_CONFIG_FILE)
 global-config.json
 # Project data dir (PROJECTS_ROOT) and the auto-snapshot backups inside it
