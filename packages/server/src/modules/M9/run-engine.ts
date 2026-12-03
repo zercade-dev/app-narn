@@ -65,7 +65,10 @@ import type { JobGroup } from '../M32/types.js';
 import {
   abortableSleep,
   isAbortError,
+  isAuthError,
   isRateLimitError,
+  isTransientProviderFailure,
+  providerRetryHintMs,
   rateLimitCooldownMs,
   withRateLimitRetry,
 } from './errors.js';
@@ -225,6 +228,65 @@ export const FREEWAY_MINUTE_WAIT_CAP_MS = 90_000;
 const FREEWAY_MINUTE_WAIT_MARGIN_MS = 1_000;
 
 /**
+ * How long a Freeway bucket that answered with a passing overload (a 503, "high
+ * demand", "overloaded") is set aside, so the batch's re-selection looks past
+ * it. The same first rung the translate engine cools a passing fault for: long
+ * enough not to hammer a model that just said it is busy, short enough that a
+ * one-off blip never sidelines it for longer than a minute. Repeat strikes
+ * climb the bucket source's transient ladder on their own.
+ */
+export const FREEWAY_OVERLOAD_COOLDOWN_MS = 60_000;
+
+/**
+ * The waits before each in-place re-send of a Freeway batch that hit a passing
+ * overload and had no sibling bucket to move to. Its length is the bound: once
+ * these are spent, the overloaded items fail as they always did.
+ */
+export const FREEWAY_OVERLOAD_RETRY_DELAYS_MS: readonly number[] = [2_000, 5_000];
+
+/** Longest a provider's own "retry in Ns" may stretch one of those waits. */
+const FREEWAY_OVERLOAD_RETRY_MAX_DELAY_MS = 30_000;
+
+/**
+ * Whether a Freeway dispatch failure (a thrown error or a per-item `error`
+ * string) is a passing provider overload worth moving or re-sending for. Rate
+ * limits and auth failures are claimed first, as the transient classifier's
+ * precedence contract requires; a retired model and a timeout are not passing
+ * faults there either.
+ */
+export function isFreewayOverload(err: unknown): boolean {
+  return !isRateLimitError(err) && !isAuthError(err) && isTransientProviderFailure(err);
+}
+
+/** Matching key of a run item or result: its entry and, when it has one, its language. */
+function itemKey(key: { entryId: string; targetLanguage?: string }): string {
+  return `${key.entryId}\0${key.targetLanguage ?? ''}`;
+}
+
+/**
+ * The `(entryId, targetLanguage?)` a result answers, read from the fields every
+ * background engine's result type carries. `undefined` when the result has no
+ * string `entryId`, which leaves it out of any per-item retry.
+ */
+function defaultResultKey(
+  result: unknown,
+): { entryId: string; targetLanguage?: string } | undefined {
+  if (typeof result !== 'object' || result === null) return undefined;
+  const r = result as { entryId?: unknown; targetLanguage?: unknown };
+  if (typeof r.entryId !== 'string') return undefined;
+  return typeof r.targetLanguage === 'string'
+    ? { entryId: r.entryId, targetLanguage: r.targetLanguage }
+    : { entryId: r.entryId };
+}
+
+/** The per-item `error` string a result carries, if any. */
+function defaultResultError(result: unknown): string | undefined {
+  if (typeof result !== 'object' || result === null) return undefined;
+  const error = (result as { error?: unknown }).error;
+  return typeof error === 'string' && error !== '' ? error : undefined;
+}
+
+/**
  * The free-tier bucket a background run spends against, plus the bucket-source
  * context to reach it with.
  *
@@ -250,12 +312,26 @@ export interface RunBatchOptions<TItem, TResult> {
   moduleId: string;
   batch: TItem[];
   dispatchOptions: BatchDispatchOptions | undefined;
-  /** Invokes the provider for the batch (judge / reviewSource). */
-  call: (signal: AbortSignal | undefined) => Promise<TResult[]>;
+  /**
+   * Invokes the provider for `items` (judge / reviewSource / translate).
+   * `items` is the whole batch, except on a Freeway re-send after a passing
+   * overload, when it is only the items whose results came back overloaded.
+   * An engine that ignores it re-sends the whole batch; only the results for
+   * the items being retried are kept from that call.
+   */
+  call: (signal: AbortSignal | undefined, items: TItem[]) => Promise<TResult[]>;
   /** The (entryId, targetLanguage?) key recorded when the whole batch fails. */
   failureKey: (item: TItem) => { entryId: string; targetLanguage?: string };
   /** The per-result usage to fold (e.g. `(r) => r.usage`). */
   usageOf: (result: TResult) => TranslationUsage | undefined;
+  /**
+   * The (entryId, targetLanguage?) a result answers, matched against
+   * {@link failureKey} to find which item an overloaded result belongs to on a
+   * Freeway batch. Defaults to the result's own `entryId`/`targetLanguage`.
+   */
+  resultKey?: (result: TResult) => { entryId: string; targetLanguage?: string } | undefined;
+  /** The per-item error a result carries. Defaults to the result's own `error`. */
+  resultError?: (result: TResult) => string | undefined;
   /**
    * Set when the run is bound to a free-tier bucket: every provider call this
    * batch makes is debited against that bucket's quota ledger.
@@ -917,6 +993,14 @@ export abstract class BackgroundRunEngine<TRecord> {
       // run: nothing is persisted, no run state changes, the batch never
       // leaves the queue, and its total wait can never exceed one cap.
       let paused = false;
+      // A Freeway batch that hits a passing overload re-sends only the items it
+      // still owes: `pending` narrows to them, `settledResults` holds what the
+      // earlier attempts answered, and `discardedUsages` the usage of results a
+      // later attempt replaced, so the run's totals still count every call made.
+      let pending = batch;
+      const settledResults: TResult[] = [];
+      const discardedUsages: (TranslationUsage | undefined)[] = [];
+      let overloadRetries = 0;
       for (let hop = 0; ; hop++) {
         try {
           // A provider the workspace disabled for Freeway while this run was
@@ -1057,7 +1141,7 @@ export abstract class BackgroundRunEngine<TRecord> {
                   // The deadline-aware signal, not the plain cancel signal:
                   // this is the outbound dispatch the run's remaining budget
                   // has to bound.
-                  () => opts.call(dispatchSignal),
+                  () => opts.call(dispatchSignal, pending),
                   (settledCalls) => {
                     calls = settledCalls;
                   },
@@ -1121,6 +1205,36 @@ export abstract class BackgroundRunEngine<TRecord> {
                 }),
             },
           );
+          if (binding) {
+            const split = this.splitOverloaded(opts, pending, pending !== batch, results);
+            discardedUsages.push(...split.dropped.map(opts.usageOf));
+            if (split.retryItems.length > 0) {
+              // Every item overloaded is the bucket failing, as a thrown 503
+              // is; only some is the model answering, so nothing is cooled.
+              const outcome = await this.handleFreewayOverload(
+                runId,
+                binding,
+                new Error(split.error),
+                split.kept.length === 0,
+                hop,
+                overloadRetries,
+                opts.freewayReroute,
+                status,
+                signal,
+                dispatchSignal,
+              );
+              if (outcome === 'cancelled') return;
+              if (outcome) {
+                settledResults.push(...split.kept);
+                discardedUsages.push(...split.overloaded.map(opts.usageOf));
+                pending = split.retryItems;
+                binding = outcome.binding;
+                if (outcome.inPlace) overloadRetries++;
+                continue;
+              }
+            }
+            results = [...settledResults, ...split.answered];
+          }
           break;
         } catch (err) {
           // A deadline abort is NOT a cancel, and must not take the silent
@@ -1134,11 +1248,14 @@ export abstract class BackgroundRunEngine<TRecord> {
           // and stop: no re-route, no pause, nothing that would spend time the
           // run no longer has.
           if (deadlineFired()) {
-            for (const item of batch) {
+            for (const item of pending) {
               this.recordFailure(status, opts.failureKey(item), RUN_TIMED_OUT_MESSAGE, 'timeout');
             }
             this.logger.warn(`${this.logPrefix}:batch-timed-out`, { runId, moduleId });
-            return;
+            // Items an earlier overload attempt already answered keep their results.
+            if (settledResults.length === 0) return;
+            results = settledResults;
+            break;
           }
           if (isAbortError(err) || signal?.aborted) return;
           // A free-tier bucket that rate-limited us through every retry is out of
@@ -1159,6 +1276,30 @@ export abstract class BackgroundRunEngine<TRecord> {
             );
             if (next) {
               binding = next;
+              continue;
+            }
+          }
+          // A passing overload (503, "high demand") is the same signal for a
+          // free-tier batch: set the busy bucket aside briefly, move to a
+          // sibling if one can serve, and otherwise re-send in place after a
+          // short, bounded backoff rather than failing on a one-off spike.
+          if (binding && isFreewayOverload(err)) {
+            const outcome = await this.handleFreewayOverload(
+              runId,
+              binding,
+              err,
+              true,
+              hop,
+              overloadRetries,
+              opts.freewayReroute,
+              status,
+              signal,
+              dispatchSignal,
+            );
+            if (outcome === 'cancelled') return;
+            if (outcome) {
+              binding = outcome.binding;
+              if (outcome.inPlace) overloadRetries++;
               continue;
             }
           }
@@ -1191,7 +1332,7 @@ export abstract class BackgroundRunEngine<TRecord> {
           // detectable and would slip past the pattern stripper alone.
           const message = sanitizeLogObject({ m: toErrorMessage(err) }).m;
           const code = classifyFailure(err);
-          for (const item of batch) {
+          for (const item of pending) {
             this.recordFailure(status, opts.failureKey(item), message, code);
           }
           this.logger.warn(`${this.logPrefix}:batch-failed`, {
@@ -1200,11 +1341,14 @@ export abstract class BackgroundRunEngine<TRecord> {
             error: message,
             code,
           });
-          return;
+          // Items an earlier overload attempt already answered keep their results.
+          if (settledResults.length === 0) return;
+          results = settledResults;
+          break;
         }
       }
 
-      accumulateUsage(status, moduleId, results.map(opts.usageOf), {
+      accumulateUsage(status, moduleId, [...results.map(opts.usageOf), ...discardedUsages], {
         freeway: binding !== undefined,
       });
 
@@ -1337,7 +1481,8 @@ export abstract class BackgroundRunEngine<TRecord> {
   private async tryFreewayReroute(
     runId: string,
     from: string,
-    reason: 'rate-limit' | 'minute-gate' | 'minute-wait' | 'provider-disabled',
+    reason:
+      'rate-limit' | 'minute-gate' | 'minute-wait' | 'provider-disabled' | 'provider-overload',
     reroute: () => Promise<FreewayBatchBinding | undefined>,
   ): Promise<FreewayBatchBinding | undefined> {
     let next: FreewayBatchBinding | undefined;
@@ -1364,6 +1509,146 @@ export abstract class BackgroundRunEngine<TRecord> {
       reason,
     });
     return next;
+  }
+
+  /**
+   * Answer a passing overload on a Freeway batch. A bucket-shaped one (the
+   * dispatch threw, or every item came back overloaded) cools the bucket for
+   * {@link FREEWAY_OVERLOAD_COOLDOWN_MS} so the re-selection looks past it.
+   * Then the batch takes its one re-route hop if it still has it and a
+   * sibling can serve; otherwise it re-sends in place after the next of
+   * {@link FREEWAY_OVERLOAD_RETRY_DELAYS_MS}, stretched to the provider's own
+   * retry hint when it gave one.
+   *
+   * Returns the binding to dispatch against next, `'cancelled'` when the run
+   * was cancelled during the wait, or `undefined` once the retries are spent,
+   * which leaves the caller to fail the overloaded items as before.
+   */
+  private async handleFreewayOverload(
+    runId: string,
+    binding: FreewayBatchBinding,
+    err: unknown,
+    bucketShaped: boolean,
+    hop: number,
+    overloadRetries: number,
+    reroute: (() => Promise<FreewayBatchBinding | undefined>) | undefined,
+    status: RunStatus,
+    signal: AbortSignal | undefined,
+    dispatchSignal: AbortSignal,
+  ): Promise<{ binding: FreewayBatchBinding; inPlace: boolean } | 'cancelled' | undefined> {
+    if (bucketShaped) await this.coolFreewayBucketForOverload(binding, err);
+    if (hop === 0 && reroute) {
+      const next = await this.tryFreewayReroute(
+        runId,
+        binding.bucketKey,
+        'provider-overload',
+        reroute,
+      );
+      if (next) return { binding: next, inPlace: false };
+    }
+    const base = FREEWAY_OVERLOAD_RETRY_DELAYS_MS[overloadRetries];
+    if (base === undefined) return undefined;
+    const hint = Math.min(providerRetryHintMs(err) ?? 0, FREEWAY_OVERLOAD_RETRY_MAX_DELAY_MS);
+    const delayMs = Math.max(base, hint);
+    this.logger.info(`${this.logPrefix}:freeway-overload-retry`, {
+      runId,
+      bucketKey: binding.bucketKey,
+      attempt: overloadRetries + 1,
+      delayMs,
+    });
+    // The deadline-aware signal: a run out of time must not sit out the wait.
+    // The next dispatch sees the abort and takes the timed-out path.
+    await abortableSleep(delayMs, dispatchSignal);
+    if (signal?.aborted || (status.status as RunStatusCode) === RunStatusCode.Cancelled) {
+      return 'cancelled';
+    }
+    return { binding, inPlace: true };
+  }
+
+  /**
+   * Split one Freeway attempt's results into the ones to keep and the
+   * overloaded ones to re-send, mapping each of those back to its item.
+   * `narrowed` marks a re-send of a subset: results for items it did not ask
+   * about (an engine that re-sent the whole batch) are dropped, so an item
+   * already answered is never answered twice. `answered` is everything not
+   * dropped, in the order the module returned it.
+   */
+  private splitOverloaded<TItem, TResult>(
+    opts: RunBatchOptions<TItem, TResult>,
+    pending: TItem[],
+    narrowed: boolean,
+    results: TResult[],
+  ): {
+    answered: TResult[];
+    kept: TResult[];
+    overloaded: TResult[];
+    dropped: TResult[];
+    retryItems: TItem[];
+    error: string;
+  } {
+    const keyOf = opts.resultKey ?? defaultResultKey;
+    const errorOf = opts.resultError ?? defaultResultError;
+    const pendingByKey = new Map(pending.map((item) => [itemKey(opts.failureKey(item)), item]));
+    const queued = new Set<string>();
+    const split = {
+      answered: [] as TResult[],
+      kept: [] as TResult[],
+      overloaded: [] as TResult[],
+      dropped: [] as TResult[],
+      retryItems: [] as TItem[],
+      error: '',
+    };
+    for (const result of results) {
+      const key = keyOf(result);
+      const k = key ? itemKey(key) : undefined;
+      const item = k !== undefined ? pendingByKey.get(k) : undefined;
+      if (narrowed && item === undefined) {
+        split.dropped.push(result);
+        continue;
+      }
+      split.answered.push(result);
+      const error = errorOf(result);
+      if (item !== undefined && error && !queued.has(k!) && isFreewayOverload(error)) {
+        queued.add(k!);
+        split.overloaded.push(result);
+        split.retryItems.push(item);
+        if (split.error === '') split.error = error;
+      } else {
+        split.kept.push(result);
+      }
+    }
+    return split;
+  }
+
+  /**
+   * Cool a bucket that answered with a passing overload: bucket scope only (a
+   * busy model says nothing about its pool siblings), the short transient rung,
+   * never sooner than the provider asked. Never fails the batch.
+   */
+  private async coolFreewayBucketForOverload(
+    binding: FreewayBatchBinding,
+    err: unknown,
+  ): Promise<void> {
+    try {
+      await coolBucket(
+        binding.bucketKey,
+        Date.now(),
+        FREEWAY_OVERLOAD_COOLDOWN_MS,
+        binding.deps,
+        'bucket',
+        {
+          escalateOnFlap: true,
+          transient: true,
+          minCooldownMs: providerRetryHintMs(err),
+          reason: 'provider-error',
+        },
+      );
+    } catch (writeErr) {
+      this.logger.warn(`${this.logPrefix}:freeway-ledger-write-failed`, {
+        bucketKey: binding.bucketKey,
+        error: toErrorMessage(writeErr),
+      });
+    }
   }
 
   /**
