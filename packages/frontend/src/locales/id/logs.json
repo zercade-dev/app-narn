@@ -160,7 +160,10 @@
     "detected": "Ditemukan {{count}} entri yang sudah tidak ada di berkas sumber.",
     "detected_other": "Ditemukan {{count}} entri yang sudah tidak ada di berkas sumber.",
     "linked": "Sebuah entri yatim dihubungkan.",
-    "deleted": "Sebuah entri yatim dihapus."
+    "deleted": "Sebuah entri yatim dihapus.",
+    "accepted": "Sebuah entri yatim diterima.",
+    "acceptFailed": "Sebuah entri yatim tidak bisa diterima.",
+    "reviewPatchedNotStarted": "Tinjauan AI atas terjemahan yang angkanya diganti tidak bisa dimulai."
   },
   "tm": {
     "cleared": "Memori terjemahan dikosongkan.",

@@ -179,7 +179,10 @@
     "detected_one": "{{count}} Eintrag gefunden, der nicht mehr in der Quelldatei enthalten ist.",
     "detected_other": "{{count}} Einträge gefunden, die nicht mehr in der Quelldatei enthalten sind.",
     "linked": "Ein verwaister Eintrag wurde neu verknüpft.",
-    "deleted": "Ein verwaister Eintrag wurde gelöscht."
+    "deleted": "Ein verwaister Eintrag wurde gelöscht.",
+    "accepted": "Ein verwaister Eintrag wurde angenommen.",
+    "acceptFailed": "Ein verwaister Eintrag konnte nicht angenommen werden.",
+    "reviewPatchedNotStarted": "Das KI-Review für die angepassten Übersetzungen konnte nicht gestartet werden."
   },
   "tm": {
     "cleared": "Translation Memory geleert.",

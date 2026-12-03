@@ -160,7 +160,10 @@
     "detected": "发现 {{count}} 个条目已不在源文件中。",
     "detected_other": "发现 {{count}} 个条目已不在源文件中。",
     "linked": "已关联一个孤立条目。",
-    "deleted": "已删除一个孤立条目。"
+    "deleted": "已删除一个孤立条目。",
+    "accepted": "已接受一个孤立条目。",
+    "acceptFailed": "无法接受一个孤立条目。",
+    "reviewPatchedNotStarted": "无法启动对已替换数字译文的 AI 审校。"
   },
   "tm": {
     "cleared": "翻译记忆库已清空。",

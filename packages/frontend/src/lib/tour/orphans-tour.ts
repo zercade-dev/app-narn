@@ -143,8 +143,8 @@ export function orphansTour(state: OrphansTourState): Tour {
       },
       // The page waits: a tab, project or Guide opened mid-way would race the import.
       { ...step('simulating', null, MANUAL), interactive: false },
-      // Shown, not offered: the practice orphan's Relink and Delete are what
-      // these steps explain, and the person must leave them alone here.
+      // Shown, not offered: the practice orphan's actions are what these steps
+      // explain, and the person must leave them alone here.
       {
         ...step('practice-row', 'orphan-practice-row', NEXT),
         navigate: TO_ORPHANS,

@@ -1228,6 +1228,17 @@ export const IDENTICAL_ALLOWLIST = {
     'longer reaches this entry; the entry covers the locales that legitimately keep the ' +
     'ASCII middle dot. A CJK locale reading the old reason would have kept "·" against its ' +
     'own typography rules, which is the opposite of what this entry is for.',
+  '*:orphans:detail.badgeLabel':
+    'Format string "{{language}}: {{verdict}}" for the accessible name of the Orphans ' +
+    'language badge — two placeholders and a separator, no word to translate. Locales whose ' +
+    'typography changes the separator (fr narrow space, CJK full-width colon) differ and do ' +
+    'not reach this entry.',
+  '*:orphans:detail.badgeLabelWithReason':
+    'Format string "{{language}}: {{verdict}}, {{reason}}" — placeholders and separators ' +
+    'only, the same class as orphans:detail.badgeLabel.',
+  '*:orphans:detail.badgeLabelWithHint':
+    'Format string "{{language}}: {{verdict}}. {{hint}}" — placeholders and separators ' +
+    'only, the same class as orphans:detail.badgeLabel.',
   // Guide topics titled with a product or feature name. Each is one or two
   // words, so no spaced locale can ever see them through MIN_WORDS, but they
   // clear MIN_UNSPACED_CHARS, so unspaced locales such as `ja` surface them —

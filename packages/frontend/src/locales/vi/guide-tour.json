@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Mục mồ côi",
       "what": "Các mục biến mất sau một lần nhập sau đó, được giữ lại cùng bản dịch.",
-      "why": "Không mất gì khi tệp của bạn thay đổi: liên kết lại hoặc xóa chúng."
+      "why": "Không mất gì khi tệp của bạn thay đổi: duyệt từng mục, rồi chấp nhận mục khớp hoặc xóa."
     },
     "backup": {
       "title": "Sao lưu",
@@ -536,12 +536,12 @@
     },
     "practice-row": {
       "title": "Mục mồ côi tập dượt của bạn",
-      "what": "Mục này giờ là mục mồ côi. Nó không còn hiện trong thẻ “Bản dịch”, và bản dịch của nó vẫn được giữ.",
-      "why": "Mục mồ côi xuất hiện ở đây sau một lần nhập “Thay thế toàn bộ”, để bạn quyết định xử lý từng mục."
+      "what": "Mục này giờ là mục mồ côi. Nó không còn hiện trong thẻ “Bản dịch”, và bản dịch của nó vẫn được giữ cùng với nó.",
+      "why": "Sau một lần nhập, mục mồ côi chờ trong hàng đợi này, được nhóm theo nội dung đã đổi, cho đến khi bạn quyết định xử lý từng mục."
     },
     "practice-options": {
       "title": "Bạn có thể làm gì với mục mồ côi",
-      "what": "“Liên kết lại” chuyển bản dịch của nó sang mục khác, ví dụ một mục chỉ được diễn đạt lại. “Xóa” loại bỏ nó vĩnh viễn.",
+      "what": "“Chấp nhận” chuyển bản dịch của nó sang mục mà nó đã trở thành: mỗi ngôn ngữ được thay số, lấy từ bản nháp AI hoặc chuyển sang nguyên văn, đúng như hàng của ngôn ngữ đó ghi. Nếu không có mục khớp, như ở đây, trước hết hãy chọn mục mà nó đã trở thành bằng “đổi”, rồi chấp nhận. “Xóa mục mồ côi” loại bỏ nó vĩnh viễn.",
       "why": "Đừng dùng chúng với mục này: hướng dẫn sẽ đưa nó trở lại ở bước tiếp theo."
     },
     "recover": {
@@ -556,19 +556,19 @@
     },
     "done": {
       "title": "Đó là mục mồ côi",
-      "what": "Mục mồ côi giữ các mục và bản dịch mà lần nhập gần nhất bỏ sót, cho đến khi bạn liên kết lại hoặc xóa chúng.",
+      "what": "Mục mồ côi giữ các mục và bản dịch mà lần nhập gần nhất bỏ sót, cho đến khi bạn chấp nhận hoặc xóa chúng.",
       "why": "Hãy xem thẻ này sau mỗi lần nhập “Thay thế toàn bộ”."
     },
     "explain-list": {
-      "title": "Danh sách mục mồ côi",
-      "what": "Mỗi mục mồ côi hiện văn bản nguồn và số bản dịch nó còn giữ.",
-      "absentWhat": "Dự án này hiện không có mục mồ côi. Khi một lần nhập bỏ sót mục, từng mục sẽ hiện ở đây cùng văn bản nguồn và số bản dịch nó còn giữ.",
-      "why": "Mục có nhiều bản dịch nhất đứng đầu: làm lại chúng tốn công nhất."
+      "title": "Hàng đợi mục mồ côi",
+      "what": "Mỗi mục mồ côi được ghép với mục mà nhiều khả năng nó đã trở thành và được nhóm theo nội dung đã đổi: “Chỉ đổi con số”, “Văn bản đã đổi” hoặc “Không có mục khớp”.",
+      "absentWhat": "Dự án này hiện không có mục mồ côi. Khi một lần nhập bỏ sót mục, từng mục sẽ hiện ở đây, được ghép với mục mà nhiều khả năng nó đã trở thành và được nhóm theo nội dung đã đổi.",
+      "why": "“Chỉ đổi con số” đứng đầu: các bản dịch này có thể được thay số giúp bạn. Trong mỗi nhóm, mục mồ côi có nhiều bản dịch nhất đứng trước."
     },
     "explain-options": {
-      "title": "Liên kết lại hoặc xóa",
-      "what": "“Liên kết lại” chuyển bản dịch của một mục mồ côi sang mục khác, ví dụ một mục chỉ được diễn đạt lại. “Xóa” loại bỏ nó vĩnh viễn.",
-      "why": "Liên kết lại khi văn bản vẫn còn ở dạng khác; xóa khi nó thật sự không còn."
+      "title": "Chấp nhận hoặc xóa",
+      "what": "“Chấp nhận” chuyển bản dịch của một mục mồ côi sang mục mà nó đã trở thành: con số thay đổi được thay ngay tại chỗ, còn với những ngôn ngữ mà cách đó có thể sai, “Tạo bằng AI” viết bản nháp để bạn kiểm tra trước khi chấp nhận. “Xóa mục mồ côi” loại bỏ mục mồ côi vĩnh viễn.",
+      "why": "Chấp nhận khi văn bản vẫn còn ở dạng khác; xóa khi nó thật sự không còn. Không có gì thay đổi cho đến khi bạn chấp nhận."
     },
     "actions": {
       "simulate": "Tạo mục mồ côi tập dượt",
@@ -596,7 +596,7 @@
       "backup": "Không tạo được bản sao lưu. Không có gì bị thay đổi.",
       "simulate": "Không tạo được mục mồ côi tập dượt. Không có gì bị thay đổi.",
       "recover": "Chưa đưa mục trở lại được. Mục vẫn an toàn trong thẻ “Mục mồ côi”; hãy thử lại.",
-      "recoverRefused": "Hướng dẫn không thể đưa mục này trở lại mà không thay đổi các mục khác, nên không có gì bị thay đổi. Hãy dùng “Liên kết lại” trong thẻ “Mục mồ côi” để chuyển bản dịch của nó, hoặc khôi phục bản sao lưu nếu bạn đã tạo.",
+      "recoverRefused": "Hướng dẫn không thể đưa mục này trở lại mà không thay đổi các mục khác, nên không có gì bị thay đổi. Để chuyển bản dịch của nó, hãy chọn một mục cho nó trong thẻ “Mục mồ côi” rồi chấp nhận, hoặc khôi phục bản sao lưu nếu bạn đã tạo.",
       "load": "Không kiểm tra được mục mồ côi tập dượt. Nhấn “Đưa trở lại” để thử lại."
     },
     "banner": {

@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "Sinh bảng thuật ngữ",
     "typeCategoryGeneration": "Sinh danh mục",
     "typeRelinkRetranslate": "Liên kết lại — AI dịch lại",
+    "typeOrphanAiDraft": "Bản nháp AI cho mục mồ côi",
     "typeStageDetailsTranslation": "Dịch chi tiết màn chơi",
     "typeChatTextStyler": "Trò chuyện với trợ lý (Tạo kiểu văn bản)",
     "typeChatStageDetails": "Trò chuyện với trợ lý (Chi tiết màn chơi)",
@@ -546,5 +547,9 @@
     "manualEmptyState": "Chưa ghi nhận lần sửa thủ công nào.",
     "manualNoBeforeText": "(đã thêm)",
     "manualRecordingPaused": "Đã tạm dừng ghi nhận — không có cộng tác viên đang hoạt động"
+  },
+  "origin": {
+    "manual": "thủ công",
+    "imported": "thủ công (CSV)"
   }
 }

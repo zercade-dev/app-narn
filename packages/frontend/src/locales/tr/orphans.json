@@ -1,49 +1,66 @@
 {
   "title": "Yetimler",
-  "subtitle": "En son içe aktarılan CSV dosyasında artık bulunmayan girdiler. Bunları silin ya da çevirileri farklı bir girdiye yeniden bağlayın.",
   "emptyTitle": "Her şey bağlı",
   "empty": "Yetim girdi yok — içe aktarılan CSV dosyaları mevcut projeyle eşleşiyor.",
-  "columns": {
-    "select": "Seç",
-    "source": "Kaynak",
-    "translations": "Çeviriler",
-    "actions": "Eylemler"
-  },
   "actions": {
     "delete": "Sil",
-    "relink": "Yeniden bağla",
     "bulkDelete": "Seçilenleri sil ({{count}})",
     "refresh": "Yenile",
-    "cancel": "İptal",
-    "back": "Geri"
+    "cancel": "İptal"
   },
+  "header": {
+    "progress_one": "{{count}} yetim · {{handled}} işlendi",
+    "progress_other": "{{count}} yetim · {{handled}} işlendi",
+    "acceptAll": "Tüm sayı değişikliklerini kabul et ({{count}})",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} ve {{drafts}}; {{flagged}}",
+    "acceptAllPatches_one": "{{count}} çevirideki sayıları değiştirir",
+    "acceptAllPatches_other": "{{count}} çevirideki sayıları değiştirir",
+    "acceptAllWritesDrafts_one": "{{count}} yapay zekâ taslağını yazar",
+    "acceptAllWritesDrafts_other": "{{count}} yapay zekâ taslağını yazar",
+    "acceptAllCarriedForReview_one": "{{count}} dil olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
+    "acceptAllCarriedForReview_other": "{{count}} dil olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
+    "acceptAllPickedDrafts_one": "Bu yapay zekâ taslaklarından {{count}} tanesi işaretlediğiniz bir satırda ve o satırın sayıları değiştirilmiş ya da olduğu gibi aktarılan metninin yerini alır.",
+    "acceptAllPickedDrafts_other": "Bu yapay zekâ taslaklarından {{count}} tanesi işaretlediğiniz satırlarda ve bu satırların sayıları değiştirilmiş ya da olduğu gibi aktarılan metninin yerini alır.",
+    "deleteUnmatched": "Eşleşmeyenlerin tümünü sil ({{count}})",
+    "generateAll_one": "{{count}} yetim için yapay zekâ taslakları oluştur",
+    "generateAll_other": "{{count}} yetim için yapay zekâ taslakları oluştur",
+    "generateSelected_one": "Seçili {{count}} yetim için yapay zekâ taslakları oluştur",
+    "generateSelected_other": "Seçili {{count}} yetim için yapay zekâ taslakları oluştur",
+    "generateHint": "Yapay zekâ gerektiren ve henüz taslağı olmayan satırlar için taslak hazırlar. Kabul edene kadar hiçbir şey kaydedilmez.",
+    "aiReviewPatched": "Sayıları değiştirilen çevirileri yapay zekâyla incele",
+    "orphanWins": "Varsayılan olarak yetimin metni geçerli olsun"
+  },
+  "aiOptions": {
+    "label": "Yapay zekâ seçenekleri",
+    "module": "Yapay zekâ modülü",
+    "model": "Model",
+    "reasoningEffort": "Akıl yürütme çabası",
+    "modulePlaceholder": "Bir modül seçin…",
+    "noModules": "Yapay zekâ yeteneği olan hiçbir modül etkin değil — yapay zekâ taslakları oluşturmak için Genel yapılandırmada bir modül etkinleştirin.",
+    "freewayHint": "NARN Freeway her çalıştırma için ücretsiz bir model seçer — model veya akıl yürütme çabası seçimi gerekmez."
+  },
+  "settings": {
+    "label": "İnceleme ayarları",
+    "aiReviewPatchedHint": "Kabul ettikten sonra yapay zekâ incelemesi, sayıları değiştirilen metinleri denetler",
+    "orphanWinsHint": "İçe aktarmadan korunan satırlarda bunun yerine eski çeviriyle (güncellenmiş) başla"
+  },
+  "notPaired_one": "{{count}} yetim henüz eşlenmedi: tek seferde işlenemeyecek kadar çok, ya da bu veritabanında metin benzerliği kullanılamıyor. Hedeflerini elle seçin veya diğerlerini ele aldıktan sonra geri gelin.",
+  "notPaired_other": "{{count}} yetim henüz eşlenmedi: tek seferde işlenemeyecek kadar çok, ya da bu veritabanında metin benzerliği kullanılamıyor. Hedeflerini elle seçin veya diğerlerini ele aldıktan sonra geri gelin.",
   "confirmDelete": {
     "title": "Yetim silinsin mi?",
     "body": "Bu işlem, yetim girdiyi ve çevirilerini kalıcı olarak siler. Bu geri alınamaz.",
     "bulkTitle": "Seçili yetimler silinsin mi?",
     "bulkBody_one": "Bu işlem, {{count}} yetim girdiyi ve çevirilerini kalıcı olarak siler. Bu geri alınamaz.",
-    "bulkBody_other": "Bu işlem, {{count}} yetim girdiyi ve çevirilerini kalıcı olarak siler. Bu geri alınamaz."
+    "bulkBody_other": "Bu işlem, {{count}} yetim girdiyi ve çevirilerini kalıcı olarak siler. Bu geri alınamaz.",
+    "unmatchedTitle": "Eşleşmeyen tüm yetimler silinsin mi?",
+    "unmatchedBody_one": "Bu işlem, eşleşmesi olmayan {{count}} yetim girdiyi ve çevirilerini kalıcı olarak siler. Henüz eşlenmemiş yetimler korunur. Bu geri alınamaz.",
+    "unmatchedBody_other": "Bu işlem, eşleşmesi olmayan {{count}} yetim girdiyi ve çevirilerini kalıcı olarak siler. Henüz eşlenmemiş yetimler korunur. Bu geri alınamaz."
   },
   "relink": {
-    "title": "Yetimi yeniden bağlama",
-    "description": "Bu yetimin çevirilerini başka bir girdiye taşıyın; adaylar, kaynak metinlerinin bu yetiminkine ne kadar benzediğine göre sıralanır.",
     "searchPlaceholder": "Girdileri kaynak metne göre arayın…",
     "noCandidates": "Eşleşen girdi yok",
-    "suggested": "Önerilen",
-    "submit": "Devam et",
-    "confirmTitle": "Yeniden bağlama onayı",
-    "confirmDescription": "Yeniden bağlamadan önce, yetimin çevirilerinin hedef girdiye nasıl uygulanacağını seçin.",
-    "overrideModeLabel": "Üzerine yazma modu",
-    "overrideEmptyOnly": "Yalnızca boş çevirileri doldur (hedefin mevcut çevirilerini koru)",
-    "overrideAll": "Tüm çevirilerin üzerine yetimin çevirilerini yaz",
-    "aiRetranslateLabel": "Yeniden çevirmek için yapay zekâ kullan",
-    "aiRetranslateHint": "Yeniden bağlamadan sonra bir yapay zekâ geçişi, yetimin eski kaynak metniyle hedefin yeni kaynak metnini karşılaştırır ve mevcut her çeviriyi aynı değişikliği yansıtacak biçimde günceller.",
-    "aiModuleLabel": "Yapay zekâ modülü",
-    "aiModelLabel": "Model",
-    "aiReasoningEffortLabel": "Akıl yürütme çabası",
-    "aiModulePlaceholder": "Bir modül seçin…",
-    "aiNoModules": "Yapay zekâ yeteneği olan hiçbir modül etkin değil — yapay zekâ ile yeniden çeviriyi kullanmak için Genel yapılandırmada bir modül etkinleştirin.",
-    "confirmSubmit": "Yeniden bağla"
+    "suggested": "Önerilen"
   },
   "toast": {
     "loadError": "Yetimler yüklenemedi",
@@ -51,10 +68,140 @@
     "deleteError": "Yetim silinemedi",
     "bulkDeleted": "{{count}} yetim silindi",
     "relinked": "Çeviriler taşındı",
-    "relinkError": "Yetim yeniden bağlanamadı",
     "candidatesError": "Yeniden bağlama adayları yüklenemedi",
-    "aiRetranslateStarted": "Yapay zekâ ile yeniden çeviri başlatıldı — Etkinlik sekmesine bakın",
-    "aiRetranslateSkipped": "Yeniden bağlandı, ancak yeniden çevrilmedi: bu satır çeviri gerektirmiyor olarak işaretli",
-    "aiRetranslateUnavailable": "Yeniden bağlandı, ancak yapay zekâ ile yeniden çeviri başlatılamadı (yapay zekâ yeteneği olan modül yok)"
+    "draftsStarted_one": "{{count}} yetim için yapay zekâ taslakları oluşturuluyor — Etkinlik sekmesine bakın",
+    "draftsStarted_other": "{{count}} yetim için yapay zekâ taslakları oluşturuluyor — Etkinlik sekmesine bakın",
+    "draftsNotStarted": "Yapay zekâ taslakları başlatılamadı. Yapay zekâ seçeneklerini kontrol edip yeniden deneyin.",
+    "draftsSomeNotStarted": "Bazı yapay zekâ taslakları başlatılamadı; o satırlar olduğu gibi kalıyor.",
+    "draftsError": "Yapay zekâ taslakları başlatılırken hata oluştu",
+    "acceptError": "Yetim kabul edilemedi",
+    "changeTargetError": "Hedef girdi değiştirilemedi",
+    "reviewStale": "Bu yetim veya hedef girdisi değişti; liste yeniden yüklendi",
+    "bulkAccepted_one": "{{count}} yetim kabul edildi",
+    "bulkAccepted_other": "{{count}} yetim kabul edildi",
+    "bulkAcceptFailed_one": "{{count}} yetim kabul edilemedi; liste yeniden yüklendi",
+    "bulkAcceptFailed_other": "{{count}} yetim kabul edilemedi; liste yeniden yüklendi",
+    "aiReviewStarted": "Yapay zekâ incelemesi başlatıldı — Etkinlik sekmesine bakın"
+  },
+  "queue": {
+    "label": "Yetim kuyruğu",
+    "searchPlaceholder": "Kaynak metne veya anahtara göre arayın…",
+    "noResults": "Aramanızla eşleşen yetim yok",
+    "selectForDelete": "Silmek için seç",
+    "groups": {
+      "numbersOnly": "Yalnızca sayılar",
+      "textChanged": "Metin değişti",
+      "noMatch": "Eşleşme yok",
+      "notPaired": "Henüz eşlenmedi"
+    },
+    "sameKey": "aynı anahtar",
+    "noTranslations": "çeviri yok"
+  },
+  "detail": {
+    "sourceChange": "Kaynak metin değişikliği",
+    "became": "Hedef girdi",
+    "change": "değiştir",
+    "translations": "Çeviriler",
+    "pickTargetHint": "Her çeviriye ne olacağını görmek için bir hedef girdi seçin",
+    "useOldTranslation": {
+      "cosmetic": "Bunun yerine eski çeviriyi kullan",
+      "numbers": "Bunun yerine eski çeviriyi kullan, yeni sayılarla güncellensin",
+      "text": "Bunun yerine eski çeviriyi kullan, yeni ifadeye göre güncellensin"
+    },
+    "draftGenerating": "Yapay zekâ taslağı oluşturuluyor…",
+    "noDraft": "Henüz yapay zekâ taslağı yok: kabul edince bu metin olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
+    "draftFailed": "yapay zekâ taslağı oluşturulamadı",
+    "draftFailedKeeps": "Yapay zekâ taslağı oluşturulamadı ({{error}}), bu yüzden kabul edince bu satırın önerisi kullanılır.",
+    "draftBy": "Yazan: {{source}}.",
+    "draftByFreeway": "Yazan: NARN Freeway üzerinden {{source}}.",
+    "draftLargeRewrite": "Kaynaktaki değişikliğin gerektirdiğinden çok daha fazlasını değiştirdiği için inceleme gerekli olarak işaretli kalır.",
+    "noAiNotice": "Etkin yapay zekâ modülü yok, bu yüzden yapay zekâ gerektiren satırlar olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir.",
+    "noAiNoticeLink": "Genel yapılandırmayı aç",
+    "legend": "Renklerin anlamı",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "{{language}} neden kontrol edilmeli: {{reason}}",
+    "edit": "Düzenle",
+    "editLabel": "{{language}} çevirisini düzenle",
+    "editDone": "Bitti",
+    "editCancel": "İptal",
+    "deleteKey": "Del",
+    "cancelKey": "Esc",
+    "verdicts": {
+      "patched": "sayılar değiştirildi",
+      "ai": "yapay zekâ gerekli",
+      "aiDraft": "yapay zekâ taslağı",
+      "carried": "olduğu gibi aktarıldı",
+      "kept": "içe aktarmadan korundu",
+      "needsReview": "inceleme gerekli",
+      "alreadyUpdated": "içe aktarmada zaten güncel",
+      "edited": "düzenlendi"
+    },
+    "verdictHints": {
+      "patched": "Yeni sayılar eski çeviriye yazılır",
+      "ai": "“Yapay zekâ ile oluştur” güncellemenin taslağını hazırlar; taslak yoksa kabul edince eski çeviri olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
+      "aiDraft": "Kabul edince bu yapay zekâ taslağı yapay zekâ çevirisi olarak kaydedilir",
+      "carried": "Eski çeviri değiştirilmeden aktarılır",
+      "kept": "İçe aktarılan dosyanın kendi çevirisi var ve bu çeviri korunur",
+      "alreadyUpdated": "İçe aktarılan dosyada bu çeviri yeni sayılarla zaten var",
+      "edited": "Düzenlemeniz el ile yapılmış çeviri olarak kaydedilir"
+    },
+    "textHints": {
+      "kept": "Bu metin içe aktarılan dosyada güncellendi"
+    },
+    "reasons": {
+      "spellingNotFound": "sayı farklı yazılmış",
+      "countMismatch": "sayı adedi farklı",
+      "ambiguous": "aynı sayı iki farklı değere dönüşüyor",
+      "pluralCrossing": "sayının çoğul biçimi değişiyor; çevresindeki ifadeyi kontrol edin",
+      "unknownNumber": "sayı biçimi tanınmadı",
+      "lqa": "kalite denetimi başarısız oldu",
+      "textChanged": "ifade değişti",
+      "notTranslatable": "çeviri gerektiriyor olarak işaretli değil"
+    },
+    "diff": {
+      "was": "eski",
+      "now": "yeni"
+    },
+    "columns": {
+      "language": "Dil",
+      "result": "Kabulden sonraki çeviri",
+      "edit": "Düzenle"
+    },
+    "layout": {
+      "label": "Değişiklikleri göster",
+      "inline": "Satır içi değişiklikler",
+      "separate": "Ayrı satırlar"
+    },
+    "actions": {
+      "accept": "Kabul et",
+      "generate": "Yapay zekâ ile oluştur",
+      "generatePicked": "{{number}} oluştur",
+      "skip": "Atla",
+      "delete": "Yetimi sil"
+    },
+    "generateOff": {
+      "noAi": "Etkin yapay zekâ modülü yok. Yapay zekâ taslakları oluşturmak için Genel yapılandırmada bir modül etkinleştirin.",
+      "nothing": "Burada taslağa temel olacak eski çevirisi olan satır yok.",
+      "generating": "Bu yetimin yapay zekâ taslakları oluşturuluyor.",
+      "notTranslatable": "Bu giriş yapay zekâdan geçmez (yok sayılıyor ya da çeviri için işaretli değil), bu yüzden taslak hazırlanamaz."
+    },
+    "acceptOff": {
+      "picking": "Önce işaretli satırları oluşturun ya da iptal edin."
+    },
+    "pick": {
+      "all": "Taslağı hazırlanabilecek tüm satırlar",
+      "row": "{{language}} için yapay zekâ taslağı hazırla",
+      "drafting": "Bu satırın yapay zekâ taslağı hazırlanıyor."
+    },
+    "discardDraft": {
+      "patched": "Yapay zekâ taslağını at ve sayıları değiştirilmiş metni kullan",
+      "carried": "Yapay zekâ taslağını at ve olduğu gibi aktarılan metni kullan",
+      "needsReview": "Yapay zekâ taslağını at ve inceleme gerekli olarak işaretli metni kullan",
+      "alreadyUpdated": "Yapay zekâ taslağını at ve içe aktarmada zaten güncellenmiş çeviriyi koru",
+      "kept": "Yapay zekâ taslağını at ve içe aktarılan çeviriyi koru",
+      "ai": "Yapay zekâ taslağını at ve eski çeviriyi inceleme gerekli olarak aktar"
+    }
   }
 }

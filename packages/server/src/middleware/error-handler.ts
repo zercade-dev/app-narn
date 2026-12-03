@@ -19,6 +19,7 @@ import {
   TooManyRunsError,
   DeviceNotEnrolledError,
   StorageQuotaExceededError,
+  OrphanReviewStaleError,
 } from '../types/errors.js';
 import { NoTenantContextError } from '../storage/pg/tenant-context.js';
 import { PathTraversalError } from '../errors/PathTraversalError.js';
@@ -128,6 +129,7 @@ export function errorHandler(
     err instanceof JudgeNotPossibleError ||
     err instanceof SourceReviewNotPossibleError ||
     err instanceof RelinkRetranslateNotPossibleError ||
+    err instanceof OrphanReviewStaleError ||
     err instanceof GlossaryGenerateNotPossibleError ||
     err instanceof GlossaryTranslateNotPossibleError
   ) {

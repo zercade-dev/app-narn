@@ -28,7 +28,8 @@ it is a per-locale rule (write the key name as engraved on that locale's keyboar
 renderings, settled 2026-08-10: `Enter` → **Intro**, `Shift` → **Mayús**. `Esc` stays `Esc`
 — unlike `Enter`/`Shift`, the escape key is already labelled `Esc` on a Spanish keyboard, so
 copying it is the correct application of the rule, not an English leftover. `Tab`, `Ctrl`
-and `Alt` do not currently occur as key names in any shipped `es` string.
+and `Alt` do not currently occur as key names in any shipped `es` string. `Delete` →
+**Supr**, added 2026-11-30 with the orphan review's key caps (`orphans:detail.deleteKey`).
 
 Shipped examples: `common:webSearch.hint` — "Pulsa **Intro** para buscar en una nueva
 pestaña"; `strings:compare.contextPlaceholder` / `tonePlaceholder` — "(**Intro** para
@@ -41,7 +42,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | project | proyecto | Masculine. |
 | workspace | espacio de trabajo | Always the full phrase, so it never collapses into *proyecto*. |
 | entry | texto | What the shipped Spanish counts in narration and in the failure lines; kept for every new log line. |
-| source text |  |  |
+| source text | texto de origen | Masculine. `orphans:queue.searchPlaceholder` is "Buscar por texto de origen o clave…". |
 | translation | traducción | Feminine — every standalone status word agreeing with it is feminine too. Already used throughout the shipped `strings` and `review` namespaces; the tab label is the plural "Traducciones". The verb is "traducir", and "re-translate" is "retraducir" (`review:retranslate`). |
 | source label |  |  |
 | achievement |  |  |
@@ -55,11 +56,11 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | Pseudo Test |  |  |
 | run | ejecución | Feminine. Never a verb; the verbs are *traducir*, *iniciar*, *generar*. |
 | revert | revertir | Verb on the control; the narration uses the infinitive (*Se omitió revertir…*). |
-| Activity |  |  |
+| Activity | Actividad | The tab label `strings:tabs.runs`; toasts point at it as "la pestaña Actividad" (`orphans:toast.aiReviewStarted`). |
 | log |  |  |
 | batch | lote | Masculine. |
 | batch grouping |  |  |
-| AI review |  |  |
+| AI review | revisión IA | Feminine, so a participle agrees with it: `orphans:toast.aiReviewStarted` is "Revisión IA iniciada — consulta la pestaña Actividad". The run badge `strings:runs.judgeBadge` is "Revisión IA". |
 | judge |  |  |
 | source review |  |  |
 | finding |  |  |
@@ -71,7 +72,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | Review (the sidebar group) |  |  |
 | review queue |  |  |
 | back-translation |  |  |
-| module |  |  |
+| module | módulo | Masculine. `orphans:detail.reasons.noAi` is "ningún módulo de IA habilitado". |
 | module instance | instancia | Feminine. The long form *instancia de módulo* is not needed where the sentence already names the module. |
 | provider | proveedor | The outside company/service behind a module. `config:enableModuleHelp` "Añade un proveedor de IA o de traducción para usarlo en tus proyectos." The three English strings that mislabel a module-instance picker *Provider* (`colorText:assistant.instanceLabel`, `stage-details:chatInstanceLabel`, `config:routing.simplePlaceholder` "Elige un proveedor") are translated as written and must not drag *módulo* toward this word anywhere else. |
 | model | modelo | Masculine. |
@@ -100,7 +101,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | approve |  |  |
 | category |  |  |
 | tone |  |  |
-| orphan |  |  |
+| orphan | huérfana | Feminine, agreeing with *entrada*: `orphans:title` is "Huérfanas" and `orphans:toast.deleted` is "Huérfana eliminada". |
 | relink | reasignar | Verb; the narration uses the participle *reasignado*. |
 | backup | copia de seguridad | Feminine phrase. |
 | snapshot |  |  |

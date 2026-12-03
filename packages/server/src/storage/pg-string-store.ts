@@ -2,15 +2,17 @@ import { randomUUID } from 'node:crypto';
 import type {
   CsvCollection,
   LQAResult,
+  OrphanAiDraftRecord,
   StringEntry,
   TranslationRecord,
+  TranslationVersion,
 } from '@zercade-dev/narn-shared';
 import { MAX_PREVIOUS_VERSIONS, entryCollection } from '@zercade-dev/narn-shared';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { EntryNotFoundError, StaleTranslationError } from '../types/errors.js';
 import type { Queryable } from './pg/pool.js';
 import { withTransaction } from './pg/pool.js';
-import type { StringStore, StringQueryFilters, RelinkCandidate } from './types.js';
+import type { StringStore, StringQueryFilters, RelinkCandidate, ScoredCandidate } from './types.js';
 // Resolved lazily (call-time, inside deleteEntry — not at module-eval time) so
 // the registry↔pg-string-store import cycle resolves via live bindings, the
 // same pattern already established for the M6↔registry cycle (see
@@ -47,6 +49,32 @@ function withTranslationHistory(
     { text: prev.text, moduleId: prev.moduleId, timestamp: prev.timestamp },
   ];
   return { ...next, previousVersions: history.slice(-MAX_PREVIOUS_VERSIONS) };
+}
+
+/**
+ * Rebuilds a record's history with `seed` placed after the stored history and
+ * before the text being replaced, so the seeded text is the newest prior
+ * version and survives the cap. Consecutive versions of identical text collapse
+ * to one; the oldest are evicted past MAX_PREVIOUS_VERSIONS. Unlike
+ * `withTranslationHistory` this applies even when the text is unchanged.
+ */
+function withSeededHistory(
+  prev: TranslationRecord | undefined,
+  next: TranslationRecord,
+  seed: TranslationVersion[],
+): TranslationRecord {
+  const replaced: TranslationVersion[] =
+    prev && prev.text !== '' && prev.text !== next.text
+      ? [{ text: prev.text, moduleId: prev.moduleId, timestamp: prev.timestamp }]
+      : [];
+  const history: TranslationVersion[] = [];
+  for (const v of [...(prev?.previousVersions ?? []), ...seed, ...replaced]) {
+    if (history.length > 0 && history[history.length - 1].text === v.text) continue;
+    history.push(v);
+  }
+  const capped = history.slice(-MAX_PREVIOUS_VERSIONS);
+  if (capped.length === 0) return stripPreviousVersions(next);
+  return { ...next, previousVersions: capped };
 }
 
 function stripPreviousVersions(record: TranslationRecord): TranslationRecord {
@@ -284,6 +312,33 @@ export class PgStringStore implements StringStore {
     );
   }
 
+  async updateOrphanDrafts(
+    projectId: string,
+    orphanId: string,
+    decide: (orphan: StringEntry) => Record<string, OrphanAiDraftRecord>,
+  ): Promise<Record<string, OrphanAiDraftRecord>> {
+    return this.writeLock.withLock(projectId, () =>
+      withTransaction(this.db, async (tx) => {
+        const current = await this.selectOne(projectId, orphanId, tx);
+        // A revived entry is live again, and a live entry carries no drafts.
+        if (!current || current.orphanedAt == null) return {};
+        const drafts = decide(current);
+        if (Object.keys(drafts).length === 0) return {};
+        await this.updateOne(
+          projectId,
+          orphanId,
+          {
+            ...current,
+            orphanAiDrafts: { ...current.orphanAiDrafts, ...drafts },
+            updatedAt: Date.now(),
+          },
+          tx,
+        );
+        return drafts;
+      }),
+    );
+  }
+
   async updateEntry(
     projectId: string,
     id: string,
@@ -295,8 +350,12 @@ export class PgStringStore implements StringStore {
     // Optional and default-false so existing callers (including the AI
     // translation path, which goes through `setTranslation` instead) are
     // unaffected. Manual-editor callers pass `{ recordManualEdits: true }` to
-    // audit text changes into `manual_edits` — see `recordManualEdits`.
-    opts?: { recordManualEdits?: boolean },
+    // audit text changes into `manual_edits`, or a list of languages to audit
+    // only those — see `recordManualEdits`.
+    opts?: {
+      recordManualEdits?: boolean | readonly string[];
+      seedHistory?: Record<string, TranslationVersion[]>;
+    },
   ): Promise<StringEntry> {
     return this.writeLock.withLock(projectId, () =>
       withTransaction(this.db, async (tx) => {
@@ -316,18 +375,24 @@ export class PgStringStore implements StringStore {
           for (const [lang, record] of Object.entries(partial.translations)) {
             const prev = current.translations[lang];
             if (record.text !== prev?.text) changedTextLangs.add(lang);
+            const seed = opts?.seedHistory?.[lang];
             mergedTranslations[lang] = normalizeReviewFlags(
               record,
-              withTranslationHistory(prev, record),
+              seed ? withSeededHistory(prev, record, seed) : withTranslationHistory(prev, record),
             );
           }
         }
         const mergedLqaResults = partial.lqaResults
           ? { ...current.lqaResults, ...partial.lqaResults }
           : current.lqaResults;
+        // Drafts are written one language at a time by concurrent run batches.
+        const mergedDrafts = partial.orphanAiDrafts
+          ? { ...current.orphanAiDrafts, ...partial.orphanAiDrafts }
+          : current.orphanAiDrafts;
         const updated: StringEntry = {
           ...current,
           ...partial,
+          ...(mergedDrafts ? { orphanAiDrafts: mergedDrafts } : {}),
           translations: mergedTranslations,
           lqaResults: clearStaleLqaResults(
             mergedLqaResults,
@@ -343,8 +408,16 @@ export class PgStringStore implements StringStore {
         };
 
         await this.updateOne(projectId, id, updated, tx);
-        if (opts?.recordManualEdits) {
-          await this.recordManualEdits(tx, projectId, id, current, partial.translations);
+        const audit = opts?.recordManualEdits;
+        if (audit) {
+          await this.recordManualEdits(
+            tx,
+            projectId,
+            id,
+            current,
+            partial.translations,
+            audit === true ? undefined : audit,
+          );
         }
         return updated;
       }),
@@ -714,7 +787,7 @@ export class PgStringStore implements StringStore {
    * | sortIndex             | overwritten by import (current CSV row position)                    |
    * | assignedGlossaryIds   | overwritten by import for the term-matched portion (M20 re-derives it from source text on every import pass, run before bulkUpsert), UNIONED with prev's manualGlossaryIds so a manual override survives the pass that never saw it |
    * | manualGlossaryIds     | **preserved from prev** — parseRow never sets this; a manual override survives import as-is (see the assignedGlossaryIds row above for how it's re-applied) |
-   * | translations          | merged: a csv-import-sourced language record is gap-filled/refreshed by the incoming row; any other-sourced record (manual, DeepL, judge-corrected, etc.) is preserved as-is — except under `overwriteTranslations` (full replace), where a differing CSV cell replaces it, the old text moving to `previousVersions` |
+   * | translations          | merged per language: a cell that agrees with the stored text keeps the stored record untouched (status, review flag, history, verdict); a missing language is gap-filled; a csv-import-sourced record is refreshed by a differing cell; any other-sourced record (manual, DeepL, judge-corrected, etc.) is preserved as-is — except under `overwriteTranslations` (full replace), where a differing CSV cell replaces it. A replaced text moves to `previousVersions` and its stale verdict is dropped |
    * | categories            | **preserved from prev** — parseRow always sets `[]` (CSV carries no categories column) |
    * | metadata              | **preserved from prev** — parseRow always sets `{}` (CSV carries no metadata column) |
    * | overflowRatio         | **preserved from prev** — parseRow always sets the project's global default, never a per-entry curated value |
@@ -722,6 +795,7 @@ export class PgStringStore implements StringStore {
    * | createdAt             | **preserved from prev** — true creation time; parseRow always stamps `now` |
    * | flaggedNew            | **preserved/OR'd**: true if either side says true, else carries `prev`'s exact value forward unchanged (not forced to a fresh `false`) — a still-pending flag survives, a user-cleared flag is never resurrected, and a genuinely-untouched row stays byte-identical to `prev` for the diff above |
    * | orphanedAt            | **cleared on re-import** (both modes): an id that reappears in a CSV is live again — deliberate exception to the "preserved automatically" pattern |
+   * | orphanAiDrafts        | **cleared on re-import** with `orphanedAt`: an orphan review's AI drafts belong to the orphan, never to a live entry |
    * | updatedAt             | bumped to `Date.now()` only when the merged row actually differs from `prev`; an unchanged row keeps its old `updatedAt` and isn't written at all |
    * | ignoreOverflow, ignored, promptOptions, sourceReview, reviewSortIndex, achievementType, achievementId | **preserved automatically** — parseRow never sets these keys at all, so the `{...prev, ...entry}` base has nothing from `entry` to clobber `prev`'s value with |
    */
@@ -767,9 +841,13 @@ export class PgStringStore implements StringStore {
             const overwrittenLangs = new Set<string>();
             for (const [lang, record] of Object.entries(entry.translations)) {
               const prevRecord = prev.translations[lang];
-              if (!prevRecord || prevRecord.moduleId === 'csv-import') {
+              if (!prevRecord) {
                 mergedTranslations[lang] = record;
-              } else if (overwriteTranslations && prevRecord.text !== record.text) {
+              } else if (prevRecord.text === record.text) {
+                // A cell that agrees with the stored text changes nothing,
+                // whatever tagged the stored record.
+                continue;
+              } else if (prevRecord.moduleId === 'csv-import' || overwriteTranslations) {
                 mergedTranslations[lang] = withTranslationHistory(prevRecord, record);
                 overwrittenLangs.add(lang);
               }
@@ -822,6 +900,9 @@ export class PgStringStore implements StringStore {
             // this is a no-op and the row stays byte-identical to `prev` for
             // the diff-only check below.
             delete candidate.orphanedAt;
+            // Its AI drafts were made for it as an orphan, so they go with
+            // the stamp; a live entry has none.
+            delete candidate.orphanAiDrafts;
             if (entriesEqual(candidate, prev)) {
               // Nothing actually changed — keep the stored row exactly as-is.
               existingMap.set(entry.id, prev);
@@ -925,7 +1006,8 @@ export class PgStringStore implements StringStore {
    * `text` — mirrors bulkUpdate's merge no-op skip so it never audits a
    * change bulkUpdate itself treated as a no-op). Only called when the
    * caller opted in via `{ recordManualEdits: true }` on
-   * `updateEntry`/`bulkUpdate`.
+   * `updateEntry`/`bulkUpdate`, or with a list of languages on `updateEntry`,
+   * passed here as `onlyLanguages`: languages outside it insert nothing.
    * Runs on the same transaction/connection as the entry write (`tx`) so the
    * audit row and the entry update commit atomically. `created_by` is
    * stamped from the GUC (`current_setting('app.user_id')`) — never passed as
@@ -937,9 +1019,11 @@ export class PgStringStore implements StringStore {
     entryId: string,
     current: StringEntry,
     translations: Record<string, Partial<TranslationRecord>> | undefined,
+    onlyLanguages?: readonly string[],
   ): Promise<void> {
     if (!translations) return;
     for (const [lang, record] of Object.entries(translations)) {
+      if (onlyLanguages && !onlyLanguages.includes(lang)) continue;
       if (record.text === undefined) continue;
       const previous = current.translations[lang];
       const beforeText = previous?.text;
@@ -968,6 +1052,51 @@ export class PgStringStore implements StringStore {
         `insert into strings (project_id, id, tenant_id, data) values ($1, $2, current_setting('app.user_id'), $3)`,
         [projectId, entry.id, JSON.stringify(entry)],
       );
+    }
+  }
+
+  async countOrphans(projectId: string): Promise<number> {
+    const { rows } = await this.db.query<{ n: number }>(
+      `select count(*)::int as n from strings
+       where project_id = $1 and (data->>'orphanedAt') is not null`,
+      [projectId],
+    );
+    return rows[0]?.n ?? 0;
+  }
+
+  async topSimilarLive(
+    projectId: string,
+    query: string,
+    excludeIds: string[],
+    collection: CsvCollection,
+    limit: number,
+  ): Promise<ScoredCandidate[] | null> {
+    try {
+      const { rows } = await this.db.query<{
+        id: string;
+        source_text: string;
+        text_key: string | null;
+        similarity: number;
+      }>(
+        `select id, data->>'sourceText' as source_text, data->>'textKey' as text_key,
+                similarity(data->>'sourceText', $3)::float8 as similarity
+         from strings
+         where project_id = $1 and not (id = any($2))
+           and (data->>'orphanedAt') is null
+           and (data->>'collection') is not distinct from $4::text
+         order by similarity desc, seq asc
+         limit $5`,
+        [projectId, excludeIds, query, collection === 'client' ? 'client' : null, limit],
+      );
+      return rows.map((r) => ({
+        id: r.id,
+        sourceText: r.source_text,
+        ...(r.text_key != null ? { textKey: r.text_key } : {}),
+        similarity: Number(r.similarity),
+      }));
+    } catch (err) {
+      if (!isUndefinedFunctionError(err)) throw err;
+      return null;
     }
   }
 

@@ -179,7 +179,10 @@
     "detected_one": "Trovata {{count}} voce che non è più presente nel file di origine.",
     "detected_other": "Trovate {{count}} voci che non sono più presenti nel file di origine.",
     "linked": "Ricollegata una voce orfana.",
-    "deleted": "Eliminata una voce orfana."
+    "deleted": "Eliminata una voce orfana.",
+    "accepted": "Accettata una voce orfana.",
+    "acceptFailed": "Impossibile accettare una voce orfana.",
+    "reviewPatchedNotStarted": "Impossibile avviare la revisione IA delle traduzioni adattate."
   },
   "tm": {
     "cleared": "Memoria di traduzione svuotata.",

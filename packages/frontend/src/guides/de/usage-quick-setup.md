@@ -26,7 +26,7 @@ Diese Schritte gehören zum **erweiterten Modus** und verbessern die Qualität o
 
 ## *(Optional)* Zuerst den eigenen Quelltext prüfen
 
-**Quelltext-KI-Review** über die Quellsprache laufen lassen, bevor übersetzt wird — Tippfehler und unklare Formulierungen hier zu beheben, nützt jeder danach erstellten Übersetzung. Ändert eine Korrektur einen Eintrag, der bereits Übersetzungen hatte, landen die alten Übersetzungen im Tab **Waisen** — sie dort **neu verknüpfen**, optional mit erneuter Übersetzung.
+**Quelltext-KI-Review** über die Quellsprache laufen lassen, bevor übersetzt wird — Tippfehler und unklare Formulierungen hier zu beheben, nützt jeder danach erstellten Übersetzung. Ändert eine Korrektur einen Eintrag, der bereits Übersetzungen hatte, landen die alten Übersetzungen im Tab **Waisen** — dort ihre Zuordnung zum korrigierten Eintrag **annehmen**, und die KI überträgt die Korrektur in die Übersetzungen.
 
 ## *(Optional)* Glossare aktivieren
 

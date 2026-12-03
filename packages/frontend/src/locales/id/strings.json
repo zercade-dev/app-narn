@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "Pembuatan glosarium",
     "typeCategoryGeneration": "Pembuatan kategori",
     "typeRelinkRetranslate": "Terjemah ulang AI (hubung ulang)",
+    "typeOrphanAiDraft": "Draf AI entri yatim",
     "typeStageDetailsTranslation": "Terjemahan Detail Stage",
     "typeChatTextStyler": "Obrolan asisten (Penata Teks)",
     "typeChatStageDetails": "Obrolan asisten (Detail Stage)",
@@ -546,5 +547,9 @@
     "manualEmptyState": "Tidak ada suntingan manual yang terekam.",
     "manualNoBeforeText": "(ditambahkan)",
     "manualRecordingPaused": "Perekaman dijeda — tidak ada kolaborator aktif"
+  },
+  "origin": {
+    "manual": "manual",
+    "imported": "manual (dari CSV)"
   }
 }

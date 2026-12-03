@@ -160,7 +160,10 @@
     "detected": "找到 {{count}} 個已不在原始檔案中的條目。",
     "detected_other": "找到 {{count}} 個已不在原始檔案中的條目。",
     "linked": "已連結一個孤立條目。",
-    "deleted": "已刪除一個孤立條目。"
+    "deleted": "已刪除一個孤立條目。",
+    "accepted": "已接受一個孤立條目。",
+    "acceptFailed": "無法接受一個孤立條目。",
+    "reviewPatchedNotStarted": "無法開始對已替換數字譯文的 AI 審閱。"
   },
   "tm": {
     "cleared": "翻譯記憶庫已清除。",

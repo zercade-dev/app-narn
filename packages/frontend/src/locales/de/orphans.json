@@ -1,49 +1,66 @@
 {
   "title": "Waisen",
-  "subtitle": "Einträge, die in der zuletzt importierten CSV nicht mehr vorhanden sind. Diese Einträge löschen oder ihre Übersetzungen mit einem anderen Eintrag neu verknüpfen.",
   "emptyTitle": "Alles ist verknüpft",
   "empty": "Keine verwaisten Einträge — die importierten CSVs stimmen mit dem aktuellen Projekt überein.",
-  "columns": {
-    "select": "Auswählen",
-    "source": "Quelltext",
-    "translations": "Übersetzungen",
-    "actions": "Aktionen"
-  },
   "actions": {
     "delete": "Löschen",
-    "relink": "Neu verknüpfen",
     "bulkDelete": "Auswahl löschen ({{count}})",
     "refresh": "Aktualisieren",
-    "cancel": "Abbrechen",
-    "back": "Zurück"
+    "cancel": "Abbrechen"
   },
+  "header": {
+    "progress_one": "{{count}} Waise · {{handled}} erledigt",
+    "progress_other": "{{count}} Waisen · {{handled}} erledigt",
+    "acceptAll": "Alle Zahlenänderungen annehmen ({{count}})",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} und {{drafts}}; {{flagged}}",
+    "acceptAllPatches_one": "passt {{count}} Übersetzung an",
+    "acceptAllPatches_other": "passt {{count}} Übersetzungen an",
+    "acceptAllWritesDrafts_one": "übernimmt {{count}} KI-Entwurf",
+    "acceptAllWritesDrafts_other": "übernimmt {{count}} KI-Entwürfe",
+    "acceptAllCarriedForReview_one": "{{count}} Sprache wird übernommen und als zu prüfen markiert",
+    "acceptAllCarriedForReview_other": "{{count}} Sprachen werden übernommen und als zu prüfen markiert",
+    "acceptAllPickedDrafts_one": "{{count}} dieser KI-Entwürfe steht in einer Zeile, die du angehakt hast, und ersetzt deren angepassten oder übernommenen Text.",
+    "acceptAllPickedDrafts_other": "{{count}} dieser KI-Entwürfe stehen in Zeilen, die du angehakt hast, und ersetzen deren angepassten oder übernommenen Text.",
+    "deleteUnmatched": "Alle ohne Treffer löschen ({{count}})",
+    "generateAll_one": "KI-Entwürfe für {{count}} Waise erstellen",
+    "generateAll_other": "KI-Entwürfe für {{count}} Waisen erstellen",
+    "generateSelected_one": "KI-Entwürfe für {{count}} ausgewählte Waise erstellen",
+    "generateSelected_other": "KI-Entwürfe für {{count}} ausgewählte Waisen erstellen",
+    "generateHint": "Erstellt Entwürfe für die Zeilen, die KI brauchen und noch keinen Entwurf haben. Gespeichert wird erst beim Annehmen.",
+    "aiReviewPatched": "KI-Review für angepasste Übersetzungen",
+    "orphanWins": "Text der Waise hat standardmäßig Vorrang"
+  },
+  "aiOptions": {
+    "label": "KI-Optionen",
+    "module": "KI-Modul",
+    "model": "Modell",
+    "reasoningEffort": "Reasoning-Aufwand",
+    "modulePlaceholder": "Modul auswählen…",
+    "noModules": "Es ist kein KI-fähiges Modul aktiviert — eines in der Globalen Konfiguration aktivieren, um KI-Entwürfe zu erstellen.",
+    "freewayHint": "NARN Freeway wählt für jeden Lauf ein kostenloses Modell aus — eine Auswahl von Modell oder Reasoning-Aufwand ist nicht nötig."
+  },
+  "settings": {
+    "label": "Review-Einstellungen",
+    "aiReviewPatchedHint": "Nach dem Annehmen prüft ein KI-Review die Texte, deren Zahlen ersetzt wurden",
+    "orphanWinsHint": "In aus dem Import beibehaltenen Zeilen stattdessen mit der alten Übersetzung (angepasst) beginnen"
+  },
+  "notPaired_one": "{{count}} Waise wurde noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Ihr Ziel von Hand auswählen oder nach den anderen wiederkommen.",
+  "notPaired_other": "{{count}} Waisen wurden noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Ihre Ziele von Hand auswählen oder nach den anderen wiederkommen.",
   "confirmDelete": {
     "title": "Waise löschen?",
     "body": "Dadurch werden der verwaiste Eintrag und seine Übersetzungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
     "bulkTitle": "Ausgewählte Waisen löschen?",
     "bulkBody_one": "Dadurch werden {{count}} verwaister Eintrag und seine Übersetzungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
-    "bulkBody_other": "Dadurch werden {{count}} verwaiste Einträge und ihre Übersetzungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen."
+    "bulkBody_other": "Dadurch werden {{count}} verwaiste Einträge und ihre Übersetzungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
+    "unmatchedTitle": "Alle Waisen ohne Treffer löschen?",
+    "unmatchedBody_one": "Dadurch werden {{count}} verwaister Eintrag ohne Treffer und seine Übersetzungen dauerhaft gelöscht. Noch nicht zugeordnete Waisen bleiben erhalten. Das lässt sich nicht rückgängig machen.",
+    "unmatchedBody_other": "Dadurch werden {{count}} verwaiste Einträge ohne Treffer und ihre Übersetzungen dauerhaft gelöscht. Noch nicht zugeordnete Waisen bleiben erhalten. Das lässt sich nicht rückgängig machen."
   },
   "relink": {
-    "title": "Waise neu verknüpfen",
-    "description": "Übersetzungen von dieser Waise auf einen anderen Eintrag verschieben; die Kandidaten sind danach sortiert, wie ähnlich ihr Quelltext dem Quelltext dieser Waise ist.",
     "searchPlaceholder": "Einträge nach Quelltext durchsuchen…",
     "noCandidates": "Keine passenden Einträge",
-    "suggested": "Vorgeschlagen",
-    "submit": "Weiter",
-    "confirmTitle": "Neuverknüpfung bestätigen",
-    "confirmDescription": "Festlegen, wie die Übersetzungen der Waise vor der Neuverknüpfung auf den Zieleintrag angewendet werden.",
-    "overrideModeLabel": "Überschreibmodus",
-    "overrideEmptyOnly": "Nur leere Übersetzungen füllen (die vorhandenen des Zieleintrags behalten)",
-    "overrideAll": "Alle Übersetzungen mit denen der Waise überschreiben",
-    "aiRetranslateLabel": "Mit KI neu übersetzen",
-    "aiRetranslateHint": "Nach der Neuverknüpfung vergleicht ein KI-Durchlauf den alten Quelltext der Waise mit dem neuen Quelltext des Zieleintrags und passt jede vorhandene Übersetzung an dieselbe Änderung an.",
-    "aiModuleLabel": "KI-Modul",
-    "aiModelLabel": "Modell",
-    "aiReasoningEffortLabel": "Reasoning-Aufwand",
-    "aiModulePlaceholder": "Modul auswählen…",
-    "aiNoModules": "Es ist kein KI-fähiges Modul aktiviert — eines in der Globalen Konfiguration aktivieren, um die KI-Neuübersetzung zu nutzen.",
-    "confirmSubmit": "Neu verknüpfen"
+    "suggested": "Vorgeschlagen"
   },
   "toast": {
     "loadError": "Waisen konnten nicht geladen werden",
@@ -51,10 +68,140 @@
     "deleteError": "Löschen fehlgeschlagen",
     "bulkDeleted": "Gelöschte Waisen: {{count}}",
     "relinked": "Übersetzungen verschoben",
-    "relinkError": "Waise konnte nicht neu verknüpft werden",
     "candidatesError": "Kandidaten für die Neuverknüpfung konnten nicht geladen werden",
-    "aiRetranslateStarted": "KI-Neuübersetzung gestartet — siehe Tab Aktivität",
-    "aiRetranslateSkipped": "Neu verknüpft, aber nicht neu übersetzt: Diese Zeile ist als nicht übersetzungsbedürftig markiert",
-    "aiRetranslateUnavailable": "Neu verknüpft, aber die KI-Neuübersetzung konnte nicht gestartet werden (kein KI-fähiges Modul verfügbar)"
+    "draftsStarted_one": "KI-Entwürfe für {{count}} Waise werden erstellt — siehe Tab Aktivität",
+    "draftsStarted_other": "KI-Entwürfe für {{count}} Waisen werden erstellt — siehe Tab Aktivität",
+    "draftsNotStarted": "Die KI-Entwürfe konnten nicht gestartet werden. Prüfe die KI-Optionen und versuche es erneut.",
+    "draftsSomeNotStarted": "Einige KI-Entwürfe konnten nicht gestartet werden; diese Zeilen bleiben, wie sie waren.",
+    "draftsError": "Fehler beim Starten der KI-Entwürfe",
+    "acceptError": "Zuordnung konnte nicht angenommen werden",
+    "changeTargetError": "Zieleintrag konnte nicht gewechselt werden",
+    "reviewStale": "Diese Waise oder ihr Zieleintrag hat sich geändert; die Liste wurde neu geladen",
+    "bulkAccepted_one": "{{count}} Zuordnung angenommen",
+    "bulkAccepted_other": "{{count}} Zuordnungen angenommen",
+    "bulkAcceptFailed_one": "{{count}} Zuordnung konnte nicht angenommen werden; die Liste wurde neu geladen",
+    "bulkAcceptFailed_other": "{{count}} Zuordnungen konnten nicht angenommen werden; die Liste wurde neu geladen",
+    "aiReviewStarted": "KI-Review gestartet — siehe Tab Aktivität"
+  },
+  "queue": {
+    "label": "Waisen-Warteschlange",
+    "searchPlaceholder": "Nach Quelltext oder Schlüssel suchen…",
+    "noResults": "Keine Waisen entsprechen deiner Suche",
+    "selectForDelete": "Zum Löschen auswählen",
+    "groups": {
+      "numbersOnly": "Nur Zahlen geändert",
+      "textChanged": "Text geändert",
+      "noMatch": "Kein Treffer",
+      "notPaired": "Noch nicht zugeordnet"
+    },
+    "sameKey": "gleicher Schlüssel",
+    "noTranslations": "keine Übersetzungen"
+  },
+  "detail": {
+    "sourceChange": "Quelltextänderung",
+    "became": "Zieleintrag",
+    "change": "ändern",
+    "translations": "Übersetzungen",
+    "pickTargetHint": "Zieleintrag auswählen, um zu sehen, was mit jeder Übersetzung geschieht",
+    "useOldTranslation": {
+      "cosmetic": "Stattdessen die alte Übersetzung verwenden",
+      "numbers": "Stattdessen die alte Übersetzung verwenden, an die neuen Zahlen angepasst",
+      "text": "Stattdessen die alte Übersetzung verwenden, an den neuen Wortlaut angepasst"
+    },
+    "draftGenerating": "KI-Entwurf wird erstellt…",
+    "noDraft": "Noch kein KI-Entwurf: Beim Annehmen wird dieser Text übernommen und als zu prüfen markiert",
+    "draftFailed": "der KI-Entwurf konnte nicht erstellt werden",
+    "draftFailedKeeps": "Der KI-Entwurf konnte nicht erstellt werden ({{error}}), daher wird beim Annehmen der Vorschlag dieser Zeile verwendet.",
+    "draftBy": "Geschrieben von {{source}}.",
+    "draftByFreeway": "Geschrieben von {{source}} über NARN Freeway.",
+    "draftLargeRewrite": "Er ändert viel mehr, als die Quelländerung erfordert, und bleibt daher als zu prüfen markiert.",
+    "noAiNotice": "Es ist kein KI-Modul aktiviert, daher werden Zeilen, die KI brauchen, übernommen und als zu prüfen markiert.",
+    "noAiNoticeLink": "Globale Konfiguration öffnen",
+    "legend": "Bedeutung der Farben",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "Warum {{language}} geprüft werden sollte: {{reason}}",
+    "edit": "Bearbeiten",
+    "editLabel": "Übersetzung ({{language}}) bearbeiten",
+    "editDone": "Fertig",
+    "editCancel": "Abbrechen",
+    "deleteKey": "Entf",
+    "cancelKey": "Esc",
+    "verdicts": {
+      "patched": "angepasst",
+      "ai": "braucht KI",
+      "aiDraft": "KI-Entwurf",
+      "carried": "übernommen",
+      "kept": "aus Import beibehalten",
+      "needsReview": "zu prüfen",
+      "alreadyUpdated": "im Import bereits aktualisiert",
+      "edited": "bearbeitet"
+    },
+    "verdictHints": {
+      "patched": "Die neuen Zahlen werden in die alte Übersetzung eingesetzt",
+      "ai": "„Mit KI erstellen“ entwirft die Anpassung; ohne Entwurf wird die alte Übersetzung beim Annehmen übernommen und als zu prüfen markiert",
+      "aiDraft": "Beim Annehmen wird dieser KI-Entwurf als KI-Übersetzung gespeichert",
+      "carried": "Die alte Übersetzung wird unverändert übernommen",
+      "kept": "Die importierte Datei hat eine eigene Übersetzung, die beibehalten wird",
+      "alreadyUpdated": "Die importierte Datei enthält diese Übersetzung bereits mit den neuen Zahlen",
+      "edited": "Die Bearbeitung wird als manuelle Übersetzung gespeichert"
+    },
+    "textHints": {
+      "kept": "Dieser Text wurde in der importierten Datei aktualisiert"
+    },
+    "reasons": {
+      "spellingNotFound": "Zahl anders geschrieben",
+      "countMismatch": "Anzahl der Zahlen weicht ab",
+      "ambiguous": "gleiche Zahl wird zu zwei Werten",
+      "pluralCrossing": "die Zahl wechselt die Pluralform; den Wortlaut um sie herum prüfen",
+      "unknownNumber": "Zahlenformat nicht erkannt",
+      "lqa": "Qualitätsprüfung nicht bestanden",
+      "textChanged": "Formulierung geändert",
+      "notTranslatable": "nicht als übersetzungsbedürftig markiert"
+    },
+    "diff": {
+      "was": "vorher",
+      "now": "jetzt"
+    },
+    "columns": {
+      "language": "Sprache",
+      "result": "Übersetzung nach dem Annehmen",
+      "edit": "Bearbeiten"
+    },
+    "layout": {
+      "label": "Änderungen anzeigen",
+      "inline": "Änderungen im Text",
+      "separate": "Getrennte Zeilen"
+    },
+    "actions": {
+      "accept": "Zuordnung annehmen",
+      "generate": "Mit KI erstellen",
+      "generatePicked": "{{number}} erstellen",
+      "skip": "Überspringen",
+      "delete": "Waise löschen"
+    },
+    "generateOff": {
+      "noAi": "Es ist kein KI-Modul aktiviert. Eines in der Globalen Konfiguration aktivieren, um KI-Entwürfe zu erstellen.",
+      "nothing": "Keine Zeile hat hier eine alte Übersetzung, aus der ein Entwurf entstehen könnte.",
+      "generating": "Die KI-Entwürfe für diese Waise werden gerade erstellt.",
+      "notTranslatable": "Dieser Eintrag erhält keinen KI-Durchgang (er wird ignoriert oder ist nicht zur Übersetzung markiert), daher kann nichts entworfen werden."
+    },
+    "acceptOff": {
+      "picking": "Erstelle zuerst die angehakten Zeilen oder brich ab."
+    },
+    "pick": {
+      "all": "Alle Zeilen, die entworfen werden können",
+      "row": "{{language}} mit KI entwerfen",
+      "drafting": "Der KI-Entwurf dieser Zeile wird gerade erstellt."
+    },
+    "discardDraft": {
+      "patched": "KI-Entwurf verwerfen und den angepassten Text verwenden",
+      "carried": "KI-Entwurf verwerfen und den übernommenen Text verwenden",
+      "needsReview": "KI-Entwurf verwerfen und den als zu prüfen markierten Text verwenden",
+      "alreadyUpdated": "KI-Entwurf verwerfen und die im Import bereits aktualisierte Übersetzung behalten",
+      "kept": "KI-Entwurf verwerfen und die importierte Übersetzung behalten",
+      "ai": "KI-Entwurf verwerfen und die alte Übersetzung als zu prüfen markiert übernehmen"
+    }
   }
 }

@@ -481,6 +481,7 @@
     "typeGlossaryGeneration": "Sözlükçe üretimi",
     "typeCategoryGeneration": "Kategori üretimi",
     "typeRelinkRetranslate": "Yeniden bağlamada yapay zekâ ile yeniden çeviri",
+    "typeOrphanAiDraft": "Yetimler için yapay zekâ taslakları",
     "typeStageDetailsTranslation": "Bölüm ayrıntıları çevirisi",
     "typeChatTextStyler": "Asistan sohbeti (Metin biçimlendirici)",
     "typeChatStageDetails": "Asistan sohbeti (Bölüm ayrıntıları)",
@@ -560,5 +561,9 @@
     "manualEmptyState": "Kaydedilmiş elle düzenleme yok.",
     "manualNoBeforeText": "(eklendi)",
     "manualRecordingPaused": "Kayıt duraklatıldı — etkin ortak çalışan yok"
+  },
+  "origin": {
+    "manual": "elle",
+    "imported": "elle (CSV)"
   }
 }

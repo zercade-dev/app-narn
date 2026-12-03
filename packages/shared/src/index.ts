@@ -36,6 +36,7 @@ export type {
   StringEntry,
   TranslationRecord,
   TranslationVersion,
+  OrphanAiDraftRecord,
   SourceReviewFinding,
   SourceReviewFindingType,
   SourceReviewResult,
@@ -62,7 +63,41 @@ export {
   isKnownSourceLabel,
 } from './source-labels.js';
 export type { SourceLabelDef, SourceDisplayLocale } from './source-labels.js';
-export type { OrphanEntry } from './types/orphan.js';
+export type {
+  OrphanEntry,
+  OrphanChangeClass,
+  OrphanMatchReason,
+  OrphanReviewGroup,
+  ProposalVerdict,
+  PatchFailureReason,
+  ProposalReason,
+  NumberChange,
+  LanguageProposal,
+  ProposalAlternative,
+  OrphanReviewTarget,
+  OrphanReviewPair,
+  OrphanReviewCounts,
+  OrphanReviewResponse,
+  OrphanPairProposal,
+  OrphanAcceptDecision,
+  OrphanAiDraft,
+  OrphanDraftProvenance,
+  OrphanDraftsRequest,
+  OrphanDraftsResult,
+  OrphanAiOptions,
+  OrphanAcceptRequest,
+  OrphanAcceptResult,
+  OrphanBulkAcceptRequest,
+  OrphanBulkAcceptResult,
+} from './types/orphan.js';
+export {
+  findNumberTokens,
+  findLocalizedNumberTokens,
+  slotNumbers,
+  parseNumber,
+  NUMBER_SLOT,
+} from './orphan-patch/index.js';
+export type { NumberToken } from './orphan-patch/index.js';
 export type { ProjectRole, ProjectAccess, Capability } from './types/access.js';
 export { can } from './types/access.js';
 export type { Language } from './types/language.js';
@@ -455,3 +490,14 @@ export {
   CHAT_STREAM_ERROR_FALLBACK,
   splitChatStreamError,
 } from './chat-stream-error.js';
+export { normalizeCosmetic, classifyChange } from './orphan-patch/index.js';
+export {
+  NATIVE_DIGIT_SYSTEMS,
+  numberSpellings,
+  spellingStyles,
+  pluralCategory,
+} from './orphan-patch/index.js';
+export type { SpellingStyle } from './orphan-patch/index.js';
+export { proposePatch } from './orphan-patch/index.js';
+export type { PatchInput, PatchOutcome } from './orphan-patch/index.js';
+export { editRatio } from './orphan-patch/index.js';

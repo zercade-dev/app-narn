@@ -26,7 +26,7 @@ Bu adımlar **Gelişmiş mod**'da yer alır ve kaliteyi artırır ya da size dah
 
 ## *(Optional)* Önce kaynak metninizi inceleyin
 
-Çevirmeden önce kaynak dil üzerinde **Kaynak yapay zekâ incelemesi** çalıştırın — burada yazım hatalarını ve belirsiz ifadeleri düzeltmek, sonradan yapılan her çeviriye fayda sağlar. Bir düzeltme, zaten çevirisi olan bir girdiyi değiştirirse eski çeviriler **Yetimler** sekmesine düşer — isteğe bağlı yeniden çeviriyle bunları **yeniden bağlayın**.
+Çevirmeden önce kaynak dil üzerinde **Kaynak yapay zekâ incelemesi** çalıştırın — burada yazım hatalarını ve belirsiz ifadeleri düzeltmek, sonradan yapılan her çeviriye fayda sağlar. Bir düzeltme, zaten çevirisi olan bir girdiyi değiştirirse eski çeviriler **Yetimler** sekmesine düşer — onları orada düzeltilmiş girdiye **kabul edin**; yapay zekâ düzeltmeyi bu çevirilere de taşır.
 
 ## *(Optional)* Sözlükçeleri etkinleştirin
 

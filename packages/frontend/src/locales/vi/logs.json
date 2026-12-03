@@ -160,7 +160,10 @@
     "detected": "Tìm thấy {{count}} mục không còn trong tệp nguồn.",
     "detected_other": "Tìm thấy {{count}} mục không còn trong tệp nguồn.",
     "linked": "Đã liên kết một mục mồ côi.",
-    "deleted": "Đã xóa một mục mồ côi."
+    "deleted": "Đã xóa một mục mồ côi.",
+    "accepted": "Đã chấp nhận một mục mồ côi.",
+    "acceptFailed": "Không chấp nhận được một mục mồ côi.",
+    "reviewPatchedNotStarted": "Không bắt đầu được lượt rà soát AI cho các bản dịch đã thay số."
   },
   "tm": {
     "cleared": "Đã xóa sạch bộ nhớ dịch.",

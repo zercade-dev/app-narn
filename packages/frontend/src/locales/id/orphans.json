@@ -1,48 +1,56 @@
 {
   "title": "Entri Yatim",
-  "subtitle": "Entri yang sudah tidak ada dalam CSV terakhir yang diimpor. Hapus entri itu atau hubungkan ulang terjemahannya ke entri lain.",
   "emptyTitle": "Semuanya terhubung",
   "empty": "Tidak ada entri yatim — CSV yang diimpor cocok dengan proyek saat ini.",
-  "columns": {
-    "select": "Pilih",
-    "source": "Sumber",
-    "translations": "Terjemahan",
-    "actions": "Tindakan"
-  },
   "actions": {
     "delete": "Hapus",
-    "relink": "Hubungkan ulang",
     "bulkDelete": "Hapus yang dipilih ({{count}})",
     "refresh": "Segarkan",
-    "cancel": "Batal",
-    "back": "Kembali"
+    "cancel": "Batal"
   },
+  "header": {
+    "progress_other": "{{count}} entri yatim · {{handled}} selesai",
+    "acceptAll": "Terima semua perubahan angka ({{count}})",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} dan {{drafts}}; {{flagged}}",
+    "acceptAllPatches_other": "mengganti angka di {{count}} terjemahan",
+    "acceptAllWritesDrafts_other": "menulis {{count}} draf AI",
+    "acceptAllCarriedForReview_other": "{{count}} bahasa akan dibawa apa adanya dan ditandai perlu ditinjau",
+    "acceptAllPickedDrafts_other": "{{count}} dari draf AI ini ada di baris yang Anda centang, dan menggantikan teks yang angkanya diganti atau dibawa apa adanya.",
+    "deleteUnmatched": "Hapus semua yang tidak cocok ({{count}})",
+    "generateAll_other": "Buat draf AI untuk {{count}} entri yatim",
+    "generateSelected_other": "Buat draf AI untuk {{count}} entri yatim yang dipilih",
+    "generateHint": "Membuat draf untuk baris yang memerlukan AI dan belum punya draf. Tidak ada yang disimpan sampai Anda menerima.",
+    "aiReviewPatched": "Tinjauan AI atas terjemahan yang angkanya diganti",
+    "orphanWins": "Teks entri yatim diutamakan secara default"
+  },
+  "aiOptions": {
+    "label": "Opsi AI",
+    "module": "Modul AI",
+    "model": "Model",
+    "reasoningEffort": "Upaya penalaran",
+    "modulePlaceholder": "Pilih modul…",
+    "noModules": "Tidak ada modul berkemampuan AI yang aktif — aktifkan satu di Konfigurasi Global untuk membuat draf AI.",
+    "freewayHint": "NARN Freeway memilih model gratis untuk setiap proses — tidak perlu memilih model atau upaya penalaran."
+  },
+  "settings": {
+    "label": "Pengaturan peninjauan",
+    "aiReviewPatchedHint": "Setelah diterima, tinjauan AI memeriksa teks yang angkanya diganti",
+    "orphanWinsHint": "Pada baris yang dipertahankan dari impor, mulai dari terjemahan lama (diperbarui)"
+  },
+  "notPaired_other": "{{count}} entri yatim belum dipasangkan: terlalu banyak untuk satu kali proses, atau kemiripan teks tidak tersedia di database ini. Pilih targetnya secara manual atau kembali setelah menangani yang lain.",
   "confirmDelete": {
     "title": "Hapus entri yatim?",
     "body": "Tindakan ini menghapus permanen catatan yatim itu beserta terjemahannya. Tindakan ini tidak dapat diurungkan.",
     "bulkTitle": "Hapus entri yatim yang dipilih?",
-    "bulkBody_other": "Tindakan ini menghapus permanen {{count}} catatan yatim beserta terjemahannya. Tindakan ini tidak dapat diurungkan."
+    "bulkBody_other": "Tindakan ini menghapus permanen {{count}} catatan yatim beserta terjemahannya. Tindakan ini tidak dapat diurungkan.",
+    "unmatchedTitle": "Hapus semua entri yatim yang tidak cocok?",
+    "unmatchedBody_other": "Tindakan ini menghapus permanen {{count}} entri yatim yang tidak cocok beserta terjemahannya. Entri yatim yang belum dipasangkan tetap disimpan. Tindakan ini tidak dapat diurungkan."
   },
   "relink": {
-    "title": "Hubungkan ulang entri yatim",
-    "description": "Pindahkan terjemahan dari entri yatim ini ke entri lain, diurutkan menurut kemiripan teks sumber tiap kandidat dengan teks sumber entri yatim ini.",
     "searchPlaceholder": "Cari entri berdasarkan teks sumber…",
     "noCandidates": "Tidak ada entri yang cocok",
-    "suggested": "Disarankan",
-    "submit": "Lanjutkan",
-    "confirmTitle": "Konfirmasi penghubungan ulang",
-    "confirmDescription": "Pilih cara terjemahan entri yatim diterapkan ke entri tujuan sebelum dihubungkan ulang.",
-    "overrideModeLabel": "Mode penimpaan",
-    "overrideEmptyOnly": "Hanya isi terjemahan yang kosong (pertahankan milik entri tujuan)",
-    "overrideAll": "Timpa semua terjemahan dengan milik entri yatim",
-    "aiRetranslateLabel": "Pakai AI untuk menerjemahkan ulang",
-    "aiRetranslateHint": "Setelah dihubungkan ulang, sebuah lintasan AI membandingkan teks sumber lama entri yatim dengan teks sumber baru entri tujuan lalu memperbarui tiap terjemahan yang ada agar mencerminkan perubahan yang sama.",
-    "aiModuleLabel": "Modul AI",
-    "aiModelLabel": "Model",
-    "aiReasoningEffortLabel": "Upaya penalaran",
-    "aiModulePlaceholder": "Pilih modul…",
-    "aiNoModules": "Tidak ada modul berkemampuan AI yang aktif — aktifkan satu di Konfigurasi Global untuk memakai penerjemahan ulang AI.",
-    "confirmSubmit": "Hubungkan ulang"
+    "suggested": "Disarankan"
   },
   "toast": {
     "loadError": "Gagal memuat entri yatim",
@@ -50,10 +58,137 @@
     "deleteError": "Penghapusan entri yatim gagal",
     "bulkDeleted": "{{count}} entri yatim dihapus",
     "relinked": "Terjemahan dipindahkan",
-    "relinkError": "Gagal menghubungkan ulang entri yatim",
     "candidatesError": "Gagal memuat kandidat penghubungan ulang",
-    "aiRetranslateStarted": "Penerjemahan ulang AI dimulai — lihat tab Aktivitas",
-    "aiRetranslateSkipped": "Sudah dihubungkan ulang, tetapi tidak diterjemahkan ulang: baris ini ditandai tidak perlu diterjemahkan",
-    "aiRetranslateUnavailable": "Sudah dihubungkan ulang, tetapi penerjemahan ulang AI tidak bisa dimulai (tidak ada modul berkemampuan AI yang tersedia)"
+    "draftsStarted_other": "Membuat draf AI untuk {{count}} entri yatim — lihat tab Aktivitas",
+    "draftsNotStarted": "Draf AI tidak dapat dimulai. Periksa opsi AI lalu coba lagi.",
+    "draftsSomeNotStarted": "Sebagian draf AI tidak dapat dimulai; baris tersebut tetap seperti semula.",
+    "draftsError": "Gagal memulai draf AI",
+    "acceptError": "Gagal menerima entri yatim",
+    "changeTargetError": "Gagal mengganti entri tujuan",
+    "reviewStale": "Entri yatim ini atau entri tujuannya berubah; daftar dimuat ulang",
+    "bulkAccepted_other": "{{count}} entri yatim diterima",
+    "bulkAcceptFailed_other": "{{count}} entri yatim tidak bisa diterima; daftar dimuat ulang",
+    "aiReviewStarted": "Tinjauan AI dimulai — lihat tab Aktivitas"
+  },
+  "queue": {
+    "label": "Antrean entri yatim",
+    "searchPlaceholder": "Cari berdasarkan teks sumber atau kunci…",
+    "noResults": "Tidak ada entri yatim yang cocok dengan pencarian Anda",
+    "selectForDelete": "Pilih untuk dihapus",
+    "groups": {
+      "numbersOnly": "Hanya angka",
+      "textChanged": "Teks berubah",
+      "noMatch": "Tidak ada kecocokan",
+      "notPaired": "Belum dipasangkan"
+    },
+    "sameKey": "kunci sama",
+    "noTranslations": "tidak ada terjemahan"
+  },
+  "detail": {
+    "sourceChange": "Perubahan teks sumber",
+    "became": "Entri tujuan",
+    "change": "ganti",
+    "translations": "Terjemahan",
+    "pickTargetHint": "Pilih entri tujuan untuk melihat apa yang terjadi pada tiap terjemahan",
+    "useOldTranslation": {
+      "cosmetic": "Pakai terjemahan lama sebagai gantinya",
+      "numbers": "Pakai terjemahan lama sebagai gantinya, diperbarui dengan angka baru",
+      "text": "Pakai terjemahan lama sebagai gantinya, diperbarui untuk kalimat baru"
+    },
+    "draftGenerating": "Membuat draf AI…",
+    "noDraft": "Belum ada draf AI: saat diterima, teks ini dibawa apa adanya dan ditandai perlu ditinjau",
+    "draftFailed": "draf AI tidak dapat dibuat",
+    "draftFailedKeeps": "Draf AI tidak dapat dibuat ({{error}}), jadi saat diterima, usulan baris ini yang dipakai.",
+    "draftBy": "Ditulis oleh {{source}}.",
+    "draftByFreeway": "Ditulis oleh {{source}} melalui NARN Freeway.",
+    "draftLargeRewrite": "Draf ini mengubah jauh lebih banyak daripada yang diperlukan perubahan sumber, jadi tetap ditandai perlu ditinjau.",
+    "noAiNotice": "Tidak ada modul AI yang aktif, jadi baris yang memerlukan AI dibawa apa adanya dan ditandai perlu ditinjau.",
+    "noAiNoticeLink": "Buka Konfigurasi Global",
+    "legend": "Arti warna",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "Alasan {{language}} perlu dicek: {{reason}}",
+    "edit": "Edit",
+    "editLabel": "Edit terjemahan {{language}}",
+    "editDone": "Selesai",
+    "editCancel": "Batal",
+    "deleteKey": "Del",
+    "cancelKey": "Esc",
+    "verdicts": {
+      "patched": "angka diganti",
+      "ai": "perlu AI",
+      "aiDraft": "draf AI",
+      "carried": "dibawa apa adanya",
+      "kept": "dipertahankan dari impor",
+      "needsReview": "perlu ditinjau",
+      "alreadyUpdated": "sudah diperbarui di impor",
+      "edited": "diedit"
+    },
+    "verdictHints": {
+      "patched": "Angka baru ditulis ke terjemahan lama",
+      "ai": "“Buat dengan AI” membuat draf pembaruannya; tanpa draf, saat diterima terjemahan lama dibawa apa adanya dan ditandai perlu ditinjau",
+      "aiDraft": "Saat diterima, draf AI ini disimpan sebagai terjemahan AI",
+      "carried": "Terjemahan lama dibawa tanpa perubahan",
+      "kept": "File yang diimpor punya terjemahan sendiri, dan terjemahan itu dipertahankan",
+      "alreadyUpdated": "File yang diimpor sudah berisi terjemahan ini dengan angka baru",
+      "edited": "Hasil edit Anda disimpan sebagai terjemahan manual"
+    },
+    "textHints": {
+      "kept": "Teks ini diperbarui di file yang diimpor"
+    },
+    "reasons": {
+      "spellingNotFound": "angka ditulis berbeda",
+      "countMismatch": "jumlah angka berbeda",
+      "ambiguous": "angka yang sama berubah menjadi dua nilai",
+      "pluralCrossing": "angka berganti bentuk jamak; periksa kata-kata di sekitarnya",
+      "unknownNumber": "format angka tidak dikenali",
+      "lqa": "pemeriksaan kualitas gagal",
+      "textChanged": "susunan kata berubah",
+      "notTranslatable": "tidak ditandai perlu diterjemahkan"
+    },
+    "diff": {
+      "was": "sebelumnya",
+      "now": "sekarang"
+    },
+    "columns": {
+      "language": "Bahasa",
+      "result": "Terjemahan setelah diterima",
+      "edit": "Edit"
+    },
+    "layout": {
+      "label": "Tampilkan perubahan",
+      "inline": "Perubahan sebaris",
+      "separate": "Baris terpisah"
+    },
+    "actions": {
+      "accept": "Terima",
+      "generate": "Buat dengan AI",
+      "generatePicked": "Buat {{number}}",
+      "skip": "Lewati",
+      "delete": "Hapus entri yatim"
+    },
+    "generateOff": {
+      "noAi": "Tidak ada modul AI yang aktif. Aktifkan satu di Konfigurasi Global untuk membuat draf AI.",
+      "nothing": "Tidak ada baris di sini yang punya terjemahan lama untuk dijadikan dasar draf.",
+      "generating": "Draf AI untuk entri yatim ini sedang dibuat.",
+      "notTranslatable": "Entri ini tidak melewati AI (diabaikan atau tidak ditandai untuk diterjemahkan), jadi tidak ada yang bisa dibuatkan draf."
+    },
+    "acceptOff": {
+      "picking": "Buat baris yang dicentang dulu atau batalkan."
+    },
+    "pick": {
+      "all": "Semua baris yang bisa dibuatkan draf",
+      "row": "Buat draf {{language}} dengan AI",
+      "drafting": "Draf AI untuk baris ini sedang dibuat."
+    },
+    "discardDraft": {
+      "patched": "Buang draf AI dan pakai teks yang angkanya diganti",
+      "carried": "Buang draf AI dan pakai teks yang dibawa apa adanya",
+      "needsReview": "Buang draf AI dan pakai teks yang ditandai perlu ditinjau",
+      "alreadyUpdated": "Buang draf AI dan pertahankan terjemahan yang sudah diperbarui di impor",
+      "kept": "Buang draf AI dan pertahankan terjemahan hasil impor",
+      "ai": "Buang draf AI dan bawa terjemahan lama dengan tanda perlu ditinjau"
+    }
   }
 }

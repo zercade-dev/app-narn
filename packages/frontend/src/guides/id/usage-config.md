@@ -37,7 +37,7 @@ CSV dengan kolom **Text Mapping ID** adalah berkas skrip klien. Berkas ini diimp
 
 * Setiap string klien dikenali dari Text Mapping ID-nya, sehingga teks Inggris yang sama bisa muncul di kedua koleksi, dan di beberapa baris klien, tanpa digabungkan.
 * Mengimpor berkas klien tidak pernah mengubah teks utama, dan mengimpor berkas utama tidak pernah mengubah teks klien.
-* Saat teks Inggris pada kunci yang sudah ada berubah, dalam mode impor apa pun, baris lama pindah ke tab **Entri Yatim** dan baris baru mempertahankan terjemahan dari berkas; hanya sel kosongnya yang belum diterjemahkan. Gunakan **Hubungkan ulang** untuk memindahkan terjemahan: baris dengan kunci yang sama disarankan lebih dulu, dan mode penimpaan menentukan apakah sel yang sudah terisi dipertahankan atau diganti.
+* Saat teks Inggris pada kunci yang sudah ada berubah, dalam mode impor apa pun, baris lama pindah ke tab **Entri Yatim** dan baris baru mempertahankan terjemahan dari berkas; hanya sel kosongnya yang belum diterjemahkan. Di sana baris lama dipasangkan dengan baris baru lewat kunci yang sama, dan **Terima** memindahkan terjemahannya; jika baris baru sudah punya terjemahan yang berbeda, terjemahan itu dipertahankan kecuali Anda mengubahnya ke terjemahan entri yatim.
 * Setelah proyek memiliki string klien, **Ekspor CSV** memungkinkan Anda memilih koleksi yang diunduh, dan ekspor klien tetap menyertakan kolom Text Mapping ID.
 
 ## Modul dan model

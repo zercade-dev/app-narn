@@ -26,7 +26,7 @@ These steps live in **Advanced mode** and improve quality or give you finer cont
 
 ## *(Optional)* Review your source text first
 
-Run **Source AI review** over the source language before translating — fixing typos and unclear phrasing here benefits every translation made afterward. If a fix changes an entry that already had translations, the old translations land in the **Orphans** tab — **relink** them, with optional re-translation.
+Run **Source AI review** over the source language before translating — fixing typos and unclear phrasing here benefits every translation made afterward. If a fix changes an entry that already had translations, the old translations land in the **Orphans** tab — **accept** them onto the corrected entry there, and AI carries the fix into them.
 
 ## *(Optional)* Enable glossaries
 

@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "术语表生成",
     "typeCategoryGeneration": "类别生成",
     "typeRelinkRetranslate": "重新关联后 AI 重新翻译",
+    "typeOrphanAiDraft": "孤立条目 AI 草稿",
     "typeStageDetailsTranslation": "关卡详情翻译",
     "typeChatTextStyler": "助手对话（文本样式器）",
     "typeChatStageDetails": "助手对话（关卡详情）",
@@ -546,5 +547,9 @@
     "manualEmptyState": "未记录人工编辑。",
     "manualNoBeforeText": "（新增）",
     "manualRecordingPaused": "记录已暂停——没有活跃的协作者"
+  },
+  "origin": {
+    "manual": "人工",
+    "imported": "人工（CSV）"
   }
 }

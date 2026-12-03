@@ -36,8 +36,9 @@ Questi passaggi si trovano nella **modalità Avanzata** e migliorano la qualità
 Esegui una **Revisione IA origine** sulla lingua di origine prima di
 tradurre — correggere refusi e frasi poco chiare qui avvantaggia ogni
 traduzione fatta in seguito. Se una correzione modifica una voce che aveva
-già delle traduzioni, le vecchie traduzioni finiscono nella scheda
-**Orfane** — **ricollegale**, con un'eventuale ritraduzione.
+già delle traduzioni, le vecchie traduzioni finiscono nella scheda **Orfane**
+— **accettale** lì sulla voce corretta, e l'IA riporta la correzione nelle
+traduzioni.
 
 ## *(Optional)* Attiva i glossari
 

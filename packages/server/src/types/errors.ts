@@ -29,6 +29,22 @@ export class StaleTranslationError extends Error {
 }
 
 /**
+ * An orphan accept whose decisions no longer fit the entries: the orphan has a
+ * text with no decision, an AI pass for a text the orphan no longer has, or a
+ * kept target translation the target no longer has. The review was loaded
+ * before the entries changed. Nothing is written, so the client can reload the
+ * review instead of losing a text along with the orphan.
+ */
+export class OrphanReviewStaleError extends Error {
+  readonly statusCode = 409;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'OrphanReviewStaleError';
+  }
+}
+
+/**
  * A run could not be found for the caller — either it does not exist, or it
  * exists but is not visible under the named project (RLS hides another tenant's
  * project, and a run only resolves when `(project_id, run_id)` both match). The

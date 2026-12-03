@@ -1,48 +1,56 @@
 {
   "title": "孤立条目",
-  "subtitle": "最近一次导入的 CSV 中已不存在的条目。您可以删除它们，或把译文重新关联到另一个条目上。",
   "emptyTitle": "全部都有关联",
   "empty": "没有孤立条目——导入的 CSV 与当前项目一致。",
-  "columns": {
-    "select": "选择",
-    "source": "原文",
-    "translations": "译文",
-    "actions": "操作"
-  },
   "actions": {
     "delete": "删除",
-    "relink": "重新关联",
     "bulkDelete": "删除所选（{{count}}）",
     "refresh": "刷新",
-    "cancel": "取消",
-    "back": "返回"
+    "cancel": "取消"
   },
+  "header": {
+    "progress_other": "{{count}} 个孤立条目 · 已处理 {{handled}} 个",
+    "acceptAll": "全部接受数字变化（{{count}}）",
+    "acceptAllHint": "{{patched}}；{{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}}，{{drafts}}；{{flagged}}",
+    "acceptAllPatches_other": "替换 {{count}} 条译文中的数字",
+    "acceptAllWritesDrafts_other": "写入 {{count}} 份 AI 草稿",
+    "acceptAllCarriedForReview_other": "{{count}} 种语言将原样沿用并标记为待审校",
+    "acceptAllPickedDrafts_other": "其中 {{count}} 份 AI 草稿位于你勾选的行，将替换这些行已替换数字或原样沿用的文本。",
+    "deleteUnmatched": "删除所有无匹配项（{{count}}）",
+    "generateAll_other": "为 {{count}} 个孤立条目生成 AI 草稿",
+    "generateSelected_other": "为选中的 {{count}} 个孤立条目生成 AI 草稿",
+    "generateHint": "为需要 AI 且还没有草稿的行生成草稿。在你接受之前，不会保存任何内容。",
+    "aiReviewPatched": "AI 审校已替换数字的译文",
+    "orphanWins": "默认以孤立条目的文本为准"
+  },
+  "aiOptions": {
+    "label": "AI 选项",
+    "module": "AI 模块",
+    "model": "模型",
+    "reasoningEffort": "推理强度",
+    "modulePlaceholder": "选择模块…",
+    "noModules": "没有启用任何具备 AI 能力的模块——请在全局配置中启用一个，才能生成 AI 草稿。",
+    "freewayHint": "NARN Freeway 会为每次运行自动选择免费模型——无需选择模型或推理强度。"
+  },
+  "settings": {
+    "label": "审阅设置",
+    "aiReviewPatchedHint": "接受后，由 AI 审校已替换数字的文本",
+    "orphanWinsHint": "在保留导入内容的行中，改为从旧译文（已更新）开始"
+  },
+  "notPaired_other": "{{count}} 个孤立条目尚未配对：数量过多，无法一次处理，或此数据库不支持文本相似度。请手动选择目标条目，或处理完其他条目后再回来。",
   "confirmDelete": {
     "title": "删除孤立条目？",
     "body": "此操作会永久删除该孤立条目及其译文，且无法撤销。",
     "bulkTitle": "删除所选孤立条目？",
-    "bulkBody_other": "此操作会永久删除所选的 {{count}} 个孤立条目及其译文，且无法撤销。"
+    "bulkBody_other": "此操作会永久删除所选的 {{count}} 个孤立条目及其译文，且无法撤销。",
+    "unmatchedTitle": "删除所有无匹配的孤立条目？",
+    "unmatchedBody_other": "此操作会永久删除 {{count}} 个无匹配的孤立条目及其译文。尚未配对的孤立条目会保留。此操作无法撤销。"
   },
   "relink": {
-    "title": "重新关联孤立条目",
-    "description": "把此孤立条目的译文移到另一个条目上，候选项按其原文与此孤立条目原文的相似度排序。",
     "searchPlaceholder": "按原文搜索条目…",
     "noCandidates": "没有匹配的条目",
-    "suggested": "推荐",
-    "submit": "继续",
-    "confirmTitle": "确认重新关联",
-    "confirmDescription": "在重新关联之前，请选择孤立条目的译文如何应用到目标条目上。",
-    "overrideModeLabel": "覆盖方式",
-    "overrideEmptyOnly": "仅填充空白译文（保留目标条目已有的译文）",
-    "overrideAll": "用孤立条目的译文覆盖全部译文",
-    "aiRetranslateLabel": "使用 AI 重新翻译",
-    "aiRetranslateHint": "重新关联后，AI 会比较孤立条目的旧原文与目标条目的新原文，并更新每条现有译文以反映同样的改动。",
-    "aiModuleLabel": "AI 模块",
-    "aiModelLabel": "模型",
-    "aiReasoningEffortLabel": "推理强度",
-    "aiModulePlaceholder": "选择模块…",
-    "aiNoModules": "没有启用任何具备 AI 能力的模块——请在全局配置中启用一个，才能使用 AI 重新翻译。",
-    "confirmSubmit": "重新关联"
+    "suggested": "推荐"
   },
   "toast": {
     "loadError": "加载孤立条目失败",
@@ -50,10 +58,137 @@
     "deleteError": "删除孤立条目失败",
     "bulkDeleted": "已删除 {{count}} 个孤立条目",
     "relinked": "译文已移动",
-    "relinkError": "重新关联孤立条目失败",
     "candidatesError": "加载重新关联候选项失败",
-    "aiRetranslateStarted": "AI 重新翻译已开始——请查看活动标签页",
-    "aiRetranslateSkipped": "已重新关联，但未重新翻译：此行已标记为无需翻译",
-    "aiRetranslateUnavailable": "已重新关联，但 AI 重新翻译无法启动（没有可用的 AI 模块）"
+    "draftsStarted_other": "正在为 {{count}} 个孤立条目生成 AI 草稿——请查看活动标签页",
+    "draftsNotStarted": "无法开始生成 AI 草稿。请检查 AI 选项后重试。",
+    "draftsSomeNotStarted": "部分 AI 草稿无法开始生成；这些行保持不变。",
+    "draftsError": "启动 AI 草稿失败",
+    "acceptError": "接受孤立条目失败",
+    "changeTargetError": "更换目标条目失败",
+    "reviewStale": "此孤立条目或其目标条目已更改，已重新加载列表",
+    "bulkAccepted_other": "已接受 {{count}} 个孤立条目",
+    "bulkAcceptFailed_other": "有 {{count}} 个孤立条目未能接受，已重新加载列表",
+    "aiReviewStarted": "AI 审校已开始——请查看活动标签页"
+  },
+  "queue": {
+    "label": "孤立条目队列",
+    "searchPlaceholder": "按原文或键搜索…",
+    "noResults": "没有孤立条目与您的搜索匹配",
+    "selectForDelete": "选择以删除",
+    "groups": {
+      "numbersOnly": "仅数字变化",
+      "textChanged": "文本有变化",
+      "noMatch": "无匹配项",
+      "notPaired": "尚未配对"
+    },
+    "sameKey": "相同键",
+    "noTranslations": "无译文"
+  },
+  "detail": {
+    "sourceChange": "原文变化",
+    "became": "目标条目",
+    "change": "更换",
+    "translations": "译文",
+    "pickTargetHint": "选择目标条目，即可查看每条译文将如何处理",
+    "useOldTranslation": {
+      "cosmetic": "改用旧译文",
+      "numbers": "改用旧译文，并更新为新数字",
+      "text": "改用旧译文，并按新措辞更新"
+    },
+    "draftGenerating": "正在生成 AI 草稿…",
+    "noDraft": "尚无 AI 草稿：接受后，此文本将原样沿用并标记为待审校",
+    "draftFailed": "无法生成 AI 草稿",
+    "draftFailedKeeps": "无法生成 AI 草稿（{{error}}），因此接受时将使用此行的建议。",
+    "draftBy": "由 {{source}} 撰写。",
+    "draftByFreeway": "由 {{source}} 通过 NARN Freeway 撰写。",
+    "draftLargeRewrite": "它的改动远超源文本修改所需，因此仍标记为待审校。",
+    "noAiNotice": "未启用 AI 模块，因此需要 AI 的行将原样沿用并标记为待审校。",
+    "noAiNoticeLink": "打开全局配置",
+    "legend": "颜色含义",
+    "badgeLabel": "{{language}}：{{verdict}}",
+    "badgeLabelWithReason": "{{language}}：{{verdict}}，{{reason}}",
+    "badgeLabelWithHint": "{{language}}：{{verdict}}。{{hint}}",
+    "reasonLabel": "{{language}}需要检查的原因：{{reason}}",
+    "edit": "编辑",
+    "editLabel": "编辑{{language}}译文",
+    "editDone": "完成",
+    "editCancel": "取消",
+    "deleteKey": "Del",
+    "cancelKey": "Esc",
+    "verdicts": {
+      "patched": "已替换数字",
+      "ai": "需要 AI",
+      "aiDraft": "AI 草稿",
+      "carried": "原样沿用",
+      "kept": "保留导入内容",
+      "needsReview": "待审校",
+      "alreadyUpdated": "导入中已更新",
+      "edited": "已编辑"
+    },
+    "verdictHints": {
+      "patched": "新数字会写入旧译文",
+      "ai": "“用 AI 生成”会起草更新；没有草稿时，接受后旧译文将原样沿用并标记为待审校",
+      "aiDraft": "接受后，此 AI 草稿将保存为 AI 译文",
+      "carried": "旧译文原样沿用",
+      "kept": "导入的文件有自己的译文，并会保留该译文",
+      "alreadyUpdated": "导入的文件已包含带新数字的此译文",
+      "edited": "你的编辑会保存为手动译文"
+    },
+    "textHints": {
+      "kept": "此文本已在导入的文件中更新"
+    },
+    "reasons": {
+      "spellingNotFound": "数字写法不同",
+      "countMismatch": "数字个数不同",
+      "ambiguous": "同一数字对应两个值",
+      "pluralCrossing": "数字的复数形式改变；请检查其前后的措辞",
+      "unknownNumber": "无法识别数字格式",
+      "lqa": "质量检查未通过",
+      "textChanged": "措辞有变化",
+      "notTranslatable": "未标记为需要翻译"
+    },
+    "diff": {
+      "was": "原为",
+      "now": "现为"
+    },
+    "columns": {
+      "language": "语言",
+      "result": "接受后的译文",
+      "edit": "编辑"
+    },
+    "layout": {
+      "label": "变更显示方式",
+      "inline": "行内显示变更",
+      "separate": "分行显示"
+    },
+    "actions": {
+      "accept": "接受",
+      "generate": "用 AI 生成",
+      "generatePicked": "生成 {{number}} 项",
+      "skip": "跳过",
+      "delete": "删除孤立条目"
+    },
+    "generateOff": {
+      "noAi": "未启用 AI 模块。请在全局配置中启用一个，才能生成 AI 草稿。",
+      "nothing": "这里没有带旧译文、可作为起草依据的行。",
+      "generating": "正在为这个孤立条目生成 AI 草稿。",
+      "notTranslatable": "此条目不经过 AI 处理（已被忽略或未标记为需要翻译），因此无法起草。"
+    },
+    "acceptOff": {
+      "picking": "请先生成已勾选的行，或取消。"
+    },
+    "pick": {
+      "all": "所有可以起草的行",
+      "row": "用 AI 起草{{language}}",
+      "drafting": "正在生成此行的 AI 草稿。"
+    },
+    "discardDraft": {
+      "patched": "丢弃 AI 草稿，使用已替换数字的文本",
+      "carried": "丢弃 AI 草稿，使用原样沿用的文本",
+      "needsReview": "丢弃 AI 草稿，使用标记为待审校的文本",
+      "alreadyUpdated": "丢弃 AI 草稿，保留导入中已更新的译文",
+      "kept": "丢弃 AI 草稿，保留导入的译文",
+      "ai": "丢弃 AI 草稿，沿用旧译文并标记为待审校"
+    }
   }
 }

@@ -482,6 +482,7 @@
     "typeGlossaryGeneration": "Geração de glossário",
     "typeCategoryGeneration": "Geração de categorias",
     "typeRelinkRetranslate": "Retradução por IA na revinculação",
+    "typeOrphanAiDraft": "Rascunhos de IA de órfãos",
     "typeStageDetailsTranslation": "Tradução dos detalhes da fase",
     "typeChatTextStyler": "Chat do assistente (Estilizador de texto)",
     "typeChatStageDetails": "Chat do assistente (Detalhes da fase)",
@@ -561,5 +562,9 @@
     "manualEmptyState": "Nenhuma edição manual registrada.",
     "manualNoBeforeText": "(adicionado)",
     "manualRecordingPaused": "Registro pausado — nenhum colaborador ativo"
+  },
+  "origin": {
+    "manual": "manual",
+    "imported": "manual (via CSV)"
   }
 }

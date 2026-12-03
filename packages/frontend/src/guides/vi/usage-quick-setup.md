@@ -26,7 +26,7 @@ Các bước này nằm trong **chế độ Nâng cao** và giúp nâng chất l
 
 ## *(Optional)* Rà soát văn bản nguồn của bạn trước
 
-Chạy **Rà soát nguồn bằng AI** trên ngôn ngữ nguồn trước khi dịch — sửa lỗi chính tả và cách diễn đạt chưa rõ ở đây sẽ có lợi cho mọi bản dịch thực hiện sau đó. Nếu một bản sửa làm thay đổi một mục đã có bản dịch, các bản dịch cũ sẽ rơi vào tab **Mục mồ côi** — hãy **liên kết lại** chúng, kèm tùy chọn dịch lại.
+Chạy **Rà soát nguồn bằng AI** trên ngôn ngữ nguồn trước khi dịch — sửa lỗi chính tả và cách diễn đạt chưa rõ ở đây sẽ có lợi cho mọi bản dịch thực hiện sau đó. Nếu một bản sửa làm thay đổi một mục đã có bản dịch, các bản dịch cũ sẽ rơi vào tab **Mục mồ côi** — hãy **chấp nhận** chúng vào mục đã sửa ở đó, và AI sẽ đưa nội dung sửa vào các bản dịch này.
 
 ## *(Optional)* Bật bảng thuật ngữ
 

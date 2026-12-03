@@ -179,7 +179,10 @@
     "detected_one": "{{count}} entrada encontrada que não está mais no arquivo de origem.",
     "detected_other": "{{count}} entradas encontradas que não estão mais no arquivo de origem.",
     "linked": "Uma entrada órfã foi revinculada.",
-    "deleted": "Uma entrada órfã foi excluída."
+    "deleted": "Uma entrada órfã foi excluída.",
+    "accepted": "Uma entrada órfã foi aceita.",
+    "acceptFailed": "Não foi possível aceitar uma entrada órfã.",
+    "reviewPatchedNotStarted": "Não foi possível iniciar a revisão por IA das traduções ajustadas."
   },
   "tm": {
     "cleared": "Memória de tradução limpa.",

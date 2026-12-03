@@ -29,6 +29,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/lib/toast';
+import { originLabel } from '@/lib/translation-origin';
 
 export interface TranslationsPanelProps {
   languages: string[];
@@ -136,7 +137,8 @@ function TranslationCell({
           className="text-[11px] text-muted-foreground"
           data-testid={`stage-details-attribution-${fieldId}`}
         >
-          {translation.moduleId} · {new Date(translation.timestamp).toLocaleDateString()}
+          {originLabel(translation.moduleId, t)} ·{' '}
+          {new Date(translation.timestamp).toLocaleDateString()}
         </p>
       )}
     </div>

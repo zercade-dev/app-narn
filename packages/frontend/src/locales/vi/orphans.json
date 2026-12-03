@@ -1,48 +1,56 @@
 {
   "title": "Mục mồ côi",
-  "subtitle": "Những mục không còn trong tệp CSV nhập gần nhất. Hãy xóa chúng đi, hoặc liên kết lại bản dịch của chúng sang một mục khác.",
   "emptyTitle": "Mọi thứ đều đã được liên kết",
   "empty": "Không có mục mồ côi nào — các tệp CSV đã nhập khớp với dự án hiện tại.",
-  "columns": {
-    "select": "Chọn",
-    "source": "Nguồn",
-    "translations": "Bản dịch",
-    "actions": "Thao tác"
-  },
   "actions": {
     "delete": "Xóa",
-    "relink": "Liên kết lại",
     "bulkDelete": "Xóa mục đã chọn ({{count}})",
     "refresh": "Làm mới",
-    "cancel": "Hủy",
-    "back": "Quay lại"
+    "cancel": "Hủy"
   },
+  "header": {
+    "progress_other": "{{count}} mục mồ côi · đã xử lý {{handled}}",
+    "acceptAll": "Chấp nhận mọi thay đổi số ({{count}})",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} và {{drafts}}; {{flagged}}",
+    "acceptAllPatches_other": "thay số trong {{count}} bản dịch",
+    "acceptAllWritesDrafts_other": "ghi {{count}} bản nháp AI",
+    "acceptAllCarriedForReview_other": "{{count}} ngôn ngữ sẽ được chuyển sang nguyên văn và gắn cờ cần duyệt",
+    "acceptAllPickedDrafts_other": "{{count}} bản nháp AI trong số này nằm ở các hàng bạn đã đánh dấu, và thay cho văn bản đã thay số hoặc chuyển sang nguyên văn.",
+    "deleteUnmatched": "Xóa tất cả mục không khớp ({{count}})",
+    "generateAll_other": "Tạo bản nháp AI cho {{count}} mục mồ côi",
+    "generateSelected_other": "Tạo bản nháp AI cho {{count}} mục mồ côi đã chọn",
+    "generateHint": "Soạn nháp cho các hàng cần AI và chưa có bản nháp. Chưa có gì được lưu cho đến khi bạn chấp nhận.",
+    "aiReviewPatched": "Rà soát bằng AI các bản dịch đã thay số",
+    "orphanWins": "Mặc định ưu tiên văn bản của mục mồ côi"
+  },
+  "aiOptions": {
+    "label": "Tùy chọn AI",
+    "module": "Mô-đun AI",
+    "model": "Mô hình",
+    "reasoningEffort": "Mức độ suy luận",
+    "modulePlaceholder": "Chọn một mô-đun…",
+    "noModules": "Chưa bật mô-đun nào dùng được AI — hãy bật một mô-đun ở Cấu hình chung để tạo bản nháp AI.",
+    "freewayHint": "NARN Freeway tự chọn một mô hình miễn phí cho mỗi lượt chạy — không cần chọn mô hình hay mức độ suy luận."
+  },
+  "settings": {
+    "label": "Cài đặt rà soát",
+    "aiReviewPatchedHint": "Sau khi chấp nhận, AI sẽ rà soát các văn bản đã được thay số",
+    "orphanWinsHint": "Ở các hàng giữ theo lần nhập, bắt đầu từ bản dịch cũ (đã cập nhật) thay vào đó"
+  },
+  "notPaired_other": "{{count}} mục mồ côi chưa được ghép cặp: quá nhiều cho một lượt, hoặc cơ sở dữ liệu này không hỗ trợ độ tương đồng văn bản. Hãy tự chọn mục được ghép cho chúng hoặc quay lại sau khi xử lý các mục khác.",
   "confirmDelete": {
     "title": "Xóa mục mồ côi?",
     "body": "Thao tác này xóa vĩnh viễn mục mồ côi cùng các bản dịch của nó. Không thể hoàn tác.",
     "bulkTitle": "Xóa các mục mồ côi đã chọn?",
-    "bulkBody_other": "Thao tác này xóa vĩnh viễn {{count}} mục mồ côi cùng các bản dịch của chúng. Không thể hoàn tác."
+    "bulkBody_other": "Thao tác này xóa vĩnh viễn {{count}} mục mồ côi cùng các bản dịch của chúng. Không thể hoàn tác.",
+    "unmatchedTitle": "Xóa tất cả mục mồ côi không khớp?",
+    "unmatchedBody_other": "Thao tác này xóa vĩnh viễn {{count}} mục mồ côi không khớp cùng các bản dịch của chúng. Các mục chưa ghép cặp vẫn được giữ lại. Không thể hoàn tác."
   },
   "relink": {
-    "title": "Liên kết lại mục mồ côi",
-    "description": "Chuyển bản dịch từ mục mồ côi này sang một mục khác, xếp hạng theo mức giống nhau giữa văn bản nguồn của từng ứng viên và của mục mồ côi này.",
     "searchPlaceholder": "Tìm mục theo văn bản nguồn…",
     "noCandidates": "Không có mục nào khớp",
-    "suggested": "Đề xuất",
-    "submit": "Tiếp tục",
-    "confirmTitle": "Xác nhận liên kết lại",
-    "confirmDescription": "Chọn cách áp dụng bản dịch của mục mồ côi vào mục đích trước khi liên kết lại.",
-    "overrideModeLabel": "Chế độ ghi đè",
-    "overrideEmptyOnly": "Chỉ điền vào những bản dịch còn trống (giữ nguyên bản dịch sẵn có của mục đích)",
-    "overrideAll": "Ghi đè mọi bản dịch bằng bản dịch của mục mồ côi",
-    "aiRetranslateLabel": "Dùng AI để dịch lại",
-    "aiRetranslateHint": "Sau khi liên kết lại, một lượt AI sẽ so văn bản nguồn cũ của mục mồ côi với văn bản nguồn mới của mục đích, rồi cập nhật từng bản dịch sẵn có để phản ánh đúng thay đổi đó.",
-    "aiModuleLabel": "Mô-đun AI",
-    "aiModelLabel": "Mô hình",
-    "aiReasoningEffortLabel": "Mức độ suy luận",
-    "aiModulePlaceholder": "Chọn một mô-đun…",
-    "aiNoModules": "Chưa bật mô-đun nào dùng được AI — hãy bật một mô-đun ở Cấu hình chung để dùng tính năng AI dịch lại.",
-    "confirmSubmit": "Liên kết lại"
+    "suggested": "Đề xuất"
   },
   "toast": {
     "loadError": "Không tải được các mục mồ côi",
@@ -50,10 +58,137 @@
     "deleteError": "Không xóa được mục mồ côi",
     "bulkDeleted": "Đã xóa {{count}} mục mồ côi",
     "relinked": "Đã chuyển các bản dịch",
-    "relinkError": "Không liên kết lại được mục mồ côi",
     "candidatesError": "Không tải được danh sách ứng viên để liên kết lại",
-    "aiRetranslateStarted": "Đã bắt đầu lượt AI dịch lại — xem ở tab Hoạt động",
-    "aiRetranslateSkipped": "Đã liên kết lại nhưng không dịch lại: hàng này được đánh dấu là không cần dịch",
-    "aiRetranslateUnavailable": "Đã liên kết lại, nhưng lượt AI dịch lại không bắt đầu được (không có mô-đun nào dùng được AI)"
+    "draftsStarted_other": "Đang tạo bản nháp AI cho {{count}} mục mồ côi — xem ở tab Hoạt động",
+    "draftsNotStarted": "Không thể bắt đầu tạo bản nháp AI. Hãy kiểm tra tùy chọn AI rồi thử lại.",
+    "draftsSomeNotStarted": "Một số bản nháp AI không thể bắt đầu; các hàng đó vẫn giữ nguyên.",
+    "draftsError": "Không bắt đầu được bản nháp AI",
+    "acceptError": "Không chấp nhận được mục mồ côi",
+    "changeTargetError": "Không đổi được mục được ghép cặp",
+    "reviewStale": "Mục mồ côi này hoặc mục được ghép với nó đã thay đổi; danh sách đã được tải lại",
+    "bulkAccepted_other": "Đã chấp nhận {{count}} mục mồ côi",
+    "bulkAcceptFailed_other": "Không chấp nhận được {{count}} mục mồ côi; danh sách đã được tải lại",
+    "aiReviewStarted": "Đã bắt đầu lượt rà soát AI — xem ở tab Hoạt động"
+  },
+  "queue": {
+    "label": "Hàng chờ mục mồ côi",
+    "searchPlaceholder": "Tìm theo văn bản nguồn hoặc khóa…",
+    "noResults": "Không có mục mồ côi nào khớp với tìm kiếm của bạn",
+    "selectForDelete": "Chọn để xóa",
+    "groups": {
+      "numbersOnly": "Chỉ đổi con số",
+      "textChanged": "Văn bản đã đổi",
+      "noMatch": "Không có mục khớp",
+      "notPaired": "Chưa ghép cặp"
+    },
+    "sameKey": "cùng khóa",
+    "noTranslations": "không có bản dịch"
+  },
+  "detail": {
+    "sourceChange": "Thay đổi văn bản nguồn",
+    "became": "Mục được ghép",
+    "change": "đổi",
+    "translations": "Bản dịch",
+    "pickTargetHint": "Chọn một mục để ghép cặp và xem từng bản dịch sẽ ra sao",
+    "useOldTranslation": {
+      "cosmetic": "Dùng bản dịch cũ thay thế",
+      "numbers": "Dùng bản dịch cũ thay thế, cập nhật theo số mới",
+      "text": "Dùng bản dịch cũ thay thế, cập nhật theo câu chữ mới"
+    },
+    "draftGenerating": "Đang tạo bản nháp AI…",
+    "noDraft": "Chưa có bản nháp AI: khi chấp nhận, văn bản này được chuyển sang nguyên văn và gắn cờ cần duyệt",
+    "draftFailed": "không tạo được bản nháp AI",
+    "draftFailedKeeps": "Không tạo được bản nháp AI ({{error}}), nên khi chấp nhận sẽ dùng đề xuất của hàng này.",
+    "draftBy": "Do {{source}} viết.",
+    "draftByFreeway": "Do {{source}} viết qua NARN Freeway.",
+    "draftLargeRewrite": "Bản nháp thay đổi nhiều hơn hẳn mức mà chỉnh sửa nguồn cần, nên vẫn được gắn cờ cần duyệt.",
+    "noAiNotice": "Chưa bật mô-đun AI nào, nên các hàng cần AI được chuyển sang nguyên văn và gắn cờ cần duyệt.",
+    "noAiNoticeLink": "Mở Cấu hình chung",
+    "legend": "Ý nghĩa của màu",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "Lý do {{language}} cần xem lại: {{reason}}",
+    "edit": "Sửa",
+    "editLabel": "Sửa bản dịch {{language}}",
+    "editDone": "Xong",
+    "editCancel": "Hủy",
+    "deleteKey": "Del",
+    "cancelKey": "Esc",
+    "verdicts": {
+      "patched": "đã thay số",
+      "ai": "cần AI",
+      "aiDraft": "bản nháp AI",
+      "carried": "chuyển sang nguyên văn",
+      "kept": "giữ theo lần nhập",
+      "needsReview": "cần duyệt",
+      "alreadyUpdated": "đã cập nhật trong lần nhập",
+      "edited": "đã sửa"
+    },
+    "verdictHints": {
+      "patched": "Số mới được ghi vào bản dịch cũ",
+      "ai": "“Tạo bằng AI” soạn nháp bản cập nhật; nếu không có bản nháp, khi chấp nhận bản dịch cũ được chuyển sang nguyên văn và gắn cờ cần duyệt",
+      "aiDraft": "Khi chấp nhận, bản nháp AI này được lưu thành bản dịch AI",
+      "carried": "Bản dịch cũ được chuyển sang nguyên văn",
+      "kept": "Tệp đã nhập có bản dịch riêng và bản dịch đó được giữ lại",
+      "alreadyUpdated": "Tệp đã nhập đã có bản dịch này với số mới",
+      "edited": "Nội dung bạn sửa được lưu thành bản dịch thủ công"
+    },
+    "textHints": {
+      "kept": "Văn bản này đã được cập nhật trong tệp đã nhập"
+    },
+    "reasons": {
+      "spellingNotFound": "số được viết khác",
+      "countMismatch": "số lượng con số khác nhau",
+      "ambiguous": "cùng một số đổi thành hai giá trị",
+      "pluralCrossing": "số chuyển sang dạng số nhiều khác; hãy kiểm tra câu chữ xung quanh",
+      "unknownNumber": "không nhận dạng được định dạng số",
+      "lqa": "kiểm tra chất lượng không đạt",
+      "textChanged": "câu chữ đã thay đổi",
+      "notTranslatable": "không được đánh dấu là cần dịch"
+    },
+    "diff": {
+      "was": "cũ",
+      "now": "mới"
+    },
+    "columns": {
+      "language": "Ngôn ngữ",
+      "result": "Bản dịch sau khi chấp nhận",
+      "edit": "Sửa"
+    },
+    "layout": {
+      "label": "Hiển thị thay đổi",
+      "inline": "Thay đổi trên cùng dòng",
+      "separate": "Tách dòng"
+    },
+    "actions": {
+      "accept": "Chấp nhận",
+      "generate": "Tạo bằng AI",
+      "generatePicked": "Tạo {{number}}",
+      "skip": "Xem sau",
+      "delete": "Xóa mục mồ côi"
+    },
+    "generateOff": {
+      "noAi": "Chưa bật mô-đun AI nào. Hãy bật một mô-đun ở Cấu hình chung để tạo bản nháp AI.",
+      "nothing": "Không có hàng nào ở đây có bản dịch cũ để làm cơ sở soạn nháp.",
+      "generating": "Đang tạo bản nháp AI cho mục mồ côi này.",
+      "notTranslatable": "Mục này không qua AI (bị bỏ qua hoặc không được đánh dấu để dịch), nên không thể soạn nháp."
+    },
+    "acceptOff": {
+      "picking": "Hãy tạo các hàng đã đánh dấu hoặc hủy trước."
+    },
+    "pick": {
+      "all": "Mọi hàng có thể soạn nháp",
+      "row": "Soạn nháp {{language}} bằng AI",
+      "drafting": "Bản nháp AI của hàng này đang được tạo."
+    },
+    "discardDraft": {
+      "patched": "Bỏ bản nháp AI và dùng văn bản đã thay số",
+      "carried": "Bỏ bản nháp AI và dùng văn bản chuyển sang nguyên văn",
+      "needsReview": "Bỏ bản nháp AI và dùng văn bản được gắn cờ cần duyệt",
+      "alreadyUpdated": "Bỏ bản nháp AI và giữ bản dịch đã cập nhật trong lần nhập",
+      "kept": "Bỏ bản nháp AI và giữ bản dịch đã nhập",
+      "ai": "Bỏ bản nháp AI và chuyển bản dịch cũ sang, gắn cờ cần duyệt"
+    }
   }
 }
