@@ -1239,23 +1239,15 @@ export const IDENTICAL_ALLOWLIST = {
   '*:orphans:detail.badgeLabelWithHint':
     'Format string "{{language}}: {{verdict}}. {{hint}}" — placeholders and separators ' +
     'only, the same class as orphans:detail.badgeLabel.',
-  '*:strings:guide.topicGoogle':
-    'Product name "Google AI (Gemini)" — both parts are on the do-not-translate list',
-
-  // The six siblings of topicGoogle. They belong to the same class and have the
-  // same justification, but only topicGoogle was here until an unspaced locale
-  // arrived: it is three words, so it trips MIN_WORDS, while these six are one
-  // or two words and no spaced locale can ever see them. All six clear
-  // MIN_UNSPACED_CHARS, so `ja` is the first locale in the programme able to
-  // surface them — see the note on isSubstantial(). `*:` because "this is a
-  // product name" is language-independent, exactly as for topicGoogle.
+  // Guide topics titled with a product or feature name. Each is one or two
+  // words, so no spaced locale can ever see them through MIN_WORDS, but they
+  // clear MIN_UNSPACED_CHARS, so unspaced locales such as `ja` surface them —
+  // see the note on isSubstantial(). Shorter names (Claude, Gemini, OpenAI)
+  // stay under that threshold and need no entry. `*:` because "this is a
+  // product name" is language-independent.
   '*:strings:guide.topicCopilot':
     'Product name "GitHub Copilot" — both parts are on the do-not-translate list',
   '*:strings:guide.topicDeepseek': 'Product name "DeepSeek" — on the do-not-translate list',
-  '*:strings:guide.topicClaude':
-    'Product names "Anthropic (Claude)" — vendor and model, both on the do-not-translate list',
-  '*:strings:guide.topicGpt':
-    'Product names "OpenAI (GPT)" — vendor and model, both on the do-not-translate list',
   '*:strings:guide.topicOpenrouter': 'Product name "OpenRouter" — on the do-not-translate list',
   '*:strings:guide.topicGenericAi':
     'Module name "Generic AI" — the product\'s own name for the bring-your-own-endpoint ' +

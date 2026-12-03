@@ -330,7 +330,7 @@ full-width digits.
   around it are ours. (English also quotes values with `_one`/`_other` families elsewhere —
   read those families as a whole, and remember Japanese ships only the `_other` member.)
 - **No space between Japanese characters, and no space inserted around Latin runs
-  either.** `config:enableModuleAddInstance` is 「{{name}}のインスタンスをもう1つ追加…」 — the
+  either.** `logs:module.configUpdated` is 「{{module}}のプロジェクト設定を保存しました。」 — the
   particle sits straight against the token, with no space on either side. This matches the
   house style of the major Japanese platform localizations and keeps line lengths
   predictable.
@@ -821,8 +821,8 @@ above, and batch 2 found two more budgets that were simply too small.
 change freely; every token in the English string must appear exactly once.
 
 Japanese is comfortable here: nouns do not inflect, and a particle can follow a token
-safely because it does not agree with anything. `config:enableModuleAddInstance` ("Add
-another {{name}} instance…") becomes 「{{name}}のインスタンスをもう1つ追加…」 — the particle
+safely because it does not agree with anything. `logs:module.configUpdated` ("Saved the
+project's {{module}} settings.") becomes 「{{module}}のプロジェクト設定を保存しました。」 — the particle
 sits straight against the token with no space and no agreement to get wrong.
 
 ### Counters, by object — the table batches 2–6 read instead of guessing

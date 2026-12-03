@@ -18,7 +18,7 @@ Antes hacen falta dos cosas: al menos un proveedor gratuito con su clave guardad
 
 Freeway se apoya en los planes gratuitos de proveedores que ya hayas configurado como módulos. Hoy sabe usar:
 
-* **Google AI (Gemini)** — la mayor asignación gratuita, y el origen de la mayoría de los modelos más potentes del conjunto.
+* **Gemini** — la mayor asignación gratuita, y el origen de la mayoría de los modelos más potentes del conjunto.
 * **Groq** — rápido, con un recuento diario de peticiones generoso.
 * **OpenRouter** — los modelos gratuitos que aloja.
 * **DeepL** — la asignación mensual de caracteres de su plan gratuito, para traducción automática clásica.

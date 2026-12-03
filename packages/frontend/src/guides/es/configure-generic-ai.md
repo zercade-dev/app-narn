@@ -17,7 +17,7 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 
 ## Ejecuta más de un extremo con instancias
 
-Generic AI admite **instancias con nombre**, así que puedes registrar varios extremos (por ejemplo, un proveedor en la nube y un servidor local) uno junto a otro. Usa **Añadir otra instancia de Generic AI…** en Configuración global. Cada instancia obtiene su propia clave de bóveda derivada — por ejemplo, `GENERIC_API_KEY__MY-OLLAMA` — que rellenas en ese mismo editor de la bóveda.
+Generic AI admite **instancias con nombre**, así que puedes registrar varios extremos (por ejemplo, un proveedor en la nube y un servidor local) uno junto a otro. Cuando Generic AI ya esté configurado, elígelo de nuevo en la lista **Habilitar un módulo** de Configuración global (marcado con *añadir otra*), o haz clic en **Añadir instancia** (+) en su tarjeta. Cada instancia obtiene su propia clave de bóveda derivada — por ejemplo, `GENERIC_API_KEY__MY-OLLAMA` — que rellenas en ese mismo editor de la bóveda.
 
 ## Elige extremo y modelo
 

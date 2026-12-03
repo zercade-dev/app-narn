@@ -114,7 +114,7 @@
   "enableModuleSelectLabel": "Modul aktivieren",
   "enableModuleHelp": "Einen KI- oder Übersetzungsanbieter hinzufügen, der in allen deinen Projekten verwendet wird.",
   "enableModulePlaceholder": "Zu aktivierendes Modul auswählen…",
-  "enableModuleAddInstance": "Weitere {{name}}-Instanz hinzufügen…",
+  "enableModuleAddAnotherHint": "weitere hinzufügen",
   "module": {
     "selectProjectFirst": "Zuerst ein Projekt auswählen",
     "inheritGlobal": "Von der globalen Konfiguration erben",

@@ -504,10 +504,10 @@ export class SourceReviewEngine extends BackgroundRunEngine<SourceReviewRecord> 
       moduleId: selection.moduleId,
       batch,
       dispatchOptions: callOptions,
-      call: (signal) => selection.module.reviewSource!(batch, opts, signal, callOptions),
+      call: (signal, items) => selection.module.reviewSource!(items, opts, signal, callOptions),
       // What this batch costs the bucket's minute-token budget, measured with
       // the same proxy the sizer sized it with.
-      batchChars: batchPayloadChars(batch, sourceReviewLengthProxy),
+      batchChars: (items) => batchPayloadChars(items, sourceReviewLengthProxy),
       failureKey: (item) => ({ entryId: item.entryId }),
       usageOf: (result) => result.usage,
       ...(freeway ? { freeway } : {}),

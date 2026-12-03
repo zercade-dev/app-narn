@@ -110,7 +110,7 @@
   "enableModuleSelectLabel": "เปิดใช้งานโมดูล",
   "enableModuleHelp": "เพิ่มผู้ให้บริการ AI หรือผู้ให้บริการแปลเพื่อใช้กับทุกโปรเจกต์ของคุณ",
   "enableModulePlaceholder": "เลือกโมดูลที่จะเปิดใช้งาน…",
-  "enableModuleAddInstance": "เพิ่มอินสแตนซ์ {{name}} อีกหนึ่งตัว…",
+  "enableModuleAddAnotherHint": "เพิ่มอีก",
   "module": {
     "selectProjectFirst": "เลือกโปรเจกต์ก่อน",
     "inheritGlobal": "สืบทอดจากการตั้งค่าส่วนกลาง",

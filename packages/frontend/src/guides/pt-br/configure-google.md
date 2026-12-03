@@ -1,8 +1,8 @@
-# Módulo Google AI (Gemini)
+# Módulo Gemini
 
 ## Visão geral
 
-O módulo **Google AI** traduz com os modelos Gemini do Google. Ele precisa de
+O módulo **Gemini** traduz com os modelos Gemini do Google. Ele precisa de
 uma chave de API do Google AI Studio, armazenada no cofre de credenciais sob
 a chave `GOOGLE_API_KEY`.
 
@@ -15,7 +15,7 @@ sessão com uma senha.
 1. Abra a **Configuração global** na barra lateral.
 2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
    (você vai reutilizá-la a cada sessão) e desbloqueie-o.
-3. Em **Ativar um módulo**, selecione **Google AI (Gemini)**. Quando falta
+3. Em **Ativar um módulo**, selecione **Gemini**. Quando falta
    uma chave necessária, o editor do cofre abre direto na chave
    correspondente — caso contrário, clique em **Gerenciar o cofre de
    credenciais**.

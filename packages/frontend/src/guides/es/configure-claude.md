@@ -1,4 +1,4 @@
-# Módulo Anthropic (Claude)
+# Módulo Claude
 
 ## Descripción general
 
@@ -10,7 +10,7 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
-3. En **Habilitar un módulo**, selecciona **Anthropic (Claude)**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
+3. En **Habilitar un módulo**, selecciona **Claude**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
 4. En el editor de la bóveda, añade una credencial: elige la clave `ANTHROPIC_API_KEY`, pega tu clave como valor, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**. Al guardar se vuelve a cifrar la bóveda.
 
 Si una tarjeta muestra después *Bóveda bloqueada*, haz clic en **Desbloquear bóveda** antes de traducir.

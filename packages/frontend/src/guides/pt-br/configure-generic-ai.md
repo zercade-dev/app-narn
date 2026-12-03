@@ -35,8 +35,9 @@ sessão com uma senha.
 
 O Generic AI é compatível com **instâncias nomeadas**, para você registrar
 vários endpoints lado a lado (por exemplo, um provedor na nuvem e um servidor
-local). Use **Adicionar outra instância de Generic AI…** na Configuração
-global. Cada instância recebe sua própria chave de cofre derivada — por
+local). Depois de configurar o Generic AI, escolha-o de novo na lista **Ativar um
+módulo** da Configuração global (marcado com *adicionar outra*), ou clique em
+**Adicionar instância** (+) no cartão dele. Cada instância recebe sua própria chave de cofre derivada — por
 exemplo, `GENERIC_API_KEY__MY-OLLAMA` — que você preenche no mesmo editor do
 cofre.
 

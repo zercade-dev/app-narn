@@ -115,7 +115,7 @@
   "enableModuleSelectLabel": "Activer un module",
   "enableModuleHelp": "Ajoutez un fournisseur d’IA ou de traduction à utiliser dans vos projets.",
   "enableModulePlaceholder": "Sélectionnez un module à activer…",
-  "enableModuleAddInstance": "Ajouter une autre instance de {{name}}…",
+  "enableModuleAddAnotherHint": "ajouter une autre",
   "module": {
     "selectProjectFirst": "Sélectionnez d'abord un projet",
     "inheritGlobal": "Hériter de la configuration globale",

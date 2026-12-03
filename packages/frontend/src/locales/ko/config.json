@@ -110,7 +110,7 @@
   "enableModuleSelectLabel": "모듈 활성화",
   "enableModuleHelp": "여러 프로젝트에서 사용할 AI 또는 번역 제공업체를 추가하세요.",
   "enableModulePlaceholder": "활성화할 모듈을 선택하세요…",
-  "enableModuleAddInstance": "{{name}} 인스턴스 하나 더 추가…",
+  "enableModuleAddAnotherHint": "하나 더 추가",
   "module": {
     "selectProjectFirst": "먼저 프로젝트를 선택하세요",
     "inheritGlobal": "글로벌 설정에서 상속",

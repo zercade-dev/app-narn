@@ -220,8 +220,8 @@ Vietnamese is comfortable here: nouns do not inflect and there are no articles.
 
 **Do not put a classifier in front of a token** ("cái {{module}}") — the correct classifier
 depends on the value, which is unknown. Put the real noun first and classify that instead:
-`config:enableModuleAddInstance` is "Thêm một thực thể {{name}} nữa…", where "thực thể" is
-the classified head and the token only modifies it.
+an "add another {{name}} instance" string is "Thêm một thực thể {{name}} nữa…", where "thực
+thể" is the classified head and the token only modifies it.
 
 **No plural marking after a numeral — ever.** `category:countLabel_other` (_{{count}}
 entries_) is "{{count}} mục"; "{{count}} các mục" and "{{count}} những mục" are

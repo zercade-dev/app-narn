@@ -114,7 +114,7 @@
   "enableModuleSelectLabel": "Bir modül etkinleştir",
   "enableModuleHelp": "Projelerinizin tamamında kullanmak üzere bir yapay zekâ veya çeviri sağlayıcısı ekleyin.",
   "enableModulePlaceholder": "Etkinleştirilecek bir modül seçin…",
-  "enableModuleAddInstance": "Başka bir {{name}} örneği ekle…",
+  "enableModuleAddAnotherHint": "bir tane daha ekle",
   "module": {
     "selectProjectFirst": "Önce bir proje seçin",
     "inheritGlobal": "Genel yapılandırmadan devral",

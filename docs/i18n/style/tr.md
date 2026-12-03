@@ -665,8 +665,8 @@ Three devices, in order of preference:
 
 1. **Appositive — put a real noun after the token and suffix that instead.** The token
    stays bare in the nominative and the head noun carries every suffix the sentence needs.
-   Shipped: `config:enableModuleAddInstance` is "Başka bir {{name}} örneği ekle…" and
-   `config:models.useCustom` is "“{{model}}” modelini özel model olarak kullan" — "örneği"
+   For example, an "add another {{name}} instance" string is "Başka bir {{name}} örneği
+   ekle…", and the shipped `config:models.useCustom` is "“{{model}}” modelini özel model olarak kullan" — "örneği"
    and "modelini" harmonize with "örnek" and "model", never with the interpolated value.
 2. **Restructure so the token lands at the end of a clause, behind a colon, or inside
    brackets.** This is the count-neutral device the runbook prefers for numeric tokens, and

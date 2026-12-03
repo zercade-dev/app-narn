@@ -1029,8 +1029,8 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
       dispatchOptions: callOptions,
       ...(freeway ? { freeway } : {}),
       ...(freewayReroute ? { freewayReroute } : {}),
-      call: (signal) => {
-        const jobs: TranslationJob[] = batch.map((item) => ({
+      call: (signal, items) => {
+        const jobs: TranslationJob[] = items.map((item) => ({
           entryId: item.entryId,
           sourceText: promptTexts.newSourceText,
           sourceLanguage: project.sourceLanguage,
