@@ -22,6 +22,7 @@ const ENGINE_SUFFIXES = [
   'save-detail-failed',
   'freeway-ledger-write-failed',
   'rate-limited - retrying batch',
+  'freeway-overload-retry',
 ];
 
 /**

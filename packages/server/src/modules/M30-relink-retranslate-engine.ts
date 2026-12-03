@@ -527,8 +527,8 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
       moduleId,
       batch,
       dispatchOptions,
-      call: (signal) => {
-        const jobs: TranslationJob[] = batch.map((item) => ({
+      call: (signal, items) => {
+        const jobs: TranslationJob[] = items.map((item) => ({
           entryId: item.entryId,
           sourceText: promptTexts.newSourceText,
           sourceLanguage: project.sourceLanguage,
