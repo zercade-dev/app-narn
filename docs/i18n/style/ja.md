@@ -321,8 +321,8 @@ full-width digits.
   `orphans:toast.deleted` 「孤立エントリを削除しました」, whose English has no period).
   **The one shape it produces that looks wrong and is not:** an em-dash split into two sentences
   inside a value whose English has no final period ends with an internal 。 and no closing one —
-  `orphans:toast.aiRetranslateStarted`
-  「AIによる再翻訳を開始しました。アクティビティタブで確認できます」. The internal stop is the
+  `orphans:toast.draftsStarted_other`
+  「{{count}}件の孤立エントリのAI下書きを作成しています。アクティビティタブで確認できます」. The internal stop is the
   em-dash's (narration rule 2); the missing final one is English's.
 - Quoting a value uses 「…」, whatever mark English used. `config:instances.slugReserved`
   turns English's curly quotes into 「{{slug}}」; `config:duplicateSuccess` turns English's
@@ -330,7 +330,7 @@ full-width digits.
   around it are ours. (English also quotes values with `_one`/`_other` families elsewhere —
   read those families as a whole, and remember Japanese ships only the `_other` member.)
 - **No space between Japanese characters, and no space inserted around Latin runs
-  either.** `config:enableModuleAddInstance` is 「{{name}}のインスタンスをもう1つ追加…」 — the
+  either.** `logs:module.configUpdated` is 「{{module}}のプロジェクト設定を保存しました。」 — the
   particle sits straight against the token, with no space on either side. This matches the
   house style of the major Japanese platform localizations and keeps line lengths
   predictable.
@@ -821,8 +821,8 @@ above, and batch 2 found two more budgets that were simply too small.
 change freely; every token in the English string must appear exactly once.
 
 Japanese is comfortable here: nouns do not inflect, and a particle can follow a token
-safely because it does not agree with anything. `config:enableModuleAddInstance` ("Add
-another {{name}} instance…") becomes 「{{name}}のインスタンスをもう1つ追加…」 — the particle
+safely because it does not agree with anything. `logs:module.configUpdated` ("Saved the
+project's {{module}} settings.") becomes 「{{module}}のプロジェクト設定を保存しました。」 — the particle
 sits straight against the token with no space and no agreement to get wrong.
 
 ### Counters, by object — the table batches 2–6 read instead of guessing
@@ -1568,7 +1568,7 @@ budget row above — so every one of them is also subject to the 13-glyph trunca
 | Translations (tab) | 「翻訳」 | `strings:tabs.strings`; named in prose by `config:routing.categoriesConfiguredHint` 「カテゴリは翻訳タブで設定します。」 | `strings:guide.topicMultiLanguage` 「翻訳タブ」 (shipped batch 2) |
 | Compare (tab) | 「比較」 | `strings:tabs.compare`; named in prose by `config:routing.tonesHint` 「トーンは比較タブでエントリごとに設定します。」 | `strings:guide.topicCompare` 「比較タブ」 (shipped batch 2) |
 | Backup (tab) | 「バックアップ」 | `strings:tabs.backup`; named in prose by `config:importSnapshotNote` 「バックアップタブから復元できます。」 | `strings:guide.topicBackup` 「バックアップタブ」 (shipped batch 2). **Batch 6 shipped the page title on the same root and it expands, like Activity's:** `backup:title` ("Backup and Restore") is 「バックアップと復元」 — do not shorten it to match the tab. The `logs:backup.restored` binding was paid: `backup:toastRestoreSuccess` ships 「バックアップを復元しました。」, copied because the English is byte-identical |
-| Orphans (tab) | 「孤立エントリ」 | `strings:tabs.orphans`; named in prose by `config:fullReplaceOrphanNotice` 「孤立エントリタブで解決してください。」 | `strings:guide.topicOrphans` 「孤立エントリタブ」 (shipped batch 2), `orphans:title` 「孤立エントリ」 (shipped batch 6, copied verbatim) |
+| Orphans (tab) | 「孤立エントリ」 | `strings:tabs.orphans`; named in prose by `config:fullReplaceOrphanNotice` 「孤立エントリタブで確認してください。」 | `strings:guide.topicOrphans` 「孤立エントリタブ」 (shipped batch 2), `orphans:title` 「孤立エントリ」 (shipped batch 6, copied verbatim) |
 | Config (tab) | 「設定」 | `strings:tabs.config` | `strings:guide.topicConfig` 「設定タブ」 (shipped batch 2). **Batch 4 did not reuse the bare 「設定」 for the app-wide *Settings* surface** — it took 「環境設定」; see the 設定 hazard below |
 | Data (tab) | 「データ」 | `strings:tabs.data` | — |
 | Routing (tab) | 「振り分け」 | `strings:tabs.routing` | `strings:guide.topicRouting` 「振り分けタブ」 (shipped batch 2). The *routing rule* term is 振り分けルール (`config:routing.title`); the tab is the bare root |

@@ -1,48 +1,56 @@
 {
   "title": "孤立エントリ",
-  "subtitle": "最後にインポートしたCSVに存在しなくなったエントリです。削除するか、翻訳を別のエントリに再リンクしてください。",
   "emptyTitle": "すべてリンク済みです",
   "empty": "孤立エントリはありません。インポートしたCSVは現在のプロジェクトと一致しています。",
-  "columns": {
-    "select": "選択",
-    "source": "原文",
-    "translations": "翻訳",
-    "actions": "操作"
-  },
   "actions": {
     "delete": "削除",
-    "relink": "再リンク",
     "bulkDelete": "選択範囲を削除（{{count}}）",
     "refresh": "更新",
-    "cancel": "キャンセル",
-    "back": "戻る"
+    "cancel": "キャンセル"
   },
+  "header": {
+    "progress_other": "孤立エントリ{{count}}件 · 処理済み{{handled}}件",
+    "acceptAll": "数値の変更をすべて確定（{{count}}）",
+    "acceptAllHint": "{{patched}}。{{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}}、{{drafts}}。{{flagged}}",
+    "acceptAllPatches_other": "{{count}}件の翻訳の数値を置換",
+    "acceptAllWritesDrafts_other": "{{count}}件のAI下書きを適用",
+    "acceptAllCarriedForReview_other": "{{count}}言語はそのまま引き継ぎ、要レビューにします",
+    "acceptAllPickedDrafts_other": "このうち{{count}}件のAI下書きはチェックした行のもので、数値置換済みまたはそのまま引き継いだテキストを置き換えます。",
+    "deleteUnmatched": "一致なしをすべて削除（{{count}}）",
+    "generateAll_other": "{{count}}件の孤立エントリのAI下書きを作成",
+    "generateSelected_other": "選択した{{count}}件の孤立エントリのAI下書きを作成",
+    "generateHint": "AIが必要で、まだ下書きがない行の下書きを作成します。確定するまで何も保存されません。",
+    "aiReviewPatched": "数値置換した翻訳をAIレビュー",
+    "orphanWins": "既定で孤立エントリのテキストを優先"
+  },
+  "aiOptions": {
+    "label": "AIオプション",
+    "module": "AIモジュール",
+    "model": "モデル",
+    "reasoningEffort": "推論の強度",
+    "modulePlaceholder": "モジュールを選択…",
+    "noModules": "AIに対応したモジュールが有効になっていません。AI下書きを作成するには、グローバル設定で有効にしてください。",
+    "freewayHint": "NARN Freewayは実行ごとに無料モデルを自動で選択するため、モデルや推論の強度を選ぶ必要はありません。"
+  },
+  "settings": {
+    "label": "レビュー設定",
+    "aiReviewPatchedHint": "確定後、数値を置換したテキストをAIレビューで確認します",
+    "orphanWinsHint": "インポート版を維持する行で、代わりに旧翻訳（更新版）から始めます"
+  },
+  "notPaired_other": "孤立エントリ{{count}}件はまだ対応付けされていません。1回で処理するには多すぎるか、このデータベースではテキスト類似度を使用できません。対象を手動で選ぶか、ほかの孤立エントリを処理してから戻ってください。",
   "confirmDelete": {
     "title": "孤立エントリを削除しますか？",
     "body": "孤立エントリとその翻訳が完全に削除されます。この操作は取り消せません。",
     "bulkTitle": "選択した孤立エントリを削除しますか？",
-    "bulkBody_other": "孤立エントリ{{count}}件とその翻訳が完全に削除されます。この操作は取り消せません。"
+    "bulkBody_other": "孤立エントリ{{count}}件とその翻訳が完全に削除されます。この操作は取り消せません。",
+    "unmatchedTitle": "一致なしの孤立エントリをすべて削除しますか？",
+    "unmatchedBody_other": "一致なしの孤立エントリ{{count}}件とその翻訳が完全に削除されます。対応付け待ちの孤立エントリは残ります。この操作は取り消せません。"
   },
   "relink": {
-    "title": "孤立エントリの再リンク",
-    "description": "この孤立エントリの翻訳を別のエントリに移します。候補は、その原文がこの孤立エントリの原文とどれだけ似ているかの順に並びます。",
     "searchPlaceholder": "原文でエントリを検索…",
     "noCandidates": "一致するエントリがありません",
-    "suggested": "おすすめ",
-    "submit": "続ける",
-    "confirmTitle": "再リンクの確認",
-    "confirmDescription": "再リンクの前に、孤立エントリの翻訳を対象のエントリにどう適用するかを選んでください。",
-    "overrideModeLabel": "上書きモード",
-    "overrideEmptyOnly": "空の翻訳だけを埋める（対象の既存の翻訳は残す）",
-    "overrideAll": "すべての翻訳を孤立エントリの翻訳で上書きする",
-    "aiRetranslateLabel": "AIで再翻訳する",
-    "aiRetranslateHint": "再リンクの後、孤立エントリの古い原文と対象の新しい原文をAIが比較し、既存の翻訳を同じ変更が反映されるように更新します。",
-    "aiModuleLabel": "AIモジュール",
-    "aiModelLabel": "モデル",
-    "aiReasoningEffortLabel": "推論の強度",
-    "aiModulePlaceholder": "モジュールを選択…",
-    "aiNoModules": "AIに対応したモジュールが有効になっていません。AIによる再翻訳を使うには、グローバル設定で有効にしてください。",
-    "confirmSubmit": "再リンク"
+    "suggested": "おすすめ"
   },
   "toast": {
     "loadError": "孤立エントリを読み込めませんでした",
@@ -50,10 +58,137 @@
     "deleteError": "孤立エントリを削除できませんでした",
     "bulkDeleted": "孤立エントリ{{count}}件を削除しました",
     "relinked": "翻訳を移しました",
-    "relinkError": "孤立エントリを再リンクできませんでした",
     "candidatesError": "再リンクの候補を読み込めませんでした",
-    "aiRetranslateStarted": "AIによる再翻訳を開始しました。アクティビティタブで確認できます",
-    "aiRetranslateSkipped": "再リンクしましたが、再翻訳はしていません。この行は翻訳不要とマークされています",
-    "aiRetranslateUnavailable": "再リンクしましたが、AIによる再翻訳を開始できませんでした（AIに対応したモジュールがありません）"
+    "draftsStarted_other": "{{count}}件の孤立エントリのAI下書きを作成しています。アクティビティタブで確認できます",
+    "draftsNotStarted": "AI下書きを開始できませんでした。AIオプションを確認して、もう一度お試しください。",
+    "draftsSomeNotStarted": "一部のAI下書きを開始できませんでした。該当する行は変わりません。",
+    "draftsError": "AI下書きの開始に失敗しました",
+    "acceptError": "対応付けを確定できませんでした",
+    "changeTargetError": "対象のエントリを変更できませんでした",
+    "reviewStale": "この孤立エントリまたは対象のエントリが変更されました。リストを再読み込みしました",
+    "bulkAccepted_other": "孤立エントリ{{count}}件の対応付けを確定しました",
+    "bulkAcceptFailed_other": "孤立エントリ{{count}}件の対応付けを確定できませんでした。リストを再読み込みしました",
+    "aiReviewStarted": "AIレビューを開始しました。アクティビティタブで確認できます"
+  },
+  "queue": {
+    "label": "孤立エントリのキュー",
+    "searchPlaceholder": "原文またはキーで検索…",
+    "noResults": "検索条件に一致する孤立エントリはありません",
+    "selectForDelete": "削除対象として選択する",
+    "groups": {
+      "numbersOnly": "数値のみ",
+      "textChanged": "テキスト変更",
+      "noMatch": "一致なし",
+      "notPaired": "対応付け待ち"
+    },
+    "sameKey": "同じキー",
+    "noTranslations": "翻訳なし"
+  },
+  "detail": {
+    "sourceChange": "原文の変更",
+    "became": "対象のエントリ",
+    "change": "変更",
+    "translations": "翻訳",
+    "pickTargetHint": "対象のエントリを選ぶと、各翻訳の扱いが表示されます",
+    "useOldTranslation": {
+      "cosmetic": "代わりに旧翻訳を使用する",
+      "numbers": "代わりに旧翻訳を使用する（新しい数値に更新）",
+      "text": "代わりに旧翻訳を使用する（新しい文面に合わせて更新）"
+    },
+    "draftGenerating": "AI下書きを作成中…",
+    "noDraft": "AI下書きはまだありません。確定すると、このテキストをそのまま引き継ぎ、要レビューにします",
+    "draftFailed": "AI下書きを作成できませんでした",
+    "draftFailedKeeps": "AI下書きを作成できませんでした（{{error}}）。確定すると、この行の提案が使われます。",
+    "draftBy": "{{source}}が作成しました。",
+    "draftByFreeway": "NARN Freeway経由で{{source}}が作成しました。",
+    "draftLargeRewrite": "原文の変更に必要な範囲を大きく超えて書き換えているため、要レビューのままになります。",
+    "noAiNotice": "AIモジュールが有効になっていないため、AIが必要な行はそのまま引き継ぎ、要レビューにします。",
+    "noAiNoticeLink": "グローバル設定を開く",
+    "legend": "色の意味",
+    "badgeLabel": "{{language}}：{{verdict}}",
+    "badgeLabelWithReason": "{{language}}：{{verdict}}（{{reason}}）",
+    "badgeLabelWithHint": "{{language}}：{{verdict}}。{{hint}}",
+    "reasonLabel": "{{language}}の確認が必要な理由：{{reason}}",
+    "edit": "編集",
+    "editLabel": "{{language}}の翻訳を編集",
+    "editDone": "完了",
+    "editCancel": "キャンセル",
+    "deleteKey": "Del",
+    "cancelKey": "Esc",
+    "verdicts": {
+      "patched": "数値置換済み",
+      "ai": "AIが必要",
+      "aiDraft": "AI下書き",
+      "carried": "そのまま引き継ぎ",
+      "kept": "インポート版を維持",
+      "needsReview": "要レビュー",
+      "alreadyUpdated": "インポートで更新済み",
+      "edited": "編集済み"
+    },
+    "verdictHints": {
+      "patched": "新しい数値を旧翻訳に書き込みます",
+      "ai": "「AIで作成」で更新の下書きを作成します。下書きがない場合、確定すると旧翻訳をそのまま引き継ぎ、要レビューにします",
+      "aiDraft": "確定すると、このAI下書きをAI翻訳として保存します",
+      "carried": "旧翻訳をそのまま引き継ぎます",
+      "kept": "インポートしたファイルに独自の翻訳があり、それを維持します",
+      "alreadyUpdated": "インポートしたファイルにはすでに新しい数値のこの翻訳があります",
+      "edited": "編集内容は手動翻訳として保存されます"
+    },
+    "textHints": {
+      "kept": "このテキストはインポートしたファイルで更新されています"
+    },
+    "reasons": {
+      "spellingNotFound": "数値の表記違い",
+      "countMismatch": "数値の個数違い",
+      "ambiguous": "同じ数値が2つの値に対応",
+      "pluralCrossing": "数値の複数形が変わります。前後の文言を確認してください",
+      "unknownNumber": "数値の書式を認識できません",
+      "lqa": "品質チェック不合格",
+      "textChanged": "文言の変更",
+      "notTranslatable": "翻訳対象外"
+    },
+    "diff": {
+      "was": "変更前",
+      "now": "変更後"
+    },
+    "columns": {
+      "language": "言語",
+      "result": "確定後の翻訳",
+      "edit": "編集"
+    },
+    "layout": {
+      "label": "変更の表示",
+      "inline": "インラインで表示",
+      "separate": "行を分けて表示"
+    },
+    "actions": {
+      "accept": "対応付けを確定",
+      "generate": "AIで作成",
+      "generatePicked": "{{number}}件を作成",
+      "skip": "スキップ",
+      "delete": "孤立エントリを削除"
+    },
+    "generateOff": {
+      "noAi": "AIモジュールが有効になっていません。AI下書きを作成するには、グローバル設定で有効にしてください。",
+      "nothing": "下書きの元になる旧翻訳がある行はありません。",
+      "generating": "この孤立エントリのAI下書きを作成中です。",
+      "notTranslatable": "このエントリはAIの対象外です（無視されているか、翻訳対象としてマークされていません）。そのため下書きは作成できません。"
+    },
+    "acceptOff": {
+      "picking": "先にチェックした行を作成するか、キャンセルしてください。"
+    },
+    "pick": {
+      "all": "下書きを作成できるすべての行",
+      "row": "{{language}}をAIで下書き",
+      "drafting": "この行のAI下書きを作成中です。"
+    },
+    "discardDraft": {
+      "patched": "AI下書きを破棄して、数値置換済みのテキストを使用",
+      "carried": "AI下書きを破棄して、そのまま引き継いだテキストを使用",
+      "needsReview": "AI下書きを破棄して、要レビューのテキストを使用",
+      "alreadyUpdated": "AI下書きを破棄して、インポートで更新済みの翻訳を維持",
+      "kept": "AI下書きを破棄して、インポートした翻訳を維持",
+      "ai": "AI下書きを破棄して、旧翻訳を要レビューとして引き継ぐ"
+    }
   }
 }

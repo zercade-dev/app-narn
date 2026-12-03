@@ -18,7 +18,7 @@ Dua hal harus siap lebih dulu: setidaknya satu penyedia gratis punya kunci tersi
 
 Freeway memanfaatkan tingkat gratis penyedia yang sudah Anda konfigurasikan sebagai modul. Saat ini ia tahu cara memakai:
 
-* **Google AI (Gemini)** — jatah gratis terbesar, dan sumber sebagian besar model terkuat di kumpulan ini.
+* **Gemini** — jatah gratis terbesar, dan sumber sebagian besar model terkuat di kumpulan ini.
 * **Groq** — cepat, dengan jumlah permintaan harian yang longgar.
 * **OpenRouter** — model-model gratis yang ditampungnya.
 * **DeepL** — jatah karakter bulanan paket gratisnya, untuk terjemahan mesin klasik.

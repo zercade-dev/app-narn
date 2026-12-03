@@ -7,7 +7,7 @@ Novo no NARN? O caminho curto abaixo leva você do zero a uma tradução exporta
 ## O caminho curto
 
 1. **Crie a senha do seu cofre.** Suas chaves de provedor são criptografadas com ela — veja o guia [Cofre de credenciais](guide:usage-vault). Na versão em nuvem, os passos 1 e 2 acontecem juntos na página do cofre.
-2. **Adicione uma chave gratuita.** Uma chave do Google AI é o começo mais fácil — obtenha uma em [aistudio.google.com/apikey](https://aistudio.google.com/apikey), ou escolha **Usar meu próprio provedor**. O [NARN Freeway](guide:usage-freeway) então escolhe modelos gratuitos para você.
+2. **Adicione uma chave gratuita.** Uma chave da API do Gemini é o começo mais fácil — obtenha uma em [aistudio.google.com/apikey](https://aistudio.google.com/apikey), ou escolha **Usar meu próprio provedor**. O [NARN Freeway](guide:usage-freeway) então escolhe modelos gratuitos para você.
 3. **Crie um projeto e importe seu texto.** Crie um projeto, depois na aba **Dados** escolha o idioma de origem e os idiomas para os quais traduzir, e use **Importação de CSV**.
 4. **Traduza.** Em **Traduções**, selecione todas as entradas e clique em **Traduzir**. O NARN Freeway escolhe modelos gratuitos para você; acompanhe o progresso em **Atividade**.
 5. **Exporte.** Baixe o arquivo traduzido a partir do projeto.
@@ -20,7 +20,7 @@ Estes passos ficam no **modo Avançado** e melhoram a qualidade ou dão um contr
 
 ## Adicione mais provedores e credenciais
 
-1. Abra a **Configuração global** e **ative um módulo** para cada provedor que você quiser (Anthropic, OpenAI, DeepL, e assim por diante) na lista **Ativar um módulo** — o DeepL aparece pelo nome, enquanto os provedores de IA aparecem como **Adicionar outra instância de …**, que cria a primeira instância do provedor. Um módulo pode ter várias **instâncias nomeadas** — útil para duas configurações do mesmo provedor com chaves ou padrões diferentes.
+1. Abra a **Configuração global** e **ative um módulo** para cada provedor que você quiser (Claude, OpenAI, DeepL, e assim por diante) na lista **Ativar um módulo**, que mostra cada provedor uma única vez. Escolher um provedor o configura, ou reativa a instância dele se você a desativou. Um módulo pode ter várias **instâncias nomeadas** — útil para duas configurações do mesmo provedor com chaves ou padrões diferentes. Para adicionar outra, escolha um provedor que você já usa (marcado com *adicionar outra*) ou clique em **Adicionar instância** (+) no cartão dele.
 2. As credenciais dos provedores são armazenadas no **cofre de credenciais**
    criptografado — configure-o no primeiro uso e desbloqueie-o uma vez por
    sessão. Veja o guia *Cofre de credenciais* para saber como funciona.
@@ -35,8 +35,8 @@ Estes passos ficam no **modo Avançado** e melhoram a qualidade ou dão um contr
 Execute a **Revisão da origem por IA** sobre o idioma de origem antes de
 traduzir — corrigir erros de digitação e frases pouco claras aqui beneficia
 toda tradução feita depois. Se uma correção alterar uma entrada que já tinha
-traduções, as traduções antigas caem na aba **Órfãos** — **revincule-as**,
-com retradução opcional.
+traduções, as traduções antigas caem na aba **Órfãos** — **aceite-as** ali
+na entrada corrigida, e a IA leva a correção para essas traduções.
 
 ## *(Optional)* Ative glossários
 
@@ -78,7 +78,7 @@ ajustar um idioma que você mesmo consegue avaliar:
   outros idiomas.
 - Como você está iterando entrada por entrada, um modelo barato ou gratuito
   serve bem aqui — por exemplo, uma chave gratuita do Gemini (veja o guia
-  *Google AI (Gemini)*), adicionada como sua própria **instância de módulo**,
+  *Gemini*), adicionada como sua própria **instância de módulo**,
   com o roteamento apontado para ela temporariamente. O nível gratuito tem um
   limite diário, então prefira requisições agrupadas.
 - Satisfeito com os resultados? Traduza o lote completo uma vez com as mesmas

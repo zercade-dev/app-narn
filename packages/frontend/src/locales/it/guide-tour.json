@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Orfane",
       "what": "Voci sparite in un’importazione successiva, conservate con le loro traduzioni.",
-      "why": "Non si perde nulla quando il file cambia: ricollegale o eliminale."
+      "why": "Non si perde nulla quando il file cambia: rivedi ogni orfana, poi accetta la corrispondenza o eliminala."
     },
     "backup": {
       "title": "Backup",
@@ -536,12 +536,12 @@
     },
     "practice-row": {
       "title": "La tua orfana di prova",
-      "what": "Questa voce ora è un’orfana. Non compare più nella scheda “Traduzioni” e le sue traduzioni restano conservate.",
-      "why": "Le orfane compaiono qui dopo un’importazione con “Sostituzione completa”, così puoi decidere cosa fare di ciascuna."
+      "what": "Questa voce ora è un’orfana. Non compare più nella scheda “Traduzioni” e le sue traduzioni restano conservate insieme a lei.",
+      "why": "Dopo un’importazione, le orfane aspettano in questa coda, raggruppate in base a cosa è cambiato, finché non decidi cosa fare di ciascuna."
     },
     "practice-options": {
       "title": "Cosa puoi fare con un’orfana",
-      "what": "“Ricollega” sposta le sue traduzioni su un’altra voce, per esempio una il cui testo è stato solo riformulato. “Elimina” la rimuove per sempre.",
+      "what": "“Accetta” sposta le sue traduzioni sulla voce di destinazione: ogni lingua viene adattata, presa dalla sua bozza IA o trasferita così com’è, come indica la sua riga. Se non c’è corrispondenza, come qui, scegli prima la voce di destinazione con “cambia”, poi accetta. “Elimina l’orfana” la rimuove per sempre.",
       "why": "Con questa lasciali stare: il tour la rimette a posto nel passaggio successivo."
     },
     "recover": {
@@ -556,19 +556,19 @@
     },
     "done": {
       "title": "Ecco le orfane",
-      "what": "Le orfane conservano le voci e le traduzioni che la tua ultima importazione ha lasciato fuori, finché non le ricolleghi o le elimini.",
+      "what": "Le orfane conservano le voci e le traduzioni che la tua ultima importazione ha lasciato fuori, finché non le accetti o le elimini.",
       "why": "Dai un’occhiata a questa scheda dopo ogni importazione con “Sostituzione completa”."
     },
     "explain-list": {
-      "title": "L’elenco delle orfane",
-      "what": "Ogni orfana mostra il suo testo di origine e quante traduzioni conserva.",
-      "absentWhat": "Questo progetto non ha orfane al momento. Quando un'importazione lascia fuori delle voci, ognuna compare qui con il suo testo di origine e quante traduzioni conserva.",
-      "why": "Quelle con più traduzioni vengono prima: sono le più faticose da rifare."
+      "title": "La coda delle orfane",
+      "what": "Ogni orfana viene abbinata alla voce in cui probabilmente si è trasformata e raggruppata in base a cosa è cambiato: “Solo numeri”, “Testo modificato” o “Nessuna corrispondenza”.",
+      "absentWhat": "Questo progetto non ha orfane al momento. Quando un’importazione lascia fuori delle voci, ognuna compare qui, abbinata alla voce in cui probabilmente si è trasformata e raggruppata in base a cosa è cambiato.",
+      "why": "Il gruppo “Solo numeri” viene per primo: quelle traduzioni si possono adattare in automatico. In ogni gruppo, le orfane con più traduzioni stanno in cima."
     },
     "explain-options": {
-      "title": "Ricollega o elimina",
-      "what": "“Ricollega” sposta le traduzioni di un’orfana su un’altra voce, per esempio una il cui testo è stato solo riformulato. “Elimina” la rimuove per sempre.",
-      "why": "Ricollega quando il testo esiste ancora in un’altra forma; elimina quando è davvero sparito."
+      "title": "Accetta o elimina",
+      "what": "“Accetta” sposta le traduzioni di un’orfana sulla voce di destinazione: i numeri cambiati vengono adattati sul posto, e per le lingue in cui ciò potrebbe essere sbagliato “Genera con l’IA” scrive bozze da controllare prima di accettare. “Elimina l’orfana” la rimuove per sempre.",
+      "why": "Accetta quando il testo esiste ancora in un’altra forma; elimina quando è davvero sparito. Finché non accetti, non cambia nulla."
     },
     "actions": {
       "simulate": "Crea un’orfana di prova",
@@ -596,7 +596,7 @@
       "backup": "Impossibile creare il backup. Non è stato modificato nulla.",
       "simulate": "Impossibile creare l’orfana di prova. Non è stato modificato nulla.",
       "recover": "Non è stato ancora possibile rimettere a posto la voce. È al sicuro nella scheda “Orfane”; riprova.",
-      "recoverRefused": "Il tour non può rimettere a posto questa voce senza modificare altre voci, quindi non è stato modificato nulla. Usa “Ricollega” nella scheda “Orfane” per spostarne le traduzioni, oppure ripristina il backup se ne hai creato uno.",
+      "recoverRefused": "Il tour non può rimettere a posto questa voce senza modificare altre voci, quindi non è stato modificato nulla. Per spostarne le traduzioni, scegli la sua voce di destinazione nella scheda “Orfane” e accetta, oppure ripristina il backup se ne hai creato uno.",
       "load": "Impossibile controllare l’orfana di prova. Premi “Rimetti a posto” per riprovare."
     },
     "banner": {

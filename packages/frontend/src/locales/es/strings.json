@@ -293,9 +293,9 @@
     "groupTranslationMemory": "Memoria de traducción",
     "topicCopilot": "GitHub Copilot",
     "topicDeepseek": "DeepSeek",
-    "topicGoogle": "Google AI (Gemini)",
-    "topicClaude": "Anthropic (Claude)",
-    "topicGpt": "OpenAI (GPT)",
+    "topicGoogle": "Gemini",
+    "topicClaude": "Claude",
+    "topicGpt": "OpenAI",
     "topicGroq": "Groq",
     "topicOpenrouter": "OpenRouter",
     "topicGenericAi": "Generic AI",
@@ -482,6 +482,7 @@
     "typeGlossaryGeneration": "Generación de glosario",
     "typeCategoryGeneration": "Generación de categorías",
     "typeRelinkRetranslate": "Retraducción IA de reenlace",
+    "typeOrphanAiDraft": "Borradores de IA de huérfanas",
     "typeStageDetailsTranslation": "Traducción de detalles del escenario",
     "typeChatTextStyler": "Chat del asistente (Estilizador de texto)",
     "typeChatStageDetails": "Chat del asistente (Detalles del escenario)",
@@ -561,5 +562,9 @@
     "manualEmptyState": "No se registraron ediciones manuales.",
     "manualNoBeforeText": "(añadido)",
     "manualRecordingPaused": "Registro en pausa — sin colaboradores activos"
+  },
+  "origin": {
+    "manual": "manual",
+    "imported": "manual (desde CSV)"
   }
 }

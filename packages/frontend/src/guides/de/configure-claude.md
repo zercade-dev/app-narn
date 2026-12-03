@@ -1,4 +1,4 @@
-# Anthropic-Modul (Claude)
+# Claude-Modul
 
 ## Übersicht
 
@@ -10,7 +10,7 @@ Zugangsdaten von Anbietern liegen in einem verschlüsselten **Zugangsdaten-Treso
 
 1. **Globale Konfiguration** in der Seitenleiste öffnen.
 2. Falls der Tresor noch nicht eingerichtet ist: einrichten — ein Tresor-Passwort wählen (das du in jeder Sitzung wiederverwendest) und entsperren.
-3. Unter **Modul aktivieren** **Anthropic (Claude)** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls auf **Zugangsdaten-Tresor verwalten** klicken.
+3. Unter **Modul aktivieren** **Claude** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls auf **Zugangsdaten-Tresor verwalten** klicken.
 4. Im Tresor-Editor eine Zugangsdaten hinzufügen: den Schlüssel `ANTHROPIC_API_KEY` auswählen, den eigenen Schlüssel als Wert einfügen, das **Tresor-Passwort** eingeben und auf **Speichern** klicken. Beim Speichern wird der Tresor neu verschlüsselt.
 
 Zeigt eine Karte später *Tresor gesperrt*, vor dem Übersetzen auf **Tresor entsperren** klicken.

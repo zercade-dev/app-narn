@@ -61,4 +61,4 @@ Không. Dùng **Thử lại các mục lỗi** trên lần chạy đó ở tab [
 
 ### Tôi nhập lại CSV và một số bản dịch biến mất. Chúng mất rồi à?
 
-Không. Khi lần nhập lại không còn chứa một mục, các bản dịch của nó được giữ ở tab [Mục mồ côi](guide:usage-orphans) thay vì bị xóa. **Liên kết lại** mục mồ côi với mục đã thay thế nó để chuyển các bản dịch sang; ở mục đích chỉ những ngôn ngữ còn trống mới được điền, nên không có gì bị ghi đè. Ngoài ra, một ảnh chụp được tạo tự động ngay trước mỗi lần nhập, nên bạn có thể hoàn nguyên cả dự án từ tab [Sao lưu](guide:usage-backup).
+Không. Khi lần nhập lại không còn chứa một mục, các bản dịch của nó được giữ ở tab [Mục mồ côi](guide:usage-orphans) thay vì bị xóa. Ở đó mỗi mục mồ côi được ghép với mục đã thay thế nó, và **Chấp nhận** chuyển các bản dịch của nó sang, đồng thời thay giúp bạn những con số đã đổi; bản dịch khác đã có sẵn trên mục đó vẫn được giữ. Ngoài ra, một ảnh chụp được tạo tự động ngay trước mỗi lần nhập, nên bạn có thể hoàn nguyên cả dự án từ tab [Sao lưu](guide:usage-backup).

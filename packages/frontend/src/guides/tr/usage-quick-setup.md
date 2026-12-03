@@ -7,7 +7,7 @@ NARN'da yeni misiniz? Aşağıdaki kısa yol, sizi beş adımda sıfırdan dış
 ## Kısa yol
 
 1. **Kasa parolanızı oluşturun.** Sağlayıcı anahtarlarınız bununla şifrelenir — bkz. [Kimlik bilgisi kasası](guide:usage-vault) kılavuzu. Bulut sürümünde 1. ve 2. adımlar kasa sayfasında birlikte yapılır.
-2. **Bir ücretsiz anahtar ekleyin.** Google AI anahtarı en kolay başlangıçtır — [aistudio.google.com/apikey](https://aistudio.google.com/apikey) adresinden alın ya da **Kendi sağlayıcımı kullan** seçeneğini seçin. Ardından [NARN Freeway](guide:usage-freeway) sizin için ücretsiz modelleri seçer.
+2. **Bir ücretsiz anahtar ekleyin.** Gemini API anahtarı en kolay başlangıçtır — [aistudio.google.com/apikey](https://aistudio.google.com/apikey) adresinden alın ya da **Kendi sağlayıcımı kullan** seçeneğini seçin. Ardından [NARN Freeway](guide:usage-freeway) sizin için ücretsiz modelleri seçer.
 3. **Bir proje oluşturun ve metninizi içe aktarın.** Bir proje oluşturun, ardından **Veri** sekmesinde kaynak dili ve çevrilecek dilleri seçin, sonra **CSV içe aktarma** işlevini kullanın.
 4. **Çevirin.** **Çeviriler** sekmesinde tüm girdileri seçin ve **Çevir**'e tıklayın. NARN Freeway sizin için ücretsiz modelleri seçer; ilerlemeyi **Etkinlik** sekmesinden izleyin.
 5. **Dışa aktarın.** Çevrilmiş dosyayı projeden indirin.
@@ -20,13 +20,13 @@ Bu adımlar **Gelişmiş mod**'da yer alır ve kaliteyi artırır ya da size dah
 
 ## Daha fazla sağlayıcı ve kimlik bilgisi ekleme
 
-1. **Genel yapılandırmayı** açın ve istediğiniz her sağlayıcı için (Anthropic, OpenAI, DeepL vb.) **Bir modül etkinleştir** listesinden **bir modül etkinleştirin** — DeepL adıyla listelenir, yapay zekâ sağlayıcıları ise sağlayıcının ilk örneğini oluşturan **Başka bir … örneği ekle…** olarak görünür. Bir modülün birden çok **adlandırılmış örneği** olabilir — aynı sağlayıcının farklı anahtarlar veya varsayılanlarla iki yapılandırması için yararlıdır.
+1. **Genel yapılandırmayı** açın ve istediğiniz her sağlayıcı için (Claude, OpenAI, DeepL vb.) **Bir modül etkinleştir** listesinden **bir modül etkinleştirin**; bu listede her sağlayıcı yalnızca bir kez görünür. Bir sağlayıcıyı seçmek onu kurar ya da kapattığınız örneğini yeniden açar. Bir modülün birden çok **adlandırılmış örneği** olabilir — aynı sağlayıcının farklı anahtarlar veya varsayılanlarla iki yapılandırması için yararlıdır. Bir tane daha eklemek için zaten kullandığınız bir sağlayıcıyı seçin (*bir tane daha ekle* işaretli) ya da kartındaki **Örnek ekle** (+) düğmesine tıklayın.
 2. Sağlayıcı kimlik bilgileri şifrelenmiş **kimlik bilgisi kasasında** saklanır — ilk kullanımda kurun ve oturum başına bir kez kilidini açın. Nasıl çalıştığını görmek için *Kimlik bilgisi kasası* kılavuzuna bakın.
 3. Modül veya örnek başına bir **model** (ve isteğe bağlı bir **akıl yürütme çabası**) seçin. Daha ucuz modeller daha kötü çevirir, bu yüzden kendi dengenizi bulmak için biraz deneme yanılma bekleyin. **Akıl yürütme çabasına** dikkat edin — düşünen modellerde faturalandırmayı hızla katlayabilir.
 
 ## *(Optional)* Önce kaynak metninizi inceleyin
 
-Çevirmeden önce kaynak dil üzerinde **Kaynak yapay zekâ incelemesi** çalıştırın — burada yazım hatalarını ve belirsiz ifadeleri düzeltmek, sonradan yapılan her çeviriye fayda sağlar. Bir düzeltme, zaten çevirisi olan bir girdiyi değiştirirse eski çeviriler **Yetimler** sekmesine düşer — isteğe bağlı yeniden çeviriyle bunları **yeniden bağlayın**.
+Çevirmeden önce kaynak dil üzerinde **Kaynak yapay zekâ incelemesi** çalıştırın — burada yazım hatalarını ve belirsiz ifadeleri düzeltmek, sonradan yapılan her çeviriye fayda sağlar. Bir düzeltme, zaten çevirisi olan bir girdiyi değiştirirse eski çeviriler **Yetimler** sekmesine düşer — onları orada düzeltilmiş girdiye **kabul edin**; yapay zekâ düzeltmeyi bu çevirilere de taşır.
 
 ## *(Optional)* Sözlükçeleri etkinleştirin
 
@@ -45,7 +45,7 @@ Toplu çeviriden önce sözlükçelerinizi büyütün: terimleri elle ekleyin, t
 Tam bir çeviri çalıştırmasından önce, kişisel olarak değerlendirebileceğiniz bir dili ince ayarlamak için **Karşılaştırma** sekmesini kullanın:
 
 - Çeviri doğru okunana kadar her girdinin **bağlamını** (karakter, ton, notlar) ve sözlükçelerini iyileştirin. Bağlam dil başına değil girdi başına saklanır, bu yüzden bu çalışma otomatik olarak diğer her dile de yansır.
-- Girdi girdi ilerlediğiniz için burada ucuz veya ücretsiz bir model yeterlidir — örneğin, geçici olarak yönlendirmesi ona işaret eden kendi **modül örneği** olarak eklenmiş ücretsiz bir Gemini anahtarı (bkz. *Google AI (Gemini)* kılavuzu). Ücretsiz katmanın günlük bir sınırı vardır, bu yüzden gruplanmış istekleri tercih edin.
+- Girdi girdi ilerlediğiniz için burada ucuz veya ücretsiz bir model yeterlidir — örneğin, geçici olarak yönlendirmesi ona işaret eden kendi **modül örneği** olarak eklenmiş ücretsiz bir Gemini anahtarı (bkz. *Gemini* kılavuzu). Ücretsiz katmanın günlük bir sınırı vardır, bu yüzden gruplanmış istekleri tercih edin.
 - Sonuçlardan memnun musunuz? Toplu hâlde de tutarlı olduğunu doğrulamak için aynı ayarlarla tüm yığını bir kez çevirin.
 
 ## Toplu çeviri

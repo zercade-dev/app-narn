@@ -1,8 +1,8 @@
-# Modulo Google AI (Gemini)
+# Modulo Gemini
 
 ## Panoramica
 
-Il modulo **Google AI** traduce con i modelli Gemini di Google. Richiede una
+Il modulo **Gemini** traduce con i modelli Gemini di Google. Richiede una
 chiave API di Google AI Studio, conservata nella cassaforte delle
 credenziali sotto la chiave `GOOGLE_API_KEY`.
 
@@ -15,7 +15,7 @@ volta per sessione con una password.
 1. Apri **Configurazione globale** dalla barra laterale.
 2. Se non hai ancora configurato la cassaforte, creala: scegli una password
    della cassaforte (la riuserai a ogni sessione) e sbloccala.
-3. In **Attiva un modulo**, seleziona **Google AI (Gemini)**. Quando manca
+3. In **Attiva un modulo**, seleziona **Gemini**. Quando manca
    una chiave richiesta, l'editor della cassaforte si apre automaticamente
    sulla chiave giusta — altrimenti fai clic su **Gestisci la cassaforte
    delle credenziali**.

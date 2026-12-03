@@ -1,6 +1,6 @@
 {
   "id": "google",
-  "name": "Google AI (Gemini)",
+  "name": "Gemini",
   "version": "1.0.0",
   "entry": "./src/index.ts",
   "capabilities": ["translate", "batch"],

@@ -160,7 +160,10 @@
     "detected": "{{count}} texte n'est plus dans le fichier source.",
     "detected_other": "{{count}} textes ne sont plus dans le fichier source.",
     "linked": "Texte orphelin relié.",
-    "deleted": "Texte orphelin supprimé."
+    "deleted": "Texte orphelin supprimé.",
+    "accepted": "Texte orphelin accepté.",
+    "acceptFailed": "Impossible d'accepter un texte orphelin.",
+    "reviewPatchedNotStarted": "La revue IA des traductions ajustées n'a pas pu démarrer."
   },
   "tm": {
     "cleared": "Mémoire de traduction effacée.",

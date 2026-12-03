@@ -1015,10 +1015,10 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       moduleId: selection.moduleId,
       batch,
       dispatchOptions: callOptions,
-      call: (signal) => selection.module.judgeTranslations!(batch, signal, callOptions),
+      call: (signal, items) => selection.module.judgeTranslations!(items, signal, callOptions),
       // What this batch costs the bucket's minute-token budget, measured with
       // the same proxy the sizer sized it with.
-      batchChars: batchPayloadChars(batch, judgeLengthProxy),
+      batchChars: (items) => batchPayloadChars(items, judgeLengthProxy),
       failureKey: (item) => item,
       usageOf: (verdict) => verdict.usage,
       ...(freeway ? { freeway } : {}),

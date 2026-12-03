@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Yetimler",
       "what": "Sonraki bir içe aktarmada kaybolan girdiler, çevirileriyle birlikte saklanır.",
-      "why": "Dosyanız değiştiğinde hiçbir şey kaybolmaz: onları yeniden bağlayın veya silin."
+      "why": "Dosyanız değiştiğinde hiçbir şey kaybolmaz: her yetimi inceleyin, ardından eşleşmesini kabul edin veya silin."
     },
     "backup": {
       "title": "Yedekleme",
@@ -536,12 +536,12 @@
     },
     "practice-row": {
       "title": "Alıştırma yetiminiz",
-      "what": "Bu girdi artık bir yetim. “Çeviriler” sekmesinde artık görünmüyor ve çevirileri korunuyor.",
-      "why": "Yetimler, her biri için karar verebilmeniz için “Tam değiştirme” ile içe aktarmadan sonra burada görünür."
+      "what": "Bu girdi artık bir yetim. “Çeviriler” sekmesinde artık görünmüyor ve çevirileri onunla birlikte korunuyor.",
+      "why": "Bir içe aktarmadan sonra yetimler bu kuyrukta, neyin değiştiğine göre gruplanmış olarak, her biri için karar verene kadar bekler."
     },
     "practice-options": {
       "title": "Bir yetimle neler yapabilirsiniz",
-      "what": "“Yeniden bağla”, çevirilerini başka bir girdiye taşır; örneğin metni yalnızca yeniden ifade edilmiş bir girdiye. “Sil” onu kalıcı olarak kaldırır.",
+      "what": "“Kabul et”, çevirilerini dönüştüğü girdiye taşır: her dil, satırında yazdığı gibi sayıları değiştirilerek, yapay zekâ taslağından alınarak ya da olduğu gibi aktarılır. Burada olduğu gibi eşleşme yoksa önce “değiştir” ile dönüştüğü girdiyi seçin, sonra kabul edin. “Yetimi sil” onu kalıcı olarak kaldırır.",
       "why": "Bunda ikisini de kullanmayın: tur onu bir sonraki adımda geri koyar."
     },
     "recover": {
@@ -556,19 +556,19 @@
     },
     "done": {
       "title": "Yetimler bu kadar",
-      "what": "Yetimler, son içe aktarmanızın dışarıda bıraktığı girdileri ve çevirileri siz yeniden bağlayana ya da silene kadar saklar.",
+      "what": "Yetimler, son içe aktarmanızın dışarıda bıraktığı girdileri ve çevirileri siz kabul edene ya da silene kadar saklar.",
       "why": "Her “Tam değiştirme” içe aktarmasından sonra bu sekmeye bir göz atın."
     },
     "explain-list": {
-      "title": "Yetim listesi",
-      "what": "Her yetim kaynak metnini ve kaç çeviri sakladığını gösterir.",
-      "absentWhat": "Bu projede şu anda yetim yok. Bir içe aktarma girdileri dışarıda bıraktığında, her biri kaynak metni ve kaç çeviri sakladığıyla burada görünür.",
-      "why": "En çok çevirisi olanlar önce gelir: yeniden yapmaları en çok emek isteyenler onlardır."
+      "title": "Yetim kuyruğu",
+      "what": "Her yetim, büyük olasılıkla dönüştüğü girdiyle eşlenir ve neyin değiştiğine göre gruplanır: “Yalnızca sayılar”, “Metin değişti” ya da “Eşleşme yok”.",
+      "absentWhat": "Bu projede şu anda yetim yok. Bir içe aktarma girdileri dışarıda bıraktığında, her biri büyük olasılıkla dönüştüğü girdiyle eşlenmiş ve neyin değiştiğine göre gruplanmış olarak burada görünür.",
+      "why": "“Yalnızca sayılar” önce gelir: bu çevirilerdeki sayılar sizin için değiştirilebilir. Her grupta en çok çevirisi olan yetimler başta yer alır."
     },
     "explain-options": {
-      "title": "Yeniden bağlayın ya da silin",
-      "what": "“Yeniden bağla”, bir yetimin çevirilerini başka bir girdiye taşır; örneğin metni yalnızca yeniden ifade edilmiş bir girdiye. “Sil” onu kalıcı olarak kaldırır.",
-      "why": "Metin başka bir biçimde hâlâ varsa yeniden bağlayın; gerçekten yoksa silin."
+      "title": "Kabul edin ya da silin",
+      "what": "“Kabul et”, bir yetimin çevirilerini dönüştüğü girdiye taşır: değişen sayılar yerinde değiştirilir; bunun yanlış olabileceği diller için “Yapay zekâ ile oluştur”, kabul etmeden önce kontrol edeceğiniz taslaklar yazar. “Yetimi sil” yetimi kalıcı olarak kaldırır.",
+      "why": "Metin başka bir biçimde hâlâ varsa kabul edin; gerçekten yoksa silin. Siz kabul edene kadar hiçbir şey değişmez."
     },
     "actions": {
       "simulate": "Alıştırma yetimi oluştur",
@@ -596,7 +596,7 @@
       "backup": "Yedek oluşturulamadı. Hiçbir şey değiştirilmedi.",
       "simulate": "Alıştırma yetimi oluşturulamadı. Hiçbir şey değiştirilmedi.",
       "recover": "Girdi henüz geri konamadı. “Yetimler” sekmesinde güvende; yeniden deneyin.",
-      "recoverRefused": "Tur bu girdiyi başka girdileri değiştirmeden geri koyamıyor, bu yüzden hiçbir şey değiştirilmedi. Çevirilerini taşımak için “Yetimler” sekmesindeki “Yeniden bağla”yı kullanın ya da bir yedek aldıysanız onu geri yükleyin.",
+      "recoverRefused": "Tur bu girdiyi başka girdileri değiştirmeden geri koyamıyor, bu yüzden hiçbir şey değiştirilmedi. Çevirilerini taşımak için “Yetimler” sekmesinde onun için bir girdi seçip kabul edin ya da bir yedek aldıysanız onu geri yükleyin.",
       "load": "Alıştırma yetimi kontrol edilemedi. Yeniden denemek için “Geri koy”a basın."
     },
     "banner": {

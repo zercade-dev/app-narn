@@ -18,7 +18,7 @@ Bunun dışında **NARN Freeway**'i başka herhangi bir sağlayıcı gibi seçin
 
 Freeway, hâlihazırda modül olarak yapılandırdığınız sağlayıcıların ücretsiz kademelerinden yararlanır. Bugün kullanmayı bildikleri:
 
-* **Google AI (Gemini)** — en geniş ücretsiz hak ve havuzdaki en güçlü modellerin çoğunun kaynağı.
+* **Gemini** — en geniş ücretsiz hak ve havuzdaki en güçlü modellerin çoğunun kaynağı.
 * **Groq** — hızlı, cömert bir günlük istek sayısıyla.
 * **OpenRouter** — barındırdığı ücretsiz modeller.
 * **DeepL** — klasik makine çevirisi için ücretsiz planının aylık karakter hakkı.

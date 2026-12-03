@@ -179,7 +179,10 @@
     "detected_one": "Kaynak dosyada artık yer almayan {{count}} girdi bulundu.",
     "detected_other": "Kaynak dosyada artık yer almayan {{count}} girdi bulundu.",
     "linked": "Yetim bir girdi bağlandı.",
-    "deleted": "Yetim bir girdi silindi."
+    "deleted": "Yetim bir girdi silindi.",
+    "accepted": "Yetim bir girdi kabul edildi.",
+    "acceptFailed": "Yetim bir girdi kabul edilemedi.",
+    "reviewPatchedNotStarted": "Sayıları değiştirilen çevirilerin yapay zekâ incelemesi başlatılamadı."
   },
   "tm": {
     "cleared": "Çeviri belleği temizlendi.",

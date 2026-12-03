@@ -116,7 +116,8 @@ _Enter_ is “Invio” — `strings:compare.contextPlaceholder`, `tonePlaceholde
 engraved in Latin and stays. **Shift** is the one to watch: Italian keycaps print either
 the bare ⇧ glyph or the Latin word, so the Latin word is what ships, and a translator with
 a physical Italian keyboard in front of them should confirm it rather than take this
-sentence on trust.
+sentence on trust. Italian layouts print **Canc** on the Delete key, so the orphan review's
+key cap `orphans:detail.deleteKey` is “Canc”.
 
 The same words appear as ordinary verbs and nouns and translate normally there —
 `strings:shortcuts.enterEditMode` ("Enter edit mode") is “Attiva la modalità di modifica”,
@@ -138,7 +139,7 @@ authority for which surfaces are on it.
 | Quality | “Qualità” | `strings:tabs`, `strings:guide.topicQuality`, `colorText:groupQuality` |
 | Glossary | “Glossario” | `strings:tabs`, `strings:guide.topicGlossary` |
 | Category | “Categoria” | `strings:tabs`, `strings:guide.topicCategory` |
-| Activity | “Attività” | `strings:tabs`, `strings:guide.topicActivity`, and prose in `review:translationAi.progressActivityNote`, `glossary:generateRunningHint`, `orphans:toast.aiRetranslateStarted` |
+| Activity | “Attività” | `strings:tabs`, `strings:guide.topicActivity`, and prose in `review:translationAi.progressActivityNote`, `glossary:generateRunningHint`, `orphans:toast.draftsStarted_other` |
 | Stage details | “Dettagli livello” | `strings:tabs`, `stage-details:title` |
 | Orphans | “Orfane” | `strings:tabs`, `orphans:title`, `strings:guide.topicOrphans`, and prose in `config:fullReplaceOrphanNotice` |
 | Backup | “Backup” | `strings:tabs`, `strings:guide.topicBackup`, and prose in `config:importSnapshotNote` |

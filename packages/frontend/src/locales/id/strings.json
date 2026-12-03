@@ -288,9 +288,9 @@
     "groupTranslationMemory": "Memori Terjemahan",
     "topicCopilot": "GitHub Copilot",
     "topicDeepseek": "DeepSeek",
-    "topicGoogle": "Google AI (Gemini)",
-    "topicClaude": "Anthropic (Claude)",
-    "topicGpt": "OpenAI (GPT)",
+    "topicGoogle": "Gemini",
+    "topicClaude": "Claude",
+    "topicGpt": "OpenAI",
     "topicGroq": "Groq",
     "topicOpenrouter": "OpenRouter",
     "topicGenericAi": "Generic AI",
@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "Pembuatan glosarium",
     "typeCategoryGeneration": "Pembuatan kategori",
     "typeRelinkRetranslate": "Terjemah ulang AI (hubung ulang)",
+    "typeOrphanAiDraft": "Draf AI entri yatim",
     "typeStageDetailsTranslation": "Terjemahan Detail Stage",
     "typeChatTextStyler": "Obrolan asisten (Penata Teks)",
     "typeChatStageDetails": "Obrolan asisten (Detail Stage)",
@@ -546,5 +547,9 @@
     "manualEmptyState": "Tidak ada suntingan manual yang terekam.",
     "manualNoBeforeText": "(ditambahkan)",
     "manualRecordingPaused": "Perekaman dijeda — tidak ada kolaborator aktif"
+  },
+  "origin": {
+    "manual": "manual",
+    "imported": "manual (dari CSV)"
   }
 }

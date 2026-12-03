@@ -35,8 +35,9 @@ sandi.
 
 Generic AI mendukung **instans bernama**, jadi Anda bisa mendaftarkan
 beberapa endpoint (misalnya satu penyedia cloud dan satu server lokal)
-berdampingan. Gunakan **Tambahkan instans {{name}} lagi…** di Konfigurasi
-Global. Setiap instans mendapat kunci brankas turunannya sendiri — misalnya
+berdampingan. Setelah Generic AI disiapkan, pilih lagi di daftar **Aktifkan sebuah modul**
+pada Konfigurasi Global (bertanda *tambah lagi*), atau klik **Tambah
+instans** (+) pada kartunya. Setiap instans mendapat kunci brankas turunannya sendiri — misalnya
 `GENERIC_API_KEY__MY-OLLAMA` — yang Anda isi di editor brankas yang sama.
 
 ## Memilih endpoint dan model

@@ -12,6 +12,7 @@ import type {
   JudgeVerdictRecord,
   ModuleInstance,
   NotificationRecord,
+  OrphanAiDraftRecord,
   CsvCollection,
   Project,
   ProjectTemplate,
@@ -25,6 +26,7 @@ import type {
   TmFingerprint,
   TmSegment,
   TranslationRecord,
+  TranslationVersion,
   WorkspaceSettings,
 } from '@zercade-dev/narn-shared';
 import type { TmLookupQuery, TmLookupResult } from '../modules/M23-translation-memory.js';
@@ -230,6 +232,11 @@ export interface RelinkCandidate {
   suggested?: true;
 }
 
+/** A relink candidate with its trigram similarity to the query (0..1). */
+export interface ScoredCandidate extends RelinkCandidate {
+  similarity: number;
+}
+
 /**
  * Port: project-scoped string-entry persistence (the former M3 StringStore
  * consumer surface — originally the exact 10-method surface, since extended
@@ -270,19 +277,46 @@ export interface StringStore {
     fn: (entries: StringEntry[]) => StringEntry[] | void | Promise<StringEntry[] | void>,
   ): Promise<void>;
   /**
+   * Writes AI drafts onto an orphan under the project's write lock. `decide`
+   * gets the stored entry and returns the drafts to merge in, by language.
+   * Nothing is written when the entry is gone or is no longer an orphan (a
+   * re-import revived it), or when `decide` returns none. Returns the drafts
+   * written.
+   */
+  updateOrphanDrafts(
+    projectId: string,
+    orphanId: string,
+    decide: (orphan: StringEntry) => Record<string, OrphanAiDraftRecord>,
+  ): Promise<Record<string, OrphanAiDraftRecord>>;
+
+  /**
    * `opts.recordManualEdits` (default false, existing callers unchanged): when
    * true, records one `manual_edits` audit row per language whose incoming
    * text differs from the currently-stored text, inside the same
-   * per-project write-lock transaction as the entry write. Callers gate this
-   * on the manual-edit-audit project flag + sharing eligibility (see
-   * `routes/strings.ts`'s PUT/PATCH handlers) — never pass `true`
-   * unconditionally.
+   * per-project write-lock transaction as the entry write. A list of language
+   * codes records only those languages, for a write that mixes a person's
+   * edits with texts nobody typed. Callers gate this on the manual-edit-audit
+   * project flag + sharing eligibility (see `routes/strings.ts`'s PUT/PATCH
+   * handlers) — never pass it unconditionally.
+   *
+   * `opts.seedHistory`: for a language named here the stored record's
+   * `previousVersions` becomes `[...stored history, ...seed, stored text]`
+   * (stored text only when non-empty and different from the incoming text),
+   * consecutive identical texts collapsed and capped at MAX_PREVIOUS_VERSIONS
+   * (oldest evicted). Applies even when the incoming text equals the stored
+   * text. Other languages behave as without the option.
+   *
+   * `partial.orphanAiDrafts` merges into the stored drafts by language, as
+   * `lqaResults` does, so one language's draft never drops another's.
    */
   updateEntry(
     projectId: string,
     id: string,
     partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>,
-    opts?: { recordManualEdits?: boolean },
+    opts?: {
+      recordManualEdits?: boolean | readonly string[];
+      seedHistory?: Record<string, TranslationVersion[]>;
+    },
   ): Promise<StringEntry>;
   /**
    * Merges a single translation record into an entry's translations map,
@@ -356,7 +390,10 @@ export interface StringStore {
     patch: { status?: TranslationRecord['status']; needsReview?: boolean },
   ): Promise<StringEntry>;
   deleteEntry(projectId: string, id: string): Promise<void>;
-  /** See `updateEntry` — same optional, default-false `recordManualEdits` audit opt-in. */
+  /**
+   * See `updateEntry` — same optional, default-false `recordManualEdits` audit
+   * opt-in, without the language list.
+   */
   bulkUpdate(
     projectId: string,
     ids: string[],
@@ -398,6 +435,23 @@ export interface StringStore {
     excludeIds: string[],
     collection?: CsvCollection,
   ): Promise<RelinkCandidate[]>;
+  /**
+   * Orphans: the rows stamped `orphanedAt`, which every import sets on the
+   * rows it orphans. One SQL count.
+   */
+  countOrphans(projectId: string): Promise<number>;
+  /**
+   * Top `limit` live entries of `collection` by pg_trgm similarity to `query`,
+   * with the score; `null` when pg_trgm is unavailable (SQLSTATE 42883) —
+   * callers must treat null as "not evaluated", never as "no match".
+   */
+  topSimilarLive(
+    projectId: string,
+    query: string,
+    excludeIds: string[],
+    collection: CsvCollection,
+    limit: number,
+  ): Promise<ScoredCandidate[] | null>;
 }
 
 /**
@@ -429,6 +483,11 @@ export interface SourceReviewRecord {
  * `relink-retranslate-<runId>.json` sidecar, mirroring `SourceReviewRecord`.
  */
 export interface RelinkRetranslateRecord {
+  /**
+   * The entry the result belongs to, so the records of a run spanning several
+   * entries stay attributable. Absent on records written before it existed.
+   */
+  entryId?: string;
   targetLanguage: string;
   /** The translation text before the retranslate pass. */
   oldText: string;

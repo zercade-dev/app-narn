@@ -14,6 +14,36 @@ export interface TranslationVersion {
   timestamp: number;
 }
 
+/**
+ * One language's AI draft for an orphan, as stored on the orphan. A draft
+ * belongs to the target and the texts it was made from: `inputKey` names
+ * them, and a draft whose key no longer matches is ignored.
+ */
+export interface OrphanAiDraftRecord {
+  /** `generating` until the run delivers it, then `ready` or `failed`. */
+  state: 'generating' | 'ready' | 'failed';
+  /** The run that makes or made the draft. */
+  runId: string;
+  /** The entry the draft was made for. */
+  targetId: string;
+  /** Fingerprint of the texts the draft was made from. */
+  inputKey: string;
+  /** The drafted translation, once ready. */
+  text?: string;
+  /** The module that wrote it: the serving instance for a Freeway draft. */
+  moduleId?: string;
+  model?: string;
+  /** The serving Freeway bucket's quality tier, for a Freeway draft. */
+  freewayTier?: number;
+  /** The serving Freeway bucket's ledger key, for a Freeway draft. */
+  freewayBucketKey?: string;
+  /** The draft rewrote much more of the old translation than the source edit needed. */
+  largeRewrite?: true;
+  /** Why the draft failed. */
+  error?: string;
+  createdAt: number;
+}
+
 export interface TranslationRecord {
   text: string;
   status: 'pending' | 'translated' | 'reviewed' | 'flagged';
@@ -157,6 +187,12 @@ export interface StringEntry {
    * (treated identically to absent everywhere it is read).
    */
   orphanedAt?: number | null;
+  /**
+   * AI drafts for an orphan's languages, made in the orphan review before the
+   * orphan is accepted, keyed by language code. Only an orphan carries them;
+   * they go with it when it is accepted or deleted.
+   */
+  orphanAiDrafts?: Record<string, OrphanAiDraftRecord>;
   metadata?: { character?: string; tone?: string; gender?: string };
   /** Narrative / structured metadata forwarded to translation modules. */
   promptOptions?: PromptOptions;

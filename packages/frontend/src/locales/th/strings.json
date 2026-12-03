@@ -288,9 +288,9 @@
     "groupTranslationMemory": "หน่วยความจำการแปล",
     "topicCopilot": "GitHub Copilot",
     "topicDeepseek": "DeepSeek",
-    "topicGoogle": "Google AI (Gemini)",
-    "topicClaude": "Anthropic (Claude)",
-    "topicGpt": "OpenAI (GPT)",
+    "topicGoogle": "Gemini",
+    "topicClaude": "Claude",
+    "topicGpt": "OpenAI",
     "topicGroq": "Groq",
     "topicOpenrouter": "OpenRouter",
     "topicGenericAi": "Generic AI",
@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "การสร้างอภิธานศัพท์",
     "typeCategoryGeneration": "การสร้างหมวดหมู่",
     "typeRelinkRetranslate": "เชื่อมใหม่แล้วให้ AI แปลใหม่",
+    "typeOrphanAiDraft": "ฉบับร่าง AI ของรายการกำพร้า",
     "typeStageDetailsTranslation": "การแปลรายละเอียดด่าน",
     "typeChatTextStyler": "แชทผู้ช่วย (ตัวแต่งข้อความ)",
     "typeChatStageDetails": "แชทผู้ช่วย (รายละเอียดด่าน)",
@@ -546,5 +547,9 @@
     "manualEmptyState": "ไม่มีการแก้ไขด้วยตนเองที่บันทึกไว้",
     "manualNoBeforeText": "(เพิ่มใหม่)",
     "manualRecordingPaused": "หยุดการบันทึกการแก้ไขชั่วคราว — ไม่มีผู้ร่วมงานที่ใช้งานอยู่"
+  },
+  "origin": {
+    "manual": "ด้วยตนเอง",
+    "imported": "ด้วยตนเอง (CSV)"
   }
 }

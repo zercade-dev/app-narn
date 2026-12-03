@@ -1,8 +1,8 @@
-# Modul OpenAI (GPT)
+# Modul OpenAI
 
 ## Ringkasan
 
-Modul **GPT** menerjemahkan dengan model dari OpenAI. Modul ini memerlukan
+Modul **OpenAI** menerjemahkan dengan model dari OpenAI. Modul ini memerlukan
 kunci API OpenAI, yang disimpan dalam brankas kredensial di bawah kunci
 `OPENAI_API_KEY`.
 
@@ -15,7 +15,7 @@ sandi.
 1. Buka **Konfigurasi Global** dari bilah sisi.
 2. Jika Anda belum menyiapkan brankasnya, buat dulu: pilih kata sandi
    brankas (yang akan Anda pakai lagi setiap sesi) lalu buka kuncinya.
-3. Di bagian **Aktifkan sebuah modul**, pilih **OpenAI (GPT)**. Jika kunci
+3. Di bagian **Aktifkan sebuah modul**, pilih **OpenAI**. Jika kunci
    yang diperlukan belum ada, editor brankas otomatis terbuka pada kunci
    yang tepat — jika tidak, klik **Kelola brankas kredensial**.
 4. Di editor brankas, tambahkan kredensial: pilih kunci `OPENAI_API_KEY`,

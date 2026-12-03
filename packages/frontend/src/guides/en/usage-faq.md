@@ -61,4 +61,4 @@ The [credential vault](guide:usage-vault) is unlocked per session rather than pe
 
 ### I re-imported my CSV and some translations vanished. Are they lost?
 
-No. When a re-import no longer contains an entry, its translations are kept in the [Orphans](guide:usage-orphans) tab rather than deleted. **Relink** an orphan onto the entry that replaced it to move the translations across; only empty languages on the target are filled, so nothing is overwritten. A snapshot is also taken automatically just before every import, so you can roll the whole project back from the [Backup](guide:usage-backup) tab.
+No. When a re-import no longer contains an entry, its translations are kept in the [Orphans](guide:usage-orphans) tab rather than deleted. There each orphan is paired with the entry that replaced it, and **Accept** moves its translations across, patching changed numbers for you; a different translation already on that entry is kept. A snapshot is also taken automatically just before every import, so you can roll the whole project back from the [Backup](guide:usage-backup) tab.

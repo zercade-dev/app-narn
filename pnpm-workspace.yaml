@@ -13,34 +13,42 @@ overrides:
   # GHSA-g3hv-75wg-m249 (medium): globparts amplification DoS, fixed in 11.0.1.
   # Dev-only, via eslint's @eslint/config-array, which asks for ^10.2.4, so this
   # crosses a major until upstream moves to 11.
-  minimatch: 11.0.3
+  # GHSA-cf2h-pxjq-68xw (high, published 2026-12-01): quadratic compile time for long
+  # wildcard patterns, a regression in 11.0.0-11.0.6, fixed in 11.0.7. 11.0.9 is the
+  # newest release with npm provenance already past the release-age cooldown.
+  minimatch: 11.0.9
+  # GHSA-ghv9-86vm-4v8m (critical, published 2026-12-01): command injection on
+  # Windows when spawning batch files, fixed in 7.1.0. 7.1.1 fixes a second one
+  # (GHSA-w3gc-668g-rf8f, high) and 7.1.2 a batch-file regression, so pin that.
+  # Dependents still resolve 7.0.6 on their own.
+  'cross-spawn@<7.1.2': 7.1.2
 
 catalog:
   # Shared tooling
   typescript: 7.0.2
   prettier: 3.10.1
-  eslint: 10.15.0
+  eslint: 10.16.0
   # Maintenance scripts (e.g. scripts/update-provider-pricing.ts) — the browser
   # automation used to scrape provider pricing and capability pages.
-  playwright: 1.65.1
+  playwright: 1.65.2
   '@eslint/js': 10.0.1
-  globals: 17.14.0
-  eslint-config-prettier: 10.1.8
+  globals: 17.15.0
+  eslint-config-prettier: 10.1.9
   eslint-plugin-react-hooks: 7.1.1
-  '@typescript-eslint/eslint-plugin': 8.73.0
-  '@typescript-eslint/parser': 8.73.0
+  '@typescript-eslint/eslint-plugin': 8.74.0
+  '@typescript-eslint/parser': 8.74.0
 
   # Module dependencies
   '@github/copilot-sdk': 1.0.34
-  deepl-node: 1.29.0
+  deepl-node: 2.0.0
 
   # AI SDK dependencies
-  ai: 7.0.173
-  '@ai-sdk/google': 4.0.121
-  '@ai-sdk/deepseek': 3.0.87
-  '@ai-sdk/openai': 4.0.118
-  '@ai-sdk/anthropic': 4.0.105
-  '@ai-sdk/openai-compatible': 3.0.92
+  ai: 7.0.187
+  '@ai-sdk/google': 4.0.130
+  '@ai-sdk/deepseek': 3.0.93
+  '@ai-sdk/openai': 4.0.127
+  '@ai-sdk/anthropic': 4.0.113
+  '@ai-sdk/openai-compatible': 3.0.98
 
   # Server runtime
   cors: 2.8.6
@@ -57,7 +65,7 @@ catalog:
   '@types/cors': 2.8.19
   '@types/express': 5.0.6
   '@types/multer': 2.3.0
-  '@types/node': 26.6.6
+  '@types/node': 26.6.11
   '@types/papaparse': 5.5.2
   '@types/yauzl': 3.4.0
   '@types/yazl': 3.3.1
@@ -66,21 +74,21 @@ catalog:
 
   # Frontend runtime
   '@base-ui/react': 1.9.0
-  '@tanstack/react-virtual': 3.14.26
+  '@tanstack/react-virtual': 3.14.31
   class-variance-authority: 0.7.1
   clsx: 2.1.1
-  lucide-react: 1.74.0
+  lucide-react: 1.86.0
   react: 19.3.1
   react-dom: 19.3.1
-  i18next: 27.1.3
-  react-i18next: 18.0.2
+  i18next: 27.2.10
+  react-i18next: 18.0.3
   react-markdown: 10.1.0
   sonner: 2.0.8
-  tailwind-merge: 3.7.0
+  tailwind-merge: 3.7.3
   zustand: 5.1.0
 
   # Frontend dev
-  '@axe-core/react': 4.14.0
+  '@axe-core/react': 4.14.1
   '@fontsource-variable/geist': 5.3.0
   '@fontsource-variable/geist-mono': 5.3.0
   '@fontsource/chakra-petch': 5.3.0
@@ -88,19 +96,19 @@ catalog:
   '@fontsource/press-start-2p': 5.3.0
   '@fontsource/silkscreen': 5.3.0
   '@tailwindcss/vite': 4.3.5
-  '@types/react': 19.3.0
+  '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
   '@vitejs/plugin-react': 6.3.0
   esbuild: 0.28.2
   tailwindcss: 4.3.5
-  vite: 8.3.8
+  vite: 8.4.1
 
   # Frontend build tooling — parsers for the strip-comments Vite plugin (guarantee
   # no shipped comments). Real parsers, never regex (// and /* appear in string and
   # regex literals, so a regex stripper would corrupt code).
   parse5: 8.1.1
   acorn: 8.19.0
-  postcss: 8.5.33
+  postcss: 8.5.34
 
 # Supply-chain cooldown: refuse dependency versions published fewer than this many
 # minutes ago (1440 = 1 day), which blunts compromised "just-published" package attacks

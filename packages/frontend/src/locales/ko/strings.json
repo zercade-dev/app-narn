@@ -288,9 +288,9 @@
     "groupTranslationMemory": "번역 메모리",
     "topicCopilot": "GitHub Copilot",
     "topicDeepseek": "DeepSeek",
-    "topicGoogle": "Google AI (Gemini)",
-    "topicClaude": "Anthropic (Claude)",
-    "topicGpt": "OpenAI (GPT)",
+    "topicGoogle": "Gemini",
+    "topicClaude": "Claude",
+    "topicGpt": "OpenAI",
     "topicGroq": "Groq",
     "topicOpenrouter": "OpenRouter",
     "topicGenericAi": "Generic AI",
@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "용어집 생성",
     "typeCategoryGeneration": "카테고리 생성",
     "typeRelinkRetranslate": "재연결 AI 재번역",
+    "typeOrphanAiDraft": "미연결 항목 AI 초안",
     "typeStageDetailsTranslation": "스테이지 상세 번역",
     "typeChatTextStyler": "어시스턴트 대화 (텍스트 스타일러)",
     "typeChatStageDetails": "어시스턴트 대화 (스테이지 상세)",
@@ -546,5 +547,9 @@
     "manualEmptyState": "기록된 수동 편집이 없어요.",
     "manualNoBeforeText": "(추가됨)",
     "manualRecordingPaused": "기록 일시 중지됨 — 활성 공동 작업자가 없어요"
+  },
+  "origin": {
+    "manual": "수동",
+    "imported": "수동 (CSV)"
   }
 }

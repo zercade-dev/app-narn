@@ -303,9 +303,9 @@
     "groupTranslationMemory": "Память переводов",
     "topicCopilot": "GitHub Copilot",
     "topicDeepseek": "DeepSeek",
-    "topicGoogle": "Google AI (Gemini)",
-    "topicClaude": "Anthropic (Claude)",
-    "topicGpt": "OpenAI (GPT)",
+    "topicGoogle": "Gemini",
+    "topicClaude": "Claude",
+    "topicGpt": "OpenAI",
     "topicGroq": "Groq",
     "topicOpenrouter": "OpenRouter",
     "topicGenericAi": "Generic AI",
@@ -501,6 +501,7 @@
     "typeGlossaryGeneration": "Генерация глоссария",
     "typeCategoryGeneration": "Генерация категорий",
     "typeRelinkRetranslate": "Перевод заново после перепривязки",
+    "typeOrphanAiDraft": "Черновики ИИ для осиротевших записей",
     "typeStageDetailsTranslation": "Перевод сведений об уровне",
     "typeChatTextStyler": "Чат с ассистентом (Стилизатор текста)",
     "typeChatStageDetails": "Чат с ассистентом (Сведения об уровне)",
@@ -588,5 +589,9 @@
     "manualEmptyState": "Ручные правки не зафиксированы.",
     "manualNoBeforeText": "(добавлено)",
     "manualRecordingPaused": "Фиксация приостановлена — нет активных соредакторов"
+  },
+  "origin": {
+    "manual": "вручную",
+    "imported": "вручную (CSV)"
   }
 }

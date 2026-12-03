@@ -1,8 +1,8 @@
-# Módulo Google AI (Gemini)
+# Módulo Gemini
 
 ## Descripción general
 
-El módulo **Google AI** traduce con los modelos Gemini de Google. Necesita una clave de API de Google AI Studio, almacenada en la bóveda de credenciales bajo la clave `GOOGLE_API_KEY`.
+El módulo **Gemini** traduce con los modelos Gemini de Google. Necesita una clave de API de Google AI Studio, almacenada en la bóveda de credenciales bajo la clave `GOOGLE_API_KEY`.
 
 ## Añade tu clave a la bóveda de credenciales
 
@@ -10,7 +10,7 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
-3. En **Habilitar un módulo**, selecciona **Google AI (Gemini)**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
+3. En **Habilitar un módulo**, selecciona **Gemini**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
 4. En el editor de la bóveda, añade una credencial: elige la clave `GOOGLE_API_KEY`, pega tu clave como valor, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
 
 Si una tarjeta muestra después *Bóveda bloqueada*, haz clic en **Desbloquear bóveda** antes de traducir.

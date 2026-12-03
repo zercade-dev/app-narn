@@ -46,6 +46,7 @@ export const RUN_TYPE_KEY = {
   'glossary-generation': 'runs.typeGlossaryGeneration',
   'category-generation': 'runs.typeCategoryGeneration',
   'relink-retranslate': 'runs.typeRelinkRetranslate',
+  'orphan-ai-draft': 'runs.typeOrphanAiDraft',
   'stage-details-translation': 'runs.typeStageDetailsTranslation',
 } as const;
 

@@ -96,12 +96,12 @@ export const FREE_KEY_PROVIDERS: ReadonlyArray<{ key: (typeof FREE_KEYS)[number]
  * Product names: not translated.
  */
 const PROVIDER_NAMES: Readonly<Record<string, string>> = {
-  anthropic: 'Anthropic (Claude)',
-  openai: 'OpenAI (GPT)',
+  anthropic: 'Claude',
+  openai: 'OpenAI',
   deepseek: 'DeepSeek',
   openrouter: 'OpenRouter',
   groq: 'Groq',
-  google: 'Google AI (Gemini)',
+  google: 'Gemini',
   deepl: 'DeepL',
   copilot: 'GitHub Copilot',
 };

@@ -288,9 +288,9 @@
     "groupTranslationMemory": "翻譯記憶庫",
     "topicCopilot": "GitHub Copilot",
     "topicDeepseek": "DeepSeek",
-    "topicGoogle": "Google AI (Gemini)",
-    "topicClaude": "Anthropic (Claude)",
-    "topicGpt": "OpenAI (GPT)",
+    "topicGoogle": "Gemini",
+    "topicClaude": "Claude",
+    "topicGpt": "OpenAI",
     "topicGroq": "Groq",
     "topicOpenrouter": "OpenRouter",
     "topicGenericAi": "Generic AI",
@@ -471,6 +471,7 @@
     "typeGlossaryGeneration": "術語表生成",
     "typeCategoryGeneration": "類別生成",
     "typeRelinkRetranslate": "重新連結 AI 重新翻譯",
+    "typeOrphanAiDraft": "孤立條目 AI 草稿",
     "typeStageDetailsTranslation": "關卡詳情翻譯",
     "typeChatTextStyler": "助理對話（文字樣式工具）",
     "typeChatStageDetails": "助理對話（關卡詳情）",
@@ -546,5 +547,9 @@
     "manualEmptyState": "沒有已記錄的手動編輯。",
     "manualNoBeforeText": "（新增）",
     "manualRecordingPaused": "記錄已暫停——沒有活躍的協作者"
+  },
+  "origin": {
+    "manual": "手動",
+    "imported": "手動（CSV）"
   }
 }

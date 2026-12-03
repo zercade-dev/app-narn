@@ -7,7 +7,7 @@ Neu bei NARN? Der kurze Weg unten führt in fünf Schritten von null zu einer ex
 ## Der kurze Weg
 
 1. **Tresor-Passwort erstellen.** Deine Anbieter-Schlüssel werden damit verschlüsselt — siehe den Guide [Zugangsdaten-Tresor](guide:usage-vault). In der Cloud-Version erfolgen die Schritte 1 und 2 gemeinsam auf der Tresor-Seite.
-2. **Einen kostenlosen Schlüssel hinzufügen.** Ein Google-AI-Schlüssel ist der einfachste Einstieg — unter [aistudio.google.com/apikey](https://aistudio.google.com/apikey) erhältlich, oder **Eigenen Anbieter verwenden** wählen. [NARN Freeway](guide:usage-freeway) wählt dann kostenlose Modelle für dich aus.
+2. **Einen kostenlosen Schlüssel hinzufügen.** Ein Gemini-API-Schlüssel ist der einfachste Einstieg — unter [aistudio.google.com/apikey](https://aistudio.google.com/apikey) erhältlich, oder **Eigenen Anbieter verwenden** wählen. [NARN Freeway](guide:usage-freeway) wählt dann kostenlose Modelle für dich aus.
 3. **Projekt erstellen und Text importieren.** Ein Projekt erstellen, dann im Tab **Daten** die Quellsprache und die Zielsprachen wählen und **CSV-Import** verwenden.
 4. **Übersetzen.** Unter **Übersetzungen** alle Einträge auswählen und **Übersetzen** klicken. NARN Freeway wählt kostenlose Modelle für dich aus; den Fortschritt im Tab **Aktivität** verfolgen.
 5. **Exportieren.** Die übersetzte Datei aus dem Projekt herunterladen.
@@ -20,13 +20,13 @@ Diese Schritte gehören zum **erweiterten Modus** und verbessern die Qualität o
 
 ## Weitere Anbieter und Zugangsdaten
 
-1. **Globale Konfiguration** öffnen und für jeden gewünschten Anbieter (Anthropic, OpenAI, DeepL und so weiter) **ein Modul aktivieren**, und zwar über die Liste **Modul aktivieren** — DeepL steht dort namentlich, die KI-Anbieter erscheinen als **Weitere …-Instanz hinzufügen…**, was die erste Instanz des Anbieters anlegt. Ein Modul kann mehrere **benannte Instanzen** haben — nützlich für zwei Konfigurationen desselben Anbieters mit unterschiedlichen Schlüsseln oder Standardwerten.
+1. **Globale Konfiguration** öffnen und für jeden gewünschten Anbieter (Claude, OpenAI, DeepL und so weiter) **ein Modul aktivieren**, und zwar über die Liste **Modul aktivieren**, in der jeder Anbieter nur einmal steht. Die Auswahl eines Anbieters richtet ihn ein oder schaltet seine Instanz wieder ein, falls du sie ausgeschaltet hast. Ein Modul kann mehrere **benannte Instanzen** haben — nützlich für zwei Konfigurationen desselben Anbieters mit unterschiedlichen Schlüsseln oder Standardwerten. Für eine weitere einen bereits genutzten Anbieter wählen (markiert mit *weitere hinzufügen*) oder auf seiner Karte **Instanz hinzufügen** (+) anklicken.
 2. Zugangsdaten von Anbietern werden im verschlüsselten **Zugangsdaten-Tresor** gespeichert — beim ersten Gebrauch einrichten und einmal pro Sitzung entsperren. Wie das funktioniert, steht im Guide *Zugangsdaten-Tresor*.
 3. Ein **Modell** (und optional **Reasoning-Aufwand**) je Modul oder Instanz wählen. Günstigere Modelle übersetzen schlechter — mit etwas Ausprobieren findet sich der eigene Sweet Spot. Beim **Reasoning-Aufwand** aufpassen — bei Thinking-Modellen kann er die Kosten schnell vervielfachen.
 
 ## *(Optional)* Zuerst den eigenen Quelltext prüfen
 
-**Quelltext-KI-Review** über die Quellsprache laufen lassen, bevor übersetzt wird — Tippfehler und unklare Formulierungen hier zu beheben, nützt jeder danach erstellten Übersetzung. Ändert eine Korrektur einen Eintrag, der bereits Übersetzungen hatte, landen die alten Übersetzungen im Tab **Waisen** — sie dort **neu verknüpfen**, optional mit erneuter Übersetzung.
+**Quelltext-KI-Review** über die Quellsprache laufen lassen, bevor übersetzt wird — Tippfehler und unklare Formulierungen hier zu beheben, nützt jeder danach erstellten Übersetzung. Ändert eine Korrektur einen Eintrag, der bereits Übersetzungen hatte, landen die alten Übersetzungen im Tab **Waisen** — dort ihre Zuordnung zum korrigierten Eintrag **annehmen**, und die KI überträgt die Korrektur in die Übersetzungen.
 
 ## *(Optional)* Glossare aktivieren
 
@@ -45,7 +45,7 @@ Die eigenen Glossare vor einer Massenübersetzung wachsen lassen: Begriffe manue
 Vor einem vollständigen Übersetzungsdurchlauf den Tab **Vergleich** verwenden, um eine Sprache einzustellen, die sich selbst beurteilen lässt:
 
 - Den **Kontext** jedes Eintrags (Figur, Tonfall, Notizen) und die Glossare verfeinern, bis die Übersetzung stimmig klingt. Kontext wird je Eintrag gespeichert, nicht je Sprache, die Arbeit überträgt sich also automatisch auf jede andere Sprache.
-- Da hier Eintrag für Eintrag gearbeitet wird, reicht ein günstiges oder kostenloses Modell — zum Beispiel ein kostenloser Gemini-Schlüssel (siehe den Guide *Google AI (Gemini)*), als eigene **Modulinstanz** hinzugefügt, mit vorübergehend darauf gerichtetem Routing. Die kostenlose Stufe hat ein Tageslimit, gebündelte Anfragen sind also vorzuziehen.
+- Da hier Eintrag für Eintrag gearbeitet wird, reicht ein günstiges oder kostenloses Modell — zum Beispiel ein kostenloser Gemini-Schlüssel (siehe den Guide *Gemini*), als eigene **Modulinstanz** hinzugefügt, mit vorübergehend darauf gerichtetem Routing. Die kostenlose Stufe hat ein Tageslimit, gebündelte Anfragen sind also vorzuziehen.
 - Zufrieden mit dem Ergebnis? Den vollständigen Stapel einmal mit denselben Einstellungen übersetzen, um zu bestätigen, dass es sich auch in großem Umfang bewährt.
 
 ## Im großen Stil übersetzen

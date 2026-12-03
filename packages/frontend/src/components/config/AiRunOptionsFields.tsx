@@ -1,7 +1,7 @@
 /**
  * Shared per-run AI module → model → reasoning-effort field group, used by the
- * AI-review dialog and the orphan relink confirm sheet. Purely controlled: the
- * caller owns the module list filtering, the default-derivation chain, and the
+ * AI-review dialog, the stage-details tab and the Orphans tab's AI options.
+ * Purely controlled: the caller owns the module list filtering, the default-derivation chain, and the
  * module-switch reset semantics (clear model so it auto-picks, drop the stale
  * effort) — this component only renders the three fields. Ids and testids
  * derive from `idPrefix` so existing per-dialog test hooks are preserved.

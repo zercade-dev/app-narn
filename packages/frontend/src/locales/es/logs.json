@@ -160,7 +160,10 @@
     "detected": "Se encontró {{count}} texto que ya no está en el archivo de origen.",
     "detected_other": "Se encontraron {{count}} textos que ya no están en el archivo de origen.",
     "linked": "Texto huérfano vinculado.",
-    "deleted": "Texto huérfano eliminado."
+    "deleted": "Texto huérfano eliminado.",
+    "accepted": "Texto huérfano aceptado.",
+    "acceptFailed": "No se pudo aceptar un texto huérfano.",
+    "reviewPatchedNotStarted": "No se pudo iniciar la revisión IA de las traducciones ajustadas."
   },
   "tm": {
     "cleared": "Memoria de traducción borrada.",

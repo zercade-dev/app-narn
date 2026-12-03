@@ -61,6 +61,7 @@ export function typeTint(kind: RunStatus['kind']): string {
     case 'category-generation':
       return TINT_AMBER;
     case 'relink-retranslate':
+    case 'orphan-ai-draft':
       return TINT_VIOLET;
     case 'stage-details-translation':
       return TINT_SKY;

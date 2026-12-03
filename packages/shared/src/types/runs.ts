@@ -223,6 +223,7 @@ export interface ChatRunSummary {
  * `judge` reviews existing translations; `source-review` reviews source text;
  * `glossary-gen` suggests glossaries from the source text; `chat` aggregates
  * an AI-assistant chat session's per-turn token usage (never queued/cancellable).
+ * `orphan-draft` makes AI drafts for the orphan review and writes no translation.
  */
 export type RunKind =
   | 'translate'
@@ -231,6 +232,7 @@ export type RunKind =
   | 'glossary-gen'
   | 'category-gen'
   | 'relink-retranslate'
+  | 'orphan-draft'
   | 'stage-details'
   | 'chat';
 
@@ -244,6 +246,7 @@ export type RunType =
   | 'glossary-generation'
   | 'category-generation'
   | 'relink-retranslate'
+  | 'orphan-ai-draft'
   | 'stage-details-translation';
 
 /**
@@ -283,6 +286,8 @@ export function runTypeLabel(kind: RunKind | undefined): RunType {
       return 'category-generation';
     case 'relink-retranslate':
       return 'relink-retranslate';
+    case 'orphan-draft':
+      return 'orphan-ai-draft';
     case 'stage-details':
       return 'stage-details-translation';
     default:

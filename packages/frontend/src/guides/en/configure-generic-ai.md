@@ -17,7 +17,7 @@ Provider credentials live in an encrypted **credential vault**, not in plain con
 
 ## Run more than one endpoint with instances
 
-Generic AI supports **named instances**, so you can register several endpoints (for example one cloud provider and one local server) side by side. Use **Add another Generic AI instance** in Global Config. Each instance gets its own derived vault key — for example `GENERIC_API_KEY__MY-OLLAMA` — that you fill in the same vault editor.
+Generic AI supports **named instances**, so you can register several endpoints (for example one cloud provider and one local server) side by side. Once Generic AI is set up, pick it again in the Global Config **Enable a module** list (marked *add another*), or click **Add instance** (+) on its card. Each instance gets its own derived vault key — for example `GENERIC_API_KEY__MY-OLLAMA` — that you fill in the same vault editor.
 
 ## Choose endpoint and model
 

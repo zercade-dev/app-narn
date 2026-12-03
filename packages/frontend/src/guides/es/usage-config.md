@@ -23,7 +23,7 @@ Un CSV con una columna **Text Mapping ID** es un archivo de script de cliente. S
 
 * Cada cadena de cliente se identifica por su Text Mapping ID, de modo que el mismo inglés puede aparecer en ambas colecciones, y en varias filas de cliente, sin fusionarse.
 * Importar un archivo de cliente nunca cambia el texto principal, e importar un archivo principal nunca cambia el texto de cliente.
-* Cuando cambia el inglés de una clave existente, en cualquiera de los dos modos de importación, la fila anterior pasa a la pestaña **Huérfanas** y la nueva conserva las traducciones del archivo; solo sus celdas vacías quedan sin traducir. Usa **Reasignar** para trasladar las traducciones: primero se sugiere la fila con la misma clave, y el modo de sobrescritura decide si las celdas ya rellenas se conservan o se reemplazan.
+* Cuando cambia el inglés de una clave existente, en cualquiera de los dos modos de importación, la fila anterior pasa a la pestaña **Huérfanas** y la nueva conserva las traducciones del archivo; solo sus celdas vacías quedan sin traducir. Allí la fila anterior se empareja con la nueva por su clave común, y **Aceptar** traslada sus traducciones; si la nueva fila ya tiene una traducción distinta, esa se conserva, salvo que cambies la fila a la de la huérfana.
 * Cuando un proyecto tiene cadenas de cliente, **Exportar CSV** permite elegir qué colección descargar, y una exportación de cliente mantiene su columna Text Mapping ID.
 
 ## Módulos y modelos

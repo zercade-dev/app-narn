@@ -449,7 +449,7 @@
     "orphans": {
       "title": "Entri Yatim",
       "what": "Entri yang hilang pada impor berikutnya, disimpan beserta terjemahannya.",
-      "why": "Tidak ada yang hilang saat berkas Anda berubah: tautkan kembali atau hapus."
+      "why": "Tidak ada yang hilang saat berkas Anda berubah: tinjau setiap entri, lalu terima kecocokannya atau hapus."
     },
     "backup": {
       "title": "Cadangan",
@@ -536,12 +536,12 @@
     },
     "practice-row": {
       "title": "Entri yatim latihan Anda",
-      "what": "Entri ini sekarang yatim. Entri ini tidak lagi tampil di tab “Terjemahan”, dan terjemahannya tetap disimpan.",
-      "why": "Entri yatim muncul di sini setelah impor “Ganti seluruhnya”, agar Anda bisa memutuskan nasib masing-masing."
+      "what": "Entri ini sekarang yatim. Entri ini tidak lagi tampil di tab “Terjemahan”, dan terjemahannya tetap disimpan bersamanya.",
+      "why": "Setelah impor, entri yatim menunggu di antrean ini, dikelompokkan menurut apa yang berubah, sampai Anda memutuskan nasib masing-masing."
     },
     "practice-options": {
       "title": "Yang bisa dilakukan pada entri yatim",
-      "what": "“Hubungkan ulang” memindahkan terjemahannya ke entri lain, misalnya entri yang teksnya hanya diubah susunan katanya. “Hapus” menghapusnya selamanya.",
+      "what": "“Terima” memindahkan terjemahannya ke entri tujuan: tiap bahasa diganti angkanya, diambil dari draf AI-nya, atau dibawa apa adanya, seperti tertulis di barisnya. Jika tidak ada yang cocok, seperti di sini, pilih dulu entri tujuan dengan “ganti”, lalu terima. “Hapus entri yatim” menghapusnya selamanya.",
       "why": "Jangan pakai keduanya untuk yang ini: tur mengembalikannya di langkah berikutnya."
     },
     "recover": {
@@ -556,19 +556,19 @@
     },
     "done": {
       "title": "Itulah entri yatim",
-      "what": "Entri yatim menyimpan entri dan terjemahan yang terlewat oleh impor terakhir Anda, sampai Anda menghubungkannya ulang atau menghapusnya.",
+      "what": "Entri yatim menyimpan entri dan terjemahan yang terlewat oleh impor terakhir Anda, sampai Anda menerima atau menghapusnya.",
       "why": "Periksa tab ini setelah setiap impor “Ganti seluruhnya”."
     },
     "explain-list": {
-      "title": "Daftar entri yatim",
-      "what": "Setiap entri yatim menampilkan teks sumbernya dan berapa terjemahan yang disimpannya.",
-      "absentWhat": "Proyek ini belum punya entri yatim. Saat impor meninggalkan entri, masing-masing muncul di sini dengan teks sumbernya dan berapa terjemahan yang disimpannya.",
-      "why": "Yang terjemahannya paling banyak tampil lebih dulu: merekalah yang paling repot dibuat ulang."
+      "title": "Antrean entri yatim",
+      "what": "Setiap entri yatim dipasangkan dengan entri yang kemungkinan besar menggantikannya, lalu dikelompokkan menurut apa yang berubah: “Hanya angka”, “Teks berubah”, atau “Tidak ada kecocokan”.",
+      "absentWhat": "Proyek ini belum punya entri yatim. Saat impor meninggalkan entri, masing-masing muncul di sini, dipasangkan dengan entri yang kemungkinan besar menggantikannya dan dikelompokkan menurut apa yang berubah.",
+      "why": "“Hanya angka” tampil lebih dulu: angka di terjemahannya bisa diganti otomatis. Di tiap kelompok, entri yatim dengan terjemahan terbanyak tampil paling atas."
     },
     "explain-options": {
-      "title": "Hubungkan ulang atau hapus",
-      "what": "“Hubungkan ulang” memindahkan terjemahan entri yatim ke entri lain, misalnya entri yang teksnya hanya diubah susunan katanya. “Hapus” menghapusnya selamanya.",
-      "why": "Hubungkan ulang jika teksnya masih ada dalam bentuk lain; hapus jika memang sudah tidak ada."
+      "title": "Terima atau hapus",
+      "what": "“Terima” memindahkan terjemahan entri yatim ke entri tujuan: angka yang berubah langsung diganti, dan untuk bahasa yang bisa keliru karenanya, “Buat dengan AI” menulis draf yang Anda periksa sebelum menerima. “Hapus entri yatim” menghapusnya selamanya.",
+      "why": "Terima jika teksnya masih ada dalam bentuk lain; hapus jika memang sudah tidak ada. Tidak ada yang berubah sampai Anda menerimanya."
     },
     "actions": {
       "simulate": "Buat entri yatim latihan",
@@ -596,7 +596,7 @@
       "backup": "Cadangan tidak dapat dibuat. Tidak ada yang diubah.",
       "simulate": "Entri yatim latihan tidak dapat dibuat. Tidak ada yang diubah.",
       "recover": "Entri belum bisa dikembalikan. Entri itu aman di tab “Entri Yatim”; coba lagi.",
-      "recoverRefused": "Tur tidak dapat mengembalikan entri ini tanpa mengubah entri lain, jadi tidak ada yang diubah. Gunakan “Hubungkan ulang” di tab “Entri Yatim” untuk memindahkan terjemahannya, atau pulihkan cadangan jika Anda membuatnya.",
+      "recoverRefused": "Tur tidak dapat mengembalikan entri ini tanpa mengubah entri lain, jadi tidak ada yang diubah. Untuk memindahkan terjemahannya, pilih entri untuknya di tab “Entri Yatim” lalu terima, atau pulihkan cadangan jika Anda membuatnya.",
       "load": "Tidak dapat memeriksa entri yatim latihan. Tekan “Kembalikan” untuk mencoba lagi."
     },
     "banner": {

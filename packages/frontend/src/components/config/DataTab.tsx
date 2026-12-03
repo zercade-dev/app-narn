@@ -13,11 +13,15 @@ import {
   csvHasKeyAndSourceColumns,
   entryCollection,
   type CsvCollection,
+  type OrphanReviewCounts,
+  type OrphanReviewResponse,
 } from '@zercade-dev/narn-shared';
 import { useProjectStore } from '../../stores/project-store.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { apiRequest, apiDownload } from '../../hooks/use-api.js';
 import { useGuideStore } from '../../stores/guide-store.js';
+import { useViewStore } from '../../stores/view-store.js';
+import { ORPHANS_CHANGED_EVENT } from '../../lib/orphan-events.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
 import { PseudoTestHelp } from './PseudoTestHelp.js';
 import { Badge } from '@/components/ui/badge';
@@ -60,7 +64,7 @@ interface DiffSummary {
   formulaGuardCells?: number;
   /** Automatic pre-import safety snapshot taken by the server before the import. */
   snapshot?: { filename: string; createdAt: string };
-  /** Entries missing from the file (marked orphaned when mode is full-replace). */
+  /** Entries the import turned into orphans, in either mode. */
   orphans?: number;
   /** Mode the import ran under. */
   mode?: 'add-only' | 'full-replace';
@@ -69,6 +73,9 @@ interface DiffSummary {
 type ImportMode = 'add-only' | 'full-replace';
 
 type ExportTarget = 'editor' | 'spreadsheet';
+
+/** How the import's orphans pair up, while it is worked out, or nothing to show. */
+type OrphanBreakdown = 'loading' | OrphanReviewCounts | null;
 
 /** A dry run's counts for one import mode, or its in-flight marker. */
 type ImportPreview = 'loading' | { orphans: number; changed: number; formulaGuardCells: number };
@@ -104,6 +111,9 @@ export function DataTab() {
     previewFileRef.current = null;
   }, [activeProjectId]);
   const [diffNotice, setDiffNotice] = useState<DiffSummary | null>(null);
+  const [orphanBreakdown, setOrphanBreakdown] = useState<OrphanBreakdown>(null);
+  // Only the latest import's breakdown request may fill the notice.
+  const breakdownRequestRef = useRef(0);
   const [importing, setImporting] = useState(false);
   const [pendingImportFile, setPendingImportFile] = useState<File | null>(null);
   const [unknownHeaders, setUnknownHeaders] = useState<string[]>([]);
@@ -155,6 +165,7 @@ export function DataTab() {
     setExportCollection(null);
     setPendingCollection('main');
     setDiffNotice(null);
+    setOrphanBreakdown(null);
     setPendingImportFile(null);
     setUnknownHeaders([]);
     setRawNewlineLanguages([]);
@@ -260,11 +271,29 @@ export function DataTab() {
     }
   };
 
+  // Fills the notice's breakdown line; a failure just leaves the line out.
+  const loadOrphanBreakdown = async (projectId: string) => {
+    const request = ++breakdownRequestRef.current;
+    const isCurrent = () =>
+      request === breakdownRequestRef.current && activeProjectIdRef.current === projectId;
+    setOrphanBreakdown('loading');
+    try {
+      const review = await apiRequest<OrphanReviewResponse>(
+        `/projects/${projectId}/orphans/review?summary=1`,
+      );
+      if (isCurrent()) setOrphanBreakdown(review?.counts ?? null);
+    } catch {
+      if (isCurrent()) setOrphanBreakdown(null);
+    }
+  };
+
   const doImport = async (file: File, mode: ImportMode) => {
     if (!activeProject) return;
     const importProjectId = activeProject.id;
     setImporting(true);
     setDiffNotice(null);
+    breakdownRequestRef.current += 1;
+    setOrphanBreakdown(null);
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -275,9 +304,12 @@ export function DataTab() {
       });
       if (activeProjectIdRef.current === importProjectId) {
         setDiffNotice(result);
+        if ((result.orphans ?? 0) > 0) void loadOrphanBreakdown(importProjectId);
         // Imported rows may have added or removed client strings.
         void Promise.resolve(fetchEntries(importProjectId)).catch(() => {});
       }
+      // Whatever shows or counts this project's orphans rechecks them.
+      globalThis.dispatchEvent(new CustomEvent(ORPHANS_CHANGED_EVENT, { detail: importProjectId }));
       // The server may have auto-activated languages found in the file;
       // refresh so the language checkboxes reflect the new active set.
       if (result.activatedLanguages && result.activatedLanguages.length > 0) {
@@ -626,7 +658,7 @@ export function DataTab() {
                         {t('removed', { count: diffNotice.diff.removed })}
                       </Badge>
                     )}
-                    {diffNotice.mode === 'full-replace' && (diffNotice.orphans ?? 0) > 0 && (
+                    {(diffNotice.orphans ?? 0) > 0 && (
                       <Badge variant="destructive" data-testid="import-orphaned-badge">
                         {t('orphanedCount', { count: diffNotice.orphans })}
                       </Badge>
@@ -652,6 +684,39 @@ export function DataTab() {
                       </Badge>
                     )}
                   </div>
+                  {(diffNotice.orphans ?? 0) > 0 && (
+                    <div className="mt-2 flex flex-col items-start gap-2">
+                      {orphanBreakdown && (
+                        <div
+                          className="text-xs text-muted-foreground"
+                          data-testid="import-orphan-breakdown"
+                        >
+                          {orphanBreakdown === 'loading'
+                            ? t('orphanBreakdownLoading')
+                            : orphanBreakdown.notPaired > 0
+                              ? t('orphanBreakdownWithUnpaired', {
+                                  numbersOnly: orphanBreakdown.numbersOnly,
+                                  textChanged: orphanBreakdown.textChanged,
+                                  noMatch: orphanBreakdown.noMatch,
+                                  notPaired: orphanBreakdown.notPaired,
+                                })
+                              : t('orphanBreakdown', {
+                                  numbersOnly: orphanBreakdown.numbersOnly,
+                                  textChanged: orphanBreakdown.textChanged,
+                                  noMatch: orphanBreakdown.noMatch,
+                                })}
+                        </div>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => useViewStore.getState().setActiveTab('orphans')}
+                        data-testid="import-review-orphans"
+                      >
+                        {t('reviewOrphans')}
+                      </Button>
+                    </div>
+                  )}
                   {(diffNotice.malformedRows ?? 0) > 0 && (
                     <div
                       className="mt-2 text-xs text-status-warn"
@@ -950,7 +1015,7 @@ export function DataTab() {
                     : t('fullReplaceOrphanNotice', { count: currentPreview?.orphans ?? 0 })}
                 </p>
               )}
-            {/* Said when something moves to the Relink tab, or when the preview
+            {/* Said when something moves to the Orphans tab, or when the preview
                 could not tell (then the general rule is said instead). */}
             {pendingCollection === 'client' &&
               (currentPreview == null ||

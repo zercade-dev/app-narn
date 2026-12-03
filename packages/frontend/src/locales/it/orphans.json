@@ -1,49 +1,66 @@
 {
   "title": "Orfane",
-  "subtitle": "Voci non più presenti nell'ultimo CSV importato. Eliminale oppure ricollega le loro traduzioni a un'altra voce.",
   "emptyTitle": "È tutto collegato",
   "empty": "Nessun record orfano: i CSV importati corrispondono al progetto attuale.",
-  "columns": {
-    "select": "Seleziona",
-    "source": "Origine",
-    "translations": "Traduzioni",
-    "actions": "Azioni"
-  },
   "actions": {
     "delete": "Elimina",
-    "relink": "Ricollega",
     "bulkDelete": "Elimina la selezione ({{count}})",
     "refresh": "Aggiorna",
-    "cancel": "Annulla",
-    "back": "Indietro"
+    "cancel": "Annulla"
   },
+  "header": {
+    "progress_one": "{{count}} orfana · gestite: {{handled}}",
+    "progress_other": "{{count}} orfane · gestite: {{handled}}",
+    "acceptAll": "Accetta tutte le modifiche numeriche ({{count}})",
+    "acceptAllHint": "{{patched}}; {{flagged}}",
+    "acceptAllHintWithDrafts": "{{patched}} e {{drafts}}; {{flagged}}",
+    "acceptAllPatches_one": "adatta {{count}} traduzione",
+    "acceptAllPatches_other": "adatta {{count}} traduzioni",
+    "acceptAllWritesDrafts_one": "scrive {{count}} bozza IA",
+    "acceptAllWritesDrafts_other": "scrive {{count}} bozze IA",
+    "acceptAllCarriedForReview_one": "{{count}} lingua verrà trasferita e contrassegnata come da revisionare",
+    "acceptAllCarriedForReview_other": "{{count}} lingue verranno trasferite e contrassegnate come da revisionare",
+    "acceptAllPickedDrafts_one": "{{count}} di queste bozze IA è su una riga che hai selezionato e sostituisce il suo testo adattato o trasferito.",
+    "acceptAllPickedDrafts_other": "{{count}} di queste bozze IA sono su righe che hai selezionato e sostituiscono il loro testo adattato o trasferito.",
+    "deleteUnmatched": "Elimina le orfane senza corrispondenza ({{count}})",
+    "generateAll_one": "Genera bozze IA per {{count}} orfana",
+    "generateAll_other": "Genera bozze IA per {{count}} orfane",
+    "generateSelected_one": "Genera bozze IA per {{count}} orfana selezionata",
+    "generateSelected_other": "Genera bozze IA per {{count}} orfane selezionate",
+    "generateHint": "Prepara una bozza per le righe che richiedono l'IA e non ne hanno ancora una. Nulla viene salvato finché non accetti.",
+    "aiReviewPatched": "Revisione IA delle traduzioni adattate",
+    "orphanWins": "Il testo dell'orfana prevale per impostazione predefinita"
+  },
+  "aiOptions": {
+    "label": "Opzioni IA",
+    "module": "Modulo di IA",
+    "model": "Modello",
+    "reasoningEffort": "Livello di ragionamento",
+    "modulePlaceholder": "Seleziona un modulo…",
+    "noModules": "Nessun modulo con IA è attivo: attivane uno in Configurazione globale per generare bozze IA.",
+    "freewayHint": "NARN Freeway sceglie un modello gratuito per ogni esecuzione — non serve scegliere un modello o un livello di ragionamento."
+  },
+  "settings": {
+    "label": "Impostazioni della revisione",
+    "aiReviewPatchedHint": "Dopo l'accettazione, una revisione IA controlla i testi con i numeri sostituiti",
+    "orphanWinsHint": "Nelle righe mantenute dall'importazione, parti invece dalla traduzione precedente (aggiornata)"
+  },
+  "notPaired_one": "{{count}} orfana non è ancora stata abbinata: troppe per un solo passaggio, oppure la similarità del testo non è disponibile su questo database. Scegli la destinazione a mano o torna dopo aver gestito le altre.",
+  "notPaired_other": "{{count}} orfane non sono ancora state abbinate: troppe per un solo passaggio, oppure la similarità del testo non è disponibile su questo database. Scegli le destinazioni a mano o torna dopo aver gestito le altre.",
   "confirmDelete": {
     "title": "Eliminare l'orfana?",
     "body": "Questa operazione elimina definitivamente il record orfano e le sue traduzioni. Non è possibile annullarla.",
     "bulkTitle": "Eliminare le orfane selezionate?",
     "bulkBody_one": "Questa operazione elimina definitivamente {{count}} record orfano e le sue traduzioni. Non è possibile annullarla.",
-    "bulkBody_other": "Questa operazione elimina definitivamente {{count}} record orfani e le loro traduzioni. Non è possibile annullarla."
+    "bulkBody_other": "Questa operazione elimina definitivamente {{count}} record orfani e le loro traduzioni. Non è possibile annullarla.",
+    "unmatchedTitle": "Eliminare tutte le orfane senza corrispondenza?",
+    "unmatchedBody_one": "Questa operazione elimina definitivamente {{count}} orfana senza corrispondenza e le sue traduzioni. Le orfane ancora da abbinare vengono mantenute. Non è possibile annullarla.",
+    "unmatchedBody_other": "Questa operazione elimina definitivamente {{count}} orfane senza corrispondenza e le loro traduzioni. Le orfane ancora da abbinare vengono mantenute. Non è possibile annullarla."
   },
   "relink": {
-    "title": "Ricollegare l'orfana",
-    "description": "Sposta le traduzioni da questa orfana a un'altra voce, in ordine di somiglianza fra il testo di origine di ciascun candidato e quello dell'orfana.",
     "searchPlaceholder": "Cerca le voci per testo di origine…",
     "noCandidates": "Nessuna voce corrisponde",
-    "suggested": "Suggerito",
-    "submit": "Continua",
-    "confirmTitle": "Conferma del ricollegamento",
-    "confirmDescription": "Scegli come applicare le traduzioni dell'orfana alla voce di destinazione prima di ricollegarla.",
-    "overrideModeLabel": "Modalità di sovrascrittura",
-    "overrideEmptyOnly": "Compila solo le traduzioni vuote (mantieni quelle esistenti della destinazione)",
-    "overrideAll": "Sovrascrivi tutte le traduzioni con quelle dell'orfana",
-    "aiRetranslateLabel": "Usa l'IA per ritradurre",
-    "aiRetranslateHint": "Dopo il ricollegamento, un passaggio con l'IA confronta il vecchio testo di origine dell'orfana con il nuovo testo di origine della destinazione e aggiorna ogni traduzione esistente perché rifletta la stessa modifica.",
-    "aiModuleLabel": "Modulo di IA",
-    "aiModelLabel": "Modello",
-    "aiReasoningEffortLabel": "Livello di ragionamento",
-    "aiModulePlaceholder": "Seleziona un modulo…",
-    "aiNoModules": "Nessun modulo con IA è attivo: attivane uno in Configurazione globale per usare la ritraduzione con l'IA.",
-    "confirmSubmit": "Ricollega"
+    "suggested": "Suggerito"
   },
   "toast": {
     "loadError": "Impossibile caricare le orfane",
@@ -51,10 +68,140 @@
     "deleteError": "Impossibile completare l'eliminazione",
     "bulkDeleted": "Orfane eliminate: {{count}}",
     "relinked": "Traduzioni spostate",
-    "relinkError": "Impossibile ricollegare l'orfana",
     "candidatesError": "Impossibile caricare i candidati per il ricollegamento",
-    "aiRetranslateStarted": "Ritraduzione con l'IA avviata — vedi la scheda Attività",
-    "aiRetranslateSkipped": "Ricollegata, ma non ritradotta: questa riga è contrassegnata come non da tradurre",
-    "aiRetranslateUnavailable": "Ricollegata, ma non è stato possibile avviare la ritraduzione con l'IA (nessun modulo con IA disponibile)"
+    "draftsStarted_one": "Generazione di bozze IA per {{count}} orfana — vedi la scheda Attività",
+    "draftsStarted_other": "Generazione di bozze IA per {{count}} orfane — vedi la scheda Attività",
+    "draftsNotStarted": "Non è stato possibile avviare le bozze IA. Controlla le opzioni IA e riprova.",
+    "draftsSomeNotStarted": "Alcune bozze IA non sono partite; quelle righe restano com'erano.",
+    "draftsError": "Impossibile avviare le bozze IA",
+    "acceptError": "Impossibile accettare l'orfana",
+    "changeTargetError": "Impossibile cambiare la voce di destinazione",
+    "reviewStale": "Questa orfana o la sua voce di destinazione è cambiata; l'elenco è stato ricaricato",
+    "bulkAccepted_one": "{{count}} orfana accettata",
+    "bulkAccepted_other": "{{count}} orfane accettate",
+    "bulkAcceptFailed_one": "Impossibile accettare {{count}} orfana; l'elenco è stato ricaricato",
+    "bulkAcceptFailed_other": "Impossibile accettare {{count}} orfane; l'elenco è stato ricaricato",
+    "aiReviewStarted": "Revisione IA avviata — vedi la scheda Attività"
+  },
+  "queue": {
+    "label": "Coda delle orfane",
+    "searchPlaceholder": "Cerca per testo di origine o chiave…",
+    "noResults": "Nessuna orfana corrisponde alla ricerca",
+    "selectForDelete": "Seleziona per l'eliminazione",
+    "groups": {
+      "numbersOnly": "Solo numeri",
+      "textChanged": "Testo modificato",
+      "noMatch": "Nessuna corrispondenza",
+      "notPaired": "Ancora da abbinare"
+    },
+    "sameKey": "stessa chiave",
+    "noTranslations": "nessuna traduzione"
+  },
+  "detail": {
+    "sourceChange": "Modifica del testo di origine",
+    "became": "Voce di destinazione",
+    "change": "cambia",
+    "translations": "Traduzioni",
+    "pickTargetHint": "Scegli una voce di destinazione per vedere cosa succederà a ogni traduzione",
+    "useOldTranslation": {
+      "cosmetic": "Usa invece la traduzione precedente",
+      "numbers": "Usa invece la traduzione precedente, aggiornata con i nuovi numeri",
+      "text": "Usa invece la traduzione precedente, aggiornata per la nuova formulazione"
+    },
+    "draftGenerating": "Generazione della bozza IA…",
+    "noDraft": "Nessuna bozza IA: accettando, questo testo viene trasferito e contrassegnato come da revisionare",
+    "draftFailed": "non è stato possibile creare la bozza IA",
+    "draftFailedKeeps": "Non è stato possibile creare la bozza IA ({{error}}), quindi accettando si usa la proposta di questa riga.",
+    "draftBy": "Scritta da {{source}}.",
+    "draftByFreeway": "Scritta da {{source}} tramite NARN Freeway.",
+    "draftLargeRewrite": "Cambia molto più di quanto richiedesse la modifica del testo di origine, quindi resta contrassegnata come da revisionare.",
+    "noAiNotice": "Nessun modulo con IA è attivo, quindi le righe che richiedono l'IA vengono trasferite e contrassegnate come da revisionare.",
+    "noAiNoticeLink": "Apri Configurazione globale",
+    "legend": "Significato dei colori",
+    "badgeLabel": "{{language}}: {{verdict}}",
+    "badgeLabelWithReason": "{{language}}: {{verdict}}, {{reason}}",
+    "badgeLabelWithHint": "{{language}}: {{verdict}}. {{hint}}",
+    "reasonLabel": "Perché {{language}} va controllata: {{reason}}",
+    "edit": "Modifica",
+    "editLabel": "Modifica la traduzione in {{language}}",
+    "editDone": "Fatto",
+    "editCancel": "Annulla",
+    "deleteKey": "Canc",
+    "cancelKey": "Esc",
+    "verdicts": {
+      "patched": "adattata",
+      "ai": "richiede l'IA",
+      "aiDraft": "bozza IA",
+      "carried": "trasferita",
+      "kept": "mantenuta dall'importazione",
+      "needsReview": "da revisionare",
+      "alreadyUpdated": "già aggiornata nell'importazione",
+      "edited": "modificata"
+    },
+    "verdictHints": {
+      "patched": "I nuovi numeri vengono scritti nella traduzione precedente",
+      "ai": "“Genera con l'IA” prepara la bozza dell'aggiornamento; senza bozza, accettando la traduzione precedente viene trasferita e contrassegnata come da revisionare",
+      "aiDraft": "Accettando, questa bozza IA viene salvata come traduzione IA",
+      "carried": "La traduzione precedente viene trasferita senza modifiche",
+      "kept": "Il file importato ha una propria traduzione, che viene mantenuta",
+      "alreadyUpdated": "Il file importato contiene già questa traduzione con i nuovi numeri",
+      "edited": "La tua modifica viene salvata come traduzione manuale"
+    },
+    "textHints": {
+      "kept": "Questo testo è stato aggiornato nel file importato"
+    },
+    "reasons": {
+      "spellingNotFound": "numero scritto in altro modo",
+      "countMismatch": "quantità di numeri diversa",
+      "ambiguous": "lo stesso numero diventa due valori",
+      "pluralCrossing": "il numero cambia forma plurale; controlla le parole attorno",
+      "unknownNumber": "formato del numero non riconosciuto",
+      "lqa": "controllo di qualità non superato",
+      "textChanged": "formulazione cambiata",
+      "notTranslatable": "voce non contrassegnata come da tradurre"
+    },
+    "diff": {
+      "was": "prima",
+      "now": "ora"
+    },
+    "columns": {
+      "language": "Lingua",
+      "result": "Traduzione dopo l'accettazione",
+      "edit": "Modifica"
+    },
+    "layout": {
+      "label": "Mostra modifiche",
+      "inline": "Modifiche in linea",
+      "separate": "Righe separate"
+    },
+    "actions": {
+      "accept": "Accetta",
+      "generate": "Genera con l'IA",
+      "generatePicked": "Genera {{number}}",
+      "skip": "Salta",
+      "delete": "Elimina l'orfana"
+    },
+    "generateOff": {
+      "noAi": "Nessun modulo con IA è attivo. Attivane uno in Configurazione globale per generare bozze IA.",
+      "nothing": "Nessuna riga qui ha una traduzione precedente da cui preparare una bozza.",
+      "generating": "Le bozze IA per questa orfana sono in preparazione.",
+      "notTranslatable": "Questa voce non passa dall'IA (è ignorata o non contrassegnata per la traduzione), quindi non si può preparare nessuna bozza."
+    },
+    "acceptOff": {
+      "picking": "Genera prima le righe selezionate oppure annulla."
+    },
+    "pick": {
+      "all": "Tutte le righe per cui si può preparare una bozza",
+      "row": "Prepara una bozza IA per {{language}}",
+      "drafting": "La bozza IA di questa riga è in preparazione."
+    },
+    "discardDraft": {
+      "patched": "Scarta la bozza IA e usa il testo adattato",
+      "carried": "Scarta la bozza IA e usa il testo trasferito",
+      "needsReview": "Scarta la bozza IA e usa il testo contrassegnato come da revisionare",
+      "alreadyUpdated": "Scarta la bozza IA e mantieni la traduzione già aggiornata nell'importazione",
+      "kept": "Scarta la bozza IA e mantieni la traduzione importata",
+      "ai": "Scarta la bozza IA e trasferisci la traduzione precedente contrassegnata come da revisionare"
+    }
   }
 }

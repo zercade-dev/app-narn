@@ -23,7 +23,7 @@ CSV içe ve dışa aktarma da **Veri** sekmesinde bulunur:
 
 * Her istemci dizesi kendi Text Mapping ID değeriyle tanımlanır; bu nedenle aynı İngilizce her iki koleksiyonda ve birden çok istemci satırında birleştirilmeden yer alabilir.
 * İstemci dosyasını içe aktarmak ana metni asla değiştirmez, ana dosyayı içe aktarmak da istemci metnini asla değiştirmez.
-* Mevcut bir anahtarın İngilizcesi değiştiğinde, her iki içe aktarma modunda da eski satır **Yetimler** sekmesine taşınır ve yeni satır dosyadaki çevirileri korur; yalnızca boş hücreleri çevrilmemiş kalır. Çevirileri aktarmak için **yeniden bağlayın**: önce aynı anahtarlı satır önerilir, üzerine yazma modu da dolu hücrelerin korunup korunmayacağını belirler.
+* Mevcut bir anahtarın İngilizcesi değiştiğinde, her iki içe aktarma modunda da eski satır **Yetimler** sekmesine taşınır ve yeni satır dosyadaki çevirileri korur; yalnızca boş hücreleri çevrilmemiş kalır. Orada eski satır, ortak anahtarları üzerinden yeni satırla eşlenir ve **Kabul et** çevirilerini aktarır; yeni satırda zaten farklı bir çeviri varsa, siz onu yetiminkiyle değiştirmedikçe o çeviri korunur.
 * Bir projede istemci dizeleri olduğunda **CSV dışa aktarma** hangi koleksiyonun indirileceğini seçmenizi sağlar; istemci dışa aktarımı Text Mapping ID sütununu korur.
 
 ## Modüller ve modeller

@@ -531,6 +531,9 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
   },
   'orphan:linked': { key: 'orphan.linked' },
   'orphan:deleted': { key: 'orphan.deleted' },
+  'orphan:accepted': { key: 'orphan.accepted' },
+  'orphan:accept-failed': { key: 'orphan.acceptFailed' },
+  'orphan:review-patched-not-started': { key: 'orphan.reviewPatchedNotStarted' },
 
   'tm:cleared': { key: 'tm.cleared' },
   'tm:variant-deleted': { key: 'tm.variantDeleted' },
