@@ -20,7 +20,7 @@ Langkah-langkah ini ada di **mode Lanjutan** dan meningkatkan kualitas atau memb
 
 ## Tambahkan penyedia dan kredensial lain
 
-1. Buka **Konfigurasi Global** dan **aktifkan sebuah modul** untuk setiap penyedia yang Anda inginkan (Anthropic, OpenAI, DeepL, dan sebagainya) dari daftar **Aktifkan sebuah modul** — DeepL tercantum dengan namanya, sedangkan penyedia AI muncul sebagai **Tambahkan instans … lagi…**, yang membuat instans pertama penyedia itu. Sebuah modul bisa memiliki beberapa **instans bernama** — berguna untuk dua konfigurasi dari penyedia yang sama dengan kunci atau bawaan yang berbeda.
+1. Buka **Konfigurasi Global** dan **aktifkan sebuah modul** untuk setiap penyedia yang Anda inginkan (Claude, OpenAI, DeepL, dan sebagainya) dari daftar **Aktifkan sebuah modul**, yang menampilkan setiap penyedia satu kali saja. Memilih penyedia akan menyiapkannya, atau mengaktifkan kembali instansnya jika sebelumnya Anda nonaktifkan. Sebuah modul bisa memiliki beberapa **instans bernama** — berguna untuk dua konfigurasi dari penyedia yang sama dengan kunci atau bawaan yang berbeda. Untuk menambah instans, pilih penyedia yang sudah Anda pakai (bertanda *tambah lagi*) atau klik **Tambah instans** (+) pada kartunya.
 2. Kredensial penyedia disimpan dalam **brankas kredensial** terenkripsi —
    siapkan saat pertama kali dipakai dan buka kuncinya sekali per sesi.
    Lihat panduan *Brankas Kredensial* untuk cara kerjanya.

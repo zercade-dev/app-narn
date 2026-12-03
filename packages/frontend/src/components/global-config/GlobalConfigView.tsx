@@ -92,6 +92,20 @@ interface ProviderPickerEntry {
 }
 
 /**
+ * What tells a non-default instance apart on its provider's entry, without
+ * repeating the provider name: "Claude (staging)" gives "staging", "Claude
+ * work" gives "work", a name equal to the provider's gives the instance slug,
+ * and a name that does not start with the provider's is shown whole.
+ */
+function instanceHint(base: ModuleOption, instance: ModuleOption): string {
+  const name = instance.name.trim();
+  if (name === base.name) return instance.id.slice(instance.id.indexOf(':') + 1);
+  if (!name.startsWith(`${base.name} `)) return name;
+  const rest = name.slice(base.name.length).trim();
+  return /^\(.+\)$/.test(rest) ? rest.slice(1, -1) : rest;
+}
+
+/**
  * Builds the enable-module picker, one entry per provider in module-list order.
  * What choosing the entry does depends on the provider's state:
  *  - a non-instanceable base (e.g. DeepL) enables directly, and is omitted
@@ -132,7 +146,7 @@ function providerPickerEntries(
         base,
         value: target.id,
         testId: `enable-module-option-${target.id}`,
-        hint: target.id === defaultId ? undefined : target.name,
+        hint: target.id === defaultId ? undefined : instanceHint(base, target),
       });
       continue;
     }
@@ -488,9 +502,20 @@ export function GlobalConfigView({
           </SelectTrigger>
           <SelectContent>
             {pickerEntries.map((entry) => (
-              <SelectItem key={entry.value} value={entry.value} data-testid={entry.testId}>
+              <SelectItem
+                key={entry.value}
+                value={entry.value}
+                data-testid={entry.testId}
+                label={entry.base.name}
+                aria-label={entry.hint ? `${entry.base.name}, ${entry.hint}` : entry.base.name}
+              >
                 {entry.base.name}
-                {entry.hint && <span className="text-xs text-muted-foreground">{entry.hint}</span>}
+                {entry.hint && (
+                  <span className="text-xs text-muted-foreground">
+                    <span aria-hidden="true">· </span>
+                    {entry.hint}
+                  </span>
+                )}
               </SelectItem>
             ))}
           </SelectContent>

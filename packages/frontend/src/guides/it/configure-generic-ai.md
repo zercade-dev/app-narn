@@ -38,7 +38,9 @@ volta per sessione con una password.
 
 Generic AI supporta le **istanze denominate**, quindi puoi registrare più
 endpoint (per esempio un provider cloud e un server locale) fianco a fianco.
-Usa **Aggiungi un'altra istanza di Generic AI** in Configurazione globale.
+Una volta configurato Generic AI, sceglilo di nuovo nell'elenco **Attiva un
+modulo** di Configurazione globale (contrassegnato da *aggiungi un'altra*),
+oppure fai clic su **Aggiungi un'istanza** (+) nella sua scheda.
 Ogni istanza riceve una propria chiave della cassaforte derivata — per
 esempio `GENERIC_API_KEY__MY-OLLAMA` — che compili nello stesso editor della
 cassaforte.

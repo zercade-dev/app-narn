@@ -20,7 +20,7 @@ Estes passos ficam no **modo Avançado** e melhoram a qualidade ou dão um contr
 
 ## Adicione mais provedores e credenciais
 
-1. Abra a **Configuração global** e **ative um módulo** para cada provedor que você quiser (Anthropic, OpenAI, DeepL, e assim por diante) na lista **Ativar um módulo** — o DeepL aparece pelo nome, enquanto os provedores de IA aparecem como **Adicionar outra instância de …**, que cria a primeira instância do provedor. Um módulo pode ter várias **instâncias nomeadas** — útil para duas configurações do mesmo provedor com chaves ou padrões diferentes.
+1. Abra a **Configuração global** e **ative um módulo** para cada provedor que você quiser (Claude, OpenAI, DeepL, e assim por diante) na lista **Ativar um módulo**, que mostra cada provedor uma única vez. Escolher um provedor o configura, ou reativa a instância dele se você a desativou. Um módulo pode ter várias **instâncias nomeadas** — útil para duas configurações do mesmo provedor com chaves ou padrões diferentes. Para adicionar outra, escolha um provedor que você já usa (marcado com *adicionar outra*) ou clique em **Adicionar instância** (+) no cartão dele.
 2. As credenciais dos provedores são armazenadas no **cofre de credenciais**
    criptografado — configure-o no primeiro uso e desbloqueie-o uma vez por
    sessão. Veja o guia *Cofre de credenciais* para saber como funciona.

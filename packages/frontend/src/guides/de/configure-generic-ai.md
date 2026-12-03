@@ -17,7 +17,7 @@ Zugangsdaten von Anbietern liegen in einem verschlüsselten **Zugangsdaten-Treso
 
 ## Mehrere Endpunkte mit Instanzen betreiben
 
-Generic AI unterstützt **benannte Instanzen**, sodass sich mehrere Endpunkte (zum Beispiel ein Cloud-Anbieter und ein lokaler Server) nebeneinander registrieren lassen. Dafür **Weitere Generic AI-Instanz hinzufügen…** in der Globalen Konfiguration verwenden. Jede Instanz bekommt ihren eigenen abgeleiteten Tresor-Schlüssel — zum Beispiel `GENERIC_API_KEY__MY-OLLAMA` — der im selben Tresor-Editor eingetragen wird.
+Generic AI unterstützt **benannte Instanzen**, sodass sich mehrere Endpunkte (zum Beispiel ein Cloud-Anbieter und ein lokaler Server) nebeneinander registrieren lassen. Ist Generic AI eingerichtet, es in der Globalen Konfiguration erneut in der Liste **Modul aktivieren** wählen (markiert mit *weitere hinzufügen*) oder auf seiner Karte **Instanz hinzufügen** (+) anklicken. Jede Instanz bekommt ihren eigenen abgeleiteten Tresor-Schlüssel — zum Beispiel `GENERIC_API_KEY__MY-OLLAMA` — der im selben Tresor-Editor eingetragen wird.
 
 ## Endpunkt und Modell wählen
 

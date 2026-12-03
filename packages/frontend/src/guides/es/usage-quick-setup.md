@@ -20,7 +20,7 @@ Estos pasos están en el **modo Avanzado** y mejoran la calidad o te dan un cont
 
 ## Añade más proveedores y credenciales
 
-1. Abre **Configuración global** y **habilita un módulo** por cada proveedor que quieras (Anthropic, OpenAI, DeepL, y así sucesivamente) desde la lista **Habilitar un módulo** — DeepL aparece con su nombre, mientras que los proveedores de IA aparecen como **Añadir otra instancia de …**, que crea la primera instancia del proveedor. Un módulo puede tener varias **instancias con nombre** — útil para tener dos configuraciones del mismo proveedor con claves o valores predeterminados distintos.
+1. Abre **Configuración global** y **habilita un módulo** por cada proveedor que quieras (Claude, OpenAI, DeepL, y así sucesivamente) desde la lista **Habilitar un módulo**, que muestra cada proveedor una sola vez. Elegir un proveedor lo configura, o vuelve a activar su instancia si la desactivaste. Un módulo puede tener varias **instancias con nombre** — útil para tener dos configuraciones del mismo proveedor con claves o valores predeterminados distintos. Para añadir otra, elige un proveedor que ya uses (marcado con *añadir otra*) o haz clic en **Añadir instancia** (+) en su tarjeta.
 2. Las credenciales de los proveedores se guardan en la **bóveda de credenciales** cifrada — configúrala la primera vez que la uses y desbloquéala una vez por sesión. Consulta la guía *Bóveda de credenciales* para saber cómo funciona.
 3. Elige un **modelo** (y, opcionalmente, un **esfuerzo de razonamiento**) por módulo o instancia. Los modelos más baratos traducen peor, así que espera algo de prueba y error hasta encontrar tu punto óptimo. Vigila el **esfuerzo de razonamiento** — en los modelos de razonamiento puede multiplicar el gasto rápidamente.
 

@@ -20,7 +20,7 @@ Bu adımlar **Gelişmiş mod**'da yer alır ve kaliteyi artırır ya da size dah
 
 ## Daha fazla sağlayıcı ve kimlik bilgisi ekleme
 
-1. **Genel yapılandırmayı** açın ve istediğiniz her sağlayıcı için (Anthropic, OpenAI, DeepL vb.) **Bir modül etkinleştir** listesinden **bir modül etkinleştirin** — DeepL adıyla listelenir, yapay zekâ sağlayıcıları ise sağlayıcının ilk örneğini oluşturan **Başka bir … örneği ekle…** olarak görünür. Bir modülün birden çok **adlandırılmış örneği** olabilir — aynı sağlayıcının farklı anahtarlar veya varsayılanlarla iki yapılandırması için yararlıdır.
+1. **Genel yapılandırmayı** açın ve istediğiniz her sağlayıcı için (Claude, OpenAI, DeepL vb.) **Bir modül etkinleştir** listesinden **bir modül etkinleştirin**; bu listede her sağlayıcı yalnızca bir kez görünür. Bir sağlayıcıyı seçmek onu kurar ya da kapattığınız örneğini yeniden açar. Bir modülün birden çok **adlandırılmış örneği** olabilir — aynı sağlayıcının farklı anahtarlar veya varsayılanlarla iki yapılandırması için yararlıdır. Bir tane daha eklemek için zaten kullandığınız bir sağlayıcıyı seçin (*bir tane daha ekle* işaretli) ya da kartındaki **Örnek ekle** (+) düğmesine tıklayın.
 2. Sağlayıcı kimlik bilgileri şifrelenmiş **kimlik bilgisi kasasında** saklanır — ilk kullanımda kurun ve oturum başına bir kez kilidini açın. Nasıl çalıştığını görmek için *Kimlik bilgisi kasası* kılavuzuna bakın.
 3. Modül veya örnek başına bir **model** (ve isteğe bağlı bir **akıl yürütme çabası**) seçin. Daha ucuz modeller daha kötü çevirir, bu yüzden kendi dengenizi bulmak için biraz deneme yanılma bekleyin. **Akıl yürütme çabasına** dikkat edin — düşünen modellerde faturalandırmayı hızla katlayabilir.
 
