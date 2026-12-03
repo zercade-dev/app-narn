@@ -57,6 +57,7 @@ import {
   isFreewayProviderDisabled,
   loadBucketViews,
   recordDispatch,
+  resetBucketFlap,
   type BucketSourceDeps,
 } from '../M32/bucket-source.js';
 import { projectedRequestTokens } from '../M32/scoring.js';
@@ -249,12 +250,15 @@ const FREEWAY_OVERLOAD_RETRY_MAX_DELAY_MS = 30_000;
 
 /**
  * Whether a Freeway dispatch failure (a thrown error or a per-item `error`
- * string) is a passing provider overload worth moving or re-sending for. Rate
- * limits and auth failures are claimed first, as the transient classifier's
- * precedence contract requires; a retired model and a timeout are not passing
- * faults there either.
+ * string) is a passing provider fault worth moving or re-sending for. That is
+ * wider than a busy model's 503 / "high demand" / "overloaded": it is every
+ * passing fault {@link isTransientProviderFailure} recognises, so a 500/502/
+ * 504, a gateway error, "provider returned error", and network faults such as
+ * "fetch failed" or ECONNRESET take the same path. Rate limits and auth
+ * failures are claimed first, as that classifier's precedence contract
+ * requires; a retired model and a timeout are not passing faults there.
  */
-export function isFreewayOverload(err: unknown): boolean {
+export function isFreewayPassingFault(err: unknown): boolean {
   return !isRateLimitError(err) && !isAuthError(err) && isTransientProviderFailure(err);
 }
 
@@ -345,8 +349,12 @@ export interface RunBatchOptions<TItem, TResult> {
    * about what the batch costs and the gate is wrong in a way nothing
    * surfaces. An engine that supplies nothing keeps today's behaviour exactly:
    * no projection, no pause, dispatch as it always has.
+   *
+   * A function is measured against the items actually being sent, so a
+   * Freeway re-send of only the overloaded items is gated at its own size
+   * rather than the whole batch's.
    */
-  batchChars?: number;
+  batchChars?: number | ((items: TItem[]) => number);
   /**
    * Re-selects a free-tier bucket for this batch. Called at most ONCE per
    * batch, when its bucket can no longer serve it — a rate limit outlived
@@ -1001,7 +1009,13 @@ export abstract class BackgroundRunEngine<TRecord> {
       const settledResults: TResult[] = [];
       const discardedUsages: (TranslationUsage | undefined)[] = [];
       let overloadRetries = 0;
+      // The bucket an in-place overload re-send is going back to. That bucket
+      // was cooled by this batch's own overload handling, which the minute
+      // gate would otherwise read as "no capacity".
+      let resendBucket: string | undefined;
       for (let hop = 0; ; hop++) {
+        const batchChars =
+          typeof opts.batchChars === 'function' ? opts.batchChars(pending) : opts.batchChars;
         try {
           // A provider the workspace disabled for Freeway while this run was
           // in flight must not be spent against again. The run bound its
@@ -1038,10 +1052,10 @@ export abstract class BackgroundRunEngine<TRecord> {
           // LIVE minute budget before spending a request on it. Only for an
           // engine that measured its own batch — one that supplies no
           // `batchChars` keeps today's behaviour exactly.
-          if (binding && opts.batchChars !== undefined) {
+          if (binding && batchChars !== undefined) {
             const wait = await this.minuteWaitMs(
               binding.bucketKey,
-              opts.batchChars,
+              batchChars,
               Date.now(),
               binding.deps,
             );
@@ -1092,7 +1106,15 @@ export abstract class BackgroundRunEngine<TRecord> {
                 binding = next;
                 continue;
               }
-              if (wait === undefined) {
+              if (wait === undefined && resendBucket === binding.bucketKey) {
+                // An in-place overload re-send: the bucket reads as not
+                // recovering only because this batch just cooled it, and
+                // the cool exists to steer re-selection, not to say the
+                // bucket is out of stock. It goes ahead and takes its
+                // chances, as a batch past its one pause does below; a
+                // genuinely spent quota answers with a 429, which fails the
+                // batch through the ordinary rate-limit path.
+              } else if (wait === undefined) {
                 // Thrown rather than recorded here so the batch fails through
                 // the single failure block below: the same per-item recording,
                 // the same value-scrubbed message, the same `batch-failed` log.
@@ -1104,9 +1126,18 @@ export abstract class BackgroundRunEngine<TRecord> {
               // rather than failing on a projection: the budget for waiting is
               // gone, not the batch's right to take its chances with the
               // provider, which is exactly what it would have done before.
-              if (!paused) {
+              if (wait !== undefined && !paused) {
                 paused = true;
-                if (!(await this.freewayPause(runId, binding.bucketKey, wait, status, signal))) {
+                if (
+                  !(await this.freewayPause(
+                    runId,
+                    binding.bucketKey,
+                    wait,
+                    status,
+                    signal,
+                    dispatchSignal,
+                  ))
+                ) {
                   return;
                 }
               }
@@ -1208,6 +1239,12 @@ export abstract class BackgroundRunEngine<TRecord> {
           if (binding) {
             const split = this.splitOverloaded(opts, pending, pending !== batch, results);
             discardedUsages.push(...split.dropped.map(opts.usageOf));
+            // The bucket answered at least one item, so a run of passing
+            // faults on it is over: clear its flap count the way the translate
+            // engine does after a dispatch that is not all-errored, or a long
+            // run's occasional 503 would climb the transient ladder toward
+            // the day park one blip at a time.
+            if (split.answeredClean) await resetBucketFlap(binding.bucketKey, binding.deps);
             if (split.retryItems.length > 0) {
               // Every item overloaded is the bucket failing, as a thrown 503
               // is; only some is the model answering, so nothing is cooled.
@@ -1229,7 +1266,10 @@ export abstract class BackgroundRunEngine<TRecord> {
                 discardedUsages.push(...split.overloaded.map(opts.usageOf));
                 pending = split.retryItems;
                 binding = outcome.binding;
-                if (outcome.inPlace) overloadRetries++;
+                if (outcome.inPlace) {
+                  overloadRetries++;
+                  resendBucket = binding.bucketKey;
+                }
                 continue;
               }
             }
@@ -1283,7 +1323,7 @@ export abstract class BackgroundRunEngine<TRecord> {
           // free-tier batch: set the busy bucket aside briefly, move to a
           // sibling if one can serve, and otherwise re-send in place after a
           // short, bounded backoff rather than failing on a one-off spike.
-          if (binding && isFreewayOverload(err)) {
+          if (binding && isFreewayPassingFault(err)) {
             const outcome = await this.handleFreewayOverload(
               runId,
               binding,
@@ -1299,7 +1339,10 @@ export abstract class BackgroundRunEngine<TRecord> {
             if (outcome === 'cancelled') return;
             if (outcome) {
               binding = outcome.binding;
-              if (outcome.inPlace) overloadRetries++;
+              if (outcome.inPlace) {
+                overloadRetries++;
+                resendBucket = binding.bucketKey;
+              }
               continue;
             }
           }
@@ -1311,16 +1354,25 @@ export abstract class BackgroundRunEngine<TRecord> {
           // this bucket, which is exactly such a bucket; this fires when that
           // cool did not take (its ledger write is best-effort) or had already
           // elapsed by the time the retries ran out.
-          if (binding && !paused && isRateLimitError(err) && opts.batchChars !== undefined) {
+          if (binding && !paused && isRateLimitError(err) && batchChars !== undefined) {
             const wait = await this.minuteWaitMs(
               binding.bucketKey,
-              opts.batchChars,
+              batchChars,
               Date.now(),
               binding.deps,
             );
             if (wait !== undefined && wait > 0) {
               paused = true;
-              if (!(await this.freewayPause(runId, binding.bucketKey, wait, status, signal))) {
+              if (
+                !(await this.freewayPause(
+                  runId,
+                  binding.bucketKey,
+                  wait,
+                  status,
+                  signal,
+                  dispatchSignal,
+                ))
+              ) {
                 return;
               }
               continue;
@@ -1585,6 +1637,7 @@ export abstract class BackgroundRunEngine<TRecord> {
     dropped: TResult[];
     retryItems: TItem[];
     error: string;
+    answeredClean: boolean;
   } {
     const keyOf = opts.resultKey ?? defaultResultKey;
     const errorOf = opts.resultError ?? defaultResultError;
@@ -1597,6 +1650,7 @@ export abstract class BackgroundRunEngine<TRecord> {
       dropped: [] as TResult[],
       retryItems: [] as TItem[],
       error: '',
+      answeredClean: false,
     };
     for (const result of results) {
       const key = keyOf(result);
@@ -1608,7 +1662,8 @@ export abstract class BackgroundRunEngine<TRecord> {
       }
       split.answered.push(result);
       const error = errorOf(result);
-      if (item !== undefined && error && !queued.has(k!) && isFreewayOverload(error)) {
+      if (!error) split.answeredClean = true;
+      if (item !== undefined && error && !queued.has(k!) && isFreewayPassingFault(error)) {
         queued.add(k!);
         split.overloaded.push(result);
         split.retryItems.push(item);
@@ -1653,10 +1708,12 @@ export abstract class BackgroundRunEngine<TRecord> {
 
   /**
    * Take the single pause a batch is allowed: log it, then sleep — abandoning
-   * the sleep the moment the run is cancelled, so a cancel is never held up by
-   * a wait nobody wants any more. Returns whether the run is still live:
-   * `false` means the caller must take its cancelled path instead of
-   * dispatching on the other side of the pause.
+   * the sleep the moment the run is cancelled or its deadline fires, so
+   * neither is held up by a wait nobody wants any more. Returns whether the
+   * run is still live: `false` means the caller must take its cancelled path
+   * instead of dispatching on the other side of the pause. A deadline is not
+   * a cancel, so it returns `true`: the next dispatch sees the aborted
+   * `dispatchSignal` and takes the timed-out path, which records the items.
    */
   private async freewayPause(
     runId: string,
@@ -1664,9 +1721,10 @@ export abstract class BackgroundRunEngine<TRecord> {
     delayMs: number,
     status: RunStatus,
     signal: AbortSignal | undefined,
+    dispatchSignal: AbortSignal,
   ): Promise<boolean> {
     this.logger.info(`${this.logPrefix}:freeway-minute-wait`, { runId, bucketKey, delayMs });
-    await abortableSleep(delayMs, signal);
+    await abortableSleep(delayMs, dispatchSignal);
     return !signal?.aborted && (status.status as RunStatusCode) !== RunStatusCode.Cancelled;
   }
 
