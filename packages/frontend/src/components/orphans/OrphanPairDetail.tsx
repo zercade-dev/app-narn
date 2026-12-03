@@ -872,9 +872,13 @@ export function OrphanPairDetail({
     },
     generate: () => {
       if (picking === null) {
-        // The rows that need AI start ticked; any other row can be ticked by hand.
+        // The rows that need AI and have no draft yet start ticked; once all of
+        // them have one, they all start ticked to draft again. Any other row
+        // can be ticked by hand.
         if (canGenerate) {
-          setPicking({ key: pickKey, checked: new Set(state.draftLanguagesFor(pair)) });
+          const missing = state.draftLanguagesFor(pair, { missingOnly: true });
+          const checked = missing.length > 0 ? missing : state.draftLanguagesFor(pair);
+          setPicking({ key: pickKey, checked: new Set(checked) });
         }
         return;
       }
