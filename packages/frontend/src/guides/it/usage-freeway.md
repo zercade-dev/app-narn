@@ -18,7 +18,7 @@ Prima servono due cose: almeno un provider gratuito con la chiave salvata nella 
 
 Freeway attinge ai piani gratuiti dei provider che hai già configurato come moduli. Oggi sa usare:
 
-* **Google AI (Gemini)** — la franchigia gratuita più ampia, e la fonte della maggior parte dei modelli più solidi del pool.
+* **Gemini** — la franchigia gratuita più ampia, e la fonte della maggior parte dei modelli più solidi del pool.
 * **Groq** — veloce, con un conteggio giornaliero di richieste generoso.
 * **OpenRouter** — i modelli gratuiti che ospita.
 * **DeepL** — la franchigia mensile di caratteri del suo piano gratuito, per la traduzione automatica classica.

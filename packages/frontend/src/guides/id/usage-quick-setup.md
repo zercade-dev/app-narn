@@ -7,7 +7,7 @@ Baru di NARN? Jalur singkat di bawah membawa Anda dari nol hingga terjemahan yan
 ## Jalur singkat
 
 1. **Buat kata sandi brankas Anda.** Kunci penyedia Anda dienkripsi dengannya — lihat panduan [Brankas Kredensial](guide:usage-vault). Pada versi cloud, langkah 1 dan 2 dilakukan bersamaan di halaman brankas.
-2. **Tambahkan satu kunci gratis.** Kunci Google AI adalah awal yang paling mudah — dapatkan di [aistudio.google.com/apikey](https://aistudio.google.com/apikey), atau pilih **Gunakan penyedia saya sendiri**. [NARN Freeway](guide:usage-freeway) lalu memilihkan model gratis untuk Anda.
+2. **Tambahkan satu kunci gratis.** Kunci API Gemini adalah awal yang paling mudah — dapatkan di [aistudio.google.com/apikey](https://aistudio.google.com/apikey), atau pilih **Gunakan penyedia saya sendiri**. [NARN Freeway](guide:usage-freeway) lalu memilihkan model gratis untuk Anda.
 3. **Buat proyek dan impor teks Anda.** Buat proyek, lalu di tab **Data** pilih bahasa sumber dan bahasa tujuan terjemahan, dan gunakan **Impor CSV**.
 4. **Terjemahkan.** Di **Terjemahan**, pilih semua entri lalu klik **Terjemahkan**. NARN Freeway memilihkan model gratis untuk Anda; pantau kemajuan di **Aktivitas**.
 5. **Ekspor.** Unduh berkas terjemahan Anda dari proyek.
@@ -78,7 +78,7 @@ menyempurnakan satu bahasa yang bisa Anda nilai sendiri:
   bahasa lain.
 - Karena Anda menyempurnakan entri demi entri, model murah atau gratis
   sudah cukup di sini — misalnya kunci Gemini gratis (lihat panduan
-  *Google AI (Gemini)*), ditambahkan sebagai **instans modul**-nya sendiri
+  *Gemini*), ditambahkan sebagai **instans modul**-nya sendiri
   dengan penyaluran diarahkan ke sana untuk sementara. Tingkat gratisnya
   punya batas harian, jadi lebih baik kelompokkan permintaannya.
 - Puas dengan hasilnya? Terjemahkan seluruh batch sekali dengan pengaturan

@@ -18,7 +18,7 @@ Zwei Dinge müssen vorher stimmen: Mindestens ein kostenloser Anbieter braucht e
 
 Freeway greift auf die kostenlosen Kontingente der Anbieter zu, die Sie bereits als Module eingerichtet haben. Heute kann es nutzen:
 
-* **Google AI (Gemini)** — das größte kostenlose Kontingent und die Quelle der meisten starken Modelle im Pool.
+* **Gemini** — das größte kostenlose Kontingent und die Quelle der meisten starken Modelle im Pool.
 * **Groq** — schnell, mit einer großzügigen Tages-Anfragezahl.
 * **OpenRouter** — die dort gehosteten kostenlosen Modelle.
 * **DeepL** — das monatliche Zeichenkontingent des kostenlosen Tarifs, für klassische maschinelle Übersetzung.

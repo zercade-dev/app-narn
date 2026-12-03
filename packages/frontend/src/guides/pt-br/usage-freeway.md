@@ -18,7 +18,7 @@ Duas coisas precisam estar prontas antes: ao menos um provedor gratuito com chav
 
 O Freeway se apoia nos planos gratuitos dos provedores que você já configurou como módulos. Hoje ele sabe usar:
 
-* **Google AI (Gemini)** — a maior franquia gratuita, e a origem da maioria dos modelos mais fortes do conjunto.
+* **Gemini** — a maior franquia gratuita, e a origem da maioria dos modelos mais fortes do conjunto.
 * **Groq** — rápido, com uma contagem diária de requisições generosa.
 * **OpenRouter** — os modelos gratuitos que ele hospeda.
 * **DeepL** — a franquia mensal de caracteres do plano gratuito, para tradução automática clássica.

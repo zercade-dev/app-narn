@@ -111,7 +111,7 @@
   "enableModuleSelectLabel": "Habilitar un módulo",
   "enableModuleHelp": "Añade un proveedor de IA o de traducción para usarlo en tus proyectos.",
   "enableModulePlaceholder": "Selecciona un módulo para habilitar…",
-  "enableModuleAddInstance": "Añadir otra instancia de {{name}}…",
+  "enableModuleAddAnotherHint": "añadir otra",
   "module": {
     "selectProjectFirst": "Selecciona primero un proyecto",
     "inheritGlobal": "Heredar de la configuración global",

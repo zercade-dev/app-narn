@@ -1,6 +1,6 @@
 {
   "id": "anthropic",
-  "name": "Anthropic (Claude)",
+  "name": "Claude",
   "version": "1.0.0",
   "entry": "./src/index.ts",
   "capabilities": ["translate", "batch"],

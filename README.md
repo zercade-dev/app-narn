@@ -54,7 +54,7 @@ New to NARN? The app walks you through this on first run (it starts in Simple mo
 skip the walkthrough and pick it up again from the sidebar or the Guide). The short version:
 
 1. **Create your vault password.** Your provider keys are encrypted with it.
-2. **Add one free key.** A [Google AI key](https://aistudio.google.com/apikey) is the easiest
+2. **Add one free key.** A [Gemini API key](https://aistudio.google.com/apikey) is the easiest
    start, or choose "Use my own provider". NARN Freeway then picks free models for you.
 3. **Create a project and import your text.** In the Data tab, choose the source language and
    the languages to translate into, then import your CSV.

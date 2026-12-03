@@ -110,7 +110,7 @@
   "enableModuleSelectLabel": "Enable a module",
   "enableModuleHelp": "Add an AI or translation provider to use across your projects.",
   "enableModulePlaceholder": "Select a module to enable…",
-  "enableModuleAddInstance": "Add another {{name}} instance…",
+  "enableModuleAddAnotherHint": "add another",
   "module": {
     "selectProjectFirst": "Select a project first",
     "inheritGlobal": "Inherit from global config",

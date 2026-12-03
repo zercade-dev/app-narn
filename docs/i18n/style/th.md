@@ -120,7 +120,7 @@ noun; the wrong classifier is the one numeral defect this locale can actually sh
 | CSV row | แถว | `config:rowsProcessed` |
 | glossary | ชุด | `config:glossariesSkipped_other` |
 | occurrence of an event (retries, attempts) | ครั้ง | `config:health.rateLimitRetries` |
-| module instance | ตัว | `config:enableModuleAddInstance` |
+| module instance | ตัว | the former "add another instance" picker label |
 | glossary term | คำ | `glossary:toastPushed` |
 | category | หมวด | `strings:bulk.removeCategoryApply_other` |
 | LQA issue, source-review finding | ข้อ | `strings:row.lqaIssues_other` |

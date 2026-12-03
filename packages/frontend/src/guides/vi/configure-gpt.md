@@ -1,8 +1,8 @@
-# Mô-đun OpenAI (GPT)
+# Mô-đun OpenAI
 
 ## Tổng quan
 
-Mô-đun **GPT** dịch bằng các mô hình của OpenAI. Mô-đun này cần một khóa API OpenAI, được lưu trong kho bảo mật dưới khóa `OPENAI_API_KEY`.
+Mô-đun **OpenAI** dịch bằng các mô hình của OpenAI. Mô-đun này cần một khóa API OpenAI, được lưu trong kho bảo mật dưới khóa `OPENAI_API_KEY`.
 
 ## Thêm khóa của bạn vào kho bảo mật
 
@@ -10,7 +10,7 @@ Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo m�
 
 1. Mở **Cấu hình chung** từ thanh bên.
 2. Nếu bạn chưa thiết lập kho bảo mật, hãy tạo kho: chọn một mật khẩu kho (bạn sẽ dùng lại mật khẩu này ở mỗi phiên) rồi mở khóa.
-3. Ở mục **Bật một mô-đun**, chọn **OpenAI (GPT)**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy bấm **Quản lý kho bảo mật**.
+3. Ở mục **Bật một mô-đun**, chọn **OpenAI**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy bấm **Quản lý kho bảo mật**.
 4. Trong trình soạn kho bảo mật, thêm một thông tin xác thực: chọn khóa `OPENAI_API_KEY`, dán khóa của bạn vào ô giá trị, nhập **mật khẩu kho bảo mật** của bạn, rồi bấm **Lưu**.
 
 Nếu sau này một thẻ hiển thị *Kho bảo mật đã khóa*, hãy bấm **Mở khóa kho bảo mật** trước khi dịch.

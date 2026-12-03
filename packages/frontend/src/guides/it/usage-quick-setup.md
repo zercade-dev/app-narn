@@ -7,7 +7,7 @@ Sei nuovo su NARN? Il percorso breve qui sotto ti porta da zero a una traduzione
 ## Il percorso breve
 
 1. **Crea la password della cassaforte.** Le tue chiavi dei provider sono cifrate con essa — vedi la guida [Cassaforte delle credenziali](guide:usage-vault). Nella versione cloud, i passaggi 1 e 2 si fanno insieme nella pagina della cassaforte.
-2. **Aggiungi una chiave gratuita.** Una chiave Google AI è il modo più semplice per iniziare — ottienila su [aistudio.google.com/apikey](https://aistudio.google.com/apikey), oppure scegli **Usa il mio provider**. [NARN Freeway](guide:usage-freeway) sceglie poi i modelli gratuiti per te.
+2. **Aggiungi una chiave gratuita.** Una chiave API Gemini è il modo più semplice per iniziare — ottienila su [aistudio.google.com/apikey](https://aistudio.google.com/apikey), oppure scegli **Usa il mio provider**. [NARN Freeway](guide:usage-freeway) sceglie poi i modelli gratuiti per te.
 3. **Crea un progetto e importa il testo.** Crea un progetto, poi nella scheda **Dati** scegli la lingua di origine e le lingue in cui tradurre, e usa **Importazione CSV**.
 4. **Traduci.** In **Traduzioni**, seleziona tutte le voci e fai clic su **Traduci**. NARN Freeway sceglie i modelli gratuiti per te; segui l'avanzamento in **Attività**.
 5. **Esporta.** Scarica il file tradotto dal progetto.
@@ -81,7 +81,7 @@ per mettere a punto una lingua che puoi valutare personalmente:
   su ogni altra lingua.
 - Dato che stai procedendo voce per voce, qui va bene anche un modello
   economico o gratuito — per esempio una chiave Gemini gratuita (vedi la
-  guida *Google AI (Gemini)*), aggiunta come propria **istanza del modulo**
+  guida *Gemini*), aggiunta come propria **istanza del modulo**
   con il routing puntato temporaneamente su di essa. Il livello gratuito ha
   un limite giornaliero, quindi preferisci richieste raggruppate.
 - Soddisfatto dei risultati? Traduci l'intero batch una volta con le stesse

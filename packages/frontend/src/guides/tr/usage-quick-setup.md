@@ -7,7 +7,7 @@ NARN'da yeni misiniz? Aşağıdaki kısa yol, sizi beş adımda sıfırdan dış
 ## Kısa yol
 
 1. **Kasa parolanızı oluşturun.** Sağlayıcı anahtarlarınız bununla şifrelenir — bkz. [Kimlik bilgisi kasası](guide:usage-vault) kılavuzu. Bulut sürümünde 1. ve 2. adımlar kasa sayfasında birlikte yapılır.
-2. **Bir ücretsiz anahtar ekleyin.** Google AI anahtarı en kolay başlangıçtır — [aistudio.google.com/apikey](https://aistudio.google.com/apikey) adresinden alın ya da **Kendi sağlayıcımı kullan** seçeneğini seçin. Ardından [NARN Freeway](guide:usage-freeway) sizin için ücretsiz modelleri seçer.
+2. **Bir ücretsiz anahtar ekleyin.** Gemini API anahtarı en kolay başlangıçtır — [aistudio.google.com/apikey](https://aistudio.google.com/apikey) adresinden alın ya da **Kendi sağlayıcımı kullan** seçeneğini seçin. Ardından [NARN Freeway](guide:usage-freeway) sizin için ücretsiz modelleri seçer.
 3. **Bir proje oluşturun ve metninizi içe aktarın.** Bir proje oluşturun, ardından **Veri** sekmesinde kaynak dili ve çevrilecek dilleri seçin, sonra **CSV içe aktarma** işlevini kullanın.
 4. **Çevirin.** **Çeviriler** sekmesinde tüm girdileri seçin ve **Çevir**'e tıklayın. NARN Freeway sizin için ücretsiz modelleri seçer; ilerlemeyi **Etkinlik** sekmesinden izleyin.
 5. **Dışa aktarın.** Çevrilmiş dosyayı projeden indirin.
@@ -45,7 +45,7 @@ Toplu çeviriden önce sözlükçelerinizi büyütün: terimleri elle ekleyin, t
 Tam bir çeviri çalıştırmasından önce, kişisel olarak değerlendirebileceğiniz bir dili ince ayarlamak için **Karşılaştırma** sekmesini kullanın:
 
 - Çeviri doğru okunana kadar her girdinin **bağlamını** (karakter, ton, notlar) ve sözlükçelerini iyileştirin. Bağlam dil başına değil girdi başına saklanır, bu yüzden bu çalışma otomatik olarak diğer her dile de yansır.
-- Girdi girdi ilerlediğiniz için burada ucuz veya ücretsiz bir model yeterlidir — örneğin, geçici olarak yönlendirmesi ona işaret eden kendi **modül örneği** olarak eklenmiş ücretsiz bir Gemini anahtarı (bkz. *Google AI (Gemini)* kılavuzu). Ücretsiz katmanın günlük bir sınırı vardır, bu yüzden gruplanmış istekleri tercih edin.
+- Girdi girdi ilerlediğiniz için burada ucuz veya ücretsiz bir model yeterlidir — örneğin, geçici olarak yönlendirmesi ona işaret eden kendi **modül örneği** olarak eklenmiş ücretsiz bir Gemini anahtarı (bkz. *Gemini* kılavuzu). Ücretsiz katmanın günlük bir sınırı vardır, bu yüzden gruplanmış istekleri tercih edin.
 - Sonuçlardan memnun musunuz? Toplu hâlde de tutarlı olduğunu doğrulamak için aynı ayarlarla tüm yığını bir kez çevirin.
 
 ## Toplu çeviri

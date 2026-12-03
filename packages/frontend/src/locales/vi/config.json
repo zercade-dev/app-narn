@@ -106,7 +106,7 @@
   "enableModuleSelectLabel": "Bật một mô-đun",
   "enableModuleHelp": "Thêm một nhà cung cấp AI hoặc dịch thuật để dùng cho mọi dự án của bạn.",
   "enableModulePlaceholder": "Chọn một mô-đun để bật…",
-  "enableModuleAddInstance": "Thêm một thực thể {{name}} nữa…",
+  "enableModuleAddAnotherHint": "thêm một cái nữa",
   "module": {
     "selectProjectFirst": "Hãy chọn một dự án trước",
     "inheritGlobal": "Kế thừa từ cấu hình chung",

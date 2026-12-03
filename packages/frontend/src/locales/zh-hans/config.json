@@ -106,7 +106,7 @@
   "enableModuleSelectLabel": "启用模块",
   "enableModuleHelp": "添加可在您所有项目中使用的 AI 或翻译服务商。",
   "enableModulePlaceholder": "选择要启用的模块…",
-  "enableModuleAddInstance": "再添加一个 {{name}} 实例…",
+  "enableModuleAddAnotherHint": "再添加一个",
   "module": {
     "selectProjectFirst": "请先选择项目",
     "inheritGlobal": "继承全局配置",

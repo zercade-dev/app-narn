@@ -106,7 +106,7 @@
   "enableModuleSelectLabel": "Aktifkan sebuah modul",
   "enableModuleHelp": "Tambahkan penyedia AI atau penerjemahan untuk dipakai di seluruh proyek Anda.",
   "enableModulePlaceholder": "Pilih modul yang akan diaktifkan…",
-  "enableModuleAddInstance": "Tambahkan instans {{name}} lagi…",
+  "enableModuleAddAnotherHint": "tambah lagi",
   "module": {
     "selectProjectFirst": "Pilih proyek terlebih dahulu",
     "inheritGlobal": "Warisi dari konfigurasi global",

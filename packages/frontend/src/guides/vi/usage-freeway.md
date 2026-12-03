@@ -18,7 +18,7 @@ Trước tiên cần hai thứ: ít nhất một nhà cung cấp miễn phí đ�
 
 Freeway dựa vào gói miễn phí của những nhà cung cấp bạn đã cấu hình sẵn thành mô-đun. Hiện nó biết cách dùng:
 
-* **Google AI (Gemini)** — hạn mức miễn phí lớn nhất, và là nguồn của phần lớn các mô hình mạnh nhất trong kho.
+* **Gemini** — hạn mức miễn phí lớn nhất, và là nguồn của phần lớn các mô hình mạnh nhất trong kho.
 * **Groq** — nhanh, với số lượt yêu cầu mỗi ngày rộng rãi.
 * **OpenRouter** — các mô hình miễn phí mà nó lưu trữ.
 * **DeepL** — hạn mức ký tự hằng tháng của gói miễn phí, cho dịch máy cổ điển.

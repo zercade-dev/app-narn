@@ -1,8 +1,8 @@
-# Módulo OpenAI (GPT)
+# Módulo OpenAI
 
 ## Visão geral
 
-O módulo **GPT** traduz com os modelos da OpenAI. Ele precisa de uma chave de
+O módulo **OpenAI** traduz com os modelos da OpenAI. Ele precisa de uma chave de
 API da OpenAI, armazenada no cofre de credenciais sob a chave
 `OPENAI_API_KEY`.
 
@@ -15,7 +15,7 @@ sessão com uma senha.
 1. Abra a **Configuração global** na barra lateral.
 2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
    (você vai reutilizá-la a cada sessão) e desbloqueie-o.
-3. Em **Ativar um módulo**, selecione **OpenAI (GPT)**. Quando falta uma
+3. Em **Ativar um módulo**, selecione **OpenAI**. Quando falta uma
    chave necessária, o editor do cofre abre direto na chave correspondente —
    caso contrário, clique em **Gerenciar o cofre de credenciais**.
 4. No editor do cofre, adicione uma credencial: escolha a chave

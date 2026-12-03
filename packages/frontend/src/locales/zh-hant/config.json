@@ -106,7 +106,7 @@
   "enableModuleSelectLabel": "啟用模組",
   "enableModuleHelp": "新增可在您所有專案中使用的 AI 或翻譯供應商。",
   "enableModulePlaceholder": "選擇要啟用的模組…",
-  "enableModuleAddInstance": "新增另一個 {{name}} 實例…",
+  "enableModuleAddAnotherHint": "再新增一個",
   "module": {
     "selectProjectFirst": "請先選擇專案",
     "inheritGlobal": "繼承自全域設定",

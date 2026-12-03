@@ -7,7 +7,7 @@ Novo no NARN? O caminho curto abaixo leva você do zero a uma tradução exporta
 ## O caminho curto
 
 1. **Crie a senha do seu cofre.** Suas chaves de provedor são criptografadas com ela — veja o guia [Cofre de credenciais](guide:usage-vault). Na versão em nuvem, os passos 1 e 2 acontecem juntos na página do cofre.
-2. **Adicione uma chave gratuita.** Uma chave do Google AI é o começo mais fácil — obtenha uma em [aistudio.google.com/apikey](https://aistudio.google.com/apikey), ou escolha **Usar meu próprio provedor**. O [NARN Freeway](guide:usage-freeway) então escolhe modelos gratuitos para você.
+2. **Adicione uma chave gratuita.** Uma chave da API do Gemini é o começo mais fácil — obtenha uma em [aistudio.google.com/apikey](https://aistudio.google.com/apikey), ou escolha **Usar meu próprio provedor**. O [NARN Freeway](guide:usage-freeway) então escolhe modelos gratuitos para você.
 3. **Crie um projeto e importe seu texto.** Crie um projeto, depois na aba **Dados** escolha o idioma de origem e os idiomas para os quais traduzir, e use **Importação de CSV**.
 4. **Traduza.** Em **Traduções**, selecione todas as entradas e clique em **Traduzir**. O NARN Freeway escolhe modelos gratuitos para você; acompanhe o progresso em **Atividade**.
 5. **Exporte.** Baixe o arquivo traduzido a partir do projeto.
@@ -78,7 +78,7 @@ ajustar um idioma que você mesmo consegue avaliar:
   outros idiomas.
 - Como você está iterando entrada por entrada, um modelo barato ou gratuito
   serve bem aqui — por exemplo, uma chave gratuita do Gemini (veja o guia
-  *Google AI (Gemini)*), adicionada como sua própria **instância de módulo**,
+  *Gemini*), adicionada como sua própria **instância de módulo**,
   com o roteamento apontado para ela temporariamente. O nível gratuito tem um
   limite diário, então prefira requisições agrupadas.
 - Satisfeito com os resultados? Traduza o lote completo uma vez com as mesmas

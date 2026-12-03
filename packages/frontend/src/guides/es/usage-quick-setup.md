@@ -7,7 +7,7 @@
 ## El camino corto
 
 1. **Crea la contraseña de tu bóveda.** Tus claves de proveedor se cifran con ella — consulta la guía [Bóveda de credenciales](guide:usage-vault). En la versión en la nube, los pasos 1 y 2 se hacen juntos en la página de la bóveda.
-2. **Añade una clave gratuita.** Una clave de Google AI es la forma más fácil de empezar — consíguela en [aistudio.google.com/apikey](https://aistudio.google.com/apikey), o elige **Usar mi propio proveedor**. [NARN Freeway](guide:usage-freeway) elige entonces modelos gratuitos por ti.
+2. **Añade una clave gratuita.** Una clave de la API de Gemini es la forma más fácil de empezar — consíguela en [aistudio.google.com/apikey](https://aistudio.google.com/apikey), o elige **Usar mi propio proveedor**. [NARN Freeway](guide:usage-freeway) elige entonces modelos gratuitos por ti.
 3. **Crea un proyecto e importa tu texto.** Crea un proyecto, luego en la pestaña **Datos** elige el idioma de origen y los idiomas a los que traducir, y usa **Importar CSV**.
 4. **Traduce.** En **Traducciones**, selecciona todas las entradas y haz clic en **Traducir**. NARN Freeway elige modelos gratuitos por ti; sigue el progreso en **Actividad**.
 5. **Exporta.** Descarga el archivo traducido desde el proyecto.
@@ -45,7 +45,7 @@ Haz crecer tus glosarios antes de una traducción masiva: añade términos a man
 Antes de una ejecución de traducción completa, usa la pestaña **Comparar** para afinar un idioma que puedas juzgar tú mismo:
 
 - Refina el **contexto** de cada entrada (personaje, tono, notas) y sus glosarios hasta que la traducción suene bien. El contexto se guarda por entrada, no por idioma, así que ese trabajo se traslada automáticamente a todos los demás idiomas.
-- Como estás iterando entrada por entrada, aquí sirve un modelo barato o gratuito — por ejemplo, una clave gratuita de Gemini (consulta la guía *Google AI (Gemini)*), añadida como su propia **instancia de módulo** con el enrutamiento apuntado temporalmente a ella. El nivel gratuito tiene un límite diario, así que prefiere solicitudes agrupadas.
+- Como estás iterando entrada por entrada, aquí sirve un modelo barato o gratuito — por ejemplo, una clave gratuita de Gemini (consulta la guía *Gemini*), añadida como su propia **instancia de módulo** con el enrutamiento apuntado temporalmente a ella. El nivel gratuito tiene un límite diario, así que prefiere solicitudes agrupadas.
 - ¿Contento con los resultados? Traduce el lote completo una vez con los mismos ajustes para confirmar que se sostiene a gran escala.
 
 ## Traduce en bloque

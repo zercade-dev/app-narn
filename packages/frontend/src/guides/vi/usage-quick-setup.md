@@ -7,7 +7,7 @@ Lần đầu dùng NARN? Lộ trình ngắn dưới đây đưa bạn từ con s
 ## Lộ trình ngắn
 
 1. **Tạo mật khẩu cho kho bảo mật.** Khóa nhà cung cấp của bạn được mã hóa bằng mật khẩu này — xem hướng dẫn [Kho bảo mật](guide:usage-vault). Ở phiên bản đám mây, bước 1 và 2 được làm cùng nhau trên trang kho bảo mật.
-2. **Thêm một khóa miễn phí.** Khóa Google AI là cách bắt đầu dễ nhất — lấy tại [aistudio.google.com/apikey](https://aistudio.google.com/apikey), hoặc chọn **Dùng nhà cung cấp của riêng tôi**. Sau đó [NARN Freeway](guide:usage-freeway) chọn các mô hình miễn phí cho bạn.
+2. **Thêm một khóa miễn phí.** Khóa API Gemini là cách bắt đầu dễ nhất — lấy tại [aistudio.google.com/apikey](https://aistudio.google.com/apikey), hoặc chọn **Dùng nhà cung cấp của riêng tôi**. Sau đó [NARN Freeway](guide:usage-freeway) chọn các mô hình miễn phí cho bạn.
 3. **Tạo dự án và nhập văn bản.** Tạo một dự án, rồi ở tab **Dữ liệu** chọn ngôn ngữ nguồn và các ngôn ngữ cần dịch sang, và dùng **Nhập CSV**.
 4. **Dịch.** Trong **Bản dịch**, chọn tất cả các mục rồi bấm **Dịch**. NARN Freeway chọn các mô hình miễn phí cho bạn; theo dõi tiến độ ở **Hoạt động**.
 5. **Xuất.** Tải tệp đã dịch xuống từ dự án.
@@ -45,7 +45,7 @@ Phát triển bảng thuật ngữ trước khi dịch hàng loạt: thêm thu�
 Trước một lượt dịch đầy đủ, dùng tab **So sánh** để chăm chút một ngôn ngữ mà bạn có thể tự đánh giá:
 
 - Tinh chỉnh **bối cảnh** (nhân vật, sắc thái, ghi chú) và bảng thuật ngữ của từng mục cho tới khi bản dịch đọc đúng ý. Bối cảnh được lưu theo từng mục, không theo từng ngôn ngữ, nên công sức này tự động áp dụng cho mọi ngôn ngữ khác.
-- Vì bạn đang tinh chỉnh từng mục một, một mô hình rẻ hoặc miễn phí là đủ dùng ở đây — ví dụ một khóa Gemini miễn phí (xem hướng dẫn *Google AI (Gemini)*), thêm vào như một **thực thể mô-đun** riêng với điều phối trỏ tạm thời tới nó. Gói miễn phí có hạn mức hằng ngày, nên hãy ưu tiên gộp yêu cầu.
+- Vì bạn đang tinh chỉnh từng mục một, một mô hình rẻ hoặc miễn phí là đủ dùng ở đây — ví dụ một khóa Gemini miễn phí (xem hướng dẫn *Gemini*), thêm vào như một **thực thể mô-đun** riêng với điều phối trỏ tạm thời tới nó. Gói miễn phí có hạn mức hằng ngày, nên hãy ưu tiên gộp yêu cầu.
 - Hài lòng với kết quả? Hãy dịch trọn lô một lần với cùng cài đặt để xác nhận nó vẫn ổn khi dịch hàng loạt.
 
 ## Dịch hàng loạt

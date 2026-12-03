@@ -1,4 +1,4 @@
-# Modulo Anthropic (Claude)
+# Modulo Claude
 
 ## Panoramica
 
@@ -15,7 +15,7 @@ volta per sessione con una password.
 1. Apri **Configurazione globale** dalla barra laterale.
 2. Se non hai ancora configurato la cassaforte, creala: scegli una password
    della cassaforte (la riuserai a ogni sessione) e sbloccala.
-3. In **Attiva un modulo**, seleziona **Anthropic (Claude)**. Quando manca
+3. In **Attiva un modulo**, seleziona **Claude**. Quando manca
    una chiave richiesta, l'editor della cassaforte si apre automaticamente
    sulla chiave giusta — altrimenti fai clic su **Gestisci la cassaforte
    delle credenziali**.

@@ -1,8 +1,8 @@
-# Modulo OpenAI (GPT)
+# Modulo OpenAI
 
 ## Panoramica
 
-Il modulo **GPT** traduce con i modelli di OpenAI. Richiede una chiave API
+Il modulo **OpenAI** traduce con i modelli di OpenAI. Richiede una chiave API
 OpenAI, conservata nella cassaforte delle credenziali sotto la chiave
 `OPENAI_API_KEY`.
 
@@ -15,7 +15,7 @@ volta per sessione con una password.
 1. Apri **Configurazione globale** dalla barra laterale.
 2. Se non hai ancora configurato la cassaforte, creala: scegli una password
    della cassaforte (la riuserai a ogni sessione) e sbloccala.
-3. In **Attiva un modulo**, seleziona **OpenAI (GPT)**. Quando manca una
+3. In **Attiva un modulo**, seleziona **OpenAI**. Quando manca una
    chiave richiesta, l'editor della cassaforte si apre automaticamente sulla
    chiave giusta — altrimenti fai clic su **Gestisci la cassaforte delle
    credenziali**.
