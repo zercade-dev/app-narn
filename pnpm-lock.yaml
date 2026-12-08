@@ -112,8 +112,8 @@ catalogs:
       specifier: 2.8.6
       version: 2.8.6
     deepl-node:
-      specifier: 2.0.0
-      version: 2.0.0
+      specifier: 2.0.1
+      version: 2.0.1
     dotenv:
       specifier: 18.0.10
       version: 18.0.10
@@ -292,7 +292,7 @@ importers:
         version: link:../../packages/shared
       deepl-node:
         specifier: 'catalog:'
-        version: 2.0.0
+        version: 2.0.1
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -1906,8 +1906,8 @@ packages:
   deep-is@0.1.4:
     resolution: {integrity: sha512-oIPzksmTg4/MriiaYGO+okXDT7ztn/w3Eptv/+gSIdMdKsJo0u4CfYNFJPy+4SKMuCqGw2wxnA+URMg3t8a/bQ==}
 
-  deepl-node@2.0.0:
-    resolution: {integrity: sha512-okwCnL2iMlWPRlWlk/C409geFn5fL8btJFwBOKBhfWJgLmM82vTqPQwJyJP2HEv5FzYl9f5HiZxuASFryRAEpA==}
+  deepl-node@2.0.1:
+    resolution: {integrity: sha512-99+54vBgvwwC+FqSetAzp++qiI1j84ZSuvLk4wDm64EIkW9Y8jDpVTyEI6K9N0Y/kjEb/DzFim2j+piOXr5tDg==}
     engines: {node: '>=18'}
 
   delayed-stream@1.0.0:
@@ -4139,7 +4139,7 @@ snapshots:
 
   deep-is@0.1.4: {}
 
-  deepl-node@2.0.0:
+  deepl-node@2.0.1:
     dependencies:
       axios: 1.20.0
       loglevel: 1.9.2
