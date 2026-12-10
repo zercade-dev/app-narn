@@ -40,8 +40,8 @@ catalogs:
       specifier: 5.3.0
       version: 5.3.0
     '@fontsource/orbitron':
-      specifier: 5.3.0
-      version: 5.3.0
+      specifier: 5.3.1
+      version: 5.3.1
     '@fontsource/press-start-2p':
       specifier: 5.3.0
       version: 5.3.0
@@ -435,7 +435,7 @@ importers:
         version: 5.3.0
       '@fontsource/orbitron':
         specifier: 'catalog:'
-        version: 5.3.0
+        version: 5.3.1
       '@fontsource/press-start-2p':
         specifier: 'catalog:'
         version: 5.3.0
@@ -1016,8 +1016,8 @@ packages:
   '@fontsource/chakra-petch@5.3.0':
     resolution: {integrity: sha512-QZvbM/q2R6n1pg2x+TJPftZmBNS+ADU37L4Z4L/6UJIz+JZ/SRaEf8usPFRiP7Ht28sIideMu/Bm1SnGlSrwNw==}
 
-  '@fontsource/orbitron@5.3.0':
-    resolution: {integrity: sha512-+BhPsbUAo/AF7sRcf+TEexm+EWWkgTiR9Zwb7AhYIPkc5oplfvw0C45Oc2xlKPhwVEmxG8hHuA6/Ansbl+Bc6w==}
+  '@fontsource/orbitron@5.3.1':
+    resolution: {integrity: sha512-0dsV3MHJq9rI6MECGxD1h8ls/3U9vVUTcl/u7EhbhGmSe3LxxM472Fpheau7WCrmSvtmKldUgZO7B1yDv5sSGQ==}
 
   '@fontsource/press-start-2p@5.3.0':
     resolution: {integrity: sha512-gxWFxdeDglPhEYSwEeooomcaFK8kSQYLQwVxfnOJeYRj2sPEHXjpVtFgEaYfqzOjuAJGrIcJOipu2KY5YkbyuQ==}
@@ -3414,7 +3414,7 @@ snapshots:
 
   '@fontsource/chakra-petch@5.3.0': {}
 
-  '@fontsource/orbitron@5.3.0': {}
+  '@fontsource/orbitron@5.3.1': {}
 
   '@fontsource/press-start-2p@5.3.0': {}
 
