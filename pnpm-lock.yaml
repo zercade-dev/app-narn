@@ -43,8 +43,8 @@ catalogs:
       specifier: 5.3.1
       version: 5.3.1
     '@fontsource/press-start-2p':
-      specifier: 5.3.0
-      version: 5.3.0
+      specifier: 5.3.1
+      version: 5.3.1
     '@fontsource/silkscreen':
       specifier: 5.3.1
       version: 5.3.1
@@ -438,7 +438,7 @@ importers:
         version: 5.3.1
       '@fontsource/press-start-2p':
         specifier: 'catalog:'
-        version: 5.3.0
+        version: 5.3.1
       '@fontsource/silkscreen':
         specifier: 'catalog:'
         version: 5.3.1
@@ -1019,8 +1019,8 @@ packages:
   '@fontsource/orbitron@5.3.1':
     resolution: {integrity: sha512-0dsV3MHJq9rI6MECGxD1h8ls/3U9vVUTcl/u7EhbhGmSe3LxxM472Fpheau7WCrmSvtmKldUgZO7B1yDv5sSGQ==}
 
-  '@fontsource/press-start-2p@5.3.0':
-    resolution: {integrity: sha512-gxWFxdeDglPhEYSwEeooomcaFK8kSQYLQwVxfnOJeYRj2sPEHXjpVtFgEaYfqzOjuAJGrIcJOipu2KY5YkbyuQ==}
+  '@fontsource/press-start-2p@5.3.1':
+    resolution: {integrity: sha512-dyMnUtvCuQsIDrPk77UkTeqzw2YO+7wsmOJcxaGlf3s1WQ6WDXqVO3SBpkBfZZLvUtegLAKkbRoMyUZK7g+OSA==}
 
   '@fontsource/silkscreen@5.3.1':
     resolution: {integrity: sha512-NsQhXTDd00V2kmK4QdQs5SQBg6zM2aUM67yp5V2fBAiE95yYO5yR7WMJj7rC/N5tyCesZdzJBzWvcQcgvxFGXw==}
@@ -3413,7 +3413,7 @@ snapshots:
 
   '@fontsource/orbitron@5.3.1': {}
 
-  '@fontsource/press-start-2p@5.3.0': {}
+  '@fontsource/press-start-2p@5.3.1': {}
 
   '@fontsource/silkscreen@5.3.1': {}
 
