@@ -93,7 +93,7 @@ catalog:
   '@fontsource-variable/geist-mono': 5.3.1
   '@fontsource/chakra-petch': 5.3.1
   '@fontsource/orbitron': 5.3.1
-  '@fontsource/press-start-2p': 5.3.0
+  '@fontsource/press-start-2p': 5.3.1
   '@fontsource/silkscreen': 5.3.1
   '@tailwindcss/vite': 4.3.5
   '@types/react': 19.3.3
