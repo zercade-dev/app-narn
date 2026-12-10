@@ -26,6 +26,7 @@
   },
   "aiOptions": {
     "label": "Opsi AI",
+    "labelWithChoice": "Opsi AI: {{choice}}",
     "module": "Modul AI",
     "model": "Model",
     "reasoningEffort": "Upaya penalaran",
@@ -63,6 +64,11 @@
     "draftsNotStarted": "Draf AI tidak dapat dimulai. Periksa opsi AI lalu coba lagi.",
     "draftsSomeNotStarted": "Sebagian draf AI tidak dapat dimulai; baris tersebut tetap seperti semula.",
     "draftsError": "Gagal memulai draf AI",
+    "draftsFailed": "Draf AI gagal. Pilih modul lain di opsi AI lalu coba lagi.",
+    "draftsFailedReason": "Draf AI gagal: {{reason}}. Pilih modul lain di opsi AI lalu coba lagi.",
+    "draftsPartlyFailed": "Beberapa draf AI tidak dapat dibuat; baris tersebut tetap memakai usulannya.",
+    "draftsPartlyFailedReason": "Beberapa draf AI tidak dapat dibuat ({{reason}}); baris tersebut tetap memakai usulannya.",
+    "stopDraftsError": "Gagal menghentikan draf AI",
     "acceptError": "Gagal menerima entri yatim",
     "changeTargetError": "Gagal mengganti entri tujuan",
     "reviewStale": "Entri yatim ini atau entri tujuannya berubah; daftar dimuat ulang",
@@ -165,6 +171,8 @@
       "accept": "Terima",
       "generate": "Buat dengan AI",
       "generatePicked": "Buat {{number}}",
+      "stopDrafts": "Hentikan draf",
+      "stopDraftsShared_other": "Hentikan draf ({{count}} entri yatim)",
       "skip": "Lewati",
       "delete": "Hapus entri yatim"
     },

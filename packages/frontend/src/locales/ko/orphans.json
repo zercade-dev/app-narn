@@ -26,6 +26,7 @@
   },
   "aiOptions": {
     "label": "AI 옵션",
+    "labelWithChoice": "AI 옵션: {{choice}}",
     "module": "AI 모듈",
     "model": "모델",
     "reasoningEffort": "추론 강도",
@@ -63,6 +64,11 @@
     "draftsNotStarted": "AI 초안을 시작하지 못했어요. AI 옵션을 확인하고 다시 시도하세요.",
     "draftsSomeNotStarted": "일부 AI 초안을 시작하지 못했어요. 해당 행은 그대로 남아요.",
     "draftsError": "AI 초안 시작에 실패했어요",
+    "draftsFailed": "AI 초안을 만들지 못했어요. AI 옵션에서 다른 모듈을 선택하고 다시 시도하세요.",
+    "draftsFailedReason": "AI 초안을 만들지 못했어요: {{reason}}. AI 옵션에서 다른 모듈을 선택하고 다시 시도하세요.",
+    "draftsPartlyFailed": "일부 AI 초안을 만들지 못했어요. 해당 행은 제안을 그대로 유지해요.",
+    "draftsPartlyFailedReason": "일부 AI 초안을 만들지 못했어요({{reason}}). 해당 행은 제안을 그대로 유지해요.",
+    "stopDraftsError": "AI 초안을 중지하지 못했어요",
     "acceptError": "미연결 항목을 수락하지 못했어요",
     "changeTargetError": "대상 항목을 바꾸지 못했어요",
     "reviewStale": "이 미연결 항목이나 대상 항목이 바뀌었어요. 목록을 다시 불러왔어요",
@@ -165,6 +171,8 @@
       "accept": "수락",
       "generate": "AI로 만들기",
       "generatePicked": "{{number}}개 만들기",
+      "stopDrafts": "초안 중지",
+      "stopDraftsShared_other": "초안 중지(미연결 항목 {{count}}개)",
       "skip": "건너뛰기",
       "delete": "미연결 항목 삭제"
     },

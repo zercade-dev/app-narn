@@ -12,6 +12,7 @@ import {
   AlignLeft,
   Check,
   CheckCheck,
+  CircleStop,
   FileInput,
   History,
   Info,
@@ -820,6 +821,10 @@ export function OrphanPairDetail({
     .map((p) => p.language)
     .filter((language) => pickStates.get(language) === 'pickable');
   const generating = [...pickStates.values()].includes('drafting');
+  // Per pair: a stop still on its way for one pair leaves the next pair's Stop alone.
+  const [stoppingId, setStoppingId] = useState<string | null>(null);
+  // A run drafts up to 40 orphans together: Stop ends them all, and says so.
+  const stopCount = generating ? state.draftRunOrphanCount(id) : 0;
   const noAiPass = [...pickStates.values()].includes('no-ai');
 
   // The pick list of rows to draft belongs to the pair it was opened for:
@@ -1154,6 +1159,24 @@ export function OrphanPairDetail({
               </>
             )}
           </>
+        )}
+        {/* A draft that takes too long, or waits on a module that cannot serve, can be stopped. */}
+        {generating && !held && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setStoppingId(id);
+              void state.stopDrafts(id).finally(() => setStoppingId(null));
+            }}
+            disabled={stoppingId === id}
+            data-testid={`orphan-stop-drafts-${id}`}
+          >
+            <CircleStop aria-hidden="true" />
+            {stopCount > 1
+              ? t('detail.actions.stopDraftsShared', { count: stopCount })
+              : t('detail.actions.stopDrafts')}
+          </Button>
         )}
         <Button
           size="sm"

@@ -48,7 +48,7 @@ const BLOCKER_KEYS: Record<SimBlocker, string> = {
 };
 
 /** Steps that wait for the practice orphan to be put back. */
-const WHILE_OUT = new Set(['practice-row', 'practice-options', 'recover']);
+const WHILE_OUT = new Set(['practice-row', 'practice-options', 'practice-ai', 'recover']);
 
 /**
  * Where Back goes from each step. Nothing goes back into or past the
@@ -63,12 +63,16 @@ function backFrom(stepId: string, simulated: boolean): string | undefined {
       return 'offer';
     case 'explain-options':
       return 'explain-list';
+    case 'explain-ai':
+      return 'explain-options';
     case 'practice-options':
       return 'practice-row';
-    case 'recover':
+    case 'practice-ai':
       return 'practice-options';
+    case 'recover':
+      return 'practice-ai';
     case 'done':
-      return simulated ? undefined : 'explain-options';
+      return simulated ? undefined : 'explain-ai';
     default:
       return undefined;
   }

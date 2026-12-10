@@ -570,6 +570,11 @@
       "what": "“Chấp nhận” chuyển bản dịch của một mục mồ côi sang mục mà nó đã trở thành: con số thay đổi được thay ngay tại chỗ, còn với những ngôn ngữ mà cách đó có thể sai, “Tạo bằng AI” viết bản nháp để bạn kiểm tra trước khi chấp nhận. “Xóa mục mồ côi” loại bỏ mục mồ côi vĩnh viễn.",
       "why": "Chấp nhận khi văn bản vẫn còn ở dạng khác; xóa khi nó thật sự không còn. Không có gì thay đổi cho đến khi bạn chấp nhận."
     },
+    "ai-options": {
+      "title": "Chọn AI",
+      "what": "“Tùy chọn AI” cho biết mô-đun và mô hình viết bản nháp AI ở đây. Nếu bạn chọn cái khác, lựa chọn đó được lưu cho dự án này. Trong lúc đang tạo bản nháp, “Dừng tạo bản nháp” sẽ dừng chúng, và khi bản nháp thất bại, một thông báo sẽ cho biết lý do.",
+      "why": "Hãy chọn mô-đun có khóa hoạt động: mô-đun không phản hồi sẽ khiến bản nháp phải chờ mãi."
+    },
     "actions": {
       "simulate": "Tạo mục mồ côi tập dượt",
       "explainOnly": "Chỉ giải thích",

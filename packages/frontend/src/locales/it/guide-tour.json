@@ -570,6 +570,11 @@
       "what": "“Accetta” sposta le traduzioni di un’orfana sulla voce di destinazione: i numeri cambiati vengono adattati sul posto, e per le lingue in cui ciò potrebbe essere sbagliato “Genera con l’IA” scrive bozze da controllare prima di accettare. “Elimina l’orfana” la rimuove per sempre.",
       "why": "Accetta quando il testo esiste ancora in un’altra forma; elimina quando è davvero sparito. Finché non accetti, non cambia nulla."
     },
+    "ai-options": {
+      "title": "Scegli l’IA",
+      "what": "“Opzioni IA” indica il modulo e il modello che scrivono qui le bozze IA. Se ne scegli un altro, resta salvato per questo progetto. Mentre le bozze vengono preparate, “Interrompi bozze” le ferma, e quando le bozze non riescono un messaggio spiega perché.",
+      "why": "Scegli un modulo con una chiave funzionante: un modulo che non risponde lascia le bozze in attesa."
+    },
     "actions": {
       "simulate": "Crea un’orfana di prova",
       "explainOnly": "Spiega soltanto",

@@ -570,6 +570,11 @@
       "what": "«Aceptar» pasa las traducciones de una huérfana a la entrada destino: los números cambiados se ajustan en su sitio, y para los idiomas en los que eso podría fallar, «Generar con IA» escribe borradores que revisas antes de aceptar. «Eliminar huérfana» la borra para siempre.",
       "why": "Acepta cuando el texto sigue existiendo de otra forma; elimina cuando de verdad ya no está. Nada cambia hasta que aceptas."
     },
+    "ai-options": {
+      "title": "Elige la IA",
+      "what": "«Opciones de IA» indica el módulo y el modelo que escriben aquí los borradores de IA. Si eliges otro, se guarda para este proyecto. Mientras se crean los borradores, «Detener borradores» los termina, y si fallan, un mensaje dice por qué.",
+      "why": "Elige un módulo cuya clave funcione: un módulo que no responde deja los borradores esperando."
+    },
     "actions": {
       "simulate": "Crear una huérfana de práctica",
       "explainOnly": "Solo explicar",

@@ -26,6 +26,7 @@
   },
   "aiOptions": {
     "label": "AI 选项",
+    "labelWithChoice": "AI 选项：{{choice}}",
     "module": "AI 模块",
     "model": "模型",
     "reasoningEffort": "推理强度",
@@ -63,6 +64,11 @@
     "draftsNotStarted": "无法开始生成 AI 草稿。请检查 AI 选项后重试。",
     "draftsSomeNotStarted": "部分 AI 草稿无法开始生成；这些行保持不变。",
     "draftsError": "启动 AI 草稿失败",
+    "draftsFailed": "AI 草稿生成失败。请在 AI 选项中选择其他模块后重试。",
+    "draftsFailedReason": "AI 草稿生成失败：{{reason}}。请在 AI 选项中选择其他模块后重试。",
+    "draftsPartlyFailed": "部分 AI 草稿未能生成；这些行保留原有提议。",
+    "draftsPartlyFailedReason": "部分 AI 草稿未能生成（{{reason}}）；这些行保留原有提议。",
+    "stopDraftsError": "无法停止 AI 草稿",
     "acceptError": "接受孤立条目失败",
     "changeTargetError": "更换目标条目失败",
     "reviewStale": "此孤立条目或其目标条目已更改，已重新加载列表",
@@ -165,6 +171,8 @@
       "accept": "接受",
       "generate": "用 AI 生成",
       "generatePicked": "生成 {{number}} 项",
+      "stopDrafts": "停止生成草稿",
+      "stopDraftsShared_other": "停止生成草稿（{{count}} 个孤立条目）",
       "skip": "跳过",
       "delete": "删除孤立条目"
     },

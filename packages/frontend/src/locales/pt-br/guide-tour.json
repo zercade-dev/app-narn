@@ -570,6 +570,11 @@
       "what": "“Aceitar” passa as traduções de um órfão para a entrada de destino: os números alterados são ajustados no lugar, e para os idiomas em que isso poderia dar errado, “Gerar com IA” escreve rascunhos que você confere antes de aceitar. “Excluir órfão” o remove de vez.",
       "why": "Aceite quando o texto ainda existe de outra forma; exclua quando ele realmente sumiu. Nada muda até você aceitar."
     },
+    "ai-options": {
+      "title": "Escolha a IA",
+      "what": "“Opções de IA” mostra o módulo e o modelo que escrevem os rascunhos de IA aqui. Se você escolher outro, ele fica salvo para este projeto. Enquanto os rascunhos são criados, “Parar rascunhos” os encerra, e quando os rascunhos falham uma mensagem diz o motivo.",
+      "why": "Escolha um módulo com uma chave que funcione: um módulo que não responde deixa os rascunhos esperando."
+    },
     "actions": {
       "simulate": "Criar um órfão de prática",
       "explainOnly": "Só explicar",

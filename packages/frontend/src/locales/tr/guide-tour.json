@@ -570,6 +570,11 @@
       "what": "“Kabul et”, bir yetimin çevirilerini dönüştüğü girdiye taşır: değişen sayılar yerinde değiştirilir; bunun yanlış olabileceği diller için “Yapay zekâ ile oluştur”, kabul etmeden önce kontrol edeceğiniz taslaklar yazar. “Yetimi sil” yetimi kalıcı olarak kaldırır.",
       "why": "Metin başka bir biçimde hâlâ varsa kabul edin; gerçekten yoksa silin. Siz kabul edene kadar hiçbir şey değişmez."
     },
+    "ai-options": {
+      "title": "Yapay zekâyı seçin",
+      "what": "“Yapay zekâ seçenekleri”, buradaki yapay zekâ taslaklarını yazan modülü ve modeli gösterir. Başka birini seçerseniz bu proje için saklanır. Taslaklar hazırlanırken “Taslakları durdur” onları durdurur; taslaklar başarısız olursa bir mesaj nedenini söyler.",
+      "why": "Anahtarı çalışan bir modül seçin: yanıt vermeyen bir modül taslakları bekletir."
+    },
     "actions": {
       "simulate": "Alıştırma yetimi oluştur",
       "explainOnly": "Yalnızca anlat",

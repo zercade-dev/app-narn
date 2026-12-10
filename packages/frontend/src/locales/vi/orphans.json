@@ -26,6 +26,7 @@
   },
   "aiOptions": {
     "label": "Tùy chọn AI",
+    "labelWithChoice": "Tùy chọn AI: {{choice}}",
     "module": "Mô-đun AI",
     "model": "Mô hình",
     "reasoningEffort": "Mức độ suy luận",
@@ -63,6 +64,11 @@
     "draftsNotStarted": "Không thể bắt đầu tạo bản nháp AI. Hãy kiểm tra tùy chọn AI rồi thử lại.",
     "draftsSomeNotStarted": "Một số bản nháp AI không thể bắt đầu; các hàng đó vẫn giữ nguyên.",
     "draftsError": "Không bắt đầu được bản nháp AI",
+    "draftsFailed": "Không tạo được bản nháp AI. Hãy chọn mô-đun khác trong tùy chọn AI rồi thử lại.",
+    "draftsFailedReason": "Không tạo được bản nháp AI: {{reason}}. Hãy chọn mô-đun khác trong tùy chọn AI rồi thử lại.",
+    "draftsPartlyFailed": "Một số bản nháp AI không tạo được; các hàng đó giữ nguyên đề xuất.",
+    "draftsPartlyFailedReason": "Một số bản nháp AI không tạo được ({{reason}}); các hàng đó giữ nguyên đề xuất.",
+    "stopDraftsError": "Không dừng được bản nháp AI",
     "acceptError": "Không chấp nhận được mục mồ côi",
     "changeTargetError": "Không đổi được mục được ghép cặp",
     "reviewStale": "Mục mồ côi này hoặc mục được ghép với nó đã thay đổi; danh sách đã được tải lại",
@@ -165,6 +171,8 @@
       "accept": "Chấp nhận",
       "generate": "Tạo bằng AI",
       "generatePicked": "Tạo {{number}}",
+      "stopDrafts": "Dừng tạo bản nháp",
+      "stopDraftsShared_other": "Dừng tạo bản nháp ({{count}} mục mồ côi)",
       "skip": "Xem sau",
       "delete": "Xóa mục mồ côi"
     },
