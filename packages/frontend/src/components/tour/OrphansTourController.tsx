@@ -348,8 +348,8 @@ export function OrphansTourController({ facts, access }: CatalogTourContext) {
     if (back !== undefined) go(back, { error: null });
   }, [back, go]);
 
-  // Leaving with the practice orphan still out: it stays, and the toast says where to put it back.
-  // Leaving puts a practice orphan back: the person's entry is never left missing.
+  // Leaving puts a practice orphan back: the person's entry is never left missing. It
+  // stays out only if that fails, and the toast then says where to put it back.
   const onExit = useCallback(() => endOrphansTour(t, { putBack: true }), [t]);
 
   if (!run.ready) return null;
