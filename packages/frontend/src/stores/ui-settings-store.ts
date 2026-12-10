@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { OrphanAiOptions } from '@zercade-dev/narn-shared';
 import { persist } from 'zustand/middleware';
 import i18n, { loadLocale } from '../i18n/index.js';
 import {
@@ -49,6 +50,12 @@ interface UiSettingsState {
    */
   orphanAiReviewPatched: Record<string, boolean>;
   setOrphanAiReviewPatched: (projectId: string, on: boolean) => void;
+  /**
+   * Per project, the module, model and reasoning effort the orphan review
+   * drafts with, as the person last picked them. Persisted per browser.
+   */
+  orphanAiOptions: Record<string, OrphanAiOptions>;
+  setOrphanAiOptions: (projectId: string, options: OrphanAiOptions) => void;
   /**
    * How the orphan review shows a translation's change: one line with the
    * change inline, or the old translation above the new one. Persisted per
@@ -134,6 +141,9 @@ export const useUiSettings = create<UiSettingsState>()(
       orphanAiReviewPatched: {},
       setOrphanAiReviewPatched: (projectId, on) =>
         set((s) => ({ orphanAiReviewPatched: { ...s.orphanAiReviewPatched, [projectId]: on } })),
+      orphanAiOptions: {},
+      setOrphanAiOptions: (projectId, options) =>
+        set((s) => ({ orphanAiOptions: { ...s.orphanAiOptions, [projectId]: options } })),
       orphanDiffLayout: 'inline',
       setOrphanDiffLayout: (orphanDiffLayout) => set({ orphanDiffLayout }),
       consoleFilter: 'all',
@@ -174,6 +184,7 @@ export const useUiSettings = create<UiSettingsState>()(
         language: state.language,
         projectIcons: state.projectIcons,
         orphanAiReviewPatched: state.orphanAiReviewPatched,
+        orphanAiOptions: state.orphanAiOptions,
         orphanDiffLayout: state.orphanDiffLayout,
         consoleFilter: state.consoleFilter,
         consoleFriendlyFilter: state.consoleFriendlyFilter,

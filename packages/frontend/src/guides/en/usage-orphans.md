@@ -38,9 +38,9 @@ Use the pencil on any row to change its text before you accept, even a translati
 * **Generate AI drafts** drafts the rows that need AI and have no draft yet, for every orphan or only the ticked ones.
 * **Delete all unmatched** deletes the No match group after a confirmation. Orphans that are not paired yet are never included.
 * Tick orphans to use **Delete selected**, or **Refresh** the queue. The header buttons show icons only: hover over one to see its name.
-* **AI options** sets the module, model and reasoning effort for the AI drafts and AI reviews started here. When NARN Freeway is available it is the default, and it picks a free model for each run. The gear button holds two settings: **AI-review patched translations** has AI review the patched translations each time you accept, and **Orphan text wins by default** starts every row kept from the import with the orphan's translation instead.
+* **AI options** sets the module, model and reasoning effort for the AI drafts and AI reviews started here. The button names the module and model in use, and your pick is kept for the project. Until you pick one, the cheapest AI module is used; NARN Freeway is offered when a free model is ready, and then picks one for each run. The gear button holds two settings: **AI-review patched translations** has AI review the patched translations each time you accept, and **Orphan text wins by default** starts every row kept from the import with the orphan's translation instead.
 
-AI keeps the existing translation's wording and tone and changes only what the new source requires. Drafts run in the background, show in the **Activity** tab and appear in their rows when ready. They are saved with the orphan, so they survive a reload, and nothing reaches the entry until you accept.
+AI keeps the existing translation's wording and tone and changes only what the new source requires. Drafts run in the background, show in the **Activity** tab and appear in their rows when ready. They are saved with the orphan, so they survive a reload, and nothing reaches the entry until you accept. **Stop drafting** ends the drafts of the orphan you are on, and of any orphans drafted together with it (the button then says how many), and puts their rows back; when drafts fail, a message says why.
 
 ## Workflow
 

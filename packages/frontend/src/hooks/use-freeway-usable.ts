@@ -12,8 +12,20 @@ interface FreewayStatusLike {
  * status loads or if it cannot be read, so callers fall back to a real module.
  */
 export function useFreewayUsable(options?: { enabled?: boolean }): boolean {
+  return useFreewayStatus(options).usable;
+}
+
+/**
+ * {@link useFreewayUsable}, plus whether the status has been read: `loaded`
+ * stays false while it loads and when it cannot be read, so a caller can tell
+ * "not usable" from "not known yet".
+ */
+export function useFreewayStatus(options?: { enabled?: boolean }): {
+  usable: boolean;
+  loaded: boolean;
+} {
   const enabled = options?.enabled ?? true;
-  const [usable, setUsable] = useState(false);
+  const [status, setStatus] = useState({ usable: false, loaded: false });
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
@@ -21,7 +33,10 @@ export function useFreewayUsable(options?: { enabled?: boolean }): boolean {
       .then((res) => {
         if (cancelled) return;
         const buckets = Array.isArray(res?.buckets) ? res.buckets : [];
-        setUsable(buckets.some((b) => b.state !== 'uncredentialed' && b.state !== 'disabled'));
+        setStatus({
+          usable: buckets.some((b) => b.state !== 'uncredentialed' && b.state !== 'disabled'),
+          loaded: true,
+        });
       })
       .catch(() => {
         /* non-critical: stay on the first capable module */
@@ -30,5 +45,5 @@ export function useFreewayUsable(options?: { enabled?: boolean }): boolean {
       cancelled = true;
     };
   }, [enabled]);
-  return usable;
+  return status;
 }

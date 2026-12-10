@@ -26,6 +26,7 @@
   },
   "aiOptions": {
     "label": "AIオプション",
+    "labelWithChoice": "AIオプション: {{choice}}",
     "module": "AIモジュール",
     "model": "モデル",
     "reasoningEffort": "推論の強度",
@@ -63,6 +64,11 @@
     "draftsNotStarted": "AI下書きを開始できませんでした。AIオプションを確認して、もう一度お試しください。",
     "draftsSomeNotStarted": "一部のAI下書きを開始できませんでした。該当する行は変わりません。",
     "draftsError": "AI下書きの開始に失敗しました",
+    "draftsFailed": "AI下書きに失敗しました。AIオプションで別のモジュールを選んで、もう一度お試しください。",
+    "draftsFailedReason": "AI下書きに失敗しました: {{reason}}。AIオプションで別のモジュールを選んで、もう一度お試しください。",
+    "draftsPartlyFailed": "一部のAI下書きを作成できませんでした。それらの行は提案のままです。",
+    "draftsPartlyFailedReason": "一部のAI下書きを作成できませんでした（{{reason}}）。それらの行は提案のままです。",
+    "stopDraftsError": "AI下書きを停止できませんでした",
     "acceptError": "対応付けを確定できませんでした",
     "changeTargetError": "対象のエントリを変更できませんでした",
     "reviewStale": "この孤立エントリまたは対象のエントリが変更されました。リストを再読み込みしました",
@@ -165,6 +171,8 @@
       "accept": "対応付けを確定",
       "generate": "AIで作成",
       "generatePicked": "{{number}}件を作成",
+      "stopDrafts": "下書きを停止",
+      "stopDraftsShared_other": "下書きを停止（孤立エントリ{{count}}件）",
       "skip": "スキップ",
       "delete": "孤立エントリを削除"
     },

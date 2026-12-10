@@ -570,6 +570,11 @@
       "what": "« Accepter » transfère les traductions d’un orphelin vers l’entrée cible : les nombres modifiés sont ajustés sur place, et pour les langues où cela pourrait être faux, « Générer avec l’IA » écrit des brouillons que vous vérifiez avant d’accepter. « Supprimer l’orphelin » l’efface définitivement.",
       "why": "Acceptez quand le texte existe encore sous une autre forme ; supprimez quand il a vraiment disparu. Rien ne change tant que vous n’acceptez pas."
     },
+    "ai-options": {
+      "title": "Choisir l’IA",
+      "what": "« Options IA » indique le module et le modèle qui écrivent ici les brouillons IA. Si vous en choisissez un autre, il est conservé pour ce projet. Pendant la création des brouillons, « Arrêter les brouillons » les interrompt, et quand des brouillons échouent, un message indique pourquoi.",
+      "why": "Choisissez un module dont la clé fonctionne : un module qui ne répond pas laisse les brouillons en attente."
+    },
     "actions": {
       "simulate": "Créer un orphelin d’essai",
       "explainOnly": "Expliquer seulement",

@@ -570,6 +570,11 @@
       "what": "Accept moves an orphan's translations onto the entry it became: changed numbers are patched in place, and for the languages where that could be wrong, Generate with AI writes drafts you check before accepting. Delete removes the orphan for good.",
       "why": "Accept when the text still exists in another form; delete when it is really gone. Nothing changes until you accept."
     },
+    "ai-options": {
+      "title": "Choose the AI",
+      "what": "“AI options” names the module and model that write the AI drafts here. Pick another and it is kept for this project. While drafts are being made, “Stop drafting” ends them, and when drafts fail a message says why.",
+      "why": "Pick a module whose key works: a module that cannot answer leaves the drafts waiting."
+    },
     "actions": {
       "simulate": "Create a practice orphan",
       "explainOnly": "Just explain",
