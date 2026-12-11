@@ -57,13 +57,21 @@ const OUTPUT_PATH = resolve(
   '../packages/shared/src/ai-sdk-provider/pricing-data/provider-pricing.json',
 );
 
-async function extractTables(page: Page): Promise<TableRows[]> {
-  return page.$$eval('table', (tables) =>
-    tables.map((t) =>
-      Array.from(t.querySelectorAll('tr')).map((tr) =>
-        Array.from(tr.querySelectorAll('td,th')).map((c) => (c.textContent ?? '').trim()),
-      ),
-    ),
+async function extractTables(
+  page: Page,
+  options: { visibleOnly?: boolean } = {},
+): Promise<TableRows[]> {
+  return page.$$eval(
+    'table',
+    (tables, visibleOnly) =>
+      tables
+        .filter((t) => !visibleOnly || (t.closest('[hidden]') === null && t.offsetParent !== null))
+        .map((t) =>
+          Array.from(t.querySelectorAll('tr')).map((tr) =>
+            Array.from(tr.querySelectorAll('td,th')).map((c) => (c.textContent ?? '').trim()),
+          ),
+        ),
+    options.visibleOnly === true,
   );
 }
 
@@ -136,7 +144,16 @@ const OPENAI_MODEL_DETAIL_BASE = 'https://developers.openai.com/api/docs/models'
 
 async function scrapeOpenAI(page: Page): Promise<ScrapedProviderResult> {
   await page.goto(OPENAI_URL, { waitUntil: 'networkidle' });
-  const tables = await extractTables(page);
+  // The page renders every tier (Standard, Fast, Ultrafast, Batch/Flex, and a
+  // long-context variant) as its own table, all but the selected one hidden,
+  // and folds older models behind "All models". Expand those, then read only
+  // what is shown: the Standard, short-context prices.
+  const expanders = page.getByRole('button', { name: 'All models', exact: true });
+  for (let i = 0; i < (await expanders.count()); i++) {
+    const expander = expanders.nth(i);
+    if (await expander.isVisible()) await expander.click();
+  }
+  const tables = await extractTables(page, { visibleOnly: true });
 
   let models = parseOpenAITables(tables);
   if (models.length === 0) models = parseOpenAIFlightPayload(await page.content());

@@ -226,6 +226,8 @@ export function parseOpenAITables(tables: TableRows[]): ScrapedModelPricing[] {
       if (offset < 0) continue;
       const id = row[columns.model - offset];
       if (!id || !OPENAI_CHAT_MODEL_ID.test(id) || models.some((m) => m.id === id)) continue;
+      // A retired model is listed as "<id> Deprecated": not an id to price.
+      if (/\sdeprecated$/i.test(id)) continue;
       const m = openAIModel(id, columns, (c) => parseFirstDollarAmount(row[c - offset]));
       if (m) models.push(m);
     }
