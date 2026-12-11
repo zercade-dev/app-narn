@@ -445,8 +445,12 @@ interface ProposalContext {
   projectId: string;
   project: Project;
   aiAvailable: boolean;
-  /** Runs that made drafts and are no longer running: a draft still generating there never will. */
-  endedRuns: ReadonlySet<string>;
+  /**
+   * Runs that made drafts and are no longer running, with how they ended
+   * (undefined: gone, as after a restart): a draft still generating there
+   * never will.
+   */
+  endedRuns: ReadonlyMap<string, RunStatusCode | undefined>;
 }
 
 /** Whether a run's status is one of a run that has not ended. */
@@ -472,17 +476,18 @@ async function endedDraftRuns(
   projectId: string,
   orphans: StringEntry[],
   draftRunStatus?: DraftRunStatus,
-): Promise<Set<string>> {
+): Promise<Map<string, RunStatusCode | undefined>> {
   const runIds = new Set<string>();
   for (const orphan of orphans) {
     for (const draft of Object.values(orphan.orphanAiDrafts ?? {})) {
       if (draft.state === 'generating') runIds.add(draft.runId);
     }
   }
-  const ended = new Set<string>();
+  const ended = new Map<string, RunStatusCode | undefined>();
   if (draftRunStatus) {
     for (const runId of runIds) {
-      if (!isActiveRunStatus(draftRunStatus(runId))) ended.add(runId);
+      const status = draftRunStatus(runId);
+      if (!isActiveRunStatus(status)) ended.set(runId, status);
     }
     return ended;
   }
@@ -490,7 +495,7 @@ async function endedDraftRuns(
   for (const runId of runIds) {
     try {
       const run = await runStore.getRun(projectId, runId);
-      if (!run || !ACTIVE_RUN_STATUSES.has(run.status)) ended.add(runId);
+      if (!run || !ACTIVE_RUN_STATUSES.has(run.status)) ended.set(runId, run?.status);
     } catch {
       // Unknown: shown as still generating until a later load can tell.
     }
@@ -498,7 +503,11 @@ async function endedDraftRuns(
   return ended;
 }
 
-/** The language's AI draft as the review shows it; one whose run ended unfinished failed. */
+/**
+ * The language's AI draft as the review shows it. One whose run ended
+ * unfinished failed, unless the person stopped that run: then there is no
+ * draft, and the row shows its proposal again.
+ */
 function draftFor(
   orphan: StringEntry,
   target: StringEntry,
@@ -508,6 +517,7 @@ function draftFor(
   const draft = currentDraft(orphan, target, language);
   if (!draft) return undefined;
   if (draft.state === 'generating' && ctx.endedRuns.has(draft.runId)) {
+    if (ctx.endedRuns.get(draft.runId) === RunStatusCode.Cancelled) return undefined;
     return { ...draftView(draft), state: 'failed' };
   }
   return draftView(draft);
@@ -776,7 +786,7 @@ export async function buildOrphanReview(
     project,
     aiAvailable: opts.aiAvailable,
     endedRuns: opts.summaryOnly
-      ? new Set()
+      ? new Map()
       : await endedDraftRuns(projectId, entries.filter(isOrphan), opts.draftRunStatus),
   };
   const pairs: OrphanReviewPair[] = [];
@@ -874,6 +884,6 @@ export async function proposalsWithoutAi(
     projectId,
     project,
     aiAvailable: false,
-    endedRuns: new Set(),
+    endedRuns: new Map(),
   });
 }

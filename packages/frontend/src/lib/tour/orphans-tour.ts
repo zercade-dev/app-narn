@@ -62,16 +62,29 @@ function action(
   };
 }
 
-function step(id: string, anchor: string | null, advance: TourStep['advance']): TourStep {
+/** A step; `textId` names its words when two steps share them. */
+function step(
+  id: string,
+  anchor: string | null,
+  advance: TourStep['advance'],
+  textId = id,
+): TourStep {
   return {
     id,
     anchor,
-    titleKey: `orphansTour.${id}.title`,
-    whatKey: `orphansTour.${id}.what`,
-    whyKey: `orphansTour.${id}.why`,
+    titleKey: `orphansTour.${textId}.title`,
+    whatKey: `orphansTour.${textId}.what`,
+    whyKey: `orphansTour.${textId}.why`,
     advance,
   };
 }
+
+/**
+ * The AI options button, on either path. Two ids, one text: the practice
+ * path's step waits for the practice orphan like its neighbours, the
+ * explanation's does not.
+ */
+const AI_OPTIONS_ANCHOR = 'orphans-ai-options';
 
 const NEXT = { kind: 'next' } as const;
 const MANUAL = { kind: 'manual' } as const;
@@ -114,6 +127,7 @@ export function orphansTour(state: OrphansTourState): Tour {
           absentWhatKey: 'orphansTour.explain-list.absentWhat',
         },
         step('explain-options', null, NEXT),
+        step('explain-ai', AI_OPTIONS_ANCHOR, NEXT, 'ai-options'),
         done,
       ],
     };
@@ -151,6 +165,7 @@ export function orphansTour(state: OrphansTourState): Tour {
         interactive: false,
       },
       { ...step('practice-options', 'orphan-practice-actions', NEXT), interactive: false },
+      { ...step('practice-ai', AI_OPTIONS_ANCHOR, NEXT, 'ai-options'), interactive: false },
       { ...step('recover', 'orphan-practice-banner', MANUAL), actions: [action('recover', true)] },
       ...restore,
       done,

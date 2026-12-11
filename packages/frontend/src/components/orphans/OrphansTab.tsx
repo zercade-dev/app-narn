@@ -10,18 +10,22 @@ import {
   Trash2,
   WandSparkles,
 } from 'lucide-react';
-import { FREEWAY_MODULE_ID, type OrphanReviewPair } from '@zercade-dev/narn-shared';
+import {
+  FREEWAY_MODULE_ID,
+  type OrphanAiOptions,
+  type OrphanReviewPair,
+} from '@zercade-dev/narn-shared';
 import { toast } from '@/lib/toast';
 import { errorMessage } from '@/lib/utils';
 import { PracticeRecoverRefusedError, recoverPracticeOrphan } from '../../lib/tour/orphan-sim.js';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
-import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
+import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
 import {
   basesWithInstances,
-  isEnabledModule,
   isOfferableModule,
   COST_TIER_ORDER,
 } from '../../lib/module-options.js';
+import { useProjectStore } from '../../stores/project-store.js';
 import { useUiSettings } from '../../stores/ui-settings-store.js';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -37,6 +41,9 @@ import { useOrphanReview, type OrphanReviewState } from './use-orphan-review.js'
 interface OrphansTabProps {
   projectId: string;
 }
+
+/** Stable empty reference, so the module-configs selector never re-renders. */
+const NO_MODULE_CONFIGS: Record<string, never> = {};
 
 /** Fields where a key is text being typed, never a shortcut; editable content is caught separately. */
 const TEXT_ENTRY = 'input, textarea, select';
@@ -110,20 +117,58 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   const setAiReviewPatched = useUiSettings((s) => s.setOrphanAiReviewPatched);
   const modules = useModules();
   const configuredModels = useConfiguredModels();
-  const freewayUsable = useFreewayUsable();
+  const freeway = useFreewayStatus();
+  const freewayUsable = freeway.usable;
+  // As the server picks: enabled globally, and active for this project (the
+  // project's own switch wins over the global one).
+  const projectModuleConfigs = useProjectStore(
+    (s) => s.projects.find((p) => p.id === projectId)?.moduleConfigs ?? NO_MODULE_CONFIGS,
+  );
   const realAiModules = useMemo(() => {
     const withInstances = basesWithInstances(modules);
     return modules
       .filter(
-        (m) => m.supportsAiRetranslate && isOfferableModule(m, withInstances) && isEnabledModule(m),
+        (m) =>
+          m.supportsAiRetranslate &&
+          isOfferableModule(m, withInstances) &&
+          m.enabled === true &&
+          (projectModuleConfigs[m.id]?.active ?? m.active) !== false,
       )
       .sort((a, b) => COST_TIER_ORDER[a.costTier] - COST_TIER_ORDER[b.costTier]);
-  }, [modules]);
-  // The module a run uses when the person picked none: Freeway when it can
-  // serve, else the server's own default, the cheapest AI-capable module.
-  const defaultAiModuleId =
-    freewayUsable && realAiModules.length > 0 ? FREEWAY_MODULE_ID : undefined;
-  const state = useOrphanReview(projectId, { aiReviewPatched, defaultAiModuleId });
+  }, [modules, projectModuleConfigs]);
+  // AI options: the module the person last picked for this project, while it
+  // is still offered; else the server's own default, the cheapest AI-capable
+  // module. NARN Freeway is offered next to the real modules, never alone, and
+  // only while a free bucket can serve: a Freeway with nothing to spend would
+  // leave the drafts waiting on it.
+  const aiModules = useMemo(
+    () =>
+      realAiModules.length === 0 || !freewayUsable
+        ? realAiModules
+        : [
+            ...realAiModules,
+            {
+              id: FREEWAY_MODULE_ID,
+              name: tConfig('routing.freewayLabel'),
+              instanceable: false,
+              enabled: true,
+            },
+          ],
+    [realAiModules, freewayUsable, tConfig],
+  );
+  const remembered = useUiSettings((s) => s.orphanAiOptions[projectId]);
+  const setRemembered = useUiSettings((s) => s.setOrphanAiOptions);
+  // Until the modules (and, for Freeway, its status) are known, the pick is
+  // kept as it is: a draft started meanwhile still uses it, and the server
+  // refuses it if it cannot serve.
+  const modulesLoaded = modules.length > 0;
+  const aiOptions = useMemo(() => {
+    const pickedId = remembered?.moduleId;
+    if (pickedId === undefined) return {};
+    const known = pickedId === FREEWAY_MODULE_ID ? modulesLoaded && freeway.loaded : modulesLoaded;
+    return !known || aiModules.some((m) => m.id === pickedId) ? (remembered ?? {}) : {};
+  }, [remembered, aiModules, modulesLoaded, freeway.loaded]);
+  const state = useOrphanReview(projectId, { aiReviewPatched, aiOptions });
   const { review, loading, selectedId, heldId, practiceId } = state;
   const pairs = useMemo(() => review?.pairs ?? [], [review]);
   const pair = pairs.find((p) => p.orphan.id === selectedId) ?? null;
@@ -154,32 +199,23 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   const notPaired = review?.counts.notPaired ?? 0;
   const outcome = numbersOnlyOutcome(numbersOnly, state);
 
-  // AI options: NARN Freeway when it can serve, else the cheapest AI-capable
-  // module, unless the person picks another. Freeway is offered next to the
-  // real modules, never alone, as the other run dialogs offer it.
-  const aiModules = useMemo(
-    () =>
-      realAiModules.length === 0
-        ? realAiModules
-        : [
-            ...realAiModules,
-            {
-              id: FREEWAY_MODULE_ID,
-              name: tConfig('routing.freewayLabel'),
-              instanceable: false,
-              enabled: true,
-            },
-          ],
-    [realAiModules, tConfig],
-  );
   const moduleNames = useMemo(() => new Map(modules.map((m) => [m.id, m.name])), [modules]);
-  const { aiOptions, setAiOptions } = state;
-  const aiModuleId = aiOptions.moduleId ?? defaultAiModuleId ?? realAiModules[0]?.id ?? '';
+  const aiModuleId = aiOptions.moduleId ?? realAiModules[0]?.id ?? '';
+  const setAiOptions = useCallback(
+    (options: OrphanAiOptions) => setRemembered(projectId, options),
+    [projectId, setRemembered],
+  );
   const handleAiModuleChange = useCallback(
     // The old module's model and effort do not carry over.
     (moduleId: string) => setAiOptions({ moduleId }),
     [setAiOptions],
   );
+  // What the AI options button says: the module the drafts use, and its model.
+  const aiModuleName = aiModules.find((m) => m.id === aiModuleId)?.name;
+  const aiModel =
+    aiModuleId === FREEWAY_MODULE_ID ? '' : aiOptions.model || (configuredModels[aiModuleId] ?? '');
+  const aiChoice =
+    aiModuleName !== undefined && aiModel !== '' ? `${aiModuleName} · ${aiModel}` : aiModuleName;
 
   // The tour's practice orphan: a banner, and one click puts it back.
   const [recovering, setRecovering] = useState(false);
@@ -436,14 +472,25 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
                 <PopoverTrigger
                   render={
                     <Button
-                      size="icon-sm"
+                      size={aiChoice === undefined ? 'icon-sm' : 'sm'}
                       variant="outline"
-                      aria-label={t('aiOptions.label')}
+                      className={aiChoice === undefined ? undefined : 'max-w-64'}
+                      data-tour="orphans-ai-options"
+                      aria-label={
+                        aiChoice === undefined
+                          ? t('aiOptions.label')
+                          : t('aiOptions.labelWithChoice', { choice: aiChoice })
+                      }
                       data-testid="orphans-ai-options"
                     />
                   }
                 >
                   <Sparkles aria-hidden="true" />
+                  {aiChoice !== undefined && (
+                    <span className="truncate" data-testid="orphans-ai-choice">
+                      {aiChoice}
+                    </span>
+                  )}
                 </PopoverTrigger>
               }
             />

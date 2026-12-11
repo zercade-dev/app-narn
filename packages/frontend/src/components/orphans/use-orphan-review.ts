@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useTranslation } from 'react-i18next';
 import {
   PSEUDO_LANGUAGE_CODE,
+  RunStatusCode,
   type LanguageProposal,
   type OrphanAcceptDecision,
   type OrphanAcceptRequest,
@@ -72,9 +73,6 @@ export interface OrphanReviewState {
   /** Every kept language takes the orphan's text, for this visit. */
   orphanWinsDefault: boolean;
   setOrphanWinsDefault(on: boolean): void;
-  /** Module, model and reasoning effort for every AI draft made here. */
-  aiOptions: OrphanAiOptions;
-  setAiOptions(o: OrphanAiOptions): void;
   /** The decisions an accept of this pair sends. */
   decisionsFor(pair: OrphanReviewPair): OrphanDecisionDraft;
   /** The languages Generate with AI drafts for this pair (see {@link draftableLanguages}). */
@@ -94,6 +92,13 @@ export interface OrphanReviewState {
    * for its rows that need AI and have no draft yet.
    */
   generateMany(ids?: string[]): Promise<void>;
+  /**
+   * Stops the runs drafting this orphan's rows; the rows go back to their
+   * proposals. A run drafts up to 40 orphans, so others in it stop too.
+   */
+  stopDrafts(orphanId: string): Promise<void>;
+  /** How many orphans the runs drafting this orphan's rows are drafting, itself included. */
+  draftRunOrphanCount(orphanId: string): number;
   /**
    * Accepts the whole Numbers only group, skipped orphans included. A pair
    * with an emptied text, or a second pair onto a target already sent, stays
@@ -126,6 +131,12 @@ export const GROUP_ORDER: readonly OrphanReviewGroup[] = [
 
 /** Items per drafts request, the most the server takes at once. */
 const DRAFTS_CHUNK = 500;
+
+/** How long the same draft-failure message is not said again. */
+const SAME_FAILURE_MS = 30_000;
+
+/** No AI options: the server picks the module, model and effort. */
+const NO_AI_OPTIONS: OrphanAiOptions = {};
 
 /** Pairs per accept-bulk request. */
 const BULK_ACCEPT_CHUNK = 50;
@@ -610,12 +621,12 @@ export function useOrphanReview(
   projectId: string,
   opts: {
     aiReviewPatched: boolean;
-    /** The module used when the person picked none; absent leaves it to the server. */
-    defaultAiModuleId?: string;
+    /** Module, model and reasoning effort for every AI draft made here; empty leaves them to the server. */
+    aiOptions?: OrphanAiOptions;
   },
 ): OrphanReviewState {
   const { aiReviewPatched } = opts;
-  const defaultAiModuleId = opts.defaultAiModuleId;
+  const aiOptions = opts.aiOptions ?? NO_AI_OPTIONS;
   const { t } = useTranslation('orphans');
 
   const [review, setReview] = useState<OrphanReviewResponse | null>(null);
@@ -628,7 +639,6 @@ export function useOrphanReview(
   const [draftTargets, setDraftTargets] = useState<Record<string, string>>({});
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [orphanWinsDefault, setOrphanWinsDefault] = useState(false);
-  const [aiOptions, setAiOptions] = useState<OrphanAiOptions>({});
   const [query, setQuery] = useState('');
   const [handled, setHandled] = useState(0);
 
@@ -686,10 +696,7 @@ export function useOrphanReview(
       useOrphanFor: orphanTextFor,
       discardedDrafts,
       orphanWinsDefault,
-      aiOptions:
-        aiOptions.moduleId === undefined && defaultAiModuleId !== undefined
-          ? { ...aiOptions, moduleId: defaultAiModuleId }
-          : aiOptions,
+      aiOptions,
       aiReviewPatched,
       picked,
       draftTargets,
@@ -1332,26 +1339,115 @@ export function useOrphanReview(
   // Draft runs are watched through the shared run list, as other runs are:
   // while a row is generating the list is polled, and once a run ends the
   // pairs it drafted load their proposals again.
+  // The last failure message, so runs that fail alike one after another say it once.
+  const lastFailure = useRef<{ message: string; at: number } | null>(null);
+  /**
+   * Says why these ended draft runs left drafts unmade: one message for them
+   * all. Their errors are read from the run list: a run's end can arrive as a
+   * live update, which carries no errors.
+   */
+  const reportDraftFailures = useCallback(
+    async (pid: string, runIds: string[]) => {
+      let runs: RunStatus[];
+      try {
+        runs = await apiRequest<RunStatus[]>(`/projects/${pid}/runs`);
+      } catch {
+        runs = useRunStore.getState().runs;
+      }
+      if (!isCurrent(pid)) return;
+      const ended = runs.filter((run) => runIds.includes(run.runId));
+      const reason = ended.flatMap((run) => run.errors ?? []).find((e) => e.message)?.message;
+      // A run that made none of its drafts points at the module; one that made
+      // some had trouble with some texts.
+      const none = ended.length > 0 && ended.every((run) => run.completed === 0);
+      const tr = tRef.current;
+      let message: string;
+      if (none) {
+        message =
+          reason === undefined
+            ? tr('toast.draftsFailed')
+            : tr('toast.draftsFailedReason', { reason });
+      } else {
+        message =
+          reason === undefined
+            ? tr('toast.draftsPartlyFailed')
+            : tr('toast.draftsPartlyFailedReason', { reason });
+      }
+      const now = Date.now();
+      const last = lastFailure.current;
+      if (last !== null && last.message === message && now - last.at < SAME_FAILURE_MS) return;
+      lastFailure.current = { message, at: now };
+      toast.error(message);
+    },
+    [isCurrent],
+  );
+
   const startPolling = useRunStore((s) => s.startPolling);
+  const cancelRun = useRunStore((s) => s.cancelRun);
   const draftRuns = useMemo(() => generatingRuns(review?.pairs ?? []), [review]);
   const settledRuns = useRef(new Set<string>());
   useEffect(() => {
     if (draftRuns.size === 0) return;
     startPolling(projectId);
     const check = (runs: RunStatus[]) => {
+      const failed: string[] = [];
       for (const [runId, orphanIds] of draftRuns) {
         if (settledRuns.current.has(runId)) continue;
         const run = runs.find((r) => r.runId === runId);
         if (!run || isRunActive(run)) continue;
         settledRuns.current.add(runId);
+        // A run that ended without some of its drafts says why, instead of the
+        // rows quietly going back to their proposals. A stopped run needs no
+        // word, and a failed one the run list already reports.
+        if (
+          run.failed > 0 &&
+          run.status !== RunStatusCode.Cancelled &&
+          run.status !== RunStatusCode.Failed
+        ) {
+          failed.push(runId);
+        }
         void refreshPairs(projectId, orphanIds);
       }
+      if (failed.length > 0) void reportDraftFailures(projectId, failed);
     };
     const unsubscribe = useRunStore.subscribe((s) => check(s.runs));
     // A run that ended before this subscription is caught on the next tick.
     void Promise.resolve().then(() => check(useRunStore.getState().runs));
     return unsubscribe;
-  }, [draftRuns, projectId, refreshPairs, startPolling]);
+  }, [draftRuns, projectId, refreshPairs, reportDraftFailures, startPolling]);
+
+  const stopDrafts = useCallback(
+    async (orphanId: string) => {
+      const now = live.current;
+      if (!now) return;
+      const pid = now.projectId;
+      const pair = now.review?.pairs.find((p) => p.orphan.id === orphanId);
+      const runIds = new Set<string>();
+      for (const proposal of pair?.proposals ?? []) {
+        if (proposal.aiDraft?.state === 'generating') runIds.add(proposal.aiDraft.runId);
+      }
+      try {
+        // The run watcher above loads the rows again once each run has stopped.
+        await Promise.all([...runIds].map((runId) => cancelRun(pid, runId)));
+      } catch (err) {
+        if (isCurrent(pid)) toast.error(errorMessage(err, tRef.current('toast.stopDraftsError')));
+      }
+    },
+    [cancelRun, isCurrent],
+  );
+
+  const draftRunOrphanCount = useCallback(
+    (orphanId: string) => {
+      const runIds = new Set<string>();
+      for (const [runId, orphanIds] of draftRuns) {
+        if (orphanIds.includes(orphanId)) runIds.add(runId);
+      }
+      const orphans = new Set<string>();
+      for (const runId of runIds) for (const id of draftRuns.get(runId) ?? []) orphans.add(id);
+      return orphans.size;
+    },
+    [draftRuns],
+  );
 
   const selectStep = useCallback((step: 1 | -1) => {
     const now = live.current;
@@ -1430,8 +1526,8 @@ export function useOrphanReview(
     discardDraft,
     orphanWinsDefault,
     setOrphanWinsDefault,
-    aiOptions,
-    setAiOptions,
+    stopDrafts,
+    draftRunOrphanCount,
     decisionsFor,
     draftLanguagesFor,
     accept,

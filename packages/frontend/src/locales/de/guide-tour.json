@@ -570,6 +570,11 @@
       "what": "„Zuordnung annehmen“ überträgt die Übersetzungen einer Waise auf den Zieleintrag: Geänderte Zahlen werden direkt angepasst, und für die Sprachen, in denen das falsch sein könnte, schreibt „Mit KI erstellen“ Entwürfe, die du vor dem Annehmen prüfst. „Waise löschen“ entfernt sie endgültig.",
       "why": "Nimm die Zuordnung an, wenn es den Text in anderer Form noch gibt; lösche die Waise, wenn er wirklich weg ist. Bis du annimmst, ändert sich nichts."
     },
+    "ai-options": {
+      "title": "Die KI wählen",
+      "what": "„KI-Optionen“ nennt Modul und Modell, die hier die KI-Entwürfe schreiben. Wählst du ein anderes, bleibt es für dieses Projekt gespeichert. Während Entwürfe erstellt werden, beendet „Entwurf stoppen“ sie, und schlagen Entwürfe fehl, sagt eine Meldung, warum.",
+      "why": "Wähle ein Modul mit funktionierendem Schlüssel: Ein Modul, das nicht antwortet, lässt die Entwürfe warten."
+    },
     "actions": {
       "simulate": "Übungswaise erstellen",
       "explainOnly": "Nur erklären",

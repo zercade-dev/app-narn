@@ -570,6 +570,11 @@
       "what": "“Terima” memindahkan terjemahan entri yatim ke entri tujuan: angka yang berubah langsung diganti, dan untuk bahasa yang bisa keliru karenanya, “Buat dengan AI” menulis draf yang Anda periksa sebelum menerima. “Hapus entri yatim” menghapusnya selamanya.",
       "why": "Terima jika teksnya masih ada dalam bentuk lain; hapus jika memang sudah tidak ada. Tidak ada yang berubah sampai Anda menerimanya."
     },
+    "ai-options": {
+      "title": "Pilih AI",
+      "what": "“Opsi AI” menampilkan modul dan model yang menulis draf AI di sini. Jika Anda memilih yang lain, pilihan itu disimpan untuk proyek ini. Selama draf dibuat, “Hentikan draf” menghentikannya, dan jika draf gagal, sebuah pesan menjelaskan alasannya.",
+      "why": "Pilih modul yang kuncinya berfungsi: modul yang tidak menjawab membuat draf terus menunggu."
+    },
     "actions": {
       "simulate": "Buat entri yatim latihan",
       "explainOnly": "Jelaskan saja",
