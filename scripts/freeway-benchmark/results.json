@@ -1001,14 +1001,14 @@
       ]
     },
     "google::gemini-3-flash-preview::zh-hant": {
-      "ts": 1787405385704,
+      "ts": 1797073967508,
       "corpusVersion": "19e51b47",
       "judgeModel": "gemma-4-31b-it",
       "strings": 24,
       "requests": 2,
       "parseFailures": 0,
-      "mechPassRate": 0.96,
-      "meanScore": 99,
+      "mechPassRate": 1,
+      "meanScore": 100,
       "wrongLanguageCount": 0,
       "perStringScores": [
         100,
@@ -1034,7 +1034,7 @@
         100,
         100,
         100,
-        80
+        90
       ]
     },
     "google::gemini-3.1-flash-lite::de": {
@@ -1519,13 +1519,13 @@
       ]
     },
     "google::gemini-3.1-flash-lite::zh-hant": {
-      "ts": 1787414261686,
+      "ts": 1797075123282,
       "corpusVersion": "19e51b47",
       "judgeModel": "gemma-4-31b-it",
       "strings": 24,
       "requests": 2,
       "parseFailures": 0,
-      "mechPassRate": 0.96,
+      "mechPassRate": 0.92,
       "meanScore": 98,
       "wrongLanguageCount": 0,
       "perStringScores": [
@@ -1538,13 +1538,7 @@
         100,
         100,
         100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        88,
-        100,
+        60,
         100,
         100,
         100,
@@ -1552,7 +1546,13 @@
         100,
         100,
         100,
-        75
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ]
     },
     "google::gemini-3.5-flash-lite::de": {
@@ -2037,15 +2037,15 @@
       ]
     },
     "google::gemini-3.5-flash-lite::zh-hant": {
-      "ts": 1797027954352,
+      "ts": 1797075587286,
       "corpusVersion": "19e51b47",
       "judgeModel": "gemma-4-31b-it",
       "strings": 24,
       "requests": 2,
       "parseFailures": 0,
-      "mechPassRate": 0.92,
-      "meanScore": 55,
-      "wrongLanguageCount": 12,
+      "mechPassRate": 1,
+      "meanScore": 100,
+      "wrongLanguageCount": 0,
       "perStringScores": [
         100,
         100,
@@ -2059,18 +2059,18 @@
         100,
         100,
         100,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ]
     },
     "google::gemini-3.5-flash::de": {
@@ -2555,7 +2555,7 @@
       ]
     },
     "google::gemini-3.5-flash::zh-hant": {
-      "ts": 1787411498367,
+      "ts": 1797074642005,
       "corpusVersion": "19e51b47",
       "judgeModel": "gemma-4-31b-it",
       "strings": 24,
@@ -3073,7 +3073,7 @@
       ]
     },
     "google::gemini-3.6-flash::zh-hant": {
-      "ts": 1787408621690,
+      "ts": 1797074387430,
       "corpusVersion": "19e51b47",
       "judgeModel": "gemma-4-31b-it",
       "strings": 24,
@@ -3591,7 +3591,7 @@
       ]
     },
     "google::gemini-flash-latest::zh-hant": {
-      "ts": 1787391286877,
+      "ts": 1797072782655,
       "corpusVersion": "19e51b47",
       "judgeModel": "gemma-4-31b-it",
       "strings": 24,
@@ -4097,14 +4097,14 @@
       ]
     },
     "google::gemini-flash-lite-latest::zh-hant": {
-      "ts": 1787393972817,
+      "ts": 1797073037731,
       "corpusVersion": "19e51b47",
       "judgeModel": "gemma-4-31b-it",
       "strings": 24,
       "requests": 2,
       "parseFailures": 0,
       "mechPassRate": 1,
-      "meanScore": 99,
+      "meanScore": 100,
       "wrongLanguageCount": 0,
       "perStringScores": [
         100,
@@ -4126,8 +4126,8 @@
         100,
         100,
         100,
+        88,
         100,
-        65,
         100,
         100,
         100
@@ -5133,7 +5133,7 @@
       ]
     },
     "google::gemma-4-31b-it::zh-hant": {
-      "ts": 1787396718365,
+      "ts": 1797073460612,
       "corpusVersion": "19e51b47",
       "judgeModel": "gemma-4-31b-it",
       "strings": 24,

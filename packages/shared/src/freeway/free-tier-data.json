@@ -91,7 +91,7 @@
             "tr": 95,
             "vi": 100,
             "zh-hans": 100,
-            "zh-hant": 99
+            "zh-hant": 100
           },
           "langPassPriors": {
             "de": 0.88,
@@ -248,7 +248,7 @@
             "tr": 98,
             "vi": 99,
             "zh-hans": 100,
-            "zh-hant": 99
+            "zh-hant": 100
           },
           "langPassPriors": {
             "de": 1,
@@ -264,7 +264,7 @@
             "tr": 0.96,
             "vi": 0.96,
             "zh-hans": 1,
-            "zh-hant": 0.96
+            "zh-hant": 1
           },
           "speedMsPerString": 1354
         },
@@ -420,57 +420,9 @@
             "tr": 0.96,
             "vi": 0.92,
             "zh-hans": 0.96,
-            "zh-hant": 0.96
-          },
-          "speedMsPerString": 232
-        },
-        {
-          "id": "gemini-3.5-flash-lite",
-          "qualityTier": 2,
-          "useStructuredOutput": true,
-          "maxBatch": 20,
-          "charBudget": 8000,
-          "batchCeiling": 40,
-          "contextLength": 1048576,
-          "limits": [
-            { "window": "rpm", "limit": 15 },
-            { "window": "tpm", "limit": 250000 },
-            { "window": "rpd", "limit": 500 }
-          ],
-          "langScores": {
-            "de": 99,
-            "es": 97,
-            "fr": 94,
-            "id": 95,
-            "it": 96,
-            "ja": 100,
-            "ko": 100,
-            "pt-br": 99,
-            "ru": 97,
-            "th": 99,
-            "tr": 97,
-            "vi": 98,
-            "zh-hans": 100,
-            "zh-hant": 55
-          },
-          "langPassPriors": {
-            "de": 0.83,
-            "es": 0.96,
-            "fr": 0.96,
-            "id": 0.96,
-            "it": 0.83,
-            "ja": 1,
-            "ko": 1,
-            "pt-br": 1,
-            "ru": 0.92,
-            "th": 0.83,
-            "tr": 1,
-            "vi": 1,
-            "zh-hans": 1,
             "zh-hant": 0.92
           },
-          "speedMsPerString": 139,
-          "blockedLanguages": ["zh-hant"]
+          "speedMsPerString": 232
         }
       ]
     },
