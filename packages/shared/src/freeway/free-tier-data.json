@@ -437,9 +437,40 @@
             { "window": "tpm", "limit": 250000 },
             { "window": "rpd", "limit": 500 }
           ],
-          "langScores": { "es": 99, "fr": 98, "id": 97, "th": 96 },
-          "langPassPriors": { "es": 0.92, "fr": 0.96, "id": 1, "th": 0.96 },
-          "speedMsPerString": 139
+          "langScores": {
+            "de": 99,
+            "es": 97,
+            "fr": 94,
+            "id": 95,
+            "it": 96,
+            "ja": 100,
+            "ko": 100,
+            "pt-br": 99,
+            "ru": 97,
+            "th": 99,
+            "tr": 97,
+            "vi": 98,
+            "zh-hans": 100,
+            "zh-hant": 55
+          },
+          "langPassPriors": {
+            "de": 0.83,
+            "es": 0.96,
+            "fr": 0.96,
+            "id": 0.96,
+            "it": 0.83,
+            "ja": 1,
+            "ko": 1,
+            "pt-br": 1,
+            "ru": 0.92,
+            "th": 0.83,
+            "tr": 1,
+            "vi": 1,
+            "zh-hans": 1,
+            "zh-hant": 0.92
+          },
+          "speedMsPerString": 139,
+          "blockedLanguages": ["zh-hant"]
         }
       ]
     },
