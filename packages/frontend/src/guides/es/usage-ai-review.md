@@ -23,4 +23,4 @@ La pestaña **Revisión IA del original** comprueba el **propio texto de origen*
 
 ## Revisión manual
 
-La pestaña **Revisión manual** es una cola de revisión humana. Las traducciones marcadas como **Necesita revisión** (o **Marcadas**) aparecen aquí, donde puedes **Aprobar**, **Editar**, **Marcar**, **Retraducir** o pedir una **traducción inversa** al original como referencia. Los atajos de teclado lo agilizan: `↑`/`↓` para moverte, `a` para aprobar, `e` para editar.
+La pestaña **Revisión manual** es una cola de revisión humana. Las traducciones marcadas como **Necesita revisión** (o **Marcadas**) aparecen aquí, donde puedes **Aprobar**, **Editar**, **Marcar**, **Retraducir** o pedir una **traducción inversa** al original como referencia. Los atajos de teclado lo agilizan: `↑`/`↓` para moverte, `a` para aprobar, `e` para editar. Tres vistas cambian la cola: **Por revisar**, **De huérfanas** (las traducciones que vienen de la pestaña **Huérfanas**, parte de **Por revisar**) y **Marcadas**.

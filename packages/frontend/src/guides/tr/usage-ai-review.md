@@ -23,4 +23,4 @@ Otomatik LQA denetimlerinin ötesinde, uygulama içeriğinizi incelemek için bi
 
 ## Elle inceleme
 
-**Elle inceleme** sekmesi, insan gözüyle yapılan bir inceleme kuyruğudur. **İnceleme gerekli** (veya **Ayrılanlar**) olarak işaretlenen çeviriler burada görünür; burada **Onayla**, **Düzenle**, **Ayır**, **Yeniden çevir** düğmelerini kullanabilir ya da referans olarak kaynağa bir **geri çeviri** isteyebilirsiniz. Klavye kısayolları işi hızlandırır: gezinmek için `↑`/`↓`, onaylamak için `a`, düzenlemek için `e`.
+**Elle inceleme** sekmesi, insan gözüyle yapılan bir inceleme kuyruğudur. **İnceleme gerekli** (veya **Ayrılanlar**) olarak işaretlenen çeviriler burada görünür; burada **Onayla**, **Düzenle**, **Ayır**, **Yeniden çevir** düğmelerini kullanabilir ya da referans olarak kaynağa bir **geri çeviri** isteyebilirsiniz. Klavye kısayolları işi hızlandırır: gezinmek için `↑`/`↓`, onaylamak için `a`, düzenlemek için `e`. Kuyruk üç görünüm arasında geçiş yapar: **İnceleme gerekli**, **Yetimlerden** (**Yetimler** sekmesinden gelen çeviriler; **İnceleme gerekli**'nin bir parçasıdır) ve **Ayrılanlar**.
