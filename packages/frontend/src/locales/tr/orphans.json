@@ -47,7 +47,7 @@
   "settings": {
     "label": "İnceleme ayarları",
     "aiReviewPatchedHint": "Kabul ettikten sonra yapay zekâ incelemesi, sayıları değiştirilen metinleri denetler",
-    "draftsToReviewHint": "Kabul edilen yapay zekâ taslakları inceleme gerekli olarak işaretli kalır ve Elle inceleme sekmesinde Yetimlerden altında listelenir",
+    "draftsToReviewHint": "Kabul edilen yapay zekâ taslakları inceleme gerekli olarak işaretli kalır ve Elle inceleme sekmesinde “Yetimlerden” başlığı altında listelenir",
     "orphanWinsHint": "İçe aktarmadan korunan satırlarda bunun yerine eski çeviriyle (güncellenmiş) başla"
   },
   "notPaired_one": "{{count}} yetim henüz eşlenmedi: tek seferde işlenemeyecek kadar çok, ya da bu veritabanında metin benzerliği kullanılamıyor. Hedeflerini elle seçin veya diğerlerini ele aldıktan sonra geri gelin.",

@@ -47,7 +47,7 @@
   "settings": {
     "label": "Configurações da revisão",
     "aiReviewPatchedHint": "Depois de aceitar, uma revisão por IA verifica os textos cujos números foram trocados",
-    "draftsToReviewHint": "Os rascunhos de IA aceitos continuam sinalizados como precisa de revisão e aparecem em De órfãos, na aba Revisão manual",
+    "draftsToReviewHint": "Os rascunhos de IA aceitos continuam precisando de revisão e aparecem em De órfãos, na aba Revisão manual",
     "orphanWinsHint": "Nas linhas mantidas da importação, começar pela tradução antiga (atualizada)"
   },
   "notPaired_one": "{{count}} órfão ainda não foi pareado: muitos para uma única passada, ou a similaridade de texto não está disponível neste banco de dados. Escolha o destino manualmente ou volte depois de resolver os outros.",

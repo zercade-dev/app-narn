@@ -87,7 +87,7 @@
   "emptyFlaggedTitle": "Nessuna traduzione contrassegnata",
   "emptyFlaggedHint": "Le traduzioni che metti da parte con Contrassegna compariranno qui.",
   "emptyFromOrphansTitle": "Nessuna traduzione dalle orfane da revisionare",
-  "emptyFromOrphansHint": "Le traduzioni accettate nella scheda Orfane e contrassegnate per la revisione compariranno qui.",
+  "emptyFromOrphansHint": "Le traduzioni accettate nella scheda Orfane e inviate alla revisione compariranno qui.",
   "filterNeedsReview": "Da revisionare",
   "filterFromOrphans": "Dalle orfane",
   "fromOrphanBadge": "Da orfana",

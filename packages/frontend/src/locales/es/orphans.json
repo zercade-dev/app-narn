@@ -47,7 +47,7 @@
   "settings": {
     "label": "Ajustes de la revisión",
     "aiReviewPatchedHint": "Tras aceptar, una revisión IA comprueba los textos cuyos números se cambiaron",
-    "draftsToReviewHint": "Los borradores de IA aceptados quedan marcados como necesita revisión y aparecen en De huérfanas, en la pestaña Revisión manual",
+    "draftsToReviewHint": "Los borradores de IA aceptados quedan por revisar y aparecen en De huérfanas, en la pestaña Revisión manual",
     "orphanWinsHint": "En las filas conservadas de la importación, empezar por la traducción antigua (actualizada)"
   },
   "notPaired_one": "{{count}} huérfana aún no se ha emparejado: demasiadas para una sola pasada, o la similitud de texto no está disponible en esta base de datos. Elige su destino a mano o vuelve después de resolver las demás.",

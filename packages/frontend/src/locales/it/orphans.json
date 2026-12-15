@@ -47,7 +47,7 @@
   "settings": {
     "label": "Impostazioni della revisione",
     "aiReviewPatchedHint": "Dopo l'accettazione, una revisione IA controlla i testi con i numeri sostituiti",
-    "draftsToReviewHint": "Le bozze IA accettate restano contrassegnate come da revisionare e compaiono in Dalle orfane, nella scheda Revisione manuale",
+    "draftsToReviewHint": "Le bozze IA accettate restano da revisionare e compaiono in Dalle orfane, nella scheda Revisione manuale",
     "orphanWinsHint": "Nelle righe mantenute dall'importazione, parti invece dalla traduzione precedente (aggiornata)"
   },
   "notPaired_one": "{{count}} orfana non è ancora stata abbinata: troppe per un solo passaggio, oppure la similarità del testo non è disponibile su questo database. Scegli la destinazione a mano o torna dopo aver gestito le altre.",

@@ -87,7 +87,7 @@
   "emptyFlaggedTitle": "Aucune traduction signalée",
   "emptyFlaggedHint": "Les traductions que vous mettez de côté avec Signaler apparaîtront ici.",
   "emptyFromOrphansTitle": "Aucune traduction d’orphelins à réviser",
-  "emptyFromOrphansHint": "Les traductions acceptées dans l’onglet Orphelins et signalées pour révision apparaîtront ici.",
+  "emptyFromOrphansHint": "Les traductions acceptées dans l’onglet Orphelins et envoyées en révision apparaîtront ici.",
   "filterNeedsReview": "À réviser",
   "filterFromOrphans": "Des orphelins",
   "fromOrphanBadge": "D’un orphelin",
