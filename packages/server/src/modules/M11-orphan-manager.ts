@@ -416,11 +416,11 @@ export class OrphanManager {
    *   marked for review and tagged as from an orphan when `draftsToReview`
    *   is set (it is not flagged otherwise, unless it rewrote too much); a
    *   draft that changed or went stale since the review loaded throws
-   *   `OrphanReviewStaleError`. An unedited text equal to a ready stored
-   *   draft is that draft, whatever the request says of it. Any other
-   *   unedited text must be what the review proposes for the row, a patch or
-   *   a carried text, or the base's own text; one that is not is saved as an
-   *   edited text. The orphan's prior versions, and its text when the
+   *   `OrphanReviewStaleError`. An unedited text sent without provenance
+   *   that the review proposes for the row, a patch or a carried text, or
+   *   that is the base's own text, is neither edited nor a draft. Any other
+   *   one equal to a ready stored draft is that draft, whatever the request
+   *   says of it; one that is not is saved as an edited text. The orphan's prior versions, and its text when the
    *   accepted text differs, are added to the target's history.
    * - `ai` writes the orphan's text, or its `draft`, flagged for review and
    *   tagged as from an orphan, so a
@@ -543,13 +543,14 @@ export class OrphanManager {
               );
             }
           } else if (!edited && decision.text !== base.text) {
-            const stored = currentDraft(orphan, target, lang);
-            if (stored?.state === 'ready' && stored.text === decision.text) {
-              draft = stored;
-            } else {
-              edited = !textsWithVerdict(await proposalFor(lang), ['patched', 'carried']).has(
-                decision.text,
-              );
+            const proposed = textsWithVerdict(await proposalFor(lang), ['patched', 'carried']);
+            if (!proposed.has(decision.text)) {
+              const stored = currentDraft(orphan, target, lang);
+              if (stored?.state === 'ready' && stored.text === decision.text) {
+                draft = stored;
+              } else {
+                edited = true;
+              }
             }
           }
           translations[lang] = draft

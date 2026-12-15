@@ -597,6 +597,7 @@ export function ComparisonTab({
               moduleId: 'manual',
               timestamp: Date.now(),
               needsReview: Boolean(text),
+              ...(prior?.reviewSource ? { reviewSource: prior.reviewSource } : {}),
             },
           },
         });
@@ -628,6 +629,9 @@ export function ComparisonTab({
   const handleRestoreVersion = useCallback(
     async (version: { text: string; moduleId: string; timestamp: number }): Promise<void> => {
       if (!undoTarget) return;
+      const prior = entries.find((e) => e.id === undoTarget.entryId)?.translations[
+        undoTarget.language
+      ];
       try {
         await updateEntry(projectId, undoTarget.entryId, {
           translations: {
@@ -637,6 +641,7 @@ export function ComparisonTab({
               moduleId: 'manual',
               timestamp: Date.now(),
               needsReview: true,
+              ...(prior?.reviewSource ? { reviewSource: prior.reviewSource } : {}),
             },
           },
         });
@@ -646,7 +651,7 @@ export function ComparisonTab({
         throw err;
       }
     },
-    [projectId, undoTarget, updateEntry, t],
+    [projectId, undoTarget, updateEntry, entries, t],
   );
 
   const handleRetranslate = useCallback(
