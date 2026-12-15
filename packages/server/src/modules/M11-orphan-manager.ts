@@ -420,8 +420,9 @@ export class OrphanManager {
    *   that the review proposes for the row, a patch or a carried text, or
    *   that is the base's own text, is neither edited nor a draft. Any other
    *   one equal to a ready stored draft is that draft, whatever the request
-   *   says of it; one that is not is saved as an edited text. The orphan's prior versions, and its text when the
-   *   accepted text differs, are added to the target's history.
+   *   says of it; one that is not is saved as an edited text. The orphan's
+   *   prior versions, and its text when the accepted text differs, are added
+   *   to the target's history.
    * - `ai` writes the orphan's text, or its `draft`, flagged for review and
    *   tagged as from an orphan, so a
    *   reviewed record drops to translated because its source changed: no AI

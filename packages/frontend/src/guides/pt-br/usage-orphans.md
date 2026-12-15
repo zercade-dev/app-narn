@@ -48,6 +48,6 @@ A IA mantém a redação e o tom da tradução existente e muda só o que o novo
 2. Comece por **Apenas números**: confira um ou dois pareamentos e depois use **Aceitar todas as mudanças de números**.
 3. Passe por **Texto alterado**: confira se cada órfão está pareado com a entrada certa, use **trocar** se não estiver e depois **Gerar com IA**, confira os rascunhos e **Aceitar**.
 4. Em **Sem correspondência**, escolha uma entrada com **trocar** quando o texto ainda existir de outra forma, e remova o resto com **Excluir todos sem correspondência**.
-5. Confira os rascunhos de IA aceitos e as traduções transferidas com a marcação precisa de revisão em **Revisão manual**, em **De órfãos**.
+5. Confira os rascunhos de IA aceitos e as traduções transferidas que ainda precisam de revisão em **Revisão manual**, em **De órfãos**.
 
 Quando a fila está vazia, toda entrada importada corresponde ao projeto atual — nada está órfão.
