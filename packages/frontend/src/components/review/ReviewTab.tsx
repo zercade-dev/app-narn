@@ -10,6 +10,7 @@ import {
   Loader2,
   Pencil,
   RefreshCw,
+  Unlink,
 } from 'lucide-react';
 import { RunStatusCode, type Glossary, type TranslationRecord } from '@zercade-dev/narn-shared';
 import { apiRequest, ApiError } from '../../hooks/use-api.js';
@@ -54,6 +55,8 @@ import {
   type ReviewItem,
 } from './review-tab-types.js';
 import { originLabel } from '@/lib/translation-origin';
+
+type ReviewFilter = 'needsReview' | 'fromOrphans' | 'flagged';
 
 interface ReviewTabProps {
   projectId: string;
@@ -186,9 +189,10 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   const { glossaries, loading: glossariesLoading } = useFullGlossaries(projectId);
 
   // Which slice of the queue to show: translations still awaiting review
-  // (needsReview === true), or ones the reviewer set aside via Flag
+  // (needsReview === true), the subset of those accepted from the Orphans tab
+  // (reviewSource === 'orphan'), or ones the reviewer set aside via Flag
   // (status === 'flagged', needsReview cleared).
-  const [filter, setFilter] = useState<'needsReview' | 'flagged'>('needsReview');
+  const [filter, setFilter] = useState<ReviewFilter>('needsReview');
 
   // (entry, language) keys approved this session but not yet confirmed by the
   // store refresh. Approving drops the card optimistically (smoother review);
@@ -214,7 +218,11 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
         // Hide cards approved optimistically until the store catches up.
         if (optimisticApproved.has(itemKey(entry.id, language))) continue;
         const match =
-          filter === 'needsReview' ? record.needsReview === true : record.status === 'flagged';
+          filter === 'needsReview'
+            ? record.needsReview === true
+            : filter === 'fromOrphans'
+              ? record.needsReview === true && record.reviewSource === 'orphan'
+              : record.status === 'flagged';
         if (!match) continue;
         let queue = map.get(language);
         if (!queue) {
@@ -344,7 +352,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   }, []);
 
   // Switching the filter restarts the queue from the top of the new slice.
-  const selectFilter = useCallback((next: 'needsReview' | 'flagged') => {
+  const selectFilter = useCallback((next: ReviewFilter) => {
     setFilter(next);
     setIndex(0);
   }, []);
@@ -732,10 +740,10 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
               </SelectContent>
             </Select>
           )}
-          {/* Filter: needs-review queue vs flagged-aside translations. Styled as
-              a segmented toggle (a bordered track with one raised, highlighted
-              segment) so it reads as a single two-state switch rather than two
-              independent action buttons. */}
+          {/* Filter: needs-review queue, the orphan-sourced subset of it, or
+              flagged-aside translations. Styled as a segmented toggle (a
+              bordered track with one raised, highlighted segment) so it reads
+              as a single switch rather than independent action buttons. */}
           <div
             className="inline-flex items-center gap-0.5 rounded-md border border-input bg-muted/50 p-0.5"
             role="group"
@@ -757,6 +765,22 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
             >
               <Check className="size-4" aria-hidden />
               {t('filterNeedsReview')}
+            </button>
+            <button
+              type="button"
+              onClick={() => selectFilter('fromOrphans')}
+              aria-pressed={filter === 'fromOrphans'}
+              data-testid="review-filter-from-orphans"
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-sm font-medium transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                filter === 'fromOrphans'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <Unlink className="size-4" aria-hidden />
+              {t('filterFromOrphans')}
             </button>
             <button
               type="button"
@@ -837,10 +861,18 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
             <Check className="size-8 text-status-pass" aria-hidden />
           )}
           <p className="text-sm font-medium">
-            {filter === 'flagged' ? t('emptyFlaggedTitle') : t('emptyTitle')}
+            {filter === 'flagged'
+              ? t('emptyFlaggedTitle')
+              : filter === 'fromOrphans'
+                ? t('emptyFromOrphansTitle')
+                : t('emptyTitle')}
           </p>
           <p className="text-xs text-muted-foreground">
-            {filter === 'flagged' ? t('emptyFlaggedHint') : t('emptyHint')}
+            {filter === 'flagged'
+              ? t('emptyFlaggedHint')
+              : filter === 'fromOrphans'
+                ? t('emptyFromOrphansHint')
+                : t('emptyHint')}
           </p>
         </div>
       )}
@@ -856,6 +888,11 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
             <Badge data-testid="review-language">
               <LanguageBadgeLabel code={current.language} />
             </Badge>
+            {current.record.reviewSource === 'orphan' && (
+              <Badge variant="outline" data-testid="review-from-orphan">
+                {t('fromOrphanBadge')}
+              </Badge>
+            )}
             <span className="font-mono text-[11px] text-muted-foreground">
               {t('provenance', {
                 module: originLabel(current.record.moduleId, t),
