@@ -66,6 +66,9 @@ export const translationRecordSchema = z.object({
   // Companion ledger key of the serving Freeway bucket (Addendum H), same
   // round-trip-preservation rationale as freewayTier above.
   freewayBucketKey: z.string().optional(),
+  // Where a needsReview record came from; accepted so a client round-trip
+  // keeps the tag, and dropped by the store once the record no longer needs review.
+  reviewSource: z.literal('orphan').optional(),
 });
 
 // For PATCH operations we must not apply defaults, otherwise partial flag

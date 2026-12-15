@@ -94,6 +94,8 @@ function stripPreviousVersions(record: TranslationRecord): TranslationRecord {
  *     status downgrades to 'translated'. Re-flag actions are the only known
  *     producers of the contradiction, and erring toward "needs review" is
  *     fail-safe: a translation gets re-checked, never silently approved.
+ *  C. `reviewSource` only describes a record that needs review, so a record
+ *     whose `needsReview` is not true loses it.
  */
 function normalizeReviewFlags(
   patch: Partial<TranslationRecord> | undefined,
@@ -109,6 +111,10 @@ function normalizeReviewFlags(
   }
   if (result.status === 'reviewed' && result.needsReview === true) {
     result = { ...result, status: 'translated' };
+  }
+  if (result.reviewSource !== undefined && result.needsReview !== true) {
+    result = { ...result };
+    delete result.reviewSource;
   }
   return result;
 }

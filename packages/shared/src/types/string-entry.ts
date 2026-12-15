@@ -51,6 +51,11 @@ export interface TranslationRecord {
   timestamp: number;
   /** True when the translation was produced by the automated tool and awaits human review. */
   needsReview?: boolean;
+  /**
+   * Where a `needsReview` record came from: `'orphan'` for an AI draft or AI
+   * text accepted from an orphan. Only present while `needsReview` is true.
+   */
+  reviewSource?: 'orphan';
   /** Id of the translation run that produced this record (absent for manual/imported edits). */
   runId?: string;
   /**
