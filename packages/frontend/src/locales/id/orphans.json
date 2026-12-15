@@ -17,11 +17,13 @@
     "acceptAllWritesDrafts_other": "menulis {{count}} draf AI",
     "acceptAllCarriedForReview_other": "{{count}} bahasa akan dibawa apa adanya dan ditandai perlu ditinjau",
     "acceptAllPickedDrafts_other": "{{count}} dari draf AI ini ada di baris yang Anda centang, dan menggantikan teks yang angkanya diganti atau dibawa apa adanya.",
+    "acceptAllDraftsToReview_other": "{{count}} draf AI masuk ke tinjauan manual.",
     "deleteUnmatched": "Hapus semua yang tidak cocok ({{count}})",
     "generateAll_other": "Buat draf AI untuk {{count}} entri yatim",
     "generateSelected_other": "Buat draf AI untuk {{count}} entri yatim yang dipilih",
     "generateHint": "Membuat draf untuk baris yang memerlukan AI dan belum punya draf. Tidak ada yang disimpan sampai Anda menerima.",
     "aiReviewPatched": "Tinjauan AI atas terjemahan yang angkanya diganti",
+    "draftsToReview": "Kirim draf AI yang diterima ke tinjauan manual",
     "orphanWins": "Teks entri yatim diutamakan secara default"
   },
   "aiOptions": {
@@ -37,6 +39,7 @@
   "settings": {
     "label": "Pengaturan peninjauan",
     "aiReviewPatchedHint": "Setelah diterima, tinjauan AI memeriksa teks yang angkanya diganti",
+    "draftsToReviewHint": "Draf AI yang diterima tetap ditandai perlu ditinjau dan tercantum di Dari entri yatim pada tab Tinjauan Manual",
     "orphanWinsHint": "Pada baris yang dipertahankan dari impor, mulai dari terjemahan lama (diperbarui)"
   },
   "notPaired_other": "{{count}} entri yatim belum dipasangkan: terlalu banyak untuk satu kali proses, atau kemiripan teks tidak tersedia di database ini. Pilih targetnya secara manual atau kembali setelah menangani yang lain.",

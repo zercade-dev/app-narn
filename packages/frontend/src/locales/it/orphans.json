@@ -22,6 +22,8 @@
     "acceptAllCarriedForReview_other": "{{count}} lingue verranno trasferite e contrassegnate come da revisionare",
     "acceptAllPickedDrafts_one": "{{count}} di queste bozze IA è su una riga che hai selezionato e sostituisce il suo testo adattato o trasferito.",
     "acceptAllPickedDrafts_other": "{{count}} di queste bozze IA sono su righe che hai selezionato e sostituiscono il loro testo adattato o trasferito.",
+    "acceptAllDraftsToReview_one": "{{count}} bozza IA passa alla revisione manuale.",
+    "acceptAllDraftsToReview_other": "{{count}} bozze IA passano alla revisione manuale.",
     "deleteUnmatched": "Elimina le orfane senza corrispondenza ({{count}})",
     "generateAll_one": "Genera bozze IA per {{count}} orfana",
     "generateAll_other": "Genera bozze IA per {{count}} orfane",
@@ -29,6 +31,7 @@
     "generateSelected_other": "Genera bozze IA per {{count}} orfane selezionate",
     "generateHint": "Prepara una bozza per le righe che richiedono l'IA e non ne hanno ancora una. Nulla viene salvato finché non accetti.",
     "aiReviewPatched": "Revisione IA delle traduzioni adattate",
+    "draftsToReview": "Invia le bozze IA accettate alla revisione manuale",
     "orphanWins": "Il testo dell'orfana prevale per impostazione predefinita"
   },
   "aiOptions": {
@@ -44,6 +47,7 @@
   "settings": {
     "label": "Impostazioni della revisione",
     "aiReviewPatchedHint": "Dopo l'accettazione, una revisione IA controlla i testi con i numeri sostituiti",
+    "draftsToReviewHint": "Le bozze IA accettate restano contrassegnate come da revisionare e compaiono in Dalle orfane, nella scheda Revisione manuale",
     "orphanWinsHint": "Nelle righe mantenute dall'importazione, parti invece dalla traduzione precedente (aggiornata)"
   },
   "notPaired_one": "{{count}} orfana non è ancora stata abbinata: troppe per un solo passaggio, oppure la similarità del testo non è disponibile su questo database. Scegli la destinazione a mano o torna dopo aver gestito le altre.",

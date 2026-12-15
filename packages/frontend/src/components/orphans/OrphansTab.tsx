@@ -58,16 +58,20 @@ const OPEN_POPUP = '[role="dialog"], [role="alertdialog"], [role="menu"], [role=
 /**
  * What accepting the whole Numbers only group does: translations patched,
  * AI drafts written, of which `picked` on rows the person asked to draft
- * though they need no AI, and languages carried over marked for review.
+ * though they need no AI, languages carried over marked for review, and
+ * `toReview` drafts that go to manual review: all of them when
+ * `draftsToReview` is on, else those that rewrote too much.
  */
 function numbersOnlyOutcome(
   pairs: OrphanReviewPair[],
   state: OrphanReviewState,
-): { patched: number; drafts: number; picked: number; flagged: number } {
+  draftsToReview: boolean,
+): { patched: number; drafts: number; picked: number; flagged: number; toReview: number } {
   let patched = 0;
   let drafts = 0;
   let picked = 0;
   let flagged = 0;
+  let toReview = 0;
   for (const pair of pairs) {
     const decisions = state.decisionsFor(pair);
     for (const proposal of pair.proposals) {
@@ -75,11 +79,12 @@ function numbersOnlyOutcome(
       if (decision?.kind === 'ai') flagged += 1;
       else if (decision?.kind === 'text' && decision.provenance !== undefined) {
         drafts += 1;
+        if (draftsToReview || proposal.aiDraft?.largeRewrite === true) toReview += 1;
         if (proposal.verdict !== 'ai' && proposal.alternative?.verdict !== 'ai') picked += 1;
       } else if (proposal.verdict === 'patched') patched += 1;
     }
   }
-  return { patched, drafts, picked, flagged };
+  return { patched, drafts, picked, flagged, toReview };
 }
 
 /** A count shown on an icon button, so the button stays small. */
@@ -115,6 +120,8 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
 
   const aiReviewPatched = useUiSettings((s) => s.orphanAiReviewPatched[projectId] ?? false);
   const setAiReviewPatched = useUiSettings((s) => s.setOrphanAiReviewPatched);
+  const draftsToReview = useUiSettings((s) => s.orphanDraftsToReview[projectId] ?? true);
+  const setDraftsToReview = useUiSettings((s) => s.setOrphanDraftsToReview);
   const modules = useModules();
   const configuredModels = useConfiguredModels();
   const freeway = useFreewayStatus();
@@ -168,7 +175,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
     const known = pickedId === FREEWAY_MODULE_ID ? modulesLoaded && freeway.loaded : modulesLoaded;
     return !known || aiModules.some((m) => m.id === pickedId) ? (remembered ?? {}) : {};
   }, [remembered, aiModules, modulesLoaded, freeway.loaded]);
-  const state = useOrphanReview(projectId, { aiReviewPatched, aiOptions });
+  const state = useOrphanReview(projectId, { aiReviewPatched, draftsToReview, aiOptions });
   const { review, loading, selectedId, heldId, practiceId } = state;
   const pairs = useMemo(() => review?.pairs ?? [], [review]);
   const pair = pairs.find((p) => p.orphan.id === selectedId) ?? null;
@@ -197,7 +204,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   const numbersOnly = pairs.filter((p) => p.group === 'numbers-only' && p.orphan.id !== heldId);
   const unmatched = pairs.filter((p) => p.group === 'no-match' && p.orphan.id !== heldId);
   const notPaired = review?.counts.notPaired ?? 0;
-  const outcome = numbersOnlyOutcome(numbersOnly, state);
+  const outcome = numbersOnlyOutcome(numbersOnly, state, draftsToReview);
 
   const moduleNames = useMemo(() => new Map(modules.map((m) => [m.id, m.name])), [modules]);
   const aiModuleId = aiOptions.moduleId ?? realAiModules[0]?.id ?? '';
@@ -274,6 +281,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
 
   const acceptAllHintId = useId();
   const aiReviewHintId = useId();
+  const draftsToReviewHintId = useId();
   const orphanWinsHintId = useId();
   const acceptAllLabel = t('header.acceptAll', { count: numbersOnly.length });
   const bulkDeleteLabel = t('actions.bulkDelete', { count: ticked.size });
@@ -295,6 +303,10 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   const pickedDraftsNote =
     numbersOnly.length > 0 && outcome.picked > 0
       ? t('header.acceptAllPickedDrafts', { count: outcome.picked })
+      : null;
+  const toReviewNote =
+    numbersOnly.length > 0 && outcome.toReview > 0
+      ? t('header.acceptAllDraftsToReview', { count: outcome.toReview })
       : null;
 
   // Generate AI drafts: for the ticked orphans when some are ticked, else for
@@ -375,6 +387,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
                 <span className="font-medium">{acceptAllLabel}</span>
                 {acceptAllHint !== null && <span>{acceptAllHint}</span>}
                 {pickedDraftsNote !== null && <span>{pickedDraftsNote}</span>}
+                {toReviewNote !== null && <span>{toReviewNote}</span>}
               </>
             }
             trigger={
@@ -395,6 +408,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
             <span id={acceptAllHintId} className="sr-only" data-testid="orphans-accept-all-hint">
               {acceptAllHint}
               {pickedDraftsNote !== null && ` ${pickedDraftsNote}`}
+              {toReviewNote !== null && ` ${toReviewNote}`}
             </span>
           )}
           <HeaderButton
@@ -549,6 +563,21 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
               }
             />
             <PopoverContent align="start" className="w-80 space-y-3 p-3">
+              <label className="flex items-start gap-2 text-sm">
+                <Checkbox
+                  className="mt-0.5"
+                  checked={draftsToReview}
+                  onCheckedChange={(on) => setDraftsToReview(projectId, on === true)}
+                  aria-describedby={draftsToReviewHintId}
+                  data-testid="orphans-drafts-to-review"
+                />
+                <span className="flex flex-col gap-0.5">
+                  {t('header.draftsToReview')}
+                  <span id={draftsToReviewHintId} className="text-xs text-muted-foreground">
+                    {t('settings.draftsToReviewHint')}
+                  </span>
+                </span>
+              </label>
               <label className="flex items-start gap-2 text-sm">
                 <Checkbox
                   className="mt-0.5"

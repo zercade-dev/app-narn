@@ -22,6 +22,8 @@
     "acceptAllCarriedForReview_other": "{{count}} idiomas se trasladarán marcados como necesita revisión",
     "acceptAllPickedDrafts_one": "{{count}} de estos borradores de IA está en una fila que marcaste y sustituye su texto ajustado o trasladado.",
     "acceptAllPickedDrafts_other": "{{count}} de estos borradores de IA están en filas que marcaste y sustituyen su texto ajustado o trasladado.",
+    "acceptAllDraftsToReview_one": "{{count}} borrador de IA pasa a revisión manual.",
+    "acceptAllDraftsToReview_other": "{{count}} borradores de IA pasan a revisión manual.",
     "deleteUnmatched": "Eliminar todas sin coincidencia ({{count}})",
     "generateAll_one": "Generar borradores de IA para {{count}} huérfana",
     "generateAll_other": "Generar borradores de IA para {{count}} huérfanas",
@@ -29,6 +31,7 @@
     "generateSelected_other": "Generar borradores de IA para {{count}} huérfanas seleccionadas",
     "generateHint": "Redacta las filas que necesitan IA y aún no tienen borrador. No se guarda nada hasta que aceptes.",
     "aiReviewPatched": "Revisión IA de las traducciones ajustadas",
+    "draftsToReview": "Enviar los borradores de IA aceptados a revisión manual",
     "orphanWins": "El texto de la huérfana prevalece por defecto"
   },
   "aiOptions": {
@@ -44,6 +47,7 @@
   "settings": {
     "label": "Ajustes de la revisión",
     "aiReviewPatchedHint": "Tras aceptar, una revisión IA comprueba los textos cuyos números se cambiaron",
+    "draftsToReviewHint": "Los borradores de IA aceptados quedan marcados como necesita revisión y aparecen en De huérfanas, en la pestaña Revisión manual",
     "orphanWinsHint": "En las filas conservadas de la importación, empezar por la traducción antigua (actualizada)"
   },
   "notPaired_one": "{{count}} huérfana aún no se ha emparejado: demasiadas para una sola pasada, o la similitud de texto no está disponible en esta base de datos. Elige su destino a mano o vuelve después de resolver las demás.",

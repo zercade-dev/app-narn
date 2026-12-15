@@ -51,6 +51,13 @@ interface UiSettingsState {
   orphanAiReviewPatched: Record<string, boolean>;
   setOrphanAiReviewPatched: (projectId: string, on: boolean) => void;
   /**
+   * Per project, whether accepted AI drafts go to the manual review queue
+   * tagged as coming from an orphan. A project not listed reads as on.
+   * Persisted per browser.
+   */
+  orphanDraftsToReview: Record<string, boolean>;
+  setOrphanDraftsToReview: (projectId: string, on: boolean) => void;
+  /**
    * Per project, the module, model and reasoning effort the orphan review
    * drafts with, as the person last picked them. Persisted per browser.
    */
@@ -141,6 +148,9 @@ export const useUiSettings = create<UiSettingsState>()(
       orphanAiReviewPatched: {},
       setOrphanAiReviewPatched: (projectId, on) =>
         set((s) => ({ orphanAiReviewPatched: { ...s.orphanAiReviewPatched, [projectId]: on } })),
+      orphanDraftsToReview: {},
+      setOrphanDraftsToReview: (projectId, on) =>
+        set((s) => ({ orphanDraftsToReview: { ...s.orphanDraftsToReview, [projectId]: on } })),
       orphanAiOptions: {},
       setOrphanAiOptions: (projectId, options) =>
         set((s) => ({ orphanAiOptions: { ...s.orphanAiOptions, [projectId]: options } })),
@@ -184,6 +194,7 @@ export const useUiSettings = create<UiSettingsState>()(
         language: state.language,
         projectIcons: state.projectIcons,
         orphanAiReviewPatched: state.orphanAiReviewPatched,
+        orphanDraftsToReview: state.orphanDraftsToReview,
         orphanAiOptions: state.orphanAiOptions,
         orphanDiffLayout: state.orphanDiffLayout,
         consoleFilter: state.consoleFilter,

@@ -17,11 +17,13 @@
     "acceptAllWritesDrafts_other": "写入 {{count}} 份 AI 草稿",
     "acceptAllCarriedForReview_other": "{{count}} 种语言将原样沿用并标记为待审校",
     "acceptAllPickedDrafts_other": "其中 {{count}} 份 AI 草稿位于你勾选的行，将替换这些行已替换数字或原样沿用的文本。",
+    "acceptAllDraftsToReview_other": "{{count}} 份 AI 草稿将进入人工审校。",
     "deleteUnmatched": "删除所有无匹配项（{{count}}）",
     "generateAll_other": "为 {{count}} 个孤立条目生成 AI 草稿",
     "generateSelected_other": "为选中的 {{count}} 个孤立条目生成 AI 草稿",
     "generateHint": "为需要 AI 且还没有草稿的行生成草稿。在你接受之前，不会保存任何内容。",
     "aiReviewPatched": "AI 审校已替换数字的译文",
+    "draftsToReview": "将已接受的 AI 草稿送入人工审校",
     "orphanWins": "默认以孤立条目的文本为准"
   },
   "aiOptions": {
@@ -37,6 +39,7 @@
   "settings": {
     "label": "审阅设置",
     "aiReviewPatchedHint": "接受后，由 AI 审校已替换数字的文本",
+    "draftsToReviewHint": "已接受的 AI 草稿仍标记为待审校，列在人工审校标签页的“来自孤立条目”下",
     "orphanWinsHint": "在保留导入内容的行中，改为从旧译文（已更新）开始"
   },
   "notPaired_other": "{{count}} 个孤立条目尚未配对：数量过多，无法一次处理，或此数据库不支持文本相似度。请手动选择目标条目，或处理完其他条目后再回来。",

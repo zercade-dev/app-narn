@@ -17,11 +17,13 @@
     "acceptAllWritesDrafts_other": "ghi {{count}} bản nháp AI",
     "acceptAllCarriedForReview_other": "{{count}} ngôn ngữ sẽ được chuyển sang nguyên văn và gắn cờ cần duyệt",
     "acceptAllPickedDrafts_other": "{{count}} bản nháp AI trong số này nằm ở các hàng bạn đã đánh dấu, và thay cho văn bản đã thay số hoặc chuyển sang nguyên văn.",
+    "acceptAllDraftsToReview_other": "{{count}} bản nháp AI sẽ chuyển sang duyệt thủ công.",
     "deleteUnmatched": "Xóa tất cả mục không khớp ({{count}})",
     "generateAll_other": "Tạo bản nháp AI cho {{count}} mục mồ côi",
     "generateSelected_other": "Tạo bản nháp AI cho {{count}} mục mồ côi đã chọn",
     "generateHint": "Soạn nháp cho các hàng cần AI và chưa có bản nháp. Chưa có gì được lưu cho đến khi bạn chấp nhận.",
     "aiReviewPatched": "Rà soát bằng AI các bản dịch đã thay số",
+    "draftsToReview": "Gửi các bản nháp AI đã chấp nhận sang duyệt thủ công",
     "orphanWins": "Mặc định ưu tiên văn bản của mục mồ côi"
   },
   "aiOptions": {
@@ -37,6 +39,7 @@
   "settings": {
     "label": "Cài đặt rà soát",
     "aiReviewPatchedHint": "Sau khi chấp nhận, AI sẽ rà soát các văn bản đã được thay số",
+    "draftsToReviewHint": "Bản nháp AI đã chấp nhận vẫn được gắn cờ cần duyệt và nằm trong Từ mục mồ côi ở tab Duyệt thủ công",
     "orphanWinsHint": "Ở các hàng giữ theo lần nhập, bắt đầu từ bản dịch cũ (đã cập nhật) thay vào đó"
   },
   "notPaired_other": "{{count}} mục mồ côi chưa được ghép cặp: quá nhiều cho một lượt, hoặc cơ sở dữ liệu này không hỗ trợ độ tương đồng văn bản. Hãy tự chọn mục được ghép cho chúng hoặc quay lại sau khi xử lý các mục khác.",

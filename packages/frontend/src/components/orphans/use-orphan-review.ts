@@ -408,14 +408,19 @@ function aiOptionFields(aiOptions: OrphanAiOptions): Pick<OrphanDraftsRequest, '
   return Object.keys(options).length > 0 ? { aiOptions: options } : {};
 }
 
-/** The AI fields of an accept: the options, for the AI review it may start. */
+/**
+ * The AI fields of an accept: the options, for the AI review it may start,
+ * and whether the accepted drafts go to manual review.
+ */
 function aiFields(
   aiOptions: OrphanAiOptions,
   aiReviewPatched: boolean,
-): Pick<OrphanAcceptRequest, 'aiOptions' | 'aiReviewPatched'> {
+  draftsToReview: boolean,
+): Pick<OrphanAcceptRequest, 'aiOptions' | 'aiReviewPatched' | 'draftsToReview'> {
   return {
     ...aiOptionFields(aiOptions),
     ...(aiReviewPatched ? { aiReviewPatched: true } : {}),
+    ...(draftsToReview ? { draftsToReview: true } : {}),
   };
 }
 
@@ -602,6 +607,7 @@ interface Live {
   /** The person's AI options, with the default module when they picked none. */
   aiOptions: OrphanAiOptions;
   aiReviewPatched: boolean;
+  draftsToReview: boolean;
   /** Targets the person picked, by orphan. */
   picked: Record<string, string>;
   /** The target each orphan's drafts were made for. */
@@ -621,11 +627,13 @@ export function useOrphanReview(
   projectId: string,
   opts: {
     aiReviewPatched: boolean;
+    /** Whether accepted AI drafts go to the manual review queue. */
+    draftsToReview: boolean;
     /** Module, model and reasoning effort for every AI draft made here; empty leaves them to the server. */
     aiOptions?: OrphanAiOptions;
   },
 ): OrphanReviewState {
-  const { aiReviewPatched } = opts;
+  const { aiReviewPatched, draftsToReview } = opts;
   const aiOptions = opts.aiOptions ?? NO_AI_OPTIONS;
   const { t } = useTranslation('orphans');
 
@@ -698,6 +706,7 @@ export function useOrphanReview(
       orphanWinsDefault,
       aiOptions,
       aiReviewPatched,
+      draftsToReview,
       picked,
       draftTargets,
     };
@@ -938,7 +947,7 @@ export function useOrphanReview(
       const body: OrphanAcceptRequest = {
         targetId: pair.target.id,
         decisions,
-        ...aiFields(now.aiOptions, now.aiReviewPatched),
+        ...aiFields(now.aiOptions, now.aiReviewPatched, now.draftsToReview),
       };
       const outcome = await takeOutWhile(
         [pair],
@@ -1007,7 +1016,7 @@ export function useOrphanReview(
       for (let start = 0; start < items.length; start += BULK_ACCEPT_CHUNK) {
         const request: OrphanBulkAcceptRequest = {
           items: items.slice(start, start + BULK_ACCEPT_CHUNK),
-          ...aiFields(now.aiOptions, now.aiReviewPatched),
+          ...aiFields(now.aiOptions, now.aiReviewPatched, now.draftsToReview),
         };
         try {
           const result = await apiRequest<OrphanBulkAcceptResult>(
