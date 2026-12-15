@@ -7,6 +7,7 @@ import { useStringStore } from '../../stores/string-store.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import { apiRequest } from '../../hooks/use-api.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
+import { servedBelowTier } from '../../lib/filter-entries.js';
 import { useControlVisible, useEffectiveFilters } from '../../lib/mode-gating.js';
 import { RunFilterSelect } from './RunFilterSelect.js';
 import {
@@ -28,6 +29,7 @@ import {
 
 /** Options for the "served below tier N" threshold select — a tier-1 floor would match nothing (1 is the lowest tier). */
 const FREEWAY_TIER_BELOW_OPTIONS = [2, 3, 4] as const;
+const HIGHEST_TIER_BELOW = Math.max(...FREEWAY_TIER_BELOW_OPTIONS);
 
 export function StringTableFilters() {
   const { t, i18n } = useTranslation(['strings', 'review']);
@@ -99,6 +101,13 @@ export function StringTableFilters() {
     }
     return Array.from(set).sort();
   }, [entries]);
+
+  // With nothing below the top tier, no threshold could match an entry.
+  const hasLowerTier = useMemo(
+    () =>
+      entries.some((e) => e.needsTranslation !== false && servedBelowTier(e, HIGHEST_TIER_BELOW)),
+    [entries],
+  );
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -567,8 +576,10 @@ export function StringTableFilters() {
         {/* "Served below tier N" filter — a standalone control (not nested inside
             the status dropdown above) because its popup content portals to
             document.body, outside the status dropdown's outside-click ref, which
-            would otherwise close the dropdown before onValueChange fires. */}
-        {showFreewayTier && (
+            would otherwise close the dropdown before onValueChange fires.
+            Hidden when no entry could match, but kept while it is on so it can
+            still be turned off here. */}
+        {showFreewayTier && (hasLowerTier || filters.freewayTierBelow !== null) && (
           <div className="flex items-center gap-1.5 text-xs">
             <span className="text-muted-foreground">{t('filters.freewayTierBelow')}</span>
             <Select

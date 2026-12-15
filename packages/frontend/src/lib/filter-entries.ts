@@ -340,6 +340,13 @@ function matchesFlaggedNew(entry: StringEntry, filters: EntryFilters): boolean |
   return entry.flaggedNew === true;
 }
 
+/** True when any language's translation was served by a Freeway model below `tier`. */
+export function servedBelowTier(entry: StringEntry, tier: number): boolean {
+  return Object.values(entry.translations).some(
+    (r) => r.freewayTier !== undefined && r.freewayTier < tier,
+  );
+}
+
 /**
  * `null` when `freewayTierBelow` is inactive (`null`); else true when ANY
  * language's translation record was served by a Freeway model below the
@@ -357,7 +364,5 @@ function matchesFlaggedNew(entry: StringEntry, filters: EntryFilters): boolean |
 function matchesFreewayTier(entry: StringEntry, filters: EntryFilters): boolean | null {
   const threshold = filters.freewayTierBelow;
   if (threshold == null) return null;
-  return Object.values(entry.translations).some(
-    (r) => r.freewayTier !== undefined && r.freewayTier < threshold,
-  );
+  return servedBelowTier(entry, threshold);
 }
