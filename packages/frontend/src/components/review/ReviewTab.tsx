@@ -22,6 +22,7 @@ import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { writableSubset } from '@/lib/collab-locks';
 import { toast } from '@/lib/toast';
 import { cn, errorMessage } from '@/lib/utils';
+import { awaitsOrphanReview } from '@/lib/filter-entries';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import {
@@ -221,7 +222,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
           filter === 'needsReview'
             ? record.needsReview === true
             : filter === 'fromOrphans'
-              ? record.needsReview === true && record.reviewSource === 'orphan'
+              ? awaitsOrphanReview(record)
               : record.status === 'flagged';
         if (!match) continue;
         let queue = map.get(language);

@@ -64,6 +64,7 @@ export const DEFAULT_STRING_FILTERS: EntryFilters = {
   tooLong: false,
   lqaFailed: false,
   needsReview: false,
+  fromOrphans: false,
   sameAsSource: false,
   placeholderMismatch: false,
   flaggedNewOnly: false,

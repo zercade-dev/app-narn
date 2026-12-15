@@ -43,6 +43,7 @@ import {
   PAGE_SIZE_OPTIONS,
   PARSE_CONCURRENCY,
   entryHasEmptyContext,
+  entryFromOrphans,
   entryHasLqaIssue,
   entryNeedsAttention,
   entryNeedsReview,
@@ -187,6 +188,7 @@ export function ComparisonTab({
   const [untranslatedOnly, setUntranslatedOnly] = useState(false);
   const [lqaFilter, setLqaFilter] = useState(false);
   const [needsReviewFilter, setNeedsReviewFilter] = useState(false);
+  const [fromOrphansFilter, setFromOrphansFilter] = useState(false);
   const [emptyContextOnly, setEmptyContextOnly] = useState(false);
   // Transient run-id filter ('' = all runs). Not persisted: a run id is
   // project-scoped and ephemeral.
@@ -325,7 +327,8 @@ export function ComparisonTab({
     if (runIdFilter) {
       base = base.filter((e) => entryMatchesRun(e, runIdFilter));
     }
-    const anyFilterActive = untranslatedOnly || lqaFilter || needsReviewFilter || emptyContextOnly;
+    const anyFilterActive =
+      untranslatedOnly || lqaFilter || needsReviewFilter || fromOrphansFilter || emptyContextOnly;
     const filtered =
       !anyFilterActive || !targetLang
         ? base
@@ -334,6 +337,7 @@ export function ComparisonTab({
               (untranslatedOnly && entryNeedsAttention(e, targetLang)) ||
               (lqaFilter && entryHasLqaIssue(e, targetLang)) ||
               (needsReviewFilter && entryNeedsReview(e, targetLang)) ||
+              (fromOrphansFilter && entryFromOrphans(e, targetLang)) ||
               (emptyContextOnly && entryHasEmptyContext(e)),
           );
     // Display-only re-order applied last so every downstream memo (visible ids,
@@ -346,6 +350,7 @@ export function ComparisonTab({
     untranslatedOnly,
     lqaFilter,
     needsReviewFilter,
+    fromOrphansFilter,
     emptyContextOnly,
     runIdFilter,
     orderMode,
@@ -448,6 +453,7 @@ export function ComparisonTab({
     untranslatedOnly,
     lqaFilter,
     needsReviewFilter,
+    fromOrphansFilter,
     emptyContextOnly,
     runIdFilter,
     pageSize,
@@ -460,6 +466,7 @@ export function ComparisonTab({
     prevPageResetKey.untranslatedOnly !== pageResetKey.untranslatedOnly ||
     prevPageResetKey.lqaFilter !== pageResetKey.lqaFilter ||
     prevPageResetKey.needsReviewFilter !== pageResetKey.needsReviewFilter ||
+    prevPageResetKey.fromOrphansFilter !== pageResetKey.fromOrphansFilter ||
     prevPageResetKey.emptyContextOnly !== pageResetKey.emptyContextOnly ||
     prevPageResetKey.runIdFilter !== pageResetKey.runIdFilter ||
     prevPageResetKey.pageSize !== pageResetKey.pageSize
@@ -995,6 +1002,8 @@ export function ComparisonTab({
         onLqaFilterChange={setLqaFilter}
         needsReviewFilter={needsReviewFilter}
         onNeedsReviewFilterChange={setNeedsReviewFilter}
+        fromOrphansFilter={fromOrphansFilter}
+        onFromOrphansFilterChange={setFromOrphansFilter}
         emptyContextOnly={emptyContextOnly}
         onEmptyContextOnlyChange={setEmptyContextOnly}
         projectId={projectId}

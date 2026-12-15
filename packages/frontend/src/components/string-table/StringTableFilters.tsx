@@ -30,7 +30,7 @@ import {
 const FREEWAY_TIER_BELOW_OPTIONS = [2, 3, 4] as const;
 
 export function StringTableFilters() {
-  const { t, i18n } = useTranslation('strings');
+  const { t, i18n } = useTranslation(['strings', 'review']);
   const lang = i18n.language;
   const storedFilters = useStringStore((s) => s.filters);
   // View-only: in Simple, fields behind hidden controls read as defaults (never written back).
@@ -198,6 +198,7 @@ export function StringTableFilters() {
     filters.overflowOnly,
     filters.tooLong,
     filters.needsReview,
+    filters.fromOrphans,
     filters.sameAsSource,
     filters.placeholderMismatch,
     filters.flaggedNewOnly,
@@ -219,6 +220,7 @@ export function StringTableFilters() {
     filters.tooLong ||
     filters.lqaFailed ||
     filters.needsReview ||
+    filters.fromOrphans ||
     filters.sameAsSource ||
     filters.placeholderMismatch ||
     filters.flaggedNewOnly ||
@@ -452,6 +454,21 @@ export function StringTableFilters() {
                 />
                 {t('filters.needsReview')}
               </label>
+
+              {showExtraStatus && (
+                <label
+                  htmlFor="filter-from-orphans"
+                  className="flex items-center gap-1.5 text-xs py-0.5 cursor-pointer hover:bg-accent rounded-sm px-1"
+                >
+                  <Checkbox
+                    id="filter-from-orphans"
+                    data-testid="filter-from-orphans"
+                    checked={filters.fromOrphans}
+                    onCheckedChange={(v) => setFilter({ fromOrphans: v === true })}
+                  />
+                  {t('review:filterFromOrphans')}
+                </label>
+              )}
 
               {showExtraStatus && (
                 <label
