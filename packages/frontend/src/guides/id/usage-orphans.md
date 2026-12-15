@@ -48,6 +48,6 @@ AI mempertahankan susunan kata dan nada terjemahan yang ada, dan hanya mengubah 
 2. Mulailah dari **Hanya angka**: periksa satu atau dua pasangan, lalu gunakan **Terima semua perubahan angka**.
 3. Telusuri **Teks berubah**: pastikan setiap entri yatim dipasangkan dengan entri yang tepat, gunakan **ganti** jika belum, lalu **Buat dengan AI**, periksa drafnya, dan **Terima**.
 4. Di **Tidak ada kecocokan**, pilih entri dengan **ganti** jika teksnya masih ada dalam bentuk lain, lalu hapus sisanya dengan **Hapus semua yang tidak cocok**.
-5. Periksa terjemahan yang dibawa apa adanya dan draf AI yang diterima di **Tinjauan Manual** pada **Dari entri yatim**.
+5. Periksa draf AI yang diterima dan terjemahan yang dibawa yang ditandai perlu ditinjau di **Tinjauan Manual** pada **Dari entri yatim**.
 
 Ketika antreannya kosong, setiap entri yang diimpor cocok dengan proyek saat ini — tidak ada yang menjadi yatim.

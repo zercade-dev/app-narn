@@ -48,6 +48,6 @@ L’IA garde la formulation et le ton de la traduction existante et ne change qu
 2. Commencez par **Nombres uniquement** : vérifiez un ou deux appariements, puis utilisez **Accepter tous les changements de nombres**.
 3. Parcourez **Texte modifié** : vérifiez que chaque orphelin est apparié à la bonne entrée, utilisez **changer** sinon, puis **Générer avec l’IA**, vérifiez les brouillons et **Accepter**.
 4. Dans **Aucune correspondance**, choisissez une entrée avec **changer** quand le texte existe encore sous une autre forme, et supprimez le reste avec **Supprimer les orphelins sans correspondance**.
-5. Vérifiez les traductions transférées et les brouillons IA acceptés dans **Révision manuelle**, sous **Des orphelins**.
+5. Vérifiez les brouillons IA acceptés et les traductions transférées marquées à réviser, dans **Révision manuelle**, sous **Des orphelins**.
 
 Quand la file est vide, chaque entrée importée correspond au projet actuel — rien n’est orphelin.

@@ -48,6 +48,6 @@ Yapay zekâ, mevcut çevirinin ifadesini ve tonunu korur ve yalnızca yeni kayna
 2. **Yalnızca sayılar** ile başlayın: bir iki eşlemeyi kontrol edin, ardından **Tüm sayı değişikliklerini kabul et** düğmesini kullanın.
 3. **Metin değişti** grubunu gözden geçirin: her yetimin doğru girdiyle eşlendiğini kontrol edin, değilse **değiştir** bağlantısını kullanın, ardından **Yapay zekâ ile oluştur** düğmesine basın, taslakları kontrol edin ve **Kabul et** düğmesine basın.
 4. **Eşleşme yok** grubunda, metin başka bir biçimde hâlâ varsa **değiştir** ile bir girdi seçin, kalanları da **Eşleşmeyenlerin tümünü sil** ile kaldırın.
-5. Olduğu gibi aktarılan çevirileri ve kabul edilen yapay zekâ taslaklarını **Elle inceleme** sekmesinde **Yetimlerden** altında kontrol edin.
+5. Kabul edilen yapay zekâ taslaklarını ve inceleme gerekli olarak işaretlenip aktarılan çevirileri **Elle inceleme** sekmesinde **Yetimlerden** altında kontrol edin.
 
 Kuyruk boş olduğunda, içe aktarılan her girdi geçerli projeyle eşleşir — hiçbir şey yetim değildir.

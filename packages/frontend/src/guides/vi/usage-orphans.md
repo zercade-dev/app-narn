@@ -48,6 +48,6 @@ AI giữ cách diễn đạt và giọng điệu của bản dịch hiện có v
 2. Bắt đầu với **Chỉ đổi con số**: kiểm tra một hai cặp ghép, rồi dùng **Chấp nhận mọi thay đổi số**.
 3. Duyệt qua **Văn bản đã đổi**: kiểm tra từng mục mồ côi đã được ghép đúng mục chưa, dùng **đổi** nếu chưa đúng, rồi bấm **Tạo bằng AI**, kiểm tra bản nháp và **Chấp nhận**.
 4. Trong **Không có mục khớp**, chọn một mục bằng **đổi** khi văn bản vẫn còn ở dạng khác, và gỡ phần còn lại bằng **Xóa tất cả mục không khớp**.
-5. Kiểm tra các bản dịch được chuyển sang nguyên văn và các bản nháp AI đã chấp nhận trong **Duyệt thủ công**, ở mục **Từ mục mồ côi**.
+5. Kiểm tra các bản nháp AI đã chấp nhận và các bản dịch được chuyển sang ở trạng thái cần duyệt trong **Duyệt thủ công**, ở mục **Từ mục mồ côi**.
 
 Khi hàng đợi trống, mọi mục đã nhập đều khớp với dự án hiện tại — không có gì bị mồ côi.

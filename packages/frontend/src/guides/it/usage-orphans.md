@@ -48,6 +48,6 @@ L'IA mantiene la formulazione e il tono della traduzione esistente e cambia solo
 2. Comincia da **Solo numeri**: controlla un abbinamento o due, poi usa **Accetta tutte le modifiche numeriche**.
 3. Passa a **Testo modificato**: controlla che ogni orfana sia abbinata alla voce giusta, usa **cambia** se non lo è, poi **Genera con l'IA**, controlla le bozze e **Accetta**.
 4. In **Nessuna corrispondenza**, scegli una voce con **cambia** quando il testo esiste ancora in un'altra forma, ed elimina le altre con **Elimina le orfane senza corrispondenza**.
-5. Controlla le traduzioni trasferite e le bozze IA accettate in **Revisione manuale**, sotto **Dalle orfane**.
+5. Controlla le bozze IA accettate e le traduzioni trasferite in stato da revisionare in **Revisione manuale**, sotto **Dalle orfane**.
 
 Quando la coda è vuota, ogni voce importata corrisponde al progetto attuale — nulla è orfano.

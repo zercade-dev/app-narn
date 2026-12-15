@@ -48,6 +48,6 @@ AI keeps the existing translation's wording and tone and changes only what the n
 2. Start with **Numbers only**: check a pair or two, then use **Accept all number-only**.
 3. Go through **Text changed**: check that each orphan is paired with the right entry, use **change** if it is not, then **Generate with AI**, check the drafts and **Accept**.
 4. In **No match**, pick an entry with **change** when the text still exists in another form, and remove the rest with **Delete all unmatched**.
-5. Check the carried-over translations and the accepted AI drafts in **Manual review** under **From orphans**.
+5. Check the accepted AI drafts, and the translations carried over marked for review, in **Manual review** under **From orphans**.
 
 When the queue is empty, every imported entry matches the current project — nothing is orphaned.

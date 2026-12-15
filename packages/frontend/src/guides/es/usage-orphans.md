@@ -48,6 +48,6 @@ La IA conserva la redacción y el tono de la traducción existente y cambia solo
 2. Empieza por **Solo números**: revisa una o dos parejas y luego usa **Aceptar todos los cambios numéricos**.
 3. Recorre **Texto cambiado**: comprueba que cada huérfana está emparejada con la entrada correcta, usa **cambiar** si no lo está y luego **Generar con IA**, revisa los borradores y **Aceptar**.
 4. En **Sin coincidencia**, elige una entrada con **cambiar** cuando el texto siga existiendo de otra forma, y quita el resto con **Eliminar todas sin coincidencia**.
-5. Comprueba las traducciones trasladadas y los borradores de IA aceptados en **Revisión manual**, en **De huérfanas**.
+5. Comprueba los borradores de IA aceptados y las traducciones trasladadas en estado necesita revisión, en **Revisión manual**, en **De huérfanas**.
 
 Cuando la cola está vacía, todas las entradas importadas coinciden con el proyecto actual — no hay ninguna huérfana.

@@ -48,6 +48,6 @@ Die KI behält Formulierung und Tonfall der vorhandenen Übersetzung bei und än
 2. Mit **Nur Zahlen geändert** beginnen: ein, zwei Zuordnungen ansehen und dann **Alle Zahlenänderungen annehmen** verwenden.
 3. **Text geändert** durchgehen: prüfen, ob jede Waise dem richtigen Eintrag zugeordnet ist, falls nicht mit **ändern** korrigieren, dann **Mit KI erstellen**, die Entwürfe prüfen und **Zuordnung annehmen**.
 4. Unter **Kein Treffer** mit **ändern** einen Eintrag wählen, wenn es den Text in anderer Form noch gibt, und den Rest mit **Alle ohne Treffer löschen** entfernen.
-5. Die übernommenen Übersetzungen und die angenommenen KI-Entwürfe im **Manuellen Review** unter **Aus Waisen** prüfen.
+5. Die angenommenen KI-Entwürfe und die übernommenen Übersetzungen, die als zu prüfen markiert sind, im **Manuellen Review** unter **Aus Waisen** prüfen.
 
 Ist die Warteschlange leer, stimmt jeder importierte Eintrag mit dem aktuellen Projekt überein — nichts ist verwaist.
