@@ -13,7 +13,7 @@ Click any translation cell to edit it inline; the change saves when you confirm.
 Use the toolbar to narrow the table:
 
 * **Search** across source and translated text.
-* **Status** filters: untranslated only, LQA failures only, overflow only, needs review, same as source, placeholder mismatch.
+* **Status** filters: untranslated only, LQA failures only, overflow only, needs review, from orphans, same as source, placeholder mismatch.
 * Filter by **language**, **source** label, or **category**, and show or hide columns.
 
 ## Selecting and translating

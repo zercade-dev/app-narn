@@ -8,7 +8,7 @@ The **Compare** tab is a focused, one-language-at-a-time workspace for reviewing
 
 * Choose the **Target** language to work on.
 * Optionally pick a **Reference** language to show as an extra column and use as translation context.
-* **Search** and filter: untranslated only, **LQA** issues, or **Needs review**.
+* **Search** and filter: untranslated only, **LQA** issues, **Needs review**, or **From orphans**.
 
 ## Work on translations
 

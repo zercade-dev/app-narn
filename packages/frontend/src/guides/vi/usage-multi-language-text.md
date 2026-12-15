@@ -13,7 +13,7 @@ Bấm vào bất kỳ ô bản dịch nào để sửa trực tiếp; thay đổ
 Dùng thanh công cụ để thu hẹp bảng:
 
 * **Tìm kiếm** trên cả văn bản nguồn và văn bản đã dịch.
-* Bộ lọc **Trạng thái**: chỉ mục chưa dịch, chỉ mục trượt LQA, chỉ mục bị tràn, cần duyệt, giống văn bản nguồn, lệch phần giữ chỗ.
+* Bộ lọc **Trạng thái**: chỉ mục chưa dịch, chỉ mục trượt LQA, chỉ mục bị tràn, cần duyệt, từ mục mồ côi, giống văn bản nguồn, lệch phần giữ chỗ.
 * Lọc theo **ngôn ngữ**, nhãn **nguồn**, hoặc **danh mục**, và hiện hoặc ẩn cột.
 
 ## Chọn và dịch

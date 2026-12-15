@@ -13,7 +13,7 @@ Herhangi bir çeviri hücresine tıklayarak satır içinde düzenleyin; onaylad�
 Tabloyu daraltmak için araç çubuğunu kullanın:
 
 * Kaynak ve çevrilmiş metinde **arama** yapın.
-* **Durum** filtreleri: Yalnızca çevrilmemişleri göster, Yalnızca LQA başarısızlıklarını göster, Yalnızca taşmaları göster, İnceleme gerekli, Kaynakla aynı, Yer tutucu uyuşmazlığı.
+* **Durum** filtreleri: Yalnızca çevrilmemişleri göster, Yalnızca LQA başarısızlıklarını göster, Yalnızca taşmaları göster, İnceleme gerekli, Yetimlerden, Kaynakla aynı, Yer tutucu uyuşmazlığı.
 * **Dile**, **kaynak** etiketine veya **kategoriye** göre filtreleyin ve sütunları gösterin ya da gizleyin.
 
 ## Seçme ve çevirme

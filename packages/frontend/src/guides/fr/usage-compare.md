@@ -8,7 +8,7 @@ L’onglet **Comparer** est un espace de travail centré sur une seule langue à
 
 * Choisissez la langue **Cible** sur laquelle travailler.
 * Choisissez éventuellement une langue de **Référence** à afficher en colonne supplémentaire et à utiliser comme contexte de traduction.
-* **Recherchez** et filtrez : non traduit seulement, problèmes **LQA**, ou **À réviser**.
+* **Recherchez** et filtrez : non traduit seulement, problèmes **LQA**, **À réviser**, ou **Des orphelins**.
 
 ## Travailler sur les traductions
 
