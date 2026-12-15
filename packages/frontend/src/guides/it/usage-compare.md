@@ -13,8 +13,8 @@ anziché rispetto alla sola origine.
 - Scegli la lingua di **Destinazione** su cui lavorare.
 - Facoltativamente scegli una lingua di **Riferimento** da mostrare come
   colonna aggiuntiva e da usare come contesto di traduzione.
-- **Cerca** e filtra: solo non tradotte, anomalie **LQA** oppure **Da
-  revisionare**.
+- **Cerca** e filtra: solo non tradotte, anomalie **LQA**, **Da
+  revisionare** oppure **Dalle orfane**.
 
 ## Lavora sulle traduzioni
 

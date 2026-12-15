@@ -13,8 +13,8 @@ percayai, bukan hanya terhadap sumbernya saja.
 * Pilih bahasa **Target** yang akan dikerjakan.
 * Opsional, pilih bahasa **Rujukan** untuk ditampilkan sebagai kolom
   tambahan dan dipakai sebagai konteks terjemahan.
-* **Cari** dan saring: hanya yang belum diterjemahkan, isu **LQA**, atau
-  **Perlu ditinjau**.
+* **Cari** dan saring: hanya yang belum diterjemahkan, isu **LQA**, **Perlu ditinjau**, atau
+  **Dari entri yatim**.
 
 ## Mengerjakan terjemahan
 

@@ -59,6 +59,12 @@ export interface AcceptOrphanInput {
    * asked only when the accept writes such a text.
    */
   recordManualEdits?: boolean | (() => Promise<boolean>);
+  /**
+   * Writes each accepted AI draft marked for review and tagged as from an
+   * orphan. Texts the person edited, patched texts and carried texts are not
+   * affected.
+   */
+  draftsToReview?: boolean;
 }
 
 export interface AcceptOrphanOutcome {
@@ -158,23 +164,28 @@ function acceptedText(
  * The record an accepted AI draft writes on its base record: an AI
  * translation by the draft's module, with the draft's Freeway tier when a
  * free-tier bucket wrote it. A person read it on screen before accepting, so
- * it is not flagged for review, unless the draft rewrote much more than the
- * source edit needed.
+ * it is flagged for review only when `toReview` asks for it or the draft
+ * rewrote much more than the source edit needed; a flagged record is tagged
+ * as from an orphan.
  */
 function draftRecord(
   base: TranslationRecord,
   draft: OrphanAiDraftRecord,
   text: string,
   now: number,
+  toReview: boolean,
 ): TranslationRecord {
+  const needsReview = toReview || draft.largeRewrite === true;
   const record: TranslationRecord = {
     ...carriedRecord(base),
     text,
     status: 'translated',
     moduleId: draft.moduleId ?? base.moduleId,
     timestamp: now,
-    needsReview: draft.largeRewrite === true,
+    needsReview,
   };
+  if (needsReview) record.reviewSource = 'orphan';
+  else delete record.reviewSource;
   delete record.freewayTier;
   delete record.freewayBelowTarget;
   delete record.freewayBucketKey;
@@ -401,15 +412,19 @@ export class OrphanManager {
    * - `text` writes the text on the orphan's record (the target's when the
    *   orphan has none); an edited text is saved as an editor save would be.
    *   A text that names the orphan's stored AI draft for this target must
-   *   match it and is saved as an AI translation by the draft's module; a
+   *   match it and is saved as an AI translation by the draft's module,
+   *   marked for review and tagged as from an orphan when `draftsToReview`
+   *   is set (it is not flagged otherwise, unless it rewrote too much); a
    *   draft that changed or went stale since the review loaded throws
-   *   `OrphanReviewStaleError`. An unedited text equal to a ready stored
-   *   draft is that draft, whatever the request says of it. Any other
-   *   unedited text must be what the review proposes for the row, a patch or
-   *   a carried text, or the base's own text; one that is not is saved as an
-   *   edited text. The orphan's prior versions, and its text when the
-   *   accepted text differs, are added to the target's history.
-   * - `ai` writes the orphan's text, or its `draft`, flagged for review, so a
+   *   `OrphanReviewStaleError`. An unedited text sent without provenance
+   *   that the review proposes for the row, a patch or a carried text, or
+   *   that is the base's own text, is neither edited nor a draft. Any other
+   *   one equal to a ready stored draft is that draft, whatever the request
+   *   says of it; one that is not is saved as an edited text. The orphan's
+   *   prior versions, and its text when the accepted text differs, are added
+   *   to the target's history.
+   * - `ai` writes the orphan's text, or its `draft`, flagged for review and
+   *   tagged as from an orphan, so a
    *   reviewed record drops to translated because its source changed: no AI
    *   draft was accepted for it, and the person reviews it later. A `draft`
    *   other than the one the review proposes, the plural draft, is saved as
@@ -529,17 +544,18 @@ export class OrphanManager {
               );
             }
           } else if (!edited && decision.text !== base.text) {
-            const stored = currentDraft(orphan, target, lang);
-            if (stored?.state === 'ready' && stored.text === decision.text) {
-              draft = stored;
-            } else {
-              edited = !textsWithVerdict(await proposalFor(lang), ['patched', 'carried']).has(
-                decision.text,
-              );
+            const proposed = textsWithVerdict(await proposalFor(lang), ['patched', 'carried']);
+            if (!proposed.has(decision.text)) {
+              const stored = currentDraft(orphan, target, lang);
+              if (stored?.state === 'ready' && stored.text === decision.text) {
+                draft = stored;
+              } else {
+                edited = true;
+              }
             }
           }
           translations[lang] = draft
-            ? draftRecord(base, draft, decision.text, now)
+            ? draftRecord(base, draft, decision.text, now, input.draftsToReview === true)
             : acceptedText(base, decision.text, edited, now);
           seedHistory[lang] = orphanHistory(orphanRecord, changed);
           writtenTexts.set(lang, decision.text);
@@ -570,6 +586,7 @@ export class OrphanManager {
             ...carriedRecord(orphanRecord),
             text,
             needsReview: true,
+            reviewSource: 'orphan',
             timestamp: now,
           };
           seedHistory[lang] = orphanHistory(orphanRecord, drafted);

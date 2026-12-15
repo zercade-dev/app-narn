@@ -40,6 +40,7 @@ export const DEFAULT_FILTERS: Omit<EntryFilters, 'activeLanguages' | 'orderMode'
   tooLong: false,
   lqaFailed: false,
   needsReview: false,
+  fromOrphans: false,
   sameAsSource: false,
   placeholderMismatch: false,
   flaggedNewOnly: false,

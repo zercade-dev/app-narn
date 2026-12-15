@@ -20,7 +20,7 @@ Usa la barra degli strumenti per restringere la tabella:
 
 - **Cerca** nel testo di origine e in quello tradotto.
 - Filtri di **Stato**: solo non tradotte, solo anomalie LQA, solo overflow,
-  da revisionare, uguale all'origine, segnaposto non corrispondenti.
+  da revisionare, dalle orfane, uguale all'origine, segnaposto non corrispondenti.
 - Filtra per **lingua**, etichetta di **origine** o **categoria**, e mostra
   o nascondi le colonne.
 

@@ -13,7 +13,7 @@ Jede Übersetzungszelle lässt sich per Klick inline bearbeiten; die Änderung w
 Die Werkzeugleiste engt die Tabelle ein:
 
 * **Suchen** über Quelltext und übersetzten Text.
-* **Status**-Filter: nur unübersetzte Einträge anzeigen, nur nicht bestandene LQA anzeigen, nur Überlauf anzeigen, zu prüfen, identisch mit Quelltext, Platzhalter-Abweichung.
+* **Status**-Filter: nur unübersetzte Einträge anzeigen, nur nicht bestandene LQA anzeigen, nur Überlauf anzeigen, zu prüfen, aus Waisen, identisch mit Quelltext, Platzhalter-Abweichung.
 * Nach **Sprache**, **Herkunft** oder **Kategorie** filtern und Spalten anzeigen oder ausblenden.
 
 ## Auswählen und übersetzen

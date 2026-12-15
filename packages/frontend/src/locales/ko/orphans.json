@@ -17,11 +17,13 @@
     "acceptAllWritesDrafts_other": "AI 초안 {{count}}개를 적용함",
     "acceptAllCarriedForReview_other": "{{count}}개 언어는 그대로 이전되고 검토 필요로 표시됨",
     "acceptAllPickedDrafts_other": "이 중 {{count}}개의 AI 초안은 선택한 행에 있으며, 숫자가 교체되었거나 그대로 이전된 텍스트를 대신해요.",
+    "acceptAllDraftsToReview_other": "AI 초안 {{count}}개가 수동 검토로 이동해요.",
     "deleteUnmatched": "일치 없음 모두 삭제 ({{count}})",
     "generateAll_other": "미연결 항목 {{count}}개의 AI 초안 만들기",
     "generateSelected_other": "선택한 미연결 항목 {{count}}개의 AI 초안 만들기",
     "generateHint": "AI가 필요하고 아직 초안이 없는 행의 초안을 만들어요. 수락하기 전에는 아무것도 저장되지 않아요.",
     "aiReviewPatched": "숫자 교체된 번역 AI 검토",
+    "draftsToReview": "수락한 AI 초안을 수동 검토로 보내기",
     "orphanWins": "기본적으로 미연결 항목의 텍스트 우선"
   },
   "aiOptions": {
@@ -37,6 +39,7 @@
   "settings": {
     "label": "검토 설정",
     "aiReviewPatchedHint": "수락한 뒤 숫자가 교체된 텍스트를 AI 검토로 확인해요",
+    "draftsToReviewHint": "수락한 AI 초안은 검토 필요로 표시된 채 수동 검토 탭의 “미연결 항목에서”에 나열돼요",
     "orphanWinsHint": "가져온 값을 유지하는 행에서 대신 이전 번역(업데이트됨)으로 시작해요"
   },
   "notPaired_other": "미연결 항목 {{count}}개는 아직 짝짓지 않았어요. 한 번에 처리하기에 너무 많거나 이 데이터베이스에서 텍스트 유사도를 사용할 수 없어요. 대상을 직접 고르거나 다른 항목을 처리한 뒤 다시 확인하세요.",

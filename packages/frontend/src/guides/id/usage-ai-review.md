@@ -44,4 +44,4 @@ yang ditandai **Perlu ditinjau** (atau **Disisihkan**) muncul di sini,
 tempat Anda bisa **Setujui**, **Sunting**, **Sisihkan**,
 **Terjemahkan ulang**, atau meminta **terjemahan balik** ke sumber sebagai
 rujukan. Pintasan papan tik mempercepatnya: `↑`/`↓` untuk berpindah, `a`
-untuk menyetujui, `e` untuk menyunting.
+untuk menyetujui, `e` untuk menyunting. Tiga tampilan mengganti antrean: **Perlu ditinjau**, **Dari entri yatim** (terjemahan yang berasal dari tab **Entri Yatim**; terjemahan itu juga tercantum di **Perlu ditinjau**) dan **Disisihkan**.

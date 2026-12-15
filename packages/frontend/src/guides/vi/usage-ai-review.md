@@ -23,4 +23,4 @@ Tab **Rà soát nguồn bằng AI** kiểm tra **chính văn bản nguồn** —
 
 ## Duyệt thủ công
 
-Tab **Duyệt thủ công** là một hàng chờ duyệt do con người thực hiện. Các bản dịch được đánh dấu **Cần duyệt** (hoặc **Đã gắn cờ**) xuất hiện ở đây, nơi bạn có thể **Chấp thuận**, **Sửa**, **Gắn cờ**, **Dịch lại**, hoặc yêu cầu một lượt **dịch ngược** về nguồn để làm tài liệu tham khảo. Phím tắt giúp thao tác nhanh hơn: `↑`/`↓` để di chuyển, `a` để chấp thuận, `e` để sửa.
+Tab **Duyệt thủ công** là một hàng chờ duyệt do con người thực hiện. Các bản dịch được đánh dấu **Cần duyệt** (hoặc **Đã gắn cờ**) xuất hiện ở đây, nơi bạn có thể **Chấp thuận**, **Sửa**, **Gắn cờ**, **Dịch lại**, hoặc yêu cầu một lượt **dịch ngược** về nguồn để làm tài liệu tham khảo. Phím tắt giúp thao tác nhanh hơn: `↑`/`↓` để di chuyển, `a` để chấp thuận, `e` để sửa. Ba chế độ xem chuyển đổi hàng chờ: **Cần duyệt**, **Từ mục mồ côi** (các bản dịch đến từ tab **Mục mồ côi**; chúng cũng được liệt kê trong **Cần duyệt**) và **Đã gắn cờ**.

@@ -22,6 +22,8 @@
     "acceptAllCarriedForReview_other": "{{count}} languages will be carried over marked for review",
     "acceptAllPickedDrafts_one": "{{count}} of these AI drafts is on a row you picked, and replaces its patched or carried-over text.",
     "acceptAllPickedDrafts_other": "{{count}} of these AI drafts are on rows you picked, and replace their patched or carried-over text.",
+    "acceptAllDraftsToReview_one": "{{count}} AI draft goes to manual review.",
+    "acceptAllDraftsToReview_other": "{{count}} AI drafts go to manual review.",
     "deleteUnmatched": "Delete all unmatched ({{count}})",
     "generateAll_one": "Generate AI drafts for {{count}} orphan",
     "generateAll_other": "Generate AI drafts for {{count}} orphans",
@@ -29,6 +31,7 @@
     "generateSelected_other": "Generate AI drafts for {{count}} selected orphans",
     "generateHint": "Drafts the rows that need AI and have no draft yet. Nothing is saved until you accept.",
     "aiReviewPatched": "AI-review patched translations",
+    "draftsToReview": "Send accepted AI drafts to manual review",
     "orphanWins": "Orphan text wins by default"
   },
   "aiOptions": {
@@ -44,6 +47,7 @@
   "settings": {
     "label": "Review settings",
     "aiReviewPatchedHint": "After accepting, an AI review checks the texts whose numbers were swapped",
+    "draftsToReviewHint": "Accepted AI drafts stay marked for review, listed under From orphans in the Manual review tab",
     "orphanWinsHint": "On rows kept from the import, start with the old translation (updated) instead"
   },
   "notPaired_one": "{{count}} orphan was not paired yet: too many for one pass, or text similarity is unavailable on this database. Pick its target by hand or come back after handling the others.",

@@ -13,7 +13,7 @@ Cliquez sur n’importe quelle cellule de traduction pour la modifier directemen
 Utilisez la barre d’outils pour restreindre le tableau :
 
 * **Recherchez** dans le texte source et traduit.
-* Filtres de **statut** : non traduit seulement, échecs LQA seulement, dépassement seulement, à réviser, identique à la source, incompatibilité de variables.
+* Filtres de **statut** : non traduit seulement, échecs LQA seulement, dépassement seulement, à réviser, des orphelins, identique à la source, incompatibilité de variables.
 * Filtrez par **langue**, libellé **source**, ou **catégorie**, et affichez ou masquez des colonnes.
 
 ## Sélectionner et traduire

@@ -22,6 +22,8 @@
     "acceptAllCarriedForReview_other": "{{count}} langues seront transférées et marquées à réviser",
     "acceptAllPickedDrafts_one": "{{count}} de ces brouillons IA est sur une ligne que vous avez cochée et remplace son texte ajusté ou transféré.",
     "acceptAllPickedDrafts_other": "{{count}} de ces brouillons IA sont sur des lignes que vous avez cochées et remplacent leur texte ajusté ou transféré.",
+    "acceptAllDraftsToReview_one": "{{count}} brouillon IA passe en révision manuelle.",
+    "acceptAllDraftsToReview_other": "{{count}} brouillons IA passent en révision manuelle.",
     "deleteUnmatched": "Supprimer les orphelins sans correspondance ({{count}})",
     "generateAll_one": "Générer des brouillons IA pour {{count}} orphelin",
     "generateAll_other": "Générer des brouillons IA pour {{count}} orphelins",
@@ -29,6 +31,7 @@
     "generateSelected_other": "Générer des brouillons IA pour {{count}} orphelins sélectionnés",
     "generateHint": "Rédige les lignes qui demandent l’IA et n’ont pas encore de brouillon. Rien n’est enregistré avant que vous acceptiez.",
     "aiReviewPatched": "Revue IA des traductions ajustées",
+    "draftsToReview": "Envoyer les brouillons IA acceptés en révision manuelle",
     "orphanWins": "Le texte de l’orphelin l’emporte par défaut"
   },
   "aiOptions": {
@@ -44,6 +47,7 @@
   "settings": {
     "label": "Paramètres de la revue",
     "aiReviewPatchedHint": "Après l’acceptation, une revue IA vérifie les textes dont les nombres ont été remplacés",
+    "draftsToReviewHint": "Les brouillons IA acceptés restent marqués à réviser et apparaissent sous Des orphelins, dans l’onglet Révision manuelle",
     "orphanWinsHint": "Sur les lignes conservées de l’import, partir plutôt de l’ancienne traduction (mise à jour)"
   },
   "notPaired_one": "{{count}} orphelin n’a pas encore été apparié : trop nombreux pour un seul passage, ou la similarité de texte n’est pas disponible sur cette base de données. Choisissez sa cible à la main ou revenez après avoir traité les autres.",

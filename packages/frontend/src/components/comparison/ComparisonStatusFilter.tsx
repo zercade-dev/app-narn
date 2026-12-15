@@ -23,6 +23,8 @@ interface ComparisonStatusFilterProps {
   readonly onLqaFilterChange: (value: boolean) => void;
   readonly needsReviewFilter: boolean;
   readonly onNeedsReviewFilterChange: (value: boolean) => void;
+  readonly fromOrphansFilter: boolean;
+  readonly onFromOrphansFilterChange: (value: boolean) => void;
   readonly emptyContextOnly: boolean;
   readonly onEmptyContextOnlyChange: (value: boolean) => void;
 }
@@ -34,20 +36,27 @@ export function ComparisonStatusFilter({
   onLqaFilterChange,
   needsReviewFilter,
   onNeedsReviewFilterChange,
+  fromOrphansFilter,
+  onFromOrphansFilterChange,
   emptyContextOnly,
   onEmptyContextOnlyChange,
 }: Readonly<ComparisonStatusFilterProps>): React.JSX.Element {
-  const { t } = useTranslation('strings');
+  const { t } = useTranslation(['strings', 'review']);
   const [open, setOpen] = useState(false);
 
-  const activeCount = [untranslatedOnly, lqaFilter, needsReviewFilter, emptyContextOnly].filter(
-    Boolean,
-  ).length;
+  const activeCount = [
+    untranslatedOnly,
+    lqaFilter,
+    needsReviewFilter,
+    fromOrphansFilter,
+    emptyContextOnly,
+  ].filter(Boolean).length;
 
   const clearAll = () => {
     onUntranslatedOnlyChange(false);
     onLqaFilterChange(false);
     onNeedsReviewFilterChange(false);
+    onFromOrphansFilterChange(false);
     onEmptyContextOnlyChange(false);
   };
 
@@ -115,6 +124,19 @@ export function ComparisonStatusFilter({
             onCheckedChange={(v) => onNeedsReviewFilterChange(v === true)}
           />
           {t('compare.needsReviewFilter')}
+        </label>
+
+        <label
+          htmlFor="comparison-from-orphans-toggle"
+          className="flex items-center gap-1.5 text-xs py-0.5 cursor-pointer hover:bg-accent rounded-sm px-1"
+        >
+          <Checkbox
+            id="comparison-from-orphans-toggle"
+            data-testid="comparison-from-orphans-toggle"
+            checked={fromOrphansFilter}
+            onCheckedChange={(v) => onFromOrphansFilterChange(v === true)}
+          />
+          {t('review:filterFromOrphans')}
         </label>
 
         <label

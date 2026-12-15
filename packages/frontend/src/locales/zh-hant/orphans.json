@@ -17,11 +17,13 @@
     "acceptAllWritesDrafts_other": "寫入 {{count}} 份 AI 草稿",
     "acceptAllCarriedForReview_other": "{{count}} 種語言將原樣沿用並標記為待審校",
     "acceptAllPickedDrafts_other": "其中 {{count}} 份 AI 草稿位於你勾選的列，將取代這些列已替換數字或原樣沿用的文字。",
+    "acceptAllDraftsToReview_other": "{{count}} 份 AI 草稿將進入人工審校。",
     "deleteUnmatched": "刪除所有無符合項（{{count}}）",
     "generateAll_other": "為 {{count}} 個孤立條目產生 AI 草稿",
     "generateSelected_other": "為選取的 {{count}} 個孤立條目產生 AI 草稿",
     "generateHint": "為需要 AI 且還沒有草稿的列產生草稿。在你接受之前，不會儲存任何內容。",
     "aiReviewPatched": "AI 審閱已替換數字的譯文",
+    "draftsToReview": "將已接受的 AI 草稿送入人工審校",
     "orphanWins": "預設以孤立條目的文字為準"
   },
   "aiOptions": {
@@ -37,6 +39,7 @@
   "settings": {
     "label": "審閱設定",
     "aiReviewPatchedHint": "接受後，由 AI 審閱已替換數字的文字",
+    "draftsToReviewHint": "已接受的 AI 草稿仍標記為待審校，列在人工審校分頁的「來自孤立條目」下",
     "orphanWinsHint": "在保留匯入內容的列中，改為從舊譯文（已更新）開始"
   },
   "notPaired_other": "{{count}} 個孤立條目尚未配對：數量過多，無法一次處理，或此資料庫不支援文字相似度。請手動選擇目標條目，或處理完其他條目後再回來。",

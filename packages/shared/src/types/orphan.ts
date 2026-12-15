@@ -142,6 +142,8 @@ export interface OrphanAcceptRequest {
   decisions: Record<string, OrphanAcceptDecision>;
   aiOptions?: OrphanAiOptions;
   aiReviewPatched?: boolean;
+  /** Sends the accepted AI drafts to manual review, tagged as from an orphan. */
+  draftsToReview?: boolean;
 }
 
 export interface OrphanAcceptResult {
@@ -156,6 +158,8 @@ export interface OrphanBulkAcceptRequest {
   items: Array<Pick<OrphanAcceptRequest, 'targetId' | 'decisions'> & { orphanId: string }>;
   aiOptions?: OrphanAiOptions;
   aiReviewPatched?: boolean;
+  /** Sends the accepted AI drafts of every item to manual review, tagged as from an orphan. */
+  draftsToReview?: boolean;
 }
 
 export interface OrphanBulkAcceptResult {

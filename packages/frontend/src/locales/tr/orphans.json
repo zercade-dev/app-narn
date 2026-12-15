@@ -22,6 +22,8 @@
     "acceptAllCarriedForReview_other": "{{count}} dil olduğu gibi aktarılıp inceleme gerekli olarak işaretlenir",
     "acceptAllPickedDrafts_one": "Bu yapay zekâ taslaklarından {{count}} tanesi işaretlediğiniz bir satırda ve o satırın sayıları değiştirilmiş ya da olduğu gibi aktarılan metninin yerini alır.",
     "acceptAllPickedDrafts_other": "Bu yapay zekâ taslaklarından {{count}} tanesi işaretlediğiniz satırlarda ve bu satırların sayıları değiştirilmiş ya da olduğu gibi aktarılan metninin yerini alır.",
+    "acceptAllDraftsToReview_one": "{{count}} yapay zekâ taslağı elle incelemeye gider.",
+    "acceptAllDraftsToReview_other": "{{count}} yapay zekâ taslağı elle incelemeye gider.",
     "deleteUnmatched": "Eşleşmeyenlerin tümünü sil ({{count}})",
     "generateAll_one": "{{count}} yetim için yapay zekâ taslakları oluştur",
     "generateAll_other": "{{count}} yetim için yapay zekâ taslakları oluştur",
@@ -29,6 +31,7 @@
     "generateSelected_other": "Seçili {{count}} yetim için yapay zekâ taslakları oluştur",
     "generateHint": "Yapay zekâ gerektiren ve henüz taslağı olmayan satırlar için taslak hazırlar. Kabul edene kadar hiçbir şey kaydedilmez.",
     "aiReviewPatched": "Sayıları değiştirilen çevirileri yapay zekâyla incele",
+    "draftsToReview": "Kabul edilen yapay zekâ taslaklarını elle incelemeye gönder",
     "orphanWins": "Varsayılan olarak yetimin metni geçerli olsun"
   },
   "aiOptions": {
@@ -44,6 +47,7 @@
   "settings": {
     "label": "İnceleme ayarları",
     "aiReviewPatchedHint": "Kabul ettikten sonra yapay zekâ incelemesi, sayıları değiştirilen metinleri denetler",
+    "draftsToReviewHint": "Kabul edilen yapay zekâ taslakları inceleme gerekli olarak işaretli kalır ve Elle inceleme sekmesinde “Yetimlerden” başlığı altında listelenir",
     "orphanWinsHint": "İçe aktarmadan korunan satırlarda bunun yerine eski çeviriyle (güncellenmiş) başla"
   },
   "notPaired_one": "{{count}} yetim henüz eşlenmedi: tek seferde işlenemeyecek kadar çok, ya da bu veritabanında metin benzerliği kullanılamıyor. Hedeflerini elle seçin veya diğerlerini ele aldıktan sonra geri gelin.",

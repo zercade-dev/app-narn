@@ -43,4 +43,4 @@ traduzioni contrassegnate come **Da revisionare** (o **Contrassegnate**)
 compaiono qui, dove puoi **Approva**, **Modifica**, **Contrassegna**,
 **Ritraduci** oppure richiedere una **retrotraduzione** verso l'origine
 come riferimento. Le scorciatoie da tastiera velocizzano il lavoro: `↑`/`↓`
-per spostarti, `a` per approvare, `e` per modificare.
+per spostarti, `a` per approvare, `e` per modificare. Tre viste cambiano la coda: **Da revisionare**, **Dalle orfane** (le traduzioni che arrivano dalla scheda **Orfane**; compaiono anche in **Da revisionare**) e **Contrassegnate**.

@@ -41,6 +41,8 @@ interface ComparisonToolbarProps {
   readonly onLqaFilterChange: (value: boolean) => void;
   readonly needsReviewFilter: boolean;
   readonly onNeedsReviewFilterChange: (value: boolean) => void;
+  readonly fromOrphansFilter: boolean;
+  readonly onFromOrphansFilterChange: (value: boolean) => void;
   readonly emptyContextOnly: boolean;
   readonly onEmptyContextOnlyChange: (value: boolean) => void;
   readonly projectId: string;
@@ -86,6 +88,8 @@ export function ComparisonToolbar({
   onLqaFilterChange,
   needsReviewFilter,
   onNeedsReviewFilterChange,
+  fromOrphansFilter,
+  onFromOrphansFilterChange,
   emptyContextOnly,
   onEmptyContextOnlyChange,
   projectId,
@@ -209,6 +213,8 @@ export function ComparisonToolbar({
         onLqaFilterChange={onLqaFilterChange}
         needsReviewFilter={needsReviewFilter}
         onNeedsReviewFilterChange={onNeedsReviewFilterChange}
+        fromOrphansFilter={fromOrphansFilter}
+        onFromOrphansFilterChange={onFromOrphansFilterChange}
         emptyContextOnly={emptyContextOnly}
         onEmptyContextOnlyChange={onEmptyContextOnlyChange}
       />
