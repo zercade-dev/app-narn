@@ -41,4 +41,4 @@ A aba **Revisão manual** é uma fila de revisão humana. Traduções marcadas
 como **Precisa de revisão** (ou **Sinalizada**) aparecem aqui, onde você pode
 **Aprovar**, **Editar**, **Sinalizar**, **Retraduzir** ou pedir uma
 **retrotradução** para a origem como referência. Atalhos de teclado agilizam
-o trabalho: `↑`/`↓` para mover, `a` para aprovar, `e` para editar. Três visões alternam a fila: **Precisa de revisão**, **De órfãos** (as traduções vindas da aba **Órfãos**, parte de **Precisa de revisão**) e **Sinalizadas**.
+o trabalho: `↑`/`↓` para mover, `a` para aprovar, `e` para editar. Três visões alternam a fila: **Precisa de revisão**, **De órfãos** (as traduções vindas da aba **Órfãos**; elas também aparecem em **Precisa de revisão**) e **Sinalizadas**.

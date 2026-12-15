@@ -23,4 +23,4 @@ The **Source AI review** tab checks the **source text itself** — it is report-
 
 ## Manual review
 
-The **Manual review** tab is a human review queue. Translations marked **Needs review** (or **Flagged**) appear here, where you can **Approve**, **Edit**, **Flag**, **Re-translate**, or request a **back-translation** to the source as a reference. Keyboard shortcuts speed it up: `↑`/`↓` to move, `a` to approve, `e` to edit. Three views switch the queue: **Needs review**, **From orphans** (the translations that came from the Orphans tab, which is part of **Needs review**) and **Flagged**.
+The **Manual review** tab is a human review queue. Translations marked **Needs review** (or **Flagged**) appear here, where you can **Approve**, **Edit**, **Flag**, **Re-translate**, or request a **back-translation** to the source as a reference. Keyboard shortcuts speed it up: `↑`/`↓` to move, `a` to approve, `e` to edit. Three views switch the queue: **Needs review**, **From orphans** (translations that came from the Orphans tab; they are listed under **Needs review** too) and **Flagged**.
