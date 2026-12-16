@@ -70,8 +70,8 @@ catalogs:
       specifier: 26.6.11
       version: 26.6.11
     '@types/papaparse':
-      specifier: 5.5.2
-      version: 5.5.2
+      specifier: 5.5.3
+      version: 5.5.3
     '@types/pg':
       specifier: 8.23.1
       version: 8.23.1
@@ -145,8 +145,8 @@ catalogs:
       specifier: 2.5.0
       version: 2.5.0
     papaparse:
-      specifier: 5.7.1
-      version: 5.7.1
+      specifier: 5.7.2
+      version: 5.7.2
     parse5:
       specifier: 8.1.1
       version: 8.1.1
@@ -568,7 +568,7 @@ importers:
         version: 2.5.0
       papaparse:
         specifier: 'catalog:'
-        version: 5.7.1
+        version: 5.7.2
       pg:
         specifier: 'catalog:'
         version: 8.23.1
@@ -596,7 +596,7 @@ importers:
         version: 26.6.11
       '@types/papaparse':
         specifier: 'catalog:'
-        version: 5.5.2
+        version: 5.5.3
       '@types/pg':
         specifier: 'catalog:'
         version: 8.23.1
@@ -1493,8 +1493,8 @@ packages:
   '@types/node@26.6.6':
     resolution: {integrity: sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog==}
 
-  '@types/papaparse@5.5.2':
-    resolution: {integrity: sha512-gFnFp/JMzLHCwRf7tQHrNnfhN4eYBVYYI897CGX4MY1tzY9l2aLkVyx2IlKZ/SAqDbB3I1AOZW5gTMGGsqWliA==}
+  '@types/papaparse@5.5.3':
+    resolution: {integrity: sha512-sIPjMQNgLRk4ZaZHRDv89N9h3017DEVqSLqwjbkvh5Jdv+hgotdaT2U/wRSDbNCqWKOFm8pPWYPBJe3UaxV2mQ==}
 
   '@types/pg@8.23.1':
     resolution: {integrity: sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==}
@@ -2585,8 +2585,8 @@ packages:
     resolution: {integrity: sha512-LaNjtRWUBY++zB5nE/NwcaoMylSPk+S+ZHNB1TzdbMJMny6dynpAGt7X/tl/QYq3TIeE6nxHppbo2LGymrG5Pw==}
     engines: {node: '>=10'}
 
-  papaparse@5.7.1:
-    resolution: {integrity: sha512-qOR+UDWv6D3hMxnWWOk0ZpBdCkd+kw5Yh7aXOaNSQU8A+73EA2bhW7EiUix/hY0yulUi5FRvt7PpYSI2VDvY0g==}
+  papaparse@5.7.2:
+    resolution: {integrity: sha512-yRPSoKeuvndaxIyK7YYBQ0ZA9OvF7DkDIH4PYB5Ro7lUi3nB8hQhqELHlJ1DwyrTa25jORyhyiG0OsN1RbBdhA==}
 
   parse-entities@4.0.2:
     resolution: {integrity: sha512-GG2AQYWoLgL877gQIKeRPGO1xF9+eG1ujIb5soS5gPvLQ1y2o8FL90w2QWNdf9I361Mpp7726c+lj3U0qK1uGw==}
@@ -3702,7 +3702,7 @@ snapshots:
 
   '@types/connect@3.4.38':
     dependencies:
-      '@types/node': 26.6.6
+      '@types/node': 26.6.11
 
   '@types/cors@2.8.19':
     dependencies:
@@ -3757,9 +3757,9 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/papaparse@5.5.2':
+  '@types/papaparse@5.5.3':
     dependencies:
-      '@types/node': 26.6.6
+      '@types/node': 26.6.11
 
   '@types/pg@8.23.1':
     dependencies:
@@ -3781,7 +3781,7 @@ snapshots:
 
   '@types/send@1.2.1':
     dependencies:
-      '@types/node': 26.6.6
+      '@types/node': 26.6.11
 
   '@types/serve-static@2.2.0':
     dependencies:
@@ -4958,7 +4958,7 @@ snapshots:
     dependencies:
       p-limit: 3.1.0
 
-  papaparse@5.7.1: {}
+  papaparse@5.7.2: {}
 
   parse-entities@4.0.2:
     dependencies:
