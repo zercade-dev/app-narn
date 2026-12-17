@@ -434,6 +434,34 @@ export interface ProviderFailureNotice {
   routing: ProviderFailureRouting;
 }
 
+/** Why a provider call was slowed or refused. */
+export const SLOWDOWN_REASONS = [
+  'overloaded',
+  'rate-limited',
+  'provider-error',
+  'timeout',
+  'network',
+] as const;
+export type SlowdownReason = (typeof SLOWDOWN_REASONS)[number];
+
+/** Where a slowdown was seen: the reason, and the module and model when known. */
+export interface ProviderSlowdownSource {
+  reason: SlowdownReason;
+  moduleId?: string;
+  model?: string;
+}
+
+/** Provider strain observed during a run: retries, their reasons, and any ongoing slowdown. */
+export interface ProviderSlowdown {
+  /** Set while the provider is still straining; cleared once a call succeeds. */
+  active?: ProviderSlowdownSource & { since: number };
+  /** Strained calls seen so far in the run. */
+  retries: number;
+  byReason: Partial<Record<SlowdownReason, number>>;
+  /** The most recent strain event. */
+  last: ProviderSlowdownSource;
+}
+
 /**
  * A string that failed the quality gate on the first pass and awaits its one
  * corrective attempt. Holds only what is needed to rebuild the correction
@@ -613,4 +641,6 @@ export interface RunStatus {
    * at most ten groups. Absent when nothing recurred.
    */
   providerFailureNotices?: ProviderFailureNotice[];
+  /** Provider slowdown (overload, rate limit, timeouts) seen during the run. Absent when none. */
+  providerSlowdown?: ProviderSlowdown;
 }
