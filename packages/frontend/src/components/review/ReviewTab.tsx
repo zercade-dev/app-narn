@@ -276,7 +276,32 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
     setPrevLanguage(effectiveLanguage);
     setIndex(0);
   }
-  const safeIndex = Math.min(index, Math.max(0, items.length - 1));
+  // Keep the shown card in view when the queue changes under it (another tab
+  // approves or removes an earlier item): if the card shown before the change
+  // is still queued at a different position, follow it. When the card itself
+  // left the queue, the index stays and the next item slides in. Language and
+  // filter changes keep their own restart-from-the-top behavior.
+  // `shownIndex` applies a follow in this same render pass, so the key-change
+  // reset below never sees an intermediate card and an open edit survives.
+  let shownIndex = index;
+  const [prevQueue, setPrevQueue] = useState({ items, language: effectiveLanguage, filter });
+  if (prevQueue.items !== items) {
+    setPrevQueue({ items, language: effectiveLanguage, filter });
+    if (
+      prevQueue.language === effectiveLanguage &&
+      prevQueue.filter === filter &&
+      prevQueue.items.length > 0
+    ) {
+      const shown = prevQueue.items[Math.min(index, prevQueue.items.length - 1)];
+      const shownKey = itemKey(shown.entry.id, shown.language);
+      const at = items.findIndex((it) => itemKey(it.entry.id, it.language) === shownKey);
+      if (at !== -1 && at !== index) {
+        shownIndex = at;
+        setIndex(at);
+      }
+    }
+  }
+  const safeIndex = Math.min(shownIndex, Math.max(0, items.length - 1));
   const current: ReviewItem | undefined = items[safeIndex];
 
   // Glossaries assigned to the current entry (the whole glossary applies because

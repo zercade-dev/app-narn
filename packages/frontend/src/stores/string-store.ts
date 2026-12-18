@@ -5,6 +5,7 @@ import { apiRequest } from '../hooks/use-api.js';
 import { filterEntries, type EntryFilters } from '../lib/filter-entries.js';
 import { noteTranslations } from './onboarding-store.js';
 import { runAction } from './store-helpers.js';
+import { onStringSync, postStringSync, type StringSyncMessage } from './string-sync.js';
 
 type StringFilters = EntryFilters;
 
@@ -114,6 +115,7 @@ export const useStringStore = create<StringStoreState>()(
         set((s) => ({
           entries: s.entries.map((e) => (e.id === id ? entry : e)),
         }));
+        postStringSync({ v: 1, projectId, upserted: [entry] });
       },
 
       updateEntry: async (projectId, id, partial) => {
@@ -125,11 +127,13 @@ export const useStringStore = create<StringStoreState>()(
         set((s) => ({
           entries: s.entries.map((e) => (e.id === id ? updated : e)),
         }));
+        postStringSync({ v: 1, projectId, upserted: [updated] });
       },
 
       deleteEntry: async (projectId, id) => {
         await apiRequest(`/projects/${projectId}/strings/${id}`, { method: 'DELETE' });
         set((s) => ({ entries: s.entries.filter((e) => e.id !== id) }));
+        postStringSync({ v: 1, projectId, deleted: [id] });
       },
 
       bulkUpdate: async (projectId, ids, partial) => {
@@ -138,14 +142,15 @@ export const useStringStore = create<StringStoreState>()(
         // into sequential PATCH requests rather than sending one oversized body
         // the server would reject outright.
         const updated: StringEntry[] = [];
+        const chunkResults: StringEntry[][] = [];
         for (let i = 0; i < ids.length; i += BULK_UPDATE_CHUNK_SIZE) {
           const chunk = ids.slice(i, i + BULK_UPDATE_CHUNK_SIZE);
-          updated.push(
-            ...(await apiRequest<StringEntry[]>(`/projects/${projectId}/strings`, {
-              method: 'PATCH',
-              body: JSON.stringify({ ids: chunk, partial }),
-            })),
-          );
+          const chunkResult = await apiRequest<StringEntry[]>(`/projects/${projectId}/strings`, {
+            method: 'PATCH',
+            body: JSON.stringify({ ids: chunk, partial }),
+          });
+          updated.push(...chunkResult);
+          chunkResults.push(chunkResult);
         }
         noteTranslations(updated);
         const updatedMap = new Map(updated.map((e) => [e.id, e]));
@@ -165,6 +170,9 @@ export const useStringStore = create<StringStoreState>()(
         set((s) => ({
           entries: s.entries.map((e) => updatedMap.get(e.id) ?? e),
         }));
+        for (const upserted of chunkResults) {
+          if (upserted.length > 0) postStringSync({ v: 1, projectId, upserted });
+        }
       },
 
       revealEntry: (revealEntryId) => set({ revealEntryId }),
@@ -212,3 +220,37 @@ export const useStringStore = create<StringStoreState>()(
     },
   ),
 );
+
+/**
+ * Apply a change made in another tab: patch rows already loaded for the same
+ * project (unknown ids are not added) and drop deleted ones. An upsert older
+ * than the loaded row (`updatedAt`) is skipped; when nothing matches, the
+ * state is left untouched.
+ */
+export function applyRemoteStringSync(msg: StringSyncMessage): void {
+  const { loadedProjectId } = useStringStore.getState();
+  if (msg.projectId !== loadedProjectId) return;
+  const upserts = new Map((msg.upserted ?? []).map((e) => [e.id, e]));
+  const deleted = new Set(msg.deleted ?? []);
+  if (upserts.size === 0 && deleted.size === 0) return;
+  useStringStore.setState((s) => {
+    let changed = false;
+    const entries: StringEntry[] = [];
+    for (const e of s.entries) {
+      if (deleted.has(e.id)) {
+        changed = true;
+        continue;
+      }
+      const incoming = upserts.get(e.id);
+      if (incoming && !(incoming.updatedAt < e.updatedAt)) {
+        changed = true;
+        entries.push(incoming);
+      } else {
+        entries.push(e);
+      }
+    }
+    return changed ? { entries } : s;
+  });
+}
+
+onStringSync(applyRemoteStringSync);
