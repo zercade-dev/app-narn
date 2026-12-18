@@ -63,6 +63,8 @@ export class RunSlowdownTracker implements StrainSink {
 
   /** Runs `fn` with this tracker as the strain sink, counting it as a call in flight. */
   async run<T>(fn: () => Promise<T>): Promise<T> {
+    // The tick is what notices the run has ended, so a run that never strains needs it too.
+    this.startTick();
     this.inFlight++;
     try {
       return await runWithStrainSink(this, fn);
@@ -121,7 +123,7 @@ export class RunSlowdownTracker implements StrainSink {
   }
 
   private startTick(): void {
-    if (this.tick) return;
+    if (this.tick || this.disposed) return;
     this.tick = setInterval(() => this.onTick(), SLOWDOWN_TICK_MS);
     this.tick.unref?.();
   }
