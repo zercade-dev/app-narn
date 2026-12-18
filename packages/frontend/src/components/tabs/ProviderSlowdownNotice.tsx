@@ -16,9 +16,18 @@ export function slowdownProviderLabel(src: ProviderSlowdownSource, t: TFunction)
   return src.model ? `${name} (${src.model})` : name;
 }
 
+/** Whether a slowdown line shows: live only while Running and strained, summary once it ended. */
+export function slowdownNoticeVisible(run: RunStatus): boolean {
+  const slowdown = run.providerSlowdown;
+  if (!slowdown) return false;
+  if (run.status === RunStatusCode.Running) return Boolean(slowdown.active);
+  if (run.status === RunStatusCode.Pending) return false;
+  return slowdown.retries > 0;
+}
+
 /** Whether a run's card has any notice line to show below its row. */
 export function hasRunNotices(run: RunStatus): boolean {
-  return Boolean(run.providerFailureNotices?.length) || (run.providerSlowdown?.retries ?? 0) > 0;
+  return Boolean(run.providerFailureNotices?.length) || slowdownNoticeVisible(run);
 }
 
 /** The reason with the most retries; ties go to the most recent one. */
@@ -38,11 +47,9 @@ function dominantReason(slowdown: NonNullable<RunStatus['providerSlowdown']>): S
 export function ProviderSlowdownNotice({ run }: Readonly<{ run: RunStatus }>) {
   const { t } = useTranslation('strings');
   const slowdown = run.providerSlowdown;
-  if (!slowdown) return null;
-  const inFlight = run.status === RunStatusCode.Pending || run.status === RunStatusCode.Running;
+  if (!slowdown || !slowdownNoticeVisible(run)) return null;
 
-  if (inFlight) {
-    if (!slowdown.active) return null;
+  if (run.status === RunStatusCode.Running && slowdown.active) {
     return (
       <div
         className="mt-1 flex items-start gap-1 text-[10px] text-status-warn"
@@ -59,7 +66,6 @@ export function ProviderSlowdownNotice({ run }: Readonly<{ run: RunStatus }>) {
     );
   }
 
-  if (slowdown.retries <= 0) return null;
   const reason = dominantReason(slowdown);
   return (
     <div
