@@ -7073,7 +7073,7 @@ export class TranslationEngine {
                   status,
                   {
                     moduleId,
-                    ...(first.modelOverride !== undefined ? { model: first.modelOverride } : {}),
+                    ...(metricsModel !== null ? { model: metricsModel } : {}),
                     freeway: false,
                   },
                   () =>
@@ -7828,12 +7828,13 @@ export class TranslationEngine {
       });
 
       // A Freeway chunk names the bucket actually serving it (an escalation
-      // moves it); a directly routed one names the first pass's module.
+      // moves it); a directly routed one names the first pass's module and the
+      // model it resolved (its override, else the configured one).
       const origin = chunk[0]?.record;
       const servingModel =
         args.servingBucketKey !== undefined
           ? freewayBucketModelId(args.servingBucketKey)
-          : origin?.modelOverride;
+          : (args.metricsModel ?? undefined);
       const tag: ProviderCallTag = {
         moduleId:
           args.servingBucketKey !== undefined
