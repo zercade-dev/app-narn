@@ -7,6 +7,7 @@ import { Card } from '../ui/card';
 import { RunProgressBar } from '../ui/run-progress-bar';
 import { RunStatusBadge } from './RunStatusBadge.js';
 import { ProviderFailureNotices } from './ProviderFailureNotices.js';
+import { ProviderSlowdownNotice } from './ProviderSlowdownNotice.js';
 import { chatRunData, chatTypeKey } from './run-status-ui.js';
 import { RUN_TYPE_KEY, isChatRun } from '@/lib/run-kind';
 import { relativeTime } from '@/lib/utils';
@@ -101,6 +102,7 @@ export function MobileRunsList({ projectId }: Readonly<{ projectId: string }>) {
                 </span>
               </div>
               <ProviderFailureNotices run={run} />
+              <ProviderSlowdownNotice run={run} />
             </Card>
           );
         })

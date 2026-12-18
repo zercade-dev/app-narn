@@ -322,6 +322,25 @@
     "untranslated": "Chưa được dịch"
   },
   "runs": {
+    "slowdown": {
+      "live": {
+        "overloaded": "{{provider}} đang quá tải, nên lần chạy này chậm hơn bình thường. Hệ thống sẽ tự động thử lại (số lần thử lại đến nay: {{count}}).",
+        "rate-limited": "{{provider}} đang giới hạn tốc độ gửi yêu cầu, nên lần chạy này chậm hơn bình thường. Hệ thống sẽ tự động thử lại (số lần thử lại đến nay: {{count}}).",
+        "provider-error": "{{provider}} đang trả về lỗi, nên lần chạy này chậm hơn bình thường. Hệ thống sẽ tự động thử lại (số lần thử lại đến nay: {{count}}).",
+        "timeout": "{{provider}} phản hồi quá lâu, nên lần chạy này chậm hơn bình thường. Hệ thống sẽ tự động thử lại (số lần thử lại đến nay: {{count}}).",
+        "network": "Không thể kết nối ổn định với {{provider}}, nên lần chạy này chậm hơn bình thường. Hệ thống sẽ tự động thử lại (số lần thử lại đến nay: {{count}})."
+      },
+      "summary": "Bị {{provider}} làm chậm: {{reason}} (số lần thử lại: {{count}}).",
+      "reason": {
+        "overloaded": "quá tải",
+        "rate-limited": "bị giới hạn yêu cầu",
+        "provider-error": "lỗi máy chủ",
+        "timeout": "phản hồi chậm",
+        "network": "sự cố kết nối"
+      },
+      "unknownProvider": "Nhà cung cấp AI",
+      "toast": "{{provider}} đang làm chậm một lần chạy ({{type}}). NARN đang tự động thử lại."
+    },
     "costColumn": "Chi phí",
     "estimatedCost": "≈ ${{amount}}",
     "estimateSuffix": "ước tính",

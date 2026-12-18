@@ -33,6 +33,7 @@ import {
   PSEUDO_LANGUAGE_CODE,
   resolveBatchGrouping,
   toErrorMessage,
+  withProviderCallTag,
 } from '@zercade-dev/narn-shared';
 import { moduleRegistry } from './M6-module-registry.js';
 import {
@@ -48,7 +49,12 @@ import {
   type ModuleLogFn,
 } from './M9/module-selection.js';
 import { isRateLimitError, rateLimitCooldownMs } from './M9/errors.js';
-import { bucketRateLimits, coolBucket, recordDispatch } from './M32/bucket-source.js';
+import {
+  bucketRateLimits,
+  coolBucket,
+  freewayBucketModelId,
+  recordDispatch,
+} from './M32/bucket-source.js';
 import { FREEWAY_BACKGROUND_RESERVE } from './M32/background-select.js';
 import { resolveEffectiveModuleConfig } from './M19-global-config-store.js';
 
@@ -412,7 +418,13 @@ export async function generateGlossary(
   let result: Awaited<ReturnType<NonNullable<TranslationModule['suggestGlossaries']>>>;
   for (let hop = 0; ; hop++) {
     try {
-      result = await module.suggestGlossaries!(items, suggestOptions, signal);
+      // A free-tier call is sent to its bucket's model; otherwise the per-run
+      // override is the only model known here.
+      const model = binding ? freewayBucketModelId(binding.bucketKey) : request.model;
+      result = await withProviderCallTag(
+        { moduleId, ...(model ? { model } : {}), freeway: binding !== undefined },
+        () => module.suggestGlossaries!(items, suggestOptions, signal),
+      );
       break;
     } catch (err) {
       // One re-route hop: a free-tier call whose bucket rate-limited it moves

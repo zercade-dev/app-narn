@@ -327,6 +327,25 @@
     "untranslated": "Non ancora tradotta"
   },
   "runs": {
+    "slowdown": {
+      "live": {
+        "overloaded": "{{provider}} è sovraccarico in questo momento, quindi questa esecuzione è più lenta del solito. Verrà ritentata automaticamente (tentativi finora: {{count}}).",
+        "rate-limited": "{{provider}} sta limitando la velocità di invio delle richieste, quindi questa esecuzione è più lenta del solito. Verrà ritentata automaticamente (tentativi finora: {{count}}).",
+        "provider-error": "{{provider}} sta restituendo errori, quindi questa esecuzione è più lenta del solito. Verrà ritentata automaticamente (tentativi finora: {{count}}).",
+        "timeout": "{{provider}} impiega troppo a rispondere, quindi questa esecuzione è più lenta del solito. Verrà ritentata automaticamente (tentativi finora: {{count}}).",
+        "network": "{{provider}} non è raggiungibile in modo affidabile, quindi questa esecuzione è più lenta del solito. Verrà ritentata automaticamente (tentativi finora: {{count}})."
+      },
+      "summary": "Rallentata da {{provider}}: {{reason}} (tentativi: {{count}}).",
+      "reason": {
+        "overloaded": "sovraccarico",
+        "rate-limited": "limite di richieste",
+        "provider-error": "errori del server",
+        "timeout": "risposte lente",
+        "network": "problemi di connessione"
+      },
+      "unknownProvider": "Il provider di IA",
+      "toast": "{{provider}} sta rallentando un'esecuzione ({{type}}). NARN riprova automaticamente."
+    },
     "costColumn": "Costo",
     "estimatedCost": "≈ ${{amount}}",
     "estimateSuffix": "stim.",

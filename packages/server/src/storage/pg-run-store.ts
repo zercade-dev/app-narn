@@ -148,6 +148,8 @@ export class PgRunStore implements RunStore {
       for (const notice of run.providerFailureNotices ?? []) {
         if (notice.routing === 'retrying') notice.routing = 'none';
       }
+      // Likewise a provider slowdown is no longer happening.
+      if (run.providerSlowdown?.active) delete run.providerSlowdown.active;
     }
     // `keepPendingCorrections` marks a counter-only progress flush: the SQL below
     // keeps the list already stored. The option is never persisted.

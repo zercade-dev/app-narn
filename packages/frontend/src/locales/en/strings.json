@@ -327,6 +327,25 @@
     "untranslated": "Not translated yet"
   },
   "runs": {
+    "slowdown": {
+      "live": {
+        "overloaded": "{{provider}} is overloaded right now, so this run is slower than usual. Retrying automatically (retries so far: {{count}}).",
+        "rate-limited": "{{provider}} is limiting how fast requests can be sent, so this run is slower than usual. Retrying automatically (retries so far: {{count}}).",
+        "provider-error": "{{provider}} is returning errors, so this run is slower than usual. Retrying automatically (retries so far: {{count}}).",
+        "timeout": "{{provider}} is taking too long to answer, so this run is slower than usual. Retrying automatically (retries so far: {{count}}).",
+        "network": "{{provider}} can't be reached reliably, so this run is slower than usual. Retrying automatically (retries so far: {{count}})."
+      },
+      "summary": "Slowed down by {{provider}}: {{reason}} (retries: {{count}}).",
+      "reason": {
+        "overloaded": "overloaded",
+        "rate-limited": "rate-limited",
+        "provider-error": "server errors",
+        "timeout": "slow responses",
+        "network": "connection problems"
+      },
+      "unknownProvider": "The AI provider",
+      "toast": "{{provider}} is slowing down a run ({{type}}). NARN is retrying automatically."
+    },
     "costColumn": "Cost",
     "estimatedCost": "≈ ${{amount}}",
     "estimateSuffix": "est.",

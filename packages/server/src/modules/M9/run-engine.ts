@@ -43,6 +43,7 @@ import {
   resolveBatchGrouping,
   runCountingProviderCalls,
   toErrorMessage,
+  withProviderCallTag,
 } from '@zercade-dev/narn-shared';
 import type { RunStore } from '../../storage/types.js';
 import { getRunStore } from '../../storage/registry.js';
@@ -54,6 +55,7 @@ import {
   bucketRateLimits,
   coolBucket,
   freewayBucketBaseModuleId,
+  freewayBucketModelId,
   isFreewayProviderDisabled,
   loadBucketViews,
   recordDispatch,
@@ -78,6 +80,7 @@ import { JobQueue } from './queue.js';
 import { awaitAllWithTimeout, SettledTracker } from './run-settled.js';
 import { classifyFailure } from './failure-code.js';
 import { emitRunProgress, recordRunFailure } from './run-status-helpers.js';
+import { RunSlowdownTracker } from './provider-slowdown.js';
 import { accumulateUsage, finalizeUsageCosts, type PricingProvider } from './usage-pricing.js';
 
 export interface LoggerLike {
@@ -425,6 +428,9 @@ export abstract class BackgroundRunEngine<TRecord> {
   // existing lifecycle points (startRun / runBatchWithUsage / finalizeTerminal /
   // cancel). See {@link cancelAllForProject}.
   private readonly tracker = new SettledTracker();
+  // Per-run provider-slowdown trackers, created on a run's first provider call
+  // (see {@link slowdownFor}) and dropped when the tracker disposes itself.
+  private readonly slowdowns = new Map<string, RunSlowdownTracker>();
   // Resolve the run store lazily so a later setRunStore() (e.g. per-test
   // injection) is honored even by these module-level engine singletons, which
   // capture their deps at import time. An eager `this.runStore = opts.runStore`
@@ -530,10 +536,41 @@ export abstract class BackgroundRunEngine<TRecord> {
     this.armSettled(runId);
     this.taskStarted(runId);
     try {
-      await body();
+      const slowdown = this.slowdownFor(runId);
+      await (slowdown ? slowdown.run(body) : body());
     } finally {
       this.taskEnded(runId);
     }
+  }
+
+  /**
+   * The run's provider-slowdown tracker, created on first use. Provider work
+   * entered through it reports overloads, rate limits and timeouts onto the
+   * run's status. Undefined for a run this engine no longer holds or that has
+   * already ended, so a late call can never start tracking a finished run.
+   */
+  protected slowdownFor(runId: string): RunSlowdownTracker | undefined {
+    const status = this.runs.get(runId);
+    if (
+      !status ||
+      status.status === RunStatusCode.Completed ||
+      status.status === RunStatusCode.Failed ||
+      status.status === RunStatusCode.Cancelled
+    ) {
+      return undefined;
+    }
+    const existing = this.slowdowns.get(runId);
+    if (existing) return existing;
+    const tracker: RunSlowdownTracker = new RunSlowdownTracker(status, {
+      emit: () => this.emitProgress(status),
+      signal: this.controllers.get(runId)?.signal,
+      // A disposed tracker removes itself, so the next call starts a fresh one.
+      onDispose: () => {
+        if (this.slowdowns.get(runId) === tracker) this.slowdowns.delete(runId);
+      },
+    });
+    this.slowdowns.set(runId, tracker);
+    return tracker;
   }
 
   /**
@@ -628,6 +665,7 @@ export abstract class BackgroundRunEngine<TRecord> {
     this.detailBuffers.delete(runId);
     this.controllers.delete(runId);
     this.clearExtraBuffers(runId);
+    this.slowdowns.get(runId)?.dispose();
     // Resolve a dangling settled deferred before dropping it so any drain
     // still awaiting this (now-forgotten, terminal) run is never left hanging.
     this.tracker.forget(runId);
@@ -1168,11 +1206,23 @@ export abstract class BackgroundRunEngine<TRecord> {
               // `results === undefined`.
               let attemptResults: TResult[] | undefined;
               try {
+                // Tagged with the bucket serving this attempt, so after a
+                // re-route a slowdown names the provider and model a Freeway
+                // batch is actually sent to, not the ones it started on.
+                const model = binding ? freewayBucketModelId(binding.bucketKey) : undefined;
+                const tag = {
+                  moduleId: binding ? freewayBucketBaseModuleId(binding.bucketKey) : moduleId,
+                  ...(model !== undefined ? { model } : {}),
+                  freeway: binding !== undefined,
+                };
+                // The deadline-aware signal, not the plain cancel signal:
+                // this is the outbound dispatch the run's remaining budget
+                // has to bound.
+                const dispatch = () =>
+                  withProviderCallTag(tag, () => opts.call(dispatchSignal, pending));
+                const slowdown = this.slowdownFor(runId);
                 const outcome = await runCountingProviderCalls(
-                  // The deadline-aware signal, not the plain cancel signal:
-                  // this is the outbound dispatch the run's remaining budget
-                  // has to bound.
-                  () => opts.call(dispatchSignal, pending),
+                  () => (slowdown ? slowdown.run(dispatch) : dispatch()),
                   (settledCalls) => {
                     calls = settledCalls;
                   },

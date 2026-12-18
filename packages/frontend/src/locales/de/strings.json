@@ -327,6 +327,25 @@
     "untranslated": "Noch nicht übersetzt"
   },
   "runs": {
+    "slowdown": {
+      "live": {
+        "overloaded": "{{provider}} ist gerade überlastet, deshalb läuft dieser Durchlauf langsamer als sonst. Es wird automatisch erneut versucht (bisherige Wiederholungen: {{count}}).",
+        "rate-limited": "{{provider}} begrenzt, wie schnell Anfragen gesendet werden können, deshalb läuft dieser Durchlauf langsamer als sonst. Es wird automatisch erneut versucht (bisherige Wiederholungen: {{count}}).",
+        "provider-error": "{{provider}} liefert Fehler, deshalb läuft dieser Durchlauf langsamer als sonst. Es wird automatisch erneut versucht (bisherige Wiederholungen: {{count}}).",
+        "timeout": "{{provider}} braucht zu lange für die Antwort, deshalb läuft dieser Durchlauf langsamer als sonst. Es wird automatisch erneut versucht (bisherige Wiederholungen: {{count}}).",
+        "network": "{{provider}} ist nicht zuverlässig erreichbar, deshalb läuft dieser Durchlauf langsamer als sonst. Es wird automatisch erneut versucht (bisherige Wiederholungen: {{count}})."
+      },
+      "summary": "Ausgebremst durch {{provider}}: {{reason}} (Wiederholungen: {{count}}).",
+      "reason": {
+        "overloaded": "überlastet",
+        "rate-limited": "Anfragen begrenzt",
+        "provider-error": "Serverfehler",
+        "timeout": "langsame Antworten",
+        "network": "Verbindungsprobleme"
+      },
+      "unknownProvider": "Der KI-Anbieter",
+      "toast": "{{provider}} bremst einen Durchlauf aus ({{type}}). NARN versucht es automatisch erneut."
+    },
     "costColumn": "Kosten",
     "estimatedCost": "≈ {{amount}} $",
     "estimateSuffix": "gesch.",

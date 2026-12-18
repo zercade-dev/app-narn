@@ -327,6 +327,25 @@
     "untranslated": "Sin traducir todavía"
   },
   "runs": {
+    "slowdown": {
+      "live": {
+        "overloaded": "{{provider}} está sobrecargado ahora mismo, así que esta ejecución va más lenta de lo normal. Se reintentará automáticamente (reintentos hasta ahora: {{count}}).",
+        "rate-limited": "{{provider}} está limitando la velocidad de envío de solicitudes, así que esta ejecución va más lenta de lo normal. Se reintentará automáticamente (reintentos hasta ahora: {{count}}).",
+        "provider-error": "{{provider}} está devolviendo errores, así que esta ejecución va más lenta de lo normal. Se reintentará automáticamente (reintentos hasta ahora: {{count}}).",
+        "timeout": "{{provider}} tarda demasiado en responder, así que esta ejecución va más lenta de lo normal. Se reintentará automáticamente (reintentos hasta ahora: {{count}}).",
+        "network": "No se puede conectar de forma fiable con {{provider}}, así que esta ejecución va más lenta de lo normal. Se reintentará automáticamente (reintentos hasta ahora: {{count}})."
+      },
+      "summary": "Ralentizada por {{provider}}: {{reason}} (reintentos: {{count}}).",
+      "reason": {
+        "overloaded": "sobrecarga",
+        "rate-limited": "límite de solicitudes",
+        "provider-error": "errores del servidor",
+        "timeout": "respuestas lentas",
+        "network": "problemas de conexión"
+      },
+      "unknownProvider": "El proveedor de IA",
+      "toast": "{{provider}} está ralentizando una ejecución ({{type}}). NARN la está reintentando automáticamente."
+    },
     "costColumn": "Coste",
     "estimatedCost": "≈ ${{amount}}",
     "estimateSuffix": "est.",
