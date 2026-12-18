@@ -324,11 +324,11 @@
   "runs": {
     "slowdown": {
       "live": {
-        "overloaded": "{{provider}} sedang kelebihan beban, jadi proses ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
-        "rate-limited": "{{provider}} membatasi kecepatan pengiriman permintaan, jadi proses ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
-        "provider-error": "{{provider}} mengembalikan kesalahan, jadi proses ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
-        "timeout": "{{provider}} terlalu lama menjawab, jadi proses ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
-        "network": "{{provider}} tidak bisa dijangkau secara stabil, jadi proses ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}})."
+        "overloaded": "{{provider}} sedang kelebihan beban, jadi putaran ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
+        "rate-limited": "{{provider}} membatasi kecepatan pengiriman permintaan, jadi putaran ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
+        "provider-error": "{{provider}} mengembalikan kesalahan, jadi putaran ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
+        "timeout": "{{provider}} terlalu lama menjawab, jadi putaran ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
+        "network": "{{provider}} tidak bisa dijangkau secara stabil, jadi putaran ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}})."
       },
       "summary": "Diperlambat oleh {{provider}}: {{reason}} (percobaan ulang: {{count}}).",
       "reason": {
@@ -339,7 +339,7 @@
         "network": "masalah koneksi"
       },
       "unknownProvider": "Penyedia AI",
-      "toast": "{{provider}} memperlambat sebuah proses ({{type}}). NARN mencoba lagi secara otomatis."
+      "toast": "{{provider}} memperlambat sebuah putaran ({{type}}). NARN mencoba lagi secara otomatis."
     },
     "costColumn": "Biaya",
     "estimatedCost": "≈ ${{amount}}",
