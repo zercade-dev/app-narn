@@ -322,6 +322,25 @@
     "untranslated": "Belum diterjemahkan"
   },
   "runs": {
+    "slowdown": {
+      "live": {
+        "overloaded": "{{provider}} sedang kelebihan beban, jadi proses ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
+        "rate-limited": "{{provider}} membatasi kecepatan pengiriman permintaan, jadi proses ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
+        "provider-error": "{{provider}} mengembalikan kesalahan, jadi proses ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
+        "timeout": "{{provider}} terlalu lama menjawab, jadi proses ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}}).",
+        "network": "{{provider}} tidak bisa dijangkau secara stabil, jadi proses ini berjalan lebih lambat dari biasanya. Akan dicoba lagi secara otomatis (percobaan ulang sejauh ini: {{count}})."
+      },
+      "summary": "Diperlambat oleh {{provider}}: {{reason}} (percobaan ulang: {{count}}).",
+      "reason": {
+        "overloaded": "kelebihan beban",
+        "rate-limited": "dibatasi",
+        "provider-error": "kesalahan server",
+        "timeout": "respons lambat",
+        "network": "masalah koneksi"
+      },
+      "unknownProvider": "Penyedia AI",
+      "toast": "{{provider}} memperlambat sebuah proses ({{type}}). NARN mencoba lagi secara otomatis."
+    },
     "costColumn": "Biaya",
     "estimatedCost": "≈ ${{amount}}",
     "estimateSuffix": "perk.",

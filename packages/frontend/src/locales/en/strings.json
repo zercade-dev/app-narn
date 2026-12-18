@@ -344,7 +344,7 @@
         "network": "connection problems"
       },
       "unknownProvider": "The AI provider",
-      "toast": "{{provider}} is slowing down your {{type}}. NARN is retrying automatically."
+      "toast": "{{provider}} is slowing down a run ({{type}}). NARN is retrying automatically."
     },
     "costColumn": "Cost",
     "estimatedCost": "≈ ${{amount}}",
