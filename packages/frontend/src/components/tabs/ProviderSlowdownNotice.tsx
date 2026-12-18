@@ -8,11 +8,19 @@ import {
   type SlowdownReason,
 } from '@zercade-dev/narn-shared';
 import { providerName } from '@/lib/simple-provider';
+import { useModuleNamesStore } from '@/stores/module-names-store';
 
-/** The provider (and model, when known) a slowdown names, in plain words. */
-export function slowdownProviderLabel(src: ProviderSlowdownSource, t: TFunction): string {
-  if (!src.moduleId) return t('runs.slowdown.unknownProvider');
-  const name = providerName(src.moduleId);
+/**
+ * The provider (and model, when known) a slowdown names, in plain words: the
+ * instance's display name once the module list has loaded, else the provider's.
+ */
+export function slowdownProviderLabel(
+  src: ProviderSlowdownSource,
+  t: TFunction,
+  names: Readonly<Record<string, string>> = useModuleNamesStore.getState().names,
+): string {
+  if (!src.moduleId) return t('runs.slowdown.unknownProvider', { ns: 'strings' });
+  const name = names[src.moduleId] ?? providerName(src.moduleId);
   return src.model ? `${name} (${src.model})` : name;
 }
 
@@ -46,6 +54,7 @@ function dominantReason(slowdown: NonNullable<RunStatus['providerSlowdown']>): S
 /** A live line while the provider strains, a quiet summary line once the run has ended. */
 export function ProviderSlowdownNotice({ run }: Readonly<{ run: RunStatus }>) {
   const { t } = useTranslation('strings');
+  const names = useModuleNamesStore((s) => s.names);
   const slowdown = run.providerSlowdown;
   if (!slowdown || !slowdownNoticeVisible(run)) return null;
 
@@ -58,7 +67,7 @@ export function ProviderSlowdownNotice({ run }: Readonly<{ run: RunStatus }>) {
         <AlertCircle className="size-3 shrink-0" />
         <span className="min-w-0 [overflow-wrap:anywhere]">
           {t(`runs.slowdown.live.${slowdown.active.reason}`, {
-            provider: slowdownProviderLabel(slowdown.active, t),
+            provider: slowdownProviderLabel(slowdown.active, t, names),
             count: slowdown.retries,
           })}
         </span>
@@ -75,7 +84,7 @@ export function ProviderSlowdownNotice({ run }: Readonly<{ run: RunStatus }>) {
       <AlertCircle className="size-3 shrink-0" />
       <span className="min-w-0 [overflow-wrap:anywhere]">
         {t('runs.slowdown.summary', {
-          provider: slowdownProviderLabel(slowdown.last, t),
+          provider: slowdownProviderLabel(slowdown.last, t, names),
           reason: t(`runs.slowdown.reason.${reason}`),
           count: slowdown.retries,
         })}
