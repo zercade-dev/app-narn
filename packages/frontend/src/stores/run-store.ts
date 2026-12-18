@@ -412,18 +412,25 @@ function notifyNewProviderFailures(
 const notifiedSlowdownRunIds = new Set<string>();
 
 /**
- * Warns once per run the first time a poll shows it slowed by its provider. A
- * fetch with no earlier snapshot of THIS project is a first sighting and stays
- * quiet: the run card already carries the line. Chat runs are skipped; they
- * report their own failures. The SSE event carries counters only, so this fires
- * from the poll path alone.
+ * The project the last successful runs fetch was for. A fetch for any other
+ * project is a first sighting (a load or a switch), which keeps the slowdown
+ * toast from replaying old runs. Unlike the snapshot, this also covers a project
+ * whose earlier fetch held no runs at all, so its first run still warns.
+ */
+let lastRunsFetchProjectId: string | null = null;
+
+/**
+ * Warns once per run the first time a poll shows it slowed by its provider. The
+ * first fetch for a project stays quiet: the run card already carries the line.
+ * Chat runs are skipped; they report their own failures. The SSE event carries
+ * counters only, so this fires from the poll path alone.
  */
 function notifyNewSlowdowns(
-  projectId: string,
+  projectSeen: boolean,
   previousRuns: RunStatus[],
   nextRuns: RunStatus[],
 ): void {
-  if (!previousRuns.some((r) => r.projectId === projectId)) return;
+  if (!projectSeen) return;
   for (const run of nextRuns) {
     if (!run.providerSlowdown || isChatRun(run)) continue;
     if (notifiedSlowdownRunIds.has(run.runId)) continue;
@@ -433,7 +440,7 @@ function notifyNewSlowdowns(
     toast.warning(
       i18n.t('runs.slowdown.toast', {
         ns: 'strings',
-        provider: slowdownProviderLabel(run.providerSlowdown.last, i18n.t),
+        provider: slowdownProviderLabel(run.providerSlowdown.last, i18n.getFixedT(null, 'strings')),
         type: i18n.t(RUN_TYPE_KEY[runTypeLabel(run.kind)], { ns: 'strings' }),
       }),
     );
@@ -513,10 +520,12 @@ export const useRunStore = create<RunStore>((set, get) => {
         // fetch's snapshot (or `[]` on the very first fetch of a poll session),
         // exactly what the Failed-transition toast diffs against.
         const previousRuns = get().runs;
+        const projectSeen = lastRunsFetchProjectId === projectId;
+        lastRunsFetchProjectId = projectId;
         set({ runs, loading: false, error: null });
         notifyFailedRunTransitions(previousRuns, runs);
         notifyNewProviderFailures(projectId, previousRuns, runs);
-        notifyNewSlowdowns(projectId, previousRuns, runs);
+        notifyNewSlowdowns(projectSeen, previousRuns, runs);
 
         // Poll while any run is in pending or running state.
         // Queued runs count as active: they will transition to running without
@@ -842,6 +851,7 @@ export const useRunStore = create<RunStore>((set, get) => {
       if (get().pollingIntervalId !== null) {
         get().stopPolling();
         runFetchToken++;
+        lastRunsFetchProjectId = null;
         set({ runs: [] });
       }
 
