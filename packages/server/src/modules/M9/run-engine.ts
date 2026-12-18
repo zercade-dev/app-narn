@@ -1206,11 +1206,12 @@ export abstract class BackgroundRunEngine<TRecord> {
               // `results === undefined`.
               let attemptResults: TResult[] | undefined;
               try {
-                // Tagged with the bucket serving this attempt, so a slowdown
-                // names the model a Freeway batch is actually sent to.
+                // Tagged with the bucket serving this attempt, so after a
+                // re-route a slowdown names the provider and model a Freeway
+                // batch is actually sent to, not the ones it started on.
                 const model = binding ? freewayBucketModelId(binding.bucketKey) : undefined;
                 const tag = {
-                  moduleId,
+                  moduleId: binding ? freewayBucketBaseModuleId(binding.bucketKey) : moduleId,
                   ...(model !== undefined ? { model } : {}),
                   freeway: binding !== undefined,
                 };
