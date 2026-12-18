@@ -33,6 +33,7 @@ import {
 } from './run-status-ui.js';
 import { RunStatusBadge } from './RunStatusBadge.js';
 import { ProviderFailureNotices } from './ProviderFailureNotices.js';
+import { ProviderSlowdownNotice, hasRunNotices } from './ProviderSlowdownNotice.js';
 import { BelowTargetNotice } from './BelowTargetNotice.js';
 import { RunProgressBar } from '../ui/run-progress-bar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
@@ -1037,7 +1038,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                           }}
                           className={cn(
                             'data-highlighted:bg-primary/10 data-highlighted:ring-2 data-highlighted:ring-inset data-highlighted:ring-primary',
-                            run.providerFailureNotices?.length && 'border-b-0',
+                            hasRunNotices(run) && 'border-b-0',
                           )}
                         >
                           <TableCell className={rowAccentClass(run.status)}>
@@ -1459,7 +1460,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                             </TableCell>
                           </TableRow>
                         )}
-                        {run.providerFailureNotices?.length ? (
+                        {hasRunNotices(run) ? (
                           // Its own row: table cells size to their content, so in
                           // the Status cell a long message pushes every other
                           // column off the table.
@@ -1469,6 +1470,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                               className="whitespace-normal pt-0"
                             >
                               <ProviderFailureNotices run={run} />
+                              <ProviderSlowdownNotice run={run} />
                             </TableCell>
                           </TableRow>
                         ) : null}
