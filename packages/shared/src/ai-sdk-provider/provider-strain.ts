@@ -40,7 +40,7 @@ const TIMEOUT_RE = /etimedout|timed?\s*out/i;
 export function classifyStrainStatus(status: number): SlowdownReason | undefined {
   if (status === 429) return 'rate-limited';
   if (status === 503 || status === 529) return 'overloaded';
-  if (status === 500 || status === 502 || status === 504) return 'provider-error';
+  if (status >= 500 && status <= 599) return 'provider-error';
   return undefined;
 }
 
