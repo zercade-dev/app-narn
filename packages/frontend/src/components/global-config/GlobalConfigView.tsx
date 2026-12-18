@@ -21,6 +21,7 @@ import { promptFirstMissingCredential } from '../config/credential-prompt.js';
 import { useVaultStatus } from '../../hooks/useVaultStatus.js';
 import { apiRequest, apiDownload } from '../../hooks/use-api.js';
 import { useAutoSave } from '../../hooks/use-auto-save.js';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useTemplateStore } from '../../stores/template-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
@@ -310,7 +311,9 @@ export function GlobalConfigView({
     ]).then(([modulesResult, cfgResult]) => {
       if (modulesResult.status === 'fulfilled') {
         const res = modulesResult.value;
-        setAvailableModules(Array.isArray(res) ? res : res.modules);
+        const list = Array.isArray(res) ? res : res.modules;
+        useModuleNamesStore.getState().remember(list);
+        setAvailableModules(list);
       }
       if (cfgResult.status === 'fulfilled') {
         const ids = new Set(

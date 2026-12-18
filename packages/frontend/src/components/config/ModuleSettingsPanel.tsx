@@ -9,6 +9,7 @@ import type {
 import { isDefaultInstanceId } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../../hooks/use-api.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
@@ -442,6 +443,7 @@ export function ModuleSettingsPanel({
       .then(([modulesRes, scope, globalScope]) => {
         if (cancelled) return;
         const list = Array.isArray(modulesRes) ? modulesRes : modulesRes.modules;
+        useModuleNamesStore.getState().remember(list);
         setModules(list);
         const savedConfigs = scope?.moduleConfigs ?? {};
         const initial: Record<string, Record<string, ConfigValue>> = {};
