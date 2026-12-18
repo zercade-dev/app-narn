@@ -27,8 +27,9 @@ export function useModules(options?: { enabled?: boolean }): ModuleInfo[] {
     let cancelled = false;
     void apiRequest<{ modules: ModuleInfo[] }>('/modules')
       .then((res) => {
+        if (cancelled) return;
         useModuleNamesStore.getState().remember(res.modules);
-        if (!cancelled) setModules(res.modules);
+        setModules(res.modules);
       })
       .catch(() => {
         /* non-critical — the caller just shows no options */
