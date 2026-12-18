@@ -25,6 +25,7 @@ import { getErrorMessage } from '../lib/utils.js';
 import { mutateThenRefresh, runAction } from './store-helpers.js';
 import { toast } from '../lib/toast.js';
 import i18n from '../i18n/index.js';
+import { slowdownProviderLabel } from '../components/tabs/ProviderSlowdownNotice.js';
 
 /**
  * One per-entry source-review record. Mirrors the server's `SourceReviewRecord`
@@ -404,6 +405,41 @@ function notifyNewProviderFailures(
   }
 }
 
+/**
+ * Runs already warned about a provider slowdown, so one slowed run toasts once
+ * however many polls see it. Cleared by `stopPolling` with the failure set.
+ */
+const notifiedSlowdownRunIds = new Set<string>();
+
+/**
+ * Warns once per run the first time a poll shows it slowed by its provider. A
+ * fetch with no earlier snapshot of THIS project is a first sighting and stays
+ * quiet: the run card already carries the line. Chat runs are skipped; they
+ * report their own failures. The SSE event carries counters only, so this fires
+ * from the poll path alone.
+ */
+function notifyNewSlowdowns(
+  projectId: string,
+  previousRuns: RunStatus[],
+  nextRuns: RunStatus[],
+): void {
+  if (!previousRuns.some((r) => r.projectId === projectId)) return;
+  for (const run of nextRuns) {
+    if (!run.providerSlowdown || isChatRun(run)) continue;
+    if (notifiedSlowdownRunIds.has(run.runId)) continue;
+    const prev = previousRuns.find((r) => r.runId === run.runId);
+    if (prev?.providerSlowdown) continue;
+    notifiedSlowdownRunIds.add(run.runId);
+    toast.warning(
+      i18n.t('runs.slowdown.toast', {
+        ns: 'strings',
+        provider: slowdownProviderLabel(run.providerSlowdown.last, i18n.t),
+        type: i18n.t(RUN_TYPE_KEY[runTypeLabel(run.kind)], { ns: 'strings' }),
+      }),
+    );
+  }
+}
+
 export const useRunStore = create<RunStore>((set, get) => {
   /**
    * Arm the next poll tick `delay` ms out and record it as the live poller.
@@ -480,6 +516,7 @@ export const useRunStore = create<RunStore>((set, get) => {
         set({ runs, loading: false, error: null });
         notifyFailedRunTransitions(previousRuns, runs);
         notifyNewProviderFailures(projectId, previousRuns, runs);
+        notifyNewSlowdowns(projectId, previousRuns, runs);
 
         // Poll while any run is in pending or running state.
         // Queued runs count as active: they will transition to running without
@@ -835,6 +872,7 @@ export const useRunStore = create<RunStore>((set, get) => {
       pollInFlight = false;
       pollConsecutiveErrors = 0;
       notifiedFailedRunIds.clear();
+      notifiedSlowdownRunIds.clear();
       if (intervalId !== null) {
         set({ pollingIntervalId: null, pollingProjectId: null });
       }
