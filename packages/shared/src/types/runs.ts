@@ -453,7 +453,7 @@ export interface ProviderSlowdownSource {
 
 /** Provider strain observed during a run: retries, their reasons, and any ongoing slowdown. */
 export interface ProviderSlowdown {
-  /** Set while the provider is still straining; cleared once a call succeeds. */
+  /** Set while the provider strains; cleared 30 s after the last strain once a call succeeds or none is in flight. */
   active?: ProviderSlowdownSource & { since: number };
   /** Strained calls seen so far in the run. */
   retries: number;
