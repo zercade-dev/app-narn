@@ -1,4 +1,4 @@
-The sign-in page now copes with slow or unreliable connections to Cloudflare Turnstile, its anti-bot check, instead of asking you to reload.
+The sign-in page now copes with slow or unreliable connections to Turnstile, its anti-bot check, instead of asking you to reload.
 
 - If the Turnstile checkbox fails to load on a slow or unreliable network, the page tries again by itself after 2, 5, 10 and 20 seconds.
 - A connection that stalls is dropped after 20 seconds and fetched afresh, instead of the page waiting on it forever.
