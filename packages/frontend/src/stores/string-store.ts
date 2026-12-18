@@ -223,7 +223,9 @@ export const useStringStore = create<StringStoreState>()(
 
 /**
  * Apply a change made in another tab: patch rows already loaded for the same
- * project (unknown ids are not added) and drop deleted ones.
+ * project (unknown ids are not added) and drop deleted ones. An upsert older
+ * than the loaded row (`updatedAt`) is skipped; when nothing matches, the
+ * state is left untouched.
  */
 export function applyRemoteStringSync(msg: StringSyncMessage): void {
   const { loadedProjectId } = useStringStore.getState();
@@ -231,9 +233,24 @@ export function applyRemoteStringSync(msg: StringSyncMessage): void {
   const upserts = new Map((msg.upserted ?? []).map((e) => [e.id, e]));
   const deleted = new Set(msg.deleted ?? []);
   if (upserts.size === 0 && deleted.size === 0) return;
-  useStringStore.setState((s) => ({
-    entries: s.entries.filter((e) => !deleted.has(e.id)).map((e) => upserts.get(e.id) ?? e),
-  }));
+  useStringStore.setState((s) => {
+    let changed = false;
+    const entries: StringEntry[] = [];
+    for (const e of s.entries) {
+      if (deleted.has(e.id)) {
+        changed = true;
+        continue;
+      }
+      const incoming = upserts.get(e.id);
+      if (incoming && !(incoming.updatedAt < e.updatedAt)) {
+        changed = true;
+        entries.push(incoming);
+      } else {
+        entries.push(e);
+      }
+    }
+    return changed ? { entries } : s;
+  });
 }
 
 onStringSync(applyRemoteStringSync);
