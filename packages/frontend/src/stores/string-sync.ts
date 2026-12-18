@@ -25,7 +25,13 @@ let flushTimer: ReturnType<typeof setTimeout> | null = null;
 function getChannel(): BroadcastChannel | null {
   if (typeof BroadcastChannel === 'undefined') return null;
   if (!channel) {
-    channel = new BroadcastChannel(STRING_SYNC_CHANNEL);
+    try {
+      channel = new BroadcastChannel(STRING_SYNC_CHANNEL);
+    } catch {
+      // Some contexts (e.g. opaque origins) refuse the constructor: sync is
+      // best-effort, so the store keeps working without it.
+      return null;
+    }
     // Node's BroadcastChannel (test env) otherwise keeps the event loop alive;
     // browsers have no `unref`.
     (channel as { unref?: () => void }).unref?.();
