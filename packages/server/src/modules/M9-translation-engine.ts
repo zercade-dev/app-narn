@@ -56,6 +56,8 @@ import {
   isParseFailureMessage,
   type ProviderFailureRouting,
   type FreewayPriority,
+  type ProviderCallTag,
+  withProviderCallTag,
 } from '@zercade-dev/narn-shared';
 import { router as defaultRouter, type Router } from './M7-router.js';
 import {
@@ -117,6 +119,7 @@ import {
   recordRunFailure,
 } from './M9/run-status-helpers.js';
 import { classifyFailure } from './M9/failure-code.js';
+import { RunSlowdownTracker } from './M9/provider-slowdown.js';
 import { assertRunCapacity, PROCESS_START_MS, sweepOrphanedRuns } from './M9/run-capacity.js';
 import { PreviewNotPossibleError, StaleTranslationError } from '../types/errors.js';
 import {
@@ -149,6 +152,7 @@ import {
   defaultInstanceIdsFor,
   defaultModuleStatus,
   freewayBucketBaseModuleId,
+  freewayBucketModelId,
   freewayCredentialKey,
   freewayModuleOverrides,
   loadBucketViews,
@@ -707,6 +711,8 @@ interface FreewayDispatchArgs {
   onProviderFailure?: (info: HeldProviderFailure) => void;
   /** Account each provider outcome before retries or parks can discard its first result. */
   onUsage?: (moduleId: string, results: readonly TranslationResult[]) => void;
+  /** Runs one provider call under the run's provider-slowdown tracking. */
+  trackCall?: <T>(tag: ProviderCallTag, call: () => Promise<T>) => Promise<T>;
   /** Shared by the original batch and its same-language parts. */
   batchBudget: { requests: { count: number }; hopUsed: boolean };
   /** Recursion depth of the parse-failure split (0 = the original batch). */
@@ -941,6 +947,9 @@ export class TranslationEngine {
   /** Runs whose pending-correction list changed membership since it was last persisted in full. */
   private readonly correctionListDirty = new Set<string>();
   private readonly controllers = new Map<string, AbortController>();
+  // Per-run provider-slowdown trackers, created on a run's first provider call
+  // (see {@link slowdownFor}) and dropped when the tracker disposes itself.
+  private readonly slowdowns = new Map<string, RunSlowdownTracker>();
   // Per-run "settled" deferreds + in-flight detached-task counts. A
   // settled deferred (armed when a run's tasks are dispatched, resolved once the
   // run is terminal AND no detached task is still running) lets cloud account
@@ -5061,19 +5070,29 @@ export class TranslationEngine {
           outcome = await runCountingProviderCalls(
             () => {
               moduleStarted = true;
-              return state.module.translate(jobs, signal, {
-                ...translateOptions,
-                onJobComplete: async (result) => {
-                  if (result.usage) streamedUsage.push(result);
-                  countResult(result);
-                  const callbackStarted = performance.now();
-                  try {
-                    await translateOptions.onJobComplete?.(result);
-                  } finally {
-                    callbackMs += performance.now() - callbackStarted;
-                  }
-                },
-              });
+              const call = () =>
+                state.module.translate(jobs, signal, {
+                  ...translateOptions,
+                  onJobComplete: async (result) => {
+                    if (result.usage) streamedUsage.push(result);
+                    countResult(result);
+                    const callbackStarted = performance.now();
+                    try {
+                      await translateOptions.onJobComplete?.(result);
+                    } finally {
+                      callbackMs += performance.now() - callbackStarted;
+                    }
+                  },
+                });
+              // Tagged with the bucket serving this call, so after a reroute a
+              // slowdown names the provider and model actually called.
+              const model = freewayBucketModelId(state.bucketKey);
+              const tag: ProviderCallTag = {
+                moduleId: freewayBucketBaseModuleId(state.bucketKey),
+                ...(model !== undefined ? { model } : {}),
+                freeway: true,
+              };
+              return args.trackCall ? args.trackCall(tag, call) : call();
             },
             (settledCalls, measuredMs) => {
               calls = settledCalls;
@@ -6897,6 +6916,7 @@ export class TranslationEngine {
             onCall: (info) => this.recordFreewayCall(status, info, callDeps),
             onUsage: (servingModuleId, results) =>
               this.recordUsage(status, servingModuleId, results, { freeway: true }),
+            trackCall: (tag, call) => this.trackProviderCall(runId, status, tag, call),
             onSalvaged: (count) => {
               if (status.freewayStats) status.freewayStats.salvagedStrings += count;
             },
@@ -7048,10 +7068,20 @@ export class TranslationEngine {
           try {
             targetResults = await withRateLimitRetry(
               async () => {
-                const dispatched = await module.translate(
-                  batchJobs.map(({ job }) => job),
-                  signal,
-                  { ...dispatchOptions, onJobComplete },
+                const dispatched = await this.trackProviderCall(
+                  runId,
+                  status,
+                  {
+                    moduleId,
+                    ...(first.modelOverride !== undefined ? { model: first.modelOverride } : {}),
+                    freeway: false,
+                  },
+                  () =>
+                    module.translate(
+                      batchJobs.map(({ job }) => job),
+                      signal,
+                      { ...dispatchOptions, onJobComplete },
+                    ),
                 );
                 // A module that flattens a 429 into a per-result `error` string
                 // rather than throwing must still trigger the engine's 429
@@ -7797,6 +7827,22 @@ export class TranslationEngine {
         return { item, decision, job, feedback };
       });
 
+      // A Freeway chunk names the bucket actually serving it (an escalation
+      // moves it); a directly routed one names the first pass's module.
+      const origin = chunk[0]?.record;
+      const servingModel =
+        args.servingBucketKey !== undefined
+          ? freewayBucketModelId(args.servingBucketKey)
+          : origin?.modelOverride;
+      const tag: ProviderCallTag = {
+        moduleId:
+          args.servingBucketKey !== undefined
+            ? freewayBucketBaseModuleId(args.servingBucketKey)
+            : (origin?.moduleId ?? ''),
+        ...(servingModel !== undefined ? { model: servingModel } : {}),
+        freeway: Boolean(origin?.freewayBucketKey),
+      };
+
       // A per-string call that hits a rate limit or a run-cancelling auth error
       // ends this chunk's per-string calls; the items not yet corrected keep
       // their first-pass text.
@@ -7821,11 +7867,10 @@ export class TranslationEngine {
           singleCharged++;
         }
         try {
-          return await module.retryWithFeedback?.(
-            p.job,
-            p.item.record.previousText,
-            p.feedback,
-            signal,
+          const retry = module.retryWithFeedback?.bind(module);
+          if (!retry) return undefined;
+          return await this.trackProviderCall(runId, status, tag, () =>
+            retry(p.job, p.item.record.previousText, p.feedback, signal),
           );
         } catch (err) {
           if (isAbortError(err) || signal?.aborted) throw err;
@@ -7853,13 +7898,16 @@ export class TranslationEngine {
           let thrown: unknown;
           try {
             if (typeof module.correctBatch === 'function') {
-              results = await module.correctBatch(
-                prepared.map((p) => ({
-                  job: p.job,
-                  previousText: p.item.record.previousText,
-                  feedback: p.feedback,
-                })),
-                signal,
+              const correctBatch = module.correctBatch.bind(module);
+              results = await this.trackProviderCall(runId, status, tag, () =>
+                correctBatch(
+                  prepared.map((p) => ({
+                    job: p.job,
+                    previousText: p.item.record.previousText,
+                    feedback: p.feedback,
+                  })),
+                  signal,
+                ),
               );
               const decision0 = prepared[0]?.decision;
               if (decision0?.moduleId) {
@@ -8607,6 +8655,7 @@ export class TranslationEngine {
     this.correctionRuns.delete(runId);
     this.correctionListDirty.delete(runId);
     this.controllers.delete(runId);
+    this.slowdowns.get(runId)?.dispose();
     this.queuedSessions.delete(runId);
     this.runSessions.delete(runId);
     this.runTenants.delete(runId);
@@ -8818,6 +8867,53 @@ export class TranslationEngine {
     const tracker = this.details.get(runId)?.providerFailures ?? createProviderFailureTracker();
     const message = sanitizeLogObject({ m: toErrorMessage(error) }).m;
     recordProviderFailure(status, tracker, { model, message, occurrences, routing });
+  }
+
+  /**
+   * The run's provider-slowdown tracker, created on first use. Undefined for a
+   * run that has already ended, so a late call can never start tracking a
+   * finished run. A tracker built under an earlier attempt's cancel signal is
+   * replaced, or a retried run would hear nothing.
+   */
+  private slowdownFor(runId: string, status: RunStatus): RunSlowdownTracker | undefined {
+    if (
+      status.status === RunStatusCode.Completed ||
+      status.status === RunStatusCode.Failed ||
+      status.status === RunStatusCode.Cancelled
+    ) {
+      return undefined;
+    }
+    const signal = this.controllers.get(runId)?.signal;
+    const existing = this.slowdowns.get(runId);
+    if (existing && existing.signal === signal) return existing;
+    existing?.dispose();
+    const tracker: RunSlowdownTracker = new RunSlowdownTracker(status, {
+      emit: () => this.emitProgress(runId, status),
+      signal,
+      // A disposed tracker removes itself, so the next call starts a fresh one.
+      onDispose: () => {
+        if (this.slowdowns.get(runId) === tracker) this.slowdowns.delete(runId);
+      },
+    });
+    this.slowdowns.set(runId, tracker);
+    return tracker;
+  }
+
+  /**
+   * Runs one provider call so the overloads, rate limits and timeouts it meets
+   * land on the run's status, tagged with the provider and model it went to.
+   * Entered at the call itself, inside the run's own execution, so the strain
+   * scope is always this run's and never one inherited from whatever started it.
+   */
+  private trackProviderCall<T>(
+    runId: string,
+    status: RunStatus,
+    tag: ProviderCallTag,
+    call: () => Promise<T>,
+  ): Promise<T> {
+    const tagged = () => withProviderCallTag(tag, call);
+    const slowdown = this.slowdownFor(runId, status);
+    return slowdown ? slowdown.run(tagged) : tagged();
   }
 
   private emitProgress(runId: string, status: RunStatus): void {
