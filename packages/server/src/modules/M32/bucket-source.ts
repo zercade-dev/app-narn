@@ -87,6 +87,16 @@ export function freewayBucketBaseModuleId(bucketKey: string): string {
 }
 
 /**
+ * Recovers the model id from a bucket key — the `modelId` half of
+ * {@link freewayBucketKey}, i.e. the model a Freeway batch bound to that bucket
+ * is dispatched with. Undefined for a key with no model half.
+ */
+export function freewayBucketModelId(bucketKey: string): string | undefined {
+  const sep = bucketKey.indexOf('::');
+  return sep === -1 ? undefined : bucketKey.slice(sep + 2) || undefined;
+}
+
+/**
  * Module-config values Freeway imposes on the instance serving a bucket, over
  * and above the model id — dispatch-time facts about the model, not user
  * preferences, so they are applied LAST and win over the effective

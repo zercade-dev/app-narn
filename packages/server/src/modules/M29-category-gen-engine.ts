@@ -34,6 +34,7 @@ import {
   toErrorMessage,
   type TranslationModule,
   type TranslationUsage,
+  withProviderCallTag,
 } from '@zercade-dev/narn-shared';
 import {
   contentClassifier as defaultContentClassifier,
@@ -339,23 +340,26 @@ export class CategoryGenEngine extends BackgroundRunEngine<CategorySuggestion> {
       // second exhaustion fails exactly as any provider error always has.
       for (let hop = 0; ; hop++) {
         try {
-          result = await this.contentClassifier.suggestCategories(
-            projectId,
-            effectiveRequest,
-            sessionId,
+          result = await withProviderCallTag(
             {
-              signal,
-              onChunkDone: (done, total) => {
-                const current = this.runs.get(runId);
-                if (!current || current.status !== RunStatusCode.Running) return;
-                current.total = total;
-                current.completed = done;
-                this.emitProgress(current);
-              },
-              logSink,
-              ...(moduleOverride ? { moduleOverride } : {}),
-              ...(bucketKey ? { onUsage: debitCall } : {}),
+              moduleId: moduleOverride?.moduleId ?? effectiveRequest.moduleId,
+              ...(effectiveRequest.model ? { model: effectiveRequest.model } : {}),
+              freeway: bucketKey !== undefined,
             },
+            () =>
+              this.contentClassifier.suggestCategories(projectId, effectiveRequest, sessionId, {
+                signal,
+                onChunkDone: (done, total) => {
+                  const current = this.runs.get(runId);
+                  if (!current || current.status !== RunStatusCode.Running) return;
+                  current.total = total;
+                  current.completed = done;
+                  this.emitProgress(current);
+                },
+                logSink,
+                ...(moduleOverride ? { moduleOverride } : {}),
+                ...(bucketKey ? { onUsage: debitCall } : {}),
+              }),
           );
           break;
         } catch (err) {
