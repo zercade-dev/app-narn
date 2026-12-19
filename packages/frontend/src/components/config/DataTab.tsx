@@ -1034,13 +1034,21 @@ export function DataTab() {
                   )}
                   {currentPreview === 'loading' && <p>{t('fullReplacePreviewLoading')}</p>}
                   {currentPreview && currentPreview !== 'loading' && (
-                    <p data-testid="client-import-preview-counts">
-                      {t(
-                        importMode === 'add-only'
-                          ? 'clientImportPreviewCountsAddOnly'
-                          : 'clientImportPreviewCounts',
-                        { changed: currentPreview.changed, orphans: currentPreview.orphans },
-                      )}
+                    // Plain text; only the counts keep the warning colour.
+                    <p className="text-foreground" data-testid="client-import-preview-counts">
+                      <Trans
+                        t={t}
+                        i18nKey={
+                          importMode === 'add-only'
+                            ? 'clientImportPreviewCountsAddOnly'
+                            : 'clientImportPreviewCounts'
+                        }
+                        values={{
+                          changed: currentPreview.changed,
+                          orphans: currentPreview.orphans,
+                        }}
+                        components={{ n: <span className="text-status-warn" /> }}
+                      />
                     </p>
                   )}
                 </div>

@@ -118,6 +118,9 @@ const VERDICT_TONE: Record<RowVerdict, string> = {
   edited: 'border-primary/40 bg-primary/15 text-primary',
 };
 
+/** Generate with AI while it is the next step: a fixed blue, apart from any theme's primary. */
+const AI_LEAD = 'bg-blue-600 text-white hover:bg-blue-600/85';
+
 /** The legend's dot for each verdict. */
 const VERDICT_DOT: Record<RowVerdict, string> = {
   patched: 'bg-status-pass',
@@ -849,6 +852,18 @@ export function OrphanPairDetail({
   const canGenerate =
     target !== undefined && !held && !changing && aiAvailable && pickable.length > 0;
   const canConfirm = canGenerate && picked !== null && picked.length > 0;
+  // While a row still needs AI, Generate is the next step and leads; once
+  // drafted, Accept takes the lead back.
+  const needsAi = pair.proposals.some(
+    (proposal) =>
+      rowView(
+        proposal,
+        decisions[proposal.language],
+        chosenFor(proposal.language),
+        discarded?.has(proposal.language) ?? false,
+      ).verdict === 'ai',
+  );
+  const generateLeads = needsAi && aiAvailable;
   // Why generating is off, when the pair itself is the reason.
   let generateOff: string | undefined;
   if (!aiAvailable) generateOff = t('detail.generateOff.noAi');
@@ -1107,6 +1122,7 @@ export function OrphanPairDetail({
             >
               <Button
                 size="sm"
+                variant={generateLeads ? 'outline' : 'default'}
                 onClick={actions.accept}
                 disabled={!canAccept}
                 aria-keyshortcuts="Enter"
@@ -1120,7 +1136,8 @@ export function OrphanPairDetail({
               <DisabledReason reason={canGenerate ? undefined : generateOff}>
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant={generateLeads ? 'default' : 'outline'}
+                  className={generateLeads ? AI_LEAD : undefined}
                   onClick={actions.generate}
                   disabled={!canGenerate}
                   aria-keyshortcuts="R"
