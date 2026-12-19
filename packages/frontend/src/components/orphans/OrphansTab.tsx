@@ -335,8 +335,8 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
     );
   } else {
     body = (
-      <div className="grid grid-cols-[280px_1fr] items-start gap-4">
-        <div className="sticky top-0 flex max-h-[calc(100vh-14rem)] min-h-64 flex-col">
+      <div className="flex min-h-0 gap-4">
+        <div className="flex min-h-0 w-[280px] shrink-0 flex-col">
           <OrphanQueue
             pairs={pairs}
             selectedId={selectedId}
@@ -349,7 +349,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
             onQuery={state.setQuery}
           />
         </div>
-        <div className="min-w-0">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {pair !== null && (
             <OrphanPairDetail
               projectId={projectId}
@@ -367,7 +367,8 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   }
 
   return (
-    <Card data-testid="orphans-workspace">
+    // Shrinks to the height it is given, so its two panes scroll inside it.
+    <Card className="min-h-0" data-testid="orphans-workspace">
       <CardHeader className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <CardTitle>{t('title')}</CardTitle>
@@ -612,7 +613,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
           </Popover>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="flex min-h-0 flex-col gap-4">
         {practiceId !== null && (
           <div
             role="status"
