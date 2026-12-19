@@ -20,7 +20,7 @@ Gunakan bilah alat untuk mempersempit tabelnya:
 
 * **Cari** di seluruh teks sumber dan terjemahan.
 * Saringan **Status**: hanya yang belum diterjemahkan, hanya kegagalan LQA,
-  hanya luapan, perlu ditinjau, sama dengan sumber, placeholder tidak
+  hanya luapan, perlu ditinjau, dari entri yatim, sama dengan sumber, placeholder tidak
   cocok.
 * Saring menurut **bahasa**, label **sumber**, atau **kategori**, dan
   tampilkan atau sembunyikan kolom.

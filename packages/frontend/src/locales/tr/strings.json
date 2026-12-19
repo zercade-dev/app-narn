@@ -327,6 +327,25 @@
     "untranslated": "Henüz çevrilmedi"
   },
   "runs": {
+    "slowdown": {
+      "live": {
+        "overloaded": "{{provider}} şu anda aşırı yüklü, bu nedenle bu çalıştırma normalden yavaş. Otomatik olarak yeniden denenecek (şu ana kadarki yeniden deneme sayısı: {{count}}).",
+        "rate-limited": "{{provider}} isteklerin gönderilme hızını sınırlıyor, bu nedenle bu çalıştırma normalden yavaş. Otomatik olarak yeniden denenecek (şu ana kadarki yeniden deneme sayısı: {{count}}).",
+        "provider-error": "{{provider}} hata döndürüyor, bu nedenle bu çalıştırma normalden yavaş. Otomatik olarak yeniden denenecek (şu ana kadarki yeniden deneme sayısı: {{count}}).",
+        "timeout": "{{provider}} yanıt vermekte çok gecikiyor, bu nedenle bu çalıştırma normalden yavaş. Otomatik olarak yeniden denenecek (şu ana kadarki yeniden deneme sayısı: {{count}}).",
+        "network": "{{provider}} sağlayıcısına güvenilir şekilde ulaşılamıyor, bu nedenle bu çalıştırma normalden yavaş. Otomatik olarak yeniden denenecek (şu ana kadarki yeniden deneme sayısı: {{count}})."
+      },
+      "summary": "{{provider}} nedeniyle yavaşladı: {{reason}} (yeniden deneme: {{count}}).",
+      "reason": {
+        "overloaded": "aşırı yük",
+        "rate-limited": "istek sınırı",
+        "provider-error": "sunucu hataları",
+        "timeout": "yavaş yanıtlar",
+        "network": "bağlantı sorunları"
+      },
+      "unknownProvider": "Yapay zekâ sağlayıcısı",
+      "toast": "{{provider}} bir çalıştırmayı yavaşlatıyor ({{type}}). NARN otomatik olarak yeniden deniyor."
+    },
     "costColumn": "Maliyet",
     "estimatedCost": "≈ ${{amount}}",
     "estimateSuffix": "tahmini",

@@ -322,6 +322,25 @@
     "untranslated": "尚未翻譯"
   },
   "runs": {
+    "slowdown": {
+      "live": {
+        "overloaded": "{{provider}} 目前過載，因此這次執行比平時慢。系統將自動重試（目前已重試：{{count}} 次）。",
+        "rate-limited": "{{provider}} 正在限制請求傳送速度，因此這次執行比平時慢。系統將自動重試（目前已重試：{{count}} 次）。",
+        "provider-error": "{{provider}} 正在傳回錯誤，因此這次執行比平時慢。系統將自動重試（目前已重試：{{count}} 次）。",
+        "timeout": "{{provider}} 回應時間過長，因此這次執行比平時慢。系統將自動重試（目前已重試：{{count}} 次）。",
+        "network": "無法穩定連線到 {{provider}}，因此這次執行比平時慢。系統將自動重試（目前已重試：{{count}} 次）。"
+      },
+      "summary": "被 {{provider}} 拖慢：{{reason}}（重試：{{count}} 次）。",
+      "reason": {
+        "overloaded": "過載",
+        "rate-limited": "請求受限",
+        "provider-error": "伺服器錯誤",
+        "timeout": "回應緩慢",
+        "network": "連線問題"
+      },
+      "unknownProvider": "AI 供應商",
+      "toast": "{{provider}} 正在拖慢一次執行（{{type}}）。NARN 將自動重試。"
+    },
     "costColumn": "費用",
     "estimatedCost": "≈ ${{amount}}",
     "estimateSuffix": "估算",

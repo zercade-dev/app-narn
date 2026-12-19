@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import type { ModuleInfo } from '../components/batch/ModulesPanel.js';
 import { apiRequest } from './use-api.js';
+import { useModuleNamesStore } from '../stores/module-names-store.js';
 
 /**
  * Discover the available modules. The list is small and rarely changes; on
@@ -26,7 +27,9 @@ export function useModules(options?: { enabled?: boolean }): ModuleInfo[] {
     let cancelled = false;
     void apiRequest<{ modules: ModuleInfo[] }>('/modules')
       .then((res) => {
-        if (!cancelled) setModules(res.modules);
+        if (cancelled) return;
+        useModuleNamesStore.getState().remember(res.modules);
+        setModules(res.modules);
       })
       .catch(() => {
         /* non-critical — the caller just shows no options */

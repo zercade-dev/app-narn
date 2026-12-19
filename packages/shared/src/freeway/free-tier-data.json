@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-31",
+  "generatedAt": "2026-12-19",
   "lastCheckedAt": "2026-12-03",
   "providers": {
     "google": {
@@ -8,300 +8,155 @@
       "resetTimeZone": "America/Los_Angeles",
       "models": [
         {
-          "id": "gemini-flash-latest",
+          "id": "gemini-4-hydrogen",
           "qualityTier": 4,
           "useStructuredOutput": true,
-          "maxBatch": 30,
-          "charBudget": 24000,
-          "batchCeiling": 120,
-          "contextLength": 1048576,
           "limits": [
             {
               "window": "rpm",
               "limit": 5
             },
             {
+              "window": "tpm",
+              "limit": 250000
+            },
+            {
               "window": "rpd",
               "limit": 20
             }
           ],
-          "langScores": {
-            "de": 96,
-            "es": 99,
-            "fr": 98,
-            "id": 99,
-            "it": 99,
-            "ja": 100,
-            "ko": 100,
-            "pt-br": 99,
-            "ru": 98,
-            "th": 100,
-            "tr": 100,
-            "vi": 99,
-            "zh-hans": 100,
-            "zh-hant": 100
-          },
-          "langPassPriors": {
-            "de": 1,
-            "es": 1,
-            "fr": 1,
-            "id": 1,
-            "it": 1,
-            "ja": 1,
-            "ko": 1,
-            "pt-br": 1,
-            "ru": 1,
-            "th": 1,
-            "tr": 1,
-            "vi": 1,
-            "zh-hans": 1,
-            "zh-hant": 1
-          },
-          "speedMsPerString": 24048
-        },
-        {
-          "id": "gemini-flash-lite-latest",
-          "qualityTier": 2,
-          "useStructuredOutput": true,
-          "maxBatch": 20,
-          "charBudget": 8000,
-          "batchCeiling": 40,
-          "contextLength": 1048576,
-          "limits": [
-            {
-              "window": "rpm",
-              "limit": 15
-            },
-            {
-              "window": "rpd",
-              "limit": 500
-            }
-          ],
-          "langScores": {
-            "de": 83,
-            "es": 88,
-            "fr": 95,
-            "id": 95,
-            "it": 99,
-            "ja": 87,
-            "ko": 100,
-            "pt-br": 88,
-            "ru": 95,
-            "th": 98,
-            "tr": 95,
-            "vi": 100,
-            "zh-hans": 100,
-            "zh-hant": 99
-          },
-          "langPassPriors": {
-            "de": 0.88,
-            "es": 0.92,
-            "fr": 0.96,
-            "id": 0.96,
-            "it": 0.92,
-            "ja": 1,
-            "ko": 1,
-            "pt-br": 0.96,
-            "ru": 0.96,
-            "th": 0.88,
-            "tr": 1,
-            "vi": 0.5,
-            "zh-hans": 1,
-            "zh-hant": 1
-          },
-          "weakLanguages": ["vi"],
-          "speedMsPerString": 138
-        },
-        {
-          "id": "gemma-4-31b-it",
-          "qualityTier": 3,
-          "useStructuredOutput": false,
-          "maxBatch": 20,
-          "charBudget": 8000,
-          "batchCeiling": 40,
-          "contextLength": 262144,
-          "limits": [
-            {
-              "window": "rpm",
-              "limit": 30
-            },
-            {
-              "window": "rpd",
-              "limit": 14400
-            }
-          ],
-          "langScores": {
-            "de": 99,
-            "es": 100,
-            "fr": 100,
-            "id": 98,
-            "it": 99,
-            "ja": 100,
-            "ko": 100,
-            "pt-br": 99,
-            "ru": 100,
-            "th": 100,
-            "tr": 100,
-            "vi": 100,
-            "zh-hans": 100,
-            "zh-hant": 100
-          },
-          "langPassPriors": {
-            "de": 0.83,
-            "es": 1,
-            "fr": 0.92,
-            "id": 1,
-            "it": 0.96,
-            "ja": 1,
-            "ko": 1,
-            "pt-br": 1,
-            "ru": 1,
-            "th": 0.92,
-            "tr": 1,
-            "vi": 1,
-            "zh-hans": 1,
-            "zh-hant": 1
-          },
-          "speedMsPerString": 9822
-        },
-        {
-          "id": "gemma-4-26b-a4b-it",
-          "qualityTier": 3,
-          "useStructuredOutput": false,
-          "maxBatch": 20,
-          "charBudget": 8000,
-          "batchCeiling": 40,
-          "contextLength": 262144,
-          "limits": [
-            {
-              "window": "rpm",
-              "limit": 30
-            },
-            {
-              "window": "rpd",
-              "limit": 14400
-            }
-          ],
+          "maxBatch": 30,
+          "charBudget": 24000,
+          "batchCeiling": 120,
           "langScores": {
             "de": 99,
             "es": 98,
-            "fr": 100,
+            "fr": 99,
             "id": 99,
             "it": 98,
-            "ja": 100,
-            "ko": 100,
-            "pt-br": 100,
-            "ru": 100,
-            "th": 100,
-            "tr": 99,
-            "vi": 100,
-            "zh-hans": 99,
-            "zh-hant": 100
-          },
-          "langPassPriors": {
-            "de": 1,
-            "es": 1,
-            "fr": 1,
-            "id": 1,
-            "it": 1,
-            "ja": 1,
-            "ko": 1,
-            "pt-br": 0.96,
-            "ru": 1,
-            "th": 1,
-            "tr": 1,
-            "vi": 1,
-            "zh-hans": 1,
-            "zh-hant": 1
-          },
-          "speedMsPerString": 9368
-        },
-        {
-          "id": "gemini-3-flash-preview",
-          "qualityTier": 3,
-          "useStructuredOutput": true,
-          "maxBatch": 30,
-          "charBudget": 24000,
-          "batchCeiling": 120,
-          "contextLength": 1048576,
-          "limits": [
-            {
-              "window": "rpm",
-              "limit": 5
-            },
-            {
-              "window": "rpd",
-              "limit": 20
-            }
-          ],
-          "langScores": {
-            "de": 99,
-            "es": 98,
-            "fr": 97,
-            "id": 97,
-            "it": 99,
-            "ja": 100,
+            "ja": 99,
             "ko": 99,
             "pt-br": 98,
             "ru": 99,
-            "th": 98,
-            "tr": 98,
+            "th": 99,
+            "tr": 99,
             "vi": 99,
             "zh-hans": 100,
-            "zh-hant": 99
+            "zh-hant": 100
           },
+          "speedMsPerString": 873,
           "langPassPriors": {
             "de": 1,
-            "es": 0.96,
-            "fr": 0.92,
+            "es": 1,
+            "fr": 1,
             "id": 1,
-            "it": 0.96,
+            "it": 1,
             "ja": 1,
-            "ko": 0.96,
-            "pt-br": 0.96,
+            "ko": 1,
+            "pt-br": 1,
             "ru": 1,
-            "th": 0.96,
-            "tr": 0.96,
-            "vi": 0.96,
+            "th": 1,
+            "tr": 1,
+            "vi": 1,
             "zh-hans": 1,
-            "zh-hant": 0.96
+            "zh-hant": 1
+          }
+        },
+        {
+          "id": "gemini-flash-latest",
+          "qualityTier": 4,
+          "useStructuredOutput": true,
+          "limits": [
+            {
+              "window": "rpm",
+              "limit": 5
+            },
+            {
+              "window": "tpm",
+              "limit": 250000
+            },
+            {
+              "window": "rpd",
+              "limit": 20
+            }
+          ],
+          "maxBatch": 30,
+          "charBudget": 24000,
+          "batchCeiling": 120,
+          "contextLength": 1048576,
+          "langScores": {
+            "de": 98,
+            "es": 98,
+            "fr": 98,
+            "id": 99,
+            "it": 97,
+            "ja": 99,
+            "ko": 99,
+            "pt-br": 98,
+            "ru": 98,
+            "th": 99,
+            "tr": 98,
+            "vi": 98,
+            "zh-hans": 99,
+            "zh-hant": 100
           },
-          "speedMsPerString": 1354
+          "speedMsPerString": 3305,
+          "langPassPriors": {
+            "de": 1,
+            "es": 1,
+            "fr": 1,
+            "id": 1,
+            "it": 1,
+            "ja": 1,
+            "ko": 1,
+            "pt-br": 1,
+            "ru": 1,
+            "th": 1,
+            "tr": 1,
+            "vi": 1,
+            "zh-hans": 1,
+            "zh-hant": 1
+          }
         },
         {
           "id": "gemini-3.6-flash",
           "qualityTier": 4,
           "useStructuredOutput": true,
-          "maxBatch": 30,
-          "charBudget": 24000,
-          "batchCeiling": 120,
-          "contextLength": 1048576,
           "limits": [
             {
               "window": "rpm",
               "limit": 5
             },
             {
+              "window": "tpm",
+              "limit": 250000
+            },
+            {
               "window": "rpd",
               "limit": 20
             }
           ],
+          "maxBatch": 30,
+          "charBudget": 24000,
+          "batchCeiling": 120,
+          "contextLength": 1048576,
           "langScores": {
             "de": 97,
-            "es": 99,
-            "fr": 99,
-            "id": 99,
+            "es": 98,
+            "fr": 97,
+            "id": 98,
             "it": 98,
-            "ja": 100,
-            "ko": 100,
-            "pt-br": 100,
-            "ru": 99,
-            "th": 100,
+            "ja": 98,
+            "ko": 98,
+            "pt-br": 97,
+            "ru": 96,
+            "th": 99,
             "tr": 98,
-            "vi": 100,
-            "zh-hans": 99,
-            "zh-hant": 100
+            "vi": 97,
+            "zh-hans": 98,
+            "zh-hant": 98
           },
+          "speedMsPerString": 1984,
           "langPassPriors": {
             "de": 1,
             "es": 1,
@@ -315,131 +170,289 @@
             "th": 1,
             "tr": 1,
             "vi": 1,
-            "zh-hans": 0.96,
+            "zh-hans": 1,
             "zh-hant": 1
-          },
-          "speedMsPerString": 743
+          }
         },
         {
-          "id": "gemini-3.5-flash",
+          "id": "gemini-3-flash-preview",
           "qualityTier": 3,
           "useStructuredOutput": true,
-          "maxBatch": 30,
-          "charBudget": 24000,
-          "batchCeiling": 120,
-          "contextLength": 1048576,
           "limits": [
             {
               "window": "rpm",
               "limit": 5
             },
             {
+              "window": "tpm",
+              "limit": 250000
+            },
+            {
               "window": "rpd",
               "limit": 20
             }
           ],
+          "maxBatch": 30,
+          "charBudget": 24000,
+          "batchCeiling": 120,
+          "contextLength": 1048576,
           "langScores": {
-            "de": 96,
+            "de": 97,
             "es": 98,
-            "fr": 99,
+            "fr": 96,
             "id": 98,
-            "it": 98,
+            "it": 97,
             "ja": 99,
-            "ko": 100,
-            "pt-br": 98,
-            "ru": 100,
-            "th": 100,
-            "tr": 99,
-            "vi": 99,
-            "zh-hans": 100,
-            "zh-hant": 100
+            "ko": 98,
+            "pt-br": 97,
+            "ru": 95,
+            "th": 97,
+            "tr": 97,
+            "vi": 95,
+            "zh-hans": 99,
+            "zh-hant": 99
           },
+          "speedMsPerString": 1327,
           "langPassPriors": {
-            "de": 0.96,
-            "es": 0.96,
+            "de": 1,
+            "es": 1,
             "fr": 1,
-            "id": 0.96,
-            "it": 0.96,
-            "ja": 0.96,
+            "id": 1,
+            "it": 1,
+            "ja": 1,
             "ko": 1,
-            "pt-br": 0.96,
+            "pt-br": 1,
             "ru": 1,
             "th": 1,
-            "tr": 0.96,
-            "vi": 0.96,
+            "tr": 1,
+            "vi": 1,
             "zh-hans": 1,
             "zh-hant": 1
-          },
-          "speedMsPerString": 817
+          }
         },
         {
-          "id": "gemini-3.1-flash-lite",
-          "qualityTier": 2,
-          "useStructuredOutput": true,
+          "id": "gemma-4-31b-it",
+          "qualityTier": 3,
+          "useStructuredOutput": false,
+          "limits": [
+            {
+              "window": "rpm",
+              "limit": 30
+            },
+            {
+              "window": "tpm",
+              "limit": 16000
+            },
+            {
+              "window": "rpd",
+              "limit": 14400
+            }
+          ],
           "maxBatch": 20,
           "charBudget": 8000,
           "batchCeiling": 40,
-          "contextLength": 1048576,
+          "contextLength": 262144,
+          "langScores": {
+            "de": 97,
+            "es": 97,
+            "fr": 96,
+            "id": 98,
+            "it": 94,
+            "ja": 96,
+            "ko": 98,
+            "pt-br": 97,
+            "ru": 94,
+            "th": 96,
+            "tr": 96,
+            "vi": 96,
+            "zh-hans": 98,
+            "zh-hant": 98
+          },
+          "speedMsPerString": 7889,
+          "langPassPriors": {
+            "de": 1,
+            "es": 1,
+            "fr": 1,
+            "id": 1,
+            "it": 1,
+            "ja": 1,
+            "ko": 1,
+            "pt-br": 1,
+            "ru": 1,
+            "th": 1,
+            "tr": 1,
+            "vi": 1,
+            "zh-hans": 1,
+            "zh-hant": 1
+          }
+        },
+        {
+          "id": "gemma-4-26b-a4b-it",
+          "qualityTier": 3,
+          "useStructuredOutput": false,
+          "limits": [
+            {
+              "window": "rpm",
+              "limit": 30
+            },
+            {
+              "window": "tpm",
+              "limit": 16000
+            },
+            {
+              "window": "rpd",
+              "limit": 14400
+            }
+          ],
+          "maxBatch": 20,
+          "charBudget": 8000,
+          "batchCeiling": 40,
+          "contextLength": 262144,
+          "langScores": {
+            "de": 98,
+            "es": 96,
+            "fr": 96,
+            "id": 98,
+            "it": 96,
+            "ja": 96,
+            "ko": 97,
+            "pt-br": 97,
+            "ru": 94,
+            "th": 96,
+            "tr": 97,
+            "vi": 96,
+            "zh-hans": 97,
+            "zh-hant": 98
+          },
+          "speedMsPerString": 8801,
+          "langPassPriors": {
+            "de": 1,
+            "es": 0.98,
+            "fr": 1,
+            "id": 1,
+            "it": 1,
+            "ja": 1,
+            "ko": 1,
+            "pt-br": 1,
+            "ru": 0.98,
+            "th": 1,
+            "tr": 1,
+            "vi": 1,
+            "zh-hans": 1,
+            "zh-hant": 1
+          }
+        },
+        {
+          "id": "gemini-flash-lite-latest",
+          "qualityTier": 3,
+          "useStructuredOutput": true,
           "limits": [
             {
               "window": "rpm",
               "limit": 15
             },
             {
+              "window": "tpm",
+              "limit": 250000
+            },
+            {
               "window": "rpd",
               "limit": 500
             }
           ],
-          "langScores": {
-            "de": 97,
-            "es": 99,
-            "fr": 96,
-            "id": 96,
-            "it": 97,
-            "ja": 96,
-            "ko": 97,
-            "pt-br": 98,
-            "ru": 96,
-            "th": 98,
-            "tr": 97,
-            "vi": 99,
-            "zh-hans": 98,
-            "zh-hant": 98
-          },
-          "langPassPriors": {
-            "de": 0.88,
-            "es": 0.96,
-            "fr": 0.92,
-            "id": 0.92,
-            "it": 0.83,
-            "ja": 0.92,
-            "ko": 0.92,
-            "pt-br": 0.96,
-            "ru": 0.88,
-            "th": 0.88,
-            "tr": 0.96,
-            "vi": 0.92,
-            "zh-hans": 0.96,
-            "zh-hant": 0.96
-          },
-          "speedMsPerString": 232
-        },
-        {
-          "id": "gemini-3.5-flash-lite",
-          "qualityTier": 2,
-          "useStructuredOutput": true,
           "maxBatch": 20,
           "charBudget": 8000,
           "batchCeiling": 40,
           "contextLength": 1048576,
+          "langScores": {
+            "de": 95,
+            "es": 95,
+            "fr": 94,
+            "id": 95,
+            "it": 94,
+            "ja": 92,
+            "ko": 93,
+            "pt-br": 96,
+            "ru": 91,
+            "th": 94,
+            "tr": 95,
+            "vi": 94,
+            "zh-hans": 97,
+            "zh-hant": 98
+          },
+          "speedMsPerString": 137,
+          "langPassPriors": {
+            "de": 1,
+            "es": 1,
+            "fr": 1,
+            "id": 1,
+            "it": 1,
+            "ja": 0.98,
+            "ko": 1,
+            "pt-br": 1,
+            "ru": 0.98,
+            "th": 1,
+            "tr": 1,
+            "vi": 1,
+            "zh-hans": 1,
+            "zh-hant": 1
+          }
+        },
+        {
+          "id": "gemini-3.1-flash-lite",
+          "qualityTier": 3,
+          "useStructuredOutput": true,
           "limits": [
-            { "window": "rpm", "limit": 15 },
-            { "window": "tpm", "limit": 250000 },
-            { "window": "rpd", "limit": 500 }
+            {
+              "window": "rpm",
+              "limit": 15
+            },
+            {
+              "window": "tpm",
+              "limit": 250000
+            },
+            {
+              "window": "rpd",
+              "limit": 500
+            }
           ],
-          "langScores": { "es": 99, "fr": 98, "id": 97, "th": 96 },
-          "langPassPriors": { "es": 0.92, "fr": 0.96, "id": 1, "th": 0.96 },
-          "speedMsPerString": 139
+          "maxBatch": 20,
+          "charBudget": 8000,
+          "batchCeiling": 40,
+          "contextLength": 1048576,
+          "langScores": {
+            "de": 97,
+            "es": 95,
+            "fr": 95,
+            "id": 95,
+            "it": 96,
+            "ja": 94,
+            "ko": 95,
+            "pt-br": 95,
+            "ru": 91,
+            "th": 94,
+            "tr": 95,
+            "vi": 94,
+            "zh-hans": 97,
+            "zh-hant": 96
+          },
+          "speedMsPerString": 106,
+          "langPassPriors": {
+            "de": 1,
+            "es": 1,
+            "fr": 1,
+            "id": 1,
+            "it": 1,
+            "ja": 0.98,
+            "ko": 1,
+            "pt-br": 1,
+            "ru": 1,
+            "th": 1,
+            "tr": 1,
+            "vi": 1,
+            "zh-hans": 1,
+            "zh-hant": 1
+          }
         }
       ]
     },
@@ -460,13 +473,9 @@
       ],
       "models": [
         {
-          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
-          "qualityTier": 3,
+          "id": "z-ai/glm-5.3:free",
+          "qualityTier": 4,
           "useStructuredOutput": false,
-          "maxBatch": 25,
-          "charBudget": 16000,
-          "batchCeiling": 80,
-          "contextLength": 1000000,
           "limits": [
             {
               "window": "rpm",
@@ -477,48 +486,47 @@
               "limit": 50
             }
           ],
+          "maxBatch": 25,
+          "charBudget": 16000,
+          "batchCeiling": 80,
           "langScores": {
-            "de": 97,
-            "es": 100,
-            "fr": 94,
-            "id": 92,
-            "it": 100,
-            "ja": 100,
-            "ko": 100,
-            "pt-br": 100,
-            "ru": 98,
-            "th": 86,
-            "tr": 93,
-            "vi": 98,
-            "zh-hans": 100,
-            "zh-hant": 100
+            "de": 98,
+            "es": 97,
+            "fr": 98,
+            "id": 98,
+            "it": 98,
+            "ja": 98,
+            "ko": 99,
+            "pt-br": 98,
+            "ru": 99,
+            "th": 98,
+            "tr": 97,
+            "vi": 97,
+            "zh-hans": 99,
+            "zh-hant": 99
           },
+          "speedMsPerString": 7367,
           "langPassPriors": {
-            "de": 0.96,
+            "de": 1,
             "es": 1,
-            "fr": 0.96,
-            "id": 0.96,
-            "it": 0.92,
+            "fr": 1,
+            "id": 1,
+            "it": 1,
             "ja": 1,
             "ko": 1,
             "pt-br": 1,
             "ru": 1,
-            "th": 0.92,
-            "tr": 0.96,
-            "vi": 0.96,
+            "th": 1,
+            "tr": 1,
+            "vi": 1,
             "zh-hans": 1,
             "zh-hant": 1
-          },
-          "speedMsPerString": 4945
+          }
         },
         {
-          "id": "google/gemma-4-26b-a4b-it:free",
+          "id": "nvidia/nemotron-3.5-super-vl:free",
           "qualityTier": 3,
-          "useStructuredOutput": true,
-          "maxBatch": 20,
-          "charBudget": 10000,
-          "batchCeiling": 50,
-          "contextLength": 262144,
+          "useStructuredOutput": false,
           "limits": [
             {
               "window": "rpm",
@@ -528,7 +536,114 @@
               "window": "rpd",
               "limit": 50
             }
-          ]
+          ],
+          "maxBatch": 25,
+          "charBudget": 16000,
+          "batchCeiling": 80,
+          "langScores": {
+            "de": 94,
+            "es": 96,
+            "fr": 96,
+            "id": 90,
+            "it": 96,
+            "ja": 96,
+            "ko": 95,
+            "pt-br": 91,
+            "ru": 94,
+            "th": 93,
+            "tr": 88,
+            "vi": 88,
+            "zh-hans": 96,
+            "zh-hant": 97
+          },
+          "speedMsPerString": 3257,
+          "langPassPriors": {
+            "de": 1,
+            "es": 1,
+            "fr": 1,
+            "id": 1,
+            "it": 1,
+            "ja": 1,
+            "ko": 1,
+            "pt-br": 1,
+            "ru": 1,
+            "th": 1,
+            "tr": 1,
+            "vi": 1,
+            "zh-hans": 1,
+            "zh-hant": 1
+          }
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "qualityTier": 3,
+          "useStructuredOutput": false,
+          "limits": [
+            {
+              "window": "rpm",
+              "limit": 20
+            },
+            {
+              "window": "rpd",
+              "limit": 50
+            }
+          ],
+          "maxBatch": 25,
+          "charBudget": 16000,
+          "batchCeiling": 80,
+          "contextLength": 1000000,
+          "langScores": {
+            "de": 94,
+            "es": 94,
+            "fr": 90,
+            "id": 92,
+            "it": 94,
+            "ja": 96,
+            "ko": 96,
+            "pt-br": 96,
+            "ru": 91,
+            "th": 83,
+            "tr": 89,
+            "vi": 92,
+            "zh-hans": 97,
+            "zh-hant": 95
+          },
+          "speedMsPerString": 4471,
+          "langPassPriors": {
+            "de": 1,
+            "es": 1,
+            "fr": 1,
+            "id": 1,
+            "it": 1,
+            "ja": 1,
+            "ko": 1,
+            "pt-br": 1,
+            "ru": 1,
+            "th": 1,
+            "tr": 1,
+            "vi": 1,
+            "zh-hans": 1,
+            "zh-hant": 0.98
+          }
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "qualityTier": 3,
+          "useStructuredOutput": true,
+          "limits": [
+            {
+              "window": "rpm",
+              "limit": 20
+            },
+            {
+              "window": "rpd",
+              "limit": 50
+            }
+          ],
+          "maxBatch": 20,
+          "charBudget": 10000,
+          "batchCeiling": 50,
+          "contextLength": 262144
         }
       ]
     },
@@ -540,44 +655,45 @@
         {
           "id": "deepl",
           "qualityTier": 3,
-          "maxBatch": 50,
           "limits": [
             {
               "window": "monthly_chars",
               "limit": 500000
             }
           ],
+          "maxBatch": 50,
           "langScores": {
-            "de": 97,
-            "es": 99,
-            "fr": 96,
-            "id": 96,
-            "it": 98,
-            "ja": 96,
-            "ko": 97,
-            "pt-br": 97,
-            "ru": 94,
-            "th": 94,
-            "tr": 97,
-            "vi": 93,
-            "zh-hans": 97,
-            "zh-hant": 97
+            "de": 89,
+            "es": 90,
+            "fr": 86,
+            "id": 90,
+            "it": 89,
+            "ja": 88,
+            "ko": 84,
+            "pt-br": 90,
+            "ru": 86,
+            "th": 84,
+            "tr": 86,
+            "vi": 90,
+            "zh-hans": 91,
+            "zh-hant": 91
           },
+          "speedMsPerString": 87,
           "langPassPriors": {
-            "de": 0.79,
-            "es": 0.83,
-            "fr": 0.83,
-            "id": 0.88,
-            "it": 0.79,
+            "de": 0.98,
+            "es": 0.98,
+            "fr": 0.98,
+            "id": 0.98,
+            "it": 0.98,
             "ja": 1,
-            "ko": 1,
-            "pt-br": 0.92,
-            "ru": 0.88,
-            "th": 0.96,
-            "tr": 0.92,
-            "vi": 0.88,
-            "zh-hans": 1,
-            "zh-hant": 1
+            "ko": 0.98,
+            "pt-br": 1,
+            "ru": 0.98,
+            "th": 0.98,
+            "tr": 0.97,
+            "vi": 1,
+            "zh-hans": 0.98,
+            "zh-hant": 0.98
           }
         }
       ]
@@ -589,9 +705,6 @@
         {
           "id": "gpt-4o-mini",
           "qualityTier": 2,
-          "maxBatch": 20,
-          "charBudget": 8000,
-          "batchCeiling": 40,
           "limits": [
             {
               "window": "rpm",
@@ -601,7 +714,10 @@
               "window": "rpd",
               "limit": 80
             }
-          ]
+          ],
+          "maxBatch": 20,
+          "charBudget": 8000,
+          "batchCeiling": 40
         }
       ]
     },
@@ -614,53 +730,106 @@
           "id": "openai/gpt-oss-120b",
           "qualityTier": 3,
           "useStructuredOutput": false,
-          "maxBatch": 15,
-          "charBudget": 4000,
-          "batchCeiling": 15,
-          "contextLength": 131072,
           "limits": [
             {
               "window": "rpd",
-              "limit": 1000
+              "limit": 100
             },
             {
               "window": "tpm",
               "limit": 8000
             }
           ],
+          "maxBatch": 15,
+          "charBudget": 4000,
+          "batchCeiling": 15,
+          "contextLength": 131072,
+          "weakLanguages": ["th"],
           "langScores": {
-            "de": 96,
-            "es": 98,
-            "fr": 97,
-            "id": 94,
-            "it": 96,
-            "ja": 100,
-            "ko": 97,
-            "pt-br": 95,
-            "ru": 95,
-            "th": 97,
-            "tr": 94,
-            "vi": 95,
-            "zh-hans": 98,
-            "zh-hant": 100
+            "de": 92,
+            "es": 90,
+            "fr": 90,
+            "id": 90,
+            "it": 90,
+            "ja": 90,
+            "ko": 90,
+            "pt-br": 92,
+            "ru": 90,
+            "th": 76,
+            "tr": 89,
+            "vi": 89,
+            "zh-hans": 93,
+            "zh-hant": 90
           },
+          "speedMsPerString": 370,
           "langPassPriors": {
             "de": 1,
-            "es": 0.92,
-            "fr": 0.96,
-            "id": 0.96,
+            "es": 1,
+            "fr": 1,
+            "id": 1,
             "it": 1,
             "ja": 1,
             "ko": 1,
-            "pt-br": 0.96,
-            "ru": 0.88,
-            "th": 0.96,
-            "tr": 0.96,
-            "vi": 0.96,
+            "pt-br": 1,
+            "ru": 1,
+            "th": 0.89,
+            "tr": 1,
+            "vi": 1,
             "zh-hans": 1,
             "zh-hant": 1
+          }
+        },
+        {
+          "id": "qwen/qwen3.8-27b",
+          "qualityTier": 2,
+          "useStructuredOutput": false,
+          "limits": [
+            {
+              "window": "rpd",
+              "limit": 100
+            },
+            {
+              "window": "tpm",
+              "limit": 8000
+            }
+          ],
+          "maxBatch": 15,
+          "charBudget": 4000,
+          "batchCeiling": 15,
+          "weakLanguages": ["ko", "th", "tr"],
+          "langScores": {
+            "de": 86,
+            "es": 90,
+            "fr": 88,
+            "id": 87,
+            "it": 84,
+            "ja": 87,
+            "ko": 77,
+            "pt-br": 87,
+            "ru": 81,
+            "th": 75,
+            "tr": 79,
+            "vi": 82,
+            "zh-hans": 93,
+            "zh-hant": 90
           },
-          "speedMsPerString": 291
+          "speedMsPerString": 102,
+          "langPassPriors": {
+            "de": 1,
+            "es": 0.98,
+            "fr": 0.98,
+            "id": 0.98,
+            "it": 1,
+            "ja": 1,
+            "ko": 0.98,
+            "pt-br": 0.98,
+            "ru": 0.97,
+            "th": 1,
+            "tr": 0.98,
+            "vi": 0.98,
+            "zh-hans": 0.98,
+            "zh-hant": 0.97
+          }
         }
       ]
     }

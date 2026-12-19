@@ -12,14 +12,47 @@ import {
 import { runTrivialMatchers } from '../trivial-matchers.js';
 import { MASK_PLACEHOLDER_RE, type LQACheck } from './types.js';
 
-/**
- * Numerals in the source, normalized for decimal-separator localization:
- * "3.5" and "3,5" compare equal, and space-style grouping separators are
- * dropped. Mask placeholders are ignored (their integrity has its own check).
- */
+// A number: digits joined by , . ' groups or decimals, or by whitespace before exactly three digits.
+const NUMBER_RE = /\d+(?:[.,'\u2019]\d+|\s\d{3}(?!\d))*/g;
+const TIME_RE = /(?<![\d.,:])(\d{1,2}):(\d{2})(?!\d)/g;
+
+/** One canonical value for a number, whatever grouping and decimal separators it uses. */
+function canonicalNumber(raw: string): string {
+  const s = raw.replace(/[\s'\u2019]/g, '');
+  const seps = s.match(/[.,]/g) ?? [];
+  if (seps.length === 0) return s;
+  const last = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+  const kinds = new Set(seps);
+  const [intPart, fraction] = [s.slice(0, last), s.slice(last + 1)];
+  const lastIsGrouping =
+    kinds.size === 1 && (seps.length > 1 || (fraction.length === 3 && /[1-9]/.test(intPart)));
+  if (lastIsGrouping) return s.replace(/[.,]/g, '');
+  return `${intPart.replace(/[.,]/g, '')}.${fraction}`;
+}
+
+/** Numerals in the text, canonicalized. Mask placeholders are ignored (their integrity has its own check). */
 function extractNumbers(text: string): string[] {
-  const matches = text.replace(MASK_PLACEHOLDER_RE, ' ').match(/\d+(?:[.,\s]\d+)*/g) ?? [];
-  return matches.map((m) => m.replace(/\s/g, '').replace(/,/g, '.'));
+  const matches = text.replace(MASK_PLACEHOLDER_RE, ' ').match(NUMBER_RE) ?? [];
+  return matches.map(canonicalNumber);
+}
+
+/** Pull each source time out of the source, and its HH.MM / HH h MM / HHhMM form out of the translation. */
+function splitTimes(source: string, translated: string) {
+  const times: string[] = [];
+  const sourceRest = source.replace(TIME_RE, (_m, h: string, min: string) => {
+    times.push(`${Number(h)}:${min}`);
+    return ' ';
+  });
+  const found: string[] = [];
+  let translatedRest = translated;
+  for (const t of times) {
+    const [h, min] = t.split(':');
+    const re = new RegExp(`(?<![\\d.,:])0?${h}(?:\\s?[:.]\\s?|\\s?h\\s?)${min}(?!\\d)`);
+    if (!re.test(translatedRest)) continue;
+    translatedRest = translatedRest.replace(re, ' ');
+    found.push(t);
+  }
+  return { sourceRest, translatedRest, times, found };
 }
 
 function countByValue(values: string[]): Map<string, number> {
@@ -44,8 +77,12 @@ export const numberParityCheck: LQACheck = {
   defaultEnabled: true,
   run(entry, translatedText) {
     const issues: LQAIssue[] = [];
-    const source = countByValue(extractNumbers(entry.sourceText));
-    const translated = countByValue(extractNumbers(translatedText));
+    const { sourceRest, translatedRest, times, found } = splitTimes(
+      entry.sourceText,
+      translatedText,
+    );
+    const source = countByValue([...extractNumbers(sourceRest), ...times]);
+    const translated = countByValue([...extractNumbers(translatedRest), ...found]);
     for (const [value, count] of source) {
       if ((translated.get(value) ?? 0) < count) {
         issues.push({

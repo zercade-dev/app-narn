@@ -8,7 +8,7 @@ Tab **So sánh** là một không gian làm việc tập trung, xử lý từng 
 
 * Chọn ngôn ngữ **Đích** để làm việc.
 * Tùy chọn: chọn một ngôn ngữ **Tham chiếu** để hiển thị như một cột phụ và dùng làm bối cảnh dịch.
-* **Tìm kiếm** và lọc: chỉ mục chưa dịch, vấn đề **LQA**, hoặc **Cần duyệt**.
+* **Tìm kiếm** và lọc: chỉ mục chưa dịch, vấn đề **LQA**, **Cần duyệt**, hoặc **Từ mục mồ côi**.
 
 ## Làm việc với bản dịch
 

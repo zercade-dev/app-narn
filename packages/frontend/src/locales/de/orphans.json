@@ -22,6 +22,8 @@
     "acceptAllCarriedForReview_other": "{{count}} Sprachen werden übernommen und als zu prüfen markiert",
     "acceptAllPickedDrafts_one": "{{count}} dieser KI-Entwürfe steht in einer Zeile, die du angehakt hast, und ersetzt deren angepassten oder übernommenen Text.",
     "acceptAllPickedDrafts_other": "{{count}} dieser KI-Entwürfe stehen in Zeilen, die du angehakt hast, und ersetzen deren angepassten oder übernommenen Text.",
+    "acceptAllDraftsToReview_one": "{{count}} KI-Entwurf geht ins manuelle Review.",
+    "acceptAllDraftsToReview_other": "{{count}} KI-Entwürfe gehen ins manuelle Review.",
     "deleteUnmatched": "Alle ohne Treffer löschen ({{count}})",
     "generateAll_one": "KI-Entwürfe für {{count}} Waise erstellen",
     "generateAll_other": "KI-Entwürfe für {{count}} Waisen erstellen",
@@ -29,6 +31,7 @@
     "generateSelected_other": "KI-Entwürfe für {{count}} ausgewählte Waisen erstellen",
     "generateHint": "Erstellt Entwürfe für die Zeilen, die KI brauchen und noch keinen Entwurf haben. Gespeichert wird erst beim Annehmen.",
     "aiReviewPatched": "KI-Review für angepasste Übersetzungen",
+    "draftsToReview": "Angenommene KI-Entwürfe ins manuelle Review schicken",
     "orphanWins": "Text der Waise hat standardmäßig Vorrang"
   },
   "aiOptions": {
@@ -44,6 +47,7 @@
   "settings": {
     "label": "Review-Einstellungen",
     "aiReviewPatchedHint": "Nach dem Annehmen prüft ein KI-Review die Texte, deren Zahlen ersetzt wurden",
+    "draftsToReviewHint": "Angenommene KI-Entwürfe bleiben als zu prüfen markiert und stehen im Tab Manuelles Review unter Aus Waisen",
     "orphanWinsHint": "In aus dem Import beibehaltenen Zeilen stattdessen mit der alten Übersetzung (angepasst) beginnen"
   },
   "notPaired_one": "{{count}} Waise wurde noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Ihr Ziel von Hand auswählen oder nach den anderen wiederkommen.",

@@ -14,6 +14,8 @@ export interface EntryFilters {
   lqaFailed: boolean;
   /** Show only entries where at least one active-language translation awaits review (status ≠ 'reviewed', or needsReview=true). */
   needsReview: boolean;
+  /** Show only entries where at least one active-language translation was accepted from the Orphans tab and still awaits review (`reviewSource === 'orphan'` with `needsReview`). */
+  fromOrphans: boolean;
   /** Show only entries where at least one active-language translation text equals the source text */
   sameAsSource: boolean;
   /** Show only entries where placeholders in the source text are missing from at least one translation */
@@ -149,6 +151,7 @@ function matchesEntry(entry: StringEntry, filters: EntryFilters, needle: string)
     () => matchesTooLong(entry, filters),
     () => matchesLqaFailed(entry, filters),
     () => matchesNeedsReview(entry, filters),
+    () => matchesFromOrphans(entry, filters),
     () => matchesSameAsSource(entry, filters),
     () => matchesPlaceholderMismatch(entry, filters),
     () => matchesRunId(entry, filters),
@@ -277,6 +280,11 @@ function recordAwaitsReview(r: TranslationRecord): boolean {
   return r.status !== 'reviewed' || r.needsReview === true;
 }
 
+/** A record accepted from the Orphans tab that is still waiting for manual review. */
+export function awaitsOrphanReview(r: TranslationRecord): boolean {
+  return r.needsReview === true && r.reviewSource === 'orphan';
+}
+
 function matchesNeedsReview(entry: StringEntry, filters: EntryFilters): boolean | null {
   if (!filters.needsReview) return null;
   if (filters.activeLanguages.length > 0) {
@@ -286,6 +294,17 @@ function matchesNeedsReview(entry: StringEntry, filters: EntryFilters): boolean 
     });
   }
   return Object.values(entry.translations).some(recordAwaitsReview);
+}
+
+function matchesFromOrphans(entry: StringEntry, filters: EntryFilters): boolean | null {
+  if (!filters.fromOrphans) return null;
+  if (filters.activeLanguages.length > 0) {
+    return filters.activeLanguages.some((lang) => {
+      const r = entry.translations[lang];
+      return r !== undefined && awaitsOrphanReview(r);
+    });
+  }
+  return Object.values(entry.translations).some(awaitsOrphanReview);
 }
 
 function matchesSameAsSource(entry: StringEntry, filters: EntryFilters): boolean | null {
@@ -321,6 +340,13 @@ function matchesFlaggedNew(entry: StringEntry, filters: EntryFilters): boolean |
   return entry.flaggedNew === true;
 }
 
+/** True when any language's translation was served by a Freeway model below `tier`. */
+export function servedBelowTier(entry: StringEntry, tier: number): boolean {
+  return Object.values(entry.translations).some(
+    (r) => r.freewayTier !== undefined && r.freewayTier < tier,
+  );
+}
+
 /**
  * `null` when `freewayTierBelow` is inactive (`null`); else true when ANY
  * language's translation record was served by a Freeway model below the
@@ -338,7 +364,5 @@ function matchesFlaggedNew(entry: StringEntry, filters: EntryFilters): boolean |
 function matchesFreewayTier(entry: StringEntry, filters: EntryFilters): boolean | null {
   const threshold = filters.freewayTierBelow;
   if (threshold == null) return null;
-  return Object.values(entry.translations).some(
-    (r) => r.freewayTier !== undefined && r.freewayTier < threshold,
-  );
+  return servedBelowTier(entry, threshold);
 }

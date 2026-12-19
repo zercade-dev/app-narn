@@ -8,7 +8,7 @@ Der Tab **Vergleich** ist ein fokussierter Arbeitsbereich für jeweils eine Spra
 
 * Die **Ziel**-Sprache wählen, an der gearbeitet wird.
 * Optional eine **Referenz**-Sprache als zusätzliche Spalte anzeigen und als Übersetzungskontext nutzen.
-* **Suchen** und filtern: nur unübersetzte Einträge, **LQA**-Beanstandungen oder **Zu prüfen**.
+* **Suchen** und filtern: nur unübersetzte Einträge, **LQA**-Beanstandungen, **Zu prüfen** oder **Aus Waisen**.
 
 ## An Übersetzungen arbeiten
 

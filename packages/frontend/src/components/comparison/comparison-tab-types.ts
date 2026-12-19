@@ -9,6 +9,7 @@
  * they must stay byte-identical to the originals.
  */
 import type { StringEntry, TagNode } from '@zercade-dev/narn-shared';
+import { awaitsOrphanReview } from '../../lib/filter-entries.js';
 
 export const HEADER_HEIGHT = 40;
 
@@ -75,6 +76,13 @@ export function entryNeedsReview(entry: StringEntry, lang: string): boolean {
   const rec = entry.translations[lang];
   if (!rec) return false;
   return rec.status !== 'reviewed' || rec.needsReview === true;
+}
+
+/** Entry's `lang` translation was accepted from the Orphans tab and still awaits review. */
+export function entryFromOrphans(entry: StringEntry, lang: string): boolean {
+  if (!lang) return false;
+  const rec = entry.translations[lang];
+  return rec !== undefined && awaitsOrphanReview(rec);
 }
 
 /** Entry's translator context is empty or whitespace-only. */

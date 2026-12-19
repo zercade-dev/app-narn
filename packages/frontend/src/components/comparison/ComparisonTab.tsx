@@ -43,6 +43,7 @@ import {
   PAGE_SIZE_OPTIONS,
   PARSE_CONCURRENCY,
   entryHasEmptyContext,
+  entryFromOrphans,
   entryHasLqaIssue,
   entryNeedsAttention,
   entryNeedsReview,
@@ -187,6 +188,7 @@ export function ComparisonTab({
   const [untranslatedOnly, setUntranslatedOnly] = useState(false);
   const [lqaFilter, setLqaFilter] = useState(false);
   const [needsReviewFilter, setNeedsReviewFilter] = useState(false);
+  const [fromOrphansFilter, setFromOrphansFilter] = useState(false);
   const [emptyContextOnly, setEmptyContextOnly] = useState(false);
   // Transient run-id filter ('' = all runs). Not persisted: a run id is
   // project-scoped and ephemeral.
@@ -325,7 +327,8 @@ export function ComparisonTab({
     if (runIdFilter) {
       base = base.filter((e) => entryMatchesRun(e, runIdFilter));
     }
-    const anyFilterActive = untranslatedOnly || lqaFilter || needsReviewFilter || emptyContextOnly;
+    const anyFilterActive =
+      untranslatedOnly || lqaFilter || needsReviewFilter || fromOrphansFilter || emptyContextOnly;
     const filtered =
       !anyFilterActive || !targetLang
         ? base
@@ -334,6 +337,7 @@ export function ComparisonTab({
               (untranslatedOnly && entryNeedsAttention(e, targetLang)) ||
               (lqaFilter && entryHasLqaIssue(e, targetLang)) ||
               (needsReviewFilter && entryNeedsReview(e, targetLang)) ||
+              (fromOrphansFilter && entryFromOrphans(e, targetLang)) ||
               (emptyContextOnly && entryHasEmptyContext(e)),
           );
     // Display-only re-order applied last so every downstream memo (visible ids,
@@ -346,6 +350,7 @@ export function ComparisonTab({
     untranslatedOnly,
     lqaFilter,
     needsReviewFilter,
+    fromOrphansFilter,
     emptyContextOnly,
     runIdFilter,
     orderMode,
@@ -448,6 +453,7 @@ export function ComparisonTab({
     untranslatedOnly,
     lqaFilter,
     needsReviewFilter,
+    fromOrphansFilter,
     emptyContextOnly,
     runIdFilter,
     pageSize,
@@ -460,6 +466,7 @@ export function ComparisonTab({
     prevPageResetKey.untranslatedOnly !== pageResetKey.untranslatedOnly ||
     prevPageResetKey.lqaFilter !== pageResetKey.lqaFilter ||
     prevPageResetKey.needsReviewFilter !== pageResetKey.needsReviewFilter ||
+    prevPageResetKey.fromOrphansFilter !== pageResetKey.fromOrphansFilter ||
     prevPageResetKey.emptyContextOnly !== pageResetKey.emptyContextOnly ||
     prevPageResetKey.runIdFilter !== pageResetKey.runIdFilter ||
     prevPageResetKey.pageSize !== pageResetKey.pageSize
@@ -597,6 +604,7 @@ export function ComparisonTab({
               moduleId: 'manual',
               timestamp: Date.now(),
               needsReview: Boolean(text),
+              ...(prior?.reviewSource ? { reviewSource: prior.reviewSource } : {}),
             },
           },
         });
@@ -628,6 +636,9 @@ export function ComparisonTab({
   const handleRestoreVersion = useCallback(
     async (version: { text: string; moduleId: string; timestamp: number }): Promise<void> => {
       if (!undoTarget) return;
+      const prior = entries.find((e) => e.id === undoTarget.entryId)?.translations[
+        undoTarget.language
+      ];
       try {
         await updateEntry(projectId, undoTarget.entryId, {
           translations: {
@@ -637,6 +648,7 @@ export function ComparisonTab({
               moduleId: 'manual',
               timestamp: Date.now(),
               needsReview: true,
+              ...(prior?.reviewSource ? { reviewSource: prior.reviewSource } : {}),
             },
           },
         });
@@ -646,7 +658,7 @@ export function ComparisonTab({
         throw err;
       }
     },
-    [projectId, undoTarget, updateEntry, t],
+    [projectId, undoTarget, updateEntry, entries, t],
   );
 
   const handleRetranslate = useCallback(
@@ -990,6 +1002,8 @@ export function ComparisonTab({
         onLqaFilterChange={setLqaFilter}
         needsReviewFilter={needsReviewFilter}
         onNeedsReviewFilterChange={setNeedsReviewFilter}
+        fromOrphansFilter={fromOrphansFilter}
+        onFromOrphansFilterChange={setFromOrphansFilter}
         emptyContextOnly={emptyContextOnly}
         onEmptyContextOnlyChange={setEmptyContextOnly}
         projectId={projectId}

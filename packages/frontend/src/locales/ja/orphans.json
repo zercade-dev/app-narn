@@ -17,11 +17,13 @@
     "acceptAllWritesDrafts_other": "{{count}}件のAI下書きを適用",
     "acceptAllCarriedForReview_other": "{{count}}言語はそのまま引き継ぎ、要レビューにします",
     "acceptAllPickedDrafts_other": "このうち{{count}}件のAI下書きはチェックした行のもので、数値置換済みまたはそのまま引き継いだテキストを置き換えます。",
+    "acceptAllDraftsToReview_other": "{{count}}件のAI下書きが手動レビューに送られます。",
     "deleteUnmatched": "一致なしをすべて削除（{{count}}）",
     "generateAll_other": "{{count}}件の孤立エントリのAI下書きを作成",
     "generateSelected_other": "選択した{{count}}件の孤立エントリのAI下書きを作成",
     "generateHint": "AIが必要で、まだ下書きがない行の下書きを作成します。確定するまで何も保存されません。",
     "aiReviewPatched": "数値置換した翻訳をAIレビュー",
+    "draftsToReview": "確定したAI下書きを手動レビューに送る",
     "orphanWins": "既定で孤立エントリのテキストを優先"
   },
   "aiOptions": {
@@ -37,6 +39,7 @@
   "settings": {
     "label": "レビュー設定",
     "aiReviewPatchedHint": "確定後、数値を置換したテキストをAIレビューで確認します",
+    "draftsToReviewHint": "確定したAI下書きは要レビューのまま、手動レビュータブの「孤立エントリから」に表示されます",
     "orphanWinsHint": "インポート版を維持する行で、代わりに旧翻訳（更新版）から始めます"
   },
   "notPaired_other": "孤立エントリ{{count}}件はまだ対応付けされていません。1回で処理するには多すぎるか、このデータベースではテキスト類似度を使用できません。対象を手動で選ぶか、ほかの孤立エントリを処理してから戻ってください。",

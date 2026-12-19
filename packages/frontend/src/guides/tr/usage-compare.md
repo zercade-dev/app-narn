@@ -8,7 +8,7 @@
 
 * Üzerinde çalışılacak **Hedef** dili seçin.
 * İsteğe bağlı olarak, ek bir sütun olarak gösterilecek ve çeviri bağlamı olarak kullanılacak bir **Referans** dili seçin.
-* **Arayın** ve filtreleyin: yalnızca çevrilmemişler, **LQA** sorunları veya **İnceleme gerekli**.
+* **Arayın** ve filtreleyin: yalnızca çevrilmemişler, **LQA** sorunları, **İnceleme gerekli** veya **Yetimlerden**.
 
 ## Çeviriler üzerinde çalışma
 

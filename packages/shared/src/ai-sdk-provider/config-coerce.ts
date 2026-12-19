@@ -5,6 +5,7 @@
  * consumer) imports these rather than keeping local copies.
  */
 import { countProviderCall } from './provider-call-counter.js';
+import { reportProviderRejection, reportProviderResponse } from './provider-strain.js';
 
 /**
  * Loopback hosts that are exempt from the plain-HTTP rejection in
@@ -386,11 +387,21 @@ export function createSsrfGuardedFetch(
 
       // redirect:'manual' makes the underlying fetch surface the 3xx instead of
       // transparently following it — that is the whole point of the guard.
-      const res = await doFetch(currentUrl, { ...init, headers, redirect: 'manual' });
+      let res: Response;
+      try {
+        res = await doFetch(currentUrl, { ...init, headers, redirect: 'manual' });
+      } catch (err) {
+        reportProviderRejection(err);
+        throw err;
+      }
 
       // Not a redirect → done. (A 3xx with no Location can't be followed either.)
+      // Only the final response of a chain is reported; a followed redirect hop is not.
       const location = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null;
-      if (!location) return res;
+      if (!location) {
+        reportProviderResponse(res.status);
+        return res;
+      }
 
       if (hop === MAX_REDIRECT_HOPS) {
         throw new Error(`Too many redirects (>${MAX_REDIRECT_HOPS}) following "${currentUrl}".`);

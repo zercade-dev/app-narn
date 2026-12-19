@@ -20,7 +20,7 @@ Use a barra de ferramentas para restringir a tabela:
 
 - **Pesquisar** no texto de origem e no traduzido.
 - Filtros de **Status**: apenas não traduzidas, apenas com falhas de LQA,
-  apenas com estouro, precisa de revisão, igual à origem, placeholder
+  apenas com estouro, precisa de revisão, de órfãos, igual à origem, placeholder
   divergente.
 - Filtre por **idioma**, rótulo de **origem** ou **categoria**, e mostre ou
   oculte colunas.

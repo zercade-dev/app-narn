@@ -12,8 +12,8 @@ traduzir com base em um idioma em que você já confia, em vez de só a origem.
 - Escolha o idioma de **Destino** para trabalhar.
 - Opcionalmente, escolha um idioma de **Referência** para mostrar como uma
   coluna extra e usar como contexto de tradução.
-- **Pesquisar** e filtrar: apenas não traduzidas, problemas de **LQA**, ou
-  **Precisa de revisão**.
+- **Pesquisar** e filtrar: apenas não traduzidas, problemas de **LQA**, **Precisa de revisão**,
+  ou **De órfãos**.
 
 ## Trabalhando nas traduções
 

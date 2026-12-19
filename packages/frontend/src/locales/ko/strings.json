@@ -322,6 +322,25 @@
     "untranslated": "아직 번역되지 않음"
   },
   "runs": {
+    "slowdown": {
+      "live": {
+        "overloaded": "{{provider}}에 지금 부하가 몰려 있어서 이 실행이 평소보다 느려요. 자동으로 다시 시도해요(지금까지 재시도: {{count}}회).",
+        "rate-limited": "{{provider}}에서 요청 전송 속도를 제한하고 있어서 이 실행이 평소보다 느려요. 자동으로 다시 시도해요(지금까지 재시도: {{count}}회).",
+        "provider-error": "{{provider}}에서 오류가 반환되고 있어서 이 실행이 평소보다 느려요. 자동으로 다시 시도해요(지금까지 재시도: {{count}}회).",
+        "timeout": "{{provider}}의 응답이 너무 오래 걸려서 이 실행이 평소보다 느려요. 자동으로 다시 시도해요(지금까지 재시도: {{count}}회).",
+        "network": "{{provider}}에 안정적으로 연결할 수 없어서 이 실행이 평소보다 느려요. 자동으로 다시 시도해요(지금까지 재시도: {{count}}회)."
+      },
+      "summary": "{{provider}} 때문에 느려졌어요: {{reason}}(재시도: {{count}}회).",
+      "reason": {
+        "overloaded": "부하 과다",
+        "rate-limited": "요청 제한",
+        "provider-error": "서버 오류",
+        "timeout": "느린 응답",
+        "network": "연결 문제"
+      },
+      "unknownProvider": "AI 제공업체",
+      "toast": "{{provider}} 때문에 실행이 느려지고 있어요({{type}}). NARN이 자동으로 다시 시도해요."
+    },
     "costColumn": "비용",
     "estimatedCost": "≈ ${{amount}}",
     "estimateSuffix": "추정",

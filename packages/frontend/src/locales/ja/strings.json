@@ -322,6 +322,25 @@
     "untranslated": "まだ翻訳されていません"
   },
   "runs": {
+    "slowdown": {
+      "live": {
+        "overloaded": "{{provider}}が現在混雑しているため、この実行はいつもより遅くなっています。自動的に再試行します（これまでの再試行: {{count}}回）。",
+        "rate-limited": "{{provider}}がリクエストの送信速度を制限しているため、この実行はいつもより遅くなっています。自動的に再試行します（これまでの再試行: {{count}}回）。",
+        "provider-error": "{{provider}}がエラーを返しているため、この実行はいつもより遅くなっています。自動的に再試行します（これまでの再試行: {{count}}回）。",
+        "timeout": "{{provider}}の応答に時間がかかっているため、この実行はいつもより遅くなっています。自動的に再試行します（これまでの再試行: {{count}}回）。",
+        "network": "{{provider}}に安定して接続できないため、この実行はいつもより遅くなっています。自動的に再試行します（これまでの再試行: {{count}}回）。"
+      },
+      "summary": "{{provider}}により低速化: {{reason}}（再試行: {{count}}回）。",
+      "reason": {
+        "overloaded": "混雑",
+        "rate-limited": "リクエスト制限",
+        "provider-error": "サーバーエラー",
+        "timeout": "応答の遅延",
+        "network": "接続の問題"
+      },
+      "unknownProvider": "AIプロバイダー",
+      "toast": "{{provider}}により実行が遅くなっています（{{type}}）。NARNが自動的に再試行します。"
+    },
     "costColumn": "費用",
     "estimatedCost": "≈ ${{amount}}",
     "estimateSuffix": "概算",

@@ -296,6 +296,8 @@ export const acceptSchema = z.object({
   aiOptions: aiOptionsSchema.optional(),
   /** Also queues an AI review of the translations the accept patched. */
   aiReviewPatched: z.boolean().optional(),
+  /** Sends the accepted AI drafts to manual review, tagged as from an orphan. */
+  draftsToReview: z.boolean().optional(),
 });
 
 export const bulkAcceptSchema = z.object({
@@ -314,6 +316,7 @@ export const bulkAcceptSchema = z.object({
     .max(500),
   aiOptions: aiOptionsSchema.optional(),
   aiReviewPatched: z.boolean().optional(),
+  draftsToReview: z.boolean().optional(),
 });
 
 export const draftsSchema = z.object({
@@ -370,7 +373,11 @@ function manualEditAudit(projectId: string, access: ProjectAccess): () => Promis
 async function acceptOne(
   projectId: string,
   orphanId: string,
-  request: { targetId: string; decisions: Record<string, OrphanAcceptDecision> },
+  request: {
+    targetId: string;
+    decisions: Record<string, OrphanAcceptDecision>;
+    draftsToReview?: boolean;
+  },
   recordManualEdits: () => Promise<boolean>,
 ): Promise<AcceptOrphanOutcome> {
   await assertOrphan(projectId, orphanId);
@@ -379,6 +386,7 @@ async function acceptOne(
   const outcome = await orphanManager.acceptOrphan(projectId, orphanId, {
     targetId: request.targetId,
     decisions: request.decisions,
+    draftsToReview: request.draftsToReview,
     recordManualEdits,
   });
   removeOrphanId(projectId, orphanId);
@@ -553,7 +561,12 @@ orphansRouter.post(
     for (const item of body.items) {
       let outcome: AcceptOrphanOutcome;
       try {
-        outcome = await acceptOne(projectId, item.orphanId, item, recordManualEdits);
+        outcome = await acceptOne(
+          projectId,
+          item.orphanId,
+          { ...item, draftsToReview: body.draftsToReview },
+          recordManualEdits,
+        );
       } catch (err) {
         failed.push(failureOf(projectId, item.orphanId, err));
         continue;

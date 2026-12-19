@@ -8,7 +8,7 @@ La pestaña **Comparar** es un espacio de trabajo centrado en un solo idioma a l
 
 * Elige el idioma de **destino** en el que trabajar.
 * Opcionalmente, elige un idioma de **referencia** para mostrarlo como columna adicional y usarlo como contexto de traducción.
-* **Busca** y filtra: solo sin traducir, problemas de **LQA** o **Necesita revisión**.
+* **Busca** y filtra: solo sin traducir, problemas de **LQA**, **Necesita revisión** o **De huérfanas**.
 
 ## Trabaja en las traducciones
 

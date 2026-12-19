@@ -13,7 +13,7 @@ Haz clic en cualquier celda de traducción para editarla en línea; el cambio se
 Usa la barra de herramientas para acotar la tabla:
 
 * **Buscar** en el texto de origen y en el traducido.
-* Filtros de **estado**: solo sin traducir, solo fallos de LQA, solo desbordamientos, necesita revisión, igual que el origen, discrepancia de marcadores.
+* Filtros de **estado**: solo sin traducir, solo fallos de LQA, solo desbordamientos, necesita revisión, de huérfanas, igual que el origen, discrepancia de marcadores.
 * Filtra por **idioma**, etiqueta de **origen** o **categoría**, y muestra u oculta columnas.
 
 ## Seleccionar y traducir

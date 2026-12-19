@@ -36,6 +36,7 @@ import {
   type TranslationModule,
   isStaleTranslation,
   toErrorMessage,
+  withProviderCallTag,
 } from '@zercade-dev/narn-shared';
 import {
   moduleRegistry as defaultModuleRegistry,
@@ -385,7 +386,10 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
 
         let results;
         try {
-          results = await module.translate(jobs, signal);
+          results = await withProviderCallTag(
+            { moduleId, ...(selected.model ? { model: selected.model } : {}), freeway: false },
+            () => module.translate(jobs, signal),
+          );
         } catch (err) {
           if (isAbortError(err) || signal.aborted) return;
           this.recordFailure(

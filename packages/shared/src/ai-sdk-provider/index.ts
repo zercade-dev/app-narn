@@ -38,6 +38,15 @@ export {
 } from './config-coerce.js';
 export { runCountingProviderCalls, runMeasuredProviderCall } from './provider-call-counter.js';
 export {
+  classifyStrainStatus,
+  classifyStrainRejection,
+  runWithStrainSink,
+  withProviderCallTag,
+  reportProviderResponse,
+  reportProviderRejection,
+} from './provider-strain.js';
+export type { ProviderCallTag, StrainEvent, StrainSink } from './provider-strain.js';
+export {
   buildBatchPrompt,
   buildCorrectionBatchPrompt,
   parseCorrectionBatchResponse,

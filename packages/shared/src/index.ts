@@ -163,6 +163,7 @@ export {
   hasRunDetailsKind,
   FAILURE_CODES,
   isFailureCode,
+  SLOWDOWN_REASONS,
 } from './types/runs.js';
 export type {
   RunStatus,
@@ -170,6 +171,9 @@ export type {
   PendingCorrectionRecord,
   ProviderFailureNotice,
   ProviderFailureRouting,
+  SlowdownReason,
+  ProviderSlowdown,
+  ProviderSlowdownSource,
   FailureCode,
   RunErrorEntry,
   RunUsageEntry,
@@ -350,6 +354,12 @@ export {
   buildProviderOptions,
   runCountingProviderCalls,
   runMeasuredProviderCall,
+  classifyStrainStatus,
+  classifyStrainRejection,
+  runWithStrainSink,
+  withProviderCallTag,
+  reportProviderResponse,
+  reportProviderRejection,
   createModelForProvider,
   credentialKeyForProvider,
   defaultModelForProvider,
@@ -400,6 +410,7 @@ export {
   isParseFailureMessage,
 } from './ai-sdk-provider/index.js';
 export type { ChatTurn, StreamChatTextDeps } from './ai-sdk-provider/index.js';
+export type { ProviderCallTag, StrainEvent, StrainSink } from './ai-sdk-provider/index.js';
 export type {
   CategoryEntryInput,
   CategorySuggestion,
