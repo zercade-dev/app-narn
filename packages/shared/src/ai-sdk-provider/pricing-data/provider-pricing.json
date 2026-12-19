@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-17T00:21:05.355Z",
+  "generatedAt": "2026-12-19T02:32:32.095Z",
   "providers": {
     "deepseek": {
       "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
-      "scrapedAt": "2026-12-17T00:21:05.355Z",
+      "scrapedAt": "2026-12-19T02:32:32.095Z",
       "models": [
         {
           "id": "deepseek-flash",
@@ -41,7 +41,7 @@
     },
     "google": {
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "scrapedAt": "2026-12-17T00:21:05.355Z",
+      "scrapedAt": "2026-12-19T02:32:32.095Z",
       "models": [
         {
           "id": "gemini-4-carbon",
@@ -55,6 +55,13 @@
           "inputCostPerMillion": 3,
           "outputCostPerMillion": 15,
           "cachedInputCostPerMillion": 0.15,
+          "capabilityTags": ["tools", "vision", "audio"]
+        },
+        {
+          "id": "gemini-helium",
+          "inputCostPerMillion": 1.5,
+          "outputCostPerMillion": 7.5,
+          "cachedInputCostPerMillion": 0.075,
           "capabilityTags": ["tools", "vision", "audio"]
         },
         {
@@ -320,7 +327,7 @@
     },
     "openai": {
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "scrapedAt": "2026-12-17T00:21:05.355Z",
+      "scrapedAt": "2026-12-19T02:32:32.095Z",
       "models": [
         {
           "id": "gpt-6.3-astra",
@@ -597,7 +604,7 @@
     },
     "anthropic": {
       "sourceUrl": "https://claude.com/pricing",
-      "scrapedAt": "2026-12-17T00:21:05.355Z",
+      "scrapedAt": "2026-12-19T02:32:32.095Z",
       "models": [
         {
           "id": "claude-fable-5-2",
