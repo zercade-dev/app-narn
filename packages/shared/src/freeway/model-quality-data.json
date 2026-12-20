@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "reportedAt": "2026-12-19T18:49:37.194Z",
+  "reportedAt": "2026-12-20T23:17:25.007Z",
   "corpusVersion": "476987ce55a9",
   "judgingVersion": 2,
   "headline": "mqm",
@@ -21,6 +21,248 @@
     "zh-hant"
   ],
   "providers": {
+    "anthropic": {
+      "claude-fable-5-2": {
+        "cells": {
+          "de": {
+            "score": 99.5,
+            "provisional": true
+          },
+          "es": {
+            "score": 99.4,
+            "provisional": true
+          },
+          "fr": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "id": {
+            "score": 99.4,
+            "provisional": true
+          },
+          "it": {
+            "score": 99.5,
+            "provisional": true
+          },
+          "ja": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "ko": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 99.4,
+            "provisional": true
+          },
+          "ru": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "th": {
+            "score": 99.3,
+            "provisional": true
+          },
+          "tr": {
+            "score": 99.3,
+            "provisional": true
+          },
+          "vi": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99.7,
+            "provisional": true
+          },
+          "zh-hant": {
+            "score": 99.7,
+            "provisional": true
+          }
+        }
+      },
+      "claude-haiku-5-5": {
+        "cells": {
+          "de": {
+            "score": 97.6,
+            "provisional": false
+          },
+          "es": {
+            "score": 97.5,
+            "provisional": false
+          },
+          "fr": {
+            "score": 95.1,
+            "provisional": false
+          },
+          "id": {
+            "score": 97,
+            "provisional": false
+          },
+          "it": {
+            "score": 95.9,
+            "provisional": true
+          },
+          "ja": {
+            "score": 97.3,
+            "provisional": false
+          },
+          "ko": {
+            "score": 97.5,
+            "provisional": false
+          },
+          "pt-br": {
+            "score": 96.9,
+            "provisional": false
+          },
+          "ru": {
+            "score": 95.4,
+            "provisional": false
+          },
+          "th": {
+            "score": 96.3,
+            "provisional": false
+          },
+          "tr": {
+            "score": 96.2,
+            "provisional": false
+          },
+          "vi": {
+            "score": 96.5,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 96.7,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 97.7,
+            "provisional": false
+          }
+        }
+      },
+      "claude-opus-5-5": {
+        "cells": {
+          "de": {
+            "score": 99.3,
+            "provisional": true
+          },
+          "es": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "fr": {
+            "score": 99,
+            "provisional": true
+          },
+          "id": {
+            "score": 99.5,
+            "provisional": true
+          },
+          "it": {
+            "score": 99.6,
+            "provisional": true
+          },
+          "ja": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "ko": {
+            "score": 98.8,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 99.2,
+            "provisional": true
+          },
+          "ru": {
+            "score": 98.7,
+            "provisional": true
+          },
+          "th": {
+            "score": 99,
+            "provisional": true
+          },
+          "tr": {
+            "score": 99.2,
+            "provisional": true
+          },
+          "vi": {
+            "score": 98.7,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99.5,
+            "provisional": true
+          },
+          "zh-hant": {
+            "score": 99.3,
+            "provisional": false
+          }
+        }
+      },
+      "claude-sonnet-5-5": {
+        "cells": {
+          "de": {
+            "score": 98,
+            "provisional": false
+          },
+          "es": {
+            "score": 97.9,
+            "provisional": false
+          },
+          "fr": {
+            "score": 98.5,
+            "provisional": false
+          },
+          "id": {
+            "score": 98.2,
+            "provisional": false
+          },
+          "it": {
+            "score": 97.7,
+            "provisional": true
+          },
+          "ja": {
+            "score": 96.7,
+            "provisional": false
+          },
+          "ko": {
+            "score": 97,
+            "provisional": false
+          },
+          "pt-br": {
+            "score": 99,
+            "provisional": true
+          },
+          "ru": {
+            "score": 98.2,
+            "provisional": true
+          },
+          "th": {
+            "score": 80.5,
+            "provisional": true
+          },
+          "tr": {
+            "score": 96.7,
+            "provisional": false
+          },
+          "vi": {
+            "score": 97.4,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 98.6,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 97.9,
+            "provisional": false
+          }
+        }
+      }
+    },
     "deepl": {
       "deepl": {
         "cells": {
@@ -78,6 +320,128 @@
           },
           "zh-hant": {
             "score": 90.7,
+            "provisional": false
+          }
+        }
+      }
+    },
+    "deepseek": {
+      "deepseek-v4-flash": {
+        "cells": {
+          "de": {
+            "score": 98.7,
+            "provisional": false
+          },
+          "es": {
+            "score": 97.6,
+            "provisional": false
+          },
+          "fr": {
+            "score": 96.9,
+            "provisional": false
+          },
+          "id": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "it": {
+            "score": 97.8,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.1,
+            "provisional": false
+          },
+          "ko": {
+            "score": 98.4,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 97.5,
+            "provisional": false
+          },
+          "ru": {
+            "score": 98.3,
+            "provisional": true
+          },
+          "th": {
+            "score": 98.3,
+            "provisional": false
+          },
+          "tr": {
+            "score": 97.9,
+            "provisional": false
+          },
+          "vi": {
+            "score": 96.6,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99.1,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 99.5,
+            "provisional": true
+          }
+        }
+      },
+      "deepseek-v4-pro": {
+        "cells": {
+          "de": {
+            "score": 97.1,
+            "provisional": false
+          },
+          "es": {
+            "score": 97.2,
+            "provisional": false
+          },
+          "fr": {
+            "score": 97.8,
+            "provisional": false
+          },
+          "id": {
+            "score": 98.2,
+            "provisional": false
+          },
+          "it": {
+            "score": 97.5,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.5,
+            "provisional": true
+          },
+          "ko": {
+            "score": 97.8,
+            "provisional": false
+          },
+          "pt-br": {
+            "score": 97.3,
+            "provisional": false
+          },
+          "ru": {
+            "score": 96.7,
+            "provisional": false
+          },
+          "th": {
+            "score": 98,
+            "provisional": false
+          },
+          "tr": {
+            "score": 97.2,
+            "provisional": false
+          },
+          "vi": {
+            "score": 97.2,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99.2,
+            "provisional": true
+          },
+          "zh-hant": {
+            "score": 98.6,
             "provisional": false
           }
         }
@@ -447,7 +811,7 @@
       "gemini-helium": {
         "cells": {
           "de": {
-            "score": 98.8,
+            "score": 99.1,
             "provisional": true
           },
           "es": {
@@ -455,51 +819,63 @@
             "provisional": true
           },
           "fr": {
-            "score": 99.3,
+            "score": 99.1,
             "provisional": true
           },
           "id": {
-            "score": 98.7,
+            "score": 99.1,
             "provisional": true
           },
           "it": {
-            "score": 98.8,
-            "provisional": true
-          },
-          "ja": {
-            "score": 97.5,
-            "provisional": true
-          },
-          "ko": {
-            "score": 98.1,
-            "provisional": true
-          },
-          "pt-br": {
             "score": 99.3,
             "provisional": true
           },
+          "ja": {
+            "score": 98.6,
+            "provisional": true
+          },
+          "ko": {
+            "score": 98.7,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 99.2,
+            "provisional": true
+          },
           "ru": {
-            "score": 98.4,
-            "provisional": true
-          },
-          "th": {
-            "score": 98.9,
-            "provisional": true
-          },
-          "tr": {
             "score": 98.5,
             "provisional": true
           },
+          "th": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "tr": {
+            "score": 99.1,
+            "provisional": true
+          },
           "vi": {
-            "score": 98.8,
+            "score": 99,
             "provisional": true
           },
           "zh-hans": {
-            "score": 99.6,
+            "score": 99.5,
             "provisional": true
           },
           "zh-hant": {
             "score": 99.7,
+            "provisional": true
+          }
+        }
+      },
+      "gemini-omni-1.2-flash": {
+        "cells": {
+          "es": {
+            "score": 0,
+            "provisional": true
+          },
+          "ja": {
+            "score": null,
             "provisional": true
           }
         }
@@ -626,6 +1002,66 @@
       }
     },
     "groq": {
+      "allam-2-7b": {
+        "cells": {
+          "de": {
+            "score": 4.4,
+            "provisional": true
+          },
+          "es": {
+            "score": 14,
+            "provisional": true
+          },
+          "fr": {
+            "score": 14.8,
+            "provisional": true
+          },
+          "id": {
+            "score": 1.8,
+            "provisional": true
+          },
+          "it": {
+            "score": 6.9,
+            "provisional": true
+          },
+          "ja": {
+            "score": 0.8,
+            "provisional": true
+          },
+          "ko": {
+            "score": 1.6,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 12.7,
+            "provisional": true
+          },
+          "ru": {
+            "score": 2.3,
+            "provisional": true
+          },
+          "th": {
+            "score": 0.6,
+            "provisional": true
+          },
+          "tr": {
+            "score": 1,
+            "provisional": true
+          },
+          "vi": {
+            "score": 0.9,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 6.3,
+            "provisional": true
+          },
+          "zh-hant": {
+            "score": 1.3,
+            "provisional": true
+          }
+        }
+      },
       "openai/gpt-oss-120b": {
         "cells": {
           "de": {
@@ -807,7 +1243,309 @@
         }
       }
     },
+    "openai": {
+      "gpt-6-luna": {
+        "cells": {
+          "de": {
+            "score": 97.9,
+            "provisional": false
+          },
+          "es": {
+            "score": 97.9,
+            "provisional": false
+          },
+          "fr": {
+            "score": 95.7,
+            "provisional": false
+          },
+          "id": {
+            "score": 97.7,
+            "provisional": false
+          },
+          "it": {
+            "score": 96.2,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "ko": {
+            "score": 98.4,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 97.8,
+            "provisional": false
+          },
+          "ru": {
+            "score": 95.1,
+            "provisional": false
+          },
+          "th": {
+            "score": 97.3,
+            "provisional": false
+          },
+          "tr": {
+            "score": 96.8,
+            "provisional": false
+          },
+          "vi": {
+            "score": 96,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 98.5,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 98.1,
+            "provisional": false
+          }
+        }
+      },
+      "gpt-6.1-terra": {
+        "cells": {
+          "de": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "es": {
+            "score": 98.5,
+            "provisional": false
+          },
+          "fr": {
+            "score": 99.4,
+            "provisional": true
+          },
+          "id": {
+            "score": 98.5,
+            "provisional": false
+          },
+          "it": {
+            "score": 98.6,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.3,
+            "provisional": true
+          },
+          "ko": {
+            "score": 98.6,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 99.5,
+            "provisional": true
+          },
+          "ru": {
+            "score": 98.3,
+            "provisional": true
+          },
+          "th": {
+            "score": 98.3,
+            "provisional": false
+          },
+          "tr": {
+            "score": 98.6,
+            "provisional": true
+          },
+          "vi": {
+            "score": 98.4,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99.3,
+            "provisional": true
+          },
+          "zh-hant": {
+            "score": 99,
+            "provisional": false
+          }
+        }
+      },
+      "gpt-6.2-sol": {
+        "cells": {
+          "de": {
+            "score": 98.7,
+            "provisional": false
+          },
+          "es": {
+            "score": 99,
+            "provisional": true
+          },
+          "fr": {
+            "score": 98.7,
+            "provisional": true
+          },
+          "id": {
+            "score": 98.7,
+            "provisional": false
+          },
+          "it": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "ko": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "ru": {
+            "score": 98.5,
+            "provisional": true
+          },
+          "th": {
+            "score": 98.7,
+            "provisional": true
+          },
+          "tr": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "vi": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99.2,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 99.7,
+            "provisional": true
+          }
+        }
+      },
+      "gpt-6.3-astra": {
+        "cells": {
+          "de": {
+            "score": 98.8,
+            "provisional": false
+          },
+          "es": {
+            "score": 99.2,
+            "provisional": true
+          },
+          "fr": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "id": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "it": {
+            "score": 99,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.7,
+            "provisional": true
+          },
+          "ko": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 99.2,
+            "provisional": true
+          },
+          "ru": {
+            "score": 98.1,
+            "provisional": true
+          },
+          "th": {
+            "score": 98.7,
+            "provisional": true
+          },
+          "tr": {
+            "score": 99.1,
+            "provisional": true
+          },
+          "vi": {
+            "score": 98.5,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99.4,
+            "provisional": true
+          },
+          "zh-hant": {
+            "score": 99.1,
+            "provisional": false
+          }
+        }
+      }
+    },
     "openrouter": {
+      "cohere/command-a-plus": {
+        "cells": {
+          "de": {
+            "score": 72.7,
+            "provisional": false
+          },
+          "es": {
+            "score": 82.9,
+            "provisional": false
+          },
+          "fr": {
+            "score": 83.5,
+            "provisional": false
+          },
+          "id": {
+            "score": 78.3,
+            "provisional": false
+          },
+          "it": {
+            "score": 89.9,
+            "provisional": true
+          },
+          "ja": {
+            "score": 85.8,
+            "provisional": false
+          },
+          "ko": {
+            "score": 81.8,
+            "provisional": false
+          },
+          "pt-br": {
+            "score": 91.8,
+            "provisional": false
+          },
+          "ru": {
+            "score": 66.8,
+            "provisional": true
+          },
+          "th": {
+            "score": 69.3,
+            "provisional": false
+          },
+          "tr": {
+            "score": 57.8,
+            "provisional": true
+          },
+          "vi": {
+            "score": 60.5,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 95.5,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 68.6,
+            "provisional": true
+          }
+        }
+      },
       "google/gemma-4-26b-a4b-it:free": {
         "cells": {
           "es": {
@@ -873,6 +1611,314 @@
           "zh-hant": {
             "score": 27.2,
             "provisional": false
+          }
+        }
+      },
+      "meta/muse-ember-1.1": {
+        "cells": {
+          "de": {
+            "score": 97.9,
+            "provisional": false
+          },
+          "es": {
+            "score": 96.9,
+            "provisional": false
+          },
+          "fr": {
+            "score": 98.1,
+            "provisional": false
+          },
+          "id": {
+            "score": 98.6,
+            "provisional": false
+          },
+          "it": {
+            "score": 96.8,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.4,
+            "provisional": true
+          },
+          "ko": {
+            "score": 97.1,
+            "provisional": false
+          },
+          "pt-br": {
+            "score": 97.8,
+            "provisional": false
+          },
+          "ru": {
+            "score": 96.8,
+            "provisional": false
+          },
+          "th": {
+            "score": 97.3,
+            "provisional": false
+          },
+          "tr": {
+            "score": 97.3,
+            "provisional": false
+          },
+          "vi": {
+            "score": 97.7,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 98.9,
+            "provisional": false
+          }
+        }
+      },
+      "meta/muse-ember-1.1:free": {
+        "cells": {
+          "de": {
+            "score": 97.1,
+            "provisional": true
+          },
+          "es": {
+            "score": 97.5,
+            "provisional": true
+          },
+          "fr": {
+            "score": 87.5,
+            "provisional": true
+          },
+          "id": {
+            "score": 97.9,
+            "provisional": true
+          },
+          "it": {
+            "score": 89.2,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.5,
+            "provisional": true
+          },
+          "ko": {
+            "score": 98.4,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 96.7,
+            "provisional": true
+          },
+          "ru": {
+            "score": 97.4,
+            "provisional": true
+          },
+          "th": {
+            "score": 98.1,
+            "provisional": true
+          },
+          "tr": {
+            "score": 97.1,
+            "provisional": true
+          },
+          "vi": {
+            "score": 98.3,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "zh-hant": {
+            "score": 99,
+            "provisional": true
+          }
+        }
+      },
+      "meta/muse-glimmer-1.5": {
+        "cells": {
+          "de": {
+            "score": 94.9,
+            "provisional": false
+          },
+          "es": {
+            "score": 94.1,
+            "provisional": false
+          },
+          "fr": {
+            "score": 94.9,
+            "provisional": false
+          },
+          "id": {
+            "score": 94.7,
+            "provisional": false
+          },
+          "it": {
+            "score": 95.9,
+            "provisional": true
+          },
+          "ja": {
+            "score": 94.3,
+            "provisional": false
+          },
+          "ko": {
+            "score": 94.1,
+            "provisional": false
+          },
+          "pt-br": {
+            "score": 94.9,
+            "provisional": false
+          },
+          "ru": {
+            "score": 90.7,
+            "provisional": false
+          },
+          "th": {
+            "score": 92.5,
+            "provisional": false
+          },
+          "tr": {
+            "score": 93.1,
+            "provisional": false
+          },
+          "vi": {
+            "score": 94.5,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 96.7,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 95.9,
+            "provisional": false
+          }
+        }
+      },
+      "minimax/minimax-m4": {
+        "cells": {
+          "de": {
+            "score": 98.6,
+            "provisional": false
+          },
+          "es": {
+            "score": 98.7,
+            "provisional": true
+          },
+          "fr": {
+            "score": 99.4,
+            "provisional": true
+          },
+          "id": {
+            "score": 97.1,
+            "provisional": false
+          },
+          "it": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.2,
+            "provisional": true
+          },
+          "ko": {
+            "score": 96.7,
+            "provisional": false
+          },
+          "pt-br": {
+            "score": 99.4,
+            "provisional": true
+          },
+          "ru": {
+            "score": 97.1,
+            "provisional": false
+          },
+          "th": {
+            "score": 97.3,
+            "provisional": false
+          },
+          "tr": {
+            "score": 96,
+            "provisional": false
+          },
+          "vi": {
+            "score": 98.6,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "zh-hant": {
+            "score": 99.8,
+            "provisional": true
+          }
+        }
+      },
+      "mistralai/mistral-5-flash": {
+        "cells": {
+          "de": {
+            "score": 98.3,
+            "provisional": false
+          },
+          "es": {
+            "score": 97.7,
+            "provisional": false
+          },
+          "fr": {
+            "score": 98.3,
+            "provisional": false
+          },
+          "id": {
+            "score": 98.2,
+            "provisional": false
+          },
+          "it": {
+            "score": 98.7,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.5,
+            "provisional": true
+          },
+          "ko": {
+            "score": 98.7,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 96.7,
+            "provisional": false
+          },
+          "ru": {
+            "score": 98.6,
+            "provisional": true
+          },
+          "th": {
+            "score": 96.8,
+            "provisional": false
+          },
+          "tr": {
+            "score": 97.5,
+            "provisional": false
+          },
+          "vi": {
+            "score": 97.9,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 99.3,
+            "provisional": false
+          }
+        }
+      },
+      "moonshotai/kimi-k3.1-pro": {
+        "cells": {
+          "es": {
+            "score": null,
+            "provisional": true
           }
         }
       },
@@ -1176,6 +2222,126 @@
           }
         }
       },
+      "qwen/qwen4-35b-a3b": {
+        "cells": {
+          "de": {
+            "score": 94.7,
+            "provisional": false
+          },
+          "es": {
+            "score": 94.8,
+            "provisional": false
+          },
+          "fr": {
+            "score": 96,
+            "provisional": false
+          },
+          "id": {
+            "score": 94.9,
+            "provisional": false
+          },
+          "it": {
+            "score": 94.5,
+            "provisional": true
+          },
+          "ja": {
+            "score": 90.3,
+            "provisional": false
+          },
+          "ko": {
+            "score": 69.9,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 95.5,
+            "provisional": false
+          },
+          "ru": {
+            "score": 92.1,
+            "provisional": false
+          },
+          "th": {
+            "score": 87,
+            "provisional": false
+          },
+          "tr": {
+            "score": 89.9,
+            "provisional": false
+          },
+          "vi": {
+            "score": 93.5,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 97.9,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 94.4,
+            "provisional": false
+          }
+        }
+      },
+      "qwen/qwen4-max": {
+        "cells": {
+          "de": {
+            "score": 98.1,
+            "provisional": false
+          },
+          "es": {
+            "score": 98.3,
+            "provisional": false
+          },
+          "fr": {
+            "score": 98.6,
+            "provisional": true
+          },
+          "id": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "it": {
+            "score": 97.9,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98.5,
+            "provisional": true
+          },
+          "ko": {
+            "score": 98.9,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 98.5,
+            "provisional": true
+          },
+          "ru": {
+            "score": 98.4,
+            "provisional": true
+          },
+          "th": {
+            "score": 97.9,
+            "provisional": false
+          },
+          "tr": {
+            "score": 98.5,
+            "provisional": true
+          },
+          "vi": {
+            "score": 97.5,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99,
+            "provisional": true
+          },
+          "zh-hant": {
+            "score": 98.5,
+            "provisional": false
+          }
+        }
+      },
       "recursive/flint-v1.1:free": {
         "cells": {
           "de": {
@@ -1236,11 +2402,87 @@
           }
         }
       },
+      "scaledown/toolcall:free": {
+        "cells": {
+          "es": {
+            "score": 0,
+            "provisional": true
+          },
+          "ja": {
+            "score": 0,
+            "provisional": true
+          },
+          "th": {
+            "score": 0,
+            "provisional": true
+          }
+        }
+      },
+      "x-ai/grok-4.7": {
+        "cells": {
+          "de": {
+            "score": 65.9,
+            "provisional": true
+          },
+          "es": {
+            "score": 97.8,
+            "provisional": false
+          },
+          "fr": {
+            "score": 66.1,
+            "provisional": true
+          },
+          "id": {
+            "score": 65.6,
+            "provisional": true
+          },
+          "it": {
+            "score": 65.7,
+            "provisional": true
+          },
+          "ja": {
+            "score": 98,
+            "provisional": true
+          },
+          "ko": {
+            "score": 65.9,
+            "provisional": true
+          },
+          "pt-br": {
+            "score": 98.6,
+            "provisional": false
+          },
+          "ru": {
+            "score": 65,
+            "provisional": true
+          },
+          "th": {
+            "score": 48.9,
+            "provisional": true
+          },
+          "tr": {
+            "score": 64.6,
+            "provisional": true
+          },
+          "vi": {
+            "score": 97.9,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 65.7,
+            "provisional": true
+          },
+          "zh-hant": {
+            "score": 66,
+            "provisional": true
+          }
+        }
+      },
       "z-ai/glm-5.3:free": {
         "cells": {
           "de": {
             "score": 98.2,
-            "provisional": true
+            "provisional": false
           },
           "es": {
             "score": 97,
@@ -1252,11 +2494,11 @@
           },
           "id": {
             "score": 98.2,
-            "provisional": true
+            "provisional": false
           },
           "it": {
             "score": 98.3,
-            "provisional": true
+            "provisional": false
           },
           "ja": {
             "score": 98.1,
@@ -1264,11 +2506,11 @@
           },
           "ko": {
             "score": 98.7,
-            "provisional": true
+            "provisional": false
           },
           "pt-br": {
             "score": 98.3,
-            "provisional": true
+            "provisional": false
           },
           "ru": {
             "score": 98.8,
@@ -1288,11 +2530,71 @@
           },
           "zh-hans": {
             "score": 99.2,
-            "provisional": true
+            "provisional": false
           },
           "zh-hant": {
             "score": 99.1,
+            "provisional": false
+          }
+        }
+      },
+      "z-ai/glm-5.4": {
+        "cells": {
+          "de": {
+            "score": 97.8,
+            "provisional": false
+          },
+          "es": {
+            "score": 97.4,
+            "provisional": false
+          },
+          "fr": {
+            "score": 97.2,
+            "provisional": false
+          },
+          "id": {
+            "score": 97.4,
+            "provisional": false
+          },
+          "it": {
+            "score": 97.3,
             "provisional": true
+          },
+          "ja": {
+            "score": 97.7,
+            "provisional": false
+          },
+          "ko": {
+            "score": 97.8,
+            "provisional": false
+          },
+          "pt-br": {
+            "score": 97.7,
+            "provisional": false
+          },
+          "ru": {
+            "score": 96.6,
+            "provisional": false
+          },
+          "th": {
+            "score": 96.1,
+            "provisional": false
+          },
+          "tr": {
+            "score": 97.7,
+            "provisional": false
+          },
+          "vi": {
+            "score": 97,
+            "provisional": true
+          },
+          "zh-hans": {
+            "score": 99.2,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 98.8,
+            "provisional": false
           }
         }
       }
