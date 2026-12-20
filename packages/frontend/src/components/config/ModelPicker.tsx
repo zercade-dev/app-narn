@@ -361,6 +361,7 @@ function QualityCell({
   contextLength,
   promptTokensEstimate,
   languageNames,
+  dateFormatter,
   descriptionId,
 }: Readonly<{
   quality: ModelQuality;
@@ -370,6 +371,7 @@ function QualityCell({
   contextLength?: number;
   promptTokensEstimate?: number;
   languageNames: Intl.DisplayNames | null;
+  dateFormatter: Intl.DateTimeFormat;
   descriptionId: string;
 }>) {
   const { t, i18n } = useTranslation('config');
@@ -406,6 +408,14 @@ function QualityCell({
       a.language.localeCompare(b.language)
     );
   });
+  const selectedSet = new Set(selectedLanguages);
+  const averageLanguages =
+    selectedLanguages === undefined
+      ? quality.languages.filter((entry) => entry.score !== null)
+      : quality.languages;
+  const otherLanguages = allLanguages.languages.filter(
+    (entry) => entry.score !== null && !selectedSet.has(entry.language),
+  );
   const selectedProvider = providerId?.split(':')[0];
   const sourceProvider = quality.sourceProvider;
   const providerNames: Record<string, string> = {
@@ -432,6 +442,12 @@ function QualityCell({
         context: contextLength.toLocaleString(locale),
       })
     : '';
+  const reportedDate = quality.reportedAt ? new Date(quality.reportedAt) : null;
+  const measuredDate =
+    reportedDate && Number.isFinite(reportedDate.getTime())
+      ? dateFormatter.format(reportedDate)
+      : null;
+  // Keep the row description as readable text when the visual tooltip is closed.
   const qualityDetails = (
     <span className="flex flex-col gap-1">
       <span>{qualityLabel}</span>
@@ -458,12 +474,10 @@ function QualityCell({
       {orderedLanguages.map((entry) => (
         <span key={entry.language}>
           {languageLabel(entry.language)}: {entry.score ?? '—'}
-          {entry.provisional && entry.score !== null && ` — ${t('models.qualityProvisional')}`}
+          {entry.provisional && ` — ${t('models.qualityProvisional')}`}
         </span>
       ))}
-      {quality.reportedAt !== null && (
-        <span>{t('models.qualityMeasured', { date: quality.reportedAt })}</span>
-      )}
+      {measuredDate !== null && <span>{t('models.qualityMeasured', { date: measuredDate })}</span>}
       {quality.judgingVersion !== null && (
         <span>{t('models.qualityJudge', { version: quality.judgingVersion })}</span>
       )}
@@ -475,6 +489,97 @@ function QualityCell({
         </span>
       )}
     </span>
+  );
+  const languageRows = (entries: ModelQualityLanguage[], muted = false) => (
+    <ul className={cn('flex flex-col gap-2', muted && 'text-background/70')}>
+      {entries.map((entry) => (
+        <li key={entry.language} className="flex flex-col gap-1">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="min-w-0 break-words">
+              {languageLabel(entry.language)}
+              {entry.provisional && (
+                <span className="ml-1 text-[0.625rem] text-background/70">
+                  {t('models.qualityCellProvisional')}
+                </span>
+              )}
+            </span>
+            <span className="shrink-0 tabular-nums">{entry.score ?? '—'}</span>
+          </span>
+          {entry.score !== null && (
+            <span aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-background/20">
+              <span
+                data-testid="model-quality-bar"
+                className={cn('block h-full rounded-full bg-background', muted && 'opacity-60')}
+                style={{ width: `${Math.min(100, Math.max(0, entry.score))}%` }}
+              />
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+  const averageTitle = t(
+    selectedLanguages === undefined ? 'models.qualityAllSection' : 'models.qualitySelectedSection',
+  );
+  const otherTitle = t('models.qualityOtherSection');
+  const qualityCard = (
+    <div className="flex w-full flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          {quality.score === null ? (
+            <span className="text-sm font-semibold">{qualityLabel}</span>
+          ) : (
+            <span className="text-2xl leading-none font-semibold tabular-nums">
+              {quality.score}
+              <span className="text-xs font-normal text-background/70">/100</span>
+            </span>
+          )}
+          <span className="text-background/70">{t('models.qualityDescription')}</span>
+        </div>
+        {quality.provisional && (
+          <span className="rounded border border-background/30 px-1.5 py-0.5 text-[0.625rem] font-medium">
+            {t('models.qualityProvisional')}
+          </span>
+        )}
+      </div>
+      <section
+        aria-label={averageTitle}
+        className="flex flex-col gap-2 border-t border-background/20 pt-3"
+      >
+        <h3 className="font-medium">
+          {averageTitle}
+          {selectedLanguages !== undefined &&
+            selectedLanguages.length > 1 &&
+            ` (${selectedLanguages.length})`}
+        </h3>
+        {selectedLanguages?.length === 0 ? (
+          <span className="text-background/70">{t('models.qualityNoLanguages')}</span>
+        ) : (
+          languageRows(averageLanguages)
+        )}
+      </section>
+      {selectedLanguages !== undefined && selectedLanguages.length > 0 && otherLanguages.length > 0 && (
+        <section
+          aria-label={otherTitle}
+          className="flex flex-col gap-2 border-t border-background/20 pt-3 text-[0.6875rem]"
+        >
+          <h3 className="font-medium text-background/70">{otherTitle}</h3>
+          {languageRows(otherLanguages, true)}
+        </section>
+      )}
+      <div className="border-t border-background/20 pt-2 text-[0.625rem] text-background/70">
+        <span>{t('models.qualityBenchmark')}</span>
+        {measuredDate !== null && (
+          <span> · {t('models.qualityMeasured', { date: measuredDate })}</span>
+        )}
+        {sourceProvider && sourceProvider !== selectedProvider && (
+          <span>
+            {' · '}
+            {t('models.qualityVia', { provider: providerNames[sourceProvider] ?? sourceProvider })}
+          </span>
+        )}
+      </div>
+    </div>
   );
 
   return (
@@ -533,11 +638,11 @@ function QualityCell({
         <TooltipContent
           id={qualityTooltipId}
           role="tooltip"
-          className="max-h-[min(60vh,var(--available-height))] max-w-sm flex-col items-start overflow-y-auto"
+          className="max-h-[min(60vh,var(--available-height))] w-72 max-w-[calc(100vw_-_2rem)] flex-col items-start overflow-y-auto p-3"
           onClick={(event) => event.stopPropagation()}
           onKeyDown={stopRowSelection}
         >
-          {qualityDetails}
+          {qualityCard}
         </TooltipContent>
       </Tooltip>
       {promptWarning && (
@@ -691,6 +796,10 @@ export function ModelPicker({
       return null;
     }
   }, [locale]);
+  const dateFormatter = React.useMemo(
+    () => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }),
+    [locale],
+  );
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState('');
   const [sort, setSort] = React.useState<{ key: SortKey; dir: SortDir }>({
@@ -1186,6 +1295,7 @@ export function ModelPicker({
                         contextLength={m.contextLength}
                         promptTokensEstimate={promptTokensEstimate}
                         languageNames={languageNames}
+                        dateFormatter={dateFormatter}
                         descriptionId={`${descriptionPrefix}-${index}`}
                       />
                     </TableCell>
