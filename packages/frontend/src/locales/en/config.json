@@ -330,7 +330,6 @@
     "pricingNote": "Translations call each provider's API directly with your own keys. Prices are sourced from each provider's own official pricing page, so they are estimates.",
     "searchOrType": "Search or type a model name…",
     "colModel": "Model",
-    "recommendedBadge": "Recommended",
     "colQuality": "Quality",
     "qualityDescription": "Translation quality",
     "qualitySelectedSection": "Average of your languages",

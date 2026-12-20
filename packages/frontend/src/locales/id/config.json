@@ -323,7 +323,6 @@
     "pricingNote": "Penerjemahan memanggil API tiap penyedia secara langsung memakai kunci Anda sendiri. Harga bersumber dari halaman harga resmi tiap penyedia, jadi sifatnya perkiraan.",
     "searchOrType": "Cari atau ketik nama model…",
     "colModel": "Model",
-    "recommendedBadge": "Disarankan",
     "colQuality": "Kualitas",
     "qualityDescription": "Kualitas terjemahan",
     "qualitySelectedSection": "Rata-rata bahasa Anda",

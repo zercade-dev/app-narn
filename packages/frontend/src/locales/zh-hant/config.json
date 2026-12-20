@@ -323,7 +323,6 @@
     "pricingNote": "翻譯會使用您自己的金鑰直接呼叫各供應商的 API。價格取自各供應商的官方定價頁面，因此僅為估算值。",
     "searchOrType": "搜尋或輸入模型名稱…",
     "colModel": "模型",
-    "recommendedBadge": "推薦",
     "colQuality": "品質",
     "qualityDescription": "譯文品質",
     "qualitySelectedSection": "所選語言的平均分",

@@ -323,7 +323,6 @@
     "pricingNote": "翻訳では、設定したキーを使って各プロバイダーのAPIを直接呼び出します。価格は各プロバイダーの公式価格ページを参照しているため、目安です。",
     "searchOrType": "モデル名を検索または入力…",
     "colModel": "モデル",
-    "recommendedBadge": "推奨",
     "colQuality": "品質",
     "qualityDescription": "翻訳品質",
     "qualitySelectedSection": "選択した言語の平均",

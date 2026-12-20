@@ -323,7 +323,6 @@
     "pricingNote": "번역은 각 제공업체의 API를 사용자 본인의 키로 직접 호출해요. 가격은 각 제공업체의 공식 가격 페이지에서 가져온 값이라 추정치예요.",
     "searchOrType": "모델 이름을 검색하거나 입력하세요…",
     "colModel": "모델",
-    "recommendedBadge": "추천",
     "colQuality": "품질",
     "qualityDescription": "번역 품질",
     "qualitySelectedSection": "선택한 언어의 평균",

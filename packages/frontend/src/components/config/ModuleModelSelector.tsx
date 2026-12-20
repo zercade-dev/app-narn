@@ -6,11 +6,9 @@
  */
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { recommendedModelsFor } from '@zercade-dev/narn-shared';
 import { useModuleModels } from '@/hooks/use-module-models';
 import { useModelFootprints } from '@/hooks/use-model-footprints';
 import { useModelPickerContext, type PickerPromptTask } from '@/hooks/use-model-picker-context';
-import { useBetaUi } from '@/hooks/use-beta-ui';
 import { ModelPicker } from './ModelPicker.js';
 import { useAutoSelectModel } from './use-auto-select-model.js';
 import {
@@ -90,21 +88,6 @@ export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): 
   const context = useModelPickerContext(projectId, promptTask);
   const { t } = useTranslation('config');
 
-  // Base provider (strip any `:instance` suffix) — the base id IS the
-  // provider name for the AI modules — resolves the curated recommended set.
-  //
-  // Beta-gated: `undefined` (→ ModelPicker renders no Recommended badge and
-  // keeps its normal cost/name ordering) unless useBetaUi() allows it — the
-  // recommended-model UI is beta-slot-only for now. `undefined` rather than an
-  // empty Set so the intent reads as "feature off", not "nothing recommended".
-  const betaUi = useBetaUi();
-  const provider = moduleId.split(':')[0];
-  const recommendedModelIds = React.useMemo(
-    () =>
-      betaUi ? new Set(recommendedModelsFor(provider).map((s) => s.toLowerCase())) : undefined,
-    [betaUi, provider],
-  );
-
   // Whether to use the local-LLM layout: the explicit `local` flag (from the
   // module's `free` config) wins; otherwise infer from discovery (only local
   // models report a disk size).
@@ -139,7 +122,6 @@ export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): 
               providerId={moduleId}
               targetLanguages={targetLanguages ?? context.targetLanguages}
               promptTokensEstimate={context.promptTokensEstimate}
-              recommendedModelIds={recommendedModelIds}
               {...(canInspect
                 ? {
                     footprints,

@@ -323,7 +323,6 @@
     "pricingNote": "Bản dịch gọi thẳng API của từng nhà cung cấp bằng khóa của chính bạn. Giá được lấy từ trang giá chính thức của mỗi nhà cung cấp, nên chỉ mang tính ước lượng.",
     "searchOrType": "Tìm hoặc gõ tên mô hình…",
     "colModel": "Mô hình",
-    "recommendedBadge": "Nên dùng",
     "colQuality": "Chất lượng",
     "qualityDescription": "Chất lượng bản dịch",
     "qualitySelectedSection": "Trung bình các ngôn ngữ của bạn",

@@ -332,7 +332,6 @@
     "pricingNote": "As traduções chamam a API de cada provedor diretamente com as suas próprias chaves. Os preços vêm da página oficial de preços de cada provedor, portanto são estimativas.",
     "searchOrType": "Pesquise ou digite o nome de um modelo…",
     "colModel": "Modelo",
-    "recommendedBadge": "Recomendado",
     "colQuality": "Qualidade",
     "qualityDescription": "Qualidade da tradução",
     "qualitySelectedSection": "Média dos seus idiomas",

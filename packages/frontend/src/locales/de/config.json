@@ -330,7 +330,6 @@
     "pricingNote": "Übersetzungen rufen die API des jeweiligen Anbieters direkt mit deinen eigenen Schlüsseln auf. Die Preise stammen von der offiziellen Preisseite des jeweiligen Anbieters und sind daher Schätzwerte.",
     "searchOrType": "Modellnamen suchen oder eingeben…",
     "colModel": "Modell",
-    "recommendedBadge": "Empfohlen",
     "colQuality": "Qualität",
     "qualityDescription": "Übersetzungsqualität",
     "qualitySelectedSection": "Durchschnitt deiner Sprachen",

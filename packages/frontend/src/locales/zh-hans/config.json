@@ -323,7 +323,6 @@
     "pricingNote": "翻译会使用您自己的密钥直接调用各服务商的 API。价格取自各服务商自己的官方定价页面，因此仅为估算值。",
     "searchOrType": "搜索或输入模型名称…",
     "colModel": "模型",
-    "recommendedBadge": "推荐",
     "colQuality": "质量",
     "qualityDescription": "译文质量",
     "qualitySelectedSection": "所选语言的平均分",

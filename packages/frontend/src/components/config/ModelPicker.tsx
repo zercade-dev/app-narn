@@ -112,8 +112,6 @@ export interface ModelPickerProps {
   targetLanguages?: readonly string[];
   /** Estimated prompt size before batching, independent of quality. */
   promptTokensEstimate?: number;
-  /** Lowercased ids to mark as "Recommended" — badged and floated to the top. */
-  recommendedModelIds?: ReadonlySet<string>;
   /** Disable custom entries for model fields constrained by an enum. */
   allowCustom?: boolean;
 }
@@ -785,7 +783,6 @@ export function ModelPicker({
   providerId,
   targetLanguages,
   promptTokensEstimate,
-  recommendedModelIds,
   allowCustom = true,
 }: Readonly<ModelPickerProps>): React.JSX.Element {
   const { t, i18n } = useTranslation('config');
@@ -863,11 +860,6 @@ export function ModelPicker({
     e.preventDefault();
     anchor.focus();
   }, []);
-
-  const isRec = React.useCallback(
-    (m: ModelInfo) => recommendedModelIds?.has(m.id.toLowerCase()) ?? false,
-    [recommendedModelIds],
-  );
 
   // Does the list have any priced model? When so, unpriced models are
   // de-emphasized (muted row) and sunk to the bottom rather than hidden. A
@@ -950,7 +942,7 @@ export function ModelPicker({
       ? selectableModels.filter((m) => `${m.name ?? ''} ${m.id}`.toLowerCase().includes(needle))
       : selectableModels.slice();
     matched.sort((a, b) => {
-      // Quality takes precedence over recommendation, pricing and local layout.
+      // Quality takes precedence over pricing and local layout.
       if (sort.key === 'quality') {
         const sa = qualityByModelId.get(a.id)?.selected.score ?? null;
         const sb = qualityByModelId.get(b.id)?.selected.score ?? null;
@@ -968,10 +960,6 @@ export function ModelPicker({
         // before measuring, smallest disk size first.
         return compareLocalModels(a, b, footprints, hasFootprintData);
       }
-      // Recommended models float to the top for the other sorts.
-      const ar = isRec(a) ? 0 : 1;
-      const br = isRec(b) ? 0 : 1;
-      if (ar !== br) return ar - br;
       // Unpriced models sink to the bottom when the list has priced ones,
       // for the other columns and both directions.
       if (anyPriced) {
@@ -997,7 +985,6 @@ export function ModelPicker({
     footprints,
     hasFootprintData,
     qualityByModelId,
-    isRec,
   ]);
 
   // A custom-entry action is offered whenever the typed text isn't an exact id match.
@@ -1281,11 +1268,6 @@ export function ModelPicker({
                             </span>
                           )}
                         </span>
-                        {isRec(m) && (
-                          <Badge variant="default" data-testid="model-recommended-badge">
-                            {t('models.recommendedBadge')}
-                          </Badge>
-                        )}
                       </span>
                     </TableCell>
                     <TableCell>

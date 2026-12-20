@@ -330,7 +330,6 @@
     "pricingNote": "Çeviriler, her sağlayıcının API'sini doğrudan kendi anahtarlarınızla çağırır. Fiyatlar her sağlayıcının kendi resmî fiyatlandırma sayfasından alınır, bu nedenle tahminîdir.",
     "searchOrType": "Bir model adı arayın veya yazın…",
     "colModel": "Model",
-    "recommendedBadge": "Önerilen",
     "colQuality": "Kalite",
     "qualityDescription": "Çeviri kalitesi",
     "qualitySelectedSection": "Dillerinizin ortalaması",

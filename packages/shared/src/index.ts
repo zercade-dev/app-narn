@@ -448,13 +448,6 @@ export {
   effectivePromptOptions,
 } from './ai-sdk-provider/prompt-builder.js';
 
-export {
-  RECOMMENDED_MODELS,
-  isRecommendedModel,
-  recommendedModelsFor,
-} from './recommended-models.js';
-export type { RecommendedProvider } from './recommended-models.js';
-
 export type {
   FreewayWindowKind,
   FreeTierLimit,
