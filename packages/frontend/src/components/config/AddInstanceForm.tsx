@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
@@ -165,6 +165,7 @@ export function AddInstanceForm({
   onEditVaultKey?: (key: string) => void;
 }>): React.JSX.Element {
   const { t } = useTranslation('config');
+  const formId = useId();
   // Both inputs open pre-filled so a plain "Create" works with no typing: the
   // slug is the first free `<base>`/`<base>-2`/… value, and the display name
   // mirrors the server's own default for an omitted name. A base-named instance
@@ -211,9 +212,9 @@ export function AddInstanceForm({
     >
       <p className="text-sm font-medium">{t('instances.formTitle', { base: baseModule.name })}</p>
       <div className="space-y-1">
-        <Label htmlFor={`instance-slug-${baseModule.id}`}>{t('instances.slugLabel')}</Label>
+        <Label htmlFor={`${formId}-slug`}>{t('instances.slugLabel')}</Label>
         <Input
-          id={`instance-slug-${baseModule.id}`}
+          id={`${formId}-slug`}
           value={slug}
           onChange={(e) => {
             setSlug(e.target.value);
@@ -234,9 +235,9 @@ export function AddInstanceForm({
         )}
       </div>
       <div className="space-y-1">
-        <Label htmlFor={`instance-name-${baseModule.id}`}>{t('instances.nameLabel')}</Label>
+        <Label htmlFor={`${formId}-name`}>{t('instances.nameLabel')}</Label>
         <Input
-          id={`instance-name-${baseModule.id}`}
+          id={`${formId}-name`}
           value={displayName}
           onChange={(e) => {
             setNameTouched(true);

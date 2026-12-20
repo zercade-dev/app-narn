@@ -31,13 +31,21 @@ Freeway se apoya en los planes gratuitos de proveedores que ya hayas configurado
 
 Un proveedor al que no le hayas dado clave simplemente se omite. Añadir una clave más amplía el conjunto y hace menos probable que una ejecución tenga que esperar.
 
+## Cómo evitar cargos
+
+Freeway usa los planes gratuitos de los proveedores, pero la clave determina si se cobran las solicitudes. Una clave de Gemini de un proyecto de Google Cloud con la facturación activada, o una clave de Groq de una cuenta con un plan de pago, genera cargos por las solicitudes de Freeway.
+
+Para usar una clave del plan gratuito con Freeway, abre el proveedor en **Configuración global** y elige **Añadir instancia**. Añade la clave gratuita a esa segunda instancia y selecciónala en el desplegable del proveedor del panel **NARN Freeway**. Una instancia sin clave propia también puede heredar la clave base del proveedor, que podría generar cargos.
+
+Si la instancia elegida no se puede usar, por ejemplo, porque está desactivada en el proyecto o porque su clave falta o se rechaza, Freeway puede usar otra instancia del mismo proveedor que podría generar cargos. El panel muestra el estado del espacio de trabajo, pero, si se usa otra instancia, el desplegable puede seguir mostrando la selección habitual sin indicar cuál se ha usado. La configuración del proyecto también puede cambiar la instancia utilizada, así que comprueba que la elegida esté activa en tu proyecto. Para asegurarte de que Freeway no use una clave de pago para este proveedor, no añadas claves de pago a su configuración base ni a ninguna de sus instancias.
+
 ## Cómo vigilar el conjunto
 
 El panel **NARN Freeway** de la pantalla de configuración muestra todo el conjunto de un vistazo: el estado de la clave de cada proveedor y, por modelo, su **Estado**, la cuota **Restante**, el **Próximo reinicio** y tres puntuaciones de 0 a 100 — calidad de **Traducción**, **Velocidad** y **Global** —, seguidas de la **Tasa de aprobación** reciente por idioma. Un modelo demasiado lento para el trabajo por lotes muestra **Demasiado lento** en lugar de una puntuación de velocidad, y **Sin medir** significa que NARN todavía no tiene datos de él.
 
 Dos ajustes están encima de la lista de proveedores. **Priorizar** elige cómo el conjunto equilibra calidad y velocidad: **Calidad** favorece la calidad de traducción y usa la velocidad solo para desempatar, **Equilibrado** (el predeterminado) evita los modelos lentos cuando hay uno bueno más rápido, y **Velocidad** favorece los modelos más rápidos sin dejar de proteger la calidad de traducción. **Continuar siempre con modelos de menor calidad** controla lo que ocurre cuando solo quedan modelos más débiles — véase más abajo.
 
-Cada proveedor tiene además un desplegable al lado que controla cómo lo usa Freeway: **Automático** deja que el conjunto elija como de costumbre, una instancia con nombre fija Freeway a esa cuenta concreta, y **Desactivado** saca al proveedor del conjunto por completo — sin apagar el módulo en ningún otro sitio. El desplegable solo orienta las elecciones automáticas del conjunto y es un ajuste de tu propia cuenta: una regla de enrutamiento que apunta directamente a ese proveedor lo sigue usando, y cualquier otra persona que trabaje en tus proyectos con su propio enrutamiento sigue sus propios ajustes de Freeway. Una traducción ya en curso deja de usar un proveedor recién desactivado a partir de su siguiente lote; otras ejecuciones ya iniciadas pueden terminar con el modelo con el que empezaron. Si vuelves a poner un proveedor desactivado en Automático (o en una instancia con nombre), retoma justo donde lo dejó.
+Cada proveedor tiene además un desplegable al lado que controla cómo lo usa Freeway: **Automático** deja que el conjunto elija como de costumbre, una instancia con nombre da prioridad a esa cuenta, y **Desactivado** saca al proveedor del conjunto por completo — sin apagar el módulo en ningún otro sitio. El desplegable solo orienta las elecciones automáticas del conjunto y es un ajuste de tu propia cuenta: una regla de enrutamiento que apunta directamente a ese proveedor lo sigue usando, y cualquier otra persona que trabaje en tus proyectos con su propio enrutamiento sigue sus propios ajustes de Freeway. Una traducción ya en curso deja de usar un proveedor recién desactivado a partir de su siguiente lote; otras ejecuciones ya iniciadas pueden terminar con el modelo con el que empezaron. Si vuelves a poner un proveedor desactivado en Automático (o en una instancia con nombre), retoma justo donde lo dejó.
 
 El estado de un modelo es uno de estos:
 
@@ -63,11 +71,11 @@ Algunos textos necesitan un modelo más potente que los que siguen siendo gratui
 
 Los modelos gratuitos no son igual de buenos, así que cada uno lleva un **nivel de calidad** del 1 al 4, siendo el 4 el más potente. Cada traducción guarda el nivel del modelo que la produjo, lo que convierte el "traducirlo todo gratis" en un primer paso aprovechable:
 
-1. Traduce el proyecto entero con Freeway sin coste.
+1. Inicia una traducción con Freeway y claves del plan gratuito seleccionadas.
 2. En la pestaña **Traducciones**, filtra por **Por debajo del nivel** para ver qué resolvió un modelo más flojo.
 3. Selecciona esas entradas y usa **Retraducir por debajo del nivel** para rehacer solo esas con un proveedor mejor.
 
-Acabas pagando solo por las entradas que de verdad lo necesitaban.
+Así limitas la retraducción de pago a las entradas que la necesitan.
 
 ## Dónde más funciona Freeway
 

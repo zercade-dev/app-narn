@@ -102,6 +102,8 @@ export interface ModuleSettingsPanelProps {
   onModulesChanged?: () => void;
   /** Called when a module's global `enabled` gate is toggled off (global mode). */
   onModuleDisabled?: (moduleId: string) => void;
+  /** Called after global module settings are saved. */
+  onModuleSaved?: () => void;
   /** Opens the vault unlock flow (shown when a module's credentials are vault-locked). */
   onUnlockVault?: () => void;
   /** Opens the vault editor focused on the given key (used to prompt for a new instance's credentials). */
@@ -327,6 +329,7 @@ export function ModuleSettingsPanel({
   refreshTrigger,
   onModulesChanged,
   onModuleDisabled,
+  onModuleSaved,
   onUnlockVault,
   onEditVaultKey,
 }: Readonly<ModuleSettingsPanelProps>): React.JSX.Element {
@@ -377,6 +380,7 @@ export function ModuleSettingsPanel({
   const loadScopeKeyRef = useRef<string | null>(null);
   // Module-instance UI state (global mode only).
   const [instanceFormFor, setInstanceFormFor] = useState<string | null>(null);
+  const instanceFormReturnFocus = useRef<HTMLButtonElement | null>(null);
   const [pendingInstanceDelete, setPendingInstanceDelete] = useState<string | null>(null);
   const [localRefresh, setLocalRefresh] = useState(0);
   const [serverCacheStatus, setServerCacheStatus] = useState<{
@@ -668,6 +672,7 @@ export function ModuleSettingsPanel({
           method: 'PUT',
           body: JSON.stringify(body),
         });
+        onModuleSaved?.();
       }
       // Persisted successfully. Reflect the normalized values back into state so
       // the in-memory `values` match what the server now holds (e.g. copilot's
@@ -924,6 +929,7 @@ export function ModuleSettingsPanel({
                                 aria-label={t('instances.addButton')}
                                 onClick={(e) => {
                                   e.stopPropagation();
+                                  instanceFormReturnFocus.current = e.currentTarget;
                                   setInstanceFormFor((cur) => (cur === mod.id ? null : mod.id));
                                 }}
                                 data-testid={`module-add-instance-${mod.id}`}
@@ -1001,10 +1007,15 @@ export function ModuleSettingsPanel({
                     existingKeys={vaultKeys}
                     onEditVaultKey={onEditVaultKey}
                     onCreated={() => {
+                      instanceFormReturnFocus.current = null;
                       setInstanceFormFor(null);
                       requestModulesRefresh();
                     }}
-                    onCancel={() => setInstanceFormFor(null)}
+                    onCancel={() => {
+                      setInstanceFormFor(null);
+                      instanceFormReturnFocus.current?.focus();
+                      instanceFormReturnFocus.current = null;
+                    }}
                   />
                 )}
               </CardHeader>
