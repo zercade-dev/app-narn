@@ -1,11 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type {
-  ModuleCapability,
-  CostTier,
-  ModelInfo,
-  ModelConfidenceContext,
-} from '@zercade-dev/narn-shared';
+import type { ModuleCapability, CostTier, ModelInfo } from '@zercade-dev/narn-shared';
 import { isDefaultInstanceId } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../../hooks/use-api.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
@@ -22,7 +17,7 @@ import { relativeTime } from '@/lib/utils';
 import { ComboboxInput } from '@/components/ui/combobox-input';
 import { ModuleModelSelector } from './ModuleModelSelector.js';
 import { ModelPicker } from './ModelPicker.js';
-import { useConfidenceContext } from '../../hooks/use-confidence-context.js';
+import { useModelPickerContext } from '../../hooks/use-model-picker-context.js';
 import {
   CopilotModelsContext,
   type UseCopilotModelsResult,
@@ -217,7 +212,7 @@ function ModuleModelSelectorWithFallback({
   suggestions,
   local,
   enabled = true,
-  confidenceContext,
+  projectId,
 }: Readonly<{
   moduleId: string;
   id: string;
@@ -229,12 +224,16 @@ function ModuleModelSelectorWithFallback({
   local?: boolean;
   /** Forwarded to `useModuleModels`: when `false`, no `/models` request is made. */
   enabled?: boolean;
-  /** Forwarded legacy confidence context; it does not affect measured quality. */
-  confidenceContext?: ModelConfidenceContext;
+  /** Project scope, or null for global settings. */
+  projectId: string | null;
 }>) {
   const { t } = useTranslation('config');
-  const { error } = useModuleModels(moduleId, enabled);
-  if (!error || !/does not support listmodels/i.test(error)) {
+  const { error, errorDetail } = useModuleModels(moduleId, enabled);
+  // Resolve the translation run context unconditionally (Rules of Hooks).
+  // Global settings have no current project or honest prompt-size total.
+  const promptTask = projectId === null ? undefined : 'translate';
+  const context = useModelPickerContext(projectId, promptTask);
+  if (!/does not support listmodels/i.test(errorDetail ?? error ?? '')) {
     return (
       <ModuleModelSelector
         moduleId={moduleId}
@@ -244,7 +243,8 @@ function ModuleModelSelectorWithFallback({
         disabled={disabled}
         local={local}
         enabled={enabled}
-        confidenceContext={confidenceContext}
+        projectId={projectId}
+        promptTask={promptTask}
       />
     );
   }
@@ -263,8 +263,9 @@ function ModuleModelSelectorWithFallback({
       placeholder={t('models.enterName')}
       triggerTestId="module-model-picker-trigger"
       local={local}
-      confidenceContext={confidenceContext}
       providerId={moduleId}
+      targetLanguages={context.targetLanguages}
+      promptTokensEstimate={context.promptTokensEstimate}
     />
   );
 }
@@ -340,11 +341,6 @@ export function ModuleSettingsPanel({
   // warnings. Using the joined string keeps the dependency stable across
   // renders (the array reference itself changes identity each render).
   const vaultKeysSignature = vaultKeys.join(',');
-  // Confidence run context for the translate hot path. Called unconditionally
-  // (Rules of Hooks); its use is gated to project mode — in global mode there is
-  // no current project, so no honest entry-count/prompt-size totals to score.
-  const translateConfidenceContext = useConfidenceContext('translate');
-  const confidenceContext = mode === 'project' ? translateConfidenceContext : undefined;
   const [modules, setModules] = useState<ModuleMetadata[]>([]);
   const [values, setValues] = useState<Record<string, Record<string, ConfigValue>>>({});
   const [inheritFlags, setInheritFlags] = useState<Record<string, boolean>>({});
@@ -1264,19 +1260,9 @@ export function ModuleSettingsPanel({
                                       ? resolveFieldValue('free') !== false
                                       : undefined
                                   }
-                                  // Keep this module's own configured reasoning
-                                  // effort in the legacy context (per-card — different
-                                  // modules can be set to different efforts), keeping
-                                  // the project-mode gating from the shared context.
-                                  confidenceContext={
-                                    confidenceContext && {
-                                      ...confidenceContext,
-                                      effort:
-                                        (resolveFieldValue(
-                                          'reasoningEffort',
-                                        ) as ModelConfidenceContext['effort']) || undefined,
-                                    }
-                                  }
+                                  // Project settings use their own scope; global settings
+                                  // have no project-specific language or prompt estimate.
+                                  projectId={mode === 'project' ? (projectId ?? '') : null}
                                 />
                               ) : (
                                 <ComboboxInput

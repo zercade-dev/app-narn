@@ -448,28 +448,6 @@ export {
   effectivePromptOptions,
 } from './ai-sdk-provider/prompt-builder.js';
 
-export type {
-  AiTask,
-  ModelConfidenceProfile,
-  ConfidenceTier,
-  ConfidenceReason,
-  ConfidenceReasonCode,
-  ConfidenceResult,
-  ModelConfidenceContext,
-} from './model-confidence/types.js';
-export {
-  MODEL_CONFIDENCE_PROFILES,
-  MODEL_CONFIDENCE_SCHEMA_VERSION,
-  MODEL_CONFIDENCE_GENERATED_AT,
-  findConfidenceProfile,
-} from './model-confidence/profiles.js';
-export {
-  scoreModelConfidence,
-  PROMPT_OVERHEAD_TOKENS,
-  BATCH_FALLOFF_EXPONENT,
-} from './model-confidence/score.js';
-export type { ScoreModelConfidenceInput } from './model-confidence/score.js';
-
 export {
   RECOMMENDED_MODELS,
   isRecommendedModel,

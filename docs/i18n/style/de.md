@@ -1017,8 +1017,8 @@ nobody re-derives the smaller figure from `config` again.
 
 It also holds one table-column-header class — the model picker's `config:models.col*` —
 whose longest German rendering is **11** characters ("Fähigkeiten"); "Param." and "Quant."
-keep English's abbreviation, and `config:models.colConfidence` is "Konfidenz" (9) rather
-than the 23-character *Zuverlässigkeit* for that reason. `config:globalConfigTitle` is
+keep English's abbreviation, and `config:models.colQuality` is "Qualität" (8).
+`config:globalConfigTitle` is
 "Globale Konfiguration" (21) and is **binding on the sidebar**, since `sidebar:globalConfig`
 must be identical: at 21 characters it fits the hard 199 px slot with four inside the ~25-char proxy.
 

@@ -7,7 +7,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { recommendedModelsFor } from '@zercade-dev/narn-shared';
-import type { ModelConfidenceContext } from '@zercade-dev/narn-shared';
 import { useModuleModels } from '@/hooks/use-module-models';
 import { useModelFootprints } from '@/hooks/use-model-footprints';
 import { useModelPickerContext, type PickerPromptTask } from '@/hooks/use-model-picker-context';
@@ -49,8 +48,6 @@ export interface ModuleModelSelectorProps {
    * the local cache, if any). Forwarded to `useModuleModels`; defaults to `true`.
    */
   enabled?: boolean;
-  /** Forwarded for callers being migrated from the previous confidence display. */
-  confidenceContext?: ModelConfidenceContext;
   /** Explicit project scope; null selects the global benchmark average. */
   projectId?: string | null;
   /** Override the project target languages when supplied. */
@@ -70,7 +67,6 @@ export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): 
     local,
     triggerClassName,
     enabled = true,
-    confidenceContext,
     projectId,
     targetLanguages,
     promptTask,
@@ -129,7 +125,6 @@ export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): 
               triggerTestId="module-model-picker-trigger"
               triggerClassName={triggerClassName}
               local={isLocal}
-              confidenceContext={confidenceContext}
               providerId={moduleId}
               targetLanguages={targetLanguages ?? context.targetLanguages}
               promptTokensEstimate={context.promptTokensEstimate}

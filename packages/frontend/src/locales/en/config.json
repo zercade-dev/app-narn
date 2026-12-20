@@ -331,7 +331,6 @@
     "searchOrType": "Search or type a model name…",
     "colModel": "Model",
     "recommendedBadge": "Recommended",
-    "colConfidence": "Confidence",
     "colQuality": "Quality",
     "qualityDescription": "Translation quality",
     "qualityBenchmark": "Benchmark translations start in English",
@@ -347,20 +346,6 @@
     "qualityPremium": "Not measured (premium model)",
     "qualityNoLanguages": "No target languages selected",
     "promptExceedsContext": "If sent in one request, the estimated text (~{{tokens}} tokens) may exceed the advertised context window ({{context}} tokens). Batching can reduce request size.",
-    "confidenceScore": "Score: {{score}}/100",
-    "confidenceTier": {
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "very-low": "Very low"
-    },
-    "confidenceReason": {
-      "batch-exceeds-reliable": "{{entryCount}} entries exceed the ~{{reliable}} this model handles reliably in one run",
-      "prompt-near-context": "The prompt (~{{tokens}} tokens) approaches the usable context window (~{{context}} tokens)",
-      "prompt-exceeds-context": "The prompt (~{{tokens}} tokens) exceeds the usable context window (~{{context}} tokens)",
-      "weak-task-fit": "Weak fit for this task",
-      "effort-reduces-quality": "Quality drops at \"{{effort}}\" reasoning effort"
-    },
     "colCapabilities": "Capabilities",
     "colContext": "Context",
     "colInput": "Input",

@@ -470,6 +470,7 @@ export function StageDetailsTab(): React.JSX.Element | null {
                   <div className="space-y-2">
                     <AiRunOptionsFields
                       idPrefix="stage-details"
+                      projectId={activeProjectId}
                       modules={translateModules}
                       moduleId={moduleId}
                       model={model}

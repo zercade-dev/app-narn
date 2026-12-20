@@ -193,6 +193,7 @@ export function GenerateTermTranslationsDialog({
                   key={effectiveModuleId}
                   id="glossary-translate-model"
                   moduleId={effectiveModuleId}
+                  projectId={projectId}
                   value={model}
                   onValueChange={setModel}
                 />

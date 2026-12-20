@@ -515,6 +515,7 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
               ) : (
                 <AiRunOptionsFields
                   idPrefix="orphan-review-ai"
+                  projectId={projectId}
                   modules={aiModules}
                   moduleId={aiModuleId}
                   model={aiOptions.model ?? ''}

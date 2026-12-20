@@ -324,7 +324,6 @@
     "searchOrType": "모델 이름을 검색하거나 입력하세요…",
     "colModel": "모델",
     "recommendedBadge": "추천",
-    "colConfidence": "신뢰도",
     "colQuality": "품질",
     "qualityDescription": "번역 품질",
     "qualityBenchmark": "벤치마크 번역은 영어를 원문으로 해요",
@@ -340,20 +339,6 @@
     "qualityPremium": "측정되지 않음 (프리미엄 모델)",
     "qualityNoLanguages": "선택한 대상 언어가 없어요",
     "promptExceedsContext": "한 번의 요청으로 보내면 예상 텍스트 양(약 {{tokens}} 토큰)이 안내된 컨텍스트 윈도({{context}} 토큰)를 초과할 수 있어요. 배치로 나누면 요청 크기를 줄일 수 있어요.",
-    "confidenceScore": "점수: {{score}}/100",
-    "confidenceTier": {
-      "high": "높음",
-      "medium": "보통",
-      "low": "낮음",
-      "very-low": "매우 낮음"
-    },
-    "confidenceReason": {
-      "batch-exceeds-reliable": "항목 {{entryCount}}개는 이 모델이 한 번의 실행에서 안정적으로 처리하는 약 {{reliable}}개를 넘어요",
-      "prompt-near-context": "프롬프트(약 {{tokens}} 토큰)가 사용 가능한 컨텍스트 창(약 {{context}} 토큰)에 가까워요",
-      "prompt-exceeds-context": "프롬프트(약 {{tokens}} 토큰)가 사용 가능한 컨텍스트 창(약 {{context}} 토큰)을 넘어요",
-      "weak-task-fit": "이 작업에는 적합도가 낮아요",
-      "effort-reduces-quality": "추론 강도가 “{{effort}}”일 때는 품질이 떨어져요"
-    },
     "colCapabilities": "기능",
     "colContext": "컨텍스트",
     "colInput": "입력",

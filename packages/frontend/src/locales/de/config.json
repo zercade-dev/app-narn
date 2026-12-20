@@ -331,7 +331,6 @@
     "searchOrType": "Modellnamen suchen oder eingeben…",
     "colModel": "Modell",
     "recommendedBadge": "Empfohlen",
-    "colConfidence": "Konfidenz",
     "colQuality": "Qualität",
     "qualityDescription": "Übersetzungsqualität",
     "qualityBenchmark": "Die Benchmark-Übersetzungen erfolgen aus dem Englischen",
@@ -347,20 +346,6 @@
     "qualityPremium": "Nicht gemessen (Premium-Modell)",
     "qualityNoLanguages": "Keine Zielsprachen ausgewählt",
     "promptExceedsContext": "In einer einzelnen Anfrage könnte der geschätzte Textumfang (~{{tokens}} Tokens) das angegebene Kontextfenster ({{context}} Tokens) überschreiten. Eine Aufteilung in Batches kann die Größe der Anfragen verringern.",
-    "confidenceScore": "Punktzahl: {{score}}/100",
-    "confidenceTier": {
-      "high": "Hoch",
-      "medium": "Mittel",
-      "low": "Niedrig",
-      "very-low": "Sehr niedrig"
-    },
-    "confidenceReason": {
-      "batch-exceeds-reliable": "Einträge: {{entryCount}} — mehr als die ~{{reliable}}, die dieses Modell in einem Durchlauf zuverlässig verarbeitet",
-      "prompt-near-context": "Der Prompt (Tokens: ~{{tokens}}) nähert sich dem nutzbaren Kontextfenster (Tokens: ~{{context}})",
-      "prompt-exceeds-context": "Der Prompt (Tokens: ~{{tokens}}) überschreitet das nutzbare Kontextfenster (Tokens: ~{{context}})",
-      "weak-task-fit": "Schwache Eignung für diese Aufgabe",
-      "effort-reduces-quality": "Bei Reasoning-Aufwand „{{effort}}“ sinkt die Qualität"
-    },
     "colCapabilities": "Fähigkeiten",
     "colContext": "Kontext",
     "colInput": "Eingabe",

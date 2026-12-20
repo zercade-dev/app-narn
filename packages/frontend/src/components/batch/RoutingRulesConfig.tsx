@@ -684,6 +684,7 @@ export function RoutingRulesConfig({
     <div className="space-y-3">
       {freewayOnboarding}
       <BatchConfigEditor
+        projectId={projectId}
         mergedGroups={mergedGroups}
         activeGroupId={activeGroupId}
         activeGroup={activeGroup}

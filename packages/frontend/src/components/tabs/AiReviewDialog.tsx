@@ -33,7 +33,6 @@ import { Label } from '../ui/label';
 import { LanguageSelect } from '../ui/language-select';
 import { AdvancedToggle } from '../common/AdvancedToggle.js';
 import { AiRunOptionsFields } from '../config/AiRunOptionsFields.js';
-import { useConfidenceContext } from '../../hooks/use-confidence-context.js';
 import {
   asGroupingChoice,
   BatchGroupingControls,
@@ -132,6 +131,7 @@ export function AiReviewDialog({
     AI_REVIEW_SETTINGS_DEFAULTS,
   );
   const judgeConfig = useProjectStore((s) => s.getActiveProject()?.judgeConfig);
+  const activeProjectId = useProjectStore((s) => s.activeProjectId);
   const activeProject = useProjectStore((s) => s.getActiveProject());
   // Every active language except the source and the synthetic pseudo-test one is
   // a reviewable target language, mirroring the server's own reconstructScope()
@@ -312,7 +312,6 @@ export function AiReviewDialog({
   const defaultReasoningEffort =
     userModuleId === null && savedIsJudgeCapable ? (judgeConfig.reasoningEffort ?? '') : '';
   const reasoningEffort = userReasoningEffort ?? defaultReasoningEffort;
-  const confidenceContext = useConfidenceContext('judge', reasoningEffort);
 
   const handleModuleChange = (next: string | null) => {
     setUserModuleId(next ?? '');
@@ -325,6 +324,13 @@ export function AiReviewDialog({
   };
 
   const checkedLanguages = targetLanguages.filter((l) => !uncheckedLanguages.has(l));
+  // When nothing is selected, keep quality scoped to the active project's targets.
+  const qualityLanguages =
+    activeProjectId === null
+      ? undefined
+      : checkedLanguages.length > 0
+        ? checkedLanguages
+        : targetLanguages;
   // Unchecking every language leaves nothing to review — the server rejects an
   // empty `languages` array, so keep Start disabled instead of sending one.
   const noLanguagesChecked = targetLanguages.length > 0 && checkedLanguages.length === 0;
@@ -442,7 +448,9 @@ export function AiReviewDialog({
               modelLabel={t('runs.aiReviewModel')}
               reasoningEffortLabel={t('runs.aiReviewReasoningEffort')}
               modulePlaceholder={t('runs.aiReviewModulePlaceholder')}
-              confidenceContext={confidenceContext}
+              projectId={activeProjectId}
+              targetLanguages={qualityLanguages}
+              promptTask="judge"
               hideModelFields={moduleId === FREEWAY_MODULE_ID}
             />
 

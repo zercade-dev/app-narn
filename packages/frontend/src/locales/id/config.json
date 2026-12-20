@@ -324,7 +324,6 @@
     "searchOrType": "Cari atau ketik nama model…",
     "colModel": "Model",
     "recommendedBadge": "Disarankan",
-    "colConfidence": "Keyakinan",
     "colQuality": "Kualitas",
     "qualityDescription": "Kualitas terjemahan",
     "qualityBenchmark": "Terjemahan dalam uji acuan dimulai dari bahasa Inggris",
@@ -340,20 +339,6 @@
     "qualityPremium": "Belum diukur (model premium)",
     "qualityNoLanguages": "Belum ada bahasa target yang dipilih",
     "promptExceedsContext": "Jika dikirim dalam satu permintaan, perkiraan teks (~{{tokens}} token) dapat melampaui jendela konteks yang diumumkan ({{context}} token). Pembagian ke dalam batch dapat mengurangi ukuran permintaan.",
-    "confidenceScore": "Skor: {{score}}/100",
-    "confidenceTier": {
-      "high": "Tinggi",
-      "medium": "Sedang",
-      "low": "Rendah",
-      "very-low": "Sangat rendah"
-    },
-    "confidenceReason": {
-      "batch-exceeds-reliable": "{{entryCount}} entri melampaui sekitar {{reliable}} yang bisa ditangani model ini dengan andal dalam satu putaran",
-      "prompt-near-context": "Prompt (sekitar {{tokens}} token) mendekati jendela konteks yang bisa dipakai (sekitar {{context}} token)",
-      "prompt-exceeds-context": "Prompt (sekitar {{tokens}} token) melampaui jendela konteks yang bisa dipakai (sekitar {{context}} token)",
-      "weak-task-fit": "Kurang cocok untuk tugas ini",
-      "effort-reduces-quality": "Kualitas menurun pada upaya penalaran “{{effort}}”"
-    },
     "colCapabilities": "Kemampuan",
     "colContext": "Konteks",
     "colInput": "Masukan",

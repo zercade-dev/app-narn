@@ -324,7 +324,6 @@
     "searchOrType": "ค้นหาหรือพิมพ์ชื่อโมเดล…",
     "colModel": "โมเดล",
     "recommendedBadge": "แนะนำ",
-    "colConfidence": "ความเชื่อมั่น",
     "colQuality": "คุณภาพ",
     "qualityDescription": "คุณภาพคำแปล",
     "qualityBenchmark": "การแปลในการทดสอบมาตรฐานเริ่มจากภาษาอังกฤษ",
@@ -340,20 +339,6 @@
     "qualityPremium": "ยังไม่ได้วัด (โมเดลพรีเมียม)",
     "qualityNoLanguages": "ยังไม่ได้เลือกภาษาปลายทาง",
     "promptExceedsContext": "หากส่งในคำขอเดียว ขนาดข้อความโดยประมาณ (~{{tokens}} โทเค็น) อาจเกินขนาดหน้าต่างบริบทที่ระบุ ({{context}} โทเค็น) การแบ่งเป็นแบตช์ช่วยลดขนาดคำขอได้",
-    "confidenceScore": "คะแนน: {{score}}/100",
-    "confidenceTier": {
-      "high": "สูง",
-      "medium": "ปานกลาง",
-      "low": "ต่ำ",
-      "very-low": "ต่ำมาก"
-    },
-    "confidenceReason": {
-      "batch-exceeds-reliable": "จำนวนรายการ {{entryCount}} เกินราว {{reliable}} ที่โมเดลนี้จัดการได้อย่างน่าเชื่อถือในหนึ่งรอบการทำงาน",
-      "prompt-near-context": "พรอมต์ (~{{tokens}} โทเค็น) ใกล้ถึงคอนเท็กซ์วินโดว์ที่ใช้ได้ (~{{context}} โทเค็น)",
-      "prompt-exceeds-context": "พรอมต์ (~{{tokens}} โทเค็น) เกินคอนเท็กซ์วินโดว์ที่ใช้ได้ (~{{context}} โทเค็น)",
-      "weak-task-fit": "เหมาะกับงานนี้น้อย",
-      "effort-reduces-quality": "คุณภาพลดลงที่ระดับการให้เหตุผล \"{{effort}}\""
-    },
     "colCapabilities": "ความสามารถ",
     "colContext": "คอนเท็กซ์",
     "colInput": "อินพุต",

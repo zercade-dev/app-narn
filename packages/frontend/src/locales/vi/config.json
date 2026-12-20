@@ -324,7 +324,6 @@
     "searchOrType": "Tìm hoặc gõ tên mô hình…",
     "colModel": "Mô hình",
     "recommendedBadge": "Nên dùng",
-    "colConfidence": "Độ tin cậy",
     "colQuality": "Chất lượng",
     "qualityDescription": "Chất lượng bản dịch",
     "qualityBenchmark": "Bản dịch trong bài kiểm thử chuẩn có nguồn là tiếng Anh",
@@ -340,20 +339,6 @@
     "qualityPremium": "Chưa đo (mô hình cao cấp)",
     "qualityNoLanguages": "Chưa chọn ngôn ngữ đích",
     "promptExceedsContext": "Nếu gửi trong một yêu cầu, lượng văn bản ước tính (~{{tokens}} token) có thể vượt quá cửa sổ ngữ cảnh được công bố ({{context}} token). Chia thành các lô có thể giảm kích thước yêu cầu.",
-    "confidenceScore": "Điểm: {{score}}/100",
-    "confidenceTier": {
-      "high": "Cao",
-      "medium": "Trung bình",
-      "low": "Thấp",
-      "very-low": "Rất thấp"
-    },
-    "confidenceReason": {
-      "batch-exceeds-reliable": "{{entryCount}} mục vượt quá mức ~{{reliable}} mà mô hình này xử lý ổn định trong một lần chạy",
-      "prompt-near-context": "Lời nhắc (~{{tokens}} token) đã gần chạm cửa sổ ngữ cảnh dùng được (~{{context}} token)",
-      "prompt-exceeds-context": "Lời nhắc (~{{tokens}} token) vượt quá cửa sổ ngữ cảnh dùng được (~{{context}} token)",
-      "weak-task-fit": "Không hợp lắm với tác vụ này",
-      "effort-reduces-quality": "Chất lượng giảm ở mức độ suy luận “{{effort}}”"
-    },
     "colCapabilities": "Khả năng",
     "colContext": "Ngữ cảnh",
     "colInput": "Đầu vào",

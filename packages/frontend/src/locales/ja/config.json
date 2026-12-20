@@ -324,7 +324,6 @@
     "searchOrType": "モデル名を検索または入力…",
     "colModel": "モデル",
     "recommendedBadge": "推奨",
-    "colConfidence": "信頼度",
     "colQuality": "品質",
     "qualityDescription": "翻訳品質",
     "qualityBenchmark": "ベンチマークの翻訳は英語を原文としています",
@@ -340,20 +339,6 @@
     "qualityPremium": "未測定（プレミアムモデル）",
     "qualityNoLanguages": "ターゲット言語が選択されていません",
     "promptExceedsContext": "1回のリクエストで送信すると、推定テキスト量（約{{tokens}}トークン）が公表されているコンテキストウィンドウ（{{context}}トークン）を超える可能性があります。バッチに分割すると、リクエストのサイズを小さくできます。",
-    "confidenceScore": "スコア：{{score}}/100",
-    "confidenceTier": {
-      "high": "高",
-      "medium": "中",
-      "low": "低",
-      "very-low": "非常に低い"
-    },
-    "confidenceReason": {
-      "batch-exceeds-reliable": "対象エントリ数（{{entryCount}}）が、このモデルが1回の実行で確実に処理できる件数の目安（約{{reliable}}）を超えています",
-      "prompt-near-context": "プロンプトのトークン数（約{{tokens}}）が、使用可能なコンテキストウィンドウ（約{{context}}）に近づいています",
-      "prompt-exceeds-context": "プロンプトのトークン数（約{{tokens}}）が、使用可能なコンテキストウィンドウ（約{{context}}）を超えています",
-      "weak-task-fit": "このタスクには不向きです",
-      "effort-reduces-quality": "推論の強度が「{{effort}}」のとき品質が低下します"
-    },
     "colCapabilities": "機能",
     "colContext": "コンテキスト",
     "colInput": "入力",

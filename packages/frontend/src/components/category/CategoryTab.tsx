@@ -57,7 +57,6 @@ import { useViewStore } from '../../stores/view-store.js';
 import { useModules } from '../../hooks/use-modules.js';
 import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
 import { ModuleModelSelector } from '../config/ModuleModelSelector.js';
-import { useConfidenceContext } from '../../hooks/use-confidence-context.js';
 import { ModuleReasoningEffortSelect } from '../config/ModuleReasoningEffortSelect.js';
 import { SubmitButton } from '../review/review-shared.js';
 import { RunLogsPanel } from '../review/RunLogsPanel.js';
@@ -180,7 +179,6 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
   const [userModuleId, setUserModuleId] = useState<string | null>(null);
   const [userModel, setUserModel] = useState('');
   const [reasoningEffort, setReasoningEffort] = useState('');
-  const confidenceContext = useConfidenceContext('category-gen', reasoningEffort);
   // Everything below the module/model/effort picker is tuning, not the choice
   // that defines the run — hidden behind this until ticked. Only its own
   // visibility is gated; the values it wraps are never reset by hiding it (see
@@ -1378,7 +1376,8 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
                       moduleId={moduleId}
                       value={userModel}
                       onValueChange={setUserModel}
-                      confidenceContext={confidenceContext}
+                      projectId={projectId}
+                      promptTask="category-gen"
                     />
                   </div>
                   <ModuleReasoningEffortSelect

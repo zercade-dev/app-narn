@@ -25,7 +25,6 @@ import { getModelQuality } from '@zercade-dev/narn-shared';
 import type {
   ModelInfo,
   ModelBilling,
-  ModelConfidenceContext,
   ModelQuality,
   ModelQualityLanguage,
 } from '@zercade-dev/narn-shared';
@@ -107,8 +106,6 @@ export interface ModelPickerProps {
    * inferred from whether models report a disk size.
    */
   local?: boolean;
-  /** Retained for callers being migrated from the previous confidence display. */
-  confidenceContext?: ModelConfidenceContext;
   /** Provider identity used to look up bundled benchmark measurements. */
   providerId?: string;
   /** Project target languages; undefined means all benchmark languages. */

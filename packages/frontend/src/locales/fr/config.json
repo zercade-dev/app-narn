@@ -333,7 +333,6 @@
     "searchOrType": "Recherchez ou saisissez le nom d'un modèle…",
     "colModel": "Modèle",
     "recommendedBadge": "Recommandé",
-    "colConfidence": "Confiance",
     "colQuality": "Qualité",
     "qualityDescription": "Qualité de traduction",
     "qualityBenchmark": "Les traductions du test de référence partent de l’anglais",
@@ -349,20 +348,6 @@
     "qualityPremium": "Non mesuré (modèle premium)",
     "qualityNoLanguages": "Aucune langue cible sélectionnée",
     "promptExceedsContext": "Envoyé en une seule requête, le texte estimé (~{{tokens}} jetons) pourrait dépasser la fenêtre de contexte annoncée ({{context}} jetons). La répartition en lots peut réduire la taille des requêtes.",
-    "confidenceScore": "Score : {{score}}/100",
-    "confidenceTier": {
-      "high": "Élevée",
-      "medium": "Moyenne",
-      "low": "Faible",
-      "very-low": "Très faible"
-    },
-    "confidenceReason": {
-      "batch-exceeds-reliable": "{{entryCount}} entrées dépassent les ~{{reliable}} que ce modèle traite de façon fiable en une exécution",
-      "prompt-near-context": "Le prompt (~{{tokens}} tokens) approche la fenêtre de contexte utile (~{{context}} tokens)",
-      "prompt-exceeds-context": "Le prompt (~{{tokens}} tokens) dépasse la fenêtre de contexte utile (~{{context}} tokens)",
-      "weak-task-fit": "Peu adapté à cette tâche",
-      "effort-reduces-quality": "La qualité baisse avec l'effort de raisonnement « {{effort}} »"
-    },
     "colCapabilities": "Capacités",
     "colContext": "Contexte",
     "colInput": "Entrée",

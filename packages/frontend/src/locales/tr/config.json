@@ -331,7 +331,6 @@
     "searchOrType": "Bir model adı arayın veya yazın…",
     "colModel": "Model",
     "recommendedBadge": "Önerilen",
-    "colConfidence": "Güven",
     "colQuality": "Kalite",
     "qualityDescription": "Çeviri kalitesi",
     "qualityBenchmark": "Karşılaştırma testindeki çevirilerin kaynak dili İngilizcedir",
@@ -347,20 +346,6 @@
     "qualityPremium": "Ölçülmedi (premium model)",
     "qualityNoLanguages": "Hedef dil seçilmedi",
     "promptExceedsContext": "Tek bir istekte gönderilirse tahmini metin miktarı (~{{tokens}} token) belirtilen bağlam penceresini ({{context}} token) aşabilir. Yığınlara bölmek istek boyutunu azaltabilir.",
-    "confidenceScore": "Puan: {{score}}/100",
-    "confidenceTier": {
-      "high": "Yüksek",
-      "medium": "Orta",
-      "low": "Düşük",
-      "very-low": "Çok düşük"
-    },
-    "confidenceReason": {
-      "batch-exceeds-reliable": "{{entryCount}} girdi, bu modelin tek çalıştırmada güvenilir biçimde işlediği ~{{reliable}} sınırını aşıyor",
-      "prompt-near-context": "İstem (~{{tokens}} token), kullanılabilir bağlam penceresine (~{{context}} token) yaklaşıyor",
-      "prompt-exceeds-context": "İstem (~{{tokens}} token), kullanılabilir bağlam penceresini (~{{context}} token) aşıyor",
-      "weak-task-fit": "Bu görev için zayıf uyum",
-      "effort-reduces-quality": "“{{effort}}” akıl yürütme çabasında kalite düşüyor"
-    },
     "colCapabilities": "Yetenekler",
     "colContext": "Bağlam",
     "colInput": "Giriş",

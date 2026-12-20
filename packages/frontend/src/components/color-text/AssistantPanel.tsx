@@ -188,6 +188,7 @@ export function AssistantPanel({ onApplySuggestion }: Readonly<AssistantPanelPro
                       </span>
                       <ModuleModelSelector
                         moduleId={instanceId}
+                        projectId={null}
                         id="text-styler-assistant-model"
                         value={model ?? ''}
                         onValueChange={(v) => setAssistantModel(v || null)}

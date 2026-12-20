@@ -44,7 +44,6 @@ import { RunProgressCard } from '@/components/common/RunProgressCard';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
 import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
 import { ModuleModelSelector } from '../config/ModuleModelSelector.js';
-import { useConfidenceContext } from '../../hooks/use-confidence-context.js';
 import { ModuleReasoningEffortSelect } from '../config/ModuleReasoningEffortSelect.js';
 import {
   asGroupingChoice,
@@ -373,7 +372,6 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
       ? (sourceReviewConfig.reasoningEffort ?? '')
       : '';
   const reasoningEffort = userReasoningEffort ?? defaultReasoningEffort;
-  const confidenceContext = useConfidenceContext('source-review', reasoningEffort);
   const noReviewModules = modules.length > 0 && realReviewModules.length === 0;
 
   // Ensure runs and entries load when opening the tab directly.
@@ -687,7 +685,8 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
                       onValueChange={setUserModel}
                       preferredModel={preferredModel}
                       triggerClassName="min-w-0 flex-1 shrink"
-                      confidenceContext={confidenceContext}
+                      projectId={projectId}
+                      promptTask="source-review"
                     />
                   </div>
                 )}

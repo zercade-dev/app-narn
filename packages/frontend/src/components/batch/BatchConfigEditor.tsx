@@ -27,7 +27,7 @@ import { PSEUDO_MODULE_ID, FREEWAY_MODULE_ID, getSourceLabel } from '@zercade-de
 import { CopilotModelsContext } from '../../hooks/use-copilot-models.js';
 import { useModuleModels } from '../../hooks/use-module-models.js';
 import { ModelPicker } from '../config/ModelPicker.js';
-import { useConfidenceContext } from '../../hooks/use-confidence-context.js';
+import { useModelPickerContext } from '../../hooks/use-model-picker-context.js';
 import type { AutoSaveStatus as AutoSaveStatusValue } from '../../hooks/use-auto-save.js';
 import { AutoSaveStatus } from '../config/AutoSaveStatus.js';
 import { Badge } from '../ui/badge.js';
@@ -103,6 +103,13 @@ function moduleLabel(
   return { label: moduleId, deletedInstance: false };
 }
 
+/** Ignore malformed persisted language values without changing valid codes. */
+function routingLanguages(rule: RoutingRule | undefined): string[] {
+  return Array.isArray(rule?.targetLanguages)
+    ? rule.targetLanguages.filter((language): language is string => typeof language === 'string')
+    : [];
+}
+
 /**
  * Per-rule agent settings block (model override + reasoning effort override).
  * Extracted as a component so hooks can be called unconditionally inside the
@@ -111,10 +118,11 @@ function moduleLabel(
 function RuleAgentSettings(
   props: Readonly<{
     rule: RoutingRule;
+    projectId?: string | null;
     onUpdate: (patch: Partial<RoutingRule>) => void;
   }>,
 ): React.JSX.Element | null {
-  const { rule, onUpdate } = props;
+  const { rule, onUpdate, projectId } = props;
   const { t } = useTranslation('config');
   const copilotCtx = useContext(CopilotModelsContext);
   // Always call useModuleModels (Rules of Hooks). Copilot's models come from its
@@ -125,9 +133,52 @@ function RuleAgentSettings(
   // placeholder id is used only when there is no module selected yet — gate the
   // fetch off in that case so the `__noop__` id never hits the network.
   const moduleResult = useModuleModels(rule.moduleId || '__noop__', Boolean(rule.moduleId));
-  const confidenceContext = useConfidenceContext('translate', rule.reasoningEffortOverride ?? '');
+  const context = useModelPickerContext(projectId, 'translate');
 
   if (!rule.moduleId) return null;
+
+  // Match M7's exact comparison and list-before-legacy precedence. Imports can
+  // contain malformed values, so ignore non-string list entries without losing
+  // the fact that a nonempty list takes precedence over the legacy field.
+  const rawLanguages: unknown = rule.targetLanguages;
+  const hasLanguageList =
+    (Array.isArray(rawLanguages) || typeof rawLanguages === 'string') && rawLanguages.length > 0;
+  const ruleLanguages = Array.isArray(rawLanguages)
+    ? routingLanguages(rule)
+    : typeof rawLanguages === 'string'
+      ? rawLanguages
+      : [];
+  // These values would make M7 throw before a language could match.
+  const invalidLanguageList =
+    rawLanguages === null ||
+    (typeof rawLanguages === 'object' &&
+      !Array.isArray(rawLanguages) &&
+      Number((rawLanguages as { length?: unknown }).length) > 0);
+  const targetLanguage: unknown = rule.targetLanguage;
+  const matchesLanguage = (language: string): boolean => {
+    if (invalidLanguageList) return false;
+    if (hasLanguageList) {
+      if (!ruleLanguages.includes('*') && !ruleLanguages.includes(language)) return false;
+    } else if (
+      targetLanguage !== undefined &&
+      targetLanguage !== '*' &&
+      targetLanguage !== language
+    ) {
+      return false;
+    }
+    return true;
+  };
+  const constrained =
+    invalidLanguageList ||
+    (hasLanguageList
+      ? !ruleLanguages.includes('*')
+      : targetLanguage !== undefined && targetLanguage !== '*');
+  // A restricted rule cannot be resolved without knowing the project's targets.
+  const pickerLanguages = context.targetLanguages
+    ? context.targetLanguages.filter(matchesLanguage)
+    : constrained
+      ? []
+      : undefined;
 
   // For copilot, prefer the shared context when it already has models (so a
   // refresh in one place reflects everywhere), else fall back to this row's own
@@ -173,8 +224,9 @@ function RuleAgentSettings(
           specialOption={{ value: '__default__', label: t('routing.modelDefault') }}
           triggerClassName="h-9 w-full"
           triggerTestId={`routing-model-picker-${rule.id}`}
-          confidenceContext={confidenceContext}
           providerId={rule.moduleId}
+          targetLanguages={pickerLanguages}
+          promptTokensEstimate={context.promptTokensEstimate}
         />
         {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
       </div>
@@ -280,7 +332,7 @@ type EditorTab = 'rules' | 'templates' | 'advanced';
 
 /** A rule's languages as one comparable value. */
 function langsKey(rule: RoutingRule | undefined): string {
-  return [...(rule?.targetLanguages ?? [])].sort().join(',');
+  return routingLanguages(rule).sort().join(',');
 }
 
 /** A rule as Add rule makes it: no provider, no name, no filter or setting of any kind. */
@@ -296,6 +348,7 @@ function isEmptyRule(rule: RoutingRule): boolean {
 }
 
 export interface BatchConfigEditorProps {
+  projectId?: string | null;
   // Group state
   mergedGroups: RoutingRuleGroup[];
   activeGroupId: string;
@@ -346,6 +399,7 @@ export interface BatchConfigEditorProps {
 }
 
 export function BatchConfigEditor({
+  projectId,
   mergedGroups,
   activeGroupId,
   activeGroup,
@@ -471,7 +525,7 @@ export function BatchConfigEditor({
    */
   const readyMarker = (index: number, rule: RoutingRule): string | undefined =>
     index === 0 &&
-    (rule.targetLanguages?.length ?? 0) > 0 &&
+    routingLanguages(rule).length > 0 &&
     (langsBaseline === null || langsKey(rule) !== langsBaseline)
       ? 'routing-first-langs-set'
       : isNewRule(index) && rule.moduleId
@@ -1037,9 +1091,9 @@ export function BatchConfigEditor({
                                     className="flex items-center gap-2 text-sm cursor-pointer"
                                   >
                                     <Checkbox
-                                      checked={rule.targetLanguages?.includes(lang) ?? false}
+                                      checked={routingLanguages(rule).includes(lang)}
                                       onCheckedChange={(checked: boolean) => {
-                                        const curr = rule.targetLanguages ?? [];
+                                        const curr = routingLanguages(rule);
                                         onUpdate(index, {
                                           targetLanguages: checked
                                             ? [...curr, lang]
@@ -1073,6 +1127,7 @@ export function BatchConfigEditor({
                           <div className="mt-2 space-y-3 rounded-md border bg-background/60 p-3">
                             <RuleAgentSettings
                               rule={rule}
+                              projectId={projectId}
                               onUpdate={(patch) => onUpdate(index, patch)}
                             />
 
@@ -1236,10 +1291,10 @@ export function BatchConfigEditor({
                           </span>
                           <span className="sr-only">{t('routing.routesTo')}</span>
                           <span className="flex items-center gap-1 flex-wrap min-w-0">
-                            {rule.targetLanguages?.length ? (
+                            {routingLanguages(rule).length ? (
                               (() => {
                                 const MAX_LANG_CHIPS = 6;
-                                const langs = rule.targetLanguages;
+                                const langs = routingLanguages(rule);
                                 const visible = langs.slice(0, MAX_LANG_CHIPS);
                                 const overflow = langs.length - visible.length;
                                 return (
