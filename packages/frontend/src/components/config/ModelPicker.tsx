@@ -558,15 +558,17 @@ function QualityCell({
           languageRows(averageLanguages)
         )}
       </section>
-      {selectedLanguages !== undefined && selectedLanguages.length > 0 && otherLanguages.length > 0 && (
-        <section
-          aria-label={otherTitle}
-          className="flex flex-col gap-2 border-t border-background/20 pt-3 text-[0.6875rem]"
-        >
-          <h3 className="font-medium text-background/70">{otherTitle}</h3>
-          {languageRows(otherLanguages, true)}
-        </section>
-      )}
+      {selectedLanguages !== undefined &&
+        selectedLanguages.length > 0 &&
+        otherLanguages.length > 0 && (
+          <section
+            aria-label={otherTitle}
+            className="flex flex-col gap-2 border-t border-background/20 pt-3 text-[0.6875rem]"
+          >
+            <h3 className="font-medium text-background/70">{otherTitle}</h3>
+            {languageRows(otherLanguages, true)}
+          </section>
+        )}
       <div className="border-t border-background/20 pt-2 text-[0.625rem] text-background/70">
         <span>{t('models.qualityBenchmark')}</span>
         {measuredDate !== null && (
