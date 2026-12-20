@@ -31,13 +31,21 @@ Freeway draws on the free tiers of providers you have already configured as modu
 
 A provider you haven't given a key to is simply skipped. Adding one more key widens the pool and makes it less likely a run has to wait.
 
+## Avoiding charges
+
+Freeway uses providers' free tiers, but the key determines whether requests are billed. A Gemini key from a Google Cloud project with billing enabled, or a Groq key from an account on a paid plan, is charged for Freeway's requests.
+
+To use a free-tier key for Freeway, open the provider in **Global Config** and choose **Add instance**. Add the free-tier key to that second instance, then select it in the provider's dropdown in the **NARN Freeway** panel. An instance without its own key can also inherit the provider's base key, which may be billed.
+
+If the chosen instance cannot be used—for example, it is switched off in the project or its key is missing or rejected—Freeway may use another instance of the same provider, which could be billed. The panel shows workspace-wide status, but during fallback its dropdown may still show the usual selection without naming the instance used. Project settings can also change the instance, so check that the chosen instance is active in your project. To ensure Freeway never uses a billed key for this provider, do not add billed keys to the provider's base or any of its instances.
+
 ## Watching the pool
 
 The **NARN Freeway** panel on the Config screen shows the whole pool at a glance: each provider's key status, and each model's **state**, **remaining** quota, **next reset**, and three 0–100 scores — **Translation** quality, **Speed** and **Overall** — followed by its recent **pass rate**. A model that is too slow for batch work shows **Too slow** instead of a speed score, and **Not measured** means NARN has no data for it yet.
 
 Two settings sit above the provider list. **Prioritize** chooses how the pool trades quality against speed: **Quality** favors translation quality and uses speed only to break ties, **Balanced** (the default) avoids slow models when a good faster one is available, and **Speed** favors faster models while still protecting translation quality. **Always continue with lower-quality models** controls what happens when only weaker models are left — see below.
 
-Each provider also has a dropdown next to it that controls how Freeway uses it: **Automatic** lets the pool pick as usual, choosing a named instance pins Freeway to that specific account, and **Disabled** takes the provider out of the pool entirely — without switching off the module itself anywhere else. The dropdown only steers the pool's automatic picks and is a setting of your own account: a routing rule that names the provider directly keeps using it, and anyone else who works on your projects with their own routing follows their own Freeway settings. A translation already in progress moves off a newly disabled provider at its next batch; other runs that have already started may finish on the model they began with. Switching a disabled provider back to Automatic (or a named instance) picks up right where it left off.
+Each provider also has a dropdown next to it that controls how Freeway uses it: **Automatic** lets the pool pick as usual, choosing a named instance makes it the preferred account, and **Disabled** takes the provider out of the pool entirely — without switching off the module itself anywhere else. The dropdown only steers the pool's automatic picks and is a setting of your own account: a routing rule that names the provider directly keeps using it, and anyone else who works on your projects with their own routing follows their own Freeway settings. A translation already in progress moves off a newly disabled provider at its next batch; other runs that have already started may finish on the model they began with. Switching a disabled provider back to Automatic (or a named instance) picks up right where it left off.
 
 A model's state is one of:
 
@@ -63,11 +71,11 @@ Some text needs a stronger model than whatever is still free. When the remaining
 
 Free models are not equally good, so each one carries a **quality tier** from 1 to 4 — tier 4 being the strongest. Every translation records the tier of the model that produced it, which turns "translate it all for free" into a workable first pass:
 
-1. Translate the whole project through Freeway at no cost.
+1. Start a Freeway translation with free-tier keys selected.
 2. In the **Translations** tab, filter by **Served below tier** to see what a weaker model handled.
 3. Select those entries and use **Re-translate below tier** to redo just them with a better provider.
 
-You end up paying only for the entries that actually needed it.
+Paid re-translation is then limited to the entries that need it.
 
 ## Where else Freeway works
 

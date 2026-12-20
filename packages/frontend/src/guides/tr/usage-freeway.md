@@ -31,13 +31,21 @@ Freeway, hâlihazırda modül olarak yapılandırdığınız sağlayıcıların 
 
 Anahtar vermediğiniz bir sağlayıcı yalnızca atlanır. Bir anahtar daha eklemek havuzu genişletir ve bir çalıştırmanın beklemek zorunda kalma olasılığını düşürür.
 
+## Ücretlerden kaçınmak
+
+Freeway sağlayıcıların ücretsiz kademelerini kullanır, ancak isteklerin ücretlendirilip ücretlendirilmeyeceğini kullandığınız anahtar belirler. Faturalandırması açık bir Google Cloud projesinin Gemini anahtarı veya ücretli plandaki bir Groq hesabının anahtarı Freeway istekleri için ücretlendirilir.
+
+Freeway'de ücretsiz kademe anahtarı kullanmak için **Genel yapılandırma** bölümünde sağlayıcıyı açın ve **Örnek ekle** seçeneğini seçin. Ücretsiz kademe anahtarını bu ikinci örneğe ekleyin, ardından **NARN Freeway** panelinde sağlayıcının açılır menüsünden bu örneği seçin. Kendi anahtarı olmayan bir örnek, sağlayıcının ücretli olabilecek temel anahtarını da devralabilir.
+
+Seçilen örnek kullanılamıyorsa, örneğin projede kapalıysa veya anahtarı eksik ya da reddedilmişse, Freeway aynı sağlayıcının başka bir örneğini kullanabilir ve bu örnek ücretli olabilir. Panel çalışma alanı genelindeki durumu gösterir; ancak başka bir örneğe geçildiğinde açılır menü normal seçimi göstermeye devam edebilir ve kullanılan örneğin adını belirtmez. Proje ayarları da kullanılan örneği değiştirebilir, bu yüzden seçtiğiniz örneğin projenizde etkin olduğunu kontrol edin. Freeway'in bu sağlayıcı için ücretli bir anahtar kullanmadığından emin olmak istiyorsanız sağlayıcının temel ayarlarına veya örneklerinden herhangi birine ücretli anahtar eklemeyin.
+
 ## Havuzu izlemek
 
 Yapılandırma ekranındaki **NARN Freeway** paneli bütün havuzu tek bakışta gösterir: her sağlayıcının anahtar durumu ve her modelin **Durum**u, **Kalan** kotası, **Sonraki sıfırlama**sı ve 0–100 arası üç puanı — **Çeviri** kalitesi, **Hız** ve **Genel** — ardından dil bazında son **Geçme oranı**. Toplu iş için fazla yavaş olan bir model, hız puanı yerine **Çok yavaş** gösterir; **Ölçülmedi** ise NARN'ın henüz o model için verisi olmadığı anlamına gelir.
 
 Sağlayıcı listesinin üstünde iki ayar bulunur. **Önceliklendir**, havuzun kalite ile hızı nasıl dengeleyeceğini seçer: **Kalite** çeviri kalitesini öne alır ve hızı yalnızca eşitlik bozmak için kullanır, **Dengeli** (varsayılan) daha hızlı ve iyi bir model varken yavaş modellerden kaçınır, **Hız** ise çeviri kalitesini korumaya devam ederek daha hızlı modelleri öne alır. **Her zaman daha düşük kaliteli modellerle devam et** ise yalnızca daha zayıf modeller kaldığında ne olacağını belirler — aşağıya bakın.
 
-Her sağlayıcının yanında, Freeway'in onu nasıl kullanacağını denetleyen bir açılır menü de vardır: **Otomatik** havuzun her zamanki gibi seçmesini sağlar, adlandırılmış bir örnek seçmek Freeway'i o hesaba sabitler, **Devre dışı** ise sağlayıcıyı havuzdan tamamen çıkarır — modülü başka hiçbir yerde kapatmadan. Bu açılır menü yalnızca havuzun otomatik seçimlerini etkiler ve kendi hesabınızın bir ayarıdır: sağlayıcıyı doğrudan adıyla belirten bir yönlendirme kuralı onu kullanmayı sürdürür, projelerinizde kendi yönlendirmeleriyle çalışan başkaları da kendi Freeway ayarlarına uyar. Sürmekte olan bir çeviri, yeni devre dışı bırakılan bir sağlayıcıdan bir sonraki yığında ayrılır; zaten başlamış olan diğer çalıştırmalar ise başladıkları modelle tamamlanabilir. Devre dışı bir sağlayıcıyı yeniden Otomatik'e (ya da adlandırılmış bir örneğe) çevirmek, kaldığı yerden devam eder.
+Her sağlayıcının yanında, Freeway'in onu nasıl kullanacağını denetleyen bir açılır menü de vardır: **Otomatik** havuzun her zamanki gibi seçmesini sağlar, adlandırılmış bir örnek seçmek o hesaba öncelik verir, **Devre dışı** ise sağlayıcıyı havuzdan tamamen çıkarır — modülü başka hiçbir yerde kapatmadan. Bu açılır menü yalnızca havuzun otomatik seçimlerini etkiler ve kendi hesabınızın bir ayarıdır: sağlayıcıyı doğrudan adıyla belirten bir yönlendirme kuralı onu kullanmayı sürdürür, projelerinizde kendi yönlendirmeleriyle çalışan başkaları da kendi Freeway ayarlarına uyar. Sürmekte olan bir çeviri, yeni devre dışı bırakılan bir sağlayıcıdan bir sonraki yığında ayrılır; zaten başlamış olan diğer çalıştırmalar ise başladıkları modelle tamamlanabilir. Devre dışı bir sağlayıcıyı yeniden Otomatik'e (ya da adlandırılmış bir örneğe) çevirmek, kaldığı yerden devam eder.
 
 Bir modelin durumu şunlardan biridir:
 
@@ -63,11 +71,11 @@ Bazı metinler hâlâ ücretsiz olan modellerden daha güçlü bir model ister. 
 
 Ücretsiz modeller eşit derecede iyi değildir, bu yüzden her biri 1'den 4'e bir **kalite kademesi** taşır; 4 en güçlüsüdür. Her çeviri, onu üreten modelin kademesini kaydeder ve bu, “hepsini ücretsiz çevir”i işe yarar bir ilk geçişe dönüştürür:
 
-1. Projenin tamamını Freeway üzerinden ücretsiz çevirin.
+1. Ücretsiz kademe anahtarlarını seçerek bir Freeway çevirisi başlatın.
 2. **Çeviriler** sekmesinde **Kademenin altında** filtresiyle daha zayıf bir modelin neleri üstlendiğini görün.
 3. O girdileri seçip **Kademenin altında yeniden çevir** ile yalnızca onları daha iyi bir sağlayıcıyla yineleyin.
 
-Sonuçta yalnızca gerçekten ihtiyaç duyan girdiler için ödeme yaparsınız.
+Böylece ücretli yeniden çeviriyi yalnızca gereken girdilerle sınırlarsınız.
 
 ## Freeway başka nerede çalışır
 

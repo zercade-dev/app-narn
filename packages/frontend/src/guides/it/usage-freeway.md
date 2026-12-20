@@ -31,13 +31,21 @@ Freeway attinge ai piani gratuiti dei provider che hai già configurato come mod
 
 Un provider a cui non hai dato una chiave viene semplicemente saltato. Ogni chiave in più allarga il pool e rende meno probabile che un'esecuzione debba aspettare.
 
+## Evitare addebiti
+
+Freeway usa i piani gratuiti dei provider, ma è la chiave a determinare se le richieste vengono addebitate. Una chiave Gemini di un progetto Google Cloud con fatturazione attiva, o una chiave Groq di un account con piano a pagamento, comporta addebiti per le richieste di Freeway.
+
+Per usare una chiave del piano gratuito con Freeway, apri il provider in **Configurazione globale** e scegli **Aggiungi un'istanza**. Aggiungi la chiave gratuita alla seconda istanza, poi selezionala nel menu a tendina del provider nel pannello **NARN Freeway**. Un’istanza senza una propria chiave può anche ereditare la chiave di base del provider, che potrebbe essere a pagamento.
+
+Se l'istanza scelta non può essere usata, per esempio perché è disattivata nel progetto o la sua chiave manca o viene rifiutata, Freeway può usare un'altra istanza dello stesso provider, che potrebbe essere a pagamento. Il pannello mostra lo stato dell'area di lavoro, ma quando viene usata un'altra istanza il menu può continuare a mostrare la selezione abituale senza indicare quale istanza è stata usata. Anche le impostazioni del progetto possono cambiare l'istanza utilizzata, quindi verifica che quella scelta sia attiva nel progetto. Per avere la certezza che Freeway non usi una chiave a pagamento per questo provider, non aggiungere chiavi a pagamento al provider di base né alle sue istanze.
+
 ## Tenere d'occhio il pool
 
 Il pannello **NARN Freeway** nella schermata di configurazione mostra tutto il pool a colpo d'occhio: lo stato della chiave di ogni provider e, per ciascun modello, il suo **Stato**, la quota **Rimanente**, il **Prossimo reset** e tre punteggi da 0 a 100 — qualità della **Traduzione**, **Velocità** e **Complessivo** — seguiti dal recente **Tasso di superamento** per lingua. Un modello troppo lento per il lavoro in batch mostra **Troppo lento** al posto del punteggio di velocità, e **Non misurato** significa che NARN non ha ancora dati su di esso.
 
 Due impostazioni stanno sopra l'elenco dei provider. **Priorità** sceglie come il pool bilancia qualità e velocità: **Qualità** favorisce la qualità della traduzione e usa la velocità solo per decidere a parità, **Bilanciata** (predefinita) evita i modelli lenti quando ce n'è uno buono e più veloce, e **Velocità** favorisce i modelli più veloci proteggendo comunque la qualità della traduzione. **Continua sempre con modelli di qualità inferiore** controlla cosa succede quando restano solo modelli più deboli — vedi sotto.
 
-Ogni provider ha anche un menu a tendina accanto che controlla come Freeway lo usa: **Automatico** lascia scegliere il pool come al solito, un'istanza con nome vincola Freeway a quell'account specifico, e **Disattivato** toglie del tutto il provider dal pool — senza spegnere il modulo altrove. Il menu a tendina orienta soltanto le scelte automatiche del pool ed è un'impostazione del tuo account: una regola di routing che indica direttamente il provider continua a usarlo, e chiunque altro lavori ai tuoi progetti con il proprio routing segue le proprie impostazioni di Freeway. Una traduzione già in corso smette di usare un provider appena disattivato a partire dal lotto successivo; le altre esecuzioni già avviate potrebbero concludersi sul modello con cui hanno iniziato. Rimettere un provider disattivato su Automatico (o su un'istanza con nome) riprende esattamente da dove si era interrotto.
+Ogni provider ha anche un menu a tendina accanto che controlla come Freeway lo usa: **Automatico** lascia scegliere il pool come al solito, un'istanza con nome dà priorità a quell'account, e **Disattivato** toglie del tutto il provider dal pool — senza spegnere il modulo altrove. Il menu a tendina orienta soltanto le scelte automatiche del pool ed è un'impostazione del tuo account: una regola di routing che indica direttamente il provider continua a usarlo, e chiunque altro lavori ai tuoi progetti con il proprio routing segue le proprie impostazioni di Freeway. Una traduzione già in corso smette di usare un provider appena disattivato a partire dal lotto successivo; le altre esecuzioni già avviate potrebbero concludersi sul modello con cui hanno iniziato. Rimettere un provider disattivato su Automatico (o su un'istanza con nome) riprende esattamente da dove si era interrotto.
 
 Lo stato di un modello è uno tra:
 
@@ -63,11 +71,11 @@ Certi testi richiedono un modello più solido di quelli ancora gratuiti. Quando 
 
 I modelli gratuiti non si equivalgono, perciò ognuno porta un **livello di qualità** da 1 a 4, dove 4 è il più solido. Ogni traduzione registra il livello del modello che l'ha prodotta, e questo trasforma il "tradurre tutto gratis" in una prima passata utilizzabile:
 
-1. Traduci l'intero progetto con Freeway, a costo zero.
+1. Avvia una traduzione Freeway selezionando chiavi del piano gratuito.
 2. Nella scheda **Traduzioni**, filtra per **Sotto il livello** per vedere che cosa ha gestito un modello più debole.
 3. Seleziona quelle voci e usa **Ritraduci sotto il livello** per rifare solo quelle con un provider migliore.
 
-Alla fine paghi soltanto per le voci che ne avevano davvero bisogno.
+La ritraduzione a pagamento si limita così alle voci che ne hanno bisogno.
 
 ## Dove altro funziona Freeway
 
