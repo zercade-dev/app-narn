@@ -490,6 +490,18 @@ export {
   freeTierModel,
   hasSharedPool,
 } from './freeway/free-tier-snapshot.js';
+export type {
+  QualityCell,
+  QualityModelRecord,
+  QualitySnapshot,
+  ModelQualityLanguage,
+  ModelQuality,
+} from './freeway/model-quality-snapshot.js';
+export {
+  getModelQualitySnapshot,
+  qualityFor,
+  getModelQuality,
+} from './freeway/model-quality-snapshot.js';
 export { windowStart, nextReset } from './freeway/windows.js';
 
 export type { PoolableEntry, LogPoolOptions, LogPoolDropCounts } from './logging/entry-pools.js';
