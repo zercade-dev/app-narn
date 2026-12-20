@@ -270,6 +270,43 @@ function ModuleModelSelectorWithFallback({
   );
 }
 
+/** A model enum is a closed set, but still benefits from measured quality. */
+function EnumModelPicker({
+  moduleId,
+  id,
+  value,
+  onValueChange,
+  disabled,
+  choices,
+  projectId,
+}: Readonly<{
+  moduleId: string;
+  id: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  disabled?: boolean;
+  choices: string[];
+  projectId: string | null;
+}>) {
+  const { t } = useTranslation('config');
+  const context = useModelPickerContext(projectId, projectId === null ? undefined : 'translate');
+  return (
+    <ModelPicker
+      id={id}
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      models={choices.map((choice) => ({ id: choice }))}
+      providerId={moduleId}
+      targetLanguages={context.targetLanguages}
+      promptTokensEstimate={context.promptTokensEstimate}
+      placeholder={t('models.select')}
+      triggerTestId="module-model-picker-trigger"
+      allowCustom={false}
+    />
+  );
+}
+
 /** Display-name editor shown on instance cards (global mode). */
 function InstanceNameEditor({
   instance,
@@ -1209,6 +1246,27 @@ export function ModuleSettingsPanel({
                           }
 
                           if (Array.isArray(schema.enum) && schema.enum.length > 0) {
+                            if (key === 'model') {
+                              return (
+                                <div key={key} className="space-y-1">
+                                  <Label htmlFor={fieldId}>{fieldKeyToLabel(key)}</Label>
+                                  <EnumModelPicker
+                                    moduleId={mod.id}
+                                    id={fieldId}
+                                    value={typeof current === 'string' ? current : ''}
+                                    onValueChange={(v) => handleChange(mod.id, key, v)}
+                                    disabled={disabled}
+                                    choices={schema.enum}
+                                    projectId={mode === 'project' ? (projectId ?? '') : null}
+                                  />
+                                  {schema.description && (
+                                    <p className="text-xs text-muted-foreground">
+                                      {schema.description}
+                                    </p>
+                                  )}
+                                </div>
+                              );
+                            }
                             return (
                               <div key={key} className="space-y-1">
                                 <Label htmlFor={fieldId}>{fieldKeyToLabel(key)}</Label>

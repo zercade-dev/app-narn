@@ -17,6 +17,7 @@ import {
   STAGE_DETAIL_FIELD_IDS,
   RunStatusCode,
   emptyStageDetails,
+  projectTargetLanguages,
   type StageDetailFieldId,
 } from '@zercade-dev/narn-shared';
 import { Languages, MessageSquare, XCircle } from 'lucide-react';
@@ -285,6 +286,14 @@ export function StageDetailsTab(): React.JSX.Element | null {
   // Hide the Translate affordance entirely for a collaborator with no writable
   // languages (there's nothing they could legally translate).
   const canTranslate = !isCollaborator || translatableLanguages.length > 0;
+  const requestLanguages =
+    currentOnly && effectiveLang && translatableLanguages.includes(effectiveLang)
+      ? [effectiveLang]
+      : translatableLanguages;
+  const pickerLanguages = projectTargetLanguages({
+    activeLanguages: requestLanguages,
+    sourceLanguage: project.sourceLanguage,
+  });
 
   // In-progress stage-details run for this project (completed/total progress).
   const activeRun = runs.find(
@@ -335,10 +344,6 @@ export function StageDetailsTab(): React.JSX.Element | null {
       // subset). `currentOnly` narrows to the active language only when it's in
       // that writable set, so a collaborator viewing a read-only language can't
       // scope a translate to it.
-      const requestLanguages =
-        currentOnly && effectiveLang && translatableLanguages.includes(effectiveLang)
-          ? [effectiveLang]
-          : translatableLanguages;
       const { runId } = await startTranslate(activeProjectId, {
         languages: requestLanguages,
         fields: STAGE_DETAIL_FIELD_IDS.filter((f) => checkedFields.has(f)),
@@ -471,6 +476,7 @@ export function StageDetailsTab(): React.JSX.Element | null {
                     <AiRunOptionsFields
                       idPrefix="stage-details"
                       projectId={activeProjectId}
+                      targetLanguages={pickerLanguages}
                       modules={translateModules}
                       moduleId={moduleId}
                       model={model}

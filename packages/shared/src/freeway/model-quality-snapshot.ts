@@ -109,7 +109,14 @@ export function qualityFor(
     ? modelRecord(qualitySnapshot, direct.provider, direct.modelId)
     : undefined;
   const requestedRecord =
-    provider && validModelId ? modelRecord(qualitySnapshot, provider, modelId) : undefined;
+    provider && validModelId
+      ? (modelRecord(qualitySnapshot, provider, modelId) ??
+        // The benchmark's DeepL lane used the module's default quality tier.
+        // The latency and preference tiers are not equivalent measurements.
+        (provider === 'deepl' && modelId === 'quality_optimized'
+          ? modelRecord(qualitySnapshot, 'deepl', 'deepl')
+          : undefined))
+      : undefined;
   // Use one complete provider record so missing languages cannot be filled by another measurement.
   const record = directRecord ?? requestedRecord;
   const sourceProvider =

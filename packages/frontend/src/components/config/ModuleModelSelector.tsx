@@ -71,9 +71,20 @@ export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): 
     targetLanguages,
     promptTask,
   } = props;
-  const { models, loading, error, errorDetail, cachedAt, refetch } = useModuleModels(
-    moduleId,
-    enabled,
+  const {
+    models: discoveredModels,
+    loading,
+    error,
+    errorDetail,
+    cachedAt,
+    refetch,
+  } = useModuleModels(moduleId, enabled);
+  const models = React.useMemo(
+    () =>
+      discoveredModels.filter(
+        (model) => typeof model?.id === 'string' && model.id.trim().length > 0,
+      ),
+    [discoveredModels],
   );
   const { footprints, inspecting, progress, inspect } = useModelFootprints(moduleId);
   const context = useModelPickerContext(projectId, promptTask);

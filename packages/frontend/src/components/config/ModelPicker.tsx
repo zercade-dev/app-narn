@@ -114,6 +114,8 @@ export interface ModelPickerProps {
   promptTokensEstimate?: number;
   /** Lowercased ids to mark as "Recommended" — badged and floated to the top. */
   recommendedModelIds?: ReadonlySet<string>;
+  /** Disable custom entries for model fields constrained by an enum. */
+  allowCustom?: boolean;
 }
 
 /** USD-per-million formatter, e.g. `$2.50`. Returns null for missing/non-finite input. */
@@ -371,6 +373,9 @@ function QualityCell({
   descriptionId: string;
 }>) {
   const { t, i18n } = useTranslation('config');
+  const touchInteraction = React.useRef(false);
+  const [qualityOpen, setQualityOpen] = React.useState(false);
+  const [warningOpen, setWarningOpen] = React.useState(false);
   const qualityTooltipId = React.useId();
   const warningTooltipId = React.useId();
   const locale = i18n.resolvedLanguage ?? i18n.language ?? 'en';
@@ -478,7 +483,17 @@ function QualityCell({
         {qualityDetails}
         {warningLabel && <span>{warningLabel}</span>}
       </span>
-      <Tooltip>
+      <Tooltip
+        open={qualityOpen}
+        onOpenChange={(open, details) => {
+          if (
+            touchInteraction.current &&
+            (details.reason === 'trigger-focus' || details.reason === 'trigger-press')
+          )
+            return;
+          setQualityOpen(open);
+        }}
+      >
         <TooltipTrigger
           render={
             <button
@@ -492,6 +507,19 @@ function QualityCell({
               }
               aria-describedby={qualityTooltipId}
               data-testid="model-quality-trigger"
+              onPointerDown={(event) => {
+                touchInteraction.current = event.pointerType === 'touch';
+              }}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== 'touch') touchInteraction.current = false;
+              }}
+              onPointerUp={(event) => {
+                if (event.pointerType === 'touch') {
+                  event.stopPropagation();
+                  setWarningOpen(false);
+                  setQualityOpen((open) => !open);
+                }
+              }}
               onClick={(event) => event.stopPropagation()}
               onKeyDown={stopRowSelection}
             />
@@ -513,7 +541,17 @@ function QualityCell({
         </TooltipContent>
       </Tooltip>
       {promptWarning && (
-        <Tooltip>
+        <Tooltip
+          open={warningOpen}
+          onOpenChange={(open, details) => {
+            if (
+              touchInteraction.current &&
+              (details.reason === 'trigger-focus' || details.reason === 'trigger-press')
+            )
+              return;
+            setWarningOpen(open);
+          }}
+        >
           <TooltipTrigger
             render={
               <button
@@ -523,6 +561,19 @@ function QualityCell({
                 aria-label={warningLabel}
                 aria-describedby={warningTooltipId}
                 data-testid="model-prompt-warning"
+                onPointerDown={(event) => {
+                  touchInteraction.current = event.pointerType === 'touch';
+                }}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== 'touch') touchInteraction.current = false;
+                }}
+                onPointerUp={(event) => {
+                  if (event.pointerType === 'touch') {
+                    event.stopPropagation();
+                    setQualityOpen(false);
+                    setWarningOpen((open) => !open);
+                  }
+                }}
                 onClick={(event) => event.stopPropagation()}
                 onKeyDown={stopRowSelection}
               />
@@ -628,6 +679,7 @@ export function ModelPicker({
   targetLanguages,
   promptTokensEstimate,
   recommendedModelIds,
+  allowCustom = true,
 }: Readonly<ModelPickerProps>): React.JSX.Element {
   const { t, i18n } = useTranslation('config');
   const descriptionPrefix = React.useId();
@@ -839,7 +891,7 @@ export function ModelPicker({
 
   // A custom-entry action is offered whenever the typed text isn't an exact id match.
   const exactMatch = selectableModels.some((m) => m.id === trimmedQuery);
-  const canUseCustom = trimmedQuery !== '' && !exactMatch;
+  const canUseCustom = allowCustom && trimmedQuery !== '' && !exactMatch;
 
   // Ids of the selectable rows, in render order. Exactly one of them sits in
   // the tab order — the selected row when it survives the filter, else the

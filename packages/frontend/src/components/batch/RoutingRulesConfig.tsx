@@ -437,8 +437,20 @@ export function RoutingRulesConfig({
       if (!Array.isArray(parsed)) throw new Error('Expected an array of rules');
       if (!parsed.every(isValidRoutingRule))
         throw new Error('One or more rules have missing required fields');
-      setDraft(parsed);
-      schedule(buildPayload(groups, activeGroupId, parsed));
+      // Older exports may carry one language as a string. A wildcard means all
+      // languages in M7; represent it as the editor's empty selection.
+      const normalized = parsed.map((rule) => {
+        const languages: unknown = rule.targetLanguages;
+        if (languages === '*' || (Array.isArray(languages) && languages.includes('*'))) {
+          // An empty list falls back to this legacy field in M7, so clear it too.
+          return { ...rule, targetLanguages: [], targetLanguage: undefined };
+        }
+        return typeof languages === 'string'
+          ? { ...rule, targetLanguages: languages.length > 0 ? [languages] : [] }
+          : rule;
+      });
+      setDraft(normalized);
+      schedule(buildPayload(groups, activeGroupId, normalized));
     } catch {
       setError(t('routing.importFailed'));
     }
