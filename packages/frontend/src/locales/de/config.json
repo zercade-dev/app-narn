@@ -337,6 +337,7 @@
     "qualityOtherSection": "Weitere Sprachen",
     "qualityCellProvisional": "vorläufig",
     "qualityBenchmark": "Ausgangstexte auf Englisch",
+    "qualityReasoning": "Standard-Reasoning-Einstellungen",
     "qualityAverageLanguages": "Durchschnitt für: {{languages}}",
     "qualityAverageAll": "Durchschnitt über die Benchmark-Sprachen",
     "qualityScore": "Übersetzungsqualität: {{score}}/100",

@@ -351,6 +351,7 @@
     "qualityOtherSection": "Другие языки",
     "qualityCellProvisional": "предварительно",
     "qualityBenchmark": "Исходные тексты на английском",
+    "qualityReasoning": "Настройки рассуждений по умолчанию",
     "qualityAverageLanguages": "Среднее для: {{languages}}",
     "qualityAverageAll": "Среднее по языкам эталонного теста",
     "qualityScore": "Качество перевода: {{score}}/100",

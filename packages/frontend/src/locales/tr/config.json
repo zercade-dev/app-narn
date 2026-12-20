@@ -337,6 +337,7 @@
     "qualityOtherSection": "Diğer diller",
     "qualityCellProvisional": "geçici",
     "qualityBenchmark": "Kaynak metinler İngilizce",
+    "qualityReasoning": "Varsayılan akıl yürütme ayarları",
     "qualityAverageLanguages": "Şunun için ortalama: {{languages}}",
     "qualityAverageAll": "Karşılaştırma testindeki dillerin ortalaması",
     "qualityScore": "Çeviri kalitesi: {{score}}/100",

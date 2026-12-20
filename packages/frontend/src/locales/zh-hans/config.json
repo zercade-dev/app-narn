@@ -330,6 +330,7 @@
     "qualityOtherSection": "其他语言",
     "qualityCellProvisional": "暂定",
     "qualityBenchmark": "原文为英语",
+    "qualityReasoning": "默认推理设置",
     "qualityAverageLanguages": "以下语言的平均值：{{languages}}",
     "qualityAverageAll": "基准测试语言的平均值",
     "qualityScore": "译文质量：{{score}}/100",

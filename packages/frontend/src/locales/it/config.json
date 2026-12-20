@@ -339,6 +339,7 @@
     "qualityOtherSection": "Altre lingue",
     "qualityCellProvisional": "provvisorio",
     "qualityBenchmark": "Testi di origine in inglese",
+    "qualityReasoning": "Impostazioni di ragionamento predefinite",
     "qualityAverageLanguages": "Media per: {{languages}}",
     "qualityAverageAll": "Media delle lingue del test di riferimento",
     "qualityScore": "Qualità della traduzione: {{score}}/100",

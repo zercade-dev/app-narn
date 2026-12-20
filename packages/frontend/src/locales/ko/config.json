@@ -330,6 +330,7 @@
     "qualityOtherSection": "다른 언어",
     "qualityCellProvisional": "잠정",
     "qualityBenchmark": "영어 원문",
+    "qualityReasoning": "기본 추론 설정",
     "qualityAverageLanguages": "다음 언어의 평균: {{languages}}",
     "qualityAverageAll": "벤치마크 대상 언어의 평균",
     "qualityScore": "번역 품질: {{score}}/100",

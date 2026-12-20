@@ -330,6 +330,7 @@
     "qualityOtherSection": "ภาษาอื่นๆ",
     "qualityCellProvisional": "เบื้องต้น",
     "qualityBenchmark": "ข้อความต้นฉบับเป็นภาษาอังกฤษ",
+    "qualityReasoning": "การตั้งค่าเริ่มต้นสำหรับการให้เหตุผล",
     "qualityAverageLanguages": "ค่าเฉลี่ยสำหรับ: {{languages}}",
     "qualityAverageAll": "ค่าเฉลี่ยของภาษาที่ใช้ในการทดสอบมาตรฐาน",
     "qualityScore": "คุณภาพคำแปล: {{score}}/100",

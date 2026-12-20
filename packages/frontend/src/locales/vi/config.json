@@ -330,6 +330,7 @@
     "qualityOtherSection": "Các ngôn ngữ khác",
     "qualityCellProvisional": "tạm thời",
     "qualityBenchmark": "Văn bản nguồn bằng tiếng Anh",
+    "qualityReasoning": "Cài đặt suy luận mặc định",
     "qualityAverageLanguages": "Trung bình cho: {{languages}}",
     "qualityAverageAll": "Trung bình các ngôn ngữ trong bài kiểm thử chuẩn",
     "qualityScore": "Chất lượng bản dịch: {{score}}/100",

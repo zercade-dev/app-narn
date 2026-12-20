@@ -337,6 +337,7 @@
     "qualityOtherSection": "Other languages",
     "qualityCellProvisional": "provisional",
     "qualityBenchmark": "Source texts in English",
+    "qualityReasoning": "Default reasoning settings",
     "qualityAverageLanguages": "Average for: {{languages}}",
     "qualityAverageAll": "Average across benchmark languages",
     "qualityScore": "Translation quality: {{score}}/100",

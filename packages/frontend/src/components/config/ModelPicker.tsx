@@ -450,7 +450,9 @@ function QualityCell({
     <span className="flex flex-col gap-1">
       <span>{qualityLabel}</span>
       {quality.provisional && <span>{t('models.qualityProvisional')}</span>}
-      <span>{t('models.qualityBenchmark')}</span>
+      <span>
+        {t('models.qualityBenchmark')} · {t('models.qualityReasoning')}
+      </span>
       {selectedLanguages === undefined ? (
         <span>{t('models.qualityAverageAll')}</span>
       ) : selectedLanguages.length === 0 ? (
@@ -568,7 +570,9 @@ function QualityCell({
           </section>
         )}
       <div className="border-t border-background/20 pt-2 text-[0.625rem] text-background/70">
-        <span>{t('models.qualityBenchmark')}</span>
+        <span>
+          {t('models.qualityBenchmark')} · {t('models.qualityReasoning')}
+        </span>
         {measuredDate !== null && (
           <span> · {t('models.qualityMeasured', { date: measuredDate })}</span>
         )}

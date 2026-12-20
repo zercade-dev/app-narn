@@ -330,6 +330,7 @@
     "qualityOtherSection": "その他の言語",
     "qualityCellProvisional": "暫定",
     "qualityBenchmark": "原文は英語",
+    "qualityReasoning": "既定の推論設定",
     "qualityAverageLanguages": "次の言語の平均：{{languages}}",
     "qualityAverageAll": "ベンチマーク対象言語の平均",
     "qualityScore": "翻訳品質：{{score}}/100",

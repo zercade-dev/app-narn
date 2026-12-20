@@ -330,6 +330,7 @@
     "qualityOtherSection": "Bahasa lain",
     "qualityCellProvisional": "sementara",
     "qualityBenchmark": "Teks sumber dalam bahasa Inggris",
+    "qualityReasoning": "Pengaturan penalaran bawaan",
     "qualityAverageLanguages": "Rata-rata untuk: {{languages}}",
     "qualityAverageAll": "Rata-rata semua bahasa dalam uji acuan",
     "qualityScore": "Kualitas terjemahan: {{score}}/100",
