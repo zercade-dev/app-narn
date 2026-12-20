@@ -49,7 +49,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | placeholder |  |  |
 | translator context |  |  |
 | source language |  |  |
-| target language |  |  |
+| target language | langue cible | n., fem. |
 | reference language |  |  |
 | writable language |  |  |
 | Pseudo Test |  |  |
@@ -60,7 +60,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | batch | lot | Masculine. Already shipped: `config:module.batchMode` "Mode de lot", `config:batchGroupingLabel` "Regroupement des lots", `config:batchGroupingDescription` "…dans le même lot…". Keep it distinct from *run* ("exécution"), which contains several lots, and do not reuse "lot" for bulk operations over selected rows. |
 | batch grouping |  |  |
 | AI review | revue IA | Feminine, so a participle agrees with it: `orphans:toast.aiReviewStarted` is "Revue IA démarrée — voir l’onglet Activité". The run badge `strings:runs.judgeBadge` is "Revue IA". |
-| judge |  |  |
+| judge | évaluer / évaluation | Verb / noun; evaluative, never the legal sense. |
 | source review |  |  |
 | finding |  |  |
 | suggestion |  |  |

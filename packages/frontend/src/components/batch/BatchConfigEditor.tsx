@@ -174,6 +174,7 @@ function RuleAgentSettings(
           triggerClassName="h-9 w-full"
           triggerTestId={`routing-model-picker-${rule.id}`}
           confidenceContext={confidenceContext}
+          providerId={rule.moduleId}
         />
         {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
       </div>

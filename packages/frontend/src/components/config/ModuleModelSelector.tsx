@@ -10,6 +10,7 @@ import { recommendedModelsFor } from '@zercade-dev/narn-shared';
 import type { ModelConfidenceContext } from '@zercade-dev/narn-shared';
 import { useModuleModels } from '@/hooks/use-module-models';
 import { useModelFootprints } from '@/hooks/use-model-footprints';
+import { useModelPickerContext, type PickerPromptTask } from '@/hooks/use-model-picker-context';
 import { useBetaUi } from '@/hooks/use-beta-ui';
 import { ModelPicker } from './ModelPicker.js';
 import { useAutoSelectModel } from './use-auto-select-model.js';
@@ -48,8 +49,14 @@ export interface ModuleModelSelectorProps {
    * the local cache, if any). Forwarded to `useModuleModels`; defaults to `true`.
    */
   enabled?: boolean;
-  /** Forwarded to ModelPicker: enables the Confidence column for this run context. */
+  /** Forwarded for callers being migrated from the previous confidence display. */
   confidenceContext?: ModelConfidenceContext;
+  /** Explicit project scope; null selects the global benchmark average. */
+  projectId?: string | null;
+  /** Override the project target languages when supplied. */
+  targetLanguages?: readonly string[];
+  /** Task used to estimate prompt size before batching. */
+  promptTask?: PickerPromptTask;
 }
 
 export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): React.JSX.Element {
@@ -64,12 +71,16 @@ export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): 
     triggerClassName,
     enabled = true,
     confidenceContext,
+    projectId,
+    targetLanguages,
+    promptTask,
   } = props;
   const { models, loading, error, errorDetail, cachedAt, refetch } = useModuleModels(
     moduleId,
     enabled,
   );
   const { footprints, inspecting, progress, inspect } = useModelFootprints(moduleId);
+  const context = useModelPickerContext(projectId, promptTask);
   const { t } = useTranslation('config');
 
   // Base provider (strip any `:instance` suffix) — the base id IS the
@@ -119,6 +130,9 @@ export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): 
               triggerClassName={triggerClassName}
               local={isLocal}
               confidenceContext={confidenceContext}
+              providerId={moduleId}
+              targetLanguages={targetLanguages ?? context.targetLanguages}
+              promptTokensEstimate={context.promptTokensEstimate}
               recommendedModelIds={recommendedModelIds}
               {...(canInspect
                 ? {

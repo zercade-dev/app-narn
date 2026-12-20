@@ -50,7 +50,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | placeholder |  |  |
 | translator context |  |  |
 | source language |  |  |
-| target language |  |  |
+| target language | idioma de destino | n., masc. The routing label also uses «idioma destino». |
 | reference language |  |  |
 | writable language |  |  |
 | Pseudo Test |  |  |
@@ -61,7 +61,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | batch | lote | Masculine. |
 | batch grouping |  |  |
 | AI review | revisión IA | Feminine, so a participle agrees with it: `orphans:toast.aiReviewStarted` is "Revisión IA iniciada — consulta la pestaña Actividad". The run badge `strings:runs.judgeBadge` is "Revisión IA". |
-| judge |  |  |
+| judge | evaluar / evaluación | Verb / noun; evaluative, never the legal sense. |
 | source review |  |  |
 | finding |  |  |
 | suggestion |  |  |

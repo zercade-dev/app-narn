@@ -229,7 +229,7 @@ function ModuleModelSelectorWithFallback({
   local?: boolean;
   /** Forwarded to `useModuleModels`: when `false`, no `/models` request is made. */
   enabled?: boolean;
-  /** Forwarded to the model picker: enables the Confidence column for this run context. */
+  /** Forwarded legacy confidence context; it does not affect measured quality. */
   confidenceContext?: ModelConfidenceContext;
 }>) {
   const { t } = useTranslation('config');
@@ -264,6 +264,7 @@ function ModuleModelSelectorWithFallback({
       triggerTestId="module-model-picker-trigger"
       local={local}
       confidenceContext={confidenceContext}
+      providerId={moduleId}
     />
   );
 }
@@ -1263,10 +1264,10 @@ export function ModuleSettingsPanel({
                                       ? resolveFieldValue('free') !== false
                                       : undefined
                                   }
-                                  // Score against this module's own configured
-                                  // reasoning effort (per-card — different modules
-                                  // can be set to different efforts), keeping the
-                                  // project-mode gating from the shared context.
+                                  // Keep this module's own configured reasoning
+                                  // effort in the legacy context (per-card — different
+                                  // modules can be set to different efforts), keeping
+                                  // the project-mode gating from the shared context.
                                   confidenceContext={
                                     confidenceContext && {
                                       ...confidenceContext,
