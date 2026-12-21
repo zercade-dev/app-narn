@@ -868,18 +868,6 @@
           }
         }
       },
-      "gemini-omni-1.2-flash": {
-        "cells": {
-          "es": {
-            "score": 0,
-            "provisional": true
-          },
-          "ja": {
-            "score": null,
-            "provisional": true
-          }
-        }
-      },
       "gemma-4-26b-a4b-it": {
         "cells": {
           "de": {
@@ -2399,22 +2387,6 @@
           "zh-hant": {
             "score": 87.6,
             "provisional": false
-          }
-        }
-      },
-      "scaledown/toolcall:free": {
-        "cells": {
-          "es": {
-            "score": 0,
-            "provisional": true
-          },
-          "ja": {
-            "score": 0,
-            "provisional": true
-          },
-          "th": {
-            "score": 0,
-            "provisional": true
           }
         }
       },
