@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T02:32:32.095Z",
+  "generatedAt": "2026-12-21T20:31:29.210Z",
   "providers": {
     "deepseek": {
       "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
@@ -604,7 +604,7 @@
     },
     "anthropic": {
       "sourceUrl": "https://claude.com/pricing",
-      "scrapedAt": "2026-12-19T02:32:32.095Z",
+      "scrapedAt": "2026-12-21T20:31:29.210Z",
       "models": [
         {
           "id": "claude-fable-5-2",
@@ -612,6 +612,27 @@
           "cacheWriteCostPerMillion": 10,
           "inputCostPerMillion": 8,
           "outputCostPerMillion": 40
+        },
+        {
+          "id": "claude-opus-5-6",
+          "cachedInputCostPerMillion": 0.2,
+          "cacheWriteCostPerMillion": 5,
+          "inputCostPerMillion": 4,
+          "outputCostPerMillion": 20
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "cachedInputCostPerMillion": 0.1,
+          "cacheWriteCostPerMillion": 2.5,
+          "inputCostPerMillion": 2,
+          "outputCostPerMillion": 10
+        },
+        {
+          "id": "claude-haiku-5-5",
+          "cachedInputCostPerMillion": 0.01,
+          "cacheWriteCostPerMillion": 0.125,
+          "inputCostPerMillion": 0.1,
+          "outputCostPerMillion": 0.5
         },
         {
           "id": "claude-opus-5-5",
@@ -626,13 +647,6 @@
           "cacheWriteCostPerMillion": 2.5,
           "inputCostPerMillion": 2,
           "outputCostPerMillion": 10
-        },
-        {
-          "id": "claude-haiku-5-5",
-          "cachedInputCostPerMillion": 0.01,
-          "cacheWriteCostPerMillion": 0.125,
-          "inputCostPerMillion": 0.1,
-          "outputCostPerMillion": 0.5
         },
         {
           "id": "claude-fable-5-1",
