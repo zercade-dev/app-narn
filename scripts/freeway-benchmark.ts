@@ -18,9 +18,7 @@
  * the workspace-root `package.json` doesn't depend on the module/shared workspace
  * packages (only `packages/server` and `packages/frontend` do), so a bare
  * `@zercade-dev/narn-module-google`-style import never resolves from
- * `scripts/`. Loading the source directly — the same fix
- * `validate-recommended-models.ts` already uses for `@zercade-dev/narn-shared`
- * ("to work without a built packages/shared/dist") — sidesteps that and keeps
+ * `scripts/`. Loading the source directly sidesteps that and keeps
  * `--plan`/`--distill` fully build-free. The one real prerequisite is that
  * `packages/shared` itself must be built (`pnpm --filter @zercade-dev/narn-shared
  * build`, or `pnpm build`) before a REAL run, because each module's own
@@ -314,9 +312,8 @@ function parseArgs(argv: string[]): CliArgs {
 }
 
 // ---------------------------------------------------------------------------
-// Env intake — pattern copied from validate-recommended-models.ts. Keys are
-// read ONLY here, at runtime, off argv/logs entirely: only name
-// presence/absence is ever printed or returned to a caller that logs.
+// Env intake — keys are read ONLY here, at runtime, off argv/logs entirely:
+// only name presence/absence is ever printed or returned to a caller that logs.
 // ---------------------------------------------------------------------------
 
 function readEnvFile(filePath: string): Record<string, string> {

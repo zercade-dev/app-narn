@@ -279,9 +279,9 @@ So a numeric token that is not `count` must sit in a frame that is **grammatical
 value it can take**. The devices, in order of preference:
 
 - **Number after an invariant noun phrase, behind a colon or in brackets** — the same
-  count-neutral device as above. `config:models` (confidenceReason.prompt-near-context) ships
-  «Промпт (токенов: ~{{tokens}}) приближается…»; `config:models`
-  (confidenceReason.batch-exceeds-reliable) ships «Число записей ({{entryCount}}) превышает…».
+  count-neutral device as above. `strings:runs.stringsProgress` ships
+  «Записей: {{completed}} / {{total}}»; `strings:pagination.rows` ships
+  «Записей: {{formattedCount}}».
 - **An abbreviation that does not decline** — `config:routing.templateMeta` ships «не более
   {{maxLength}} симв.», where the full «символов» would be right only for some values.
 - **A bare ratio or fraction with no noun at all** — `config:models.footprintInspecting` is

@@ -6,11 +6,9 @@
  */
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { recommendedModelsFor } from '@zercade-dev/narn-shared';
-import type { ModelConfidenceContext } from '@zercade-dev/narn-shared';
 import { useModuleModels } from '@/hooks/use-module-models';
 import { useModelFootprints } from '@/hooks/use-model-footprints';
-import { useBetaUi } from '@/hooks/use-beta-ui';
+import { useModelPickerContext, type PickerPromptTask } from '@/hooks/use-model-picker-context';
 import { ModelPicker } from './ModelPicker.js';
 import { useAutoSelectModel } from './use-auto-select-model.js';
 import {
@@ -48,8 +46,12 @@ export interface ModuleModelSelectorProps {
    * the local cache, if any). Forwarded to `useModuleModels`; defaults to `true`.
    */
   enabled?: boolean;
-  /** Forwarded to ModelPicker: enables the Confidence column for this run context. */
-  confidenceContext?: ModelConfidenceContext;
+  /** Explicit project scope; null selects the global benchmark average. */
+  projectId?: string | null;
+  /** Override the project target languages when supplied. */
+  targetLanguages?: readonly string[];
+  /** Task used to estimate prompt size before batching. */
+  promptTask?: PickerPromptTask;
 }
 
 export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): React.JSX.Element {
@@ -63,29 +65,28 @@ export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): 
     local,
     triggerClassName,
     enabled = true,
-    confidenceContext,
+    projectId,
+    targetLanguages,
+    promptTask,
   } = props;
-  const { models, loading, error, errorDetail, cachedAt, refetch } = useModuleModels(
-    moduleId,
-    enabled,
+  const {
+    models: discoveredModels,
+    loading,
+    error,
+    errorDetail,
+    cachedAt,
+    refetch,
+  } = useModuleModels(moduleId, enabled);
+  const models = React.useMemo(
+    () =>
+      discoveredModels.filter(
+        (model) => typeof model?.id === 'string' && model.id.trim().length > 0,
+      ),
+    [discoveredModels],
   );
   const { footprints, inspecting, progress, inspect } = useModelFootprints(moduleId);
+  const context = useModelPickerContext(projectId, promptTask);
   const { t } = useTranslation('config');
-
-  // Base provider (strip any `:instance` suffix) — the base id IS the
-  // provider name for the AI modules — resolves the curated recommended set.
-  //
-  // Beta-gated: `undefined` (→ ModelPicker renders no Recommended badge and
-  // keeps its normal cost/name ordering) unless useBetaUi() allows it — the
-  // recommended-model UI is beta-slot-only for now. `undefined` rather than an
-  // empty Set so the intent reads as "feature off", not "nothing recommended".
-  const betaUi = useBetaUi();
-  const provider = moduleId.split(':')[0];
-  const recommendedModelIds = React.useMemo(
-    () =>
-      betaUi ? new Set(recommendedModelsFor(provider).map((s) => s.toLowerCase())) : undefined,
-    [betaUi, provider],
-  );
 
   // Whether to use the local-LLM layout: the explicit `local` flag (from the
   // module's `free` config) wins; otherwise infer from discovery (only local
@@ -118,8 +119,9 @@ export function ModuleModelSelector(props: Readonly<ModuleModelSelectorProps>): 
               triggerTestId="module-model-picker-trigger"
               triggerClassName={triggerClassName}
               local={isLocal}
-              confidenceContext={confidenceContext}
-              recommendedModelIds={recommendedModelIds}
+              providerId={moduleId}
+              targetLanguages={targetLanguages ?? context.targetLanguages}
+              promptTokensEstimate={context.promptTokensEstimate}
               {...(canInspect
                 ? {
                     footprints,

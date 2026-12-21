@@ -102,7 +102,7 @@ Japanese does not. Resolve the control **before** writing the string.
 | Button | 〈object〉を〈verb-stem〉 — an action phrase that still ends on the verb stem, never ～します | `config:duplicateProject` 「プロジェクトを複製」, `config:instances.createButton` 「インスタンスを作成」 |
 | Button whose action has no サ変 noun | 〈object〉を〈state〉にする — the 「既読にする」 shape, dictionary form, still never ～します | `strings:shortcuts.markReviewed` 「レビュー済みにする」, `strings:compare.flagAllNeedsReview` 「すべてを要レビューにする」 |
 | Confirm-dialog title | **same as the button it confirms** | `config:deleteProject` and `config:confirmDeleteTitle` are both 「プロジェクトを削除」, because their English is identical too. Where English differs, follow English. |
-| Table column header | bare noun, shortest defensible form | `config:models.colConfidence` 「信頼度」, `config:models.colContext` 「コンテキスト」 |
+| Table column header | bare noun, shortest defensible form | `config:models.colQuality` 「品質」, `config:models.colContext` 「コンテキスト」 |
 | Select option / value label | bare noun or 〈noun〉ごと, never a sentence | `config:module.batchByLanguage` 「言語ごと」, `config:lqa.severityBlocking` 「ブロッキング」 |
 | Checkbox / radio label **whose English is a verb phrase** | dictionary-form verb phrase (～する／～しない), **not** 体言止め: the user is choosing what the app will do, not naming a thing | `strings:compare.translateModeRetranslate` 「既存の翻訳を再翻訳する」, `strings:compare.translateDisableMemory` 「この実行では翻訳メモリを使用しない」, `strings:compare.translateUseReferenceNone` 「参照言語をコンテキストとして使用する」 |
 | Checkbox label whose English is a **noun phrase** naming a mode | follow English — 体言止め | `strings:runs.aiReviewVerbose` 「詳細ログ（プロンプト・パラメーター・生の応答）」 |
@@ -956,8 +956,8 @@ axis** — every single one sits behind a skiplisted token. Batch 1's examples:
 - **Number behind an invariant noun phrase and a colon or bracket.** `config:lqa.lengthLimitValue`
   is 「文字数：{{chars}}／バイト数：{{bytes}}」, and not the counter-after-token draft it replaced;
   `config:routing.templateMeta` carries 「最大文字数：{{maxLength}}」;
-  `config:models.confidenceReason.prompt-near-context` opens
-  「プロンプトのトークン数（約{{tokens}}）」.
+  `config:models.promptExceedsContext` contains
+  「推定テキスト量（約{{tokens}}トークン）」.
 - **A bare ratio with no noun.** `config:reviewProgressCount` is 「レビュー済み：{{reviewed}}/{{total}}」.
 - **A textual token in brackets rather than in front of a particle.** `config:instances.formTitle`
   is 「新規インスタンス（{{base}}）」 rather than putting the token in front of a particle.
@@ -1271,9 +1271,7 @@ row above is the shape for a verb with neither a サ変 noun nor a state to set.
   was not); AIレビュー over *AI Review* / *AI review*;
   カテゴリ over *Category* / *Categories*; トーン over *Tone* / *Tones*; ターゲット言語 over
   *Target language(s)*; 完了 over *Done* / *Completed*; フィルター over *Filtering* / *Filters*;
-  言語 over *Language* / *Languages*; LQA合格 over *Passed LQA* / *LQA passed*; and
-  「スコア：{{score}}/100」 over `config:models.confidenceScore` and `strings:runs.judgeScoreLabel`,
-  whose English differs only in spelling one fraction two ways.
+  言語 over *Language* / *Languages*; and LQA合格 over *Passed LQA* / *LQA passed*.
   **One reported collision was a real find and was fixed rather than licensed:** *Start* and
   *Started* both landed on 「開始」, so `strings:runs.startedColumn` became 「開始日時」 — it is a
   timestamp column, and the more accurate rendering is also the one that separates it from

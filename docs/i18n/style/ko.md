@@ -49,7 +49,7 @@ Korean does not. Resolve the control **before** writing the string.
 | Button whose action has no 한자어 noun | 〈object〉 〈verb〉기 — the 명사형 in ~기 | `sidebar:create` “만들기”, `config:instances.createButton` “인스턴스 만들기”, `glossary:close` “닫기” |
 | Confirm-dialog title | **the same string as the button it confirms**, where English is identical too | `config:deleteProject` and `config:confirmDeleteTitle` are both “프로젝트 삭제”. Where English differs, follow English — `category:deleteConfirmTitle` ("Delete category?") is “카테고리를 삭제할까요?” |
 | Confirm-dialog title that asks a question | ~할까요? — Korean's own way of asking for authorization; keep English's question mark where it has one | `backup:confirmTitle` “현재 프로젝트 데이터를 바꿀까요?”, `collab:leaveConfirmTitle` “프로젝트에서 나갈까요?” |
-| Table column header | bare noun, shortest defensible form | `strings:columns.config` “상태”, `config:models.colConfidence` “신뢰도” |
+| Table column header | bare noun, shortest defensible form | `strings:columns.config` “상태”, `config:models.colQuality` “품질” |
 | Select option / value label | bare noun or 〈noun〉별, never a sentence | `config:module.batchByLanguage` “언어별”, `config:lqa.severityBlocking` “차단” |
 | Checkbox / radio whose English is a verb phrase | ~하기 (명사형), not a bare noun: the user is choosing what the app will do | `strings:compare.translateModeRetranslate` “기존 번역을 다시 번역하기”, `strings:compare.translateDisableMemory` “이번 실행에서는 메모리를 사용하지 않기” |
 | Checkbox whose English is a noun phrase | follow English — bare noun phrase | `strings:runs.aiReviewVerbose` “상세 로깅 (프롬프트, 파라미터, 원본 응답)” |
