@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "reportedAt": "2026-12-20T23:17:25.007Z",
+  "reportedAt": "2026-12-21T02:08:04.582Z",
   "corpusVersion": "476987ce55a9",
   "judgingVersion": 2,
   "headline": "mqm",
@@ -26,19 +26,19 @@
         "cells": {
           "de": {
             "score": 99.5,
-            "provisional": true
+            "provisional": false
           },
           "es": {
             "score": 99.4,
-            "provisional": true
+            "provisional": false
           },
           "fr": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "id": {
             "score": 99.4,
-            "provisional": true
+            "provisional": false
           },
           "it": {
             "score": 99.5,
@@ -46,39 +46,39 @@
           },
           "ja": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "ko": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "pt-br": {
             "score": 99.4,
-            "provisional": true
+            "provisional": false
           },
           "ru": {
             "score": 98.9,
-            "provisional": true
+            "provisional": false
           },
           "th": {
             "score": 99.3,
-            "provisional": true
+            "provisional": false
           },
           "tr": {
             "score": 99.3,
-            "provisional": true
+            "provisional": false
           },
           "vi": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99.7,
-            "provisional": true
+            "provisional": false
           },
           "zh-hant": {
             "score": 99.7,
-            "provisional": true
+            "provisional": false
           }
         }
       },
@@ -130,7 +130,7 @@
           },
           "vi": {
             "score": 96.5,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 96.7,
@@ -146,19 +146,19 @@
         "cells": {
           "de": {
             "score": 99.3,
-            "provisional": true
+            "provisional": false
           },
           "es": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "fr": {
             "score": 99,
-            "provisional": true
+            "provisional": false
           },
           "id": {
             "score": 99.5,
-            "provisional": true
+            "provisional": false
           },
           "it": {
             "score": 99.6,
@@ -166,35 +166,35 @@
           },
           "ja": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "ko": {
             "score": 98.8,
-            "provisional": true
+            "provisional": false
           },
           "pt-br": {
             "score": 99.2,
-            "provisional": true
+            "provisional": false
           },
           "ru": {
             "score": 98.7,
-            "provisional": true
+            "provisional": false
           },
           "th": {
             "score": 99,
-            "provisional": true
+            "provisional": false
           },
           "tr": {
             "score": 99.2,
-            "provisional": true
+            "provisional": false
           },
           "vi": {
             "score": 98.7,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99.5,
-            "provisional": true
+            "provisional": false
           },
           "zh-hant": {
             "score": 99.3,
@@ -234,15 +234,15 @@
           },
           "pt-br": {
             "score": 99,
-            "provisional": true
+            "provisional": false
           },
           "ru": {
             "score": 98.2,
-            "provisional": true
+            "provisional": false
           },
           "th": {
-            "score": 80.5,
-            "provisional": true
+            "score": 87.9,
+            "provisional": false
           },
           "tr": {
             "score": 96.7,
@@ -250,7 +250,7 @@
           },
           "vi": {
             "score": 97.4,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 98.6,
@@ -342,7 +342,7 @@
           },
           "id": {
             "score": 98.9,
-            "provisional": true
+            "provisional": false
           },
           "it": {
             "score": 97.8,
@@ -354,7 +354,7 @@
           },
           "ko": {
             "score": 98.4,
-            "provisional": true
+            "provisional": false
           },
           "pt-br": {
             "score": 97.5,
@@ -362,7 +362,7 @@
           },
           "ru": {
             "score": 98.3,
-            "provisional": true
+            "provisional": false
           },
           "th": {
             "score": 98.3,
@@ -374,7 +374,7 @@
           },
           "vi": {
             "score": 96.6,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99.1,
@@ -382,7 +382,7 @@
           },
           "zh-hant": {
             "score": 99.5,
-            "provisional": true
+            "provisional": false
           }
         }
       },
@@ -410,7 +410,7 @@
           },
           "ja": {
             "score": 98.5,
-            "provisional": true
+            "provisional": false
           },
           "ko": {
             "score": 97.8,
@@ -434,11 +434,11 @@
           },
           "vi": {
             "score": 97.2,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99.2,
-            "provisional": true
+            "provisional": false
           },
           "zh-hant": {
             "score": 98.6,
@@ -1256,11 +1256,11 @@
           },
           "ja": {
             "score": 98.9,
-            "provisional": true
+            "provisional": false
           },
           "ko": {
             "score": 98.4,
-            "provisional": true
+            "provisional": false
           },
           "pt-br": {
             "score": 97.8,
@@ -1280,7 +1280,7 @@
           },
           "vi": {
             "score": 96,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 98.5,
@@ -1296,7 +1296,7 @@
         "cells": {
           "de": {
             "score": 98.9,
-            "provisional": true
+            "provisional": false
           },
           "es": {
             "score": 98.5,
@@ -1304,7 +1304,7 @@
           },
           "fr": {
             "score": 99.4,
-            "provisional": true
+            "provisional": false
           },
           "id": {
             "score": 98.5,
@@ -1316,19 +1316,19 @@
           },
           "ja": {
             "score": 98.3,
-            "provisional": true
+            "provisional": false
           },
           "ko": {
             "score": 98.6,
-            "provisional": true
+            "provisional": false
           },
           "pt-br": {
             "score": 99.5,
-            "provisional": true
+            "provisional": false
           },
           "ru": {
             "score": 98.3,
-            "provisional": true
+            "provisional": false
           },
           "th": {
             "score": 98.3,
@@ -1336,15 +1336,15 @@
           },
           "tr": {
             "score": 98.6,
-            "provisional": true
+            "provisional": false
           },
           "vi": {
             "score": 98.4,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99.3,
-            "provisional": true
+            "provisional": false
           },
           "zh-hant": {
             "score": 99,
@@ -1360,11 +1360,11 @@
           },
           "es": {
             "score": 99,
-            "provisional": true
+            "provisional": false
           },
           "fr": {
             "score": 98.7,
-            "provisional": true
+            "provisional": false
           },
           "id": {
             "score": 98.7,
@@ -1376,31 +1376,31 @@
           },
           "ja": {
             "score": 98.9,
-            "provisional": true
+            "provisional": false
           },
           "ko": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "pt-br": {
             "score": 98.9,
-            "provisional": true
+            "provisional": false
           },
           "ru": {
             "score": 98.5,
-            "provisional": true
+            "provisional": false
           },
           "th": {
             "score": 98.7,
-            "provisional": true
+            "provisional": false
           },
           "tr": {
             "score": 98.9,
-            "provisional": true
+            "provisional": false
           },
           "vi": {
             "score": 98.9,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99.2,
@@ -1408,7 +1408,7 @@
           },
           "zh-hant": {
             "score": 99.7,
-            "provisional": true
+            "provisional": false
           }
         }
       },
@@ -1420,15 +1420,15 @@
           },
           "es": {
             "score": 99.2,
-            "provisional": true
+            "provisional": false
           },
           "fr": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "id": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "it": {
             "score": 99,
@@ -1436,35 +1436,35 @@
           },
           "ja": {
             "score": 98.7,
-            "provisional": true
+            "provisional": false
           },
           "ko": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "pt-br": {
             "score": 99.2,
-            "provisional": true
+            "provisional": false
           },
           "ru": {
             "score": 98.1,
-            "provisional": true
+            "provisional": false
           },
           "th": {
             "score": 98.7,
-            "provisional": true
+            "provisional": false
           },
           "tr": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "vi": {
             "score": 98.5,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99.4,
-            "provisional": true
+            "provisional": false
           },
           "zh-hant": {
             "score": 99.1,
@@ -1650,7 +1650,7 @@
           },
           "vi": {
             "score": 97.7,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99,
@@ -1770,7 +1770,7 @@
           },
           "vi": {
             "score": 94.5,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 96.7,
@@ -1890,7 +1890,7 @@
           },
           "vi": {
             "score": 97.9,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99,
@@ -2258,7 +2258,7 @@
           },
           "vi": {
             "score": 93.5,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 97.9,
@@ -2318,7 +2318,7 @@
           },
           "vi": {
             "score": 97.5,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99,
@@ -2438,7 +2438,7 @@
           },
           "vi": {
             "score": 97.9,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 65.7,
@@ -2558,7 +2558,7 @@
           },
           "vi": {
             "score": 97,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99.2,
