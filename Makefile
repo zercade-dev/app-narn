@@ -13,7 +13,8 @@ smoke-secure:
 ## Run security audit to check for vulnerabilities. Verbatim the gating step in
 ## .github/workflows/security.yml, scope included: a failure here has to mean what a
 ## failure there means. Build-chain advisories gate too — that chain produces the
-## published image, and its patched ranges live in pnpm-workspace.yaml's `overrides:`.
+## published image. If a dependent's range does not reach the patched version yet, force
+## it with an `overrides:` entry in pnpm-workspace.yaml, and drop the entry once it does.
 security-check:
 	pnpm audit --audit-level=high
 
