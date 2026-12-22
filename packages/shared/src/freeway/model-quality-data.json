@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "reportedAt": "2026-12-21T02:08:04.582Z",
+  "reportedAt": "2026-12-21T21:07:04.599Z",
   "corpusVersion": "476987ce55a9",
   "judgingVersion": 2,
   "headline": "mqm",
@@ -202,6 +202,66 @@
           }
         }
       },
+      "claude-opus-5-6": {
+        "cells": {
+          "de": {
+            "score": 99.1,
+            "provisional": false
+          },
+          "es": {
+            "score": 99.4,
+            "provisional": false
+          },
+          "fr": {
+            "score": 99.7,
+            "provisional": false
+          },
+          "id": {
+            "score": 98.9,
+            "provisional": false
+          },
+          "it": {
+            "score": 98.8,
+            "provisional": true
+          },
+          "ja": {
+            "score": 99.2,
+            "provisional": false
+          },
+          "ko": {
+            "score": 99.3,
+            "provisional": false
+          },
+          "pt-br": {
+            "score": 98.9,
+            "provisional": false
+          },
+          "ru": {
+            "score": 99.1,
+            "provisional": false
+          },
+          "th": {
+            "score": 99.3,
+            "provisional": false
+          },
+          "tr": {
+            "score": 99.1,
+            "provisional": false
+          },
+          "vi": {
+            "score": 99.1,
+            "provisional": false
+          },
+          "zh-hans": {
+            "score": 99.7,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 99,
+            "provisional": false
+          }
+        }
+      },
       "claude-sonnet-5-5": {
         "cells": {
           "de": {
@@ -258,6 +318,66 @@
           },
           "zh-hant": {
             "score": 97.9,
+            "provisional": false
+          }
+        }
+      },
+      "claude-sonnet-5-6": {
+        "cells": {
+          "de": {
+            "score": 99.2,
+            "provisional": false
+          },
+          "es": {
+            "score": 98.9,
+            "provisional": false
+          },
+          "fr": {
+            "score": 99.7,
+            "provisional": false
+          },
+          "id": {
+            "score": 98.8,
+            "provisional": false
+          },
+          "it": {
+            "score": 99.3,
+            "provisional": true
+          },
+          "ja": {
+            "score": 99.1,
+            "provisional": false
+          },
+          "ko": {
+            "score": 99.3,
+            "provisional": false
+          },
+          "pt-br": {
+            "score": 98.7,
+            "provisional": false
+          },
+          "ru": {
+            "score": 98.9,
+            "provisional": false
+          },
+          "th": {
+            "score": 99.3,
+            "provisional": false
+          },
+          "tr": {
+            "score": 99.1,
+            "provisional": false
+          },
+          "vi": {
+            "score": 98.9,
+            "provisional": false
+          },
+          "zh-hans": {
+            "score": 99.2,
+            "provisional": false
+          },
+          "zh-hant": {
+            "score": 99.5,
             "provisional": false
           }
         }
