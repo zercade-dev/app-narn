@@ -429,21 +429,22 @@ week after it was written, read it off the installed tree:
 
 ```bash
 pnpm install
-pnpm licenses list --prod          # add --json for machine-readable output
+pnpm -r licenses list --prod       # add --json for machine-readable output
 ```
 
-Measured on 2026-12-22 on a linux-x64 host, that command reported **258** packages: 221
-MIT (among them `@github/copilot-sdk` and `@base-ui/react`), 17 Apache-2.0, 11 ISC, 6
+Measured on 2026-12-22 on a linux-x64 host, that command reported **256** packages: 221
+MIT (among them `@github/copilot-sdk` and `@base-ui/react`), 15 Apache-2.0, 11 ISC, 6
 OFL-1.1 — the six font families, see _Fonts_ — 1 BSD-2-Clause, 1 BSD-3-Clause, and 1
 `(AFL-2.1 OR BSD-3-Clause)`. Every package in that frame names an SPDX identifier. The two
 entries pnpm previously reported as `Unknown` were `@github/copilot` and the platform
 binary it pulled in, whose manifests pointed at a licence file instead; both left the tree
-when SDK 1.0.13 dropped the CLI dependency. No copyleft licence appears among those 258.
+when SDK 1.0.13 dropped the CLI dependency. No copyleft licence appears among those 256.
 
-The host matters to what that list names. At least three of the 258 are platform-specific
-— `@github/copilot-sdk-linux-x64` (MIT), `@koromix/koffi-linux-x64` (MIT) and
-`@typescript/typescript-linux-x64` (Apache-2.0) — so running the same command on macOS or
-Windows substitutes different packages in more than one licence category.
+The host matters to what that list names. At least two of the 256 are platform-specific —
+`@github/copilot-sdk-linux-x64` and `@koromix/koffi-linux-x64`, both MIT — so running the
+same command on macOS or Windows substitutes different packages. The `-r` matters too:
+without it, pnpm 11.28 and later look only at the workspace root, which has no production
+dependencies.
 
 ### What that command does not cover
 

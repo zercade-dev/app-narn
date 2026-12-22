@@ -14,7 +14,7 @@ ENV PATH=$PNPM_HOME:$PATH
 # package.json's `packageManager`; regenerate both with `corepack use pnpm@<version>`.
 RUN npm install -g corepack@0.36.0 \
     && corepack enable \
-    && corepack prepare pnpm@11.2.2+sha512.36e6621fad506178936455e70247b8808ef4ec25797a9f437a93281a020484e2607f6a469a22e982987c3dbb8866e3071514ab10a4a1749e06edcd1ec118436f --activate
+    && corepack prepare pnpm@11.29.1+sha512.c13adfdbf6ba9addb9714ca4dc9538819d49c16ed3f142ff1d509c259df825378f6884aa6c673b0c67ded5d08e7ca5e052393a4d638f72ef3981472989836c73 --activate
 WORKDIR /app
 COPY . .
 RUN pnpm install --frozen-lockfile
