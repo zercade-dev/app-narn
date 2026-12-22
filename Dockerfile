@@ -21,9 +21,9 @@ RUN pnpm install --frozen-lockfile
 # Builds shared, all 9 modules, server (tsc), and frontend (vite build).
 RUN pnpm -r build
 # Flatten @zercade-dev/narn-server + its workspace/prod deps into a self-contained dir.
-# --legacy: pnpm 10+ refuses `deploy` unless the workspace sets
-# inject-workspace-packages=true; this workspace links normally, so use the
-# pre-v10 deploy behavior (ERR_PNPM_DEPLOY_NONINJECTED_WORKSPACE otherwise).
+# --legacy: the pre-v10 deploy, which resolves the tree again instead of installing it
+# from the lockfile. A workspace that links normally needed it before pnpm 11.26, so the
+# flag can go in a change of its own.
 RUN pnpm --filter @zercade-dev/narn-server deploy --prod --legacy /deploy
 
 # ---- runtime: slim, no build tooling ----
