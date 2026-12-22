@@ -438,9 +438,9 @@ OFL-1.1 — the six font families, see _Fonts_ — 1 BSD-2-Clause, 1 BSD-3-Claus
 `(AFL-2.1 OR BSD-3-Clause)`. Every package in that frame names an SPDX identifier. The two
 entries pnpm previously reported as `Unknown` were `@github/copilot` and the platform
 binary it pulled in, whose manifests pointed at a licence file instead; both left the tree
-when SDK 1.0.13 dropped the CLI dependency. No copyleft licence appears among those 256.
+when SDK 1.0.13 dropped the CLI dependency. No copyleft licence appears in that list.
 
-The host matters to what that list names. At least two of the 256 are platform-specific —
+The host matters to what that list names. At least two of them are platform-specific —
 `@github/copilot-sdk-linux-x64` and `@koromix/koffi-linux-x64`, both MIT — so running the
 same command on macOS or Windows substitutes different packages. The `-r` matters too:
 without it, pnpm 11.28 and later look only at the workspace root, which has no production
@@ -476,7 +476,7 @@ an accessibility auditing tool. It is loaded behind an `import.meta.env.DEV` gua
 the built output), so it is not redistributed.
 
 Finally, the claim that installed packages carry their own licence files is the norm rather
-than a rule. Of the 259, eight ship none: `@ai-sdk/provider-utils`, `@github/copilot-sdk`,
+than a rule. In the list above, eight ship none: `@ai-sdk/provider-utils`, `@github/copilot-sdk`,
 `@github/copilot-sdk-linux-x64`, `@koromix/koffi-linux-x64`, `agent-base`,
 `https-proxy-agent`, `pg-types` and `pgpass`. Each declares its licence in its manifest;
 the two `@github/copilot-sdk` packages are the ones that mattered here, which is why the
