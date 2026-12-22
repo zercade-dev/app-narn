@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "reportedAt": "2026-12-21T21:07:04.599Z",
+  "reportedAt": "2026-12-22T18:10:24.752Z",
   "corpusVersion": "476987ce55a9",
   "judgingVersion": 2,
   "headline": "mqm",
@@ -932,59 +932,59 @@
         "cells": {
           "de": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "es": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "fr": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "id": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "it": {
             "score": 99.3,
-            "provisional": true
+            "provisional": false
           },
           "ja": {
             "score": 98.6,
-            "provisional": true
+            "provisional": false
           },
           "ko": {
             "score": 98.7,
-            "provisional": true
+            "provisional": false
           },
           "pt-br": {
             "score": 99.2,
-            "provisional": true
+            "provisional": false
           },
           "ru": {
             "score": 98.5,
-            "provisional": true
+            "provisional": false
           },
           "th": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "tr": {
             "score": 99.1,
-            "provisional": true
+            "provisional": false
           },
           "vi": {
             "score": 99,
-            "provisional": true
+            "provisional": false
           },
           "zh-hans": {
             "score": 99.5,
-            "provisional": true
+            "provisional": false
           },
           "zh-hant": {
             "score": 99.7,
-            "provisional": true
+            "provisional": false
           }
         }
       },
