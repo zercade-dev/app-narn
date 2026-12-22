@@ -205,11 +205,7 @@ catalogs:
       specifier: 5.1.0
       version: 5.1.0
 
-overrides:
-  minimatch: 11.0.10
-  cross-spawn@<7.1.2: 7.1.2
-
-pnpmfileChecksum: sha256-KbDc0jH99m4Zj2WETOhl50CXcxp+DPY9fwBKZ3P2aWQ=
+pnpmfileChecksum: sha256-ieuQm0js2KgIgN6MioTslB/Z4ioAuhKmubwaaecDslc=
 
 importers:
 
