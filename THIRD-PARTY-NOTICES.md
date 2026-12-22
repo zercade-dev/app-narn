@@ -432,15 +432,15 @@ pnpm install
 pnpm licenses list --prod          # add --json for machine-readable output
 ```
 
-Measured on 2026-12-18 on a linux-x64 host, that command reported **259** packages: 222
+Measured on 2026-12-22 on a linux-x64 host, that command reported **258** packages: 221
 MIT (among them `@github/copilot-sdk` and `@base-ui/react`), 17 Apache-2.0, 11 ISC, 6
 OFL-1.1 — the six font families, see _Fonts_ — 1 BSD-2-Clause, 1 BSD-3-Clause, and 1
 `(AFL-2.1 OR BSD-3-Clause)`. Every package in that frame names an SPDX identifier. The two
 entries pnpm previously reported as `Unknown` were `@github/copilot` and the platform
 binary it pulled in, whose manifests pointed at a licence file instead; both left the tree
-when SDK 1.0.13 dropped the CLI dependency. No copyleft licence appears among those 259.
+when SDK 1.0.13 dropped the CLI dependency. No copyleft licence appears among those 258.
 
-The host matters to what that list names. At least three of the 259 are platform-specific
+The host matters to what that list names. At least three of the 258 are platform-specific
 — `@github/copilot-sdk-linux-x64` (MIT), `@koromix/koffi-linux-x64` (MIT) and
 `@typescript/typescript-linux-x64` (Apache-2.0) — so running the same command on macOS or
 Windows substitutes different packages in more than one licence category.
