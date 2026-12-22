@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Vấn đề thường gặp nhất",
-    "description": "Số lượng theo từng loại vấn đề, tính trên mọi ngôn ngữ."
+    "description": "Số lượng theo từng loại vấn đề, tính trên mọi ngôn ngữ.",
+    "none": "Không có vấn đề nào đang mở."
   },
   "other": "Khác",
   "columns": {

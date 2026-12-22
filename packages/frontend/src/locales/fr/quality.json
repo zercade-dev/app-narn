@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Problèmes les plus fréquents",
-    "description": "Nombre de problèmes par type, toutes langues confondues."
+    "description": "Nombre de problèmes par type, toutes langues confondues.",
+    "none": "Aucun problème en suspens."
   },
   "other": "Autres",
   "columns": {

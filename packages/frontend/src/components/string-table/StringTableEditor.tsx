@@ -7,6 +7,7 @@ import { canWriteLanguage } from '@/lib/collab-locks';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { Button } from '@/components/ui/button';
+import { LqaIssueRows } from '../lqa/LqaIssueRows.js';
 import { Trash2 } from 'lucide-react';
 
 export type EditorSelection =
@@ -191,6 +192,9 @@ export function StringTableEditor({
         data-content
         data-testid="string-table-editor-textarea"
       />
+      {selection.column === 'translation' && (
+        <LqaIssueRows entry={entry} language={selection.language} />
+      )}
       <div className="flex gap-2 justify-between">
         <div className="flex gap-2 items-center">
           {confirmDelete ? (

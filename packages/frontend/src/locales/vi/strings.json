@@ -279,6 +279,13 @@
     "deleteConfirmYes": "Đúng, xóa",
     "cancel": "Hủy"
   },
+  "warnings": {
+    "ignore": "Bỏ qua",
+    "ignoreAll": "Bỏ qua tất cả",
+    "unignore": "Ngừng bỏ qua",
+    "ignored": "Đã bỏ qua",
+    "ignoredCount": "Đã bỏ qua: {{count}}"
+  },
   "guide": {
     "groupSetup": "Thiết lập",
     "groupTranslate": "Dịch",

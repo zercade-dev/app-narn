@@ -200,7 +200,7 @@ export function QualityTab({ projectId, onNavigateToStrings }: QualityTabProps) 
                 if (entries.length === 0) {
                   return (
                     <p className="text-sm text-muted-foreground" data-testid="quality-empty-issues">
-                      {t('empty')}
+                      {summary.totalResults > 0 ? t('mostCommonIssues.none') : t('empty')}
                     </p>
                   );
                 }

@@ -68,7 +68,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | discard |  |  |
 | needs review | necesita revisión | Verb phrase, so no gender to agree. Sentence-cased in the filter ("Necesita revisión" — `filters.needsReview`, `compare.needsReviewFilter`), lowercase in the row badge ("necesita revisión" — `compare.cellNeedsReviewBadge`), same wording in both. "Marcar todo como necesita revisión" is the bulk form. For the related *reviewed* adjective see the gender rule above: token form "revisado", agreeing form "revisada". |
 | flag | marcar | Verb on `review:flag`, participle on `review:filterFlagged`/`review:flaggedToast` — the review disposition, and only that. `review:sourceAi.runSummary`'s loose "flagged" (entries the source review marked as carrying findings, not the disposition) is not this term and takes *identificadas*, never *marcada(s)*. `glossary:flaggedTitle` still renders its own loose "flagged" as *marcados*, sharing the disposition root — a pre-existing collision this pass left untouched. |
-| ignore / ignored |  |  |
+| ignore / ignored | ignorar | The negation is built rather than coined: `strings:row.unignoreAction` is "Dejar de ignorar". The participle agrees with what is ignored, and both objects are feminine: `strings:row.ignored` is "Ignorada" (*entrada*) and so is `strings:warnings.ignored` (*advertencia*). |
 | Review (the sidebar group) |  |  |
 | review queue |  |  |
 | back-translation |  |  |
@@ -85,7 +85,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | LQA |  |  |
 | quality gate |  |  |
 | check | control | Masculine; *control de calidad* for a quality check. |
-| issue |  |  |
+| issue | problema | Masculine. `strings:row.lqaIssues_one` is "{{count}} problema de LQA". |
 | severity |  |  |
 | notification severity |  |  |
 | assertion |  |  |

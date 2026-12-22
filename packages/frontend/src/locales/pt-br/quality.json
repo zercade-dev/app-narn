@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Problemas mais comuns",
-    "description": "Contagem por tipo de problema em todos os idiomas."
+    "description": "Contagem por tipo de problema em todos os idiomas.",
+    "none": "Nenhum problema em aberto."
   },
   "other": "Outros",
   "columns": {

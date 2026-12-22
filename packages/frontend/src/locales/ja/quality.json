@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "最も多い問題",
-    "description": "すべての言語における問題の種類別の件数です。"
+    "description": "すべての言語における問題の種類別の件数です。",
+    "none": "未解決の問題はありません。"
   },
   "other": "その他",
   "columns": {

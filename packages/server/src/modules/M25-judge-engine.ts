@@ -32,6 +32,7 @@ import {
   type TranslationModule,
   type BatchDispatchOptions,
   type BatchGroupingDimension,
+  carryIgnored,
   suggestionDropsFormatting,
   projectTargetLanguages,
   effectivePromptOptions,
@@ -1174,7 +1175,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
             severity: 'warning',
           });
         }
-        return { ...base, issues };
+        // A finding the judge repeats word for word stays ignored.
+        return carryIgnored(base, { ...base, issues });
       },
     );
     // Keep the in-memory snapshot consistent for any later language of the same

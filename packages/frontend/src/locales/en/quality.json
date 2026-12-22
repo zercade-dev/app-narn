@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Most common issues",
-    "description": "Issue-type counts across all languages."
+    "description": "Issue-type counts across all languages.",
+    "none": "No open issues."
   },
   "other": "Other",
   "columns": {

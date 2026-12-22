@@ -40,7 +40,6 @@ import {
   GlossaryHintList,
   LqaIssueList,
   ReviewCardShell,
-  deriveLqaState,
   glossaryHints as computeGlossaryHints,
   useFullGlossaries,
   useReviewShortcuts,
@@ -746,11 +745,6 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   );
   useReviewShortcuts(shortcuts, !editing && !allItemsOpen);
 
-  const {
-    issues: lqaIssues,
-    showOverflow,
-    overflowRatio,
-  } = deriveLqaState(current?.entry, current?.language ?? '');
   const previousVersion = current?.record.previousVersions?.at(-1);
 
   return (
@@ -1107,9 +1101,8 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
 
           {/* LQA issues for this language */}
           <LqaIssueList
-            issues={lqaIssues}
-            showOverflow={showOverflow}
-            overflowRatio={overflowRatio}
+            entry={current.entry}
+            language={current.language}
             headingClassName="text-xs"
             testId="review-lqa-issues"
           />

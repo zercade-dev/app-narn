@@ -529,18 +529,18 @@ function JudgeContextPanel({
 }>) {
   const { t: tr } = useTranslation('review');
 
-  const { issues: lqaIssues, showOverflow, overflowRatio } = deriveLqaState(entry, targetLanguage);
+  const { issues, ignored, showOverflow } = deriveLqaState(entry, targetLanguage);
+  const hasLqa = issues.length > 0 || ignored.length > 0 || showOverflow;
 
-  if (lqaIssues.length === 0 && !showOverflow && glossaryHints.length === 0) return null;
+  if (!hasLqa && glossaryHints.length === 0) return null;
 
   return (
     <div className="space-y-3" data-testid="judge-context">
       <LqaIssueList
-        issues={lqaIssues}
-        showOverflow={showOverflow}
-        overflowRatio={overflowRatio}
+        entry={entry}
+        language={targetLanguage}
         headingClassName="text-[10px]"
-        listClassName="space-y-1 text-[11px]"
+        listClassName="text-[11px]"
         headingTag="h4"
         testId="judge-lqa-issues"
       />

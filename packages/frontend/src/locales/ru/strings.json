@@ -294,6 +294,13 @@
     "deleteConfirmYes": "Да, удалить",
     "cancel": "Отмена"
   },
+  "warnings": {
+    "ignore": "Игнорировать",
+    "ignoreAll": "Игнорировать все",
+    "unignore": "Не игнорировать",
+    "ignored": "Игнорируется",
+    "ignoredCount": "Игнорируется: {{count}}"
+  },
   "guide": {
     "groupSetup": "Настройка",
     "groupTranslate": "Перевод",

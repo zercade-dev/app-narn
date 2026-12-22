@@ -20,6 +20,8 @@ export interface LQAIssue {
    * which case `'overflow'` is a warning and every other type is blocking.
    */
   severity?: LQASeverity;
+  /** Set when somebody chose to ignore this warning. Has no meaning on a blocking issue. */
+  ignored?: true;
 }
 
 export interface TagNode {

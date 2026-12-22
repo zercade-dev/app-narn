@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "가장 흔한 이슈",
-    "description": "모든 언어를 합친 이슈 유형별 건수예요."
+    "description": "모든 언어를 합친 이슈 유형별 건수예요.",
+    "none": "미해결 이슈가 없어요."
   },
   "other": "기타",
   "columns": {

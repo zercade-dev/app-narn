@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "En sık görülen sorunlar",
-    "description": "Tüm dillerdeki sorun türü sayıları."
+    "description": "Tüm dillerdeki sorun türü sayıları.",
+    "none": "Açık sorun yok."
   },
   "other": "Diğer",
   "columns": {

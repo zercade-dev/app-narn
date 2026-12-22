@@ -279,6 +279,13 @@
     "deleteConfirmYes": "はい、削除",
     "cancel": "キャンセル"
   },
+  "warnings": {
+    "ignore": "無視",
+    "ignoreAll": "すべて無視",
+    "unignore": "無視を解除",
+    "ignored": "無視中",
+    "ignoredCount": "無視中：{{count}}"
+  },
   "guide": {
     "groupSetup": "セットアップ",
     "groupTranslate": "翻訳作業",

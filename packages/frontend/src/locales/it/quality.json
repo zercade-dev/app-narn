@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Anomalie più comuni",
-    "description": "Conteggi per tipo di anomalia in tutte le lingue."
+    "description": "Conteggi per tipo di anomalia in tutte le lingue.",
+    "none": "Nessuna anomalia aperta."
   },
   "other": "Altro",
   "columns": {

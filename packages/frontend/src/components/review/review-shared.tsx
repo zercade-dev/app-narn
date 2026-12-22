@@ -19,6 +19,8 @@ import {
 import { Loader2 } from 'lucide-react';
 import { apiRequest } from '../../hooks/use-api.js';
 import { Button } from '../ui/button';
+import { LqaIssueRows } from '../lqa/LqaIssueRows.js';
+import { splitIssues } from '@/lib/lqa';
 import { diffWords } from '@/lib/word-diff';
 import { cn } from '@/lib/utils';
 
@@ -75,24 +77,25 @@ export function glossaryHints(
 // importers keep working while there is a single source of truth.
 export { isRunActive, isTranslationRun } from '@/lib/run-kind';
 
-/** The LQA context to surface for an (entry, language): blocking issues plus
- * whether an overflow warning applies (suppressed when the entry opts out). */
+/** The LQA context to surface for an (entry, language): the open issues, the
+ * ignored warnings, and whether an overflow the issues do not mention applies
+ * (suppressed when the entry opts out). */
 export interface LqaState {
   issues: LQAResult['issues'];
+  ignored: LQAResult['issues'];
   showOverflow: boolean;
   overflowRatio: number | undefined;
 }
 
-/**
- * Derive the LQA issues / overflow-warning state for an (entry, language),
- * matching the `lqa?.issues ?? []` + `Boolean(lqa?.overflow && !ignoreOverflow)`
- * logic the review/judge cards repeated inline.
- */
+/** Derive the LQA state the review/judge cards show for an (entry, language). */
 export function deriveLqaState(entry: StringEntry | undefined, language: string): LqaState {
   const lqa = entry?.lqaResults[language];
+  const { open, ignored } = splitIssues(entry, language);
+  const hasOverflowIssue = (lqa?.issues ?? []).some((issue) => issue.type === 'overflow');
   return {
-    issues: lqa?.issues ?? [],
-    showOverflow: Boolean(lqa?.overflow && !entry?.ignoreOverflow),
+    issues: open,
+    ignored,
+    showOverflow: Boolean(lqa?.overflow && !entry?.ignoreOverflow && !hasOverflowIssue),
     overflowRatio: lqa?.overflowRatio,
   };
 }
@@ -307,32 +310,31 @@ export function DiffLegend() {
 
 /**
  * The LQA-issue `<section>` shared by the manual review card, its View-all row,
- * and the judge context panel: a heading over a `<ul>` of blocking issues plus
- * an optional amber overflow-warning line. Renders nothing when there is no
- * issue and no overflow warning to show. The heading element/size and the list
- * text size vary per call site, so they are props; the `<li>` markup is fixed.
+ * and the judge context panel: a heading over the rows of issues, plus an amber
+ * line for an overflow the issues do not mention. Renders nothing when there is
+ * nothing to show. The heading element/size and the list text size vary per
+ * call site, so they are props.
  */
 export function LqaIssueList({
-  issues,
-  showOverflow,
-  overflowRatio,
+  entry,
+  language,
   headingClassName,
-  listClassName = 'space-y-1 text-xs',
+  listClassName = 'text-xs',
   headingTag: HeadingTag = 'h3',
   testId,
 }: Readonly<{
-  issues: LQAResult['issues'];
-  showOverflow: boolean;
-  overflowRatio: number | undefined;
+  entry: StringEntry | undefined;
+  language: string;
   /** Size token appended to the shared heading classes (e.g. `text-xs`). */
   headingClassName: string;
-  /** Defaults to the manual review card's `space-y-1 text-xs`. */
+  /** Defaults to the manual review card's `text-xs`. */
   listClassName?: string;
   headingTag?: 'h3' | 'h4';
   testId: string;
 }>) {
   const { t } = useTranslation('review');
-  if (issues.length === 0 && !showOverflow) return null;
+  const { issues, ignored, showOverflow, overflowRatio } = deriveLqaState(entry, language);
+  if (!entry || (issues.length === 0 && ignored.length === 0 && !showOverflow)) return null;
   return (
     <section data-testid={testId}>
       <HeadingTag
@@ -343,18 +345,12 @@ export function LqaIssueList({
       >
         {t('lqaTitle')}
       </HeadingTag>
-      <ul className={listClassName}>
-        {issues.map((issue) => (
-          <li key={`${issue.type}-${issue.detail}`} className="text-status-fail">
-            <span className="font-medium">{issue.type}</span> — {issue.detail}
-          </li>
-        ))}
-        {showOverflow && (
-          <li className="text-status-warn">
-            {t('overflowIssue', { ratio: overflowRatio?.toFixed(2) })}
-          </li>
-        )}
-      </ul>
+      <LqaIssueRows entry={entry} language={language} className={listClassName} />
+      {showOverflow && (
+        <p className={cn('text-status-warn', listClassName)}>
+          {t('overflowIssue', { ratio: overflowRatio?.toFixed(2) })}
+        </p>
+      )}
     </section>
   );
 }

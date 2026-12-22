@@ -279,6 +279,13 @@
     "deleteConfirmYes": "Ya, hapus",
     "cancel": "Batal"
   },
+  "warnings": {
+    "ignore": "Abaikan",
+    "ignoreAll": "Abaikan semua",
+    "unignore": "Jangan abaikan",
+    "ignored": "Diabaikan",
+    "ignoredCount": "Diabaikan: {{count}}"
+  },
   "guide": {
     "groupSetup": "Persiapan",
     "groupTranslate": "Terjemahkan",

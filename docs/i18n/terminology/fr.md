@@ -67,7 +67,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | discard |  |  |
 | needs review | à réviser | No gender to agree. Sentence-cased in the filter ("À réviser"), lowercase in the row badge ("à réviser"), same wording in both. Note the capital À keeps its accent in the filter form. For the related *révisé* adjective see the gender rule above: token form "révisé", agreeing form "révisée". |
 | flag | signaler | Verb on `review:flag`, participle on `review:filterFlagged`/`review:flaggedToast` — the review disposition, and only that. `review:sourceAi.runSummary`'s loose "flagged" (entries the source review marked as carrying findings, not the disposition) is not this term and takes *marquées*, matching how French already renders other loose flag uses (`strings:flagAllNeedsReviewDone` "marquée(s)"). `glossary:flaggedTitle` still renders its own loose "flagged" as *signalé(s)*, sharing the disposition root — a pre-existing collision this pass left untouched. |
-| ignore / ignored |  |  |
+| ignore / ignored | ignorer | The negation is built rather than coined: `strings:row.unignoreAction` is "Ne plus ignorer". The participle agrees with what is ignored: `strings:row.ignored` is "Ignorée" (*entrée*), but `strings:warnings.ignored` is "Ignoré" (*avertissement*). |
 | Review (the sidebar group) |  |  |
 | review queue |  |  |
 | back-translation |  |  |
@@ -84,7 +84,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | LQA |  |  |
 | quality gate |  |  |
 | check | contrôle | Masculine; *contrôle qualité* for a quality check. |
-| issue |  |  |
+| issue | problème | Masculine. `strings:row.lqaIssues_one` is "{{count}} problème LQA". |
 | severity |  |  |
 | notification severity |  |  |
 | assertion |  |  |

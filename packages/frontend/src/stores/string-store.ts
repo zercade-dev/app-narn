@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { StringEntry, TranslationRecord } from '@zercade-dev/narn-shared';
+import type { LQAIssue, StringEntry, TranslationRecord } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../hooks/use-api.js';
 import { markRunResults } from '../hooks/use-page-rows.js';
 import { filterEntries, type EntryFilters } from '../lib/filter-entries.js';
@@ -13,6 +13,9 @@ type StringFilters = EntryFilters;
 // Mirrors the server's bulkUpdateSchema `ids` cap (strings.ts) — kept in sync
 // manually since the schema lives in the server package.
 const BULK_UPDATE_CHUNK_SIZE = 1000;
+
+/** The server's cap on the warnings one request may name. */
+const IGNORE_WARNINGS_CHUNK_SIZE = 50;
 
 /**
  * Patch type accepted by bulkUpdate. Mirrors the server's deep-merge
@@ -50,6 +53,14 @@ interface StringStoreState {
   refreshChangedEntries: (projectId: string) => Promise<void>;
   fetchEntry: (projectId: string, id: string, options?: RowOptions) => Promise<void>;
   updateEntry: (projectId: string, id: string, partial: Partial<StringEntry>) => Promise<void>;
+  /** Ignores warnings on one language's translation, or brings them back. */
+  setWarningsIgnored: (
+    projectId: string,
+    id: string,
+    language: string,
+    warnings: LQAIssue[],
+    ignored: boolean,
+  ) => Promise<void>;
   deleteEntry: (projectId: string, id: string) => Promise<void>;
   bulkUpdate: (
     projectId: string,
@@ -221,6 +232,21 @@ export const useStringStore = create<StringStoreState>()(
           entries: s.entries.map((e) => (e.id === id ? newest(e, updated, before) : e)),
         }));
         postStringSync({ v: 1, projectId, upserted: [updated] });
+      },
+
+      setWarningsIgnored: async (projectId, id, language, warnings, ignored) => {
+        const named = warnings.map(({ type, detail }) => ({ type, detail }));
+        for (let i = 0; i < named.length; i += IGNORE_WARNINGS_CHUNK_SIZE) {
+          const chunk = named.slice(i, i + IGNORE_WARNINGS_CHUNK_SIZE);
+          const updated = await apiRequest<StringEntry>(
+            `/projects/${projectId}/strings/${id}/ignored-warnings`,
+            { method: 'PUT', body: JSON.stringify({ language, warnings: chunk, ignored }) },
+          );
+          set((s) => ({
+            entries: s.entries.map((e) => (e.id === id ? updated : e)),
+          }));
+          postStringSync({ v: 1, projectId, upserted: [updated] });
+        }
       },
 
       deleteEntry: async (projectId, id) => {

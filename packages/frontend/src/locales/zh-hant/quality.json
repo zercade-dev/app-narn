@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "最常見的問題",
-    "description": "所有語言的問題類型計數。"
+    "description": "所有語言的問題類型計數。",
+    "none": "沒有未解決的問題。"
   },
   "other": "其他",
   "columns": {

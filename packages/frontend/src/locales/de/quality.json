@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Häufigste Beanstandungen",
-    "description": "Anzahl je Beanstandungstyp über alle Sprachen hinweg."
+    "description": "Anzahl je Beanstandungstyp über alle Sprachen hinweg.",
+    "none": "Keine offenen Beanstandungen."
   },
   "other": "Sonstige",
   "columns": {

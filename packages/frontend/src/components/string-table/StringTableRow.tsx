@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TriangleAlert, Check, CircleAlert, EyeOff, Loader2, Sparkles, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isBlockingIssue } from '@/lib/lqa';
+import { isBlockingIssue, issueName, splitIssues } from '@/lib/lqa';
 import { PixelIcon } from '@/components/ui/pixel-icon';
 import type { LQAIssue, StringEntry, GlossarySummary } from '@zercade-dev/narn-shared';
 import {
@@ -55,7 +55,9 @@ interface CellProps {
   onSelect: () => void;
   testId?: string;
   sticky?: { left: number; borderRight?: boolean };
+  /** The open issues. Ignored warnings only appear as a number in the tooltip. */
   lqaIssues?: LQAIssue[];
+  lqaIgnoredCount?: number;
   showLqaBadge?: boolean;
   translationStatus?: 'translated' | 'reviewed' | null;
   isTranslating?: boolean;
@@ -89,6 +91,7 @@ export const Cell = memo(function Cell({
   testId,
   sticky,
   lqaIssues,
+  lqaIgnoredCount = 0,
   showLqaBadge,
   translationStatus,
   isTranslating,
@@ -230,7 +233,11 @@ export const Cell = memo(function Cell({
               )}
             </span>
           </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs text-xs" data-testid="lqa-issue-popover">
+          <TooltipContent
+            side="top"
+            className="max-w-xs flex-col items-start gap-1 text-xs"
+            data-testid="lqa-issue-popover"
+          >
             {issues.length === 0 ? (
               <span>{t('row.lqaPassed')}</span>
             ) : (
@@ -247,7 +254,7 @@ export const Cell = memo(function Cell({
                             : 'text-status-warn',
                       )}
                     >
-                      {issue.type}:
+                      {issueName(issue.type, t)}:
                     </span>
                     <span data-content data-testid="lqa-issue-detail">
                       {issue.detail}
@@ -255,6 +262,9 @@ export const Cell = memo(function Cell({
                   </li>
                 ))}
               </ul>
+            )}
+            {lqaIgnoredCount > 0 && (
+              <span>{t('warnings.ignoredCount', { count: lqaIgnoredCount })}</span>
             )}
           </TooltipContent>
         </Tooltip>
@@ -309,16 +319,10 @@ export const StringTableRow = memo(function StringTableRow({
     () => ({ left: checkboxColWidth + classificationColWidth, borderRight: true }),
     [checkboxColWidth, classificationColWidth],
   );
-  const visibleIssuesByLang = useMemo(() => {
-    const result: Record<string, LQAIssue[] | undefined> = {};
-    for (const lang of languages) {
-      const issues = entry.lqaResults[lang]?.issues;
-      result[lang] = entry.ignoreOverflow
-        ? (issues ?? []).filter((i) => i.type !== 'overflow')
-        : issues;
-    }
-    return result;
-  }, [entry, languages]);
+  const issuesByLang = useMemo(
+    () => Object.fromEntries(languages.map((lang) => [lang, splitIssues(entry, lang)])),
+    [entry, languages],
+  );
 
   // True when this entry originates from an "Achievement" source (in any of the
   // reference languages) — drives both the highlighted source chip and the
@@ -657,7 +661,8 @@ export const StringTableRow = memo(function StringTableRow({
               selected={isSelected}
               onSelect={selectTranslationByLang.get(lang)!}
               testId={`string-table-cell-${lang}`}
-              lqaIssues={visibleIssuesByLang[lang]}
+              lqaIssues={issuesByLang[lang].open}
+              lqaIgnoredCount={issuesByLang[lang].ignored.length}
               showLqaBadge={!!rec?.text && !!lqa}
               translationStatus={
                 rec?.text ? (rec.status === 'reviewed' ? 'reviewed' : 'translated') : null

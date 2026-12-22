@@ -1,3 +1,6 @@
+import { activeIssues } from './lqa-issues.js';
+import type { LQAIssue } from './types/lqa.js';
+
 /**
  * Hard per-language output length limits imposed by the game editor.
  * A translation that exceeds either bound cannot be imported in-game, so the
@@ -64,14 +67,15 @@ export const TOO_LONG_ISSUE_TYPE = 'too-long';
 
 /**
  * True when the entry's persisted LQA result for `languageCode` flags the
- * current translation as exceeding the language's length limit. Used by the
- * frontend "too long" filter and by M9 to request a shorter version when the
- * entry is re-translated.
+ * current translation as exceeding the language's length limit and nobody
+ * ignored that warning. Used by the frontend "too long" filter and by M9 to
+ * request a shorter version when the entry is re-translated.
  */
 export function hasTooLongIssue(
-  lqaResults: Record<string, { issues: Array<{ type: string }> }> | undefined,
+  lqaResults:
+    Record<string, { issues: Array<Pick<LQAIssue, 'type' | 'severity' | 'ignored'>> }> | undefined,
   languageCode: string,
 ): boolean {
   const issues = lqaResults?.[languageCode]?.issues;
-  return Array.isArray(issues) && issues.some((i) => i.type === TOO_LONG_ISSUE_TYPE);
+  return Array.isArray(issues) && activeIssues(issues).some((i) => i.type === TOO_LONG_ISSUE_TYPE);
 }

@@ -368,14 +368,15 @@ export interface StringStore {
    * `lqaResults[targetLanguage]` replaced (all other languages/fields
    * preserved). `fn` receives the FRESH per-language verdict, never a caller's
    * pre-lock snapshot — so a judge pass appending its issues merges into the
-   * current gate result instead of reverting a concurrent verdict. Throws
-   * `EntryNotFoundError` when the entry is gone.
+   * current gate result instead of reverting a concurrent verdict. When `fn`
+   * returns `undefined`, nothing is written and the stored entry comes back as
+   * it is. Throws `EntryNotFoundError` when the entry is gone.
    */
   mutateLqaResult(
     projectId: string,
     entryId: string,
     targetLanguage: string,
-    fn: (current: LQAResult | undefined) => LQAResult,
+    fn: (current: LQAResult | undefined) => LQAResult | undefined,
   ): Promise<StringEntry>;
   /**
    * Flips STATUS-ONLY fields (`status`/`needsReview`) on one language's

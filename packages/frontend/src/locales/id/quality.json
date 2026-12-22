@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Isu paling umum",
-    "description": "Jumlah per jenis isu di seluruh bahasa."
+    "description": "Jumlah per jenis isu di seluruh bahasa.",
+    "none": "Tidak ada isu terbuka."
   },
   "other": "Lainnya",
   "columns": {
