@@ -22,7 +22,7 @@ import {
   isRunActive,
 } from '../lib/run-kind.js';
 import { getErrorMessage } from '../lib/utils.js';
-import { useProjectStore } from './project-store.js';
+import { wasLeft } from './open-project.js';
 import { mutateThenRefresh, runAction } from './store-helpers.js';
 import { toast } from '../lib/toast.js';
 import i18n from '../i18n/index.js';
@@ -275,15 +275,6 @@ interface RunStore {
  */
 let runFetchToken = 0;
 
-/**
- * Whether another project is open. The list and its poll stay with the open one:
- * neither the poll of the project before it nor a late answer takes them back.
- */
-function wasLeft(projectId: string): boolean {
-  const { activeProjectId } = useProjectStore.getState();
-  return activeProjectId !== null && activeProjectId !== projectId;
-}
-
 /** Base poll cadence (ms) — the steady-state interval between run polls. */
 const POLL_BASE_MS = 2000;
 /** Ceiling for the error backoff so a persistently-failing poll still retries. */
@@ -481,8 +472,9 @@ export const useRunStore = create<RunStore>((set, get) => {
   async function pollTick(projectId: string) {
     // Polling was stopped or re-targeted while this tick was queued — abandon it.
     if (get().pollingProjectId !== projectId) return;
-    if (pollInFlight) {
-      // A fetch is still running (slow response) — don't overlap; retry next tick.
+    // A fetch is still running (slow response) — don't overlap; retry next tick.
+    // Or another project is open: its error is no reason to slow this poll down.
+    if (pollInFlight || wasLeft(projectId)) {
       schedulePoll(projectId, POLL_BASE_MS);
       return;
     }
@@ -525,7 +517,7 @@ export const useRunStore = create<RunStore>((set, get) => {
         // Stale response: a newer fetch/switch superseded this one. Dropping it
         // stops a previous project's in-flight poll from clobbering the current
         // project's runs and re-targeting/killing its poller.
-        if (token !== runFetchToken) return;
+        if (token !== runFetchToken || wasLeft(projectId)) return;
         // Captured BEFORE the set() below overwrites it — this IS the previous
         // fetch's snapshot (or `[]` on the very first fetch of a poll session),
         // exactly what the Failed-transition toast diffs against.
@@ -563,7 +555,7 @@ export const useRunStore = create<RunStore>((set, get) => {
       } catch (err) {
         // A stale error (its fetch was superseded) must not overwrite the current
         // project's error state either — drop it.
-        if (token !== runFetchToken) return;
+        if (token !== runFetchToken || wasLeft(projectId)) return;
         // Gracefully handle 429 or other errors in polling. A 429 just means the
         // next poll tick will retry; the error surfaces via the store's `error`.
         set({ error: getErrorMessage(err), loading: false });
@@ -856,20 +848,21 @@ export const useRunStore = create<RunStore>((set, get) => {
         return;
       }
       // A different project is being polled — this is a project switch. Stop the
-      // old interval, drop the previous project's runs (so the new project never
-      // briefly shows stale rows), and bump the fetch token so any in-flight
-      // fetch for the old project is recognised as stale and can't re-land.
+      // old interval, and bump the fetch token so any in-flight fetch for the
+      // old project is recognised as stale and can't re-land.
       if (get().pollingIntervalId !== null) {
         get().stopPolling();
         runFetchToken++;
         lastRunsFetchProjectId = null;
-        set({ runs: [] });
       }
 
       pollConsecutiveErrors = 0;
+      // Another project's runs are never shown here, not even briefly. `loading`
+      // tells a list that is on its way from one without any runs.
+      const runs = get().runs.filter((r) => r.projectId === projectId);
+      set({ runs, loading: runs.length === 0 });
       // Initial fetch, tracked as in-flight so the first scheduled tick can't
       // fire a second overlapping request before it settles.
-      set({ loading: get().runs.length === 0 });
       pollInFlight = true;
       void get()
         .fetchRuns(projectId)
