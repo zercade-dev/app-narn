@@ -21,6 +21,7 @@ import type {
   ProjectTemplateConfig,
   RoutingRule,
   RoutingRuleGroup,
+  RunDetailPreviousValue,
   RunDetails,
   RunStatus,
   SourceReviewFinding,
@@ -251,9 +252,17 @@ export interface ScoredCandidate extends RelinkCandidate {
  * 'local' tenant); a cloud composition root injects a multi-tenant adapter
  * later.
  */
+/** The parts of an entry a write may change. The source text only comes from imports. */
+export type EntryPatch = Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>;
+
 export interface StringStore {
   load(projectId: string): Promise<StringEntry[]>;
   getById(projectId: string, id: string): Promise<StringEntry>;
+  /**
+   * Entries whose id begins with one of `prefixes`, in stored order. A prefix
+   * has at least 8 characters, not counting the `client:` of client script texts.
+   */
+  findByIdPrefix(projectId: string, prefixes: readonly string[]): Promise<StringEntry[]>;
   /**
    * The list-view read: every entry matching `filters`, in `seq` order, yielded
    * ONE AT A TIME so no caller is forced to hold the whole project in memory.
@@ -316,12 +325,25 @@ export interface StringStore {
   updateEntry(
     projectId: string,
     id: string,
-    partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>,
+    partial: EntryPatch,
     opts?: {
       recordManualEdits?: boolean | readonly string[];
       seedHistory?: Record<string, TranslationVersion[]>;
     },
   ): Promise<StringEntry>;
+  /**
+   * Writes many entries under one lock in one transaction, each with its own
+   * change. `decide` gets the entry as it is stored at that moment and returns
+   * what to change, or nothing to leave it alone. It can't wait for anything,
+   * because the whole project is locked meanwhile. Changes merge as in
+   * `updateEntry`. Unknown ids are skipped. Returns the entries written.
+   */
+  updateMany(
+    projectId: string,
+    ids: readonly string[],
+    decide: (current: StringEntry) => EntryPatch | undefined,
+    opts?: { recordManualEdits?: boolean },
+  ): Promise<StringEntry[]>;
   /**
    * Merges a single translation record into an entry's translations map,
    * atomically under the per-project write lock. When
@@ -363,6 +385,16 @@ export interface StringStore {
     targetLanguage: string,
     record: TranslationRecord | null,
   ): Promise<StringEntry>;
+  /**
+   * Puts back what a run replaced, in one transaction, but only where the
+   * stored text is still the one from that run and nobody has approved it.
+   * Returns how many texts were restored.
+   */
+  undoRun(
+    projectId: string,
+    runId: string,
+    previousValues: readonly RunDetailPreviousValue[],
+  ): Promise<number>;
   /**
    * Atomic read-modify-write of a SINGLE language's LQA verdict under the
    * per-project write lock: reads the entry inside the lock, computes `next =
