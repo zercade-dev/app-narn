@@ -51,6 +51,12 @@ catalogs:
     '@github/copilot-sdk':
       specifier: 1.0.34
       version: 1.0.34
+    '@modelcontextprotocol/node':
+      specifier: 2.1.3
+      version: 2.1.3
+    '@modelcontextprotocol/server':
+      specifier: 2.6.0
+      version: 2.6.0
     '@tailwindcss/vite':
       specifier: 4.3.5
       version: 4.3.5
@@ -514,6 +520,12 @@ importers:
 
   packages/server:
     dependencies:
+      '@modelcontextprotocol/node':
+        specifier: 'catalog:'
+        version: 2.1.3(@modelcontextprotocol/server@2.6.0)
+      '@modelcontextprotocol/server':
+        specifier: 'catalog:'
+        version: 2.6.0
       '@zercade-dev/narn-module-anthropic':
         specifier: workspace:*
         version: link:../../modules/anthropic
@@ -1077,6 +1089,12 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     deprecated: 'Deprecated: migrate to @microsoft/copilot-sdk. Migration docs: https://github.com/microsoft/copilot-sdk/blob/main/docs/v2-breaking-changes.md'
 
+  '@hono/node-server@2.1.13':
+    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      hono: ^4 || ^5.0.0-0
+
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
     engines: {node: '>=18.18.0'}
@@ -1227,6 +1245,24 @@ packages:
     resolution: {integrity: sha512-g9KC6VKQLe88Tjgeubk3yhu0CjtqSeRq4XjWFWxUq4rsP0/wfLUBoeISvG60HoPmhYQp+U7hVd8Ms+amOMHDvA==}
     cpu: [x64]
     os: [win32]
+
+  '@modelcontextprotocol/core@2.6.0':
+    resolution: {integrity: sha512-FQ6rdYfD52Nn+wQCUYi+QpHNvFfiBobEcWyUYsWCo4gbmwHoaDwaTTjRQccRW7d4MtfQgdG1JlNlkGh5OzR5bA==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/node@2.1.3':
+    resolution: {integrity: sha512-pihvu4sR2v/D2+oCBYDOFOu3ma0/yXjrDrmWaQV5JxC0WfJHjUDpRFUSCr1w18hH87VoMhwGjR341TxhYIdT5Q==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@modelcontextprotocol/server': ^2.6.0
+
+  '@modelcontextprotocol/server@2.6.0':
+    resolution: {integrity: sha512-pNAHpwuJ7EhB70XxG3EQOiRSe7/LMA70OaHzK38xnoUaSl/tVxTlqE2OR3fHDcwJsPyS6wNqLMlT4pvWiG7iFg==}
+    engines: {node: '>=20'}
+
+  '@opentelemetry/api@1.9.1':
+    resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
+    engines: {node: '>=8.0.0'}
 
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
@@ -2196,6 +2232,10 @@ packages:
 
   hermes-parser@0.25.1:
     resolution: {integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==}
+
+  hono@4.13.28:
+    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
+    engines: {node: '>=16.9.0'}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -3513,6 +3553,10 @@ snapshots:
       '@github/copilot-sdk-win32-x64': 1.0.34
     optional: true
 
+  '@hono/node-server@2.1.13(hono@4.13.28)':
+    dependencies:
+      hono: 4.13.28
+
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -3619,6 +3663,24 @@ snapshots:
 
   '@koromix/koffi-win32-x64@3.3.6':
     optional: true
+
+  '@modelcontextprotocol/core@2.6.0':
+    dependencies:
+      zod: 4.6.7
+
+  '@modelcontextprotocol/node@2.1.3(@modelcontextprotocol/server@2.6.0)':
+    dependencies:
+      '@hono/node-server': 2.1.13(hono@4.13.28)
+      '@modelcontextprotocol/server': 2.6.0
+      hono: 4.13.28
+
+  '@modelcontextprotocol/server@2.6.0':
+    dependencies:
+      '@modelcontextprotocol/core': 2.6.0
+      '@opentelemetry/api': 1.9.1
+      zod: 4.6.7
+
+  '@opentelemetry/api@1.9.1': {}
 
   '@oxc-project/types@0.163.0': {}
 
@@ -4560,6 +4622,8 @@ snapshots:
   hermes-parser@0.25.1:
     dependencies:
       hermes-estree: 0.25.1
+
+  hono@4.13.28: {}
 
   hookified@1.15.1: {}
 

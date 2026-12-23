@@ -432,8 +432,8 @@ pnpm install
 pnpm -r licenses list --prod       # add --json for machine-readable output
 ```
 
-Measured on 2026-12-22 on a linux-x64 host, that command reported **256** packages: 221
-MIT (among them `@github/copilot-sdk` and `@base-ui/react`), 15 Apache-2.0, 11 ISC, 6
+Measured on 2026-12-23 on a linux-x64 host, that command reported **262** packages: 223
+MIT (among them `@github/copilot-sdk` and `@base-ui/react`), 19 Apache-2.0, 11 ISC, 6
 OFL-1.1 — the six font families, see _Fonts_ — 1 BSD-2-Clause, 1 BSD-3-Clause, and 1
 `(AFL-2.1 OR BSD-3-Clause)`. Every package in that frame names an SPDX identifier. The two
 entries pnpm previously reported as `Unknown` were `@github/copilot` and the platform

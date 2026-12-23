@@ -31,6 +31,7 @@ import { freewayRouter } from './routes/freeway.js';
 import { lqaRouter } from './routes/lqa.js';
 import { tmRouter } from './routes/tm.js';
 import { notificationsRouter } from './routes/notifications.js';
+import { mountMcp } from './mcp/endpoint.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { identityMiddleware } from './middleware/session.js';
 import { requireUnlockedVault } from './middleware/require-vault.js';
@@ -92,6 +93,10 @@ app.use(
     allowedHeaders: ['Content-Type', 'Authorization'],
   }),
 );
+
+// Agents sign in with an API key, never with a cookie, and send no Origin. So
+// their endpoint comes before the cookie identity and the CSRF guard.
+mountMcp(app);
 
 // Session + CSRF run before body parsing: csrfGuard only reads headers/method
 // and identityMiddleware resolves identity (the local provider only reads the cookie header), so a cross-origin request

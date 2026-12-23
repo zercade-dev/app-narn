@@ -35,6 +35,8 @@
     "start:secure": "UP=\"$(node -p 'require(\"path\").join(require(\"os\").tmpdir(),\"translator-backup-uploads\")')\" && mkdir -p projects logs .cache \"$UP\" && node --permission --allow-fs-read=\"$PWD\" --allow-fs-read=\"$PWD/../../node_modules\" --allow-fs-read=\"$PWD/../shared\" --allow-fs-read=\"$PWD/../../modules\" --allow-fs-read=\"$PWD/../frontend/dist\" --allow-fs-write=\"$PWD/projects\" --allow-fs-write=\"$PWD/logs\" --allow-fs-write=\"$PWD/.cache\" --allow-fs-write=\"$PWD/.translator-vault.json*\" --allow-fs-write=\"$PWD/global-config.json*\" --allow-fs-read=\"$UP\" --allow-fs-write=\"$UP\" dist/src/index.js"
   },
   "dependencies": {
+    "@modelcontextprotocol/node": "catalog:",
+    "@modelcontextprotocol/server": "catalog:",
     "@zercade-dev/narn-module-anthropic": "workspace:*",
     "@zercade-dev/narn-module-copilot": "workspace:*",
     "@zercade-dev/narn-module-deepl": "workspace:*",
