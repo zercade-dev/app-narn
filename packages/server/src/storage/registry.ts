@@ -1,5 +1,6 @@
 import { getPool, TenantDb } from './pg/pool.js';
 import { PgBackupStore } from './pg-backup-store.js';
+import { PgApiKeyStore } from './pg-api-key-store.js';
 import { PgCollabRoutingStore } from './pg-collab-routing-store.js';
 import { PgDeviceVaultStore } from './pg-device-vault-store.js';
 import { PgFreewayLedgerStore } from './pg-freeway-ledger-store.js';
@@ -18,6 +19,7 @@ import { PgTranslationMemory } from './pg-translation-memory.js';
 // getGlobalConfigStore from here) resolves via live bindings without an order trap.
 import { moduleRegistry as defaultModuleRegistry } from '../modules/M6-module-registry.js';
 import type {
+  ApiKeyStore,
   BackupStore,
   CollabRoutingStore,
   DeviceVaultRecord,
@@ -48,6 +50,7 @@ let backupStore: BackupStore | undefined;
 let notificationStore: NotificationStore | undefined;
 let deviceVaultStore: DeviceVaultStore | undefined;
 let collabRoutingStore: CollabRoutingStore | undefined;
+let apiKeyStore: ApiKeyStore | undefined;
 let freewayLedgerStore: FreewayLedgerStore | undefined;
 
 export function getProjectStore(): ProjectStore {
@@ -161,6 +164,14 @@ export function setCollabRoutingStore(store: CollabRoutingStore): void {
   collabRoutingStore = store;
 }
 
+export function getApiKeyStore(): ApiKeyStore {
+  if (!apiKeyStore) apiKeyStore = new PgApiKeyStore(new TenantDb(getPool()));
+  return apiKeyStore;
+}
+export function setApiKeyStore(store: ApiKeyStore): void {
+  apiKeyStore = store;
+}
+
 export function getFreewayLedgerStore(): FreewayLedgerStore {
   if (!freewayLedgerStore) freewayLedgerStore = new PgFreewayLedgerStore(new TenantDb(getPool()));
   return freewayLedgerStore;
@@ -204,5 +215,6 @@ export function __resetStorageForTests(): void {
   notificationStore = undefined;
   deviceVaultStore = undefined;
   collabRoutingStore = undefined;
+  apiKeyStore = undefined;
   freewayLedgerStore = undefined;
 }

@@ -25,6 +25,9 @@ export type {
   ProjectMember,
   CollabRoutingConfig,
   CollabRoutingStore,
+  ApiKeyStore,
+  NewApiKey,
+  StoredApiKey,
   FreewayLedgerStore,
   FreewayUsageDelta,
   FreewayWindowRef,
@@ -35,6 +38,7 @@ export type {
 export { PgProjectStore } from './pg-project-store.js';
 export { PgTemplateStore } from './pg-template-store.js';
 export { PgCollabRoutingStore } from './pg-collab-routing-store.js';
+export { PgApiKeyStore } from './pg-api-key-store.js';
 export { PgFreewayLedgerStore } from './pg-freeway-ledger-store.js';
 export { PgGlobalConfigStore } from './pg-global-config-store.js';
 export { PgTranslationMemory } from './pg-translation-memory.js';
@@ -80,6 +84,8 @@ export {
   setDeviceVaultStore,
   getCollabRoutingStore,
   setCollabRoutingStore,
+  getApiKeyStore,
+  setApiKeyStore,
   getFreewayLedgerStore,
   setFreewayLedgerStore,
   // listDeviceVaultsForCurrentUser/deleteDeviceVaultForCurrentUser are the

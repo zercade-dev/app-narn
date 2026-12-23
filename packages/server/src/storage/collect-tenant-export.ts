@@ -4,6 +4,7 @@ import { runWithTenant } from './pg/tenant-context.js';
 // from the whitelisted `@zercade-dev/narn-server/storage`), and importing it
 // back here would create a circular import at module-eval time.
 import {
+  getApiKeyStore,
   getProjectStore,
   getStringStore,
   getRunStore,
@@ -70,6 +71,7 @@ export interface TenantExport {
   translationMemory: unknown[]; // TranslationMemory.list
   templates: unknown[]; // TemplateStore.listTemplates
   globalConfig: unknown; // GlobalConfigStore.load
+  apiKeys: unknown[]; // ApiKeyStore.list: names and dates, never a key or its hash
 }
 
 /**
@@ -195,10 +197,11 @@ export async function collectTenantExport(userId: string): Promise<TenantExport>
       projects.push({ project, strings, glossaries, runs });
     }
 
-    const [translationMemory, templates, globalConfig] = await Promise.all([
+    const [translationMemory, templates, globalConfig, apiKeys] = await Promise.all([
       getTranslationMemory().list(),
       getTemplateStore().listTemplates(),
       getGlobalConfigStore().load(),
+      getApiKeyStore().list(),
     ]);
 
     return {
@@ -208,6 +211,7 @@ export async function collectTenantExport(userId: string): Promise<TenantExport>
       translationMemory,
       templates,
       globalConfig,
+      apiKeys,
     };
   });
 }

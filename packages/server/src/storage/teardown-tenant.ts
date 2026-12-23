@@ -20,7 +20,7 @@ import { getPool, withTenantTransaction, type Queryable } from './pg/pool.js';
  *     `project_members`.
  *
  * This list IS the erase contract: every table with `enable row level security`
- * in `migrations.ts` must appear here (cross-checked: all 24 do). Do not treat
+ * in `migrations.ts` must appear here (cross-checked: all 25 do). Do not treat
  * that count as the guard — a hand-maintained number is exactly what let
  * `manual_edits`, `freeway_usage` and `freeway_buckets` sit unswept after
  * migrations 0026/0027. The guard derives the RLS table set from the live
@@ -56,6 +56,7 @@ const DELETE_ORDER: readonly string[] = [
   'policy_acceptances',
   'account_deletion_tokens',
   'notifications',
+  'api_keys',
   // Quota ledger + per-bucket cooldown/stats, both tenant_id-scoped. Deleting
   // them is inert for every other tenant and only "refunds" quota to an account
   // that no longer exists. The 0028 sweep never prunes the rpd/monthly cells,

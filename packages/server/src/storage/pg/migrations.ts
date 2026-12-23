@@ -1252,4 +1252,43 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
       `alter table module_instances force row level security`,
     ],
   },
+  {
+    // API keys let a person's own agent work on their projects. User-scoped
+    // like notifications (0017). Only the SHA-256 of the secret is stored.
+    //
+    // narn_api_key_by_id() answers "whose key is this" before any tenant is
+    // known, so it runs with the table owner's rights (as in 0021 and 0026). It
+    // returns at most the one row named by the id, and the hash in it is of no
+    // use without the secret.
+    name: '0034_api_keys',
+    statements: [
+      `create table if not exists api_keys (
+         id text primary key,
+         user_id text not null,
+         name text not null,
+         secret_hash text not null,
+         hint text not null,
+         permissions text[] not null,
+         project_ids text[],
+         created_at timestamptz not null default now(),
+         expires_at timestamptz not null,
+         last_used_at timestamptz
+       )`,
+      `create index if not exists api_keys_user on api_keys (user_id, created_at desc)`,
+      `alter table api_keys enable row level security`,
+      `alter table api_keys force row level security`,
+      `create policy tenant_isolation on api_keys using (
+         user_id = current_setting('app.user_id', true) and current_setting('app.user_id', true) <> ''
+       ) with check (
+         user_id = current_setting('app.user_id', true) and current_setting('app.user_id', true) <> ''
+       )`,
+      `grant select, insert, update, delete on api_keys to app_user`,
+      `create or replace function narn_api_key_by_id(key_id text) returns setof api_keys
+         language sql stable security definer set search_path = public as $$
+           select * from api_keys where id = key_id
+         $$`,
+      `revoke execute on function narn_api_key_by_id(text) from public`,
+      `grant execute on function narn_api_key_by_id(text) to app_user`,
+    ],
+  },
 ];

@@ -55,6 +55,20 @@ export {
   isAchievementSource,
 } from './achievement-sources.js';
 export { isExcludedFromAi } from './entry-exclusion.js';
+export type {
+  ApiKeyPermission,
+  ApiKeySummary,
+  CreateApiKeyRequest,
+  CreateApiKeyResponse,
+} from './types/api-keys.js';
+export {
+  API_KEY_DEFAULT_HOURS,
+  API_KEY_MAX_HOURS,
+  API_KEY_MIN_HOURS,
+  API_KEY_NAME_MAX_LENGTH,
+  API_KEY_PERMISSIONS,
+  MAX_ACTIVE_API_KEYS,
+} from './types/api-keys.js';
 export type { NarnKey, NarnKeyKind, ParseNarnKeyResult } from './narn-key.js';
 export {
   NARN_KEY_ID_LENGTH,

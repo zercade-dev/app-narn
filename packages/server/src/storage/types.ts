@@ -1,4 +1,6 @@
 import type {
+  ApiKeyPermission,
+  ApiKeySummary,
   CategorySuggestion,
   FreewayWindowKind,
   GlobalConfig,
@@ -849,6 +851,37 @@ export interface CollabRoutingStore {
   get(): Promise<CollabRoutingConfig | null>;
   /** Upsert the ambient tenant's config (whole-document replace). */
   save(config: CollabRoutingConfig): Promise<CollabRoutingConfig>;
+}
+
+/** What {@link ApiKeyStore.create} stores. The secret itself never gets here. */
+export interface NewApiKey {
+  id: string;
+  name: string;
+  secretHash: string;
+  hint: string;
+  permissions: ApiKeyPermission[];
+  projectIds: string[] | null;
+  expiresAt: Date;
+}
+
+/** A key as the sign-in check needs it. Never send this to a client. */
+export interface StoredApiKey extends ApiKeySummary {
+  userId: string;
+  secretHash: string;
+}
+
+/** Port: the API keys a person made for their agents. */
+export interface ApiKeyStore {
+  /** The ambient tenant's keys, newest first. Expired ones are included. */
+  list(): Promise<ApiKeySummary[]>;
+  /** Throws `ApiKeyLimitError` when the tenant has too many keys that still work. */
+  create(key: NewApiKey): Promise<ApiKeySummary>;
+  /** Deletes a key. `false` when the ambient tenant has no key with this id. */
+  revoke(id: string): Promise<boolean>;
+  /** Notes that the ambient tenant's key was used, at most once a minute. */
+  touch(id: string): Promise<void>;
+  /** Looks a key up across all tenants. Needs no ambient tenant. */
+  findForSignIn(id: string): Promise<StoredApiKey | null>;
 }
 
 /** Additive usage recorded for one dispatch attempt (all fields default 0). */
