@@ -2,3 +2,4 @@ The Translation AI review now shows what is really applied, also after you switc
 
 - Suggestions no longer show as "Applied" only because another project was open before.
 - Suggestions you have applied no longer count as pending, and "Apply all suggestions" is off when none is left.
+- Activity no longer gets stuck on the runs of the project you left when you switch during a run.

@@ -22,6 +22,7 @@ import {
   isRunActive,
 } from '../lib/run-kind.js';
 import { getErrorMessage } from '../lib/utils.js';
+import { useProjectStore } from './project-store.js';
 import { mutateThenRefresh, runAction } from './store-helpers.js';
 import { toast } from '../lib/toast.js';
 import i18n from '../i18n/index.js';
@@ -274,6 +275,15 @@ interface RunStore {
  */
 let runFetchToken = 0;
 
+/**
+ * Whether another project is open. The list and its poll stay with the open one:
+ * neither the poll of the project before it nor a late answer takes them back.
+ */
+function wasLeft(projectId: string): boolean {
+  const { activeProjectId } = useProjectStore.getState();
+  return activeProjectId !== null && activeProjectId !== projectId;
+}
+
 /** Base poll cadence (ms) — the steady-state interval between run polls. */
 const POLL_BASE_MS = 2000;
 /** Ceiling for the error backoff so a persistently-failing poll still retries. */
@@ -506,7 +516,7 @@ export const useRunStore = create<RunStore>((set, get) => {
     pollingProjectId: null,
 
     fetchRuns: async (projectId: string) => {
-      if (!projectId) return;
+      if (!projectId || wasLeft(projectId)) return;
       // Capture a token before the await; a project switch (or any newer fetch)
       // bumps it, so a late resolve here is recognised as stale and dropped.
       const token = ++runFetchToken;
@@ -838,6 +848,7 @@ export const useRunStore = create<RunStore>((set, get) => {
     },
 
     startPolling: (projectId: string) => {
+      if (wasLeft(projectId)) return;
       // A live interval already targeting this project needs no work: tearing it
       // down and re-arming on every call (several actions call startPolling right
       // after fetchRuns) just churns the timer and fires a redundant fetch.
