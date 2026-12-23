@@ -220,6 +220,8 @@ export interface StringQueryFilters {
   freewayBelowTarget?: boolean;
   /** Match entries with at least one translation produced by this run id. */
   runId?: string;
+  /** Match entries whose `updatedAt` is later than this (milliseconds). */
+  changedSince?: number;
 }
 
 /** One ranked relink candidate: a live (non-orphan) entry plus its source text. */

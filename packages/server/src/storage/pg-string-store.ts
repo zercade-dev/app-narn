@@ -269,9 +269,14 @@ export class PgStringStore implements StringStore {
     projectId: string,
     filters: StringQueryFilters,
   ): AsyncGenerator<StringEntry, void, undefined> {
+    // Compared as jsonb, which can order any two values: casting `updatedAt` to
+    // a number would fail the whole query over one row with an odd stamp.
     const { rows } = await this.db.query<{ data: string | undefined }>(
-      'select data::text as data from strings where project_id = $1 order by seq',
-      [projectId],
+      `select data::text as data from strings
+        where project_id = $1
+          and ($2::bigint is null or data->'updatedAt' > to_jsonb($2::bigint))
+        order by seq`,
+      [projectId, filters.changedSince ?? null],
     );
     for (const row of rows) {
       const raw = row.data;

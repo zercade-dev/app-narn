@@ -125,6 +125,11 @@ const listStringsQuerySchema = z.object({
   lqaFailed: booleanFlag,
   freewayBelowTarget: booleanFlag,
   runId: z.string().optional(),
+  // Milliseconds. Fifteen digits always fit the integer the store compares with.
+  changedSince: z
+    .string()
+    .regex(/^\d{1,15}$/)
+    .optional(),
 });
 
 // GET /api/projects/:id/strings
@@ -144,6 +149,7 @@ stringsRouter.get(
       lqaFailed,
       runId,
       freewayBelowTarget,
+      changedSince,
     } = req.query as z.infer<typeof listStringsQuerySchema>;
     const filters: StringQueryFilters = {
       category,
@@ -154,6 +160,7 @@ stringsRouter.get(
       lqaFailed: lqaFailed === 'true',
       freewayBelowTarget: freewayBelowTarget === 'true',
       runId,
+      changedSince: changedSince === undefined ? undefined : Number(changedSince),
     };
     const orphanIdSet = new Set(getOrphanIds(projectId));
     const store = getStringStore();
