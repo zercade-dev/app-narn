@@ -122,6 +122,7 @@ export const Cell = memo(function Cell({
         'relative py-1 px-3 text-sm leading-relaxed overflow-hidden text-ellipsis whitespace-nowrap shrink-0 select-none text-left',
         'focus:outline-none focus-visible:ring-1 focus-visible:ring-ring',
         getCellColorClass(empty, !!sticky),
+        sticky && 'self-stretch',
         selected && 'ring-1 ring-ring ring-inset',
         translationStatus === 'reviewed' && !empty && 'border-l-2 border-status-pass/60',
       )}
@@ -363,9 +364,10 @@ export const StringTableRow = memo(function StringTableRow({
         }
         data-testid="string-table-row"
       >
-        {/* Row selection checkbox */}
+        {/* Row selection checkbox. Like every sticky cell it is as high as the
+            row, or the texts that slide underneath show above and below it. */}
         <div
-          className="flex items-center justify-center shrink-0"
+          className="self-stretch flex items-center justify-center shrink-0"
           style={{
             width: checkboxColWidth,
             position: 'sticky',
@@ -390,7 +392,7 @@ export const StringTableRow = memo(function StringTableRow({
             wraps only when the affordances genuinely overflow the column
             (e.g. achievement rows with their inline edit controls). */}
         <div
-          className="py-1 px-3 shrink-0 flex flex-row items-center gap-1.5 flex-wrap overflow-hidden"
+          className="self-stretch py-1 px-3 shrink-0 flex flex-row items-center gap-1.5 flex-wrap overflow-hidden"
           style={{
             width: classificationColWidth,
             position: 'sticky',

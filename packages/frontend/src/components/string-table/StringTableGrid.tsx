@@ -83,7 +83,7 @@ export function StringTableGrid({
       >
         {/* Select-all checkbox */}
         <div
-          className="flex items-center justify-center shrink-0 bg-muted"
+          className="self-stretch flex items-center justify-center shrink-0 bg-muted"
           style={{ width: checkboxColWidth, position: 'sticky', left: 0, zIndex: 2 }}
         >
           <Checkbox
@@ -99,7 +99,7 @@ export function StringTableGrid({
 
         {/* CONFIG column header */}
         <div
-          className="px-3 flex items-center shrink-0 bg-muted"
+          className="self-stretch px-3 flex items-center shrink-0 bg-muted"
           style={{
             width: classificationColWidth,
             position: 'sticky',
@@ -110,8 +110,10 @@ export function StringTableGrid({
           <span className="font-semibold text-xs text-muted-foreground">{t('columns.config')}</span>
         </div>
 
+        {/* flex-wrap only makes content-center work: it keeps the one line in the
+            middle, where items-baseline alone would put it at the top. */}
         <div
-          className="px-3 flex items-baseline gap-1.5 shrink-0 bg-muted border-r border-border"
+          className="self-stretch px-3 flex flex-wrap content-center items-baseline gap-1.5 shrink-0 bg-muted border-r border-border"
           style={{
             width: sourceColWidth,
             position: 'sticky',

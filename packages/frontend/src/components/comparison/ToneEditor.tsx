@@ -173,7 +173,7 @@ export function ToneEditor({
       {preview ? (
         <>
           <Pencil className="size-3 shrink-0" aria-hidden="true" />
-          <span className="truncate italic">{truncated}</span>
+          <span className="truncate italic pr-1">{truncated}</span>
         </>
       ) : (
         <span>{t('compare.addTone')}</span>
