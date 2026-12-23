@@ -113,7 +113,7 @@
   "assignGlossary": "Asignar glosario",
   "toastAssigned": "Glosario asignado correctamente",
   "matchNoResults": "No se encontraron coincidencias.",
-  "disabled": "Desactivada",
+  "disabled": "Desactivado",
   "enable": "Habilitar",
   "disable": "Deshabilitar",
   "disabledBanner": "Este glosario está deshabilitado y no se utilizará durante la importación ni la traducción.",
