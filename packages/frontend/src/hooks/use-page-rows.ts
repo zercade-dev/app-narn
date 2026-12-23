@@ -1,19 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { StringEntry } from '@zercade-dev/narn-shared';
 import { orderByReviewSort, type EntryFilters } from '../lib/filter-entries.js';
-
-/**
- * Rows as a run left them, or as the load at its end brought them. Changed by
- * hand or loaded again, a row is another object, so nothing has to be taken out
- * of here.
- */
-const runResults = new WeakSet<StringEntry>();
-
-export const isRunResult = (row: StringEntry): boolean => runResults.has(row);
-
-export function markRunResults(rows: readonly StringEntry[]): void {
-  for (const row of rows) runResults.add(row);
-}
+import { isRunResult } from '../lib/run-results.js';
 
 interface PageRowsOptions {
   /** Every row of the project. */

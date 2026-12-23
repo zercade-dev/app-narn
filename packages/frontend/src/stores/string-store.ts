@@ -2,8 +2,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { LQAIssue, StringEntry, TranslationRecord } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../hooks/use-api.js';
-import { markRunResults } from '../hooks/use-page-rows.js';
 import { filterEntries, type EntryFilters } from '../lib/filter-entries.js';
+import { markRunResults } from '../lib/run-results.js';
 import { noteTranslations } from './onboarding-store.js';
 import { runAction } from './store-helpers.js';
 import { onStringSync, postStringSync, type StringSyncMessage } from './string-sync.js';
@@ -238,12 +238,13 @@ export const useStringStore = create<StringStoreState>()(
         const named = warnings.map(({ type, detail }) => ({ type, detail }));
         for (let i = 0; i < named.length; i += IGNORE_WARNINGS_CHUNK_SIZE) {
           const chunk = named.slice(i, i + IGNORE_WARNINGS_CHUNK_SIZE);
+          const before = get().entries.find((e) => e.id === id);
           const updated = await apiRequest<StringEntry>(
             `/projects/${projectId}/strings/${id}/ignored-warnings`,
             { method: 'PUT', body: JSON.stringify({ language, warnings: chunk, ignored }) },
           );
           set((s) => ({
-            entries: s.entries.map((e) => (e.id === id ? updated : e)),
+            entries: s.entries.map((e) => (e.id === id ? newest(e, updated, before) : e)),
           }));
           postStringSync({ v: 1, projectId, upserted: [updated] });
         }
