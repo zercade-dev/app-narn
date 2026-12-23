@@ -635,11 +635,13 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   const { invoke: invokeRetranslate } = useVaultRetryAction<{
     runId: string;
     total: number;
+    projectId: string;
     entryId: string;
     language: string;
   }>(
     ({ onRetry }) => {
       const { entry, language } = current!;
+      const target = { projectId, entryId: entry.id, language };
       return apiRequest<{ runId: string; total: number }>(`/projects/${projectId}/translate`, {
         method: 'POST',
         body: JSON.stringify({
@@ -648,11 +650,13 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
           reTranslate: true,
         }),
         vaultRetryKey: `${entry.id}:${language}`,
-        onVaultLockedRetry: (result) => onRetry({ ...result, entryId: entry.id, language }),
-      }).then((result) => ({ ...result, entryId: entry.id, language }));
+        onVaultLockedRetry: (result) => onRetry({ ...result, ...target }),
+      }).then((result) => ({ ...result, ...target }));
     },
     {
       onResult: (result) => {
+        // The list of the project that is open by now never holds this run.
+        if (result.projectId !== projectId) return;
         setRetranslateRun({
           runId: result.runId,
           entryId: result.entryId,

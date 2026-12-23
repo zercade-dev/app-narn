@@ -101,7 +101,7 @@ export function ComparisonTab({
   // run and resolver (the first cell would then spin forever and never pick
   // up its result).
   const [retranslateRuns, setRetranslateRuns] = useState<
-    ReadonlyMap<string, { runId: string; entryId: string; language: string }>
+    ReadonlyMap<string, { projectId: string; runId: string; entryId: string; language: string }>
   >(() => new Map());
   // Resolves `handleRetranslate`'s awaited completion promise for a given
   // cell key once that cell's run reaches a terminal status.
@@ -134,19 +134,22 @@ export function ComparisonTab({
       notifiedRetranslateKeysRef.current.add(key);
       finishedKeys.push(key);
 
-      void fetchEntry(projectId, target.entryId, { afterRun: true }).then(() => {
-        // Only flag the cell for review when the re-translation actually produced
-        // a new value — a cancelled or fully-failed run leaves the translation
-        // unchanged and should not mark it as needing review.
-        if (run.status === RunStatusCode.Completed && run.failed === 0) {
-          void bulkUpdate(
-            projectId,
-            [target.entryId],
-            { translations: { [target.language]: { needsReview: true } } },
-            { afterRun: true },
-          );
-        }
-      });
+      // The project that is open by now can have the same text under the same id.
+      if (target.projectId === projectId) {
+        void fetchEntry(projectId, target.entryId, { afterRun: true }).then(() => {
+          // Only flag the cell for review when the re-translation actually produced
+          // a new value — a cancelled or fully-failed run leaves the translation
+          // unchanged and should not mark it as needing review.
+          if (run.status === RunStatusCode.Completed && run.failed === 0) {
+            void bulkUpdate(
+              projectId,
+              [target.entryId],
+              { translations: { [target.language]: { needsReview: true } } },
+              { afterRun: true },
+            );
+          }
+        });
+      }
 
       retranslateResolversRef.current.get(key)?.();
       retranslateResolversRef.current.delete(key);
@@ -706,7 +709,7 @@ export function ComparisonTab({
         notifiedRetranslateKeysRef.current.delete(key);
         setRetranslateRuns((prev) => {
           const next = new Map(prev);
-          next.set(key, { runId: result.runId, entryId, language });
+          next.set(key, { projectId, runId: result.runId, entryId, language });
           return next;
         });
         void fetchRuns(projectId);
