@@ -279,6 +279,13 @@
     "deleteConfirmYes": "네, 삭제할게요",
     "cancel": "취소"
   },
+  "warnings": {
+    "ignore": "무시",
+    "ignoreAll": "전체 무시",
+    "unignore": "무시 해제",
+    "ignored": "무시됨",
+    "ignoredCount": "무시됨: {{count}}"
+  },
   "guide": {
     "groupSetup": "준비",
     "groupTranslate": "번역 작업",

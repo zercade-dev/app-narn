@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Problèmes les plus fréquents",
-    "description": "Nombre de problèmes par type, toutes langues confondues."
+    "description": "Nombre de problèmes par type, toutes langues confondues.",
+    "none": "Aucun problème en suspens."
   },
   "other": "Autres",
   "columns": {
@@ -58,7 +59,8 @@
     "placeholder-order": "Ordre des variables",
     "printf-escape-mismatch": "Échappement de pourcentage différent",
     "end-punctuation-mismatch": "Discordance de ponctuation finale",
-    "mask-mismatch": "Discordance de masque"
+    "mask-mismatch": "Discordance de masque",
+    "large-rewrite": "Réécriture importante"
   },
   "byLanguage": {
     "title": "Taux de réussite par langue",

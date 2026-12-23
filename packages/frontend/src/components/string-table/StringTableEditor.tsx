@@ -7,6 +7,7 @@ import { canWriteLanguage } from '@/lib/collab-locks';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { Button } from '@/components/ui/button';
+import { LqaIssueRows } from '../lqa/LqaIssueRows.js';
 import { Trash2 } from 'lucide-react';
 
 export type EditorSelection =
@@ -191,6 +192,15 @@ export function StringTableEditor({
         data-content
         data-testid="string-table-editor-textarea"
       />
+      {selection.column === 'translation' && (
+        // A long list scrolls, or it would push the table and the buttons below out of the
+        // window. The padding leaves room for focus rings, which a scrolling box cuts off.
+        <LqaIssueRows
+          entry={entry}
+          language={selection.language}
+          className="-m-1 max-h-40 overflow-y-auto p-1"
+        />
+      )}
       <div className="flex gap-2 justify-between">
         <div className="flex gap-2 items-center">
           {confirmDelete ? (

@@ -279,6 +279,13 @@
     "deleteConfirmYes": "确认删除",
     "cancel": "取消"
   },
+  "warnings": {
+    "ignore": "忽略",
+    "ignoreAll": "全部忽略",
+    "unignore": "取消忽略",
+    "ignored": "已忽略",
+    "ignoredCount": "已忽略：{{count}}"
+  },
   "guide": {
     "groupSetup": "项目准备",
     "groupTranslate": "翻译",

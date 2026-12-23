@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Häufigste Beanstandungen",
-    "description": "Anzahl je Beanstandungstyp über alle Sprachen hinweg."
+    "description": "Anzahl je Beanstandungstyp über alle Sprachen hinweg.",
+    "none": "Keine offenen Beanstandungen."
   },
   "other": "Sonstige",
   "columns": {
@@ -58,7 +59,8 @@
     "placeholder-order": "Platzhalter-Reihenfolge",
     "printf-escape-mismatch": "Prozent-Escape-Abweichung",
     "end-punctuation-mismatch": "Schlusszeichen-Abweichung",
-    "mask-mismatch": "Masken-Abweichung"
+    "mask-mismatch": "Masken-Abweichung",
+    "large-rewrite": "Stark umgeschrieben"
   },
   "byLanguage": {
     "title": "Bestehensquote nach Sprache",

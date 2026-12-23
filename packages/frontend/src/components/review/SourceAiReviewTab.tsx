@@ -5,6 +5,7 @@ import {
   type SourceReviewFindingType,
   type StringEntry,
   FREEWAY_MODULE_ID,
+  activeIssues,
 } from '@zercade-dev/narn-shared';
 import {
   Loader2,
@@ -946,13 +947,13 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
   );
 }
 
-/** Map of entryId → count of LQA issues across all target languages. */
+/** Map of entryId → count of open LQA issues across all target languages. */
 function lqaCountByEntry(entries: StringEntry[] | undefined): Record<string, number> {
   const map: Record<string, number> = {};
   for (const entry of entries ?? []) {
     let count = 0;
     for (const result of Object.values(entry.lqaResults ?? {})) {
-      count += result?.issues?.length ?? 0;
+      count += activeIssues(result?.issues).length;
     }
     if (count > 0) map[entry.id] = count;
   }

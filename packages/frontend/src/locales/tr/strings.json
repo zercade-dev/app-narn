@@ -284,6 +284,13 @@
     "deleteConfirmYes": "Evet, sil",
     "cancel": "İptal"
   },
+  "warnings": {
+    "ignore": "Yok say",
+    "ignoreAll": "Tümünü yok say",
+    "unignore": "Yeniden dahil et",
+    "ignored": "Yok sayıldı",
+    "ignoredCount": "Yok sayılan: {{count}}"
+  },
   "guide": {
     "groupSetup": "Kurulum",
     "groupTranslate": "Çeviri",

@@ -33,4 +33,7 @@ attivati nel pannello *Controlli LQA* della scheda **Configurazione**
 termini vietati, asserzioni regex e altro). I controlli **Bloccanti** fanno
 fallire il gate e possono attivare un tentativo automatico; i controlli
 **Avviso** vengono segnalati qui senza bloccare. Regola quali controlli
-vengono eseguiti, e la loro gravità, in Configurazione.
+vengono eseguiti, e la loro gravità, in Configurazione. Se un avviso non ha
+importanza per una singola traduzione, apri quella traduzione nella scheda
+**Traduzioni** e fai clic su **Ignora** accanto all'avviso; da quel momento
+non viene più conteggiato qui, e **Non ignorare più** lo ripristina.

@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Vấn đề thường gặp nhất",
-    "description": "Số lượng theo từng loại vấn đề, tính trên mọi ngôn ngữ."
+    "description": "Số lượng theo từng loại vấn đề, tính trên mọi ngôn ngữ.",
+    "none": "Không có vấn đề nào đang mở."
   },
   "other": "Khác",
   "columns": {
@@ -58,7 +59,8 @@
     "placeholder-order": "Thứ tự phần giữ chỗ",
     "printf-escape-mismatch": "Ký tự thoát phần trăm không khớp",
     "end-punctuation-mismatch": "Lệch dấu câu kết thúc",
-    "mask-mismatch": "Lệch phần che"
+    "mask-mismatch": "Lệch phần che",
+    "large-rewrite": "Viết lại nhiều"
   },
   "byLanguage": {
     "title": "Tỷ lệ đạt theo ngôn ngữ",

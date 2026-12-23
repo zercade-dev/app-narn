@@ -33,4 +33,7 @@ Anda aktifkan di panel *Pemeriksaan LQA* pada tab **Konfigurasi**
 terlarang, asersi regex, dan lainnya). Pemeriksaan **Memblokir** menggagalkan
 gerbang dan bisa memicu satu percobaan ulang otomatis; pemeriksaan
 **Peringatan** dilaporkan di sini tanpa memblokir. Sesuaikan pemeriksaan
-mana yang berjalan, dan tingkat keparahannya, di Konfigurasi.
+mana yang berjalan, dan tingkat keparahannya, di Konfigurasi. Jika sebuah
+peringatan tidak penting untuk satu terjemahan, buka terjemahan itu di tab
+**Terjemahan** dan klik **Abaikan** di samping peringatannya; peringatan itu
+lalu tidak lagi dihitung di sini, dan **Jangan abaikan** mengembalikannya.

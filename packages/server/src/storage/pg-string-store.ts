@@ -7,7 +7,7 @@ import type {
   TranslationRecord,
   TranslationVersion,
 } from '@zercade-dev/narn-shared';
-import { MAX_PREVIOUS_VERSIONS, entryCollection } from '@zercade-dev/narn-shared';
+import { MAX_PREVIOUS_VERSIONS, carryIgnored, entryCollection } from '@zercade-dev/narn-shared';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { EntryNotFoundError, StaleTranslationError } from '../types/errors.js';
 import type { Queryable } from './pg/pool.js';
@@ -147,6 +147,19 @@ function clearStaleLqaResults(
 }
 
 /**
+ * A new check run knows nothing about the warnings people ignored, so the ones
+ * ignored in the stored result stay ignored in the one that replaces it.
+ */
+function keepIgnoredWarnings(
+  stored: Record<string, LQAResult> | undefined,
+  fresh: Record<string, LQAResult>,
+): Record<string, LQAResult> {
+  return Object.fromEntries(
+    Object.entries(fresh).map(([lang, result]) => [lang, carryIgnored(stored?.[lang], result)]),
+  );
+}
+
+/**
  * Drop the removed legacy `contentType` field from older projects so it is not
  * carried in memory or re-persisted on the next write. Preserved verbatim from
  * M3.load (M3:86-88) — the `sources` origin labels now cover
@@ -269,9 +282,14 @@ export class PgStringStore implements StringStore {
     projectId: string,
     filters: StringQueryFilters,
   ): AsyncGenerator<StringEntry, void, undefined> {
+    // Compared as jsonb, which can order any two values: casting `updatedAt` to
+    // a number would fail the whole query over one row with an odd stamp.
     const { rows } = await this.db.query<{ data: string | undefined }>(
-      'select data::text as data from strings where project_id = $1 order by seq',
-      [projectId],
+      `select data::text as data from strings
+        where project_id = $1
+          and ($2::bigint is null or data->'updatedAt' > to_jsonb($2::bigint))
+        order by seq`,
+      [projectId, filters.changedSince ?? null],
     );
     for (const row of rows) {
       const raw = row.data;
@@ -389,7 +407,10 @@ export class PgStringStore implements StringStore {
           }
         }
         const mergedLqaResults = partial.lqaResults
-          ? { ...current.lqaResults, ...partial.lqaResults }
+          ? {
+              ...current.lqaResults,
+              ...keepIgnoredWarnings(current.lqaResults, partial.lqaResults),
+            }
           : current.lqaResults;
         // Drafts are written one language at a time by concurrent run batches.
         const mergedDrafts = partial.orphanAiDrafts
@@ -550,14 +571,14 @@ export class PgStringStore implements StringStore {
    * (or `undefined` when none exists), never a caller's pre-lock snapshot, so
    * a judge pass that appends its issues merges into the current gate result
    * rather than reverting a sibling/concurrent verdict written since the
-   * caller's batch snapshot was taken. Single-row, same lock as
-   * `setTranslation`.
+   * caller's batch snapshot was taken. Nothing is written when `fn` returns
+   * `undefined`. Single-row, same lock as `setTranslation`.
    */
   async mutateLqaResult(
     projectId: string,
     entryId: string,
     targetLanguage: string,
-    fn: (current: LQAResult | undefined) => LQAResult,
+    fn: (current: LQAResult | undefined) => LQAResult | undefined,
   ): Promise<StringEntry> {
     return this.writeLock.withLock(projectId, async () => {
       const current = await this.selectOne(projectId, entryId);
@@ -565,6 +586,7 @@ export class PgStringStore implements StringStore {
         throw new EntryNotFoundError(entryId);
       }
       const next = fn(current.lqaResults?.[targetLanguage]);
+      if (!next) return current;
       const updated: StringEntry = {
         ...current,
         lqaResults: { ...current.lqaResults, [targetLanguage]: next },

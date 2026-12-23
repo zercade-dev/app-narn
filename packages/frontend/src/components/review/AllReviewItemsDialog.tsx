@@ -16,7 +16,7 @@ import { RevealList } from './review-shared.js';
 import { itemKey, type ReviewItem } from './review-tab-types.js';
 
 /**
- * Scrollable overview of every pending item in the language under review —
+ * Scrollable overview of the pending items in the language under review —
  * source text beside its current translation — with a single Approve-all action
  * in the footer. A read-only quick view that complements the one-at-a-time card;
  * per-item approve/edit still happen in the main queue.
@@ -42,8 +42,8 @@ export function AllReviewItemsDialog({
   unchangedPassingCount: number;
   /** Approve only the unchanged-&-passing subset of `items`. */
   onApproveUnchangedPassing: () => void;
-  /** Focus the item at this queue index in the main reviewer (closes the dialog). */
-  onOpenDetails: (queueIndex: number) => void;
+  /** Focus this item in the main reviewer (closes the dialog). */
+  onOpenDetails: (item: ReviewItem) => void;
 }>) {
   const { t } = useTranslation('review');
   return (
@@ -104,11 +104,11 @@ export function AllReviewItemsDialog({
         <div className="max-h-[70vh] space-y-2 overflow-auto pr-1">
           <RevealList
             items={items}
-            renderItem={(item, i) => (
+            renderItem={(item) => (
               <AllReviewItemRow
                 key={itemKey(item.entry.id, item.language)}
                 item={item}
-                onOpenDetails={() => onOpenDetails(i)}
+                onOpenDetails={() => onOpenDetails(item)}
               />
             )}
             showMoreTestId="review-all-items-show-more"

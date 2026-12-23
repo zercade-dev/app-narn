@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AppShell } from './components/layout/AppShell.js';
 import { useVaultStore } from './stores/vault-store.js';
 import { startSessionKeepalive } from './lib/session-keepalive.js';
+import { startLiveEntries } from './stores/live-entries.js';
 import { useUrlSync } from './hooks/use-url-sync.js';
 
 export default function App() {
@@ -17,6 +18,8 @@ export default function App() {
     if (!cloudManaged) return;
     return startSessionKeepalive();
   }, [cloudManaged]);
+
+  useEffect(() => startLiveEntries(), []);
 
   return <AppShell />;
 }

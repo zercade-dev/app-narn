@@ -1,8 +1,9 @@
 import { create } from 'zustand';
-import { LogEntryPools, type LogPoolDropCounts } from '@zercade-dev/narn-shared';
+import { LogEntryPools, RunStatusCode, type LogPoolDropCounts } from '@zercade-dev/narn-shared';
 import { useRunStore, type RunProgressEvent } from './run-store.js';
 import { useVaultStore } from './vault-store.js';
 import { useNotificationStore } from './notification-store.js';
+import { followUnlistedRun } from './live-entries.js';
 import { apiRequest, apiDownload, ApiError } from '../hooks/use-api.js';
 
 export interface LogEntry {
@@ -105,31 +106,71 @@ function isDropCounts(value: unknown): value is LogPoolDropCounts {
 }
 
 /**
- * The two views of the log stream the string table and the comparison grid
- * need, folded here rather than in the components: `entries` gets a fresh array
+ * The views of the log stream the string table and the comparison grid need,
+ * folded here rather than in the components: `entries` gets a fresh array
  * reference on every flush — five a second for the length of a run — so a
  * component selecting it re-renders at that rate even when nothing it shows has
- * moved. Both are recomputed from the pooled entries on each flush and then
+ * moved. All are recomputed from the pooled entries on each flush and then
  * handed back BY IDENTITY when they describe the same state as before; that
  * identity is the whole point, since it is what decides whether a subscriber
  * re-renders.
  */
 
-/** `entryId:targetLanguage` — how both grids key a translatable cell. */
-function translationCellKey(entry: LogEntry): string {
-  return `${String(entry.metadata?.entryId)}:${String(entry.metadata?.targetLanguage)}`;
+/** A cell a run has begun to translate. */
+export interface TranslatingCell {
+  /** When the run began with it last; 0 when that line is gone from the log. */
+  readonly startedAt: number;
+  /** When the run reported it done: its text is stored by then. */
+  readonly doneAt?: number;
 }
 
-function deriveTranslatingCells(entries: LogEntry[]): Set<string> {
-  const inProgress = new Set<string>();
+/**
+ * The cells of each run, by run id and then by `entryId:targetLanguage`. Two
+ * runs can have the same one: a text has the same id in every project.
+ */
+export type TranslatingCells = ReadonlyMap<string, ReadonlyMap<string, TranslatingCell>>;
+
+/** The keys of the cells a log entry is about: one, or all that failed for the same reason. */
+function translationCellKeys({ metadata }: LogEntry): string[] {
+  const ids: unknown[] = Array.isArray(metadata?.entryIds)
+    ? metadata.entryIds
+    : [metadata?.entryId];
+  return ids.map((id) => `${String(id)}:${String(metadata?.targetLanguage)}`);
+}
+
+/**
+ * A run that breaks off says nothing more about the cells it had started, and
+ * can still log one that was on its way. When it is tried again it keeps its id
+ * and begins with `translation:queued`. The end of a complete run is not logged.
+ */
+function deriveTranslatingCells(entries: LogEntry[]): Map<string, Map<string, TranslatingCell>> {
+  const byRunId = new Map<string, Map<string, TranslatingCell>>();
+  const brokenOff = new Set<string>();
   for (const e of entries) {
-    if (e.message === 'translation:start') {
-      inProgress.add(translationCellKey(e));
-    } else if (e.message === 'translation:done' || e.message === 'translation:failed') {
-      inProgress.delete(translationCellKey(e));
+    const runId = String(e.metadata?.runId);
+    const status = e.metadata?.status;
+    if (e.message === 'translation:queued') {
+      brokenOff.delete(runId);
+    } else if (
+      e.message === 'translation:progress' &&
+      (status === RunStatusCode.Cancelled || status === RunStatusCode.Failed)
+    ) {
+      brokenOff.add(runId);
+      byRunId.delete(runId);
+    } else if (!brokenOff.has(runId)) {
+      const cells = byRunId.get(runId) ?? new Map<string, TranslatingCell>();
+      const keys = translationCellKeys(e);
+      if (e.message === 'translation:start') {
+        byRunId.set(runId, cells.set(keys[0], { startedAt: e.timestamp }));
+      } else if (e.message === 'translation:done') {
+        const startedAt = cells.get(keys[0])?.startedAt ?? 0;
+        byRunId.set(runId, cells.set(keys[0], { startedAt, doneAt: e.timestamp }));
+      } else if (e.message === 'translation:failed') {
+        for (const key of keys) cells.delete(key);
+      }
     }
   }
-  return inProgress;
+  return byRunId;
 }
 
 function deriveLatestProgress(entries: LogEntry[]): Map<string, RunProgressCounts> {
@@ -147,10 +188,17 @@ function deriveLatestProgress(entries: LogEntry[]): Map<string, RunProgressCount
   return byRunId;
 }
 
-/** Keeps `prev` when `next` holds exactly the same cells. */
-function stableCells(prev: ReadonlySet<string>, next: Set<string>): ReadonlySet<string> {
+/** Keeps `prev` when `next` says exactly the same about the same cells. */
+function stableCells(prev: TranslatingCells, next: TranslatingCells): TranslatingCells {
   if (prev.size !== next.size) return next;
-  for (const key of next) if (!prev.has(key)) return next;
+  for (const [runId, cells] of next) {
+    const before = prev.get(runId);
+    if (before?.size !== cells.size) return next;
+    for (const [key, { startedAt, doneAt }] of cells) {
+      const was = before.get(key);
+      if (was?.startedAt !== startedAt || was.doneAt !== doneAt) return next;
+    }
+  }
   return prev;
 }
 
@@ -181,16 +229,17 @@ function stableProgress(
 }
 
 /** Shared empties, so a cleared store hands subscribers back the references it started with. */
-const NO_TRANSLATING_CELLS: ReadonlySet<string> = new Set();
+const NO_TRANSLATING_CELLS: TranslatingCells = new Map();
 const NO_RUN_PROGRESS: ReadonlyMap<string, RunProgressCounts> = new Map();
 
 interface LoggerStoreState {
   entries: LogEntry[];
   /**
-   * Cells whose `translation:start` has not yet been answered by a
-   * `translation:done`/`translation:failed`.
+   * The cells that runs have started and not failed, a done one too: its row
+   * gets the text only with its next refresh. The log also holds runs that are
+   * over, `useFillingRuns` (live-entries.ts) says which ones still count.
    */
-  translatingCells: ReadonlySet<string>;
+  translatingCells: TranslatingCells;
   /** Newest `translation:progress` counters, per run id. */
   latestProgressByRunId: ReadonlyMap<string, RunProgressCounts>;
   /** Counts of entries evicted from each pool since the last `clear()`. */
@@ -325,12 +374,14 @@ export const useLoggerStore = create<LoggerStoreState>()((set, get) => {
       // reconciling source of truth; this just narrows the gap between ticks.
       // Mirrors the `log:entry` handler above: malformed data is swallowed
       // silently (no crash, no console spam), and an unknown runId is a no-op
-      // in applyProgressEvent itself (the next poll picks it up).
+      // in applyProgressEvent itself (followUnlistedRun loads the list for it
+      // when it belongs to the open project).
       es.addEventListener('run-progress', (event: MessageEvent) => {
         try {
           const progress = JSON.parse(event.data as string) as RunProgressEvent;
           useRunStore.getState().applyProgressEvent(progress);
           useNotificationStore.getState().onRunProgress(progress);
+          followUnlistedRun(progress);
         } catch {
           // ignore malformed SSE data
         }

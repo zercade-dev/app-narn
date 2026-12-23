@@ -79,6 +79,32 @@ export function hasRunDetails(run: RunStatus): boolean {
   return hasRunDetailsKind(run.kind);
 }
 
+export type FinishedRunStatus =
+  typeof RunStatusCode.Completed | typeof RunStatusCode.Failed | typeof RunStatusCode.Cancelled;
+
+/** Whether a run with this status has ended. A paused one has not, though it is not active either. */
+export function isFinishedRunStatus(status: unknown): status is FinishedRunStatus {
+  return (
+    status === RunStatusCode.Completed ||
+    status === RunStatusCode.Failed ||
+    status === RunStatusCode.Cancelled
+  );
+}
+
+/**
+ * Whether a run stands still because everything it still lacks waits for free
+ * quota, or for the person to accept another model. The same rule as the
+ * server's `isParkedForQuota`: a run paused by hand can have a part of it
+ * waiting while the rest is still on its way.
+ */
+export function isWaitingForQuota(run: RunStatus): boolean {
+  const waiting = run.waitingForQuota;
+  if (run.status !== RunStatusCode.Paused || !waiting) return false;
+  const parked = waiting.pairCount ?? waiting.pairs.length;
+  const corrections = run.pendingCorrectionCount ?? run.pendingCorrections?.length ?? 0;
+  return run.completed + run.failed + parked + corrections >= run.total;
+}
+
 /** Whether a run is still in flight (pending / queued / running). */
 export function isRunActive(run: RunStatus): boolean {
   return (

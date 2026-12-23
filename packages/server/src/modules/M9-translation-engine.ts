@@ -39,8 +39,10 @@ import {
   type RunDetailEntry,
   type RunDetailPreviousValue,
   type RunCharTotals,
+  carryIgnored,
   getLengthLimit,
   hasTooLongIssue,
+  ignoredIssues,
   resolveBatchGrouping,
   resolveEndpointType,
   unloadLocalModel,
@@ -248,6 +250,12 @@ interface LoggerLike {
   error(message: string, metadata?: Record<string, unknown>): void;
 }
 
+/** What a run reads from and writes to the string store. */
+type EngineStringStore = Pick<
+  StringStore,
+  'load' | 'getById' | 'updateEntry' | 'setTranslation' | 'setTranslationStatus' | 'mutateLqaResult'
+>;
+
 export interface TranslationEngineDeps {
   concurrency?: number;
   glossaryProvider?: GlossaryProvider;
@@ -260,10 +268,7 @@ export interface TranslationEngineDeps {
    */
   moduleRegistry?: Pick<ModuleRegistry, 'getModule' | 'createWithConfig'> &
     Partial<Pick<ModuleRegistry, 'getMetadata'>>;
-  stringStore?: Pick<
-    StringStore,
-    'load' | 'updateEntry' | 'setTranslation' | 'setTranslationStatus'
-  >;
+  stringStore?: EngineStringStore;
   projectStore?: Pick<ProjectStore, 'loadProject'>;
   runStore?: RunStore;
   globalConfigStore?: Pick<GlobalConfigStore, 'load'>;
@@ -1048,14 +1053,8 @@ export class TranslationEngine {
   // injection) is honored even by the module-level singleton — a bare
   // `?? getStringStore()` constructor default would capture the store at import
   // time and defeat the test seam.
-  private readonly _stringStore?: Pick<
-    StringStore,
-    'load' | 'updateEntry' | 'setTranslation' | 'setTranslationStatus'
-  >;
-  private get stringStore(): Pick<
-    StringStore,
-    'load' | 'updateEntry' | 'setTranslation' | 'setTranslationStatus'
-  > {
+  private readonly _stringStore?: EngineStringStore;
+  private get stringStore(): EngineStringStore {
     return this._stringStore ?? getStringStore();
   }
   // Resolve the project store lazily so a later setProjectStore() (e.g. per-test
@@ -6316,6 +6315,11 @@ export class TranslationEngine {
             targetLanguage: e.decision.targetLanguage,
             translatedText: tmRestored,
           };
+          const withIgnored = await this.storedWithIgnored(
+            projectId,
+            e.decision.entry,
+            e.decision.targetLanguage,
+          );
           // Gate BEFORE persisting: a rejected hit is demoted to a hint and
           // the entry joins the module batch.
           const tmLqaResult = await gateBatch(
@@ -6363,6 +6367,16 @@ export class TranslationEngine {
             targetLanguage: e.decision.targetLanguage,
             issues: tmLqaResult.issues.length,
           });
+          if (withIgnored) {
+            // The gate stored the verdict of a text that is not used. Give the
+            // text that stays its own one back, with the warnings ignored on it.
+            await this.stringStore.mutateLqaResult(
+              projectId,
+              e.decision.entry.id,
+              e.decision.targetLanguage,
+              () => withIgnored.lqaResult,
+            );
+          }
           tmLookup = {
             autoApply: null,
             hints: [
@@ -6620,6 +6634,11 @@ export class TranslationEngine {
           translatedText: restored,
           rawResponse: moduleResult.rawResponse,
         };
+        const withIgnored = await this.storedWithIgnored(
+          projectId,
+          e.decision.entry,
+          e.decision.targetLanguage,
+        );
         // The stale-result-after-cancel race: re-check abort/cancel before
         // persisting a batch entry's result. A cancel between dispatch and
         // this finalize frees the project slot and may have started the next
@@ -6680,6 +6699,7 @@ export class TranslationEngine {
             targetLanguage: e.decision.targetLanguage,
             previousText: moduleResult.translatedText,
             writtenText: restored,
+            ...(withIgnored && withIgnored.text !== restored ? { replaced: withIgnored } : {}),
             issues: deferCorrection.issues,
             moduleId: e.decision.moduleId,
             ...(e.decision.modelOverride ? { modelOverride: e.decision.modelOverride } : {}),
@@ -8147,6 +8167,15 @@ export class TranslationEngine {
         maskIssues,
         project,
       );
+      const { replaced } = item.record;
+      if (replaced?.text === restored) {
+        await this.stringStore.mutateLqaResult(
+          projectId,
+          entry.id,
+          targetLanguage,
+          (current) => current && carryIgnored(replaced.lqaResult, current),
+        );
+      }
       this.resolveCorrection(
         status,
         item.record,
@@ -8196,6 +8225,24 @@ export class TranslationEngine {
       });
       return { autoApply: null, hints: [] };
     }
+  }
+
+  /**
+   * The pair's stored text and check result when warnings on it are ignored.
+   * Storing another text drops that result, so a run that may come back to the
+   * same text has to remember it. Read again instead of taken from `entry`, or
+   * a warning somebody brought back since the run started would be ignored again.
+   */
+  private async storedWithIgnored(
+    projectId: string,
+    entry: StringEntry,
+    targetLanguage: string,
+  ): Promise<PendingCorrectionRecord['replaced']> {
+    if (ignoredIssues(entry.lqaResults?.[targetLanguage]?.issues).length === 0) return undefined;
+    const stored = await this.stringStore.getById(projectId, entry.id);
+    const text = stored.translations[targetLanguage]?.text;
+    const lqaResult = stored.lqaResults[targetLanguage];
+    return text !== undefined && lqaResult ? { text, lqaResult } : undefined;
   }
 
   private async persistResult(

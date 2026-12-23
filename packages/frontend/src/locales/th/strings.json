@@ -279,6 +279,13 @@
     "deleteConfirmYes": "ใช่ ลบเลย",
     "cancel": "ยกเลิก"
   },
+  "warnings": {
+    "ignore": "ละเว้น",
+    "ignoreAll": "ละเว้นทั้งหมด",
+    "unignore": "เลิกละเว้น",
+    "ignored": "ละเว้นแล้ว",
+    "ignoredCount": "ละเว้นแล้ว: {{count}}"
+  },
   "guide": {
     "groupSetup": "เริ่มต้นใช้งาน",
     "groupTranslate": "แปล",

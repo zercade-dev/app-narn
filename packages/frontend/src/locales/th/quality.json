@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "ปัญหาที่พบบ่อยที่สุด",
-    "description": "จำนวนตามชนิดของปัญหาในทุกภาษา"
+    "description": "จำนวนตามชนิดของปัญหาในทุกภาษา",
+    "none": "ไม่มีปัญหาที่ค้างอยู่"
   },
   "other": "อื่น ๆ",
   "columns": {
@@ -58,7 +59,8 @@
     "placeholder-order": "ลำดับตัวแทนค่า",
     "printf-escape-mismatch": "escape เปอร์เซ็นต์ไม่ตรงกัน",
     "end-punctuation-mismatch": "เครื่องหมายวรรคตอนท้ายไม่ตรงกัน",
-    "mask-mismatch": "มาสก์ไม่ตรงกัน"
+    "mask-mismatch": "มาสก์ไม่ตรงกัน",
+    "large-rewrite": "มีการเขียนใหม่จำนวนมาก"
   },
   "byLanguage": {
     "title": "อัตราผ่านตามภาษา",

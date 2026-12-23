@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Problemas más comunes",
-    "description": "Recuento de tipos de problemas en todos los idiomas."
+    "description": "Recuento de tipos de problemas en todos los idiomas.",
+    "none": "No hay problemas pendientes."
   },
   "other": "Otros",
   "columns": {
@@ -58,7 +59,8 @@
     "placeholder-order": "Orden de marcadores",
     "printf-escape-mismatch": "Escape de porcentaje distinto",
     "end-punctuation-mismatch": "Discrepancia de puntuación final",
-    "mask-mismatch": "Discrepancia de máscara"
+    "mask-mismatch": "Discrepancia de máscara",
+    "large-rewrite": "Reescritura extensa"
   },
   "byLanguage": {
     "title": "Tasa de aprobación por idioma",

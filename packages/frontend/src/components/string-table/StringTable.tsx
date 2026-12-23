@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
 import { errorMessage } from '@/lib/utils';
 import { RunStatusCode } from '@zercade-dev/narn-shared';
-import { isRunActive } from '@/lib/run-kind';
 import { apiRequest, ApiError } from '../../hooks/use-api.js';
+import { usePageRows } from '../../hooks/use-page-rows.js';
 import { usePersistentState } from '../../hooks/use-persistent-state.js';
+import { useStartedRun } from '../../hooks/use-started-run.js';
 import { useVaultRetryAction } from '../../hooks/use-vault-retry-action.js';
 import { useNoRouteDialog } from '../../hooks/use-no-route-dialog.js';
 import { useGlossaryGenAccept } from '../../hooks/use-glossary-gen-accept.js';
@@ -15,6 +16,7 @@ import { writableSubset } from '@/lib/collab-locks';
 import { useStringStore } from '../../stores/string-store.js';
 import { useSelectionStore } from '../../stores/selection-store.js';
 import { useLoggerStore } from '../../stores/logger-store.js';
+import { useFillingRuns } from '../../stores/live-entries.js';
 import { useRunStore, type ReviewOrderMeta } from '../../stores/run-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { navigateOrOffer, useEffectiveFilters } from '../../lib/mode-gating.js';
@@ -108,16 +110,15 @@ export function StringTable() {
   const setFilter = useStringStore((s) => s.setFilter);
   const updateEntry = useStringStore((s) => s.updateEntry);
   const bulkUpdate = useStringStore((s) => s.bulkUpdate);
-  const loading = useStringStore((s) => s.loading);
   const loadedProjectId = useStringStore((s) => s.loadedProjectId);
   const fetchError = useStringStore((s) => s.error);
   const visibleLanguages = filters.visibleLanguages;
-  // Cells with a translation in flight, folded from the log stream in
-  // logger-store: subscribing to that membership keeps this grid out of the
+  // Cells with a translation in flight or just done, folded from the log stream
+  // in logger-store: subscribing to that membership keeps this grid out of the
   // 200ms log flush, which replaces the whole `entries` array every time.
   const translatingCells = useLoggerStore((s) => s.translatingCells);
+  const fillingRuns = useFillingRuns((s) => s.runIds);
 
-  const [page, setPage] = useState(1);
   // Persisted as a JSON number (matching the prior `String(pageSize)` writes,
   // which round-trip through JSON unchanged); the validate guards a malformed
   // entry to the default instead of yielding a NaN page size.
@@ -158,7 +159,7 @@ export function StringTable() {
   // dry-run preview endpoint when the dialog opens. ≥2 enables the
   // "run one local model at a time" toggle.
   const [batchLocalModelCount, setBatchLocalModelCount] = useState(0);
-  const [batchRunId, setBatchRunId] = useState<string | null>(null);
+  const [batchRunId, setBatchRunId] = useStartedRun('strings', activeProjectId);
   // Carries the resolved project id + JSON request body from `handleBatchTranslate`
   // (where the project id is guaranteed non-null) to the vault-retry hook's `run`
   // / `onResult`; pinned immediately before `invoke` so the post-unlock retry and
@@ -193,8 +194,8 @@ export function StringTable() {
     },
     {
       onResult: (result) => {
-        setBatchRunId(result.runId);
         const projectId = batchRequestRef.current?.projectId;
+        setBatchRunId(result.runId, projectId);
         if (projectId) void fetchRuns(projectId); // immediate fetch; polling starts via effect
       },
       onError: (err) => {
@@ -207,7 +208,6 @@ export function StringTable() {
   );
 
   const startPolling = useRunStore((s) => s.startPolling);
-  const stopPolling = useRunStore((s) => s.stopPolling);
   // Similarity pre-sort (computes reviewSortIndex). Lives here because the sort
   // feature's scope is the multi-language text + comparison tabs.
   const computeReviewOrder = useRunStore((s) => s.computeReviewOrder);
@@ -383,11 +383,22 @@ export function StringTable() {
     return sortByRegistry(rawColumns.filter((c) => c !== srcLang));
   }, [visibleLanguages, activeLanguages, srcLang]);
 
-  const totalPages = Math.max(1, Math.ceil(entries.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const pageEntries = entries.slice((safePage - 1) * pageSize, safePage * pageSize);
+  // What the reader chose to see. Not the order: changing it does not go back to
+  // page 1.
+  const viewKey = useMemo(
+    () => JSON.stringify([activeProjectId, pageSize, { ...filters, orderMode: undefined }]),
+    [activeProjectId, pageSize, filters],
+  );
+  // The page can hold rows that are no longer in `entries`: see usePageRows.
+  const { pageEntries, page, totalPages, setPage, showRow } = usePageRows({
+    all: allEntries,
+    matching: entries,
+    orderMode: filters.orderMode,
+    viewKey,
+    pageSize,
+  });
 
-  const pageIds = pageEntries.map((e) => e.id);
+  const pageIds = pageEntries.map((e) => e.id).filter((id) => visibleIds.has(id));
   const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
   const somePageSelected = pageIds.some((id) => selectedIds.has(id));
   const allFilteredSelected = entries.length > 0 && entries.every((e) => selectedIds.has(e.id));
@@ -496,61 +507,30 @@ export function StringTable() {
     if (staleIds.length > 0) setPageSelected(staleIds, false);
   }
 
-  // Reset to page 1 during render when filters or page size change
-  const [prevPageReset, setPrevPageReset] = useState({ entriesLength: entries.length, pageSize });
-  if (prevPageReset.entriesLength !== entries.length || prevPageReset.pageSize !== pageSize) {
-    setPrevPageReset({ entriesLength: entries.length, pageSize });
-    setPage(1);
-  }
-  // An entry to keep on screen (the guide's quick test): open its page, on
-  // arrival and again whenever the list or the page size changes. Paging by
-  // hand in between is left alone.
+  // An entry to keep on screen (the guide's quick test): open its page when it
+  // is in the list, and again when the view changes. Paging by hand in between
+  // is left alone.
   const revealEntryId = useStringStore((s) => s.revealEntryId) ?? null;
-  const [revealed, setRevealed] = useState<{
-    id: string | null;
-    entriesLength: number;
-    pageSize: number;
-  }>({ id: null, entriesLength: -1, pageSize });
-  if (
-    revealEntryId !== null &&
-    (revealed.id !== revealEntryId ||
-      revealed.entriesLength !== entries.length ||
-      revealed.pageSize !== pageSize)
-  ) {
-    setRevealed({ id: revealEntryId, entriesLength: entries.length, pageSize });
-    const at = entries.findIndex((e) => e.id === revealEntryId);
-    if (at >= 0) setPage(Math.floor(at / pageSize) + 1);
-  } else if (revealEntryId === null && revealed.id !== null) {
-    // Released: the same entry asked for again later is shown again.
-    setRevealed({ id: null, entriesLength: -1, pageSize });
+  const revealId = revealEntryId !== null && visibleIds.has(revealEntryId) ? revealEntryId : null;
+  const revealKey = revealId === null ? null : `${revealId} ${viewKey}`;
+  const [revealedKey, setRevealedKey] = useState<string | null>(null);
+  if (revealedKey !== revealKey) {
+    setRevealedKey(revealKey);
+    if (revealId !== null) showRow(revealId);
   }
 
-  // Start/stop polling while a batch run is in-flight. The shared poller is a
-  // SINGLE global interval (see run-store.ts), so an unconditional `stopPolling()`
-  // here would freeze another engine's live run observation (e.g. a category-gen
-  // or glossary-gen run started from a different tab) if it's still in flight
-  // when this batch's tracking effect tears down. This is a minimal, local
-  // guard — not a true ref-count on the store itself (that would need a
-  // run-store change, out of scope here) — that checks the run list for any
-  // OTHER still-active run before stopping, so this cleanup only stops the
-  // poller when nothing else needs it.
+  // Poll while a batch run is in flight. No cleanup on purpose: the poll is
+  // shared, it keeps the rows of every other view up to date as well, and
+  // `fetchRuns` ends it once no run is active (run-store.ts).
   useEffect(() => {
-    if (!batchRunId || !activeProjectId) return;
-    startPolling(activeProjectId);
-    return () => {
-      const stillNeeded = useRunStore
-        .getState()
-        .runs.some((r) => r.runId !== batchRunId && isRunActive(r));
-      if (!stillNeeded) stopPolling();
-    };
-  }, [batchRunId, activeProjectId, startPolling, stopPolling]);
+    if (batchRunId && activeProjectId) startPolling(activeProjectId);
+  }, [batchRunId, activeProjectId, startPolling]);
 
   // Capture batch run completion during render and notify once. Clearing
   // batchRunId detaches `latestRun`, so the hook's captured snapshot is what
   // onComplete reads.
   const onBatchComplete = (c: RunCompletion) => {
     setBatchRunId(null);
-    if (activeProjectId) void fetchEntries(activeProjectId);
     if (c.failed > 0) {
       toast.warning(tBatch('runCompletedWithErrors', { completed: c.completed, failed: c.failed }));
     } else if (c.status === RunStatusCode.Completed) {
@@ -563,12 +543,11 @@ export function StringTable() {
     return <NoProjectEmptyState message={t('empty.noProject')} />;
   }
 
-  // Show a placeholder until this project's entries have arrived. This covers
-  // both the in-flight fetch (`loading`) and the first paint before the fetch
-  // effect has even fired (`loadedProjectId` still pointing elsewhere), which
-  // previously flashed the "no strings" empty state. A failed fetch falls
+  // Show a placeholder until this project's entries have arrived for the first
+  // time. A later reload keeps the table mounted: a placeholder there would lose
+  // the scroll position, the filters and the open editor. A failed fetch falls
   // through so the user is not stuck on a skeleton.
-  if (!fetchError && (loading || loadedProjectId !== activeProjectId)) {
+  if (!fetchError && loadedProjectId !== activeProjectId) {
     return (
       <div
         className="flex flex-col gap-3 p-8"
@@ -587,10 +566,6 @@ export function StringTable() {
 
   const handleSelectAll = (checked: boolean) => {
     setPageSelected(pageIds, checked);
-  };
-
-  const handleToggleRow = (id: string) => {
-    toggleSelected(id);
   };
 
   // Closes the "Bulk Operation" popover and resets ALL of its sub-panel state,
@@ -911,7 +886,7 @@ export function StringTable() {
           orderMeta={orderMeta}
           pageSize={pageSize}
           onPageSizeChange={(n) => setPageSize(n)}
-          safePage={safePage}
+          safePage={page}
           totalPages={totalPages}
           setPage={setPage}
         />
@@ -929,18 +904,20 @@ export function StringTable() {
         allPageSelected={allPageSelected}
         somePageSelected={somePageSelected}
         onSelectAll={handleSelectAll}
-        isEmpty={entries.length === 0}
+        isEmpty={pageEntries.length === 0}
         pageEntries={pageEntries}
         selection={selection}
         onSelect={setSelection}
         selectedIds={selectedIds}
-        onToggleRow={handleToggleRow}
+        onToggleRow={toggleSelected}
         translatingCells={translatingCells}
+        fillingRuns={fillingRuns}
         glossarySummaries={glossarySummaries}
       />
 
-      {/* Bulk action bar */}
-      {visibleSelectedIds.size > 0 && (
+      {/* Bulk action bar. Kept while its run is going: the rows it fills can all
+          leave the filter, and Cancel must not go with them. */}
+      {(visibleSelectedIds.size > 0 || latestRun?.projectId === activeProjectId) && (
         <StringTableBulkBar
           isCollaborator={isCollaborator}
           visibleSelectedCount={visibleSelectedIds.size}
@@ -948,7 +925,7 @@ export function StringTable() {
           allPageSelected={allPageSelected}
           allFilteredSelected={allFilteredSelected}
           entriesLength={entries.length}
-          pageEntriesLength={pageEntries.length}
+          pageEntriesLength={pageIds.length}
           onSelectAllFiltered={handleSelectAllFiltered}
           bulkOpOpen={bulkOpOpen}
           setBulkOpOpen={setBulkOpOpen}

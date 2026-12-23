@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "最常見的問題",
-    "description": "所有語言的問題類型計數。"
+    "description": "所有語言的問題類型計數。",
+    "none": "沒有未解決的問題。"
   },
   "other": "其他",
   "columns": {
@@ -58,7 +59,8 @@
     "placeholder-order": "佔位符順序",
     "printf-escape-mismatch": "百分號逸出不符",
     "end-punctuation-mismatch": "結尾標點不符",
-    "mask-mismatch": "遮罩不符"
+    "mask-mismatch": "遮罩不符",
+    "large-rewrite": "大幅改寫"
   },
   "byLanguage": {
     "title": "各語言通過率",

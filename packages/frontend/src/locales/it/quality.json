@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Anomalie più comuni",
-    "description": "Conteggi per tipo di anomalia in tutte le lingue."
+    "description": "Conteggi per tipo di anomalia in tutte le lingue.",
+    "none": "Nessuna anomalia aperta."
   },
   "other": "Altro",
   "columns": {
@@ -58,7 +59,8 @@
     "placeholder-order": "Ordine dei segnaposto",
     "printf-escape-mismatch": "Escape di percentuale non corrispondente",
     "end-punctuation-mismatch": "Punteggiatura finale non corrispondente",
-    "mask-mismatch": "Maschere non corrispondenti"
+    "mask-mismatch": "Maschere non corrispondenti",
+    "large-rewrite": "Riscrittura estesa"
   },
   "byLanguage": {
     "title": "Tasso di superamento per lingua",

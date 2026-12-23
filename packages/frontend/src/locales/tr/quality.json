@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "En sık görülen sorunlar",
-    "description": "Tüm dillerdeki sorun türü sayıları."
+    "description": "Tüm dillerdeki sorun türü sayıları.",
+    "none": "Açık sorun yok."
   },
   "other": "Diğer",
   "columns": {
@@ -58,7 +59,8 @@
     "placeholder-order": "Yer tutucu sırası",
     "printf-escape-mismatch": "Yüzde kaçışı uyuşmazlığı",
     "end-punctuation-mismatch": "Bitiş noktalaması uyuşmazlığı",
-    "mask-mismatch": "Maske uyuşmazlığı"
+    "mask-mismatch": "Maske uyuşmazlığı",
+    "large-rewrite": "Kapsamlı yeniden yazım"
   },
   "byLanguage": {
     "title": "Dile göre geçme oranı",

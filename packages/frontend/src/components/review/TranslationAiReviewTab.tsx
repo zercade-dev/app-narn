@@ -5,7 +5,6 @@ import {
   type Glossary,
   type JudgeVerdictRecord,
   type JudgeLogEntry,
-  type JudgeIssueType,
   type RunStatus,
   type StringEntry,
   type TranslationRecord,
@@ -38,6 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { issueName } from '@/lib/lqa';
 import { cn, errorMessage } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { ApiError } from '../../hooks/use-api.js';
@@ -68,12 +68,26 @@ import {
 } from './review-shared.js';
 import { RunLogsPanel } from './RunLogsPanel.js';
 
+/** Stands in for the store's rows while they still belong to another project. */
+const NO_ENTRIES: StringEntry[] = [];
+
 /** The string store's `updateEntry` action, threaded into the shared apply path. */
 type UpdateEntryFn = (
   projectId: string,
   id: string,
   partial: Partial<StringEntry>,
 ) => Promise<void>;
+
+/**
+ * True once the verdict's suggestion is what is actually stored, whatever text
+ * the verdict was made for.
+ */
+function isApplied(verdict: JudgeVerdictRecord, entry: StringEntry | undefined): boolean {
+  return (
+    verdict.suggestion !== undefined &&
+    verdict.suggestion === entry?.translations[verdict.targetLanguage]?.text
+  );
+}
 
 /**
  * Adopt a verdict's suggested rewrite as the stored translation — the shared
@@ -129,18 +143,6 @@ function glossaryHintsFor(entry: StringEntry | undefined, glossaries: Glossary[]
   if (!entry) return [];
   return computeGlossaryHints(entry.sourceText, glossaries, entry.assignedGlossaryIds ?? []);
 }
-
-const ISSUE_TYPE_KEY: Record<JudgeIssueType, string> = {
-  accuracy: 'runs.judgeIssueAccuracy',
-  fluency: 'runs.judgeIssueFluency',
-  terminology: 'runs.judgeIssueTerminology',
-  tone: 'runs.judgeIssueTone',
-  mistranslation: 'runs.judgeIssueMistranslation',
-  typo: 'runs.judgeIssueTypo',
-  grammar: 'runs.judgeIssueGrammar',
-  clarity: 'runs.judgeIssueClarity',
-  unsafe: 'runs.judgeIssueUnsafe',
-};
 
 /**
  * One verdict card: score/verdict badges, source and current translation side
@@ -222,9 +224,7 @@ function JudgeVerdictCard({
   const showDiff =
     v.suggestion !== undefined && reviewedText !== undefined && effectiveView === 'diff';
 
-  // "Applied" tracks the live stored translation, not the reviewed snapshot:
-  // the button is done only once the suggestion is what's actually stored.
-  const applied = v.suggestion !== undefined && v.suggestion === liveText;
+  const applied = isApplied(v, entry);
 
   const { run: applySuggestion, busy: applying } = useAsyncAction(
     async () => {
@@ -362,7 +362,7 @@ function JudgeVerdictCard({
               key={`${issue.type}-${i}`}
               className={issueClass}
             >
-              <span className="font-medium">{t(ISSUE_TYPE_KEY[issue.type])}:</span>{' '}
+              <span className="font-medium">{issueName(`judge-${issue.type}`, t)}:</span>{' '}
               {/* The judge detail is no longer capped server-side; render it in
                   full, collapsing very long explanations behind a show-more
                   toggle rather than letting one dominate the card. */}
@@ -529,18 +529,18 @@ function JudgeContextPanel({
 }>) {
   const { t: tr } = useTranslation('review');
 
-  const { issues: lqaIssues, showOverflow, overflowRatio } = deriveLqaState(entry, targetLanguage);
+  const { issues, ignored, showOverflow } = deriveLqaState(entry, targetLanguage);
+  const hasLqa = issues.length > 0 || ignored.length > 0 || showOverflow;
 
-  if (lqaIssues.length === 0 && !showOverflow && glossaryHints.length === 0) return null;
+  if (!hasLqa && glossaryHints.length === 0) return null;
 
   return (
     <div className="space-y-3" data-testid="judge-context">
       <LqaIssueList
-        issues={lqaIssues}
-        showOverflow={showOverflow}
-        overflowRatio={overflowRatio}
+        entry={entry}
+        language={targetLanguage}
         headingClassName="text-[10px]"
-        listClassName="space-y-1 text-[11px]"
+        listClassName="text-[11px]"
         headingTag="h4"
         testId="judge-lqa-issues"
       />
@@ -615,9 +615,7 @@ function JudgeVerdictDetail({
 
   // Apply the focused verdict's suggestion (shared with the per-card button and
   // the 'a' keyboard shortcut). Guarded against already-applied / no-suggestion.
-  const liveText = current && currentEntry?.translations[current.targetLanguage]?.text;
-  const applied =
-    current !== undefined && current.suggestion !== undefined && current.suggestion === liveText;
+  const applied = current !== undefined && isApplied(current, currentEntry);
   const applyCurrent = useCallback(async () => {
     if (!current || current.suggestion === undefined) return;
     try {
@@ -746,14 +744,21 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
   const { t } = useTranslation('strings');
   const { t: tr } = useTranslation('review');
 
-  const runs = useRunStore((s) => s.runs);
+  // After a switch the store keeps the other project's runs until the new list is there.
+  const allRuns = useRunStore((s) => s.runs);
+  const runs = useMemo(
+    () => allRuns.filter((r) => r.projectId === projectId),
+    [allRuns, projectId],
+  );
   const fetchRuns = useRunStore((s) => s.fetchRuns);
   const fetchVerdicts = useRunStore((s) => s.fetchVerdicts);
   const fetchJudgeLogs = useRunStore((s) => s.fetchJudgeLogs);
   const judgeRun = useRunStore((s) => s.judgeRun);
   const cancelRun = useRunStore((s) => s.cancelRun);
 
-  const entries = useStringStore((s) => s.entries);
+  const loadedProjectId = useStringStore((s) => s.loadedProjectId);
+  const entries = useStringStore((s) => (s.loadedProjectId === projectId ? s.entries : NO_ENTRIES));
+  const fetchError = useStringStore((s) => s.error);
   const fetchEntries = useStringStore((s) => s.fetchEntries);
   const updateEntry = useStringStore((s) => s.updateEntry);
 
@@ -915,6 +920,11 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
     if (projectId) void fetchRuns(projectId);
   }, [projectId, fetchRuns]);
 
+  // The verdicts carry no source text and are compared with the live rows.
+  useEffect(() => {
+    if (loadedProjectId !== projectId) void fetchEntries(projectId);
+  }, [loadedProjectId, projectId, fetchEntries]);
+
   // Lazily fetch the focused run's verdicts (and verbose log), caching the
   // result. A fetch issued while the run was still active is re-issued once it
   // settles (keyed by the run's active state) so the completed verdicts replace
@@ -927,9 +937,6 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
     const cacheKey = `${runId}:${focusedActive ? 'active' : 'done'}`;
     if (requestedRef.current.has(cacheKey)) return;
     requestedRef.current.add(cacheKey);
-    // Source text is resolved from the entries store; load it once if this tab
-    // was opened directly without the strings view ever populating it.
-    if (entries.length === 0) void fetchEntries(projectId);
     fetchVerdicts(projectId, runId)
       .then((verdicts) => setVerdictsByRun((prev) => ({ ...prev, [runId]: verdicts })))
       .catch(() => setVerdictsByRun((prev) => ({ ...prev, [runId]: [] })));
@@ -938,25 +945,19 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
     fetchJudgeLogs(projectId, runId)
       .then((logs) => setLogsByRun((prev) => ({ ...prev, [runId]: logs })))
       .catch(() => setLogsByRun((prev) => ({ ...prev, [runId]: [] })));
-  }, [
-    effectiveRunId,
-    focusedActive,
-    entries.length,
-    fetchEntries,
-    fetchVerdicts,
-    fetchJudgeLogs,
-    projectId,
-  ]);
+  }, [effectiveRunId, focusedActive, fetchVerdicts, fetchJudgeLogs, projectId]);
 
-  // The focused run is loading until its verdicts land in the cache.
-  const detailLoading = effectiveRunId !== null && verdictsByRun[effectiveRunId] === undefined;
+  // The focused run is loading until its verdicts land in the cache and the
+  // project's rows are there to go with them (a failed load falls through).
+  const detailLoading =
+    effectiveRunId !== null &&
+    (verdictsByRun[effectiveRunId] === undefined || (!fetchError && loadedProjectId !== projectId));
 
-  // The focused run's verdicts, worst-scoring first (mirrors the detail nav),
-  // and the subset that carries an applicable suggestion.
+  // The focused run's verdicts, worst-scoring first (mirrors the detail nav).
   const focusedVerdicts = useMemo(() => {
-    const list = effectiveRunId !== null ? (verdictsByRun[effectiveRunId] ?? []) : [];
+    const list = effectiveRunId !== null && !detailLoading ? verdictsByRun[effectiveRunId] : [];
     return [...list].sort((a, b) => a.score - b.score);
-  }, [effectiveRunId, verdictsByRun]);
+  }, [effectiveRunId, detailLoading, verdictsByRun]);
   // The review queue shows only "interesting" verdicts — those with a finding or
   // an applicable suggestion. Clean passes (no issues, no suggestion) are
   // omitted from the detail nav, the counts, and the all-findings list; the
@@ -965,7 +966,9 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
     () => focusedVerdicts.filter((v) => v.issues.length > 0 || v.suggestion !== undefined),
     [focusedVerdicts],
   );
-  const verdictsWithSuggestions = reviewableVerdicts.filter((v) => v.suggestion !== undefined);
+  const pendingSuggestions = reviewableVerdicts.filter(
+    (v) => v.suggestion !== undefined && !isApplied(v, entriesById.get(v.entryId)),
+  );
 
   // Splice a freshly generated suggestion into the cached verdicts so the card
   // re-renders with it (and it then counts as a pending suggestion). Matched by
@@ -995,22 +998,18 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
   const goNext = () =>
     setVerdictIndex((i) => Math.min(i + 1, Math.max(reviewableVerdicts.length - 1, 0)));
 
-  // Apply/approve every listed suggestion in one pass. Sequential to keep the
+  // Apply/approve every pending suggestion in one pass. Sequential to keep the
   // per-project write lock contention-free; failures are counted and surfaced
   // rather than aborting the batch. The verdict cache need not be reflected back
-  // — the cards re-derive "applied" from the live store. Suggestions already
-  // equal to the live translation are skipped, so the count reflects real
-  // changes and no redundant writes are issued.
+  // — the cards re-derive "applied" from the live store.
   const approveAll = async () => {
-    if (verdictsWithSuggestions.length === 0 || approvingAll) return;
+    if (pendingSuggestions.length === 0 || approvingAll) return;
     setApprovingAll(true);
     let applied = 0;
     let failed = 0;
-    for (const v of verdictsWithSuggestions) {
-      const entry = entriesById.get(v.entryId);
-      // Skip suggestions that are already the stored translation.
-      if (entry?.translations[v.targetLanguage]?.text === v.suggestion) continue;
+    for (const v of pendingSuggestions) {
       try {
+        const entry = entriesById.get(v.entryId);
         const did = await applyJudgeSuggestion(v, entry, projectId, updateEntry);
         if (did) applied += 1;
       } catch {
@@ -1172,7 +1171,7 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
                   data-testid="translation-ai-review-view-all"
                 >
                   <ListChecks className="size-4" aria-hidden />
-                  {t('runs.judgeViewAll', { count: verdictsWithSuggestions.length })}
+                  {t('runs.judgeViewAll', { count: pendingSuggestions.length })}
                 </Button>
               )}
             </div>
@@ -1206,7 +1205,7 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
       )}
 
       {/* Quick-view: every verdict at once, with a one-shot "Approve all" that
-          applies every listed suggestion. */}
+          applies every pending suggestion. */}
       <Dialog open={allFindingsOpen} onOpenChange={setAllFindingsOpen}>
         <DialogContent className="max-w-3xl" data-testid="translation-ai-review-all-findings">
           <DialogHeader>
@@ -1221,13 +1220,13 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
             <span className="text-xs text-muted-foreground">
               {t('runs.judgeAllFindingsCount', {
                 total: reviewableVerdicts.length,
-                withSuggestions: verdictsWithSuggestions.length,
+                withSuggestions: pendingSuggestions.length,
               })}
             </span>
             <Button
               size="sm"
               onClick={() => void approveAll()}
-              disabled={approvingAll || verdictsWithSuggestions.length === 0}
+              disabled={approvingAll || pendingSuggestions.length === 0}
               data-testid="translation-ai-review-approve-all"
             >
               {approvingAll ? (

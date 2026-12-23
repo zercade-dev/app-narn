@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "最常见的问题",
-    "description": "所有语言的问题类型计数。"
+    "description": "所有语言的问题类型计数。",
+    "none": "没有未解决的问题。"
   },
   "other": "其他",
   "columns": {
@@ -58,7 +59,8 @@
     "placeholder-order": "占位符顺序",
     "printf-escape-mismatch": "百分号转义不一致",
     "end-punctuation-mismatch": "句末标点不一致",
-    "mask-mismatch": "掩码不一致"
+    "mask-mismatch": "掩码不一致",
+    "large-rewrite": "大幅改写"
   },
   "byLanguage": {
     "title": "按语言的通过率",

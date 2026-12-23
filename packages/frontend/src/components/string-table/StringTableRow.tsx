@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TriangleAlert, Check, CircleAlert, EyeOff, Loader2, Sparkles, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isBlockingIssue } from '@/lib/lqa';
+import { isBlockingIssue, issueName, splitIssues } from '@/lib/lqa';
 import { PixelIcon } from '@/components/ui/pixel-icon';
 import type { LQAIssue, StringEntry, GlossarySummary } from '@zercade-dev/narn-shared';
 import {
@@ -12,6 +12,7 @@ import {
   getSourceLabel,
 } from '@zercade-dev/narn-shared';
 import { Badge } from '@/components/ui/badge';
+import { TEXT_ARRIVAL_CLASS, useTextArrival } from '../../hooks/use-text-arrival.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -33,8 +34,9 @@ interface StringTableRowProps {
   selection: CellSelection | null;
   onSelect: (selection: CellSelection) => void;
   isSelected: boolean;
-  onToggleSelect: () => void;
-  translatingCells?: ReadonlySet<string>;
+  onToggleSelect: (entryId: string) => void;
+  /** The languages whose cell shows a circle, separated by commas. */
+  translatingLanguages?: string;
   glossarySummaries?: GlossarySummary[];
 }
 
@@ -46,13 +48,17 @@ function getCellColorClass(empty: boolean | undefined, isSticky: boolean): strin
 
 interface CellProps {
   text: string;
+  /** True for a text typed by hand: it does not fade in. */
+  typed?: boolean;
   width: number;
   empty?: boolean;
   selected: boolean;
   onSelect: () => void;
   testId?: string;
   sticky?: { left: number; borderRight?: boolean };
+  /** The open issues. Ignored warnings only appear as a number in the tooltip. */
   lqaIssues?: LQAIssue[];
+  lqaIgnoredCount?: number;
   showLqaBadge?: boolean;
   translationStatus?: 'translated' | 'reviewed' | null;
   isTranslating?: boolean;
@@ -78,6 +84,7 @@ interface CellProps {
  */
 export const Cell = memo(function Cell({
   text,
+  typed = false,
   width,
   empty,
   selected,
@@ -85,6 +92,7 @@ export const Cell = memo(function Cell({
   testId,
   sticky,
   lqaIssues,
+  lqaIgnoredCount = 0,
   showLqaBadge,
   translationStatus,
   isTranslating,
@@ -93,6 +101,7 @@ export const Cell = memo(function Cell({
   grow,
 }: CellProps) {
   const { t } = useTranslation('strings');
+  const arrival = useTextArrival(text, typed);
   const issues = lqaIssues ?? [];
   const hasBlocking = issues.some(isBlockingIssue);
   // Warning-only results (overflow, forbidden terms, …) share the
@@ -113,6 +122,7 @@ export const Cell = memo(function Cell({
         'relative py-1 px-3 text-sm leading-relaxed overflow-hidden text-ellipsis whitespace-nowrap shrink-0 select-none text-left',
         'focus:outline-none focus-visible:ring-1 focus-visible:ring-ring',
         getCellColorClass(empty, !!sticky),
+        sticky && 'self-stretch',
         selected && 'ring-1 ring-ring ring-inset',
         translationStatus === 'reviewed' && !empty && 'border-l-2 border-status-pass/60',
       )}
@@ -132,7 +142,13 @@ export const Cell = memo(function Cell({
       data-testid={testId}
       data-selected={selected ? 'true' : undefined}
     >
-      {empty ? '—' : <span data-content>{text}</span>}
+      {empty ? (
+        '—'
+      ) : (
+        <span key={arrival} className={arrival ? TEXT_ARRIVAL_CLASS : undefined} data-content>
+          {text}
+        </span>
+      )}
       {typeof freewayTier === 'number' && !empty && (
         <Tooltip>
           <TooltipTrigger
@@ -219,7 +235,11 @@ export const Cell = memo(function Cell({
               )}
             </span>
           </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs text-xs" data-testid="lqa-issue-popover">
+          <TooltipContent
+            side="top"
+            className="max-w-xs flex-col items-start gap-1 text-xs"
+            data-testid="lqa-issue-popover"
+          >
             {issues.length === 0 ? (
               <span>{t('row.lqaPassed')}</span>
             ) : (
@@ -236,7 +256,7 @@ export const Cell = memo(function Cell({
                             : 'text-status-warn',
                       )}
                     >
-                      {issue.type}:
+                      {issueName(issue.type, t)}:
                     </span>
                     <span data-content data-testid="lqa-issue-detail">
                       {issue.detail}
@@ -244,6 +264,9 @@ export const Cell = memo(function Cell({
                   </li>
                 ))}
               </ul>
+            )}
+            {lqaIgnoredCount > 0 && (
+              <span>{t('warnings.ignoredCount', { count: lqaIgnoredCount })}</span>
             )}
           </TooltipContent>
         </Tooltip>
@@ -268,7 +291,7 @@ export const StringTableRow = memo(function StringTableRow({
   onSelect,
   isSelected,
   onToggleSelect,
-  translatingCells,
+  translatingLanguages = '',
   glossarySummaries = [],
 }: StringTableRowProps) {
   const isSourceSelected = selection?.entryId === entry.id && selection.column === 'source';
@@ -298,16 +321,10 @@ export const StringTableRow = memo(function StringTableRow({
     () => ({ left: checkboxColWidth + classificationColWidth, borderRight: true }),
     [checkboxColWidth, classificationColWidth],
   );
-  const visibleIssuesByLang = useMemo(() => {
-    const result: Record<string, LQAIssue[] | undefined> = {};
-    for (const lang of languages) {
-      const issues = entry.lqaResults[lang]?.issues;
-      result[lang] = entry.ignoreOverflow
-        ? (issues ?? []).filter((i) => i.type !== 'overflow')
-        : issues;
-    }
-    return result;
-  }, [entry, languages]);
+  const issuesByLang = useMemo(
+    () => Object.fromEntries(languages.map((lang) => [lang, splitIssues(entry, lang)])),
+    [entry, languages],
+  );
 
   // True when this entry originates from an "Achievement" source (in any of the
   // reference languages) — drives both the highlighted source chip and the
@@ -347,9 +364,10 @@ export const StringTableRow = memo(function StringTableRow({
         }
         data-testid="string-table-row"
       >
-        {/* Row selection checkbox */}
+        {/* Row selection checkbox. Like every sticky cell it is as high as the
+            row, or the texts that slide underneath show above and below it. */}
         <div
-          className="flex items-center justify-center shrink-0"
+          className="self-stretch flex items-center justify-center shrink-0"
           style={{
             width: checkboxColWidth,
             position: 'sticky',
@@ -362,7 +380,7 @@ export const StringTableRow = memo(function StringTableRow({
           <input
             type="checkbox"
             checked={isSelected}
-            onChange={onToggleSelect}
+            onChange={() => onToggleSelect(entry.id)}
             aria-label={t('table.selectRowAria')}
             className="cursor-pointer"
             data-testid="string-table-row-checkbox"
@@ -374,7 +392,7 @@ export const StringTableRow = memo(function StringTableRow({
             wraps only when the affordances genuinely overflow the column
             (e.g. achievement rows with their inline edit controls). */}
         <div
-          className="py-1 px-3 shrink-0 flex flex-row items-center gap-1.5 flex-wrap overflow-hidden"
+          className="self-stretch py-1 px-3 shrink-0 flex flex-row items-center gap-1.5 flex-wrap overflow-hidden"
           style={{
             width: classificationColWidth,
             position: 'sticky',
@@ -640,17 +658,19 @@ export const StringTableRow = memo(function StringTableRow({
             <Cell
               key={lang}
               text={rec?.text ?? ''}
+              typed={rec?.moduleId === 'manual'}
               width={colWidth}
               empty={!rec?.text}
               selected={isSelected}
               onSelect={selectTranslationByLang.get(lang)!}
               testId={`string-table-cell-${lang}`}
-              lqaIssues={visibleIssuesByLang[lang]}
+              lqaIssues={issuesByLang[lang].open}
+              lqaIgnoredCount={issuesByLang[lang].ignored.length}
               showLqaBadge={!!rec?.text && !!lqa}
               translationStatus={
                 rec?.text ? (rec.status === 'reviewed' ? 'reviewed' : 'translated') : null
               }
-              isTranslating={translatingCells?.has(`${entry.id}:${lang}`)}
+              isTranslating={translatingLanguages.split(',').includes(lang)}
               isTmHit={rec?.moduleId === TM_MODULE_ID}
               freewayTier={rec?.freewayTier}
               grow

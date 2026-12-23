@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState, useCallback, type KeyboardEvent } from 'react';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, Pencil, RefreshCw, Trash2, Undo2, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  EyeOff,
+  Pencil,
+  RefreshCw,
+  Trash2,
+  Undo2,
+  X,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isBlockingIssue } from '@/lib/lqa';
+import { isBlockingIssue, splitIssues } from '@/lib/lqa';
 import {
   VAULT_LOCKED_EVENT,
   VAULT_RETRY_FINISHED_EVENT,
@@ -13,9 +22,12 @@ import {
   type VaultRetryStartedDetail,
 } from '@/lib/vault-events';
 import type { LQAIssue, StringEntry, TagNode } from '@zercade-dev/narn-shared';
+import { LqaIssueRows } from '../lqa/LqaIssueRows.js';
 import { RichRenderer } from './RichRenderer.js';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { originLabel } from '@/lib/translation-origin';
+import { TEXT_ARRIVAL_CLASS, useTextArrival } from '../../hooks/use-text-arrival.js';
 
 export interface ComparisonCellProps {
   entry: StringEntry;
@@ -40,7 +52,7 @@ export interface ComparisonCellProps {
 
 /**
  * Returns the comparison row `offset` steps away from `currentRow` in document
- * order. Rows are NOT DOM siblings: ComparisonGrid wraps every row in its own
+ * order. Rows are NOT DOM siblings: ComparisonRow wraps each of them in its own
  * ContextMenuTrigger element (a real div even with `display: contents`), so
  * `nextElementSibling`/`previousElementSibling` never reach the adjacent row —
  * enumerate the rows inside the grid body and step by index instead.
@@ -74,6 +86,95 @@ function issueLabel(issue: LQAIssue): string {
   if (issue.type === 'mask-mismatch') return `mask: ${issue.detail}`;
   if (issue.type === 'overflow') return 'overflow';
   return issue.type;
+}
+
+// For React the chips and their popover sit inside the cell, so without this a
+// click or key meant for them would act on the cell too ("c" clears its text),
+// and a long touch would open the menu of the row.
+const stopPropagation = (e: React.SyntheticEvent): void => e.stopPropagation();
+
+/**
+ * A chip per open issue, or one muted chip when only ignored warnings are left.
+ * They open the list of issues.
+ */
+function CellIssues({
+  entry,
+  language,
+  readOnly,
+}: Readonly<{
+  entry: StringEntry;
+  language: string;
+  readOnly: boolean;
+}>): React.JSX.Element | null {
+  const { t } = useTranslation('strings');
+  const { open, ignored } = splitIssues(entry, language);
+  if (open.length === 0 && ignored.length === 0) return null;
+  const label =
+    open.length > 0
+      ? t('row.lqaIssues', { count: open.length })
+      : t('warnings.ignoredCount', { count: ignored.length });
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            className="flex flex-col gap-0.5 px-1 py-1 shrink-0 border-r border-border/50 hover:bg-muted transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none"
+            onDoubleClick={stopPropagation}
+            onKeyDown={stopPropagation}
+            aria-label={label}
+            data-testid={`comparison-cell-lqa-${language}`}
+          />
+        }
+      >
+        {open.map((issue, i) => (
+          <Tooltip key={i}>
+            <TooltipTrigger
+              render={<span />}
+              aria-label={issueLabel(issue)}
+              className={cn(
+                'inline-flex items-center justify-center rounded p-0.5',
+                issueChipClass(issue),
+              )}
+            >
+              {issueIcon(issue)}
+            </TooltipTrigger>
+            <TooltipContent side="right" className="max-w-xs text-xs">
+              <span className="font-semibold">{issueLabel(issue)}</span>
+              {issue.detail && (
+                <span className="ml-1 opacity-80" data-content>
+                  {issue.detail}
+                </span>
+              )}
+            </TooltipContent>
+          </Tooltip>
+        ))}
+        {open.length === 0 && (
+          <Tooltip>
+            <TooltipTrigger
+              render={<span />}
+              className="inline-flex items-center justify-center rounded p-0.5 bg-muted text-muted-foreground"
+            >
+              <EyeOff className="size-4" aria-hidden="true" />
+            </TooltipTrigger>
+            <TooltipContent side="right">{label}</TooltipContent>
+          </Tooltip>
+        )}
+      </PopoverTrigger>
+      <PopoverContent
+        className="max-h-[min(60vh,var(--available-height))] w-fit max-w-sm overflow-y-auto p-2"
+        aria-label={label}
+        onClick={stopPropagation}
+        onDoubleClick={stopPropagation}
+        onKeyDown={stopPropagation}
+        onContextMenu={stopPropagation}
+        onTouchStart={stopPropagation}
+      >
+        <LqaIssueRows entry={entry} language={language} readOnly={readOnly} />
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 interface CellActionsProps {
@@ -269,8 +370,6 @@ export function ComparisonCell({
   const text = record?.text ?? '';
   const moduleId = record?.moduleId ?? '';
   const status = record?.status;
-  const lqa = entry.lqaResults[language];
-  const issues = lqa?.issues ?? [];
   const hasHistory = (record?.previousVersions?.length ?? 0) > 0;
 
   const [editing, setEditing] = useState(false);
@@ -278,6 +377,11 @@ export function ComparisonCell({
   const [retranslating, setRetranslating] = useState(false);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const vaultRetryIdRef = useRef<string | null>(null);
+  // What the open editor started from. A running translation can change `text`
+  // under it, and an untouched draft must not overwrite the new translation.
+  const openedTextRef = useRef(text);
+  // Closing the editor draws the text again, which is no reason to fade it in.
+  const arrival = useTextArrival(text, moduleId === 'manual', `${language} ${editing}`);
 
   // Auto-size the textarea height to its content whenever the draft or editing
   // state changes.
@@ -352,13 +456,14 @@ export function ComparisonCell({
   }, [retranslateKey]);
 
   const enterEdit = (): void => {
+    openedTextRef.current = text;
     setDraft(text);
     setEditing(true);
   };
 
   const commit = async (): Promise<void> => {
     setEditing(false);
-    if (draft !== text) {
+    if (draft !== openedTextRef.current) {
       await onSave(entry.id, language, draft);
     }
   };
@@ -488,35 +593,7 @@ export function ComparisonCell({
       data-language={language}
     >
       {/* Left: LQA chips */}
-      {issues.length > 0 && (
-        <div
-          className="flex flex-col gap-0.5 px-1 py-1 shrink-0 border-r border-border/50"
-          data-testid={`comparison-cell-lqa-${language}`}
-        >
-          {issues.map((issue, i) => (
-            <Tooltip key={i}>
-              <TooltipTrigger
-                render={<span />}
-                aria-label={issueLabel(issue)}
-                className={cn(
-                  'inline-flex items-center justify-center rounded p-0.5 cursor-help',
-                  issueChipClass(issue),
-                )}
-              >
-                {issueIcon(issue)}
-              </TooltipTrigger>
-              <TooltipContent side="right" className="max-w-xs text-xs">
-                <span className="font-semibold">{issueLabel(issue)}</span>
-                {issue.detail && (
-                  <span className="ml-1 opacity-80" data-content>
-                    {issue.detail}
-                  </span>
-                )}
-              </TooltipContent>
-            </Tooltip>
-          ))}
-        </div>
-      )}
+      <CellIssues entry={entry} language={language} readOnly={readOnly} />
 
       {/* Right: content + footer */}
       <div className="flex flex-col gap-1 flex-1 min-w-0 px-2 py-1">
@@ -533,7 +610,14 @@ export function ComparisonCell({
             aria-label={t('compare.cellEditAria', { language })}
           />
         ) : (
-          <div className="whitespace-pre-wrap break-words leading-relaxed" data-content>
+          <div
+            key={arrival}
+            className={cn(
+              'whitespace-pre-wrap break-words leading-relaxed',
+              arrival > 0 && TEXT_ARRIVAL_CLASS,
+            )}
+            data-content
+          >
             {displayContent}
           </div>
         )}

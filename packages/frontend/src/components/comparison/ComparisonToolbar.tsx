@@ -60,6 +60,8 @@ interface ComparisonToolbarProps {
   readonly bulkTranslateProgress: BulkTranslateProgress | null;
   readonly onBulkTranslateCancel: () => void;
   readonly onOpenTranslateDialog: () => void;
+  /** Whether any row is ticked, also one that is not among the rows any more. */
+  readonly hasSelection: boolean;
   readonly effectiveSelectionSize: number;
   readonly onSelectAllRows: () => void;
   readonly onClearSelection: () => void;
@@ -107,6 +109,7 @@ export function ComparisonToolbar({
   bulkTranslateProgress,
   onBulkTranslateCancel,
   onOpenTranslateDialog,
+  hasSelection,
   effectiveSelectionSize,
   onSelectAllRows,
   onClearSelection,
@@ -335,7 +338,7 @@ export function ComparisonToolbar({
         </Button>
       )}
 
-      {effectiveSelectionSize > 0 && (
+      {hasSelection && (
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <span data-testid="comparison-selection-count">
             {t('compare.selectedCount', { count: effectiveSelectionSize })}

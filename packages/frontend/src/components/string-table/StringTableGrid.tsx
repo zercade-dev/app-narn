@@ -5,12 +5,13 @@
  *
  * Split out of StringTable.tsx as a purely presentational grid — it owns no
  * state; column geometry, selection, page data, and the per-row callbacks are
- * prop-drilled from the parent. The row callbacks keep the same shape/identity
- * as the original inline map so StringTableRow's memoization is unchanged.
+ * prop-drilled from the parent. The grid is drawn again for every update of a
+ * run, so a row must only get props that stay the same as long as it does.
  */
 import { useTranslation } from 'react-i18next';
 import { LANG_NAMES, type GlossarySummary, type StringEntry } from '@zercade-dev/narn-shared';
 import { Checkbox } from '@/components/ui/checkbox';
+import type { TranslatingCell, TranslatingCells } from '../../stores/logger-store.js';
 import { getLangName } from './string-table-helpers.js';
 import { StringTableRow, type CellSelection } from './StringTableRow.js';
 import { HEADER_HEIGHT, type Selection } from './string-table-view-types.js';
@@ -32,8 +33,26 @@ interface StringTableGridProps {
   readonly onSelect: (selection: CellSelection) => void;
   readonly selectedIds: ReadonlySet<string>;
   readonly onToggleRow: (id: string) => void;
-  readonly translatingCells: ReadonlySet<string>;
+  readonly translatingCells: TranslatingCells;
+  readonly fillingRuns: ReadonlySet<string>;
   readonly glossarySummaries: GlossarySummary[];
+}
+
+/** Whether a cell still waits for the text a run has begun with. */
+function isTextToCome(
+  entry: StringEntry,
+  lang: string,
+  runId: string,
+  { startedAt, doneAt }: TranslatingCell,
+): boolean {
+  const stored = entry.translations[lang];
+  const isHere = stored?.runId === runId && stored.timestamp >= startedAt;
+  // It can be here before the run says so, and that line can get lost. A text
+  // that failed its check is still to be corrected.
+  if (doneAt === undefined) return !isHere || entry.lqaResults[lang]?.passed === false;
+  // Done, and the text comes with the next refresh of the row. A row that
+  // changed later had it, and somebody has emptied the cell since.
+  return !isHere && !stored?.text && entry.updatedAt <= doneAt;
 }
 
 export function StringTableGrid({
@@ -54,9 +73,25 @@ export function StringTableGrid({
   selectedIds,
   onToggleRow,
   translatingCells,
+  fillingRuns,
   glossarySummaries,
 }: Readonly<StringTableGridProps>): React.JSX.Element {
   const { t } = useTranslation('strings');
+
+  // Only these runs: the log goes back to some that are long over, and it holds
+  // those of other projects too.
+  const runIds = [...fillingRuns].filter((runId) => translatingCells.has(runId));
+  // The languages with a circle in a row, as one text: `translatingCells` is
+  // new for every cell that starts or ends, on whatever page.
+  const translatingLanguages = (entry: StringEntry): string =>
+    columns
+      .filter((lang) =>
+        runIds.some((runId) => {
+          const cell = translatingCells.get(runId)?.get(`${entry.id}:${lang}`);
+          return cell !== undefined && isTextToCome(entry, lang, runId, cell);
+        }),
+      )
+      .join(',');
 
   return (
     <div className="flex-1 min-h-0 overflow-auto border rounded-md">
@@ -67,7 +102,7 @@ export function StringTableGrid({
       >
         {/* Select-all checkbox */}
         <div
-          className="flex items-center justify-center shrink-0 bg-muted"
+          className="self-stretch flex items-center justify-center shrink-0 bg-muted"
           style={{ width: checkboxColWidth, position: 'sticky', left: 0, zIndex: 2 }}
         >
           <Checkbox
@@ -83,7 +118,7 @@ export function StringTableGrid({
 
         {/* CONFIG column header */}
         <div
-          className="px-3 flex items-center shrink-0 bg-muted"
+          className="self-stretch px-3 flex items-center shrink-0 bg-muted"
           style={{
             width: classificationColWidth,
             position: 'sticky',
@@ -94,8 +129,10 @@ export function StringTableGrid({
           <span className="font-semibold text-xs text-muted-foreground">{t('columns.config')}</span>
         </div>
 
+        {/* flex-wrap only makes content-center work: it keeps the one line in the
+            middle, where items-baseline alone would put it at the top. */}
         <div
-          className="px-3 flex items-baseline gap-1.5 shrink-0 bg-muted border-r border-border"
+          className="self-stretch px-3 flex flex-wrap content-center items-baseline gap-1.5 shrink-0 bg-muted border-r border-border"
           style={{
             width: sourceColWidth,
             position: 'sticky',
@@ -155,8 +192,8 @@ export function StringTableGrid({
               selection={selection}
               onSelect={onSelect}
               isSelected={selectedIds.has(entry.id)}
-              onToggleSelect={() => onToggleRow(entry.id)}
-              translatingCells={translatingCells}
+              onToggleSelect={onToggleRow}
+              translatingLanguages={translatingLanguages(entry)}
               glossarySummaries={glossarySummaries}
             />
           ))}

@@ -40,7 +40,6 @@ import {
   GlossaryHintList,
   LqaIssueList,
   ReviewCardShell,
-  deriveLqaState,
   glossaryHints as computeGlossaryHints,
   useFullGlossaries,
   useReviewShortcuts,
@@ -67,6 +66,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   const { t } = useTranslation('review');
   const { t: tBatch } = useTranslation('batch');
   const entries = useStringStore((s) => s.entries);
+  const loadedProjectId = useStringStore((s) => s.loadedProjectId);
   const fetchEntries = useStringStore((s) => s.fetchEntries);
   const updateEntry = useStringStore((s) => s.updateEntry);
   const fetchEntry = useStringStore((s) => s.fetchEntry);
@@ -195,15 +195,23 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   // (status === 'flagged', needsReview cleared).
   const [filter, setFilter] = useState<ReviewFilter>('needsReview');
 
+  // The card whose editor is open, and the filter it was opened under. The card
+  // stays in that queue until the editor closes, even if a run overwrites its
+  // record and it no longer matches: the typed text would go with it.
+  const [editedCard, setEditedCard] = useState<{ key: string; filter: ReviewFilter } | null>(null);
+  const editing = editedCard !== null;
+  const heldKey = editedCard?.filter === filter ? editedCard.key : null;
+
   // (entry, language) keys approved this session but not yet confirmed by the
   // store refresh. Approving drops the card optimistically (smoother review);
   // a failed request removes the key again so the card reappears.
   const [optimisticApproved, setOptimisticApproved] = useState<Set<string>>(new Set());
 
   // "View all" overview dialog + its in-flight Approve-all state. The overview
-  // lists every pending item in the language currently under review; Approve all
-  // sends them to the TM in one request (scoped to that language only).
+  // lists the items that were pending in the language under review when it was
+  // opened; Approve all sends them to the TM in one request.
   const [allItemsOpen, setAllItemsOpen] = useState(false);
+  const [openedItems, setOpenedItems] = useState<ReviewItem[]>([]);
   const [approvingAll, setApprovingAll] = useState(false);
 
   // Per-language review queues for the active filter, built in one pass: each
@@ -216,15 +224,16 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
       if (entry.needsTranslation === false) continue;
       for (const [language, record] of Object.entries(entry.translations)) {
         if (!record) continue;
+        const key = itemKey(entry.id, language);
         // Hide cards approved optimistically until the store catches up.
-        if (optimisticApproved.has(itemKey(entry.id, language))) continue;
+        if (optimisticApproved.has(key)) continue;
         const match =
           filter === 'needsReview'
             ? record.needsReview === true
             : filter === 'fromOrphans'
               ? awaitsOrphanReview(record)
               : record.status === 'flagged';
-        if (!match) continue;
+        if (!match && key !== heldKey) continue;
         let queue = map.get(language);
         if (!queue) {
           queue = [];
@@ -234,7 +243,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
       }
     }
     return map;
-  }, [entries, filter, optimisticApproved]);
+  }, [entries, filter, heldKey, optimisticApproved]);
 
   // Languages that have at least one pending item under the active filter,
   // sorted by code, further scoped to the languages this access may WRITE —
@@ -251,18 +260,20 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
     [queuesByLanguage, access],
   );
 
-  // The language being reviewed. When the stored choice is no longer pending
-  // (filter switch, or its queue drained to zero), fall back to the first
-  // available language so the reviewer rolls onto the next language to clear.
+  // The language being reviewed. The one on screen stays for as long as it has
+  // pending items, so a run that stores texts of another language never moves the
+  // reviewer. When it is drained, and after a filter switch, it is the one picked
+  // by hand if that is pending, else the first available language to clear next.
   const [selectedLanguage, setSelectedLanguage] = useState<string | null>(null);
+  const [shownLanguage, setShownLanguage] = useState<string | null>(null);
   const effectiveLanguage =
-    selectedLanguage && queuesByLanguage.has(selectedLanguage)
-      ? selectedLanguage
-      : (availableLanguages[0] ?? null);
+    [shownLanguage, selectedLanguage].find((l) => l !== null && availableLanguages.includes(l)) ??
+    availableLanguages[0] ??
+    null;
 
   // Queue for the language under review (already filtered by the active filter).
-  // Memoized so its identity is stable across renders — handleApproveAll closes
-  // over the whole array, not just its length.
+  // Memoized so its identity is stable across renders — the check for a changed
+  // queue below compares it.
   const items = useMemo(
     () => (effectiveLanguage ? (queuesByLanguage.get(effectiveLanguage) ?? []) : []),
     [effectiveLanguage, queuesByLanguage],
@@ -271,13 +282,18 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   const [index, setIndex] = useState(0);
   // Restart the queue at the top whenever the language under review changes
   // (user pick, filter switch, or auto-advance after draining a language).
-  const [prevLanguage, setPrevLanguage] = useState(effectiveLanguage);
-  if (prevLanguage !== effectiveLanguage) {
-    setPrevLanguage(effectiveLanguage);
+  if (shownLanguage !== effectiveLanguage) {
+    setShownLanguage(effectiveLanguage);
     setIndex(0);
   }
-  // Keep the shown card in view when the queue changes under it (another tab
-  // approves or removes an earlier item): if the card shown before the change
+  // Another project starts with its own first language.
+  const [prevLoadedProjectId, setPrevLoadedProjectId] = useState(loadedProjectId);
+  if (prevLoadedProjectId !== loadedProjectId) {
+    setPrevLoadedProjectId(loadedProjectId);
+    if (prevLoadedProjectId !== null) setShownLanguage(null);
+  }
+  // Keep the shown card in view when the queue changes under it (a run or another
+  // tab adds or removes an earlier item): if the card shown before the change
   // is still queued at a different position, follow it. When the card itself
   // left the queue, the index stays and the next item slides in. Language and
   // filter changes keep their own restart-from-the-top behavior.
@@ -332,7 +348,6 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
     [current, glossaries],
   );
 
-  const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -343,11 +358,11 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
 
   // Reset editing + back-translation state during render whenever the current
   // item changes (a reference from the previous entry must not leak across).
-  const currentKey = current ? `${current.entry.id}::${current.language}` : '';
+  const currentKey = current ? itemKey(current.entry.id, current.language) : '';
   const [prevKey, setPrevKey] = useState(currentKey);
   if (prevKey !== currentKey) {
     setPrevKey(currentKey);
-    setEditing(false);
+    setEditedCard(null);
     setBackTranslation(null);
     setBackTranslating(false);
   }
@@ -380,6 +395,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   // Switching the filter restarts the queue from the top of the new slice.
   const selectFilter = useCallback((next: ReviewFilter) => {
     setFilter(next);
+    setShownLanguage(null);
     setIndex(0);
   }, []);
 
@@ -387,6 +403,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   // language-change effect during render).
   const selectLanguage = useCallback((next: string) => {
     setSelectedLanguage(next);
+    setShownLanguage(null);
   }, []);
 
   const patchRecord = useCallback(
@@ -480,24 +497,35 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
     [projectId, fetchEntry, t],
   );
 
-  // Approve every pending item in the language under review in a single request.
-  // Scope is deliberately the current language's queue only — the tab reviews
-  // one language at a time, so this never silently approves a language the
-  // reviewer hasn't looked at.
+  // What the overview lists: the items it was opened with, as long as they are
+  // pending with the text they had then.
+  const listedItems = useMemo(() => {
+    const textById = new Map(openedItems.map((it) => [it.entry.id, it.record.text]));
+    const queue = queuesByLanguage.get(openedItems[0]?.language ?? '') ?? [];
+    return queue.filter((it) => textById.get(it.entry.id) === it.record.text);
+  }, [openedItems, queuesByLanguage]);
+
+  // Approve every item the overview lists in a single request. Scope is
+  // deliberately that list only — one language, and none of the texts a run has
+  // stored since it was opened — so this never silently approves a translation
+  // the reviewer hasn't looked at.
   const handleApproveAll = useCallback(async () => {
-    if (items.length === 0 || approvingAll) return;
+    if (listedItems.length === 0 || approvingAll) return;
     setApprovingAll(true);
     try {
-      await approveItems(items, (count) => t('approveAllSuccess', { count }));
+      await approveItems(listedItems, (count) => t('approveAllSuccess', { count }));
     } finally {
       setApprovingAll(false);
     }
-  }, [items, approvingAll, approveItems, t]);
+  }, [listedItems, approvingAll, approveItems, t]);
 
-  // Subset of the current language's queue eligible for one-click approval: the
-  // run left the text unchanged AND the AI judge passed it cleanly (no differing
-  // suggestion). Memoized so the count and the handler share one identity.
-  const unchangedPassingItems = useMemo(() => items.filter(isUnchangedAndPassing), [items]);
+  // Subset of the listed items eligible for one-click approval: the run left the
+  // text unchanged AND the AI judge passed it cleanly (no differing suggestion).
+  // Memoized so the count and the handler share one identity.
+  const unchangedPassingItems = useMemo(
+    () => listedItems.filter(isUnchangedAndPassing),
+    [listedItems],
+  );
 
   // Approve only the unchanged-&-passing subset. The button is disabled when the
   // subset is empty (the count badge shows 0), so the empty guard here is just
@@ -516,24 +544,38 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   }, [unchangedPassingItems, approvingAll, approveItems, t]);
 
   // Jump the queue to a specific item (picked from the View-all overview) and
-  // close the dialog. The overview lists exactly the current language's queue in
-  // order, so its row index maps straight onto the queue index.
-  const handleOpenDetails = useCallback((queueIndex: number) => {
-    setIndex(queueIndex);
-    setAllItemsOpen(false);
+  // close the dialog. The queue can have moved on to other items, or to another
+  // language, since the overview was opened.
+  const handleOpenDetails = useCallback(
+    ({ entry, language }: ReviewItem) => {
+      const queue = queuesByLanguage.get(language) ?? [];
+      setShownLanguage(language);
+      setIndex(queue.findIndex((it) => it.entry.id === entry.id));
+      setAllItemsOpen(false);
+    },
+    [queuesByLanguage],
+  );
+
+  // Close the editor of this card once the server has answered; the reviewer may
+  // be typing in the next one by then.
+  const closeEditorOf = useCallback((key: string) => {
+    setEditedCard((open) => (open?.key === key ? null : open));
   }, []);
 
   const handleFlag = useCallback(async () => {
     if (!current) return;
     const ok = await patchRecord(current, { status: 'flagged', needsReview: false });
-    if (ok) toast.info(t('flaggedToast'));
-  }, [current, patchRecord, t]);
+    if (ok) {
+      closeEditorOf(currentKey);
+      toast.info(t('flaggedToast'));
+    }
+  }, [current, currentKey, patchRecord, closeEditorOf, t]);
 
   const startEdit = useCallback(() => {
     if (!current) return;
     setDraft(current.record.text);
-    setEditing(true);
-  }, [current]);
+    setEditedCard({ key: currentKey, filter });
+  }, [current, currentKey, filter]);
 
   // Restores a record's text to the value it held before an edit, going through
   // the same patchRecord path as the save. Used by the Undo toast action.
@@ -565,7 +607,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
       timestamp: Date.now(),
     });
     if (ok) {
-      setEditing(false);
+      closeEditorOf(currentKey);
       // Offer a one-click undo only when the edit actually changed the text.
       if (changed) {
         toast.success(t('savedToast'), {
@@ -576,7 +618,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
         });
       }
     }
-  }, [current, draft, patchRecord, handleUndoEdit, t]);
+  }, [current, currentKey, draft, patchRecord, closeEditorOf, handleUndoEdit, t]);
 
   // Queue a re-translation for the current item through the vault-retry flow.
   // The (entry, language) target is captured at click time and carried on the
@@ -593,11 +635,13 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   const { invoke: invokeRetranslate } = useVaultRetryAction<{
     runId: string;
     total: number;
+    projectId: string;
     entryId: string;
     language: string;
   }>(
     ({ onRetry }) => {
       const { entry, language } = current!;
+      const target = { projectId, entryId: entry.id, language };
       return apiRequest<{ runId: string; total: number }>(`/projects/${projectId}/translate`, {
         method: 'POST',
         body: JSON.stringify({
@@ -606,11 +650,13 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
           reTranslate: true,
         }),
         vaultRetryKey: `${entry.id}:${language}`,
-        onVaultLockedRetry: (result) => onRetry({ ...result, entryId: entry.id, language }),
-      }).then((result) => ({ ...result, entryId: entry.id, language }));
+        onVaultLockedRetry: (result) => onRetry({ ...result, ...target }),
+      }).then((result) => ({ ...result, ...target }));
     },
     {
       onResult: (result) => {
+        // The list of the project that is open by now never holds this run.
+        if (result.projectId !== projectId) return;
         setRetranslateRun({
           runId: result.runId,
           entryId: result.entryId,
@@ -703,11 +749,6 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   );
   useReviewShortcuts(shortcuts, !editing && !allItemsOpen);
 
-  const {
-    issues: lqaIssues,
-    showOverflow,
-    overflowRatio,
-  } = deriveLqaState(current?.entry, current?.language ?? '');
   const previousVersion = current?.record.previousVersions?.at(-1);
 
   return (
@@ -854,7 +895,10 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setAllItemsOpen(true)}
+            onClick={() => {
+              setOpenedItems(items);
+              setAllItemsOpen(true);
+            }}
             disabled={items.length === 0}
             data-testid="review-view-all"
           >
@@ -867,8 +911,8 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
       <AllReviewItemsDialog
         open={allItemsOpen}
         onOpenChange={setAllItemsOpen}
-        items={items}
-        language={effectiveLanguage}
+        items={listedItems}
+        language={openedItems[0]?.language ?? null}
         approvingAll={approvingAll}
         onApproveAll={() => void handleApproveAll()}
         unchangedPassingCount={unchangedPassingItems.length}
@@ -941,6 +985,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
               </p>
               {/* Editable translator context for this entry (persisted). */}
               <ContextEditor
+                key={current.entry.id}
                 entryId={current.entry.id}
                 initialValue={current.entry.context ?? ''}
                 onSave={handleSaveContext}
@@ -963,7 +1008,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
                     onKeyDown={(e) => {
                       if (e.key === 'Escape') {
                         e.preventDefault();
-                        setEditing(false);
+                        setEditedCard(null);
                       } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                         e.preventDefault();
                         void handleSaveEdit();
@@ -984,7 +1029,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => setEditing(false)}
+                      onClick={() => setEditedCard(null)}
                       data-testid="review-edit-cancel"
                     >
                       {t('cancel')}
@@ -1060,9 +1105,8 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
 
           {/* LQA issues for this language */}
           <LqaIssueList
-            issues={lqaIssues}
-            showOverflow={showOverflow}
-            overflowRatio={overflowRatio}
+            entry={current.entry}
+            language={current.language}
             headingClassName="text-xs"
             testId="review-lqa-issues"
           />

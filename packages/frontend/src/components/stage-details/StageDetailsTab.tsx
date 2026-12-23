@@ -72,6 +72,13 @@ export function StageDetailsTab(): React.JSX.Element | null {
 
   const runs = useRunStore((s) => s.runs);
   const cancelRun = useRunStore((s) => s.cancelRun);
+  const startPolling = useRunStore((s) => s.startPolling);
+
+  // After a reload no other tab has asked for the runs yet, and one can be
+  // going on. The poll stops by itself.
+  useEffect(() => {
+    if (activeProjectId) startPolling(activeProjectId);
+  }, [activeProjectId, startPolling]);
 
   const modules = useModules();
   const configuredModels = useConfiguredModels();
@@ -357,7 +364,7 @@ export function StageDetailsTab(): React.JSX.Element | null {
       // and would otherwise leave the results stale (see case 2 there).
       setOwnRunId(runId);
       // Observe the new run's progress in the run store (and Activity tab).
-      useRunStore.getState().startPolling(activeProjectId);
+      startPolling(activeProjectId);
       setPopoverOpen(false);
       toast.success(t('translateQueued'));
     } catch (err) {

@@ -284,6 +284,13 @@
     "deleteConfirmYes": "Yes, delete",
     "cancel": "Cancel"
   },
+  "warnings": {
+    "ignore": "Ignore",
+    "ignoreAll": "Ignore all",
+    "unignore": "Unignore",
+    "ignored": "Ignored",
+    "ignoredCount": "Ignored: {{count}}"
+  },
   "guide": {
     "groupSetup": "Setup",
     "groupTranslate": "Translate",
