@@ -157,7 +157,13 @@ export const useStringStore = create<StringStoreState>()(
       loadedProjectId: null,
 
       fetchEntries: async (projectId, { afterRun = false } = {}) => {
-        if (wasLeft(projectId)) return false;
+        // Rows of it that are still here are out of date now. Its tabs load them
+        // again once it is open.
+        const giveUp = (): boolean => {
+          if (get().loadedProjectId === projectId) set({ loadedProjectId: null });
+          return false;
+        };
+        if (wasLeft(projectId)) return giveUp();
         // Capture a token before the await; a newer fetch (or a project switch)
         // bumps it, marking a late resolve here as stale so it never commits the
         // wrong project's entries or a stale `loadedProjectId`.
@@ -169,7 +175,8 @@ export const useStringStore = create<StringStoreState>()(
             const answer = await apiRequest<StringEntry[]>(`/projects/${projectId}/strings`);
             // Stale response guard: only commit when this is still the latest
             // fetch, and its project still the open one.
-            if (token !== entriesFetchToken || wasLeft(projectId)) return false;
+            if (wasLeft(projectId)) return giveUp();
+            if (token !== entriesFetchToken) return false;
             listReadUpTo = { projectId, updatedAt: latestStamp(answer) };
             // Rows can have been saved or deleted since this began, and the
             // answer may have been read before that.
