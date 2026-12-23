@@ -176,9 +176,13 @@ export function startLiveEntries(): () => void {
       .filter((r) => !isFinishedRunStatus(r.status) && !isWaitingForQuota(r))
       .map((r) => r.runId);
     if (before !== null) {
-      for (const r of changed) {
-        const { Completed } = RunStatusCode;
-        if (r.status === Completed || isWaitingForQuota(r)) mine.stopped.add(r.runId);
+      for (const { runId, status } of changed) {
+        // A paused one may turn out to wait for quota: the list says so later.
+        if (status === RunStatusCode.Completed || status === RunStatusCode.Paused) {
+          mine.stopped.add(runId);
+        } else {
+          mine.stopped.delete(runId);
+        }
       }
     }
     updateFillingRuns();
