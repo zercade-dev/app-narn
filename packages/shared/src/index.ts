@@ -60,6 +60,7 @@ export type {
   ApiKeySummary,
   CreateApiKeyRequest,
   CreateApiKeyResponse,
+  ExtendApiKeyRequest,
 } from './types/api-keys.js';
 export {
   API_KEY_DEFAULT_HOURS,
@@ -67,6 +68,7 @@ export {
   API_KEY_MIN_HOURS,
   API_KEY_NAME_MAX_LENGTH,
   API_KEY_PERMISSIONS,
+  KEY_NAME_PATTERN,
   MAX_ACTIVE_API_KEYS,
 } from './types/api-keys.js';
 export type { NarnKey, NarnKeyKind, ParseNarnKeyResult } from './narn-key.js';
@@ -77,6 +79,7 @@ export {
   formatNarnKey,
   isNarnKeyId,
   parseNarnKey,
+  redactNarnKeys,
 } from './narn-key.js';
 export {
   SOURCE_LABELS,
@@ -223,6 +226,7 @@ export { isAlwaysFreeModel } from './free-model.js';
 export { TM_MODULE_ID } from './types/tm.js';
 export type { TmMatchPolicy, TmFingerprint, TmVariant, TmSegment } from './types/tm.js';
 export type {
+  ApiKeyCreatedData,
   CollabDigestData,
   NotificationKind,
   NotificationRecord,

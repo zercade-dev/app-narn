@@ -1,3 +1,5 @@
+import { redactNarnKeys } from './narn-key.js';
+
 // Patterns that may expose secrets or infrastructure details in error strings
 const URL_PATTERN = /https?:\/\/[^\s"'><]+/g;
 // GitHub tokens are base62, so the all-hex API_KEY_PATTERN below misses them.
@@ -23,7 +25,7 @@ const BARE_UUID_PATTERN =
   /\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b/g;
 
 function redactSensitive(value: string): string {
-  const partial = value
+  const partial = redactNarnKeys(value)
     .replace(URL_PATTERN, '[URL redacted]')
     .replace(GITHUB_TOKEN_PATTERN, '[redacted]')
     .replace(GOOGLE_KEY_PATTERN, '[redacted]')

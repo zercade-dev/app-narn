@@ -32,6 +32,11 @@ const CHECKSUM_CHARS = 6;
 const ID = /^[0-9a-z]{12}$/;
 const LOOKS_LIKE_KEY = /^narn_(api|access)_([0-9a-z]{12})_([0-9A-Za-z]+)$/;
 const KEY_IN_TEXT = /narn_(?:api|access)_[0-9a-z]{12}_[0-9A-Za-z]{39}/;
+/**
+ * Any length, because a cut-off key still gives most of its secret away. Stops
+ * at the next `narn_`, so two keys pasted without a space are both found.
+ */
+const SECRET_IN_TEXT = /(narn_(?:api|access)_[0-9a-z]{12}_)(?:(?!narn_)[0-9A-Za-z])+/g;
 
 export function isNarnKeyId(value: string): boolean {
   return value.length === NARN_KEY_ID_LENGTH && ID.test(value);
@@ -102,4 +107,12 @@ export function parseNarnKey(text: string): ParseNarnKeyResult {
 /** The first complete key inside a longer text, such as a link or a message. */
 export function extractNarnKey(text: string): string | undefined {
   return KEY_IN_TEXT.exec(text)?.[0];
+}
+
+/**
+ * Hides the secret of every key in a text that goes to a log or into an error
+ * message. The public id stays, so support can still tell which key it was.
+ */
+export function redactNarnKeys(text: string): string {
+  return text.replace(SECRET_IN_TEXT, '$1…');
 }

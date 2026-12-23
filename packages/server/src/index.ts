@@ -31,6 +31,7 @@ import { freewayRouter } from './routes/freeway.js';
 import { lqaRouter } from './routes/lqa.js';
 import { tmRouter } from './routes/tm.js';
 import { notificationsRouter } from './routes/notifications.js';
+import { apiKeysRouter } from './routes/api-keys.js';
 import { mountMcp } from './mcp/endpoint.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { identityMiddleware } from './middleware/session.js';
@@ -204,6 +205,7 @@ app.use('/api/color-text', colorTextRouter);
 // Ambient-tenant only, same reasoning as tmRouter above: no LLM-credential
 // dependency, so no requireUnlockedVault gate.
 app.use('/api/notifications', notificationsRouter);
+app.use('/api/api-keys', apiKeysRouter);
 app.use('/api/logs', logsRouter);
 app.use('/api/csp-violation', cspViolationRouter);
 

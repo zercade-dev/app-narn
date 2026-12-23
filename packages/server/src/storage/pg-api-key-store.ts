@@ -1,6 +1,6 @@
 import { MAX_ACTIVE_API_KEYS } from '@zercade-dev/narn-shared';
 import type { ApiKeyPermission, ApiKeySummary } from '@zercade-dev/narn-shared';
-import { withTransaction, type TenantDb } from './pg/pool.js';
+import { withTransaction, type Queryable, type TenantDb } from './pg/pool.js';
 import type { ApiKeyStore, NewApiKey, StoredApiKey } from './types.js';
 
 /** Expired keys stay listed this long, so their owner can see why one stopped. */
@@ -42,6 +42,25 @@ function toSummary(row: ApiKeyRow): ApiKeySummary {
 }
 
 /**
+ * Lets one request at a time change how many keys the ambient tenant has.
+ * Counting and writing are two statements, so two requests at once could both
+ * see room for one more key.
+ */
+async function lockKeys(tx: Queryable): Promise<void> {
+  await tx.query(
+    `select pg_advisory_xact_lock(hashtextextended('api-keys:' || current_setting('app.user_id'), 0))`,
+  );
+}
+
+/** Throws when more keys work than are allowed. Undoes the transaction that way. */
+async function assertWithinLimit(tx: Queryable): Promise<void> {
+  const { rows } = await tx.query<{ n: number }>(
+    'select count(*)::int as n from api_keys where expires_at > now()',
+  );
+  if (rows[0]!.n > MAX_ACTIVE_API_KEYS) throw new ApiKeyLimitError();
+}
+
+/**
  * API keys of the ambient tenant (migration 0034). RLS confines every
  * statement to that tenant, except {@link findForSignIn}, which runs before a
  * tenant is known.
@@ -61,18 +80,10 @@ export class PgApiKeyStore implements ApiKeyStore {
 
   async create(key: NewApiKey): Promise<ApiKeySummary> {
     return withTransaction(this.db, async (tx) => {
-      // Counting and inserting are two statements, so two requests at once
-      // could both see room for one more key.
-      await tx.query(
-        `select pg_advisory_xact_lock(hashtextextended('api-keys:' || current_setting('app.user_id'), 0))`,
-      );
+      await lockKeys(tx);
       await tx.query(
         `delete from api_keys where expires_at < now() - interval '${KEEP_EXPIRED_DAYS} days'`,
       );
-      const { rows: counted } = await tx.query<{ n: number }>(
-        'select count(*)::int as n from api_keys where expires_at > now()',
-      );
-      if ((counted[0]?.n ?? 0) >= MAX_ACTIVE_API_KEYS) throw new ApiKeyLimitError();
       const { rows } = await tx.query<ApiKeyRow>(
         `insert into api_keys
            (id, user_id, name, secret_hash, hint, permissions, project_ids, expires_at)
@@ -88,7 +99,21 @@ export class PgApiKeyStore implements ApiKeyStore {
           key.expiresAt.toISOString(),
         ],
       );
+      await assertWithinLimit(tx);
       return toSummary(rows[0]!);
+    });
+  }
+
+  async extend(id: string, expiresAt: Date): Promise<ApiKeySummary | null> {
+    return withTransaction(this.db, async (tx) => {
+      await lockKeys(tx);
+      const { rows } = await tx.query<ApiKeyRow>(
+        'update api_keys set expires_at = $2 where id = $1 returning *',
+        [id, expiresAt.toISOString()],
+      );
+      if (!rows[0]) return null;
+      await assertWithinLimit(tx);
+      return toSummary(rows[0]);
     });
   }
 

@@ -8,6 +8,9 @@ export const API_KEY_DEFAULT_HOURS = 24 * 90;
 /** Keys that haven't expired, per person. */
 export const MAX_ACTIVE_API_KEYS = 20;
 export const API_KEY_NAME_MAX_LENGTH = 60;
+/** One line with something visible in it, and nothing that turns the text after it around. */
+export const KEY_NAME_PATTERN =
+  /^(?=.*[\p{L}\p{N}\p{P}\p{S}])[^\p{Cc}\p{Zl}\p{Zp}\u202A-\u202E\u2066-\u2069]*$/u;
 
 /** An API key as its owner sees it. Never carries the key or its hash. */
 export interface ApiKeySummary {
@@ -30,6 +33,9 @@ export interface CreateApiKeyRequest {
   projectIds: string[] | null;
   expiresInHours: number;
 }
+
+/** Moves the end of a key to this many hours from now. */
+export type ExtendApiKeyRequest = Pick<CreateApiKeyRequest, 'expiresInHours'>;
 
 /** The only answer that ever contains the key itself. */
 export interface CreateApiKeyResponse {

@@ -25,7 +25,12 @@ export type NotificationSeverity = 'info' | 'warning' | 'critical';
  * `data`; the stored `title` is just the kind and `body` is empty.
  */
 export type NotificationKind =
-  'run-started' | 'run-finished' | 'run-finished-with-problems' | 'run-failed' | 'collab-digest';
+  | 'run-started'
+  | 'run-finished'
+  | 'run-finished-with-problems'
+  | 'run-failed'
+  | 'collab-digest'
+  | 'api-key-created';
 
 /**
  * Kinds that report something the user should look at. "Mark informational
@@ -58,6 +63,12 @@ export interface CollabDigestData {
   }>;
 }
 
+/** Payload of the `api-key-created` kind. */
+export interface ApiKeyCreatedData {
+  name: string;
+  expiresAt: string; // ISO 8601
+}
+
 /**
  * One in-app notification row, scoped to the recipient user (RLS on
  * `notifications.user_id`). `createdAt`/`readAt` are the ISO-8601 rendering of
@@ -75,7 +86,7 @@ export interface NotificationRecord {
   severity: NotificationSeverity;
   broadcastId: string | null;
   kind: NotificationKind | null; // null = free-text broadcast
-  data: RunNotificationData | CollabDigestData | null;
+  data: RunNotificationData | CollabDigestData | ApiKeyCreatedData | null;
   createdAt: string; // ISO 8601 (timestamptz → toISOString)
   readAt: string | null; // ISO 8601, or null while unread
 }

@@ -922,6 +922,11 @@ export interface ApiKeyStore {
   list(): Promise<ApiKeySummary[]>;
   /** Throws `ApiKeyLimitError` when the tenant has too many keys that still work. */
   create(key: NewApiKey): Promise<ApiKeySummary>;
+  /**
+   * Moves the end of a key, also of one that has ended. `null` when the ambient
+   * tenant has no key with this id. Has the same limit as {@link create}.
+   */
+  extend(id: string, expiresAt: Date): Promise<ApiKeySummary | null>;
   /** Deletes a key. `false` when the ambient tenant has no key with this id. */
   revoke(id: string): Promise<boolean>;
   /** Notes that the ambient tenant's key was used, at most once a minute. */

@@ -1288,7 +1288,11 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
            select * from api_keys where id = key_id
          $$`,
       `revoke execute on function narn_api_key_by_id(text) from public`,
-      `grant execute on function narn_api_key_by_id(text) to app_user`,
+      `do $$ begin
+         if exists (select 1 from pg_roles where rolname = 'narn_app') then
+           grant execute on function narn_api_key_by_id(text) to narn_app;
+         end if;
+       end $$`,
     ],
   },
 ];
