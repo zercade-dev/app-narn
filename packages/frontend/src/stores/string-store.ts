@@ -5,6 +5,7 @@ import { apiRequest } from '../hooks/use-api.js';
 import { filterEntries, type EntryFilters } from '../lib/filter-entries.js';
 import { markRunResults } from '../lib/run-results.js';
 import { noteTranslations } from './onboarding-store.js';
+import { wasLeft } from './open-project.js';
 import { runAction } from './store-helpers.js';
 import { onStringSync, postStringSync, type StringSyncMessage } from './string-sync.js';
 
@@ -45,12 +46,18 @@ interface StringStoreState {
    */
   revealEntryId: string | null;
 
-  fetchEntries: (projectId: string, options?: RowOptions) => Promise<void>;
+  /**
+   * Loads the whole list. Resolves to whether the rows hold the answer now: not
+   * after a failure (see `error`), nor when a newer load has overtaken it or the
+   * project was left.
+   */
+  fetchEntries: (projectId: string, options?: RowOptions) => Promise<boolean>;
   /**
    * Patches in what changed on the server since the list was last read, without
-   * a loading state. Rejects when the request fails, leaving `error` alone.
+   * a loading state. Rejects when the request fails, leaving `error` alone, and
+   * resolves like `fetchEntries`.
    */
-  refreshChangedEntries: (projectId: string) => Promise<void>;
+  refreshChangedEntries: (projectId: string) => Promise<boolean>;
   fetchEntry: (projectId: string, id: string, options?: RowOptions) => Promise<void>;
   updateEntry: (projectId: string, id: string, partial: Partial<StringEntry>) => Promise<void>;
   /** Ignores warnings on one language's translation, or brings them back. */
@@ -150,17 +157,19 @@ export const useStringStore = create<StringStoreState>()(
       loadedProjectId: null,
 
       fetchEntries: async (projectId, { afterRun = false } = {}) => {
+        if (wasLeft(projectId)) return false;
         // Capture a token before the await; a newer fetch (or a project switch)
         // bumps it, marking a late resolve here as stale so it never commits the
         // wrong project's entries or a stale `loadedProjectId`.
         const token = ++entriesFetchToken;
         const before = byId(get().loadedProjectId === projectId ? get().entries : []);
-        await runAction<StringStoreState, void>(
+        const loaded = await runAction<StringStoreState, boolean>(
           set,
           async () => {
             const answer = await apiRequest<StringEntry[]>(`/projects/${projectId}/strings`);
-            // Stale response guard: only commit when this is still the latest fetch.
-            if (token !== entriesFetchToken) return;
+            // Stale response guard: only commit when this is still the latest
+            // fetch, and its project still the open one.
+            if (token !== entriesFetchToken || wasLeft(projectId)) return false;
             listReadUpTo = { projectId, updatedAt: latestStamp(answer) };
             // Rows can have been saved or deleted since this began, and the
             // answer may have been read before that.
@@ -174,21 +183,23 @@ export const useStringStore = create<StringStoreState>()(
             if (afterRun) markRunResults(answer);
             noteTranslations(entries);
             set({ entries, loadedProjectId: projectId });
+            return true;
           },
           { loading: true },
         );
+        return loaded ?? false;
       },
 
       refreshChangedEntries: async (projectId) => {
         // A full load under way brings the changes along.
-        if (get().loadedProjectId !== projectId || get().loading) return;
+        if (get().loadedProjectId !== projectId || get().loading) return false;
         const token = entriesFetchToken;
         const since = listReadUpTo?.projectId === projectId ? listReadUpTo.updatedAt : 0;
         const answer = await apiRequest<StringEntry[]>(
           `/projects/${projectId}/strings?changedSince=${since}`,
         );
         // Dropped after a project switch, and when a full load has overtaken it.
-        if (token !== entriesFetchToken || get().loadedProjectId !== projectId) return;
+        if (token !== entriesFetchToken || get().loadedProjectId !== projectId) return false;
         const incoming = byId(answer);
         const changed: StringEntry[] = [];
         const entries = get().entries.map((e) => {
@@ -200,15 +211,13 @@ export const useStringStore = create<StringStoreState>()(
         });
         // A row the table does not know (imported elsewhere): only the full list
         // says where it belongs.
-        if (incoming.size > 0) {
-          await get().fetchEntries(projectId, { afterRun: true });
-          return;
-        }
+        if (incoming.size > 0) return get().fetchEntries(projectId, { afterRun: true });
         listReadUpTo = { projectId, updatedAt: latestStamp(answer, since) };
-        if (changed.length === 0) return;
+        if (changed.length === 0) return true;
         markRunResults(changed);
         noteTranslations(changed);
         set({ entries });
+        return true;
       },
 
       fetchEntry: async (projectId, id, { afterRun = false } = {}) => {
