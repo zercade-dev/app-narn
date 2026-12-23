@@ -744,7 +744,12 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
   const { t } = useTranslation('strings');
   const { t: tr } = useTranslation('review');
 
-  const runs = useRunStore((s) => s.runs);
+  // After a switch the store keeps the other project's runs until the new list is there.
+  const allRuns = useRunStore((s) => s.runs);
+  const runs = useMemo(
+    () => allRuns.filter((r) => r.projectId === projectId),
+    [allRuns, projectId],
+  );
   const fetchRuns = useRunStore((s) => s.fetchRuns);
   const fetchVerdicts = useRunStore((s) => s.fetchVerdicts);
   const fetchJudgeLogs = useRunStore((s) => s.fetchJudgeLogs);
