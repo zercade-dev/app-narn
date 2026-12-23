@@ -514,6 +514,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   const [tickAnchor] = useState(() => new Date());
   const {
     runs,
+    loading,
     fetchRuns,
     cancelRun,
     judgeRun,
@@ -703,8 +704,9 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   if (pendingRunId && showManualView) setActivityView('engines');
   useEffect(() => {
     if (!pendingRunId || showManualView) return;
-    // Rows left over from the previous project: this project's list is on its way.
-    if (runs.length > 0 && !runs.some((r) => r.projectId === projectId)) return;
+    // This project's list is on its way, with or without rows left over from
+    // the previous one.
+    if (loading || (runs.length > 0 && !runs.some((r) => r.projectId === projectId))) return;
     const row = rowRefs.current.get(pendingRunId);
     if (!row && refetchedFor.current !== pendingRunId) {
       refetchedFor.current = pendingRunId;
@@ -720,7 +722,16 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
     row.dataset.highlighted = 'true';
     clearTimeout(highlightTimer.current);
     highlightTimer.current = setTimeout(() => delete row.dataset.highlighted, 2000);
-  }, [pendingRunId, clearPendingRunId, fetchRuns, runs, refetchDone, projectId, showManualView]);
+  }, [
+    pendingRunId,
+    clearPendingRunId,
+    fetchRuns,
+    runs,
+    loading,
+    refetchDone,
+    projectId,
+    showManualView,
+  ]);
 
   const activeRuns = runs.filter(
     (r) => r.status === RunStatusCode.Pending || r.status === RunStatusCode.Running,

@@ -858,8 +858,11 @@ export const useRunStore = create<RunStore>((set, get) => {
 
       pollConsecutiveErrors = 0;
       // Another project's runs are never shown here, not even briefly. `loading`
-      // tells a list that is on its way from one without any runs.
-      const runs = get().runs.filter((r) => r.projectId === projectId);
+      // tells a list that is on its way from one without any runs. A list that
+      // stays the same is not a new one: Activity looks for a run in each.
+      const listed = get().runs;
+      const own = listed.filter((r) => r.projectId === projectId);
+      const runs = own.length === listed.length ? listed : own;
       set({ runs, loading: runs.length === 0 });
       // Initial fetch, tracked as in-flight so the first scheduled tick can't
       // fire a second overlapping request before it settles.
