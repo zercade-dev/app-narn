@@ -116,16 +116,26 @@ function isDropCounts(value: unknown): value is LogPoolDropCounts {
  * re-renders.
  */
 
-/** `entryId:targetLanguage` — how both grids key a translatable cell. */
-function translationCellKey(entry: LogEntry): string {
-  return `${String(entry.metadata?.entryId)}:${String(entry.metadata?.targetLanguage)}`;
-}
-
 /** A cell a run has begun to translate. */
 export interface TranslatingCell {
-  readonly runId: string;
+  /** When the run began with it last; 0 when that line is gone from the log. */
+  readonly startedAt: number;
   /** When the run reported it done: its text is stored by then. */
   readonly doneAt?: number;
+}
+
+/**
+ * The cells of each run, by run id and then by `entryId:targetLanguage`. Two
+ * runs can have the same one: a text has the same id in every project.
+ */
+export type TranslatingCells = ReadonlyMap<string, ReadonlyMap<string, TranslatingCell>>;
+
+/** The keys of the cells a log entry is about: one, or all that failed for the same reason. */
+function translationCellKeys({ metadata }: LogEntry): string[] {
+  const ids: unknown[] = Array.isArray(metadata?.entryIds)
+    ? metadata.entryIds
+    : [metadata?.entryId];
+  return ids.map((id) => `${String(id)}:${String(metadata?.targetLanguage)}`);
 }
 
 /**
@@ -133,8 +143,8 @@ export interface TranslatingCell {
  * can still log one that was on its way. When it is tried again it keeps its id
  * and begins with `translation:queued`. The end of a complete run is not logged.
  */
-function deriveTranslatingCells(entries: LogEntry[]): Map<string, TranslatingCell> {
-  const cells = new Map<string, TranslatingCell>();
+function deriveTranslatingCells(entries: LogEntry[]): Map<string, Map<string, TranslatingCell>> {
+  const byRunId = new Map<string, Map<string, TranslatingCell>>();
   const brokenOff = new Set<string>();
   for (const e of entries) {
     const runId = String(e.metadata?.runId);
@@ -146,18 +156,21 @@ function deriveTranslatingCells(entries: LogEntry[]): Map<string, TranslatingCel
       (status === RunStatusCode.Cancelled || status === RunStatusCode.Failed)
     ) {
       brokenOff.add(runId);
-      for (const [key, cell] of cells) if (cell.runId === runId) cells.delete(key);
+      byRunId.delete(runId);
     } else if (!brokenOff.has(runId)) {
+      const cells = byRunId.get(runId) ?? new Map<string, TranslatingCell>();
+      const keys = translationCellKeys(e);
       if (e.message === 'translation:start') {
-        cells.set(translationCellKey(e), { runId });
+        byRunId.set(runId, cells.set(keys[0], { startedAt: e.timestamp }));
       } else if (e.message === 'translation:done') {
-        cells.set(translationCellKey(e), { runId, doneAt: e.timestamp });
+        const startedAt = cells.get(keys[0])?.startedAt ?? 0;
+        byRunId.set(runId, cells.set(keys[0], { startedAt, doneAt: e.timestamp }));
       } else if (e.message === 'translation:failed') {
-        cells.delete(translationCellKey(e));
+        for (const key of keys) cells.delete(key);
       }
     }
   }
-  return cells;
+  return byRunId;
 }
 
 function deriveLatestProgress(entries: LogEntry[]): Map<string, RunProgressCounts> {
@@ -176,14 +189,15 @@ function deriveLatestProgress(entries: LogEntry[]): Map<string, RunProgressCount
 }
 
 /** Keeps `prev` when `next` says exactly the same about the same cells. */
-function stableCells(
-  prev: ReadonlyMap<string, TranslatingCell>,
-  next: Map<string, TranslatingCell>,
-): ReadonlyMap<string, TranslatingCell> {
+function stableCells(prev: TranslatingCells, next: TranslatingCells): TranslatingCells {
   if (prev.size !== next.size) return next;
-  for (const [key, { runId, doneAt }] of next) {
-    const before = prev.get(key);
-    if (before?.runId !== runId || before.doneAt !== doneAt) return next;
+  for (const [runId, cells] of next) {
+    const before = prev.get(runId);
+    if (before?.size !== cells.size) return next;
+    for (const [key, { startedAt, doneAt }] of cells) {
+      const was = before.get(key);
+      if (was?.startedAt !== startedAt || was.doneAt !== doneAt) return next;
+    }
   }
   return prev;
 }
@@ -215,7 +229,7 @@ function stableProgress(
 }
 
 /** Shared empties, so a cleared store hands subscribers back the references it started with. */
-const NO_TRANSLATING_CELLS: ReadonlyMap<string, TranslatingCell> = new Map();
+const NO_TRANSLATING_CELLS: TranslatingCells = new Map();
 const NO_RUN_PROGRESS: ReadonlyMap<string, RunProgressCounts> = new Map();
 
 interface LoggerStoreState {
@@ -225,7 +239,7 @@ interface LoggerStoreState {
    * gets the text only with its next refresh. The log also holds runs that are
    * over, `useFillingRuns` (live-entries.ts) says which ones still count.
    */
-  translatingCells: ReadonlyMap<string, TranslatingCell>;
+  translatingCells: TranslatingCells;
   /** Newest `translation:progress` counters, per run id. */
   latestProgressByRunId: ReadonlyMap<string, RunProgressCounts>;
   /** Counts of entries evicted from each pool since the last `clear()`. */

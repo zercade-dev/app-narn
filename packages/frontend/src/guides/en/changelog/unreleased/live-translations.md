@@ -5,5 +5,5 @@ Translations now appear in the table while they are being made.
 - In Manual review, the card you are editing stays open during a run.
 - With "Show untranslated only" or another filter on, a row that was just translated stays where it is until you change the filter, the search or the page.
 - The progress and the Cancel button stay in view until the run has ended, also when you go to another tab or project and come back.
-- The spinner in an empty cell stays until its translation is there. When you cancel the run, all spinners go away.
+- The spinner in an empty cell stays until its translation is there. It goes away when you cancel the run, or when the run waits for free quota.
 - An open project also follows runs you started in another window.

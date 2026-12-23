@@ -11,7 +11,7 @@
  */
 import { create } from 'zustand';
 import { RunStatusCode, type RunStatus } from '@zercade-dev/narn-shared';
-import { isChatRun, isFinishedRunStatus, isRunActive } from '../lib/run-kind.js';
+import { isChatRun, isFinishedRunStatus, isRunActive, isWaitingForQuota } from '../lib/run-kind.js';
 import { useProjectStore } from './project-store.js';
 import { useRunStore, type RunProgressEvent } from './run-store.js';
 import { useStringStore } from './string-store.js';
@@ -31,7 +31,8 @@ const NO_RUNS: ReadonlySet<string> = new Set();
 
 /**
  * The runs of the open project that can still fill cells: those that go on, and
- * a complete one until the rows with its last texts are there.
+ * one that is complete or waits for free quota until the rows with its last
+ * texts are there.
  */
 export const useFillingRuns = create<{ runIds: ReadonlySet<string> }>(() => ({ runIds: NO_RUNS }));
 
@@ -41,10 +42,10 @@ type Wanted = 'changes' | 'all';
 interface Following {
   readonly projectId: string;
   runActive: boolean;
-  /** Its runs that go on, a paused one too. */
+  /** Its runs that go on, one paused by hand too. */
   going: readonly string[];
-  /** Its complete runs whose last texts the rows may not hold yet. */
-  complete: Set<string>;
+  /** Its runs that have come to a stop, while the rows may lack their last texts. */
+  stopped: Set<string>;
   /** Its runs that are not active, as last seen; null until the first look at its list. */
   ended: ReadonlyMap<string, RunStatus> | null;
   wanted: Wanted | null;
@@ -67,7 +68,7 @@ export function startLiveEntries(): () => void {
   let lateTimer: ReturnType<typeof setTimeout> | undefined;
 
   const updateFillingRuns = (): void => {
-    const runIds = new Set(open ? [...open.going, ...open.complete] : NO_RUNS);
+    const runIds = new Set(open ? [...open.going, ...open.stopped] : NO_RUNS);
     const before = useFillingRuns.getState().runIds;
     if (runIds.size === before.size && [...runIds].every((id) => before.has(id))) return;
     useFillingRuns.setState({ runIds });
@@ -87,17 +88,17 @@ export function startLiveEntries(): () => void {
     const { fetchEntries, refreshChangedEntries } = useStringStore.getState();
     mine.wanted = null;
     mine.busy = true;
-    const complete = [...mine.complete];
+    const stopped = [...mine.stopped];
     const began = Date.now();
-    let failed = false;
+    let inTheRows = false;
+    let failed: boolean;
     try {
-      if (wanted === 'all') {
-        await fetchEntries(projectId, { afterRun: true });
-        // It does not reject, it says so in the state.
-        failed = useStringStore.getState().error !== null;
-      } else {
-        await refreshChangedEntries(projectId);
-      }
+      inTheRows =
+        wanted === 'all'
+          ? await fetchEntries(projectId, { afterRun: true })
+          : await refreshChangedEntries(projectId);
+      // A full load does not reject, it says so in the state.
+      failed = !inTheRows && useStringStore.getState().error !== null;
     } catch {
       failed = true;
     }
@@ -105,9 +106,12 @@ export function startLiveEntries(): () => void {
     const now = Date.now();
     const slow = Math.min(MAX_PAUSE_MS, PAUSE_PER_DURATION * (now - began));
     mine.notBefore = { changes: now + Math.max(MIN_PAUSE_MS, slow), all: now + MIN_PAUSE_MS };
-    if (!failed) {
-      for (const runId of complete) mine.complete.delete(runId);
+    if (inTheRows) {
+      for (const runId of stopped) mine.stopped.delete(runId);
       updateFillingRuns();
+    } else if (!failed) {
+      // Another load was faster, and it may still be on its way.
+      mine.wanted ??= 'changes';
     } else if (mine === open) {
       // Once the runs are over, nothing else asks for it again.
       askLater(wanted, RETRY_MS);
@@ -136,7 +140,7 @@ export function startLiveEntries(): () => void {
       projectId,
       runActive: false,
       going: [],
-      complete: new Set(),
+      stopped: new Set(),
       ended: null,
       wanted: null,
       busy: false,
@@ -148,16 +152,16 @@ export function startLiveEntries(): () => void {
   };
 
   const onRuns = (): void => {
-    const { runs } = useRunStore.getState();
+    const { runs, loading } = useRunStore.getState();
     if (runs === lastRuns) return;
     lastRuns = runs;
     const mine = open;
     if (!mine) return;
     const own = runs.filter((r) => r.projectId === mine.projectId);
     const before = mine.ended;
-    // While the poll moves to another project, the list still holds the runs of
-    // the old one, or is empty for a moment.
-    if (own.length === 0 && (runs.length > 0 || before !== null)) return;
+    // The list still holds the runs of the project before this one, or it is
+    // empty because this one's is on its way.
+    if (own.length === 0 && (runs.length > 0 || loading)) return;
     const writing = own.filter((r) => !isChatRun(r));
     const over = writing.filter((r) => !isRunActive(r));
     // Not "was active before": a short run can be over when it is first listed,
@@ -168,9 +172,14 @@ export function startLiveEntries(): () => void {
     });
     mine.ended = new Map(over.map((r) => [r.runId, r]));
     mine.runActive = over.length < writing.length;
-    mine.going = writing.filter((r) => !isFinishedRunStatus(r.status)).map((r) => r.runId);
+    mine.going = writing
+      .filter((r) => !isFinishedRunStatus(r.status) && !isWaitingForQuota(r))
+      .map((r) => r.runId);
     if (before !== null) {
-      for (const r of changed) if (r.status === RunStatusCode.Completed) mine.complete.add(r.runId);
+      for (const r of changed) {
+        const { Completed } = RunStatusCode;
+        if (r.status === Completed || isWaitingForQuota(r)) mine.stopped.add(r.runId);
+      }
     }
     updateFillingRuns();
     if (mine.runActive || before === null) {

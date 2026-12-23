@@ -11,7 +11,7 @@
 import { useTranslation } from 'react-i18next';
 import { LANG_NAMES, type GlossarySummary, type StringEntry } from '@zercade-dev/narn-shared';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { TranslatingCell } from '../../stores/logger-store.js';
+import type { TranslatingCell, TranslatingCells } from '../../stores/logger-store.js';
 import { getLangName } from './string-table-helpers.js';
 import { StringTableRow, type CellSelection } from './StringTableRow.js';
 import { HEADER_HEIGHT, type Selection } from './string-table-view-types.js';
@@ -33,9 +33,26 @@ interface StringTableGridProps {
   readonly onSelect: (selection: CellSelection) => void;
   readonly selectedIds: ReadonlySet<string>;
   readonly onToggleRow: (id: string) => void;
-  readonly translatingCells: ReadonlyMap<string, TranslatingCell>;
+  readonly translatingCells: TranslatingCells;
   readonly fillingRuns: ReadonlySet<string>;
   readonly glossarySummaries: GlossarySummary[];
+}
+
+/** Whether a cell still waits for the text a run has begun with. */
+function isTextToCome(
+  entry: StringEntry,
+  lang: string,
+  runId: string,
+  { startedAt, doneAt }: TranslatingCell,
+): boolean {
+  const stored = entry.translations[lang];
+  const isHere = stored?.runId === runId && stored.timestamp >= startedAt;
+  // It can be here before the run says so, and that line can get lost. A text
+  // that failed its check is still to be corrected.
+  if (doneAt === undefined) return !isHere || entry.lqaResults[lang]?.passed === false;
+  // Done, and the text comes with the next refresh of the row. A row that
+  // changed later had it, and somebody has emptied the cell since.
+  return !isHere && !stored?.text && entry.updatedAt <= doneAt;
 }
 
 export function StringTableGrid({
@@ -61,20 +78,19 @@ export function StringTableGrid({
 }: Readonly<StringTableGridProps>): React.JSX.Element {
   const { t } = useTranslation('strings');
 
+  // Only these runs: the log goes back to some that are long over, and it holds
+  // those of other projects too.
+  const runIds = [...fillingRuns].filter((runId) => translatingCells.has(runId));
   // The languages with a circle in a row, as one text: `translatingCells` is
   // new for every cell that starts or ends, on whatever page.
   const translatingLanguages = (entry: StringEntry): string =>
     columns
-      .filter((lang) => {
-        const cell = translatingCells.get(`${entry.id}:${lang}`);
-        // The same text has the same id in every project, and the log goes back
-        // to runs that are long over.
-        if (!cell || !fillingRuns.has(cell.runId)) return false;
-        if (cell.doneAt === undefined) return true;
-        // Done, and the text comes with the next refresh of the row. A row that
-        // changed later had the text, and somebody has emptied the cell since.
-        return !entry.translations[lang]?.text && entry.updatedAt <= cell.doneAt;
-      })
+      .filter((lang) =>
+        runIds.some((runId) => {
+          const cell = translatingCells.get(runId)?.get(`${entry.id}:${lang}`);
+          return cell !== undefined && isTextToCome(entry, lang, runId, cell);
+        }),
+      )
       .join(',');
 
   return (
