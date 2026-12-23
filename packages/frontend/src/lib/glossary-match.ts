@@ -27,7 +27,23 @@ export function entryScanText(entry: { readonly sourceText: string }): string {
   return text;
 }
 
-/** Whether a scan text holds any of `matchers`. */
+/** Per list of matchers, what it found out about each text. */
+const answers = new WeakMap<readonly RegExp[], Map<string, boolean>>();
+
+/**
+ * Whether a scan text holds any of `matchers`. Worked out once per list and
+ * text: a run replaces entries many times a minute, but never their source text.
+ */
 export function matchesAny(matchers: readonly RegExp[], scanText: string): boolean {
-  return matchers.some((re) => re.test(scanText));
+  let known = answers.get(matchers);
+  if (!known) {
+    known = new Map();
+    answers.set(matchers, known);
+  }
+  let found = known.get(scanText);
+  if (found === undefined) {
+    found = matchers.some((re) => re.test(scanText));
+    known.set(scanText, found);
+  }
+  return found;
 }
