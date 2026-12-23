@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { StringEntry, TranslationRecord } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../hooks/use-api.js';
-import { isRunResult, markRunResults } from '../hooks/use-page-rows.js';
+import { markRunResults } from '../hooks/use-page-rows.js';
 import { filterEntries, type EntryFilters } from '../lib/filter-entries.js';
 import { noteTranslations } from './onboarding-store.js';
 import { runAction } from './store-helpers.js';
@@ -78,10 +78,28 @@ let entriesFetchToken = 0;
  */
 let listReadUpTo: { projectId: string; updatedAt: number } | null = null;
 
-const latestStamp = (entries: readonly StringEntry[], atLeast = 0): number =>
-  entries.reduce((latest, e) => (e.updatedAt > latest ? e.updatedAt : latest), atLeast);
+/**
+ * A row imported from a computer with a wrong clock can be stamped ahead of
+ * time. It does not count, or nothing would be asked for until that time.
+ */
+const latestStamp = (entries: readonly StringEntry[], atLeast = 0): number => {
+  const limit = Date.now() + 60_000;
+  return entries.reduce(
+    (latest, { updatedAt }) => (updatedAt > latest && updatedAt <= limit ? updatedAt : latest),
+    atLeast,
+  );
+};
 
 const byId = (entries: readonly StringEntry[]) => new Map(entries.map((e) => [e.id, e]));
+
+/**
+ * What to show when the server answers with a row. The answer can be late: a row
+ * that was replaced since the request (`before`) stays when its stamp is later.
+ * Stamps alone cannot decide it: after a restored backup the right rows carry
+ * older ones.
+ */
+const newest = (now: StringEntry, answer: StringEntry, before?: StringEntry): StringEntry =>
+  now !== before && now.updatedAt > answer.updatedAt ? now : answer;
 
 /** The store's initial filter set — also the reset base for drill-downs. */
 export const DEFAULT_STRING_FILTERS: EntryFilters = {
@@ -133,23 +151,16 @@ export const useStringStore = create<StringStoreState>()(
             // Stale response guard: only commit when this is still the latest fetch.
             if (token !== entriesFetchToken) return;
             listReadUpTo = { projectId, updatedAt: latestStamp(answer) };
-            // A row that is another object by now, or gone, was saved or deleted
-            // since this began, and the answer may have been read before that.
-            // Stamps cannot decide it: after a restored backup the right rows
-            // carry older ones.
+            // Rows can have been saved or deleted since this began, and the
+            // answer may have been read before that.
             const loaded = byId(get().entries);
             const entries = answer.flatMap((e) => {
               const was = before.get(e.id);
-              return was === undefined || was === loaded.get(e.id) ? e : (loaded.get(e.id) ?? []);
+              if (!was) return e;
+              const now = loaded.get(e.id);
+              return now ? newest(now, e, was) : [];
             });
-            if (afterRun) {
-              markRunResults(
-                entries.filter((e) => {
-                  const was = loaded.get(e.id);
-                  return was && (isRunResult(was) || was.updatedAt !== e.updatedAt);
-                }),
-              );
-            }
+            if (afterRun) markRunResults(answer);
             noteTranslations(entries);
             set({ entries, loadedProjectId: projectId });
           },
@@ -172,14 +183,14 @@ export const useStringStore = create<StringStoreState>()(
         const entries = get().entries.map((e) => {
           const next = incoming.get(e.id);
           incoming.delete(e.id);
-          if (!next || !(next.updatedAt > e.updatedAt)) return e;
+          if (!next || next.updatedAt <= e.updatedAt) return e;
           changed.push(next);
           return next;
         });
         // A row the table does not know (imported elsewhere): only the full list
         // says where it belongs.
         if (incoming.size > 0) {
-          await get().fetchEntries(projectId);
+          await get().fetchEntries(projectId, { afterRun: true });
           return;
         }
         listReadUpTo = { projectId, updatedAt: latestStamp(answer, since) };
@@ -190,22 +201,24 @@ export const useStringStore = create<StringStoreState>()(
       },
 
       fetchEntry: async (projectId, id, { afterRun = false } = {}) => {
+        const before = get().entries.find((e) => e.id === id);
         const entry = await apiRequest<StringEntry>(`/projects/${projectId}/strings/${id}`);
         if (afterRun) markRunResults([entry]);
         set((s) => ({
-          entries: s.entries.map((e) => (e.id === id ? entry : e)),
+          entries: s.entries.map((e) => (e.id === id ? newest(e, entry, before) : e)),
         }));
         postStringSync({ v: 1, projectId, upserted: [entry] });
       },
 
       updateEntry: async (projectId, id, partial) => {
+        const before = get().entries.find((e) => e.id === id);
         const updated = await apiRequest<StringEntry>(`/projects/${projectId}/strings/${id}`, {
           method: 'PUT',
           body: JSON.stringify(partial),
         });
         noteTranslations([updated]);
         set((s) => ({
-          entries: s.entries.map((e) => (e.id === id ? updated : e)),
+          entries: s.entries.map((e) => (e.id === id ? newest(e, updated, before) : e)),
         }));
         postStringSync({ v: 1, projectId, upserted: [updated] });
       },
@@ -220,26 +233,33 @@ export const useStringStore = create<StringStoreState>()(
         // The server caps `ids` at 1000 per request (bulkUpdateSchema) — chunk
         // larger selections (e.g. "clear new flags" across a big CSV import)
         // into sequential PATCH requests rather than sending one oversized body
-        // the server would reject outright.
-        const updated: StringEntry[] = [];
-        const chunkResults: StringEntry[][] = [];
+        // the server would reject outright. Each part is shown once it is saved.
+        const echoed = new Set<string>();
         for (let i = 0; i < ids.length; i += BULK_UPDATE_CHUNK_SIZE) {
           const chunk = ids.slice(i, i + BULK_UPDATE_CHUNK_SIZE);
-          const chunkResult = await apiRequest<StringEntry[]>(`/projects/${projectId}/strings`, {
+          const before = byId(get().entries);
+          const upserted = await apiRequest<StringEntry[]>(`/projects/${projectId}/strings`, {
             method: 'PATCH',
             body: JSON.stringify({ ids: chunk, partial }),
           });
-          updated.push(...chunkResult);
-          chunkResults.push(chunkResult);
+          if (upserted.length === 0) continue;
+          if (afterRun) markRunResults(upserted);
+          noteTranslations(upserted);
+          const updated = byId(upserted);
+          set((s) => ({
+            entries: s.entries.map((e) => {
+              const answer = updated.get(e.id);
+              return answer ? newest(e, answer, before.get(e.id)) : e;
+            }),
+          }));
+          postStringSync({ v: 1, projectId, upserted });
+          for (const id of updated.keys()) echoed.add(id);
         }
-        if (afterRun) markRunResults(updated);
-        noteTranslations(updated);
-        const updatedMap = new Map(updated.map((e) => [e.id, e]));
         // Surface a partially-applied bulk op: any requested id the server didn't
-        // echo back keeps its stale local row (via the `?? e` fallback below), so
-        // a silent mismatch would otherwise leave the table out of sync with the
-        // server without any signal. Warn so it's diagnosable.
-        const missing = ids.filter((id) => !updatedMap.has(id));
+        // echo back keeps its stale local row, so a silent mismatch would
+        // otherwise leave the table out of sync with the server without any
+        // signal. Warn so it's diagnosable.
+        const missing = ids.filter((id) => !echoed.has(id));
         if (missing.length > 0) {
           console.warn(
             `bulkUpdate: server did not return ${missing.length} of ${ids.length} requested entr${
@@ -247,12 +267,6 @@ export const useStringStore = create<StringStoreState>()(
             }; their local rows are left unchanged`,
             missing,
           );
-        }
-        set((s) => ({
-          entries: s.entries.map((e) => updatedMap.get(e.id) ?? e),
-        }));
-        for (const upserted of chunkResults) {
-          if (upserted.length > 0) postStringSync({ v: 1, projectId, upserted });
         }
       },
 

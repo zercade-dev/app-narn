@@ -41,7 +41,7 @@ export interface ComparisonCellProps {
 
 /**
  * Returns the comparison row `offset` steps away from `currentRow` in document
- * order. Rows are NOT DOM siblings: ComparisonGrid wraps every row in its own
+ * order. Rows are NOT DOM siblings: ComparisonRow wraps each of them in its own
  * ContextMenuTrigger element (a real div even with `display: contents`), so
  * `nextElementSibling`/`previousElementSibling` never reach the adjacent row —
  * enumerate the rows inside the grid body and step by index instead.

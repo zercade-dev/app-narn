@@ -34,7 +34,7 @@ interface StringTableRowProps {
   selection: CellSelection | null;
   onSelect: (selection: CellSelection) => void;
   isSelected: boolean;
-  onToggleSelect: () => void;
+  onToggleSelect: (entryId: string) => void;
   translatingCells?: ReadonlySet<string>;
   glossarySummaries?: GlossarySummary[];
 }
@@ -373,7 +373,7 @@ export const StringTableRow = memo(function StringTableRow({
           <input
             type="checkbox"
             checked={isSelected}
-            onChange={onToggleSelect}
+            onChange={() => onToggleSelect(entry.id)}
             aria-label={t('table.selectRowAria')}
             className="cursor-pointer"
             data-testid="string-table-row-checkbox"

@@ -9,6 +9,7 @@
  * Started once from App.tsx, not on import and not by the tables: whichever
  * view is open, there is one list to keep up to date.
  */
+import { RunStatusCode, type RunStatus } from '@zercade-dev/narn-shared';
 import { isChatRun, isRunActive } from '../lib/run-kind.js';
 import { useProjectStore } from './project-store.js';
 import { useRunStore, type RunProgressEvent } from './run-store.js';
@@ -16,10 +17,28 @@ import { useStringStore } from './string-store.js';
 
 /** The pause after a request is at least this long ... */
 const MIN_PAUSE_MS = 500;
-/** ... and this many times what the request took, to go easy on a slow server. */
+/** ... and this many times what the request took, to go easy on a slow server ... */
 const PAUSE_PER_DURATION = 4;
+/** ... but no longer than this: a computer that slept took hours over its last one. */
+const MAX_PAUSE_MS = 10_000;
 /** The check result of a cancelled run's last text can be stored after the run has ended. */
 const LATE_RESULT_MS = 1500;
+/** What failed, or was not found, is tried again after this long. */
+const RETRY_MS = 10_000;
+
+type Wanted = 'changes' | 'all';
+
+/** What is known of the open project, and wanted for it. Each project starts afresh. */
+interface Following {
+  readonly projectId: string;
+  runActive: boolean;
+  /** Its runs that are not active, as last seen; null until the first look at its list. */
+  ended: ReadonlyMap<string, RunStatus> | null;
+  wanted: Wanted | null;
+  busy: boolean;
+  /** A slow answer holds up the next refresh, but not the full load at the end. */
+  notBefore: Record<Wanted, number>;
+}
 
 /** The project whose rows are loaded, or null while another one is being opened. */
 function openProjectId(): string | null {
@@ -29,84 +48,115 @@ function openProjectId(): string | null {
 
 /** Start following the runs of the open project. Returns the function that stops it. */
 export function startLiveEntries(): () => void {
-  let openId: string | null = null;
+  let open: Following | null = null;
   let lastRuns: unknown;
-  let runActive = false;
-  /** Runs of the open project that have ended; null until the first look at its list. */
-  let ended: ReadonlySet<string> | null = null;
-  let wanted: 'changes' | 'all' | null = null;
-  let busy = false;
-  let notBefore = 0;
   let nextTimer: ReturnType<typeof setTimeout> | undefined;
   let lateTimer: ReturnType<typeof setTimeout> | undefined;
 
   const next = async (): Promise<void> => {
     clearTimeout(nextTimer);
-    if (busy || wanted === null || openId === null || document.visibilityState === 'hidden') return;
-    const pause = notBefore - Date.now();
-    if (pause > 0) {
+    const mine = open;
+    if (!mine || mine.busy || !mine.wanted || document.visibilityState === 'hidden') return;
+    const { projectId, wanted } = mine;
+    const pause = mine.notBefore[wanted] - Date.now();
+    // Longer than any pause: the clock was set back.
+    if (pause > 0 && pause <= MAX_PAUSE_MS) {
       nextTimer = setTimeout(() => void next(), pause);
       return;
     }
     const { fetchEntries, refreshChangedEntries } = useStringStore.getState();
-    const all = wanted === 'all';
-    wanted = null;
-    busy = true;
+    mine.wanted = null;
+    mine.busy = true;
     const began = Date.now();
+    let failed = false;
     try {
-      await (all ? fetchEntries(openId, { afterRun: true }) : refreshChangedEntries(openId));
+      if (wanted === 'all') {
+        await fetchEntries(projectId, { afterRun: true });
+        // It does not reject, it says so in the state.
+        failed = useStringStore.getState().error !== null;
+      } else {
+        await refreshChangedEntries(projectId);
+      }
     } catch {
-      // The next request brings what this one should have.
+      failed = true;
     }
-    busy = false;
+    mine.busy = false;
     const now = Date.now();
-    notBefore = now + Math.max(MIN_PAUSE_MS, PAUSE_PER_DURATION * (now - began));
+    const slow = Math.min(MAX_PAUSE_MS, PAUSE_PER_DURATION * (now - began));
+    mine.notBefore = { changes: now + Math.max(MIN_PAUSE_MS, slow), all: now + MIN_PAUSE_MS };
+    // Once the runs are over, nothing else asks for it again.
+    if (failed && mine === open) askLater(wanted, RETRY_MS);
     void next();
   };
 
-  const ask = (what: 'changes' | 'all'): void => {
-    if (wanted !== 'all') wanted = what;
+  const ask = (what: Wanted): void => {
+    if (open && open.wanted !== 'all') open.wanted = what;
     void next();
+  };
+
+  const askLater = (what: Wanted, ms: number): void => {
+    clearTimeout(lateTimer);
+    lateTimer = setTimeout(() => ask(what), ms);
   };
 
   const onOpen = (): void => {
-    const id = openProjectId();
-    if (id === openId) return;
-    openId = id;
-    runActive = false;
-    ended = null;
-    wanted = null;
+    const projectId = openProjectId();
+    if (projectId === (open?.projectId ?? null)) return;
     clearTimeout(lateTimer);
+    open = null;
+    if (projectId === null) return;
+    open = {
+      projectId,
+      runActive: false,
+      ended: null,
+      wanted: null,
+      busy: false,
+      notBefore: { changes: 0, all: 0 },
+    };
     // Nothing else may be polling (Simple mode, the phone), and the run may
     // have been started in another window.
-    if (id !== null) void useRunStore.getState().fetchRuns(id);
+    void useRunStore.getState().fetchRuns(projectId);
   };
 
   const onRuns = (): void => {
     const { runs } = useRunStore.getState();
     if (runs === lastRuns) return;
     lastRuns = runs;
-    const own = runs.filter((r) => r.projectId === openId);
+    const mine = open;
+    if (!mine) return;
+    const own = runs.filter((r) => r.projectId === mine.projectId);
+    const before = mine.ended;
     // While the poll moves to another project, the list still holds the runs of
     // the old one, or is empty for a moment.
-    if (openId === null || (own.length === 0 && (runs.length > 0 || ended !== null))) return;
-    const mine = own.filter((r) => !isChatRun(r));
-    const before = ended;
-    ended = new Set(mine.filter((r) => !isRunActive(r)).map((r) => r.runId));
-    runActive = ended.size < mine.length;
-    if (runActive || (before === null && mine.length > 0)) {
+    if (own.length === 0 && (runs.length > 0 || before !== null)) return;
+    const writing = own.filter((r) => !isChatRun(r));
+    const over = writing.filter((r) => !isRunActive(r));
+    mine.ended = new Map(over.map((r) => [r.runId, r]));
+    mine.runActive = over.length < writing.length;
+    if (mine.runActive || before === null) {
       // The first look also catches what was stored while the rows were loading.
+      if (writing.length > 0) ask('changes');
+      return;
+    }
+    // Not "was active before": a short run can be over when it is first listed,
+    // and one that is tried again keeps its id.
+    const changed = over.filter((r) => {
+      const was = before.get(r.runId);
+      return r.status !== was?.status || r.completed !== was.completed || r.failed !== was.failed;
+    });
+    if (changed.length === 0) return;
+    const paused = RunStatusCode.Paused;
+    if (changed.every((r) => r.status === paused && before.get(r.runId)?.status === paused)) {
+      // The texts that were on their way when it was paused are still stored.
       ask('changes');
-    } else if (before !== null && [...ended].some((id) => !before.has(id))) {
-      // Not "was active before": a short run can be over when it is first listed.
+    } else {
       ask('all');
-      clearTimeout(lateTimer);
-      lateTimer = setTimeout(() => ask('changes'), LATE_RESULT_MS);
+      askLater('changes', LATE_RESULT_MS);
     }
   };
 
   const onVisibility = (): void => {
-    if (runActive) ask('changes');
+    if (open?.runActive) ask('changes');
     else void next();
   };
 
@@ -123,7 +173,7 @@ export function startLiveEntries(): () => void {
     document.removeEventListener('visibilitychange', onVisibility);
     clearTimeout(nextTimer);
     clearTimeout(lateTimer);
-    openId = null;
+    open = null;
   };
 }
 
@@ -131,12 +181,13 @@ const lookedFor = new Set<string>();
 
 /**
  * A progress event can name a run the list does not hold yet, for example one
- * started in another window. Loading the list once starts following it.
+ * started in another window. Loading the list starts following it.
  */
 export function followUnlistedRun({ runId, projectId }: RunProgressEvent): void {
   const { runs, fetchRuns } = useRunStore.getState();
   if (projectId !== openProjectId() || lookedFor.has(runId)) return;
   if (runs.some((r) => r.runId === runId)) return;
   lookedFor.add(runId);
+  setTimeout(() => lookedFor.delete(runId), RETRY_MS);
   void fetchRuns(projectId);
 }

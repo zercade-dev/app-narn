@@ -3,8 +3,9 @@ import type { StringEntry } from '@zercade-dev/narn-shared';
 import { orderByReviewSort, type EntryFilters } from '../lib/filter-entries.js';
 
 /**
- * Rows as a run left them. Changed by hand or loaded again, a row is another
- * object, so nothing has to be taken out of here.
+ * Rows as a run left them, or as the load at its end brought them. Changed by
+ * hand or loaded again, a row is another object, so nothing has to be taken out
+ * of here.
  */
 const runResults = new WeakSet<StringEntry>();
 
@@ -13,8 +14,6 @@ export const isRunResult = (row: StringEntry): boolean => runResults.has(row);
 export function markRunResults(rows: readonly StringEntry[]): void {
   for (const row of rows) runResults.add(row);
 }
-
-const NO_IDS: ReadonlySet<string> = new Set();
 
 interface PageRowsOptions {
   /** Every row of the project. */
@@ -27,43 +26,92 @@ interface PageRowsOptions {
   readonly pageSize: number;
 }
 
+/** Where the reader is. */
+interface Place extends Pick<PageRowsOptions, 'viewKey' | 'orderMode'> {
+  /** How many matching rows come before the page. */
+  readonly start: number;
+  /** What the page showed last. */
+  readonly shown: StringEntry[];
+}
+
+const NO_ROWS: StringEntry[] = [];
+
+/** The page that began at `start` and showed `shown`, with the rows of now. */
+function cutPage(
+  { all, matching, orderMode, pageSize }: Omit<PageRowsOptions, 'viewKey'>,
+  { start, shown }: Pick<Place, 'start' | 'shown'>,
+) {
+  const last = new Map(shown.map((e) => [e.id, e]));
+  const matches = new Set(matching);
+  let rows = all.filter((e) => matches.has(e) || (last.has(e.id) && isRunResult(e)));
+  if (rows.length === matching.length) rows = matching;
+  else if (orderMode === 'custom') rows = orderByReviewSort(rows);
+
+  let kept = rows.filter((e) => last.has(e.id));
+  // None of them is as it was, and no run did it: the list was loaded again,
+  // perhaps in another order, so the page is cut at the same place.
+  if (!kept.some((e) => isRunResult(e) || last.get(e.id) === e)) kept = [];
+  const lastStart = Math.floor(Math.max(0, rows.length - 1) / pageSize) * pageSize;
+  const from = kept.length > 0 ? rows.indexOf(kept[0]) : Math.min(start, lastStart);
+  const end = kept.length > 0 ? rows.indexOf(kept[kept.length - 1]) + 1 : from;
+  const page = [...kept, ...rows.slice(end, end + pageSize - kept.length)];
+
+  const onPage = new Set(page);
+  const next = matching.findIndex((e, i) => i >= from && !onPage.has(e));
+  return {
+    start: from,
+    shown: page.length === shown.length && page.every((e, i) => e === shown[i]) ? shown : page,
+    /** Where the page after this one begins: with a row that is not on this one. */
+    next: next < 0 ? matching.length : next,
+  };
+}
+
 /**
- * The page of rows to show. Another view starts at page 1 again; rows that come
- * and go leave the page alone.
+ * The page of rows to show. Another view starts at page 1 again.
  *
- * A row that was on the page and stops matching only because a run changed it is
- * still shown until the reader changes the view or the page. Otherwise a list of
- * untranslated rows would run away under the pointer. Counts and bulk actions go
- * by `matching`, which does not hold these rows.
+ * While a run changes the list, a row on the page stays where it is, so that an
+ * open editor is not taken away and nothing moves under the pointer. That holds
+ * for the rows a run finished as well, until the reader changes the view or the
+ * page. Free places are filled at the end, and Next and Previous go on from the
+ * rows on screen. Counts and bulk actions go by `matching`, which does not hold
+ * the finished rows.
  */
-export function usePageRows({ all, matching, orderMode, viewKey, pageSize }: PageRowsOptions) {
-  const [page, setPage] = useState(1);
-  const [prevViewKey, setPrevViewKey] = useState(viewKey);
-  if (prevViewKey !== viewKey) {
-    setPrevViewKey(viewKey);
-    setPage(1);
-  }
+export function usePageRows(options: PageRowsOptions) {
+  const { all, matching, orderMode, viewKey, pageSize } = options;
+  const [place, setPlace] = useState<Place>({ viewKey, orderMode, start: 0, shown: NO_ROWS });
+  const sameView = place.viewKey === viewKey;
+  const start = sameView ? place.start : 0;
+  const shown = sameView && place.orderMode === orderMode ? place.shown : NO_ROWS;
 
-  const seenKey = `${page} ${viewKey}`;
-  const [seen, setSeen] = useState({ key: seenKey, ids: NO_IDS });
-  const seenIds = seen.key === seenKey ? seen.ids : NO_IDS;
-
-  const rows = useMemo(() => {
-    const matches = new Set(matching);
-    const shown = all.filter((e) => matches.has(e) || (seenIds.has(e.id) && isRunResult(e)));
-    if (shown.length === matching.length) return matching;
-    return orderMode === 'custom' ? orderByReviewSort(shown) : shown;
-  }, [all, matching, orderMode, seenIds]);
-
-  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const pageEntries = useMemo(
-    () => rows.slice((safePage - 1) * pageSize, safePage * pageSize),
-    [rows, safePage, pageSize],
+  const cut = useMemo(
+    () => cutPage({ all, matching, orderMode, pageSize }, { start, shown }),
+    [all, matching, orderMode, pageSize, start, shown],
   );
-  if (pageEntries.some((e) => !seenIds.has(e.id))) {
-    setSeen({ key: seenKey, ids: new Set([...seenIds, ...pageEntries.map((e) => e.id)]) });
+  if (
+    cut.start !== place.start ||
+    cut.shown !== place.shown ||
+    place.orderMode !== orderMode ||
+    !sameView
+  ) {
+    setPlace({ viewKey, orderMode, start: cut.start, shown: cut.shown });
   }
 
-  return { rows, pageEntries, page: safePage, totalPages, setPage };
+  const page = 1 + Math.ceil(cut.start / pageSize);
+  const totalPages = page + Math.ceil((matching.length - cut.next) / pageSize);
+
+  const cutAt = (at: number) =>
+    setPlace({ viewKey, orderMode, start: Math.max(0, at), shown: NO_ROWS });
+
+  const setPage = (n: number) => {
+    const ahead = Math.min(n, totalPages) - page;
+    cutAt(ahead > 0 ? cut.next + (ahead - 1) * pageSize : cut.start + ahead * pageSize);
+  };
+
+  /** Open the page of this row, unless it is on screen. */
+  const showRow = (id: string) => {
+    const at = matching.findIndex((e) => e.id === id);
+    if (at >= 0 && !cut.shown.some((e) => e.id === id)) cutAt(at - (at % pageSize));
+  };
+
+  return { pageEntries: cut.shown, page, totalPages, setPage, showRow };
 }

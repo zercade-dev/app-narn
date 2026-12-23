@@ -382,6 +382,19 @@ export function ComparisonTab({
     return next;
   }, [selectedIds, visibleIds]);
 
+  // Ticks count as long as their rows are in the project, shown or not.
+  const hasSelection = useMemo(
+    () => selectedIds.size > 0 && entries.some((e) => selectedIds.has(e.id)),
+    [entries, selectedIds],
+  );
+  // What a run covers: the ticked rows, or every row when none is ticked. Ticked
+  // rows can stop matching while another run fills them, which must not turn a
+  // run over three rows into one over all of them.
+  const translateScope = useMemo(
+    () => (hasSelection ? rows.filter((e) => selectedIds.has(e.id)) : rows),
+    [hasSelection, rows, selectedIds],
+  );
+
   // Select every entry in the current filtered view (across all pages), not
   // just the visible page that the header checkbox toggles.
   const selectAllRows = useCallback(() => {
@@ -473,13 +486,16 @@ export function ComparisonTab({
     pageSize,
   });
 
-  const knownTones = useMemo(() => {
+  // Compared as text, so that the list stays the same one (and the rows are not
+  // drawn again) when an update brings no other tones.
+  const tonesText = useMemo(() => {
     const set = new Set<string>();
     for (const entry of entries) {
       if (entry.metadata?.tone) set.add(entry.metadata.tone);
     }
-    return Array.from(set).sort();
+    return JSON.stringify(Array.from(set).sort());
   }, [entries]);
+  const knownTones = useMemo(() => JSON.parse(tonesText) as string[], [tonesText]);
 
   const pageIds = useMemo(
     () => pageEntries.map((e) => e.id).filter((id) => visibleIds.has(id)),
@@ -598,10 +614,18 @@ export function ComparisonTab({
     };
   }, []);
 
+  // The rows are memoized, so their handlers must stay the same while a run
+  // changes the list: they look an entry up here and do not close over it.
+  const entriesRef = useRef(entries);
+  useLayoutEffect(() => {
+    entriesRef.current = entries;
+  });
+  const findEntry = useCallback((id: string) => entriesRef.current.find((e) => e.id === id), []);
+
   const handleSaveTranslation = useCallback(
     async (entryId: string, language: string, text: string): Promise<void> => {
       // The text shown before this edit; restoring it is the Undo action below.
-      const prior = entries.find((e) => e.id === entryId)?.translations[language];
+      const prior = findEntry(entryId)?.translations[language];
       const priorText = prior?.text ?? '';
       try {
         await updateEntry(projectId, entryId, {
@@ -638,7 +662,7 @@ export function ComparisonTab({
         toast.error(errorMessage(err, 'Failed to save translation'));
       }
     },
-    [projectId, updateEntry, entries, t],
+    [projectId, updateEntry, findEntry, t],
   );
 
   const handleRestoreVersion = useCallback(
@@ -721,7 +745,7 @@ export function ComparisonTab({
 
   const handleMarkReviewed = useCallback(
     async (entryId: string, language: string): Promise<void> => {
-      const entry = entries.find((e) => e.id === entryId);
+      const entry = findEntry(entryId);
       if (!entry) return;
       const rec = entry.translations[language];
       if (!rec) return;
@@ -739,7 +763,7 @@ export function ComparisonTab({
         toast.error(errorMessage(err, 'Failed to mark as reviewed'));
       }
     },
-    [projectId, updateEntry, entries],
+    [projectId, updateEntry, findEntry],
   );
 
   const handleSaveContext = useCallback(
@@ -755,26 +779,31 @@ export function ComparisonTab({
 
   const handleSaveTone = useCallback(
     async (entryId: string, value: string): Promise<void> => {
-      const entry = entries.find((e) => e.id === entryId);
+      const entry = findEntry(entryId);
       try {
         await updateEntry(projectId, entryId, { metadata: { ...entry?.metadata, tone: value } });
       } catch (err) {
         toast.error(errorMessage(err, 'Failed to save tone'));
       }
     },
-    [projectId, updateEntry, entries],
+    [projectId, updateEntry, findEntry],
   );
 
   const handleToggleIgnored = useCallback(
     async (entryId: string): Promise<void> => {
-      const entry = entries.find((e) => e.id === entryId);
+      const entry = findEntry(entryId);
       try {
         await updateEntry(projectId, entryId, { ignored: !entry?.ignored });
       } catch (err) {
         toast.error(errorMessage(err, 'Failed to update entry'));
       }
     },
-    [projectId, updateEntry, entries],
+    [projectId, updateEntry, findEntry],
+  );
+
+  const openUndo = useCallback(
+    (entryId: string, language: string) => setUndoTarget({ entryId, language }),
+    [],
   );
 
   const handleFlagAllNeedsReview = useCallback(async (): Promise<void> => {
@@ -824,12 +853,10 @@ export function ComparisonTab({
     setTranslateMemoryCount(0);
     setTranslateLocalModelCount(0);
     setTranslateDialogOpen(true);
-    const scope =
-      effectiveSelection.size > 0 ? rows.filter((e) => effectiveSelection.has(e.id)) : rows;
     // The dialog defaults to "only fill untranslated entries", so preview the
     // memory count against exactly that scope — counting already-translated
     // entries (which a default run skips) would over-state the warning.
-    const ids = scope.filter((e) => !e.translations[targetLang]?.text).map((e) => e.id);
+    const ids = translateScope.filter((e) => !e.translations[targetLang]?.text).map((e) => e.id);
     if (ids.length === 0) return;
     try {
       const { memoryCount } = await apiRequest<{ memoryCount: number; total: number }>(
@@ -857,7 +884,7 @@ export function ComparisonTab({
     } catch {
       // Preview is advisory; a failed lookup leaves the toggle hidden.
     }
-  }, [projectId, targetLang, rows, effectiveSelection]);
+  }, [projectId, targetLang, translateScope]);
 
   const handleBulkTranslate = useCallback(
     async (opts: {
@@ -870,11 +897,9 @@ export function ComparisonTab({
       splitByModel?: boolean;
     }): Promise<void> => {
       if (!targetLang) return;
-      const scope =
-        effectiveSelection.size > 0 ? rows.filter((e) => effectiveSelection.has(e.id)) : rows;
       const ids = opts.reTranslate
-        ? scope.map((e) => e.id)
-        : scope.filter((e) => !e.translations[targetLang]?.text).map((e) => e.id);
+        ? translateScope.map((e) => e.id)
+        : translateScope.filter((e) => !e.translations[targetLang]?.text).map((e) => e.id);
       if (ids.length === 0) {
         toast.error(t('compare.translateNothingToDo'));
         return;
@@ -915,16 +940,7 @@ export function ComparisonTab({
         toast.error(errorMessage(err, 'Failed to start translation'));
       }
     },
-    [
-      projectId,
-      targetLang,
-      rows,
-      effectiveSelection,
-      referenceLanguage,
-      t,
-      fetchRuns,
-      handleNoRoute,
-    ],
+    [projectId, targetLang, translateScope, referenceLanguage, t, fetchRuns, handleNoRoute],
   );
 
   const handleBulkTranslateCancel = useCallback(async (): Promise<void> => {
@@ -1031,6 +1047,7 @@ export function ComparisonTab({
         bulkTranslateProgress={bulkTranslateProgress}
         onBulkTranslateCancel={handleBulkTranslateCancel}
         onOpenTranslateDialog={openTranslateDialog}
+        hasSelection={hasSelection}
         effectiveSelectionSize={effectiveSelection.size}
         onSelectAllRows={selectAllRows}
         onClearSelection={clearSelection}
@@ -1066,7 +1083,7 @@ export function ComparisonTab({
         onSaveContext={handleSaveContext}
         onSaveTone={handleSaveTone}
         knownTones={knownTones}
-        onOpenUndo={(entryId, language) => setUndoTarget({ entryId, language })}
+        onOpenUndo={openUndo}
         onToggleIgnored={handleToggleIgnored}
         projectId={projectId}
       />
@@ -1074,8 +1091,8 @@ export function ComparisonTab({
       <TranslateRunDialog
         open={translateDialogOpen}
         onOpenChange={setTranslateDialogOpen}
-        scopeCount={effectiveSelection.size > 0 ? effectiveSelection.size : rows.length}
-        scopeIsSelection={effectiveSelection.size > 0}
+        scopeCount={translateScope.length}
+        scopeIsSelection={hasSelection}
         referenceLanguage={referenceLanguage}
         memoryCount={translateMemoryCount}
         localModelCount={translateLocalModelCount}

@@ -5,8 +5,8 @@
  *
  * Split out of StringTable.tsx as a purely presentational grid — it owns no
  * state; column geometry, selection, page data, and the per-row callbacks are
- * prop-drilled from the parent. The row callbacks keep the same shape/identity
- * as the original inline map so StringTableRow's memoization is unchanged.
+ * prop-drilled from the parent. The grid is drawn again for every update of a
+ * run, so a row must only get props that stay the same as long as it does.
  */
 import { useTranslation } from 'react-i18next';
 import { LANG_NAMES, type GlossarySummary, type StringEntry } from '@zercade-dev/narn-shared';
@@ -155,8 +155,13 @@ export function StringTableGrid({
               selection={selection}
               onSelect={onSelect}
               isSelected={selectedIds.has(entry.id)}
-              onToggleSelect={() => onToggleRow(entry.id)}
-              translatingCells={translatingCells}
+              onToggleSelect={onToggleRow}
+              // A new set for every cell that starts or ends, on whatever page.
+              translatingCells={
+                columns.some((lang) => translatingCells.has(`${entry.id}:${lang}`))
+                  ? translatingCells
+                  : undefined
+              }
               glossarySummaries={glossarySummaries}
             />
           ))}
