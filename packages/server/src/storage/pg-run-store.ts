@@ -328,14 +328,16 @@ export class PgRunStore implements RunStore {
   }
 
   /**
-   * Count of the current tenant's non-terminal runs across all their projects.
-   * `this.db` is a tenant-scoped {@link TenantDb}, so RLS scopes the count to
-   * this tenant (no explicit tenant filter). The `::int` cast makes node-pg /
+   * Count of the non-terminal runs the current tenant started, across all their
+   * projects. RLS alone would also count what others run in shared projects, and
+   * those must not use up this person's limit. The `::int` cast makes node-pg /
    * pglite return a JS number for `count(*)`.
    */
   async countActiveRuns(): Promise<number> {
     const { rows } = await this.db.query<{ n: number }>(
-      "select count(*)::int as n from runs where status in ('pending', 'queued', 'running', 'paused')",
+      `select count(*)::int as n from runs
+       where status in ('pending', 'queued', 'running', 'paused')
+         and created_by = current_setting('app.user_id', true)`,
     );
     return rows[0] ? Number(rows[0].n) : 0;
   }
