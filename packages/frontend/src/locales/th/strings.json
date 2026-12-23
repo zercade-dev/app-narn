@@ -499,6 +499,7 @@
     "typeRelinkRetranslate": "เชื่อมใหม่แล้วให้ AI แปลใหม่",
     "typeOrphanAiDraft": "ฉบับร่าง AI ของรายการกำพร้า",
     "typeStageDetailsTranslation": "การแปลรายละเอียดด่าน",
+    "typeAgentTranslation": "การแปลโดยเอเจนต์",
     "typeChatTextStyler": "แชทผู้ช่วย (ตัวแต่งข้อความ)",
     "typeChatStageDetails": "แชทผู้ช่วย (รายละเอียดด่าน)",
     "typeChatGeneric": "แชทผู้ช่วย",
@@ -576,6 +577,7 @@
   },
   "origin": {
     "manual": "ด้วยตนเอง",
-    "imported": "ด้วยตนเอง (CSV)"
+    "imported": "ด้วยตนเอง (CSV)",
+    "agent": "เอเจนต์"
   }
 }

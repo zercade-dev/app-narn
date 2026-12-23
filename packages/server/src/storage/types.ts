@@ -392,6 +392,8 @@ export interface StringStore {
    * the run that is being reverted). Also clears `lqaResults[targetLanguage]`,
    * since that verdict was computed against the text being discarded. Atomic
    * under the same per-project write lock as every other single-entry write.
+   * With `keep`, a stored record it returns `true` for stays, and the answer is
+   * `null`.
    */
   restoreTranslation(
     projectId: string,
@@ -399,6 +401,13 @@ export interface StringStore {
     targetLanguage: string,
     record: TranslationRecord | null,
   ): Promise<StringEntry>;
+  restoreTranslation(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    record: TranslationRecord | null,
+    keep: (stored: TranslationRecord | undefined) => boolean,
+  ): Promise<StringEntry | null>;
   /**
    * Puts back what a run replaced, in one transaction, but only where the
    * stored text is still the one from that run and nobody has approved it.

@@ -42,6 +42,7 @@ export type {
   SourceReviewResult,
 } from './types/string-entry.js';
 export {
+  AGENT_MODULE_ID,
   DEFAULT_OVERFLOW_RATIO,
   MAX_PREVIOUS_VERSIONS,
   CLIENT_ENTRY_ID_PREFIX,
@@ -188,6 +189,7 @@ export {
   runTypeLabel,
   isTranslationRunKind,
   hasRunDetailsKind,
+  laterRunToRevertFirst,
   FAILURE_CODES,
   isFailureCode,
   SLOWDOWN_REASONS,
@@ -214,6 +216,7 @@ export type {
   RelinkRetranslateRunSummary,
   ChatKindLabel,
   ChatRunSummary,
+  AgentRunSummary,
   JudgeVerdictRecord,
   JudgeLogEntry,
   RunDetailEntry,

@@ -510,6 +510,7 @@
     "typeRelinkRetranslate": "Ritraduzione IA dopo il ricollegamento",
     "typeOrphanAiDraft": "Bozze IA delle orfane",
     "typeStageDetailsTranslation": "Traduzione dei dettagli del livello",
+    "typeAgentTranslation": "Traduzione dell'agente",
     "typeChatTextStyler": "Chat con l'assistente (Stile testo)",
     "typeChatStageDetails": "Chat con l'assistente (Dettagli livello)",
     "typeChatGeneric": "Chat con l'assistente",
@@ -591,6 +592,7 @@
   },
   "origin": {
     "manual": "manuale",
-    "imported": "manuale (CSV)"
+    "imported": "manuale (CSV)",
+    "agent": "agente"
   }
 }

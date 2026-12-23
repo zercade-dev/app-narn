@@ -509,6 +509,7 @@
     "typeRelinkRetranslate": "Yeniden bağlamada yapay zekâ ile yeniden çeviri",
     "typeOrphanAiDraft": "Yetimler için yapay zekâ taslakları",
     "typeStageDetailsTranslation": "Bölüm ayrıntıları çevirisi",
+    "typeAgentTranslation": "Aracı çevirisi",
     "typeChatTextStyler": "Asistan sohbeti (Metin biçimlendirici)",
     "typeChatStageDetails": "Asistan sohbeti (Bölüm ayrıntıları)",
     "typeChatGeneric": "Asistan sohbeti",
@@ -590,6 +591,7 @@
   },
   "origin": {
     "manual": "elle",
-    "imported": "elle (CSV)"
+    "imported": "elle (CSV)",
+    "agent": "aracı"
   }
 }

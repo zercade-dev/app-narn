@@ -10,6 +10,7 @@ import { useNicknameLabels } from '../../hooks/use-nickname-labels.js';
 import { ManualEditsView } from './ManualEditsView.js';
 import {
   RunStatusCode,
+  laterRunToRevertFirst,
   runTypeLabel,
   PSEUDO_MODULE_ID,
   FREEWAY_MODULE_ID,
@@ -745,13 +746,6 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   // never changes) so the interval isn't torn down/recreated every render.
   useRelativeTimeTick(sortedRuns.length > 0 ? tickAnchor : null);
 
-  // The newest completed revertible run (translation or relink) — mirrors the
-  // server's conservative revert guard (block revert when a newer completed
-  // revertible run exists) so the button is disabled instead of erroring.
-  const newestCompletedRevertibleRunId = sortedRuns.find(
-    (r) => hasRunDetails(r) && r.status === RunStatusCode.Completed,
-  )?.runId;
-
   // Pending queue, in start order (lowest queuePosition first).
   const queuedRuns = runs
     .filter((r) => r.status === RunStatusCode.Queued)
@@ -1029,16 +1023,13 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                     const canAiReview =
                       hasRunDetails(run) && run.status === RunStatusCode.Completed;
                     // Revert restores this run's captured pre-run translation
-                    // values. Only offered for a completed, not-yet-reverted
-                    // revertible run (translation or relink) that is still the
-                    // NEWEST completed revertible run for the project (see the
-                    // server's conservative multi-run guard above
-                    // `newestCompletedRevertibleRunId`).
+                    // values. Hidden where the server would refuse it, by the
+                    // same rule.
                     const canRevert =
                       hasRunDetails(run) &&
                       run.status === RunStatusCode.Completed &&
                       !run.reverted &&
-                      run.runId === newestCompletedRevertibleRunId;
+                      !laterRunToRevertFirst(run, runs);
 
                     return (
                       <Fragment key={run.runId}>

@@ -499,6 +499,7 @@
     "typeRelinkRetranslate": "Terjemah ulang AI (hubung ulang)",
     "typeOrphanAiDraft": "Draf AI entri yatim",
     "typeStageDetailsTranslation": "Terjemahan Detail Stage",
+    "typeAgentTranslation": "Terjemahan agen",
     "typeChatTextStyler": "Obrolan asisten (Penata Teks)",
     "typeChatStageDetails": "Obrolan asisten (Detail Stage)",
     "typeChatGeneric": "Obrolan asisten",
@@ -576,6 +577,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (dari CSV)"
+    "imported": "manual (dari CSV)",
+    "agent": "agen"
   }
 }

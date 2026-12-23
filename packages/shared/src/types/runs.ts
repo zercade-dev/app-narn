@@ -218,12 +218,19 @@ export interface ChatRunSummary {
   turns: number;
 }
 
+/** The API key an agent worked with. The name is kept here because a key can be deleted. */
+export interface AgentRunSummary {
+  keyId: string;
+  keyName: string;
+}
+
 /**
  * Discriminator for a run's kind. Absent (legacy) means a translation run.
  * `judge` reviews existing translations; `source-review` reviews source text;
  * `glossary-gen` suggests glossaries from the source text; `chat` aggregates
  * an AI-assistant chat session's per-turn token usage (never queued/cancellable).
  * `orphan-draft` makes AI drafts for the orphan review and writes no translation.
+ * `agent` collects what a person's own agent saved; it is completed from its first save on.
  */
 export type RunKind =
   | 'translate'
@@ -234,7 +241,8 @@ export type RunKind =
   | 'relink-retranslate'
   | 'orphan-draft'
   | 'stage-details'
-  | 'chat';
+  | 'chat'
+  | 'agent';
 
 /**
  * User-facing run "type" surfaced in the Activity tab, derived from {@link RunKind}.
@@ -247,7 +255,8 @@ export type RunType =
   | 'category-generation'
   | 'relink-retranslate'
   | 'orphan-ai-draft'
-  | 'stage-details-translation';
+  | 'stage-details-translation'
+  | 'agent-translation';
 
 /**
  * Whether a run kind produced translations. Allowlist by design: a run is a
@@ -266,11 +275,32 @@ export function isTranslationRunKind(kind: RunKind | undefined): boolean {
  * Whether a run of this kind persists a `details-<runId>.json` sidecar
  * (entries / chars / previousValues) and therefore supports the Activity
  * tab's "Show details" and "Revert" affordances. Allowlist by design, like
- * {@link isTranslationRunKind}: translation runs (M9) and relink-retranslate
- * runs (M30) capture details; every other kind does not.
+ * {@link isTranslationRunKind}: translation runs (M9), relink-retranslate
+ * runs (M30) and agent runs capture details; every other kind does not.
  */
 export function hasRunDetailsKind(kind: RunKind | undefined): boolean {
-  return isTranslationRunKind(kind) || kind === 'relink-retranslate';
+  return isTranslationRunKind(kind) || kind === 'relink-retranslate' || kind === 'agent';
+}
+
+/**
+ * The later run that has to be reverted before `run`, because it may have
+ * written over the same texts. Agent runs never have to wait and nothing waits
+ * for them: whatever an agent has saved since stays when an older run is reverted.
+ */
+export function laterRunToRevertFirst(
+  run: RunStatus,
+  runs: readonly RunStatus[],
+): RunStatus | undefined {
+  if (run.kind === 'agent') return undefined;
+  return runs.find(
+    (other) =>
+      other.runId !== run.runId &&
+      other.kind !== 'agent' &&
+      hasRunDetailsKind(other.kind) &&
+      other.status === RunStatusCode.Completed &&
+      !other.reverted &&
+      other.startedAt > run.startedAt,
+  );
 }
 
 /** Maps a run's {@link RunKind} to its user-facing {@link RunType}. */
@@ -290,6 +320,8 @@ export function runTypeLabel(kind: RunKind | undefined): RunType {
       return 'orphan-ai-draft';
     case 'stage-details':
       return 'stage-details-translation';
+    case 'agent':
+      return 'agent-translation';
     default:
       return 'translation';
   }
@@ -543,6 +575,8 @@ export interface RunStatus {
   relinkRetranslateSummary?: RelinkRetranslateRunSummary;
   /** For chat-session runs (kind `'chat'`): per-session turn/usage aggregation. */
   chatSummary?: ChatRunSummary;
+  /** For agent runs: the key the work was done with. */
+  agentSummary?: AgentRunSummary;
   /**
    * For translation runs: average score (0–100) of the most recent completed
    * AI review of this run. Presence means the run was already reviewed.

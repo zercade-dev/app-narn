@@ -642,17 +642,32 @@ export class PgStringStore implements StringStore {
    * ends up in its place. Single-row, under the same per-project write lock
    * as `setTranslation`.
    */
+  restoreTranslation(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    record: TranslationRecord | null,
+  ): Promise<StringEntry>;
+  restoreTranslation(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    record: TranslationRecord | null,
+    keep: (stored: TranslationRecord | undefined) => boolean,
+  ): Promise<StringEntry | null>;
   async restoreTranslation(
     projectId: string,
     entryId: string,
     targetLanguage: string,
     record: TranslationRecord | null,
-  ): Promise<StringEntry> {
+    keep?: (stored: TranslationRecord | undefined) => boolean,
+  ): Promise<StringEntry | null> {
     return this.writeLock.withLock(projectId, async () => {
       const current = await this.selectOne(projectId, entryId);
       if (!current) {
         throw new EntryNotFoundError(entryId);
       }
+      if (keep?.(current.translations[targetLanguage])) return null;
       const translations = { ...current.translations };
       if (record) {
         translations[targetLanguage] = record;

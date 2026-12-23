@@ -509,6 +509,7 @@
     "typeRelinkRetranslate": "Relink AI re-translate",
     "typeOrphanAiDraft": "Orphan AI drafts",
     "typeStageDetailsTranslation": "Stage details translation",
+    "typeAgentTranslation": "Agent translation",
     "typeChatTextStyler": "Assistant chat (Text Styler)",
     "typeChatStageDetails": "Assistant chat (Stage details)",
     "typeChatGeneric": "Assistant chat",
@@ -590,6 +591,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (CSV)"
+    "imported": "manual (CSV)",
+    "agent": "agent"
   }
 }

@@ -509,6 +509,7 @@
     "typeRelinkRetranslate": "Neuverknüpfung: KI-Neuübersetzung",
     "typeOrphanAiDraft": "Waisen: KI-Entwürfe",
     "typeStageDetailsTranslation": "Übersetzung der Level-Details",
+    "typeAgentTranslation": "Agenten-Übersetzung",
     "typeChatTextStyler": "Assistenten-Chat (Text-Styler)",
     "typeChatStageDetails": "Assistenten-Chat (Level-Details)",
     "typeChatGeneric": "Assistenten-Chat",
@@ -590,6 +591,7 @@
   },
   "origin": {
     "manual": "manuell",
-    "imported": "manuell (CSV)"
+    "imported": "manuell (CSV)",
+    "agent": "Agent"
   }
 }

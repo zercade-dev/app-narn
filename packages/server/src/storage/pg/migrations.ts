@@ -1295,4 +1295,63 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
        end $$`,
     ],
   },
+  {
+    // The collaborator digest counts what people's agents translate, like their
+    // own runs. The function is the one from 0032 with that kind added; replacing
+    // it keeps its grants. An agent run ends with every save and goes on with the
+    // next one, so it only counts once half an hour has passed (AGENT_RUN_IDLE_MS)
+    // and no save can be added any more.
+    name: '0035_agent_runs_in_digest',
+    statements: [
+      `create or replace function narn_collab_activity(since timestamptz, until timestamptz)
+         returns table (project_id text, owner_id text, user_id text, language text,
+                        edits bigint, translated bigint, run_languages text[])
+         language sql stable security definer set search_path = public as $$
+           with e as (
+             select m.project_id, narn_project_owner(m.project_id) as owner_id,
+                    m.created_by as user_id, m.language, count(*)::bigint as edits
+             from manual_edits m
+             where m.created_at > since and m.created_at <= until
+             group by m.project_id, m.created_by, m.language
+           ),
+           r as (
+             select r.project_id, r.created_by, r.completed, r.data
+             from runs r
+             cross join lateral (
+               select r.finished_at + case when r.kind = 'agent' then 1800000 else 0 end as ms
+             ) as ended
+             where ended.ms > (extract(epoch from since) * 1000)
+               and ended.ms <= (extract(epoch from until) * 1000)
+               and (r.kind is null or r.kind in ('translate', 'relink-retranslate', 'agent'))
+               and r.created_by is not null
+               and r.completed > 0
+           ),
+           sums as (
+             select r.project_id, r.created_by, sum(r.completed)::bigint as translated
+             from r group by r.project_id, r.created_by
+           ),
+           langs as (
+             select r.project_id, r.created_by, array_agg(distinct l.lang order by l.lang) as run_languages
+             from r
+             cross join lateral jsonb_array_elements_text(
+               case when jsonb_typeof(r.data->'request'->'targetLanguages') = 'array'
+                    then r.data->'request'->'targetLanguages' else '[]'::jsonb end
+             ) as l(lang)
+             group by r.project_id, r.created_by
+           ),
+           t as (
+             select s.project_id, narn_project_owner(s.project_id) as owner_id, s.created_by as user_id,
+                    s.translated, coalesce(g.run_languages, '{}'::text[]) as run_languages
+             from sums s
+             left join langs g on g.project_id = s.project_id and g.created_by = s.created_by
+           )
+           select e.project_id, e.owner_id, e.user_id, e.language, e.edits, 0::bigint, null::text[]
+           from e where e.owner_id is not null and e.user_id <> e.owner_id
+           union all
+           select t.project_id, t.owner_id, t.user_id, null::text, 0::bigint, t.translated, t.run_languages
+           from t where t.owner_id is not null and t.user_id <> t.owner_id
+           order by 1, 3, 4
+         $$`,
+    ],
+  },
 ];

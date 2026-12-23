@@ -510,6 +510,7 @@
     "typeRelinkRetranslate": "Retraducción IA de reenlace",
     "typeOrphanAiDraft": "Borradores de IA de huérfanas",
     "typeStageDetailsTranslation": "Traducción de detalles del escenario",
+    "typeAgentTranslation": "Traducción del agente",
     "typeChatTextStyler": "Chat del asistente (Estilizador de texto)",
     "typeChatStageDetails": "Chat del asistente (Detalles del escenario)",
     "typeChatGeneric": "Chat del asistente",
@@ -591,6 +592,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (desde CSV)"
+    "imported": "manual (desde CSV)",
+    "agent": "agente"
   }
 }

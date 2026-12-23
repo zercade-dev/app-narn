@@ -499,6 +499,7 @@
     "typeRelinkRetranslate": "重新关联后 AI 重新翻译",
     "typeOrphanAiDraft": "孤立条目 AI 草稿",
     "typeStageDetailsTranslation": "关卡详情翻译",
+    "typeAgentTranslation": "智能体翻译",
     "typeChatTextStyler": "助手对话（文本样式器）",
     "typeChatStageDetails": "助手对话（关卡详情）",
     "typeChatGeneric": "助手对话",
@@ -576,6 +577,7 @@
   },
   "origin": {
     "manual": "人工",
-    "imported": "人工（CSV）"
+    "imported": "人工（CSV）",
+    "agent": "智能体"
   }
 }

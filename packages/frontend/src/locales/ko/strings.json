@@ -499,6 +499,7 @@
     "typeRelinkRetranslate": "재연결 AI 재번역",
     "typeOrphanAiDraft": "미연결 항목 AI 초안",
     "typeStageDetailsTranslation": "스테이지 상세 번역",
+    "typeAgentTranslation": "에이전트 번역",
     "typeChatTextStyler": "어시스턴트 대화 (텍스트 스타일러)",
     "typeChatStageDetails": "어시스턴트 대화 (스테이지 상세)",
     "typeChatGeneric": "어시스턴트 대화",
@@ -576,6 +577,7 @@
   },
   "origin": {
     "manual": "수동",
-    "imported": "수동 (CSV)"
+    "imported": "수동 (CSV)",
+    "agent": "에이전트"
   }
 }
