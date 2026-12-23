@@ -6,6 +6,7 @@ import { RunStatusCode } from '@zercade-dev/narn-shared';
 import { apiRequest, ApiError } from '../../hooks/use-api.js';
 import { usePageRows } from '../../hooks/use-page-rows.js';
 import { usePersistentState } from '../../hooks/use-persistent-state.js';
+import { useStartedRun } from '../../hooks/use-started-run.js';
 import { useVaultRetryAction } from '../../hooks/use-vault-retry-action.js';
 import { useNoRouteDialog } from '../../hooks/use-no-route-dialog.js';
 import { useGlossaryGenAccept } from '../../hooks/use-glossary-gen-accept.js';
@@ -111,10 +112,11 @@ export function StringTable() {
   const loadedProjectId = useStringStore((s) => s.loadedProjectId);
   const fetchError = useStringStore((s) => s.error);
   const visibleLanguages = filters.visibleLanguages;
-  // Cells with a translation in flight, folded from the log stream in
-  // logger-store: subscribing to that membership keeps this grid out of the
+  // Cells with a translation in flight or just done, folded from the log stream
+  // in logger-store: subscribing to that membership keeps this grid out of the
   // 200ms log flush, which replaces the whole `entries` array every time.
   const translatingCells = useLoggerStore((s) => s.translatingCells);
+  const doneCells = useLoggerStore((s) => s.doneCells);
 
   // Persisted as a JSON number (matching the prior `String(pageSize)` writes,
   // which round-trip through JSON unchanged); the validate guards a malformed
@@ -156,7 +158,7 @@ export function StringTable() {
   // dry-run preview endpoint when the dialog opens. ≥2 enables the
   // "run one local model at a time" toggle.
   const [batchLocalModelCount, setBatchLocalModelCount] = useState(0);
-  const [batchRunId, setBatchRunId] = useState<string | null>(null);
+  const [batchRunId, setBatchRunId] = useStartedRun('strings', activeProjectId);
   // Carries the resolved project id + JSON request body from `handleBatchTranslate`
   // (where the project id is guaranteed non-null) to the vault-retry hook's `run`
   // / `onResult`; pinned immediately before `invoke` so the post-unlock retry and
@@ -191,8 +193,8 @@ export function StringTable() {
     },
     {
       onResult: (result) => {
-        setBatchRunId(result.runId);
         const projectId = batchRequestRef.current?.projectId;
+        setBatchRunId(result.runId, projectId);
         if (projectId) void fetchRuns(projectId); // immediate fetch; polling starts via effect
       },
       onError: (err) => {
@@ -908,6 +910,7 @@ export function StringTable() {
         selectedIds={selectedIds}
         onToggleRow={toggleSelected}
         translatingCells={translatingCells}
+        doneCells={doneCells}
         glossarySummaries={glossarySummaries}
       />
 

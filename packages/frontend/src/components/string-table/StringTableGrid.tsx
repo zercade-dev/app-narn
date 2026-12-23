@@ -33,6 +33,7 @@ interface StringTableGridProps {
   readonly selectedIds: ReadonlySet<string>;
   readonly onToggleRow: (id: string) => void;
   readonly translatingCells: ReadonlySet<string>;
+  readonly doneCells: ReadonlyMap<string, number>;
   readonly glossarySummaries: GlossarySummary[];
 }
 
@@ -54,9 +55,24 @@ export function StringTableGrid({
   selectedIds,
   onToggleRow,
   translatingCells,
+  doneCells,
   glossarySummaries,
 }: Readonly<StringTableGridProps>): React.JSX.Element {
   const { t } = useTranslation('strings');
+
+  // The languages with a circle in a row, as one text: `translatingCells` and
+  // `doneCells` are new for every cell that starts or ends, on whatever page.
+  const translatingLanguages = (entry: StringEntry): string =>
+    columns
+      .filter((lang) => {
+        const cell = `${entry.id}:${lang}`;
+        if (translatingCells.has(cell)) return true;
+        // Done, and the text comes with the next refresh of the row. A row that
+        // changed later had the text, and somebody has emptied the cell since.
+        const doneAt = doneCells.get(cell);
+        return doneAt !== undefined && !entry.translations[lang]?.text && entry.updatedAt <= doneAt;
+      })
+      .join(',');
 
   return (
     <div className="flex-1 min-h-0 overflow-auto border rounded-md">
@@ -156,12 +172,7 @@ export function StringTableGrid({
               onSelect={onSelect}
               isSelected={selectedIds.has(entry.id)}
               onToggleSelect={onToggleRow}
-              // A new set for every cell that starts or ends, on whatever page.
-              translatingCells={
-                columns.some((lang) => translatingCells.has(`${entry.id}:${lang}`))
-                  ? translatingCells
-                  : undefined
-              }
+              translatingLanguages={translatingLanguages(entry)}
               glossarySummaries={glossarySummaries}
             />
           ))}

@@ -20,6 +20,7 @@ import { apiRequest, ApiError } from '../../hooks/use-api.js';
 import { useNoRouteDialog } from '../../hooks/use-no-route-dialog.js';
 import { usePageRows } from '../../hooks/use-page-rows.js';
 import { usePersistentState } from '../../hooks/use-persistent-state.js';
+import { useStartedRun } from '../../hooks/use-started-run.js';
 import {
   entryMatchesRun,
   entryMatchesSearch,
@@ -214,7 +215,7 @@ export function ComparisonTab({
   const [mode, setMode] = useState<'raw' | 'rich'>('raw');
   const [isFlagging, setIsFlagging] = useState(false);
   const [isMarkingAllReviewed, setIsMarkingAllReviewed] = useState(false);
-  const [bulkTranslateRunId, setBulkTranslateRunId] = useState<string | null>(null);
+  const [bulkTranslateRunId, setBulkTranslateRunId] = useStartedRun('compare', projectId);
   const [translateDialogOpen, setTranslateDialogOpen] = useState(false);
   // Pairs in the about-to-run scope that would auto-apply from translation
   // memory; computed via the dry-run preview endpoint when the dialog opens.
@@ -940,7 +941,16 @@ export function ComparisonTab({
         toast.error(errorMessage(err, 'Failed to start translation'));
       }
     },
-    [projectId, targetLang, translateScope, referenceLanguage, t, fetchRuns, handleNoRoute],
+    [
+      projectId,
+      targetLang,
+      translateScope,
+      referenceLanguage,
+      t,
+      fetchRuns,
+      handleNoRoute,
+      setBulkTranslateRunId,
+    ],
   );
 
   const handleBulkTranslateCancel = useCallback(async (): Promise<void> => {
@@ -970,7 +980,7 @@ export function ComparisonTab({
         .replace(/[:：]\s*$/u, '')
         .trim(),
     );
-  }, [projectId, bulkTranslateRunId, tBatch]);
+  }, [projectId, bulkTranslateRunId, setBulkTranslateRunId, tBatch]);
 
   const colTemplate = (() => {
     if (!targetLang) return '36px minmax(0, 1fr) minmax(0, 1fr)';

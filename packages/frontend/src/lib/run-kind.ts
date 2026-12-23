@@ -79,6 +79,18 @@ export function hasRunDetails(run: RunStatus): boolean {
   return hasRunDetailsKind(run.kind);
 }
 
+export type FinishedRunStatus =
+  typeof RunStatusCode.Completed | typeof RunStatusCode.Failed | typeof RunStatusCode.Cancelled;
+
+/** Whether a run with this status has ended. A paused one has not, though it is not active either. */
+export function isFinishedRunStatus(status: unknown): status is FinishedRunStatus {
+  return (
+    status === RunStatusCode.Completed ||
+    status === RunStatusCode.Failed ||
+    status === RunStatusCode.Cancelled
+  );
+}
+
 /** Whether a run is still in flight (pending / queued / running). */
 export function isRunActive(run: RunStatus): boolean {
   return (

@@ -1,27 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { RunStatusCode } from '@zercade-dev/narn-shared';
+import type { RunStatusCode } from '@zercade-dev/narn-shared';
 import { useLoggerStore } from '../../stores/logger-store.js';
 import { presentEntry } from '../../lib/log-presentation/present.js';
 import type { Translate } from '../../lib/log-presentation/types.js';
-
-type FinishedStatus =
-  typeof RunStatusCode.Completed | typeof RunStatusCode.Failed | typeof RunStatusCode.Cancelled;
+import { isFinishedRunStatus, type FinishedRunStatus } from '../../lib/run-kind.js';
 
 /** Progress totals captured at the moment a run finishes. */
 export interface RunCompletion {
   runId: string;
-  status: FinishedStatus;
+  status: FinishedRunStatus;
   completed: number;
   failed: number;
   total: number;
-}
-
-function isFinished(status: RunStatusCode | undefined): status is FinishedStatus {
-  return (
-    status === RunStatusCode.Completed ||
-    status === RunStatusCode.Failed ||
-    status === RunStatusCode.Cancelled
-  );
 }
 
 interface RunSnapshot {
@@ -57,7 +47,7 @@ export function useRunCompletionNotice(
   // its run id immediately; this converges because `status` then goes stale.
   if (prevStatus !== status) {
     setPrevStatus(status);
-    if (runId && run && isFinished(status)) {
+    if (runId && run && isFinishedRunStatus(status)) {
       setCompletion({
         runId,
         status,

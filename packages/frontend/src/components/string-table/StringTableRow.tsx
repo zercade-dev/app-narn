@@ -35,7 +35,8 @@ interface StringTableRowProps {
   onSelect: (selection: CellSelection) => void;
   isSelected: boolean;
   onToggleSelect: (entryId: string) => void;
-  translatingCells?: ReadonlySet<string>;
+  /** The languages whose cell shows a circle, separated by commas. */
+  translatingLanguages?: string;
   glossarySummaries?: GlossarySummary[];
 }
 
@@ -289,7 +290,7 @@ export const StringTableRow = memo(function StringTableRow({
   onSelect,
   isSelected,
   onToggleSelect,
-  translatingCells,
+  translatingLanguages = '',
   glossarySummaries = [],
 }: StringTableRowProps) {
   const isSourceSelected = selection?.entryId === entry.id && selection.column === 'source';
@@ -667,7 +668,7 @@ export const StringTableRow = memo(function StringTableRow({
               translationStatus={
                 rec?.text ? (rec.status === 'reviewed' ? 'reviewed' : 'translated') : null
               }
-              isTranslating={translatingCells?.has(`${entry.id}:${lang}`)}
+              isTranslating={translatingLanguages.split(',').includes(lang)}
               isTmHit={rec?.moduleId === TM_MODULE_ID}
               freewayTier={rec?.freewayTier}
               grow

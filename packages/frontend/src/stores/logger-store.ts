@@ -5,6 +5,7 @@ import { useVaultStore } from './vault-store.js';
 import { useNotificationStore } from './notification-store.js';
 import { followUnlistedRun } from './live-entries.js';
 import { apiRequest, apiDownload, ApiError } from '../hooks/use-api.js';
+import { isFinishedRunStatus } from '../lib/run-kind.js';
 
 export interface LogEntry {
   id: string;
@@ -106,11 +107,11 @@ function isDropCounts(value: unknown): value is LogPoolDropCounts {
 }
 
 /**
- * The two views of the log stream the string table and the comparison grid
- * need, folded here rather than in the components: `entries` gets a fresh array
+ * The views of the log stream the string table and the comparison grid need,
+ * folded here rather than in the components: `entries` gets a fresh array
  * reference on every flush — five a second for the length of a run — so a
  * component selecting it re-renders at that rate even when nothing it shows has
- * moved. Both are recomputed from the pooled entries on each flush and then
+ * moved. All are recomputed from the pooled entries on each flush and then
  * handed back BY IDENTITY when they describe the same state as before; that
  * identity is the whole point, since it is what decides whether a subscriber
  * re-renders.
@@ -121,16 +122,41 @@ function translationCellKey(entry: LogEntry): string {
   return `${String(entry.metadata?.entryId)}:${String(entry.metadata?.targetLanguage)}`;
 }
 
-function deriveTranslatingCells(entries: LogEntry[]): Set<string> {
-  const inProgress = new Set<string>();
+/**
+ * A cell counts only while its run goes on: a cancelled run says nothing more
+ * about the cells it had started, and can still log one that was on its way. A
+ * run that is tried again keeps its id and begins with `translation:queued`.
+ */
+function deriveCells(entries: LogEntry[]): {
+  translating: Set<string>;
+  done: Map<string, number>;
+} {
+  const cells = new Map<string, { runId: unknown; doneAt?: number }>();
+  const ended = new Set<unknown>();
   for (const e of entries) {
-    if (e.message === 'translation:start') {
-      inProgress.add(translationCellKey(e));
-    } else if (e.message === 'translation:done' || e.message === 'translation:failed') {
-      inProgress.delete(translationCellKey(e));
+    const runId = e.metadata?.runId;
+    if (e.message === 'translation:queued') {
+      ended.delete(runId);
+    } else if (e.message === 'translation:progress' && isFinishedRunStatus(e.metadata?.status)) {
+      ended.add(runId);
+      for (const [key, cell] of cells) if (cell.runId === runId) cells.delete(key);
+    } else if (!ended.has(runId)) {
+      if (e.message === 'translation:start') {
+        cells.set(translationCellKey(e), { runId });
+      } else if (e.message === 'translation:done') {
+        cells.set(translationCellKey(e), { runId, doneAt: e.timestamp });
+      } else if (e.message === 'translation:failed') {
+        cells.delete(translationCellKey(e));
+      }
     }
   }
-  return inProgress;
+  const translating = new Set<string>();
+  const done = new Map<string, number>();
+  for (const [key, { doneAt }] of cells) {
+    if (doneAt === undefined) translating.add(key);
+    else done.set(key, doneAt);
+  }
+  return { translating, done };
 }
 
 function deriveLatestProgress(entries: LogEntry[]): Map<string, RunProgressCounts> {
@@ -152,6 +178,16 @@ function deriveLatestProgress(entries: LogEntry[]): Map<string, RunProgressCount
 function stableCells(prev: ReadonlySet<string>, next: Set<string>): ReadonlySet<string> {
   if (prev.size !== next.size) return next;
   for (const key of next) if (!prev.has(key)) return next;
+  return prev;
+}
+
+/** The same for the done cells, which come with their time. */
+function stableDoneCells(
+  prev: ReadonlyMap<string, number>,
+  next: Map<string, number>,
+): ReadonlyMap<string, number> {
+  if (prev.size !== next.size) return next;
+  for (const [key, doneAt] of next) if (prev.get(key) !== doneAt) return next;
   return prev;
 }
 
@@ -183,15 +219,21 @@ function stableProgress(
 
 /** Shared empties, so a cleared store hands subscribers back the references it started with. */
 const NO_TRANSLATING_CELLS: ReadonlySet<string> = new Set();
+const NO_DONE_CELLS: ReadonlyMap<string, number> = new Map();
 const NO_RUN_PROGRESS: ReadonlyMap<string, RunProgressCounts> = new Map();
 
 interface LoggerStoreState {
   entries: LogEntry[];
   /**
    * Cells whose `translation:start` has not yet been answered by a
-   * `translation:done`/`translation:failed`.
+   * `translation:done`/`translation:failed`, of the runs that are going on.
    */
   translatingCells: ReadonlySet<string>;
+  /**
+   * The cells those runs have reported done, with the time. Their texts are
+   * stored by then, but the rows get them only with their next refresh.
+   */
+  doneCells: ReadonlyMap<string, number>;
   /** Newest `translation:progress` counters, per run id. */
   latestProgressByRunId: ReadonlyMap<string, RunProgressCounts>;
   /** Counts of entries evicted from each pool since the last `clear()`. */
@@ -252,6 +294,7 @@ export const useLoggerStore = create<LoggerStoreState>()((set, get) => {
   return {
     entries: [],
     translatingCells: NO_TRANSLATING_CELLS,
+    doneCells: NO_DONE_CELLS,
     latestProgressByRunId: NO_RUN_PROGRESS,
     droppedCounts: { info: 0, priority: 0 },
     serverDroppedCounts: { info: 0, priority: 0 },
@@ -397,12 +440,13 @@ export const useLoggerStore = create<LoggerStoreState>()((set, get) => {
       // batching exists to avoid.
       const merged = pools.merged();
       const prev = get();
-      const cells = deriveTranslatingCells(merged);
+      const cells = deriveCells(merged);
       const progress = deriveLatestProgress(merged);
       set({
         entries: merged,
         droppedCounts: pools.dropped(),
-        translatingCells: stableCells(prev.translatingCells, cells),
+        translatingCells: stableCells(prev.translatingCells, cells.translating),
+        doneCells: stableDoneCells(prev.doneCells, cells.done),
         latestProgressByRunId: stableProgress(prev.latestProgressByRunId, progress),
       });
     },
@@ -412,6 +456,7 @@ export const useLoggerStore = create<LoggerStoreState>()((set, get) => {
       set({
         entries: [],
         translatingCells: NO_TRANSLATING_CELLS,
+        doneCells: NO_DONE_CELLS,
         latestProgressByRunId: NO_RUN_PROGRESS,
         droppedCounts: { info: 0, priority: 0 },
         serverDroppedCounts: { info: 0, priority: 0 },
