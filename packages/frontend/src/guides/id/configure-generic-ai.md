@@ -53,6 +53,8 @@ Untuk **server lokal** (Ollama, LM Studio, vLLM), tidak perlu akun atau
 kunci — cukup base URL-nya (mis. `http://localhost:11434/v1`) dan
 placeholder di kolom `GENERIC_API_KEY`.
 
+Jika NARN berjalan di **Docker**, `localhost` adalah kontainernya, bukan komputer Anda. Gunakan `http://host.docker.internal:11434/v1` sebagai gantinya dan aktifkan **Allow insecure HTTP**. Lihat [Pemakaian Docker](guide:usage-docker) untuk detailnya, termasuk untuk Linux.
+
 Untuk **penyedia berbayar**, langkahnya bergantung pada penyedianya: buat
 akun, dapatkan base URL API dan kuncinya, lalu pastikan endpoint tersebut
 memakai format chat-completions OpenAI sebelum memasukkan kuncinya ke

@@ -70,3 +70,15 @@ mappatura `ports` controlla l'indirizzo sulla tua macchina.
 Il prefisso `127.0.0.1:` mantiene l'app agganciata al loopback, preservando
 la sua natura locale e a singolo utente. Lascialo invariato a meno che tu
 non abbia un motivo deliberato per esporre l'app.
+
+## Usare un modello di IA sul tuo computer
+
+Dentro Docker, `localhost` è il container e non il tuo computer. Per usare un modello che gira sul tuo computer (ad esempio con Ollama), cambia due impostazioni del modulo **Generic AI**:
+
+- Imposta **Base URL** su `http://host.docker.internal:11434/v1` (LM Studio usa di solito la porta 1234 invece di 11434).
+- Attiva **Allow insecure HTTP**.
+
+Su **Linux** servono altre due cose:
+
+- Il tuo `docker-compose.yml` contiene la riga `host.docker.internal:host-gateway`. Se la tua copia è più vecchia e non ce l'ha, scarica di nuovo il file.
+- Il tuo server di IA accetta connessioni da Docker, non solo da `localhost`. Per Ollama, imposta `OLLAMA_HOST=0.0.0.0`. Anche gli altri dispositivi della tua rete potranno raggiungerlo, a meno che un firewall non li blocchi.

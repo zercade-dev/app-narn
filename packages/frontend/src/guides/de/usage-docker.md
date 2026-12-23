@@ -48,3 +48,15 @@ Danach ist die App unter `http://localhost:8000` erreichbar.
 Die Umgebungsvariablen `HOST` und `PORT` **nicht** ändern — die sind container-intern (der Server bindet innerhalb des Containers an `0.0.0.0:3001`, damit Docker dorthin weiterleiten kann). Nur die Host-Seite der `ports`-Zuordnung bestimmt die Adresse auf dem eigenen Rechner.
 
 Das Präfix `127.0.0.1:` hält die App an Loopback gebunden und bewahrt damit die lokale Single-User-Ausrichtung. So belassen, sofern es keinen bewussten Grund gibt, die App nach außen zugänglich zu machen.
+
+## Ein KI-Modell auf dem eigenen Rechner verwenden
+
+Innerhalb von Docker ist `localhost` der Container und nicht der eigene Rechner. Für ein Modell, das auf dem eigenen Rechner läuft (zum Beispiel mit Ollama), zwei Einstellungen des Moduls **Generic AI** ändern:
+
+* **Base URL** auf `http://host.docker.internal:11434/v1` setzen (LM Studio verwendet normalerweise Port 1234 statt 11434).
+* **Allow insecure HTTP** einschalten.
+
+Unter **Linux** ist zusätzlich zweierlei nötig:
+
+* Die `docker-compose.yml` enthält die Zeile `host.docker.internal:host-gateway`. Fehlt sie in einer älteren Kopie, die Datei neu herunterladen.
+* Der KI-Server nimmt Verbindungen von Docker an, nicht nur von `localhost`. Bei Ollama dafür `OLLAMA_HOST=0.0.0.0` setzen. Andere Geräte im Netzwerk können ihn dann ebenfalls erreichen, sofern keine Firewall sie blockiert.

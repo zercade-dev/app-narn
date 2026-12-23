@@ -48,3 +48,15 @@ Ardından uygulamaya `http://localhost:8000` adresinden erişilebilir.
 `HOST` veya `PORT` ortam değişkenlerini **değiştirmeyin** — bunlar kapsayıcı içi değişkenlerdir (sunucu, Docker'ın ona yönlendirme yapabilmesi için kapsayıcı içinde `0.0.0.0:3001` adresine bağlanır). Yalnızca `ports` eşlemesinin ana makine tarafı, makinenizdeki adresi denetler.
 
 `127.0.0.1:` öneki, uygulamayı loopback'e bağlı tutarak tek kullanıcılı, yalnızca yerel duruşu korur. Uygulamayı dışa açmak için kasıtlı bir nedeniniz olmadıkça bunu olduğu gibi bırakın.
+
+## Bilgisayarınızdaki bir yapay zekâ modelini kullanma
+
+Docker içinde `localhost` bilgisayarınız değil, kapsayıcının kendisidir. Bilgisayarınızda çalışan bir modeli (örneğin Ollama ile) kullanmak için **Generic AI** modülünün iki ayarını değiştirin:
+
+* **Base URL** alanına `http://host.docker.internal:11434/v1` yazın (LM Studio normalde 11434 yerine 1234 numaralı bağlantı noktasını kullanır).
+* **Allow insecure HTTP** ayarını açın.
+
+**Linux** için iki şey daha gerekir:
+
+* `docker-compose.yml` dosyanızda `host.docker.internal:host-gateway` satırı bulunmalıdır. Kopyanız daha eskiyse ve bu satır yoksa dosyayı yeniden indirin.
+* Yapay zekâ sunucunuz yalnızca `localhost` üzerinden değil, Docker'dan gelen bağlantıları da kabul etmelidir. Ollama için `OLLAMA_HOST=0.0.0.0` ayarını yapın. Bu durumda, bir güvenlik duvarı engellemedikçe ağınızdaki diğer cihazlar da sunucuya erişebilir.

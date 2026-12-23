@@ -27,4 +27,6 @@ Define la URL base y el modelo del módulo (o de cada instancia) en sus ajustes 
 
 Para un **servidor local** (Ollama, LM Studio, vLLM) no hace falta cuenta ni clave — solo la URL base (por ejemplo, `http://localhost:11434/v1`) y un valor de relleno en el campo `GENERIC_API_KEY`.
 
+Si NARN se ejecuta en **Docker**, `localhost` es el contenedor y no tu ordenador. Usa `http://host.docker.internal:11434/v1` en su lugar y activa **Allow insecure HTTP**. Consulta [Uso de Docker](guide:usage-docker) para ver los detalles, también para Linux.
+
 Para un **proveedor de pago**, los pasos dependen del proveedor: crea una cuenta, obtén la URL base y la clave de API, y confirma que el extremo habla el formato de finalización de chat de OpenAI antes de introducir la clave en la bóveda.

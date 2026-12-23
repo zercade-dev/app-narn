@@ -48,3 +48,15 @@ ports:
 **不要**更改 `HOST` 或 `PORT` 环境变量——它们是容器内部使用的（服务器在容器内绑定 `0.0.0.0:3001`，以便 Docker 能够转发到它）。只有 `ports` 映射的主机侧才控制您机器上的访问地址。
 
 `127.0.0.1:` 前缀让应用始终绑定在回环地址上，保持单用户、仅限本地访问的姿态。除非您有意要对外暴露该应用，否则请保留此设置。
+
+## 使用您电脑上的 AI 模型
+
+在 Docker 内部，`localhost` 指的是容器，而不是您的电脑。要使用在您电脑上运行的模型（例如通过 Ollama），请更改 **Generic AI** 模块的两项设置：
+
+* 将 **Base URL** 设为 `http://host.docker.internal:11434/v1`（LM Studio 通常使用端口 1234，而不是 11434）。
+* 开启 **Allow insecure HTTP**。
+
+在 **Linux** 上还需要满足两点：
+
+* 您的 `docker-compose.yml` 包含 `host.docker.internal:host-gateway` 这一行。如果您的副本较旧、没有这一行，请重新下载该文件。
+* 您的 AI 服务器接受来自 Docker 的连接，而不仅限于 `localhost`。对于 Ollama，请设置 `OLLAMA_HOST=0.0.0.0`。这样一来，除非防火墙阻止，您网络中的其他设备也能访问它。

@@ -27,4 +27,6 @@ Generic AI hỗ trợ **thực thể có tên riêng**, nên bạn có thể đ�
 
 Với một **máy chủ cục bộ** (Ollama, LM Studio, vLLM), không cần tài khoản hay khóa — chỉ cần URL gốc (ví dụ `http://localhost:11434/v1`) và một giá trị giữ chỗ ở trường `GENERIC_API_KEY`.
 
+Nếu NARN chạy trong **Docker**, `localhost` là container chứ không phải máy tính của bạn. Hãy dùng `http://host.docker.internal:11434/v1` thay thế và bật **Allow insecure HTTP**. Xem [Sử dụng Docker](guide:usage-docker) để biết chi tiết, kể cả cho Linux.
+
 Với một **nhà cung cấp trả phí**, các bước tùy thuộc vào nhà cung cấp: tạo tài khoản, lấy URL gốc và khóa API, rồi xác nhận điểm cuối đó nói đúng định dạng chat-completions của OpenAI trước khi nhập khóa vào kho bảo mật.

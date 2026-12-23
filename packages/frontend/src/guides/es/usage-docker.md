@@ -48,3 +48,15 @@ Entonces la aplicación estará disponible en `http://localhost:8000`.
 **No** cambies las variables de entorno `HOST` ni `PORT` — son internas del contenedor (el servidor se enlaza a `0.0.0.0:3001` dentro del contenedor para que Docker pueda reenviar el tráfico). Solo el lado del host de la asignación `ports` controla la dirección en tu máquina.
 
 El prefijo `127.0.0.1:` mantiene la aplicación enlazada a loopback, preservando su posición de uso local y de un solo usuario. Déjalo tal cual a menos que tengas una razón deliberada para exponer la aplicación.
+
+## Usar un modelo de IA en tu ordenador
+
+Dentro de Docker, `localhost` es el contenedor y no tu ordenador. Para usar un modelo que se ejecuta en tu ordenador (por ejemplo, con Ollama), cambia dos ajustes del módulo **Generic AI**:
+
+* Pon `http://host.docker.internal:11434/v1` en **Base URL** (LM Studio usa normalmente el puerto 1234 en vez del 11434).
+* Activa **Allow insecure HTTP**.
+
+En **Linux** hacen falta dos cosas más:
+
+* Tu `docker-compose.yml` contiene la línea `host.docker.internal:host-gateway`. Si tu copia es más antigua y no la tiene, vuelve a descargar el archivo.
+* Tu servidor de IA acepta conexiones desde Docker, no solo desde `localhost`. En Ollama, configura `OLLAMA_HOST=0.0.0.0`. Otros dispositivos de tu red también podrán acceder a él, a menos que un cortafuegos los bloquee.
