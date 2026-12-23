@@ -56,7 +56,7 @@ your employer requires one, say so in the same email and one will be drawn up.
 
 ## Getting set up
 
-You need Node 24 or newer and pnpm 11.2.2 — both are declared in the root
+You need Node 24 or newer and pnpm 11.29.1 — both are declared in the root
 `package.json`, as `engines.node` and `packageManager`.
 
 The server stores its data in Postgres and will not start without `DATABASE_URL`
