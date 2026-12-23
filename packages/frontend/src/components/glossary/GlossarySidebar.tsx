@@ -228,13 +228,13 @@ export function GlossarySidebar({
                 <>
                   <button
                     type="button"
-                    className="flex flex-1 min-w-0 items-start gap-1 text-left cursor-pointer bg-transparent border-0 p-0"
+                    className="flex flex-1 min-w-0 flex-wrap gap-x-1 text-left cursor-pointer bg-transparent border-0 p-0"
                     onClick={selectGlossary}
                     aria-pressed={isSelected}
                   >
-                    <span className="min-w-0 flex-1 break-words">{summary.name}</span>
-                    {/* As high as the first line of the name, which can have several. */}
-                    <span className="flex h-5 shrink-0 items-center gap-1">
+                    <span className="min-w-0 flex-auto break-words">{summary.name}</span>
+                    {/* On a line of their own when the name leaves no room for them. */}
+                    <span className="ml-auto flex h-5 shrink-0 items-center gap-1">
                       {summary.readOnly && (
                         <span title={t('readOnly')}>
                           <Lock className="w-3 h-3 text-muted-foreground shrink-0" />
