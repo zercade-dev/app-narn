@@ -59,7 +59,8 @@
     "placeholder-order": "Placeholder order",
     "printf-escape-mismatch": "Percent escape mismatch",
     "end-punctuation-mismatch": "End punctuation mismatch",
-    "mask-mismatch": "Mask mismatch"
+    "mask-mismatch": "Mask mismatch",
+    "large-rewrite": "Large rewrite"
   },
   "byLanguage": {
     "title": "Pass rate by language",

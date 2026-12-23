@@ -59,7 +59,8 @@
     "placeholder-order": "Urutan placeholder",
     "printf-escape-mismatch": "Escape persen tidak cocok",
     "end-punctuation-mismatch": "Tanda baca akhir tidak cocok",
-    "mask-mismatch": "Penyamaran tidak cocok"
+    "mask-mismatch": "Penyamaran tidak cocok",
+    "large-rewrite": "Banyak ditulis ulang"
   },
   "byLanguage": {
     "title": "Tingkat lulus per bahasa",

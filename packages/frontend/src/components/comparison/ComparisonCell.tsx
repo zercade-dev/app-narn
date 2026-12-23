@@ -89,7 +89,8 @@ function issueLabel(issue: LQAIssue): string {
 }
 
 // For React the chips and their popover sit inside the cell, so without this a
-// click or key meant for them would act on the cell too ("c" clears its text).
+// click or key meant for them would act on the cell too ("c" clears its text),
+// and a long touch would open the menu of the row.
 const stopPropagation = (e: React.SyntheticEvent): void => e.stopPropagation();
 
 /**
@@ -162,11 +163,13 @@ function CellIssues({
         )}
       </PopoverTrigger>
       <PopoverContent
-        className="w-fit max-w-sm p-2"
+        className="max-h-[min(60vh,var(--available-height))] w-fit max-w-sm overflow-y-auto p-2"
+        aria-label={label}
         onClick={stopPropagation}
         onDoubleClick={stopPropagation}
         onKeyDown={stopPropagation}
         onContextMenu={stopPropagation}
+        onTouchStart={stopPropagation}
       >
         <LqaIssueRows entry={entry} language={language} readOnly={readOnly} />
       </PopoverContent>

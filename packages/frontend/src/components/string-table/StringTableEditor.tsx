@@ -193,7 +193,13 @@ export function StringTableEditor({
         data-testid="string-table-editor-textarea"
       />
       {selection.column === 'translation' && (
-        <LqaIssueRows entry={entry} language={selection.language} />
+        // A long list scrolls, or it would push the table and the buttons below out of the
+        // window. The padding leaves room for focus rings, which a scrolling box cuts off.
+        <LqaIssueRows
+          entry={entry}
+          language={selection.language}
+          className="-m-1 max-h-40 overflow-y-auto p-1"
+        />
       )}
       <div className="flex gap-2 justify-between">
         <div className="flex gap-2 items-center">

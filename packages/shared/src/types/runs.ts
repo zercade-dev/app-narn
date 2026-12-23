@@ -1,5 +1,5 @@
 import type { JudgeVerdict } from './judge.js';
-import type { LQAIssue } from './lqa.js';
+import type { LQAIssue, LQAResult } from './lqa.js';
 import type { ProviderUsageBilling, PromptOptions } from './module.js';
 import type { ReasoningEffort } from './models.js';
 import type { BatchGroupingDimension } from './project.js';
@@ -474,6 +474,12 @@ export interface PendingCorrectionRecord {
   previousText: string;
   /** The restored text this run stored for the pair; the correction applies only while it is still current. */
   writtenText: string;
+  /**
+   * The text the first pass replaced and its check result, kept only when
+   * warnings on it were ignored: they stay ignored if the correction returns
+   * that text.
+   */
+  replaced?: { text: string; lqaResult: LQAResult };
   issues: LQAIssue[];
   moduleId: string;
   modelOverride?: string;

@@ -59,7 +59,8 @@
     "placeholder-order": "자리 표시자 순서",
     "printf-escape-mismatch": "퍼센트 이스케이프 불일치",
     "end-punctuation-mismatch": "끝 문장 부호 불일치",
-    "mask-mismatch": "마스크 불일치"
+    "mask-mismatch": "마스크 불일치",
+    "large-rewrite": "대폭 수정"
   },
   "byLanguage": {
     "title": "언어별 통과율",

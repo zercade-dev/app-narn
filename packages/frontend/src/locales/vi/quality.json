@@ -59,7 +59,8 @@
     "placeholder-order": "Thứ tự phần giữ chỗ",
     "printf-escape-mismatch": "Ký tự thoát phần trăm không khớp",
     "end-punctuation-mismatch": "Lệch dấu câu kết thúc",
-    "mask-mismatch": "Lệch phần che"
+    "mask-mismatch": "Lệch phần che",
+    "large-rewrite": "Viết lại nhiều"
   },
   "byLanguage": {
     "title": "Tỷ lệ đạt theo ngôn ngữ",

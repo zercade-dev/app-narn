@@ -59,7 +59,8 @@
     "placeholder-order": "佔位符順序",
     "printf-escape-mismatch": "百分號逸出不符",
     "end-punctuation-mismatch": "結尾標點不符",
-    "mask-mismatch": "遮罩不符"
+    "mask-mismatch": "遮罩不符",
+    "large-rewrite": "大幅改寫"
   },
   "byLanguage": {
     "title": "各語言通過率",

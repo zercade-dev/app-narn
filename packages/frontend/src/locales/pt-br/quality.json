@@ -59,7 +59,8 @@
     "placeholder-order": "Ordem dos placeholders",
     "printf-escape-mismatch": "Escape de porcentagem divergente",
     "end-punctuation-mismatch": "Pontuação final divergente",
-    "mask-mismatch": "Máscaras divergentes"
+    "mask-mismatch": "Máscaras divergentes",
+    "large-rewrite": "Reescrita extensa"
   },
   "byLanguage": {
     "title": "Taxa de aprovação por idioma",

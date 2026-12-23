@@ -5,7 +5,6 @@ import {
   type Glossary,
   type JudgeVerdictRecord,
   type JudgeLogEntry,
-  type JudgeIssueType,
   type RunStatus,
   type StringEntry,
   type TranslationRecord,
@@ -38,6 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { issueName } from '@/lib/lqa';
 import { cn, errorMessage } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { ApiError } from '../../hooks/use-api.js';
@@ -129,18 +129,6 @@ function glossaryHintsFor(entry: StringEntry | undefined, glossaries: Glossary[]
   if (!entry) return [];
   return computeGlossaryHints(entry.sourceText, glossaries, entry.assignedGlossaryIds ?? []);
 }
-
-const ISSUE_TYPE_KEY: Record<JudgeIssueType, string> = {
-  accuracy: 'runs.judgeIssueAccuracy',
-  fluency: 'runs.judgeIssueFluency',
-  terminology: 'runs.judgeIssueTerminology',
-  tone: 'runs.judgeIssueTone',
-  mistranslation: 'runs.judgeIssueMistranslation',
-  typo: 'runs.judgeIssueTypo',
-  grammar: 'runs.judgeIssueGrammar',
-  clarity: 'runs.judgeIssueClarity',
-  unsafe: 'runs.judgeIssueUnsafe',
-};
 
 /**
  * One verdict card: score/verdict badges, source and current translation side
@@ -362,7 +350,7 @@ function JudgeVerdictCard({
               key={`${issue.type}-${i}`}
               className={issueClass}
             >
-              <span className="font-medium">{t(ISSUE_TYPE_KEY[issue.type])}:</span>{' '}
+              <span className="font-medium">{issueName(`judge-${issue.type}`, t)}:</span>{' '}
               {/* The judge detail is no longer capped server-side; render it in
                   full, collapsing very long explanations behind a show-more
                   toggle rather than letting one dominate the card. */}

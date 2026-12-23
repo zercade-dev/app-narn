@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import {
   activeIssues,
   ignoredIssues,
+  type JudgeIssueType,
   type LQAIssue,
   type StringEntry,
 } from '@zercade-dev/narn-shared';
@@ -25,7 +26,21 @@ export function splitIssues(
   };
 }
 
-/** The translated name of the check behind an issue, or its raw type when it has none. */
+/** The names of what the AI review stores on a translation. No check stands behind these. */
+const AI_REVIEW_KEYS: Partial<Record<string, string>> = {
+  'judge-accuracy': 'strings:runs.judgeIssueAccuracy',
+  'judge-fluency': 'strings:runs.judgeIssueFluency',
+  'judge-terminology': 'strings:runs.judgeIssueTerminology',
+  'judge-tone': 'strings:runs.judgeIssueTone',
+  'judge-mistranslation': 'strings:runs.judgeIssueMistranslation',
+  'judge-typo': 'strings:runs.judgeIssueTypo',
+  'judge-grammar': 'strings:runs.judgeIssueGrammar',
+  'judge-clarity': 'strings:runs.judgeIssueClarity',
+  'judge-unsafe': 'strings:runs.judgeIssueUnsafe',
+  'judge-suggestion': 'strings:runs.judgeSuggestionLabel',
+} satisfies Record<`judge-${JudgeIssueType | 'suggestion'}`, string>;
+
+/** The translated name of an issue type, or the type itself when it has none. */
 export function issueName(type: string, t: TFunction): string {
-  return t(`quality:checkLabels.${type}`, { defaultValue: type });
+  return t(AI_REVIEW_KEYS[type] ?? `quality:checkLabels.${type}`, { defaultValue: type });
 }
