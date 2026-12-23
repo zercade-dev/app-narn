@@ -30,7 +30,10 @@ export type NotificationKind =
   | 'run-finished-with-problems'
   | 'run-failed'
   | 'collab-digest'
-  | 'api-key-created';
+  | 'api-key-created'
+  | 'access-key-opened'
+  | 'access-key-ending'
+  | 'access-key-locked';
 
 /**
  * Kinds that report something the user should look at. "Mark informational
@@ -69,6 +72,13 @@ export interface ApiKeyCreatedData {
   expiresAt: string; // ISO 8601
 }
 
+/** Payload of the `access-key-*` kinds: somebody without an account and their key to a project. */
+export interface AccessKeyNotificationData {
+  projectId: string;
+  name: string;
+  expiresAt: string; // ISO 8601
+}
+
 /**
  * One in-app notification row, scoped to the recipient user (RLS on
  * `notifications.user_id`). `createdAt`/`readAt` are the ISO-8601 rendering of
@@ -86,7 +96,8 @@ export interface NotificationRecord {
   severity: NotificationSeverity;
   broadcastId: string | null;
   kind: NotificationKind | null; // null = free-text broadcast
-  data: RunNotificationData | CollabDigestData | ApiKeyCreatedData | null;
+  data:
+    RunNotificationData | CollabDigestData | ApiKeyCreatedData | AccessKeyNotificationData | null;
   createdAt: string; // ISO 8601 (timestamptz → toISOString)
   readAt: string | null; // ISO 8601, or null while unread
 }

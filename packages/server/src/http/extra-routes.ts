@@ -33,29 +33,32 @@ export function applyRegisteredRoutes(app: Application): void {
 }
 
 /**
- * Early-middleware seam (open-core). Same single-slot registrar pattern as
- * {@link registerRoutes}, but applied by `index.ts` BEFORE CORS/identity/CSRF
- * and every router — so a cloud composition root can observe every request
- * (e.g. HTTP timing metrics). With no registrar set it is a no-op and the
- * single-user app is unaffected.
+ * Early-middleware seam (open-core). Applied by `index.ts` BEFORE
+ * CORS/identity/CSRF and every router — so a cloud composition root can observe
+ * every request (e.g. HTTP timing metrics) or refuse one before anything reads
+ * it. Without a registration it is a no-op and the single-user app is
+ * unaffected.
+ *
+ * Every registration counts, unlike {@link registerRoutes}: if a later one
+ * replaced an earlier one, a check could disappear without anyone noticing.
  */
-let earlyMiddlewareRegistrar: RouteRegistrar | undefined;
+const earlyMiddlewareRegistrars: RouteRegistrar[] = [];
 
 /**
- * Register a cloud composition root's early-middleware callback. The latest
- * call wins.
+ * Register a cloud composition root's early-middleware callback. They are
+ * applied in the order they were registered.
  */
 export function registerEarlyMiddleware(fn: RouteRegistrar): void {
-  earlyMiddlewareRegistrar = fn;
+  earlyMiddlewareRegistrars.push(fn);
 }
 
-/** Apply the registered early middleware onto `app`. No-op when unset. */
+/** Apply the registered early middleware onto `app`. No-op when there is none. */
 export function applyRegisteredEarlyMiddleware(app: Application): void {
-  earlyMiddlewareRegistrar?.(app);
+  for (const register of earlyMiddlewareRegistrars) register(app);
 }
 
 /** Test-only: clear any registered registrar so suites don't leak across tests. */
 export function __resetRoutesForTests(): void {
   registrar = undefined;
-  earlyMiddlewareRegistrar = undefined;
+  earlyMiddlewareRegistrars.length = 0;
 }

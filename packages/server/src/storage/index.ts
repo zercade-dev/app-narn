@@ -142,4 +142,8 @@ export type { ProjectSnapshot, RunSnapshot } from './project-snapshot.js';
 // composition root's CloudIdentityProvider.resolve() calls on the first
 // authenticated request.
 export { initTenant } from '../startup.js';
-export { ensureTenantProvisioned, __resetProvisionedForTests } from './ensure-provisioned.js';
+export {
+  ensureTenantProvisioned,
+  forgetTenant,
+  __resetProvisionedForTests,
+} from './ensure-provisioned.js';

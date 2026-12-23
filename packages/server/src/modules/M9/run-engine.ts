@@ -590,23 +590,24 @@ export abstract class BackgroundRunEngine<TRecord> {
   }
 
   /**
-   * Cancel every non-terminal run this engine holds for `projectId` and
-   * await their REAL settlement (each run's detached tasks finishing their
-   * `finally`), bounded by `timeoutMs`. Used by cloud account deletion so no run
+   * Cancel every non-terminal run this engine holds for `projectId` (with
+   * `startedBy`, only that person's) and await their REAL settlement (each run's
+   * detached tasks finishing their `finally`), bounded by `timeoutMs`. Used by
+   * cloud account deletion so no run
    * store write lands after `teardownTenant` removes `project_members`. Never
    * throws: on timeout it returns `timedOut: true` and leaves the straggler to
    * teardown's convergence-loop backstop.
    */
   async cancelAllForProject(
     projectId: string,
-    opts?: { timeoutMs?: number },
+    opts?: { timeoutMs?: number; startedBy?: string },
   ): Promise<{ cancelled: string[]; timedOut: boolean }> {
     // Base engines have no per-project queue: a run is only ever Running here.
     const targets: string[] = [];
     for (const [runId, status] of this.runs) {
-      if (status.projectId === projectId && status.status === RunStatusCode.Running) {
-        targets.push(runId);
-      }
+      if (status.projectId !== projectId || status.status !== RunStatusCode.Running) continue;
+      if (opts?.startedBy !== undefined && status.createdBy !== opts.startedBy) continue;
+      targets.push(runId);
     }
     // Capture the settled promises BEFORE cancelling (cancel may resolve+drop a
     // deferred synchronously when nothing is in flight).

@@ -229,6 +229,7 @@ export { isAlwaysFreeModel } from './free-model.js';
 export { TM_MODULE_ID } from './types/tm.js';
 export type { TmMatchPolicy, TmFingerprint, TmVariant, TmSegment } from './types/tm.js';
 export type {
+  AccessKeyNotificationData,
   ApiKeyCreatedData,
   CollabDigestData,
   NotificationKind,

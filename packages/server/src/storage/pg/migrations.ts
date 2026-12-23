@@ -1354,4 +1354,54 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
          $$`,
     ],
   },
+  {
+    // Access keys: an owner lets somebody without an account work on one project
+    // from one browser. Each key has a member of its own (guest_id), which decides
+    // what it may do. Same access rule as project_invites (0022): only a cloud
+    // composition root reads or writes this table, never a request on behalf of a
+    // person, so it has no RLS policy and app_user gets nothing.
+    //
+    // secret_hash is the hash of the link's secret until the key is opened, then
+    // the hash of the secret that browser created. browser_key is the public half
+    // of the key that browser signs with; previous_browser_key is the one a new
+    // link has replaced. Only hashes and public keys are stored. Ended keys stay,
+    // with the languages they had, so their name can still be shown next to the
+    // work done with them.
+    name: '0036_project_access_keys',
+    statements: [
+      `create table if not exists project_access_keys (
+         id text primary key,
+         project_id text not null,
+         created_by text not null,
+         guest_id text not null unique,
+         name text not null,
+         languages text[] not null default '{}',
+         secret_hash text not null,
+         used_link_hash text,
+         link_expires_at timestamptz not null,
+         browser_key text,
+         previous_browser_key text,
+         terms_version text,
+         created_at timestamptz not null default now(),
+         expires_at timestamptz not null,
+         opened_at timestamptz,
+         last_used_at timestamptz,
+         failed_in_row integer not null default 0,
+         failed_total integer not null default 0,
+         locked_at timestamptz,
+         warned_at timestamptz,
+         ended_at timestamptz,
+         end_reason text check (end_reason in ('ended', 'expired', 'removed')),
+         cleaned_at timestamptz
+       )`,
+      `create index if not exists project_access_keys_project on project_access_keys (project_id)`,
+      `create index if not exists project_access_keys_created_by on project_access_keys (created_by)`,
+      `revoke all on project_access_keys from app_user`,
+      `do $$ begin
+         if exists (select 1 from pg_roles where rolname = 'narn_app') then
+           grant select, insert, update, delete on project_access_keys to narn_app;
+         end if;
+       end $$`,
+    ],
+  },
 ];
