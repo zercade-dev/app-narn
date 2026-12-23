@@ -55,6 +55,15 @@ export {
   isAchievementSource,
 } from './achievement-sources.js';
 export { isExcludedFromAi } from './entry-exclusion.js';
+export type { NarnKey, NarnKeyKind, ParseNarnKeyResult } from './narn-key.js';
+export {
+  NARN_KEY_ID_LENGTH,
+  NARN_KEY_SECRET_BYTES,
+  extractNarnKey,
+  formatNarnKey,
+  isNarnKeyId,
+  parseNarnKey,
+} from './narn-key.js';
 export {
   SOURCE_LABELS,
   SOURCE_DISPLAY_LOCALES,
