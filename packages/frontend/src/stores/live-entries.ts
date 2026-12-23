@@ -9,8 +9,9 @@
  * Started once from App.tsx, not on import and not by the tables: whichever
  * view is open, there is one list to keep up to date.
  */
+import { create } from 'zustand';
 import { RunStatusCode, type RunStatus } from '@zercade-dev/narn-shared';
-import { isChatRun, isRunActive } from '../lib/run-kind.js';
+import { isChatRun, isFinishedRunStatus, isRunActive } from '../lib/run-kind.js';
 import { useProjectStore } from './project-store.js';
 import { useRunStore, type RunProgressEvent } from './run-store.js';
 import { useStringStore } from './string-store.js';
@@ -26,12 +27,24 @@ const LATE_RESULT_MS = 1500;
 /** What failed, or was not found, is tried again after this long. */
 const RETRY_MS = 10_000;
 
+const NO_RUNS: ReadonlySet<string> = new Set();
+
+/**
+ * The runs of the open project that can still fill cells: those that go on, and
+ * a complete one until the rows with its last texts are there.
+ */
+export const useFillingRuns = create<{ runIds: ReadonlySet<string> }>(() => ({ runIds: NO_RUNS }));
+
 type Wanted = 'changes' | 'all';
 
 /** What is known of the open project, and wanted for it. Each project starts afresh. */
 interface Following {
   readonly projectId: string;
   runActive: boolean;
+  /** Its runs that go on, a paused one too. */
+  going: readonly string[];
+  /** Its complete runs whose last texts the rows may not hold yet. */
+  complete: Set<string>;
   /** Its runs that are not active, as last seen; null until the first look at its list. */
   ended: ReadonlyMap<string, RunStatus> | null;
   wanted: Wanted | null;
@@ -53,6 +66,13 @@ export function startLiveEntries(): () => void {
   let nextTimer: ReturnType<typeof setTimeout> | undefined;
   let lateTimer: ReturnType<typeof setTimeout> | undefined;
 
+  const updateFillingRuns = (): void => {
+    const runIds = new Set(open ? [...open.going, ...open.complete] : NO_RUNS);
+    const before = useFillingRuns.getState().runIds;
+    if (runIds.size === before.size && [...runIds].every((id) => before.has(id))) return;
+    useFillingRuns.setState({ runIds });
+  };
+
   const next = async (): Promise<void> => {
     clearTimeout(nextTimer);
     const mine = open;
@@ -67,6 +87,7 @@ export function startLiveEntries(): () => void {
     const { fetchEntries, refreshChangedEntries } = useStringStore.getState();
     mine.wanted = null;
     mine.busy = true;
+    const complete = [...mine.complete];
     const began = Date.now();
     let failed = false;
     try {
@@ -84,8 +105,13 @@ export function startLiveEntries(): () => void {
     const now = Date.now();
     const slow = Math.min(MAX_PAUSE_MS, PAUSE_PER_DURATION * (now - began));
     mine.notBefore = { changes: now + Math.max(MIN_PAUSE_MS, slow), all: now + MIN_PAUSE_MS };
-    // Once the runs are over, nothing else asks for it again.
-    if (failed && mine === open) askLater(wanted, RETRY_MS);
+    if (!failed) {
+      for (const runId of complete) mine.complete.delete(runId);
+      updateFillingRuns();
+    } else if (mine === open) {
+      // Once the runs are over, nothing else asks for it again.
+      askLater(wanted, RETRY_MS);
+    }
     void next();
   };
 
@@ -104,10 +130,13 @@ export function startLiveEntries(): () => void {
     if (projectId === (open?.projectId ?? null)) return;
     clearTimeout(lateTimer);
     open = null;
+    updateFillingRuns();
     if (projectId === null) return;
     open = {
       projectId,
       runActive: false,
+      going: [],
+      complete: new Set(),
       ended: null,
       wanted: null,
       busy: false,
@@ -131,19 +160,24 @@ export function startLiveEntries(): () => void {
     if (own.length === 0 && (runs.length > 0 || before !== null)) return;
     const writing = own.filter((r) => !isChatRun(r));
     const over = writing.filter((r) => !isRunActive(r));
+    // Not "was active before": a short run can be over when it is first listed,
+    // and one that is tried again keeps its id.
+    const changed = over.filter((r) => {
+      const was = before?.get(r.runId);
+      return r.status !== was?.status || r.completed !== was.completed || r.failed !== was.failed;
+    });
     mine.ended = new Map(over.map((r) => [r.runId, r]));
     mine.runActive = over.length < writing.length;
+    mine.going = writing.filter((r) => !isFinishedRunStatus(r.status)).map((r) => r.runId);
+    if (before !== null) {
+      for (const r of changed) if (r.status === RunStatusCode.Completed) mine.complete.add(r.runId);
+    }
+    updateFillingRuns();
     if (mine.runActive || before === null) {
       // The first look also catches what was stored while the rows were loading.
       if (writing.length > 0) ask('changes');
       return;
     }
-    // Not "was active before": a short run can be over when it is first listed,
-    // and one that is tried again keeps its id.
-    const changed = over.filter((r) => {
-      const was = before.get(r.runId);
-      return r.status !== was?.status || r.completed !== was.completed || r.failed !== was.failed;
-    });
     if (changed.length === 0) return;
     const paused = RunStatusCode.Paused;
     if (changed.every((r) => r.status === paused && before.get(r.runId)?.status === paused)) {
@@ -174,6 +208,7 @@ export function startLiveEntries(): () => void {
     clearTimeout(nextTimer);
     clearTimeout(lateTimer);
     open = null;
+    updateFillingRuns();
   };
 }
 

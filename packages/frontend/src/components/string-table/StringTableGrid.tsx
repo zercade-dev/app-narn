@@ -11,6 +11,7 @@
 import { useTranslation } from 'react-i18next';
 import { LANG_NAMES, type GlossarySummary, type StringEntry } from '@zercade-dev/narn-shared';
 import { Checkbox } from '@/components/ui/checkbox';
+import type { TranslatingCell } from '../../stores/logger-store.js';
 import { getLangName } from './string-table-helpers.js';
 import { StringTableRow, type CellSelection } from './StringTableRow.js';
 import { HEADER_HEIGHT, type Selection } from './string-table-view-types.js';
@@ -32,8 +33,8 @@ interface StringTableGridProps {
   readonly onSelect: (selection: CellSelection) => void;
   readonly selectedIds: ReadonlySet<string>;
   readonly onToggleRow: (id: string) => void;
-  readonly translatingCells: ReadonlySet<string>;
-  readonly doneCells: ReadonlyMap<string, number>;
+  readonly translatingCells: ReadonlyMap<string, TranslatingCell>;
+  readonly fillingRuns: ReadonlySet<string>;
   readonly glossarySummaries: GlossarySummary[];
 }
 
@@ -55,22 +56,24 @@ export function StringTableGrid({
   selectedIds,
   onToggleRow,
   translatingCells,
-  doneCells,
+  fillingRuns,
   glossarySummaries,
 }: Readonly<StringTableGridProps>): React.JSX.Element {
   const { t } = useTranslation('strings');
 
-  // The languages with a circle in a row, as one text: `translatingCells` and
-  // `doneCells` are new for every cell that starts or ends, on whatever page.
+  // The languages with a circle in a row, as one text: `translatingCells` is
+  // new for every cell that starts or ends, on whatever page.
   const translatingLanguages = (entry: StringEntry): string =>
     columns
       .filter((lang) => {
-        const cell = `${entry.id}:${lang}`;
-        if (translatingCells.has(cell)) return true;
+        const cell = translatingCells.get(`${entry.id}:${lang}`);
+        // The same text has the same id in every project, and the log goes back
+        // to runs that are long over.
+        if (!cell || !fillingRuns.has(cell.runId)) return false;
+        if (cell.doneAt === undefined) return true;
         // Done, and the text comes with the next refresh of the row. A row that
         // changed later had the text, and somebody has emptied the cell since.
-        const doneAt = doneCells.get(cell);
-        return doneAt !== undefined && !entry.translations[lang]?.text && entry.updatedAt <= doneAt;
+        return !entry.translations[lang]?.text && entry.updatedAt <= cell.doneAt;
       })
       .join(',');
 

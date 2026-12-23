@@ -16,6 +16,7 @@ import { writableSubset } from '@/lib/collab-locks';
 import { useStringStore } from '../../stores/string-store.js';
 import { useSelectionStore } from '../../stores/selection-store.js';
 import { useLoggerStore } from '../../stores/logger-store.js';
+import { useFillingRuns } from '../../stores/live-entries.js';
 import { useRunStore, type ReviewOrderMeta } from '../../stores/run-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { navigateOrOffer, useEffectiveFilters } from '../../lib/mode-gating.js';
@@ -116,7 +117,7 @@ export function StringTable() {
   // in logger-store: subscribing to that membership keeps this grid out of the
   // 200ms log flush, which replaces the whole `entries` array every time.
   const translatingCells = useLoggerStore((s) => s.translatingCells);
-  const doneCells = useLoggerStore((s) => s.doneCells);
+  const fillingRuns = useFillingRuns((s) => s.runIds);
 
   // Persisted as a JSON number (matching the prior `String(pageSize)` writes,
   // which round-trip through JSON unchanged); the validate guards a malformed
@@ -910,7 +911,7 @@ export function StringTable() {
         selectedIds={selectedIds}
         onToggleRow={toggleSelected}
         translatingCells={translatingCells}
-        doneCells={doneCells}
+        fillingRuns={fillingRuns}
         glossarySummaries={glossarySummaries}
       />
 
