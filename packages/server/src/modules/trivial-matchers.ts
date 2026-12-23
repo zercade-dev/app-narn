@@ -1,4 +1,4 @@
-import type { StringEntry } from '@zercade-dev/narn-shared';
+import type { GlossaryTerm, StringEntry } from '@zercade-dev/narn-shared';
 
 export interface TrivialMatcher {
   id: string;
@@ -99,6 +99,25 @@ export function runTrivialMatchers(
     if (result !== null) return [matcher.id, result];
   }
   return null;
+}
+
+/**
+ * A source that is exactly one glossary term gets the glossary's translation.
+ * A constant term counts only in its exact spelling; others ignore case.
+ */
+export function matchGlossaryTerm(
+  sourceText: string,
+  terms: readonly GlossaryTerm[],
+  targetLang: string,
+): [string, string] | null {
+  const trimmed = sourceText.trim();
+  const term = terms.find((t) =>
+    t.constant
+      ? t.source.trim() === trimmed
+      : t.source.trim().toLowerCase() === trimmed.toLowerCase(),
+  );
+  const translation = term?.translations[targetLang];
+  return translation ? ['trivial-glossary-exact', translation] : null;
 }
 
 /**
