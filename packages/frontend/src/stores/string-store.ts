@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { StringEntry, TranslationRecord } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../hooks/use-api.js';
+import { isRunResult, markRunResults } from '../hooks/use-page-rows.js';
 import { filterEntries, type EntryFilters } from '../lib/filter-entries.js';
 import { noteTranslations } from './onboarding-store.js';
 import { runAction } from './store-helpers.js';
@@ -22,6 +23,11 @@ export type StringEntryBulkPatch = Partial<Omit<StringEntry, 'translations'>> & 
   translations?: Record<string, Partial<TranslationRecord>>;
 };
 
+interface RowOptions {
+  /** The rows are the work of a run, not an edit by hand: see `usePageRows`. */
+  afterRun?: boolean;
+}
+
 interface StringStoreState {
   entries: StringEntry[];
   filters: StringFilters;
@@ -36,11 +42,21 @@ interface StringStoreState {
    */
   revealEntryId: string | null;
 
-  fetchEntries: (projectId: string) => Promise<void>;
-  fetchEntry: (projectId: string, id: string) => Promise<void>;
+  fetchEntries: (projectId: string, options?: RowOptions) => Promise<void>;
+  /**
+   * Patches in what changed on the server since the list was last read, without
+   * a loading state. Rejects when the request fails, leaving `error` alone.
+   */
+  refreshChangedEntries: (projectId: string) => Promise<void>;
+  fetchEntry: (projectId: string, id: string, options?: RowOptions) => Promise<void>;
   updateEntry: (projectId: string, id: string, partial: Partial<StringEntry>) => Promise<void>;
   deleteEntry: (projectId: string, id: string) => Promise<void>;
-  bulkUpdate: (projectId: string, ids: string[], partial: StringEntryBulkPatch) => Promise<void>;
+  bulkUpdate: (
+    projectId: string,
+    ids: string[],
+    partial: StringEntryBulkPatch,
+    options?: RowOptions,
+  ) => Promise<void>;
   setFilter: (patch: Partial<StringFilters>) => void;
   revealEntry: (entryId: string | null) => void;
   getFilteredEntries: () => StringEntry[];
@@ -54,6 +70,18 @@ interface StringStoreState {
  * leave StringTable/ComparisonTab stuck on a permanent loading spinner.
  */
 let entriesFetchToken = 0;
+
+/**
+ * The latest `updatedAt` the list route has answered with: a refresh asks for
+ * what came after it. Own saves and other tabs never move it, because a result
+ * stored shortly before them would then never be asked for.
+ */
+let listReadUpTo: { projectId: string; updatedAt: number } | null = null;
+
+const latestStamp = (entries: readonly StringEntry[], atLeast = 0): number =>
+  entries.reduce((latest, e) => (e.updatedAt > latest ? e.updatedAt : latest), atLeast);
+
+const byId = (entries: readonly StringEntry[]) => new Map(entries.map((e) => [e.id, e]));
 
 /** The store's initial filter set — also the reset base for drill-downs. */
 export const DEFAULT_STRING_FILTERS: EntryFilters = {
@@ -92,17 +120,36 @@ export const useStringStore = create<StringStoreState>()(
       error: null,
       loadedProjectId: null,
 
-      fetchEntries: async (projectId) => {
+      fetchEntries: async (projectId, { afterRun = false } = {}) => {
         // Capture a token before the await; a newer fetch (or a project switch)
         // bumps it, marking a late resolve here as stale so it never commits the
         // wrong project's entries or a stale `loadedProjectId`.
         const token = ++entriesFetchToken;
+        const before = byId(get().loadedProjectId === projectId ? get().entries : []);
         await runAction<StringStoreState, void>(
           set,
           async () => {
-            const entries = await apiRequest<StringEntry[]>(`/projects/${projectId}/strings`);
+            const answer = await apiRequest<StringEntry[]>(`/projects/${projectId}/strings`);
             // Stale response guard: only commit when this is still the latest fetch.
             if (token !== entriesFetchToken) return;
+            listReadUpTo = { projectId, updatedAt: latestStamp(answer) };
+            // A row that is another object by now, or gone, was saved or deleted
+            // since this began, and the answer may have been read before that.
+            // Stamps cannot decide it: after a restored backup the right rows
+            // carry older ones.
+            const loaded = byId(get().entries);
+            const entries = answer.flatMap((e) => {
+              const was = before.get(e.id);
+              return was === undefined || was === loaded.get(e.id) ? e : (loaded.get(e.id) ?? []);
+            });
+            if (afterRun) {
+              markRunResults(
+                entries.filter((e) => {
+                  const was = loaded.get(e.id);
+                  return was && (isRunResult(was) || was.updatedAt !== e.updatedAt);
+                }),
+              );
+            }
             noteTranslations(entries);
             set({ entries, loadedProjectId: projectId });
           },
@@ -110,8 +157,41 @@ export const useStringStore = create<StringStoreState>()(
         );
       },
 
-      fetchEntry: async (projectId, id) => {
+      refreshChangedEntries: async (projectId) => {
+        // A full load under way brings the changes along.
+        if (get().loadedProjectId !== projectId || get().loading) return;
+        const token = entriesFetchToken;
+        const since = listReadUpTo?.projectId === projectId ? listReadUpTo.updatedAt : 0;
+        const answer = await apiRequest<StringEntry[]>(
+          `/projects/${projectId}/strings?changedSince=${since}`,
+        );
+        // Dropped after a project switch, and when a full load has overtaken it.
+        if (token !== entriesFetchToken || get().loadedProjectId !== projectId) return;
+        const incoming = byId(answer);
+        const changed: StringEntry[] = [];
+        const entries = get().entries.map((e) => {
+          const next = incoming.get(e.id);
+          incoming.delete(e.id);
+          if (!next || !(next.updatedAt > e.updatedAt)) return e;
+          changed.push(next);
+          return next;
+        });
+        // A row the table does not know (imported elsewhere): only the full list
+        // says where it belongs.
+        if (incoming.size > 0) {
+          await get().fetchEntries(projectId);
+          return;
+        }
+        listReadUpTo = { projectId, updatedAt: latestStamp(answer, since) };
+        if (changed.length === 0) return;
+        markRunResults(changed);
+        noteTranslations(changed);
+        set({ entries });
+      },
+
+      fetchEntry: async (projectId, id, { afterRun = false } = {}) => {
         const entry = await apiRequest<StringEntry>(`/projects/${projectId}/strings/${id}`);
+        if (afterRun) markRunResults([entry]);
         set((s) => ({
           entries: s.entries.map((e) => (e.id === id ? entry : e)),
         }));
@@ -136,7 +216,7 @@ export const useStringStore = create<StringStoreState>()(
         postStringSync({ v: 1, projectId, deleted: [id] });
       },
 
-      bulkUpdate: async (projectId, ids, partial) => {
+      bulkUpdate: async (projectId, ids, partial, { afterRun = false } = {}) => {
         // The server caps `ids` at 1000 per request (bulkUpdateSchema) — chunk
         // larger selections (e.g. "clear new flags" across a big CSV import)
         // into sequential PATCH requests rather than sending one oversized body
@@ -152,6 +232,7 @@ export const useStringStore = create<StringStoreState>()(
           updated.push(...chunkResult);
           chunkResults.push(chunkResult);
         }
+        if (afterRun) markRunResults(updated);
         noteTranslations(updated);
         const updatedMap = new Map(updated.map((e) => [e.id, e]));
         // Surface a partially-applied bulk op: any requested id the server didn't

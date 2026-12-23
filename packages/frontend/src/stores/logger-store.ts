@@ -3,6 +3,7 @@ import { LogEntryPools, type LogPoolDropCounts } from '@zercade-dev/narn-shared'
 import { useRunStore, type RunProgressEvent } from './run-store.js';
 import { useVaultStore } from './vault-store.js';
 import { useNotificationStore } from './notification-store.js';
+import { followUnlistedRun } from './live-entries.js';
 import { apiRequest, apiDownload, ApiError } from '../hooks/use-api.js';
 
 export interface LogEntry {
@@ -325,12 +326,14 @@ export const useLoggerStore = create<LoggerStoreState>()((set, get) => {
       // reconciling source of truth; this just narrows the gap between ticks.
       // Mirrors the `log:entry` handler above: malformed data is swallowed
       // silently (no crash, no console spam), and an unknown runId is a no-op
-      // in applyProgressEvent itself (the next poll picks it up).
+      // in applyProgressEvent itself (followUnlistedRun loads the list for it
+      // when it belongs to the open project).
       es.addEventListener('run-progress', (event: MessageEvent) => {
         try {
           const progress = JSON.parse(event.data as string) as RunProgressEvent;
           useRunStore.getState().applyProgressEvent(progress);
           useNotificationStore.getState().onRunProgress(progress);
+          followUnlistedRun(progress);
         } catch {
           // ignore malformed SSE data
         }

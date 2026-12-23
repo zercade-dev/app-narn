@@ -10,9 +10,15 @@ import {
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
-import { RunStatusCode, type BatchGroupingDimension, type TagNode } from '@zercade-dev/narn-shared';
+import {
+  RunStatusCode,
+  type BatchGroupingDimension,
+  type StringEntry,
+  type TagNode,
+} from '@zercade-dev/narn-shared';
 import { apiRequest, ApiError } from '../../hooks/use-api.js';
 import { useNoRouteDialog } from '../../hooks/use-no-route-dialog.js';
+import { usePageRows } from '../../hooks/use-page-rows.js';
 import { usePersistentState } from '../../hooks/use-persistent-state.js';
 import {
   entryMatchesRun,
@@ -29,7 +35,6 @@ import { UndoVersionDialog } from './UndoVersionDialog.js';
 import { ComparisonToolbar } from './ComparisonToolbar.js';
 import { ComparisonGrid } from './ComparisonGrid.js';
 import { sortByRegistry } from '../string-table/string-table-helpers.js';
-import { mapWithConcurrency } from '../string-table/string-table-view-types.js';
 import {
   useRunCompletionNotice,
   collectRunFailureReasons,
@@ -51,6 +56,9 @@ import {
 } from './comparison-tab-types.js';
 import { errorMessage } from '@/lib/utils';
 
+/** Stands in for the store's rows while they still belong to another project. */
+const NO_ENTRIES: StringEntry[] = [];
+
 interface ComparisonTabProps {
   projectId: string;
   sourceLanguage: string;
@@ -70,13 +78,13 @@ export function ComparisonTab({
   // Reference columns stay choosable across every active language (read-any);
   // only the write-target select is scoped.
   const access = useProjectStore((s) => accessFor(s, projectId));
-  const entries = useStringStore((s) => s.entries);
+  const loadedProjectId = useStringStore((s) => s.loadedProjectId);
+  const entries = useStringStore((s) => (s.loadedProjectId === projectId ? s.entries : NO_ENTRIES));
   const updateEntry = useStringStore((s) => s.updateEntry);
   const bulkUpdate = useStringStore((s) => s.bulkUpdate);
   const fetchEntries = useStringStore((s) => s.fetchEntries);
   const fetchEntry = useStringStore((s) => s.fetchEntry);
-  const loading = useStringStore((s) => s.loading);
-  const loadedProjectId = useStringStore((s) => s.loadedProjectId);
+  const fetchError = useStringStore((s) => s.error);
   // Shared with the multi-language text tab so the display sort is consistent
   // across both. 'custom' applies the Source-review similarity pre-sort.
   const orderMode = useStringStore((s) => s.filters.orderMode);
@@ -125,14 +133,17 @@ export function ComparisonTab({
       notifiedRetranslateKeysRef.current.add(key);
       finishedKeys.push(key);
 
-      void fetchEntry(projectId, target.entryId).then(() => {
+      void fetchEntry(projectId, target.entryId, { afterRun: true }).then(() => {
         // Only flag the cell for review when the re-translation actually produced
         // a new value — a cancelled or fully-failed run leaves the translation
         // unchanged and should not mark it as needing review.
         if (run.status === RunStatusCode.Completed && run.failed === 0) {
-          void bulkUpdate(projectId, [target.entryId], {
-            translations: { [target.language]: { needsReview: true } },
-          });
+          void bulkUpdate(
+            projectId,
+            [target.entryId],
+            { translations: { [target.language]: { needsReview: true } } },
+            { afterRun: true },
+          );
         }
       });
 
@@ -408,7 +419,6 @@ export function ComparisonTab({
   // forever with no refresh. Mirrors StringTable's batch-translate tracking.
   const onBulkTranslateComplete = (c: RunCompletion) => {
     setBulkTranslateRunId(null);
-    void fetchEntries(projectId);
     if (c.failed > 0) {
       // Surface why jobs failed (e.g. "module-disabled", "no-route") instead of
       // a bare failure count — otherwise a fully-failed run (e.g. pseudo target
@@ -435,21 +445,18 @@ export function ComparisonTab({
   // prior `String(pageSize)` writes, which round-trip through JSON unchanged);
   // the validate restricts a stored value to the offered options, falling back
   // to the default for anything else — exactly the old readPersistedPageSize.
-  const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = usePersistentState<number>(
     COMPARE_PAGE_SIZE_KEY,
     DEFAULT_PAGE_SIZE,
     { validate: (v): v is number => typeof v === 'number' && PAGE_SIZE_OPTIONS.includes(v) },
   );
 
-  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-
-  // Reset to page 1 during render when filters / language / data / page-size change.
-  const pageResetKey = {
-    rowsLength: rows.length,
+  // What the reader chose to see: a change of it goes back to page 1. The search
+  // is the deferred one, so that the page changes together with the rows.
+  const viewKey = JSON.stringify([
+    projectId,
     targetLang,
-    search,
+    deferredSearch,
     untranslatedOnly,
     lqaFilter,
     needsReviewFilter,
@@ -457,28 +464,14 @@ export function ComparisonTab({
     emptyContextOnly,
     runIdFilter,
     pageSize,
-  };
-  const [prevPageResetKey, setPrevPageResetKey] = useState(pageResetKey);
-  if (
-    prevPageResetKey.rowsLength !== pageResetKey.rowsLength ||
-    prevPageResetKey.targetLang !== pageResetKey.targetLang ||
-    prevPageResetKey.search !== pageResetKey.search ||
-    prevPageResetKey.untranslatedOnly !== pageResetKey.untranslatedOnly ||
-    prevPageResetKey.lqaFilter !== pageResetKey.lqaFilter ||
-    prevPageResetKey.needsReviewFilter !== pageResetKey.needsReviewFilter ||
-    prevPageResetKey.fromOrphansFilter !== pageResetKey.fromOrphansFilter ||
-    prevPageResetKey.emptyContextOnly !== pageResetKey.emptyContextOnly ||
-    prevPageResetKey.runIdFilter !== pageResetKey.runIdFilter ||
-    prevPageResetKey.pageSize !== pageResetKey.pageSize
-  ) {
-    setPrevPageResetKey(pageResetKey);
-    setPage(1);
-  }
-
-  const pageEntries = useMemo(
-    () => rows.slice((safePage - 1) * pageSize, safePage * pageSize),
-    [rows, safePage, pageSize],
-  );
+  ]);
+  const { pageEntries, page, totalPages, setPage } = usePageRows({
+    all: entries,
+    matching: rows,
+    orderMode,
+    viewKey,
+    pageSize,
+  });
 
   const knownTones = useMemo(() => {
     const set = new Set<string>();
@@ -488,7 +481,10 @@ export function ComparisonTab({
     return Array.from(set).sort();
   }, [entries]);
 
-  const pageIds = useMemo(() => pageEntries.map((e) => e.id), [pageEntries]);
+  const pageIds = useMemo(
+    () => pageEntries.map((e) => e.id).filter((id) => visibleIds.has(id)),
+    [pageEntries, visibleIds],
+  );
   const allPageSelected = pageIds.length > 0 && pageIds.every((id) => effectiveSelection.has(id));
   const somePageSelected = pageIds.some((id) => effectiveSelection.has(id));
 
@@ -509,7 +505,11 @@ export function ComparisonTab({
   // read it; the effect below requests parses for whatever the current page
   // shows in rich mode.
   const [parseCache, setParseCache] = useState<ReadonlyMap<string, TagNode[]>>(() => new Map());
-  const pendingRef = useRef(new Set<string>());
+  // What the page still needs parsed (key to text), and the requests under way.
+  const parsesRef = useRef({
+    waiting: new Map<string, string>(),
+    running: new Map<string, AbortController>(),
+  });
   // The request effect below reads the cache through this ref, not the state
   // value, so a resolved parse does not re-run it and re-scan every key the page
   // wants. Synced in a layout effect — after commit, before that effect runs —
@@ -522,16 +522,12 @@ export function ComparisonTab({
   // Drop the cache when the project changes so a new project doesn't start with
   // a full, irrelevant cache. (A parse request already in flight for the old
   // project may still insert one stale entry on resolve; keys are
-  // entry-id-scoped so it is harmless and FIFO-evicted.) The in-flight set is
-  // cleared in an effect because refs must not be written during render.
+  // entry-id-scoped so it is harmless and FIFO-evicted.)
   const [prevParseCacheProjectId, setPrevParseCacheProjectId] = useState(projectId);
   if (prevParseCacheProjectId !== projectId) {
     setPrevParseCacheProjectId(projectId);
     setParseCache(new Map());
   }
-  useEffect(() => {
-    pendingRef.current = new Set();
-  }, [projectId]);
 
   const getNodes = useCallback(
     (entryId: string, language: string, text: string): TagNode[] | undefined => {
@@ -542,53 +538,65 @@ export function ComparisonTab({
   );
 
   useEffect(() => {
-    if (mode !== 'rich') return;
-    const wanted: { key: string; text: string }[] = [];
-    for (const entry of pageEntries) {
+    const wanted = new Map<string, string>();
+    for (const entry of mode === 'rich' ? pageEntries : []) {
       const cellTexts: [string, string][] = [[sourceLanguage, entry.sourceText]];
       if (targetLang) cellTexts.push([targetLang, entry.translations[targetLang]?.text ?? '']);
       if (referenceLanguage) {
         cellTexts.push([referenceLanguage, entry.translations[referenceLanguage]?.text ?? '']);
       }
       for (const [language, text] of cellTexts) {
-        if (text) wanted.push({ key: `${entry.id}::${language}::${text}`, text });
+        if (text) wanted.set(`${entry.id}::${language}::${text}`, text);
       }
     }
-    const cache = parseCacheRef.current;
-    const pending = pendingRef.current;
-    const todo = wanted.filter(({ key }) => !cache.has(key) && !pending.has(key));
-    if (todo.length === 0) return;
-    for (const { key } of todo) pending.add(key);
-    const controller = new AbortController();
-    void mapWithConcurrency(todo, PARSE_CONCURRENCY, ({ key, text }) => {
-      if (controller.signal.aborted) return Promise.resolve();
-      return apiRequest<TagNode[]>(`/projects/${projectId}/parse-tags`, {
-        method: 'POST',
-        body: JSON.stringify({ text }),
-        signal: controller.signal,
-      })
-        .then((nodes) => {
-          pending.delete(key);
-          setParseCache((prev) => withParsed(prev, key, nodes));
-        })
-        .catch((err: unknown) => {
-          // An abort is the page or mode moving on, not a parse failure: the
-          // cleanup has already released the key, and caching the plain-text
-          // fallback here would pin the raw source in place for the next visit.
-          if (controller.signal.aborted) return;
-          pending.delete(key);
-          setParseCache((prev) => withParsed(prev, key, [{ type: 'text', content: text }]));
-          if (err instanceof Error) console.warn('parse-tags failed', err.message);
-        });
-    });
-    return () => {
-      // Release the keys synchronously: React runs this before the next effect
-      // body, so a re-run can re-request whatever was abandoned rather than
-      // finding it stuck in `pending`.
+    // Only a text that is no longer shown is given up. A run changes a few rows
+    // at a time, and the requests for the others must not start over each time.
+    const parses = parsesRef.current;
+    for (const [key, controller] of parses.running) {
+      if (wanted.has(key)) continue;
       controller.abort();
-      for (const { key } of todo) pending.delete(key);
+      parses.running.delete(key);
+    }
+    parses.waiting = new Map(
+      [...wanted].filter(([key]) => !parses.running.has(key) && !parseCacheRef.current.has(key)),
+    );
+    const startWaiting = () => {
+      for (const [key, text] of parses.waiting) {
+        if (parses.running.size >= PARSE_CONCURRENCY) return;
+        parses.waiting.delete(key);
+        const controller = new AbortController();
+        parses.running.set(key, controller);
+        void apiRequest<TagNode[]>(`/projects/${projectId}/parse-tags`, {
+          method: 'POST',
+          body: JSON.stringify({ text }),
+          signal: controller.signal,
+        })
+          .catch((err: unknown): TagNode[] => {
+            if (!controller.signal.aborted && err instanceof Error) {
+              console.warn('parse-tags failed', err.message);
+            }
+            return [{ type: 'text', content: text }];
+          })
+          .then((nodes) => {
+            // An abort is the page or mode moving on, not a parse failure:
+            // caching the plain-text fallback here would pin the raw source in
+            // place for the next visit.
+            if (controller.signal.aborted) return;
+            parses.running.delete(key);
+            setParseCache((prev) => withParsed(prev, key, nodes));
+            startWaiting();
+          });
+      }
     };
+    startWaiting();
   }, [mode, pageEntries, sourceLanguage, targetLang, referenceLanguage, projectId]);
+  useEffect(() => {
+    const { running } = parsesRef.current;
+    return () => {
+      for (const controller of running.values()) controller.abort();
+      running.clear();
+    };
+  }, []);
 
   const handleSaveTranslation = useCallback(
     async (entryId: string, language: string, text: string): Promise<void> => {
@@ -965,7 +973,9 @@ export function ComparisonTab({
   const flexColCount = 2 + (targetLang ? 1 : 0) + (referenceLanguage ? 1 : 0);
   const gridMinWidth = 36 + flexColCount * MIN_FLEX_COL_PX;
 
-  if (loading || loadedProjectId !== projectId) {
+  // Only the first load of a project shows this; a reload keeps the rows and an
+  // open editor on screen, and a failed first load falls through.
+  if (!fetchError && loadedProjectId !== projectId) {
     return (
       <div
         className="flex items-center justify-center h-full text-muted-foreground text-sm"
@@ -1028,10 +1038,10 @@ export function ComparisonTab({
         onOrderModeChange={setFilter}
         pageSize={pageSize}
         onPageSizeChange={setPageSize}
-        safePage={safePage}
+        safePage={page}
         totalPages={totalPages}
-        onPrevPage={() => setPage((p) => Math.max(1, p - 1))}
-        onNextPage={() => setPage((p) => Math.min(totalPages, p + 1))}
+        onPrevPage={() => setPage(Math.max(1, page - 1))}
+        onNextPage={() => setPage(Math.min(totalPages, page + 1))}
       />
 
       <ComparisonGrid

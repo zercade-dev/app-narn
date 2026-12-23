@@ -12,6 +12,7 @@ import {
   getSourceLabel,
 } from '@zercade-dev/narn-shared';
 import { Badge } from '@/components/ui/badge';
+import { TEXT_ARRIVAL_CLASS, useTextArrival } from '../../hooks/use-text-arrival.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -46,6 +47,8 @@ function getCellColorClass(empty: boolean | undefined, isSticky: boolean): strin
 
 interface CellProps {
   text: string;
+  /** True for a text typed by hand: it does not fade in. */
+  typed?: boolean;
   width: number;
   empty?: boolean;
   selected: boolean;
@@ -78,6 +81,7 @@ interface CellProps {
  */
 export const Cell = memo(function Cell({
   text,
+  typed = false,
   width,
   empty,
   selected,
@@ -93,6 +97,7 @@ export const Cell = memo(function Cell({
   grow,
 }: CellProps) {
   const { t } = useTranslation('strings');
+  const arrival = useTextArrival(text, typed);
   const issues = lqaIssues ?? [];
   const hasBlocking = issues.some(isBlockingIssue);
   // Warning-only results (overflow, forbidden terms, …) share the
@@ -132,7 +137,13 @@ export const Cell = memo(function Cell({
       data-testid={testId}
       data-selected={selected ? 'true' : undefined}
     >
-      {empty ? '—' : <span data-content>{text}</span>}
+      {empty ? (
+        '—'
+      ) : (
+        <span key={arrival} className={arrival ? TEXT_ARRIVAL_CLASS : undefined} data-content>
+          {text}
+        </span>
+      )}
       {typeof freewayTier === 'number' && !empty && (
         <Tooltip>
           <TooltipTrigger
@@ -640,6 +651,7 @@ export const StringTableRow = memo(function StringTableRow({
             <Cell
               key={lang}
               text={rec?.text ?? ''}
+              typed={rec?.moduleId === 'manual'}
               width={colWidth}
               empty={!rec?.text}
               selected={isSelected}

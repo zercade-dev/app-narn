@@ -891,8 +891,8 @@ export const useRunStore = create<RunStore>((set, get) => {
     applyProgressEvent: (e: RunProgressEvent) => {
       const { runs } = get();
       const idx = runs.findIndex((r) => r.runId === e.runId);
-      // Unknown run (not yet observed by a poll, or already evicted) — the
-      // next poll tick reconciles; nothing to merge onto here.
+      // Unknown run (not yet observed by a poll, or already evicted): nothing
+      // to merge onto here, the next load of the list reconciles.
       if (idx === -1) return;
       const existing = runs[idx];
       const progressIncreased = e.completed + e.failed > existing.completed + existing.failed;

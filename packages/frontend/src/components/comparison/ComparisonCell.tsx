@@ -16,6 +16,7 @@ import type { LQAIssue, StringEntry, TagNode } from '@zercade-dev/narn-shared';
 import { RichRenderer } from './RichRenderer.js';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { originLabel } from '@/lib/translation-origin';
+import { TEXT_ARRIVAL_CLASS, useTextArrival } from '../../hooks/use-text-arrival.js';
 
 export interface ComparisonCellProps {
   entry: StringEntry;
@@ -278,6 +279,11 @@ export function ComparisonCell({
   const [retranslating, setRetranslating] = useState(false);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const vaultRetryIdRef = useRef<string | null>(null);
+  // What the open editor started from. A running translation can change `text`
+  // under it, and an untouched draft must not overwrite the new translation.
+  const openedTextRef = useRef(text);
+  // Closing the editor draws the text again, which is no reason to fade it in.
+  const arrival = useTextArrival(text, moduleId === 'manual', `${language} ${editing}`);
 
   // Auto-size the textarea height to its content whenever the draft or editing
   // state changes.
@@ -352,13 +358,14 @@ export function ComparisonCell({
   }, [retranslateKey]);
 
   const enterEdit = (): void => {
+    openedTextRef.current = text;
     setDraft(text);
     setEditing(true);
   };
 
   const commit = async (): Promise<void> => {
     setEditing(false);
-    if (draft !== text) {
+    if (draft !== openedTextRef.current) {
       await onSave(entry.id, language, draft);
     }
   };
@@ -533,7 +540,14 @@ export function ComparisonCell({
             aria-label={t('compare.cellEditAria', { language })}
           />
         ) : (
-          <div className="whitespace-pre-wrap break-words leading-relaxed" data-content>
+          <div
+            key={arrival}
+            className={cn(
+              'whitespace-pre-wrap break-words leading-relaxed',
+              arrival > 0 && TEXT_ARRIVAL_CLASS,
+            )}
+            data-content
+          >
             {displayContent}
           </div>
         )}
