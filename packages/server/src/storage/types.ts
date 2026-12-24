@@ -241,6 +241,18 @@ export interface ScoredCandidate extends RelinkCandidate {
   similarity: number;
 }
 
+/** The parts of an entry a write may change. The source text only comes from imports. */
+export type EntryPatch = Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>;
+
+/** One translation that gets another status, see `setTranslationStatuses`. */
+export interface StatusChange {
+  entryId: string;
+  targetLanguage: string;
+  patch: { status?: TranslationRecord['status']; needsReview?: boolean };
+  /** Decides on the record as it is stored now. */
+  onlyIf?(current: TranslationRecord): boolean;
+}
+
 /**
  * Port: project-scoped string-entry persistence (the former M3 StringStore
  * consumer surface — originally the exact 10-method surface, since extended
@@ -316,12 +328,24 @@ export interface StringStore {
   updateEntry(
     projectId: string,
     id: string,
-    partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>,
+    partial: EntryPatch,
     opts?: {
       recordManualEdits?: boolean | readonly string[];
       seedHistory?: Record<string, TranslationVersion[]>;
     },
   ): Promise<StringEntry>;
+  /**
+   * Writes many entries under one lock in one transaction, each with its own
+   * change. `decide` gets the entry as it is stored at that moment and returns
+   * what to change, or nothing to leave it alone. It can't wait for anything,
+   * because the whole project is locked meanwhile. Changes merge as in
+   * `updateEntry`. Unknown ids are skipped. Returns the entries written.
+   */
+  updateMany(
+    projectId: string,
+    ids: readonly string[],
+    decide: (current: StringEntry) => EntryPatch | undefined,
+  ): Promise<StringEntry[]>;
   /**
    * Merges a single translation record into an entry's translations map,
    * atomically under the per-project write lock. When
@@ -381,28 +405,17 @@ export interface StringStore {
     fn: (current: LQAResult | undefined) => LQAResult | undefined,
   ): Promise<StringEntry>;
   /**
-   * Flips STATUS-ONLY fields (`status`/`needsReview`) on one language's
-   * translation record under the per-project write lock, re-reading the entry
-   * inside the lock. NEVER carries `text` — the current stored text is
-   * preserved, so this cannot revert a concurrent text write (unlike passing a
-   * whole snapshot record through `updateEntry`). A no-op when the language has
-   * no stored record. Throws `EntryNotFoundError` when the entry is gone.
-   * With `onlyIf`, only a stored record it returns `true` for is changed.
-   * Otherwise the answer is `null`.
+   * Changes `status` and `needsReview` of many translations, a few hundred
+   * strings per transaction. NEVER carries `text`: every record is read again under
+   * the per-project write lock, so this cannot revert a concurrent text write
+   * (unlike passing a whole snapshot record through `updateEntry`). A change is
+   * left out when there is no such record or its `onlyIf` refuses the stored one.
+   * Answers the changes that were made, each with its entry as it is now.
    */
-  setTranslationStatus(
+  setTranslationStatuses<Change extends StatusChange>(
     projectId: string,
-    entryId: string,
-    targetLanguage: string,
-    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
-  ): Promise<StringEntry>;
-  setTranslationStatus(
-    projectId: string,
-    entryId: string,
-    targetLanguage: string,
-    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
-    onlyIf: (current: TranslationRecord) => boolean,
-  ): Promise<StringEntry | null>;
+    changes: readonly Change[],
+  ): Promise<Map<Change, StringEntry>>;
   deleteEntry(projectId: string, id: string): Promise<void>;
   /**
    * See `updateEntry` — same optional, default-false `recordManualEdits` audit

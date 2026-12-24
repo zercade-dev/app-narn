@@ -12,7 +12,14 @@ import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { EntryNotFoundError, StaleTranslationError } from '../types/errors.js';
 import type { Queryable } from './pg/pool.js';
 import { withTransaction } from './pg/pool.js';
-import type { StringStore, StringQueryFilters, RelinkCandidate, ScoredCandidate } from './types.js';
+import type {
+  EntryPatch,
+  StatusChange,
+  StringStore,
+  StringQueryFilters,
+  RelinkCandidate,
+  ScoredCandidate,
+} from './types.js';
 // Resolved lazily (call-time, inside deleteEntry — not at module-eval time) so
 // the registry↔pg-string-store import cycle resolves via live bindings, the
 // same pattern already established for the M6↔registry cycle (see
@@ -22,6 +29,9 @@ import type { StringStore, StringQueryFilters, RelinkCandidate, ScoredCandidate 
 // about it are unaffected — the call is a harmless no-op against whichever
 // db the registry's default RunStore happens to point at.
 import { getRunStore } from './registry.js';
+
+/** How many strings one write of `setTranslationStatuses` locks. */
+const STATUSES_AT_ONCE = 500;
 
 /**
  * Folds the previous translation record into the next one's bounded version
@@ -178,6 +188,62 @@ function stripLegacy(entry: StringEntry): StringEntry {
     }
   }
   return entry;
+}
+
+/**
+ * The entry after a partial write. The id, the source text and the creation
+ * date stay as they are, whatever `partial` holds.
+ */
+function mergeEntry(
+  current: StringEntry,
+  partial: EntryPatch,
+  seedHistory?: Record<string, TranslationVersion[]>,
+): StringEntry {
+  // Merge nested maps instead of replacing them wholesale so that a
+  // partial update for one language does not wipe out other languages.
+  // Incoming translation records fold the stored record into their
+  // bounded version history when the text changes.
+  let mergedTranslations = current.translations;
+  const changedTextLangs = new Set<string>();
+  if (partial.translations) {
+    mergedTranslations = { ...current.translations };
+    for (const [lang, record] of Object.entries(partial.translations)) {
+      const prev = current.translations[lang];
+      if (record.text !== prev?.text) changedTextLangs.add(lang);
+      const seed = seedHistory?.[lang];
+      mergedTranslations[lang] = normalizeReviewFlags(
+        record,
+        seed ? withSeededHistory(prev, record, seed) : withTranslationHistory(prev, record),
+      );
+    }
+  }
+  const mergedLqaResults = partial.lqaResults
+    ? {
+        ...current.lqaResults,
+        ...keepIgnoredWarnings(current.lqaResults, partial.lqaResults),
+      }
+    : current.lqaResults;
+  // Drafts are written one language at a time by concurrent run batches.
+  const mergedDrafts = partial.orphanAiDrafts
+    ? { ...current.orphanAiDrafts, ...partial.orphanAiDrafts }
+    : current.orphanAiDrafts;
+  return {
+    ...current,
+    ...partial,
+    ...(mergedDrafts ? { orphanAiDrafts: mergedDrafts } : {}),
+    translations: mergedTranslations,
+    lqaResults: clearStaleLqaResults(
+      mergedLqaResults,
+      changedTextLangs,
+      new Set(Object.keys(partial.lqaResults ?? {})),
+    ),
+    id: current.id,
+    // Defense-in-depth: re-pin source even if a non-typed (`as`/JS) caller
+    // smuggles `sourceText` into `partial`. Source is import-only.
+    sourceText: current.sourceText,
+    createdAt: current.createdAt,
+    updatedAt: Date.now(),
+  };
 }
 
 /**
@@ -370,7 +436,7 @@ export class PgStringStore implements StringStore {
     // source is set at CSV import and never edited afterwards. Both are excluded
     // here and re-pinned below so this generic update API can never rewrite an
     // entry's source. `bulkUpsert` (the import path) is the sole source writer.
-    partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>,
+    partial: EntryPatch,
     // Optional and default-false so existing callers (including the AI
     // translation path, which goes through `setTranslation` instead) are
     // unaffected. Manual-editor callers pass `{ recordManualEdits: true }` to
@@ -388,52 +454,7 @@ export class PgStringStore implements StringStore {
           throw new EntryNotFoundError(id);
         }
 
-        // Merge nested maps instead of replacing them wholesale so that a
-        // partial update for one language does not wipe out other languages.
-        // Incoming translation records fold the stored record into their
-        // bounded version history when the text changes.
-        let mergedTranslations = current.translations;
-        const changedTextLangs = new Set<string>();
-        if (partial.translations) {
-          mergedTranslations = { ...current.translations };
-          for (const [lang, record] of Object.entries(partial.translations)) {
-            const prev = current.translations[lang];
-            if (record.text !== prev?.text) changedTextLangs.add(lang);
-            const seed = opts?.seedHistory?.[lang];
-            mergedTranslations[lang] = normalizeReviewFlags(
-              record,
-              seed ? withSeededHistory(prev, record, seed) : withTranslationHistory(prev, record),
-            );
-          }
-        }
-        const mergedLqaResults = partial.lqaResults
-          ? {
-              ...current.lqaResults,
-              ...keepIgnoredWarnings(current.lqaResults, partial.lqaResults),
-            }
-          : current.lqaResults;
-        // Drafts are written one language at a time by concurrent run batches.
-        const mergedDrafts = partial.orphanAiDrafts
-          ? { ...current.orphanAiDrafts, ...partial.orphanAiDrafts }
-          : current.orphanAiDrafts;
-        const updated: StringEntry = {
-          ...current,
-          ...partial,
-          ...(mergedDrafts ? { orphanAiDrafts: mergedDrafts } : {}),
-          translations: mergedTranslations,
-          lqaResults: clearStaleLqaResults(
-            mergedLqaResults,
-            changedTextLangs,
-            new Set(Object.keys(partial.lqaResults ?? {})),
-          ),
-          id: current.id,
-          // Defense-in-depth: re-pin source even if a non-typed (`as`/JS) caller
-          // smuggles `sourceText` into `partial`. Source is import-only.
-          sourceText: current.sourceText,
-          createdAt: current.createdAt,
-          updatedAt: Date.now(),
-        };
-
+        const updated = mergeEntry(current, partial, opts?.seedHistory);
         await this.updateOne(projectId, id, updated, tx);
         const audit = opts?.recordManualEdits;
         if (audit) {
@@ -447,6 +468,25 @@ export class PgStringStore implements StringStore {
           );
         }
         return updated;
+      }),
+    );
+  }
+
+  async updateMany(
+    projectId: string,
+    ids: readonly string[],
+    decide: (current: StringEntry) => EntryPatch | undefined,
+  ): Promise<StringEntry[]> {
+    return this.writeLock.withLock(projectId, () =>
+      withTransaction(this.db, async (tx) => {
+        const written: StringEntry[] = [];
+        for (const current of await this.selectMany(projectId, ids, tx)) {
+          const patch = decide(current);
+          if (!patch) continue;
+          written.push(mergeEntry(current, patch));
+        }
+        await this.rewriteMany(projectId, written, tx);
+        return written;
       }),
     );
   }
@@ -598,60 +638,44 @@ export class PgStringStore implements StringStore {
   }
 
   /**
-   * Flips STATUS-ONLY fields (`status`/`needsReview`) on a single language's
-   * translation record under the per-project write lock, re-reading the entry
-   * inside the lock. Deliberately NEVER carries `text` (or any other provenance
-   * field): the current stored text is preserved verbatim, so this can never
-   * revert a concurrent text write the way passing a whole snapshot record
-   * through `updateEntry` would. When the language has no stored record, this
-   * is a no-op (nothing to flip). The review-flag invariant
-   * (`normalizeReviewFlags`) is applied, matching every other record write.
+   * Only ever writes the two fields: the text and everything else about a record come
+   * from the stored one. The review-flag invariant (`normalizeReviewFlags`) is applied,
+   * matching every other record write.
    */
-  setTranslationStatus(
+  async setTranslationStatuses<Change extends StatusChange>(
     projectId: string,
-    entryId: string,
-    targetLanguage: string,
-    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
-  ): Promise<StringEntry>;
-  setTranslationStatus(
-    projectId: string,
-    entryId: string,
-    targetLanguage: string,
-    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
-    onlyIf: (current: TranslationRecord) => boolean,
-  ): Promise<StringEntry | null>;
-  async setTranslationStatus(
-    projectId: string,
-    entryId: string,
-    targetLanguage: string,
-    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
-    onlyIf?: (current: TranslationRecord) => boolean,
-  ): Promise<StringEntry | null> {
-    return this.writeLock.withLock(projectId, async () => {
-      const current = await this.selectOne(projectId, entryId);
-      if (!current) {
-        throw new EntryNotFoundError(entryId);
-      }
-      const currentRecord = current.translations[targetLanguage];
-      if (onlyIf && !(currentRecord && onlyIf(currentRecord))) return null;
-      // Nothing to flip on a language that was never translated — a status-only
-      // record with no text would be misclassified downstream. Leave as-is.
-      if (!currentRecord) return current;
-      // Merge only the status fields onto the CURRENT record; `text` and all
-      // other fields (moduleId, timestamp, runId, previousVersions) come from
-      // the fresh stored record, never from a caller snapshot.
-      const merged: TranslationRecord = { ...currentRecord, ...patch };
-      const updated: StringEntry = {
-        ...current,
-        translations: {
-          ...current.translations,
-          [targetLanguage]: normalizeReviewFlags(patch, merged),
-        },
-        updatedAt: Date.now(),
+    changes: readonly Change[],
+  ): Promise<Map<Change, StringEntry>> {
+    const byEntry = new Map<string, Change[]>();
+    for (const change of changes) {
+      const others = byEntry.get(change.entryId);
+      if (others) others.push(change);
+      else byEntry.set(change.entryId, [change]);
+    }
+    const ids = [...byEntry.keys()];
+    const made = new Map<Change, StringEntry>();
+    for (let at = 0; at < ids.length; at += STATUSES_AT_ONCE) {
+      const accepted: Change[] = [];
+      const decide = (current: StringEntry): EntryPatch | undefined => {
+        const translations: Record<string, TranslationRecord> = {};
+        for (const change of byEntry.get(current.id)!) {
+          const { targetLanguage, patch } = change;
+          const record = translations[targetLanguage] ?? current.translations[targetLanguage];
+          if (!record || change.onlyIf?.(record) === false) continue;
+          translations[targetLanguage] = normalizeReviewFlags(patch, { ...record, ...patch });
+          accepted.push(change);
+        }
+        return Object.keys(translations).length > 0 ? { translations } : undefined;
       };
-      await this.updateOne(projectId, entryId, updated);
-      return updated;
-    });
+      const written = await this.updateMany(
+        projectId,
+        ids.slice(at, at + STATUSES_AT_ONCE),
+        decide,
+      );
+      const now = new Map(written.map((entry) => [entry.id, entry]));
+      for (const change of accepted) made.set(change, now.get(change.entryId)!);
+    }
+    return made;
   }
 
   async deleteEntry(projectId: string, id: string): Promise<void> {
@@ -1022,6 +1046,34 @@ export class PgStringStore implements StringStore {
       [projectId, id],
     );
     return rows.length === 0 ? null : stripLegacy(rows[0]!.data);
+  }
+
+  /** The stored entries among `ids`, in stored order. */
+  private async selectMany(
+    projectId: string,
+    ids: readonly string[],
+    db: Queryable,
+  ): Promise<StringEntry[]> {
+    const { rows } = await db.query<{ data: StringEntry }>(
+      'select data from strings where project_id = $1 and id = any($2) order by seq',
+      [projectId, ids],
+    );
+    return rows.map((row) => stripLegacy(row.data));
+  }
+
+  /** Overwrites rows that already exist, in one statement. */
+  private async rewriteMany(
+    projectId: string,
+    entries: readonly StringEntry[],
+    db: Queryable,
+  ): Promise<void> {
+    if (entries.length === 0) return;
+    await db.query(
+      `update strings set data = changed.data::jsonb
+       from unnest($2::text[], $3::text[]) as changed(id, data)
+       where strings.project_id = $1 and strings.id = changed.id`,
+      [projectId, entries.map((entry) => entry.id), entries.map((entry) => JSON.stringify(entry))],
+    );
   }
 
   /**
