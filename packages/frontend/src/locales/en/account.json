@@ -65,6 +65,7 @@
     "genericTitle": "Notification",
     "viewInActivity": "View in Activity",
     "openProject": "Open project",
+    "openSharing": "Open Sharing",
     "inProject": "Project: {{project}}",
     "aCollaborator": "A collaborator",
     "theProvider": "the AI provider",
@@ -105,6 +106,18 @@
       "both_one": "{{name}} edited {{edits}} and translated {{count}} string.",
       "both_other": "{{name}} edited {{edits}} and translated {{count}} strings.",
       "translatedLanguages": "Translated into {{languages}}."
+    },
+    "accessKeyOpened": {
+      "title": "The link for {{name}} was opened",
+      "body": "If that wasn't {{name}}, end the access right away."
+    },
+    "accessKeyEnding": {
+      "title": "Access for {{name}} ends soon",
+      "body": "It ends on {{date}}. If {{name}} needs more time, change the end date."
+    },
+    "accessKeyLocked": {
+      "title": "Access for {{name}} is locked",
+      "body": "The passphrase was wrong too many times. To let {{name}} in again, make a new link."
     }
   },
   "signOut": "Sign out"

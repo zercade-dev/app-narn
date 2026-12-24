@@ -25,13 +25,25 @@ export type NotificationSeverity = 'info' | 'warning' | 'critical';
  * `data`; the stored `title` is just the kind and `body` is empty.
  */
 export type NotificationKind =
-  'run-started' | 'run-finished' | 'run-finished-with-problems' | 'run-failed' | 'collab-digest';
+  | 'run-started'
+  | 'run-finished'
+  | 'run-finished-with-problems'
+  | 'run-failed'
+  | 'collab-digest'
+  | 'access-key-opened'
+  | 'access-key-ending'
+  | 'access-key-locked';
 
 /**
  * Kinds that report something the user should look at. "Mark informational
  * read" leaves these unread.
  */
-export const PROBLEM_NOTIFICATION_KINDS = ['run-failed', 'run-finished-with-problems'] as const;
+export const PROBLEM_NOTIFICATION_KINDS = [
+  'run-failed',
+  'run-finished-with-problems',
+  'access-key-ending',
+  'access-key-locked',
+] as const satisfies readonly NotificationKind[];
 
 /** Payload of the `run-*` kinds. */
 export interface RunNotificationData {
@@ -58,6 +70,13 @@ export interface CollabDigestData {
   }>;
 }
 
+/** Payload of the `access-key-*` kinds: somebody without an account and their key to a project. */
+export interface AccessKeyNotificationData {
+  projectId: string;
+  name: string;
+  expiresAt: string; // ISO 8601
+}
+
 /**
  * One in-app notification row, scoped to the recipient user (RLS on
  * `notifications.user_id`). `createdAt`/`readAt` are the ISO-8601 rendering of
@@ -75,7 +94,7 @@ export interface NotificationRecord {
   severity: NotificationSeverity;
   broadcastId: string | null;
   kind: NotificationKind | null; // null = free-text broadcast
-  data: RunNotificationData | CollabDigestData | null;
+  data: RunNotificationData | CollabDigestData | AccessKeyNotificationData | null;
   createdAt: string; // ISO 8601 (timestamptz → toISOString)
   readAt: string | null; // ISO 8601, or null while unread
 }
