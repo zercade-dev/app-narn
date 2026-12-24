@@ -21,6 +21,7 @@ import { validateBody } from '../middleware/validate.js';
 import { assertProjectAccess } from '../middleware/authz.js';
 import { asyncHandler } from '../http/index.js';
 import { streamPlainTextResponse } from '../http/stream-chat-response.js';
+import { idSchema } from './shared-schemas.js';
 import { streamChat as defaultStreamChat, type ChatTurn } from '../services/color-text-chat.js';
 import {
   openChatRun,
@@ -44,9 +45,9 @@ export type StreamChatFn = (params: {
 }) => AsyncIterable<string>;
 
 const chatBodySchema = z.object({
-  instanceId: z.string().min(1),
-  model: z.string().min(1),
-  reasoningEffort: z.string().min(1).optional(),
+  instanceId: idSchema.min(1),
+  model: idSchema.min(1),
+  reasoningEffort: idSchema.min(1).optional(),
   draft: z.string().max(20000),
   messages: z
     .array(
@@ -61,7 +62,7 @@ const chatBodySchema = z.object({
   // pre-migration clients / mid-deploy tabs never 400; usage is only
   // recorded when BOTH are present.
   chatSessionId: z.string().uuid().optional(),
-  projectId: z.string().min(1).optional(),
+  projectId: idSchema.min(1).optional(),
   // Per-turn opt-in for the verbose diagnostic logs (assistant settings
   // toggle). OPTIONAL and absent ⇒ off, so a client that never sends it gets
   // today's silent behaviour. MUST be declared here: `validateBody` parses in

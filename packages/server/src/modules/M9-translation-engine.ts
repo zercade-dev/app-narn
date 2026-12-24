@@ -102,7 +102,7 @@ import {
   maskDiagnosticsToIssues,
 } from './M17-translation-masker.js';
 import { resolveEffectiveModuleConfig } from './M19-global-config-store.js';
-import { needsTranslation, runTrivialMatchers } from './trivial-matchers.js';
+import { matchGlossaryTerm, needsTranslation, runTrivialMatchers } from './trivial-matchers.js';
 import { metricsCollector } from './metrics-collector.js';
 import {
   buildTmFingerprint,
@@ -202,6 +202,7 @@ import {
   type PricingProvider,
 } from './M9/usage-pricing.js';
 import { getFreewayMaxConcurrency, getTranslationConcurrency } from '../config/env.js';
+import { takeTurns } from '../utils/take-turns.js';
 
 export type { PricingProvider } from './M9/usage-pricing.js';
 
@@ -1641,11 +1642,13 @@ export class TranslationEngine {
       : null;
 
     const unroutableLanguages: string[] = [];
+    const nextTurn = takeTurns();
     for (const targetLanguage of targetLanguages) {
       if (targetLanguage === project.sourceLanguage) continue;
       let considered = 0;
       let routable = false;
       for (const entry of entries) {
+        await nextTurn();
         if (pairAllow && !pairAllow.has(`${entry.id}\0${targetLanguage}`)) continue;
         if (!needsTranslation(entry, targetLanguage, reTranslate)) continue;
         considered++;
@@ -1703,7 +1706,9 @@ export class TranslationEngine {
       string,
       { instanceId: string; baseURL: string; model: string; endpointType: EndpointType }
     >();
+    const nextTurn = takeTurns();
     for (const entry of entries) {
+      await nextTurn();
       for (const targetLanguage of targetLanguages) {
         if (targetLanguage === project.sourceLanguage) continue;
         const decision = this.router.route(entry, targetLanguage, rules, availableModules);
@@ -2114,7 +2119,9 @@ export class TranslationEngine {
     const rules = await resolveRoutingRules(project);
     const availableModules = this.deriveAvailableModuleIds(rules);
     const decisions: RoutingDecision[] = [];
+    const nextTurn = takeTurns();
     for (const entry of entries) {
+      await nextTurn();
       for (const targetLanguage of targetLanguages) {
         if (targetLanguage === project.sourceLanguage) continue;
         if (pairAllow && !pairAllow.has(`${entry.id}\0${targetLanguage}`)) continue;
@@ -9024,27 +9031,13 @@ export class TranslationEngine {
 
     for (const d of decisions) {
       const glossaryForTarget = glossaryCache.get(this.glossaryEntryKey(d.targetLanguage, d.entry));
-      let trivialHit: [string, string] | null = runTrivialMatchers(
-        d.entry.sourceText,
-        sourceLanguage,
-        d.targetLanguage,
-      );
-
-      if (trivialHit === null && glossaryForTarget) {
-        const trimmed = d.entry.sourceText.trim();
-        // A constant term counts only in its exact spelling; others ignore case.
-        const matchingTerm = glossaryForTarget.referenceTerms.find((t) =>
-          t.constant
-            ? t.source.trim() === trimmed
-            : t.source.trim().toLowerCase() === trimmed.toLowerCase(),
+      const trivialHit =
+        runTrivialMatchers(d.entry.sourceText, sourceLanguage, d.targetLanguage) ??
+        matchGlossaryTerm(
+          d.entry.sourceText,
+          glossaryForTarget?.referenceTerms ?? [],
+          d.targetLanguage,
         );
-        if (matchingTerm) {
-          const targetTranslation = matchingTerm.translations[d.targetLanguage];
-          if (targetTranslation) {
-            trivialHit = ['trivial-glossary-exact', targetTranslation];
-          }
-        }
-      }
 
       if (trivialHit !== null) {
         trivialResults.push({

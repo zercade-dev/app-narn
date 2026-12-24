@@ -689,8 +689,7 @@ export class PgStringStore implements StringStore {
             mergedTranslations = { ...data.translations };
             for (const [lang, rec] of Object.entries(partial.translations)) {
               const prev = data.translations[lang];
-              // The bulk-patch schema (routes/strings.ts:55, translationRecordPatchSchema)
-              // makes `text` optional, unlike the single-PUT schema (:45, required). If
+              // The bulk route only patches flags, so its records have no text. If
               // there's no prior record for this language and the patch supplies no
               // non-empty text, don't create a text-less record here — downstream
               // matchers key on status alone (e.g. 'translated'/'reviewed') and would

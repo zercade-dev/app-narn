@@ -67,10 +67,9 @@ function countByValue(values: string[]): Map<string, number> {
  */
 const howOften = (count: number): string => (count > 1 ? ` (${count} times)` : '');
 
-const LEADING_WS_RE = /^\s*/u;
-const TRAILING_WS_RE = /\s*$/u;
-const leadingWhitespace = (s: string): string => s.match(LEADING_WS_RE)?.[0] ?? '';
-const trailingWhitespace = (s: string): string => s.match(TRAILING_WS_RE)?.[0] ?? '';
+// A pattern such as /\s*$/ would try again at every space of a long row of them.
+const leadingWhitespace = (s: string): string => s.slice(0, s.length - s.trimStart().length);
+const trailingWhitespace = (s: string): string => s.slice(s.trimEnd().length);
 
 const LITERAL_NEWLINE_RE = /\\n/g;
 const REAL_NEWLINE_RE = /\r\n|\r|\n/g;
@@ -254,7 +253,7 @@ const TERMINAL_MARKS = ['.', '…', '?', '!', ':', ';', '。', '？', '！', '�
  * and never terminal). "..." normalizes to the ellipsis character.
  */
 function terminalMark(text: string): string | null {
-  const trimmed = text.replace(/\s+$/u, '');
+  const trimmed = text.trimEnd();
   if (!trimmed) return null;
   const last = trimmed.slice(-1);
   if (trimmed.endsWith('...')) return '…';

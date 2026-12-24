@@ -36,7 +36,7 @@ export interface ParsedGameCSV {
   rows: Record<string, string>[];
   /**
    * Count of data rows dropped because the dialect's ambiguity (see file
-   * header) mis-split them: real content spilled past the last header column,
+   * header) mis-split them: the split pushed cells past the last header column,
    * or a closing quote landed on the row's line break and cut the row short.
    * Either way a cell's content contained an unescaped quote+delimiter (e.g.
    * `","`) or quote+newline. Keeping such a row would shift every following
@@ -164,12 +164,16 @@ export function parseGameCSV(content: string, opts: { maxRows?: number } = {}): 
     if (opts.maxRows !== undefined && rows.length >= opts.maxRows) break;
     const { cells, quoteClosedRow } = raw[r];
     // A correctly-formed row has exactly `headers.length` cells. Extra cells
-    // carrying real content mean the row mis-split on an unescaped
-    // quote+delimiter inside a cell (the dialect is not RFC-4180; see file
-    // header). Importing it would shift every following column, so drop the row
-    // rather than write corrupted, column-shifted data. Trailing empty cells
-    // (e.g. a stray comma) are tolerated, matching the short-row leniency.
-    if (cells.length > headers.length && cells.slice(headers.length).some((c) => c !== '')) {
+    // mean the row mis-split on an unescaped quote+delimiter inside a cell (the
+    // dialect is not RFC-4180; see file header) if one of them has content, or
+    // if any cell holds a quote: then the split pushed out an empty last column.
+    // Importing such a row would shift every following column, so drop it rather
+    // than write corrupted, column-shifted data. Other empty extra cells (e.g. a
+    // stray comma) are tolerated, matching the short-row leniency.
+    if (
+      cells.length > headers.length &&
+      cells.some((cell, c) => cell.includes('"') || (c >= headers.length && cell !== ''))
+    ) {
       malformedRows++;
       continue;
     }

@@ -451,8 +451,8 @@ export function restoreEdgeWhitespace(sourceText: string, translatedText: string
   const core = translatedText.trim();
   if (core.length === 0) return translatedText;
   if (sourceText.trim().length === 0) return translatedText;
-  const lead = /^\s*/u.exec(sourceText)?.[0] ?? '';
-  const trail = /\s*$/u.exec(sourceText)?.[0] ?? '';
+  const lead = sourceText.slice(0, sourceText.length - sourceText.trimStart().length);
+  const trail = sourceText.slice(sourceText.trimEnd().length);
   return lead + core + trail;
 }
 
@@ -472,7 +472,11 @@ export function restoreEdgeWhitespace(sourceText: string, translatedText: string
 export function normalizeAddedNewlines(sourceText: string, translatedText: string): string {
   if (/[\r\n]/.test(sourceText)) return translatedText;
   if (!/[\r\n]/.test(translatedText)) return translatedText;
-  return translatedText.replace(/[^\S\r\n]*(?:\r\n|\r|\n)+[^\S\r\n]*/g, '');
+  const lines = translatedText.split(/[\r\n]+/);
+  return lines
+    .map((line, i) => (i === 0 ? line : line.trimStart()))
+    .map((line, i) => (i === lines.length - 1 ? line : line.trimEnd()))
+    .join('');
 }
 
 /**
@@ -657,19 +661,6 @@ export interface MaskDiagnostics {
   hasIssues: boolean;
 }
 
-/** Count non-overlapping occurrences of the literal `needle` in `haystack`. */
-function countLiteral(haystack: string, needle: string): number {
-  let count = 0;
-  for (
-    let i = haystack.indexOf(needle);
-    i !== -1;
-    i = haystack.indexOf(needle, i + needle.length)
-  ) {
-    count += 1;
-  }
-  return count;
-}
-
 /** True when two token multisets differ in any key's count (order-independent). */
 function multisetsDiffer(a: Record<string, number>, b: Record<string, number>): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
@@ -698,6 +689,8 @@ export function verifyMaskedTranslation(maskedTranslated: string, plan: MaskPlan
 
   const seen = new Set<string>();
   const openCounts = new Map<string, number>();
+  /** How often each token is there, and where it comes first. */
+  const places = new Map<string, { count: number; first: number }>();
   const unknown: SlotRef[] = [];
   // Same grammar as the shared MASK_TOKEN_SOURCE, but with capture groups for
   // the slash/kind/id so the scan can classify each token. Built fresh (own
@@ -709,6 +702,9 @@ export function verifyMaskedTranslation(maskedTranslated: string, plan: MaskPlan
     const id = Number(m[3]);
     const key = `${kind}:${id}`;
     seen.add(key);
+    const place = places.get(m[0]);
+    if (place) place.count += 1;
+    else places.set(m[0], { count: 1, first: m.index });
     // Count only opening tokens: a well-formed tag has one `{t:N}` and one
     // `{/t:N}`, so counting both would flag every tag as duplicated.
     if (!closing) openCounts.set(key, (openCounts.get(key) ?? 0) + 1);
@@ -746,13 +742,11 @@ export function verifyMaskedTranslation(maskedTranslated: string, plan: MaskPlan
   const emptiedPairs: number[] = [];
   for (const [id, slot] of plan.tags) {
     const openTok = `{t:${id}}`;
-    const closeTok = `{/t:${id}}`;
-    if (countLiteral(maskedTranslated, openTok) !== 1) continue;
-    if (countLiteral(maskedTranslated, closeTok) !== 1) continue;
-    const openIdx = maskedTranslated.indexOf(openTok);
-    const closeIdx = maskedTranslated.indexOf(closeTok);
-    if (openIdx > closeIdx) continue; // close precedes open — malformed nesting
-    const enclosedOut = maskedTranslated.slice(openIdx + openTok.length, closeIdx);
+    const open = places.get(openTok);
+    const close = places.get(`{/t:${id}}`);
+    if (open?.count !== 1 || close?.count !== 1) continue;
+    if (open.first > close.first) continue; // close precedes open — malformed nesting
+    const enclosedOut = maskedTranslated.slice(open.first + openTok.length, close.first);
     if (multisetsDiffer(slot.enclosed, maskTokenMultiset(enclosedOut))) shiftedPairs.push(id);
     if (slot.enclosedHasText && !hasTextOutsideMaskTokens(enclosedOut)) emptiedPairs.push(id);
   }

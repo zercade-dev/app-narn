@@ -18,6 +18,7 @@ import {
 import { getSessionId } from '../middleware/session.js';
 import { asyncHandler, enqueueRun, respondSuggestions } from '../http/index.js';
 import { projectIdParam } from '../middleware/path-params.js';
+import { idSchema } from './shared-schemas.js';
 import { PathTraversalError } from '../errors/PathTraversalError.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { ReadOnlyGlossaryError, ValidationError } from '../types/errors.js';
@@ -50,19 +51,22 @@ glossaryRouter.param('glossaryId', (_req, _res, next, id) => {
   next();
 });
 
+// Collaborators write here, too, so the texts of a term need a limit.
+const termTextSchema = z.string().max(20_000);
+
 const addTermSchema = z.object({
-  source: z.string().min(1),
-  translations: z.record(z.string(), z.string()),
-  notes: z.string().optional(),
+  source: termTextSchema.min(1),
+  translations: z.record(z.string(), termTextSchema),
+  notes: termTextSchema.optional(),
   constant: z.boolean().optional(),
 });
 
 // Exported so its shape can be tested directly (schema-only, no Express/mocking) —
 // its shape is kept in parity with GlossaryTerm by a schema-parity test.
 export const updateTermSchema = z.object({
-  source: z.string().min(1).optional(),
-  translations: z.record(z.string(), z.string()).optional(),
-  notes: z.string().optional(),
+  source: termTextSchema.min(1).optional(),
+  translations: z.record(z.string(), termTextSchema).optional(),
+  notes: termTextSchema.optional(),
   constant: z.boolean().optional(),
 });
 
@@ -95,9 +99,9 @@ export const updateGlossarySchema = z.object({
  */
 const generateGlossarySchema = z
   .object({
-    moduleId: z.string().min(1).optional(),
-    model: z.string().min(1).optional(),
-    reasoningEffort: z.string().min(1).optional(),
+    moduleId: idSchema.min(1).optional(),
+    model: idSchema.min(1).optional(),
+    reasoningEffort: idSchema.min(1).optional(),
     /** Entries to analyse; defaults to all entries in the project. */
     entryIds: z.array(z.string()).optional(),
     /**
@@ -126,9 +130,9 @@ const generateGlossarySchema = z
 /** Body for translating a glossary's terms; all fields optional (cheapest module by default). */
 const translateTermsSchema = z
   .object({
-    moduleId: z.string().min(1).optional(),
-    model: z.string().min(1).optional(),
-    reasoningEffort: z.string().min(1).optional(),
+    moduleId: idSchema.min(1).optional(),
+    model: idSchema.min(1).optional(),
+    reasoningEffort: idSchema.min(1).optional(),
   })
   .default({});
 
