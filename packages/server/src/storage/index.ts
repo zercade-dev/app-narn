@@ -117,7 +117,7 @@ export {
   __setTestTenant,
 } from './pg/tenant-context.js';
 export type { TenantContext } from './pg/tenant-context.js';
-export { runMigrations } from './pg/migrate.js';
+export { registerMigrations, runMigrations, type Migration } from './pg/migrate.js';
 // RLS-enforced per-user data erase (account deletion) + the one-time
 // deletion-token mint/consume a cloud account-deletion flow calls. Re-exported
 // here so cloud code imports them from the whitelisted
@@ -136,4 +136,8 @@ export type { ProjectSnapshot, RunSnapshot } from './project-snapshot.js';
 // composition root's CloudIdentityProvider.resolve() calls on the first
 // authenticated request.
 export { initTenant } from '../startup.js';
-export { ensureTenantProvisioned, __resetProvisionedForTests } from './ensure-provisioned.js';
+export {
+  ensureTenantProvisioned,
+  forgetTenant,
+  __resetProvisionedForTests,
+} from './ensure-provisioned.js';

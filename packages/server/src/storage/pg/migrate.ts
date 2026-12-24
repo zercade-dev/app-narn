@@ -2,7 +2,18 @@ import type { Queryable } from './pool.js';
 import { withTransaction } from './pool.js';
 import { MIGRATIONS } from './migrations.js';
 
-type Migration = { name: string; statements: readonly string[] };
+export type Migration = { name: string; statements: readonly string[] };
+
+let registered: readonly Migration[] = [];
+
+/**
+ * Migration seam (open-core). A cloud composition root calls this BEFORE `start()`
+ * with the migrations for tables that only it uses. They run after all of the app's
+ * own, and none of them may have the name of one of those. The latest call wins.
+ */
+export function registerMigrations(migrations: readonly Migration[]): void {
+  registered = migrations;
+}
 
 /** Apply a specific ordered list (idempotent, transactional per migration). */
 export async function runMigrationList(
@@ -30,7 +41,7 @@ export async function runMigrationList(
   }
 }
 
-/** Apply all not-yet-applied migrations in order. */
+/** Apply all not-yet-applied migrations in order, the registered ones last. */
 export async function runMigrations(db: Queryable): Promise<void> {
-  await runMigrationList(db, MIGRATIONS);
+  await runMigrationList(db, [...MIGRATIONS, ...registered]);
 }

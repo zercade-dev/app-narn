@@ -89,6 +89,8 @@ export interface GlobalConfigStore {
   ): Promise<ModuleInstance | undefined>;
   removeModuleInstance(instanceId: string): Promise<boolean>;
   updateSettings(settings: Partial<WorkspaceSettings>): Promise<GlobalConfig>;
+  /** Drop what is held in memory for a tenant whose data has been erased. */
+  forget(userId: string): void;
 }
 
 /**
