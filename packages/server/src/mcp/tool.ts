@@ -6,6 +6,7 @@ import { logger } from '../modules/M15-console-logger.js';
 import { ForbiddenError } from '../types/errors.js';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import type { AgentContext } from './agent.js';
+import { backUpBeforeChange } from './backup.js';
 import { knowledgeOf, type Knowledge } from './knowledge.js';
 import { findProject } from './projects.js';
 import { ToolError } from './tool-error.js';
@@ -95,6 +96,13 @@ export interface ProjectScope {
   access: ProjectAccess;
   /** What the agent has read and written in this project. */
   known: Knowledge;
+  /**
+   * Makes sure there is a recent backup and answers when it was made. For changes
+   * that reverting an agent's run doesn't undo. Call it right before the first
+   * one, once it's clear that there is something to save. `newestLoss` is when
+   * somebody else last changed anything that is about to be replaced.
+   */
+  backUp(newestLoss?: number): Promise<string>;
 }
 
 /** The scope of a call or a link, once `access` has been checked. */
@@ -108,6 +116,7 @@ export function projectScope(
     project,
     access,
     known: knowledgeOf(agent.id, project.id),
+    backUp: (newestLoss) => backUpBeforeChange(project.id, agent.userId, newestLoss),
   };
 }
 

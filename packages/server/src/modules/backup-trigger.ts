@@ -10,7 +10,8 @@
  * Manual backups keep the legacy `<slug>-backup-<timestamp>.zip` shape, so
  * every pre-existing archive parses as `'manual'`.
  */
-export type BackupTrigger = 'manual' | 'pre-import' | 'pre-retranslate' | 'pre-accept';
+export type BackupTrigger =
+  'manual' | 'pre-import' | 'pre-retranslate' | 'pre-accept' | 'pre-agent';
 
 export const AUTOMATIC_BACKUP_TRIGGERS = [
   'pre-import',
@@ -18,6 +19,8 @@ export const AUTOMATIC_BACKUP_TRIGGERS = [
   // Taken right before accepted AI glossary/category suggestions are persisted,
   // so a bad batch of suggestions can be rolled back.
   'pre-accept',
+  // Taken before a person's own agent imports a file or changes glossary, notes or settings.
+  'pre-agent',
 ] as const satisfies readonly BackupTrigger[];
 
 export type AutomaticBackupTrigger = (typeof AUTOMATIC_BACKUP_TRIGGERS)[number];
@@ -25,7 +28,7 @@ export type AutomaticBackupTrigger = (typeof AUTOMATIC_BACKUP_TRIGGERS)[number];
 // Anchored right before the timestamp + extension so a project slug that
 // happens to contain "pre-import" can never be mistaken for a trigger token.
 const TRIGGER_PATTERN =
-  /-backup-(pre-import|pre-retranslate|pre-accept)-\d{4}-\d{2}-\d{2}-\d{6}\.zip$/;
+  /-backup-(pre-import|pre-retranslate|pre-accept|pre-agent)-\d{4}-\d{2}-\d{2}-\d{6}\.zip$/;
 
 /** Filename fragment inserted between `-backup-` and the timestamp. */
 export function backupFilenameTriggerToken(trigger: BackupTrigger): string {
