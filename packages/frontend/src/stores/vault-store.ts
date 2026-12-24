@@ -24,8 +24,9 @@ export interface VaultStatus {
   /**
    * Cloud mode: the server manages the device-bound vault, so credential
    * management / passphrase change happen on the /vault page, not via the
-   * open-core /api/vault/* routes. Absent/false in open-core (server sets it
-   * on /api/vault/status). No client cloud-mode flag — purely server-derived.
+   * open-core /api/vault/* routes. False in open-core, and undefined until
+   * /api/vault/status has answered. No client cloud-mode flag — purely
+   * server-derived.
    */
   cloudManaged?: boolean;
   /**
@@ -86,7 +87,7 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
   hasVault: false,
   keys: [],
   setupRequired: false,
-  cloudManaged: false,
+  cloudManaged: undefined,
   name: undefined,
   loading: false,
   error: null,

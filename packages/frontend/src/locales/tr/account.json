@@ -65,6 +65,7 @@
     "genericTitle": "Bildirim",
     "viewInActivity": "Etkinlikte göster",
     "openProject": "Projeyi aç",
+    "openSharing": "Paylaşım sekmesini aç",
     "inProject": "Proje: {{project}}",
     "aCollaborator": "Bir ortak çalışan",
     "theProvider": "yapay zekâ sağlayıcısı",
@@ -105,6 +106,18 @@
       "both_one": "{{name}} şunları düzenledi: {{edits}}; ayrıca {{count}} girdiyi çevirdi.",
       "both_other": "{{name}} şunları düzenledi: {{edits}}; ayrıca {{count}} girdiyi çevirdi.",
       "translatedLanguages": "Çeviri dilleri: {{languages}}."
+    },
+    "accessKeyOpened": {
+      "title": "{{name}} için oluşturduğunuz bağlantı açıldı",
+      "body": "Açan kişi {{name}} değilse erişimi hemen sonlandırın."
+    },
+    "accessKeyEnding": {
+      "title": "{{name}} için erişim yakında sona eriyor",
+      "body": "Erişim {{date}} tarihinde sona erer. {{name}} için daha fazla süre gerekiyorsa bitiş tarihini değiştirin."
+    },
+    "accessKeyLocked": {
+      "title": "{{name}} için erişim kilitlendi",
+      "body": "Parola çok fazla kez yanlış girildi. {{name}} yeniden erişebilsin istiyorsanız yeni bir bağlantı oluşturun."
     }
   },
   "signOut": "Oturumu kapat"

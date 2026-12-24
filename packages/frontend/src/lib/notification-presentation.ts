@@ -1,5 +1,6 @@
 import {
   runTypeLabel,
+  type AccessKeyNotificationData,
   type CollabDigestData,
   type FailureCode,
   type NotificationRecord,
@@ -10,6 +11,7 @@ import { useViewStore } from '../stores/view-store.js';
 import { RUN_TYPE_KEY } from './run-kind.js';
 import { failureAction, languageName } from './log-presentation/registry.js';
 import type { Translate } from './log-presentation/types.js';
+import { formatEnd } from './project-display.js';
 
 /**
  * Turns a stored notification into what the user reads. A typed row stores only
@@ -23,7 +25,7 @@ import type { Translate } from './log-presentation/types.js';
  */
 
 export interface NotificationAction {
-  id: 'view-activity' | 'fix' | 'open-project';
+  id: 'view-activity' | 'fix' | 'open-project' | 'open-sharing';
   label: string;
   disabled?: boolean;
   run: () => void;
@@ -102,6 +104,12 @@ function asDigestData(data: unknown): CollabDigestData | undefined {
   return ok ? (data as unknown as CollabDigestData) : undefined;
 }
 
+function asAccessKeyData(data: unknown): AccessKeyNotificationData | undefined {
+  if (!isObj(data) || !isStr(data.projectId)) return undefined;
+  if (!isStr(data.name) || !isStr(data.expiresAt)) return undefined;
+  return data as unknown as AccessKeyNotificationData;
+}
+
 /** Cause clauses that already exist in the `logs` namespace; they name a `{{module}}`. */
 const CAUSE_KEY: Partial<Record<FailureCode, string>> = {
   auth: 'logs:translation.cause.auth',
@@ -145,24 +153,33 @@ async function ensureProject(projectId: string, ctx: NotificationContext): Promi
   }
 }
 
+/** An action inside the notification's project, disabled when the viewer can't reach that one. */
+function projectAction(
+  id: NotificationAction['id'],
+  label: string,
+  projectId: string,
+  ctx: NotificationContext,
+  open: () => void,
+): NotificationAction {
+  const accessible = ctx.projectName(projectId) !== undefined;
+  return {
+    id,
+    label,
+    disabled: accessible ? undefined : true,
+    run: () => {
+      if (accessible) void ensureProject(projectId, ctx).then(open);
+    },
+  };
+}
+
 function viewActivityAction(
   data: RunNotificationData,
   t: Translate,
   ctx: NotificationContext,
 ): NotificationAction {
-  const accessible = ctx.projectName(data.projectId) !== undefined;
-  return {
-    id: 'view-activity',
-    label: t(`${NS}viewInActivity`),
-    disabled: accessible ? undefined : true,
-    run: () => {
-      if (!accessible) return;
-      void (async () => {
-        await ensureProject(data.projectId, ctx);
-        useViewStore.getState().openRun(data.runId);
-      })();
-    },
-  };
+  return projectAction('view-activity', t(`${NS}viewInActivity`), data.projectId, ctx, () =>
+    useViewStore.getState().openRun(data.runId),
+  );
 }
 
 /**
@@ -214,16 +231,9 @@ function openProjectAction(
   t: Translate,
   ctx: NotificationContext,
 ): NotificationAction {
-  const accessible = ctx.projectName(projectId) !== undefined;
-  return {
-    id: 'open-project',
-    label: t(`${NS}openProject`),
-    disabled: accessible ? undefined : true,
-    run: () => {
-      if (!accessible) return;
-      void ensureProject(projectId, ctx).then(() => useViewStore.getState().setView('project'));
-    },
-  };
+  return projectAction('open-project', t(`${NS}openProject`), projectId, ctx, () =>
+    useViewStore.getState().setView('project'),
+  );
 }
 
 function presentRun(
@@ -321,6 +331,34 @@ function presentDigest(
   };
 }
 
+const ACCESS_KEY_TEXTS = {
+  'access-key-opened': 'accessKeyOpened',
+  'access-key-ending': 'accessKeyEnding',
+  'access-key-locked': 'accessKeyLocked',
+} as const;
+
+function presentAccessKey(
+  kind: keyof typeof ACCESS_KEY_TEXTS,
+  data: AccessKeyNotificationData,
+  t: Translate,
+  ctx: NotificationContext,
+): PresentedNotification {
+  const text = `${NS}${ACCESS_KEY_TEXTS[kind]}`;
+  const values = { name: data.name, date: formatEnd(data.expiresAt) };
+  const problem = kind !== 'access-key-opened';
+  return {
+    title: t(`${text}.title`, values),
+    body: withProject(t(`${text}.body`, values), data.projectId, t, ctx),
+    tone: problem ? 'warning' : 'info',
+    problem,
+    actions: [
+      projectAction('open-sharing', t(`${NS}openSharing`), data.projectId, ctx, () =>
+        useViewStore.getState().setActiveTab('sharing'),
+      ),
+    ],
+  };
+}
+
 const TONE_BY_SEVERITY: Record<NotificationRecord['severity'], PresentedNotification['tone']> = {
   info: 'info',
   warning: 'warning',
@@ -349,6 +387,13 @@ export function presentNotification(
     case 'collab-digest': {
       const data = asDigestData(n.data);
       presented = data ? presentDigest(data, t, ctx) : undefined;
+      break;
+    }
+    case 'access-key-opened':
+    case 'access-key-ending':
+    case 'access-key-locked': {
+      const data = asAccessKeyData(n.data);
+      presented = data ? presentAccessKey(n.kind, data, t, ctx) : undefined;
       break;
     }
   }

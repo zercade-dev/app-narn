@@ -456,11 +456,6 @@
       "what": "Regroupe le projet dans une archive que vous pouvez télécharger et restaurer.",
       "why": "Revenez à un état antérieur si un import ou une modification en masse tourne mal."
     },
-    "sharing": {
-      "title": "Partage",
-      "what": "Invitez des collaborateurs et choisissez les langues que chacun peut modifier.",
-      "why": "Les traducteurs travaillent sur leurs propres langues, avec leurs propres fournisseurs d’IA."
-    },
     "global-config": {
       "title": "Configuration globale",
       "what": "Les réglages de tout l’espace de travail : fournisseurs, modèles et coffre de credentials.",

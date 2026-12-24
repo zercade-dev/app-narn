@@ -12,7 +12,7 @@ Sei nuovo su NARN? Il percorso breve qui sotto ti porta da zero a una traduzione
 4. **Traduci.** In **Traduzioni**, seleziona tutte le voci e fai clic su **Traduci**. NARN Freeway sceglie i modelli gratuiti per te; segui l'avanzamento in **Attività**.
 5. **Esporta.** Scarica il file tradotto dal progetto.
 
-I nuovi utenti iniziano in **modalità Semplice**, che mostra solo Configurazione, Dati, Traduzioni e Attività (più Guida, Impostazioni e **Chiavi dei provider**). Passa tra **Semplice** e **Avanzata** dalla barra superiore o nelle Impostazioni quando vuoi.
+I nuovi utenti iniziano in **modalità Semplice**, che mostra solo ciò che serve per una prima traduzione. Passa tra **Semplice** e **Avanzata** dalla barra superiore o nelle Impostazioni quando vuoi.
 
 ## Quando vuoi di più
 

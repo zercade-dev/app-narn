@@ -17,7 +17,6 @@
     "membersTitle": "Membri",
     "membersDescription": "Tutti coloro che hanno accesso a questo progetto.",
     "membersLoading": "Caricamento dei membri…",
-    "membersEmpty": "Ancora nessun membro.",
     "columnMember": "Membro",
     "columnJoined": "Iscritto il",
     "columnLanguages": "Lingue modificabili",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "Registra le modifiche manuali al testo che i collaboratori apportano a questo progetto.",
     "auditToggleCheckboxLabel": "Registra le modifiche manuali",
     "auditToggleUnsharedHint": "Condividi questo progetto con un collaboratore per attivare la registrazione delle modifiche manuali.",
-    "auditToggleFailed": "Impossibile aggiornare l'impostazione di registrazione delle modifiche manuali: {{message}}"
+    "auditToggleFailed": "Impossibile aggiornare l'impostazione di registrazione delle modifiche manuali: {{message}}",
+    "loadFailed": "NARN non è riuscito a caricare l'elenco di chi ha accesso a questo progetto.",
+    "accessKeyBadge": "Chiave di accesso"
+  },
+  "share": {
+    "title": "Condivisione di questo progetto",
+    "account": "Per chi ha un account NARN",
+    "accountHint": "Invia un codice di invito: chi lo riceve si unirà al progetto con il proprio account.",
+    "noAccount": "Per chi non ha un account",
+    "noAccountHint": "Invia un link che apre solo questo progetto. Decidi tu quando finisce l'accesso."
+  },
+  "accessKeys": {
+    "title": "Chiavi di accesso",
+    "description": "Le persone che aprono questo progetto con un link, senza account.",
+    "columnEnds": "Accesso fino al",
+    "state": {
+      "notOpened": "Non ancora aperto",
+      "linkTooOld": "Link troppo vecchio",
+      "inUse": "In uso",
+      "locked": "Bloccato",
+      "ended": "Terminato",
+      "expired": "Scaduto",
+      "removed": "Rimosso"
+    },
+    "about": {
+      "notOpened": "Scadenza del link: {{date}}.",
+      "linkTooOld": "Nessuno l'ha aperto in tempo. Creane uno nuovo.",
+      "inUse": "Ultimo utilizzo: {{time}}",
+      "locked": "È stata inserita troppe volte una password errata. Con un nuovo link la persona può rientrare."
+    },
+    "create": {
+      "action": "Crea una chiave di accesso",
+      "again": "Nuova chiave",
+      "title": "Creazione di una chiave di accesso",
+      "description": "Riceverai un link che apre solo questo progetto, e sarai tu a inviarlo alla persona.",
+      "name": "Nome",
+      "nameHint": "Così in seguito saprai di chi si tratta. Anche la persona vede questo nome.",
+      "languages": "Lingue che la persona può modificare",
+      "noLanguages": "Questo progetto non ha ancora lingue di destinazione. Sceglile prima nella scheda Dati.",
+      "record": "Registra le modifiche manuali in questo progetto",
+      "recordHint": "Così in Attività vedrai chi ha modificato a mano quale testo.",
+      "recordFailed": "La chiave di accesso è pronta, ma NARN non è riuscito ad attivare la registrazione delle modifiche manuali. Puoi attivarla in fondo a questa pagina.",
+      "busy": "Creazione in corso…"
+    },
+    "end": {
+      "question": "Per quanto tempo la persona avrà accesso?",
+      "hours24": "24 ore",
+      "days7": "7 giorni",
+      "days30": "30 giorni",
+      "months3": "3 mesi",
+      "day": "Fino a un giorno a tua scelta",
+      "lastDay": "Ultimo giorno",
+      "lastDayHint": "L'accesso termina a mezzanotte, alla fine di quel giorno."
+    },
+    "link": {
+      "title": "Invia questo link a {{name}}",
+      "body": "Funziona solo nel primo browser che lo apre, quindi non inviarlo a nessun altro. Termine per aprirlo: {{date}}.",
+      "onlyNow": "NARN mostra questo link solo adesso: poi non potrai più vederlo. Se va perso, puoi crearne uno nuovo."
+    },
+    "newLink": {
+      "action": "Nuovo link",
+      "title": "Creare un nuovo link per {{name}}?",
+      "body": "Il link precedente smetterà di funzionare. Se la persona l'ha già aperto, perderà subito l'accesso e tutto ciò che ha scritto senza salvare, e dovrà configurare di nuovo i suoi provider di IA. Le sue traduzioni resteranno nel progetto.",
+      "confirm": "Crea un nuovo link"
+    },
+    "changeEnd": {
+      "action": "Cambia la scadenza",
+      "title": "Modifica della scadenza per {{name}}",
+      "body": "Scadenza attuale: {{date}}. La nuova durata parte da adesso, e il link resta lo stesso.",
+      "done": "Nuova scadenza dell'accesso di {{name}}: {{date}}."
+    },
+    "endAccess": {
+      "action": "Termina l'accesso",
+      "title": "Terminare l'accesso di {{name}}?",
+      "body": "La persona perderà subito l'accesso e tutto ciò che ha scritto senza salvare. Le sue traduzioni e la cronologia resteranno nel progetto.",
+      "busy": "Chiusura dell'accesso in corso…",
+      "done": "{{name}} non può più aprire questo progetto."
+    },
+    "problem": {
+      "name": "Inserisci un nome.",
+      "languages": "Scegli almeno una lingua.",
+      "day": "Scegli un giorno compreso tra domani e tre mesi da oggi.",
+      "projectFull": "Questo progetto ha raggiunto il limite di persone. Rimuovi prima qualcuno.",
+      "languagesChanged": "Sembra che le lingue di questo progetto siano cambiate. Ricarica la pagina e riprova.",
+      "ended": "Nel frattempo questo accesso è terminato. Puoi creare una nuova chiave.",
+      "failed": "Operazione non riuscita. Riprova."
+    }
   },
   "invites": {
     "title": "Inviti",
-    "description": "Invita altre persone a collaborare a questo progetto.",
-    "loading": "Caricamento degli inviti…",
     "loadErrorState": "Impossibile caricare gli inviti.",
-    "empty": "Ancora nessun invito.",
     "generateButton": "Genera un codice di invito",
     "generating": "Generazione in corso…",
     "columnCreated": "Creato il",

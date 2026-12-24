@@ -64,6 +64,7 @@
     "genericTitle": "Notifikasi",
     "viewInActivity": "Lihat di Aktivitas",
     "openProject": "Buka proyek",
+    "openSharing": "Buka tab Berbagi",
     "inProject": "Proyek: {{project}}",
     "aCollaborator": "Seorang kolaborator",
     "theProvider": "penyedia AI",
@@ -98,6 +99,18 @@
       "translated_other": "{{name}} menerjemahkan {{count}} entri.",
       "both_other": "{{name}} mengedit {{edits}} dan menerjemahkan {{count}} entri.",
       "translatedLanguages": "Diterjemahkan ke {{languages}}."
+    },
+    "accessKeyOpened": {
+      "title": "Tautan untuk {{name}} sudah dibuka",
+      "body": "Jika itu bukan {{name}}, segera akhiri aksesnya."
+    },
+    "accessKeyEnding": {
+      "title": "Akses {{name}} segera berakhir",
+      "body": "Aksesnya berakhir pada {{date}}. Jika {{name}} perlu waktu lebih lama, ubah tanggal berakhirnya."
+    },
+    "accessKeyLocked": {
+      "title": "Akses {{name}} terkunci",
+      "body": "Terlalu banyak percobaan dengan kata sandi yang salah. Agar {{name}} bisa masuk lagi, buat tautan baru."
     }
   },
   "signOut": "Keluar"

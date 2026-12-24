@@ -52,11 +52,13 @@ export function useUrlSync(): void {
   // transiently rendering the gated panel for one frame. `projectId` is the
   // link's OWN target project when present (it may not be the active project
   // yet), falling back to whatever's currently active. AppShell's reset
-  // effect stays as the backstop for access arriving/changing after mount.
+  // effect stays as the backstop for access arriving/changing after mount, and
+  // for the server's answer whether this is the cloud at all: until then its
+  // tabs count as reachable, or reloading one of them would leave it.
   const gateTab = (tab: Tab, projectId: string | null | undefined): Tab => {
     const projectState = useProjectStore.getState();
     const access = accessFor(projectState, projectId ?? projectState.activeProjectId);
-    const cloudManaged = useVaultStore.getState().cloudManaged ?? false;
+    const cloudManaged = useVaultStore.getState().cloudManaged ?? true;
     const mode = currentMode();
     if (visibleTabs(access, cloudManaged, mode).includes(tab)) return tab;
     // Reachable in Advanced but hidden in Simple: land on the first tab and

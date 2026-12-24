@@ -12,7 +12,7 @@ Lần đầu dùng NARN? Lộ trình ngắn dưới đây đưa bạn từ con s
 4. **Dịch.** Trong **Bản dịch**, chọn tất cả các mục rồi bấm **Dịch**. NARN Freeway chọn các mô hình miễn phí cho bạn; theo dõi tiến độ ở **Hoạt động**.
 5. **Xuất.** Tải tệp đã dịch xuống từ dự án.
 
-Người dùng mới bắt đầu ở **chế độ Đơn giản**, chỉ hiện Cấu hình, Dữ liệu, Bản dịch và Hoạt động (cùng Hướng dẫn, Cài đặt và **Khóa nhà cung cấp**). Bạn có thể chuyển giữa **Đơn giản** và **Nâng cao** bất cứ lúc nào từ thanh trên cùng hoặc trong Cài đặt.
+Người dùng mới bắt đầu ở **chế độ Đơn giản**, chỉ hiện những gì cần cho bản dịch đầu tiên. Bạn có thể chuyển giữa **Đơn giản** và **Nâng cao** bất cứ lúc nào từ thanh trên cùng hoặc trong Cài đặt.
 
 ## Khi bạn muốn nhiều hơn
 

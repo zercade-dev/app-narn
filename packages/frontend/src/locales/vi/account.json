@@ -64,6 +64,7 @@
     "genericTitle": "Thông báo",
     "viewInActivity": "Xem trong Hoạt động",
     "openProject": "Mở dự án",
+    "openSharing": "Mở tab Chia sẻ",
     "inProject": "Dự án: {{project}}",
     "aCollaborator": "Một cộng tác viên",
     "theProvider": "nhà cung cấp AI",
@@ -98,6 +99,18 @@
       "translated_other": "{{name}} đã dịch {{count}} mục.",
       "both_other": "{{name}} đã chỉnh sửa {{edits}} và dịch {{count}} mục.",
       "translatedLanguages": "Đã dịch sang {{languages}}."
+    },
+    "accessKeyOpened": {
+      "title": "Liên kết của {{name}} đã được mở",
+      "body": "Nếu người mở không phải là {{name}}, hãy kết thúc quyền truy cập ngay."
+    },
+    "accessKeyEnding": {
+      "title": "Quyền truy cập của {{name}} sắp kết thúc",
+      "body": "Quyền truy cập kết thúc vào {{date}}. Nếu {{name}} cần thêm thời gian, hãy đổi ngày kết thúc."
+    },
+    "accessKeyLocked": {
+      "title": "Quyền truy cập của {{name}} đã bị khóa",
+      "body": "Mật khẩu đã bị nhập sai quá nhiều lần. Để {{name}} vào lại được, hãy tạo liên kết mới."
     }
   },
   "signOut": "Đăng xuất"
