@@ -93,9 +93,12 @@ function readPayload(file) {
   if (view.getUint32(0) !== file.length - 4 || view.getUint32(16) !== payloadLength) {
     throw new SaveError('The file is damaged or was cut short: its length does not match.');
   }
-  if (view.getUint32(file.length - TRAILER_BYTES) !== TRAILER_MARK) {
-    throw new SaveError('This save has a layout this tool does not know.');
-  }
+  // Nobody knows what these numbers mean, but every save seen so far has them.
+  const isKnown =
+    view.getUint32(4) === 1 &&
+    view.getUint32(12) === 2 &&
+    view.getUint32(file.length - TRAILER_BYTES) === TRAILER_MARK;
+  if (!isKnown) throw new SaveError('This save has a layout this tool does not know.');
   return file.subarray(HEADER_BYTES, HEADER_BYTES + payloadLength);
 }
 
@@ -112,7 +115,12 @@ function wrapPayload(file, payload) {
   return out;
 }
 
-const only = (fields, number) => fields.find((f) => f.number === number && f.type === 2);
+/** The one field with this number. No save has had any of these twice in one place. */
+function only(fields, number) {
+  const [field, another] = fields.filter((f) => f.number === number && f.type === 2);
+  if (another) throw new Error(`field ${number} is there twice`);
+  return field;
+}
 
 function readTranslation(field) {
   const parts = readFields(field.body);
@@ -152,20 +160,38 @@ function readEntry(kind, field) {
   };
 }
 
+function readLanguages(field) {
+  const numbers = field ? readPackedNumbers(field.body) : [];
+  const codes = numbers.map((id) => CODE_BY_ID.get(id));
+  const unknown = numbers.find((id) => !CODE_BY_ID.has(id));
+  if (unknown !== undefined) {
+    throw new SaveError(`This save has a language this tool does not know (number ${unknown}).`);
+  }
+  if (codes.includes(ORIGINAL_LANGUAGE)) {
+    throw new SaveError('This save was not written in English. This tool cannot handle that yet.');
+  }
+  return codes;
+}
+
 function readTable(kind, field) {
   const fields = readFields(field.body);
-  const languages = only(fields, TABLE_LANGUAGES_FIELD);
+  const entries = fields
+    .filter((f) => f.number === ENTRY_FIELD && f.type === 2)
+    .map((f) => readEntry(kind, f));
+  const keys = new Set();
+  for (const { key } of entries) {
+    if (keys.has(key)) {
+      throw new SaveError(
+        `${JSON.stringify(key)} is in this save twice, and this tool cannot tell the two apart.`,
+      );
+    }
+    keys.add(key);
+  }
   return {
     kind,
     /** The languages turned on for this save, as codes, in the order the save lists them. */
-    languages: languages
-      ? readPackedNumbers(languages.body)
-          .map((id) => CODE_BY_ID.get(id))
-          .filter(Boolean)
-      : [],
-    entries: fields
-      .filter((f) => f.number === ENTRY_FIELD && f.type === 2)
-      .map((f) => readEntry(kind, f)),
+    languages: readLanguages(only(fields, TABLE_LANGUAGES_FIELD)),
+    entries,
   };
 }
 
@@ -202,42 +228,39 @@ function writeTranslation(code, text, parts = []) {
 
 /** Rebuilds one entry with new texts, keeping the order of everything already in it. */
 function writeEntry(entry, change, languages) {
-  const pending = new Map(Object.entries(change.texts));
+  const { texts, needsTranslation } = change;
   const out = [];
-  let hasTranslations = false;
+  const stored = new Set();
   let afterTranslations = -1;
   for (const field of readFields(entry.body)) {
-    if (field.number === NEEDS_TRANSLATION_FIELD && change.needsTranslation !== undefined) continue;
+    if (field.number === NEEDS_TRANSLATION_FIELD && needsTranslation !== undefined) continue;
     if (field.number === TRANSLATION_FIELD && field.type === 2) {
-      hasTranslations = true;
       const { code, parts } = readTranslation(field);
-      const isNew = pending.has(code);
-      out.push({
-        number: 3,
-        raw: isNew ? writeTranslation(code, pending.get(code), parts) : field.raw,
-      });
-      pending.delete(code);
+      const raw = code in texts ? writeTranslation(code, texts[code], parts) : field.raw;
+      out.push({ number: TRANSLATION_FIELD, raw });
+      stored.add(code);
       afterTranslations = out.length;
     } else {
       out.push(field);
     }
   }
-  // The editor stores either no translations or one record per supported language.
-  const missing = hasTranslations
-    ? [...pending.keys()]
-    : pending.size > 0
-      ? [...languages].sort((a, b) => ID_BY_CODE.get(a) - ID_BY_CODE.get(b))
-      : [];
-  const records = missing.map((code) => ({
-    number: TRANSLATION_FIELD,
-    raw: writeTranslation(code, pending.get(code) ?? ''),
-  }));
   const firstAfter = (number) => {
     const index = out.findIndex((f) => f.number > number);
     return index === -1 ? out.length : index;
   };
-  out.splice(hasTranslations ? afterTranslations : firstAfter(TRANSLATION_FIELD), 0, ...records);
-  if (change.needsTranslation) {
+  if (Object.keys(texts).length > 0) {
+    // The editor stores either no translation at all or one record per supported language.
+    const added = languages
+      .filter((code) => !stored.has(code))
+      .sort((a, b) => ID_BY_CODE.get(a) - ID_BY_CODE.get(b))
+      .map((code) => ({
+        number: TRANSLATION_FIELD,
+        raw: writeTranslation(code, texts[code] ?? ''),
+      }));
+    const at = afterTranslations === -1 ? firstAfter(TRANSLATION_FIELD) : afterTranslations;
+    out.splice(at, 0, ...added);
+  }
+  if (needsTranslation) {
     out.splice(firstAfter(NEEDS_TRANSLATION_FIELD), 0, {
       number: NEEDS_TRANSLATION_FIELD,
       raw: numberField(NEEDS_TRANSLATION_FIELD, 1),
@@ -276,11 +299,15 @@ function render(save, changes) {
   return wrapPayload(save.file, payload);
 }
 
-function checkLanguage(table, code) {
-  if (code === ORIGINAL_LANGUAGE) {
-    throw new SaveError('The original text can only be changed in the editor, not in the save.');
+/** Stops when the save has no place for texts in this language. */
+export function assertSupported(table, code) {
+  if (!ID_BY_CODE.has(code)) {
+    const codes = [...ID_BY_CODE.keys()].join(', ');
+    throw new SaveError(`"${code}" is not a language code. Use: ${codes}.`);
   }
-  if (!ID_BY_CODE.has(code)) throw new SaveError(`"${code}" is not a language code of this tool.`);
+  if (code === ORIGINAL_LANGUAGE) {
+    throw new SaveError('"en" is the original text. It can only be changed in the editor.');
+  }
   if (!table.languages.includes(code)) {
     throw new SaveError(
       `This save does not support ${code}. Turn it on in the editor first: ` +
@@ -289,20 +316,48 @@ function checkLanguage(table, code) {
   }
 }
 
+/** Puts all edits of an entry together. The last one wins, but an empty text never does. */
+function mergeEdits(save, edits, { allowEmpty }, result) {
+  const byKey = {};
+  for (const [kind, table] of Object.entries(save.tables)) {
+    byKey[kind] = new Map(table.entries.map((entry) => [entry.key, entry]));
+  }
+  const merged = new Map();
+  for (const { table, key, texts, needsTranslation } of edits) {
+    const entry = byKey[table]?.get(key);
+    if (!entry) {
+      result.notFound.push({ table, key });
+      continue;
+    }
+    const wanted = merged.get(entry) ?? { table, entry, texts: {}, empty: new Set() };
+    merged.set(entry, wanted);
+    for (const [code, text] of Object.entries(texts)) {
+      assertSupported(save.tables[table], code);
+      if (text === '' && !allowEmpty) wanted.empty.add(code);
+      else wanted.texts[code] = text;
+    }
+    if (needsTranslation !== undefined) wanted.needsTranslation = needsTranslation;
+  }
+  return [...merged.values()];
+}
+
 /** Keeps the parts of an edit that change something, counting what was left out and why. */
-function planEdit(entry, edit, options, result) {
+function planChange({ table, entry, texts: wanted, empty, needsTranslation }, options, result) {
   const texts = {};
-  for (const [code, text] of Object.entries(edit.texts)) {
+  for (const [code, text] of Object.entries(wanted)) {
     const current = entry.texts[code] ?? '';
     if (text === current) continue;
-    if (text === '' && !options.allowEmpty) result.skippedEmpty++;
-    else if (current !== '' && options.onlyMissing) result.keptExisting++;
-    else texts[code] = text;
+    if (current !== '' && options.onlyMissing) {
+      result.keptExisting++;
+      continue;
+    }
+    if (current !== '') result.replaced++;
+    texts[code] = text;
   }
-  const mark = edit.needsTranslation;
-  const changesMark = mark !== undefined && mark !== entry.needsTranslation;
+  for (const code of empty) if (entry.texts[code] && !(code in wanted)) result.skippedEmpty++;
+  const changesMark = needsTranslation !== undefined && needsTranslation !== entry.needsTranslation;
   if (Object.keys(texts).length === 0 && !changesMark) return undefined;
-  return { texts, ...(changesMark ? { needsTranslation: mark } : {}) };
+  return { table, entry, texts, ...(changesMark && { needsTranslation }) };
 }
 
 /** Reads the new file back and makes sure it holds the asked changes and nothing else. */
@@ -328,38 +383,27 @@ function checkWritten(save, file, changes) {
 }
 
 /**
- * Returns a new file with the edits applied, and a count of what happened. An edit names a
- * table and a key, with `texts` by language code and, optionally, `needsTranslation`.
+ * Returns a new file with the edits applied, the changes that were made and a count of what
+ * was left out. An edit names a table and a key, with `texts` by language code and,
+ * optionally, `needsTranslation`.
  *
  * Options: `allowEmpty` lets an empty text erase a translation, `onlyMissing` leaves
  * translations that already exist alone.
  */
 export function writeTexts(save, edits, options = {}) {
-  const result = { file: save.file, changed: 0, skippedEmpty: 0, keptExisting: 0, notFound: [] };
   if (!sameBytes(render(save, new Map()), save.file)) {
     throw new SaveError(
       'This save is stored in a way this tool cannot reproduce exactly. Nothing was written.',
     );
   }
-  const byKey = {};
-  for (const [kind, table] of Object.entries(save.tables)) {
-    byKey[kind] = new Map(table.entries.map((entry) => [entry.key, entry]));
-  }
-  const changes = new Map();
-  for (const edit of edits) {
-    const entry = byKey[edit.table]?.get(edit.key);
-    if (!entry) {
-      result.notFound.push({ table: edit.table, key: edit.key });
-      continue;
-    }
-    for (const code of Object.keys(edit.texts)) checkLanguage(save.tables[edit.table], code);
-    const change = planEdit(entry, edit, options, result);
-    if (!change) continue;
-    const earlier = changes.get(entry);
-    changes.set(entry, { ...earlier, ...change, texts: { ...earlier?.texts, ...change.texts } });
-  }
-  if (changes.size === 0) return result;
-  const file = render(save, changes);
-  checkWritten(save, file, changes);
-  return { ...result, file, changed: changes.size };
+  const result = { replaced: 0, skippedEmpty: 0, keptExisting: 0, notFound: [] };
+  const changes = mergeEdits(save, edits, options, result)
+    .map((wanted) => planChange(wanted, options, result))
+    .filter(Boolean);
+  if (changes.length === 0) return { ...result, file: save.file, changes };
+
+  const byEntry = new Map(changes.map((change) => [change.entry, change]));
+  const file = render(save, byEntry);
+  checkWritten(save, file, byEntry);
+  return { ...result, file, changes };
 }

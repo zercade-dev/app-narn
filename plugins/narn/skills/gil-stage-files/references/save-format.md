@@ -25,7 +25,7 @@ The guides do not describe the file format, and they do not say anything about c
 | 20 on  | Payload                                           |
 | last 4 | 1657                                              |
 
-All of these are big-endian 32-bit numbers. The meaning of 1, 806, 2 and 1657 is unknown. They are the same in all three saves, so the tool stops when they differ.
+All of these are big-endian 32-bit numbers. The meaning of 1, 806, 2 and 1657 is unknown. They are the same in all three saves, so the tool stops when one of them differs. It also stops when field 35, a text table or a text is there twice, or when a language has a number it doesn't know.
 
 The payload is a run of numbered fields in the protocol buffers wire format. Reading a save and writing it again without changes gives the same bytes in all three saves.
 
@@ -51,7 +51,7 @@ An entry:
 
 A translation has the language number in field 1 and the text in field 2. An empty translation has no field 2.
 
-An entry has either no translations or one per supported language. The order of the languages changes from entry to entry, so the tool keeps the order it finds.
+An entry has either no translations or one per supported language, next to the original for script text. The order of the languages changes from entry to entry, so the tool keeps the order it finds. When an entry gets its first translation, the tool adds an empty one for every other supported language.
 
 ### Languages
 
@@ -65,8 +65,20 @@ Learned by comparing each translation with the columns of the editor's CSV.
 
 Learned by comparing 1,175 rows of the "Source" column with the same texts in a save. The numbers 6 and 7 also appear in a save, but no CSV export shows their names, so the tool prints "Unknown source 6".
 
+### Length
+
+The tool uses the limits of NARN:
+
+| Languages                                      | Characters | Bytes in UTF-8 |
+| ---------------------------------------------- | ---------- | -------------- |
+| Chinese, Japanese, Korean, Thai and Vietnamese | 500        | 1,500          |
+| Russian                                        | 500        | 1,000          |
+| All others                                     | 1,000      | 1,000          |
+
+In the editor's CSV no text is above the limit in bytes, and some come close: 990 in Russian, 1,414 in Thai. But 24 texts have more than 500 characters, the longest 706. So the editor may take more characters than this.
+
 ## What is not known
 
-- Saves whose original language is not English. All three were written in English.
+- Saves whose original language is not English. All three were written in English, and the tool stops at any other: the languages of such a save would include English.
 - Whether the editor checks anything else when it loads a changed save.
 - `.gia` files. The guides describe them as [exported assets](https://act.hoyoverse.com/ys/ugc/tutorial/detail/mhxbd59urbfu) and do not say that translations travel with them. No such file was available, so nothing was tested with one.

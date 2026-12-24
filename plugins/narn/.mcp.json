@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "narn": {
+      "type": "http",
+      "url": "${user_config.api_url}/mcp",
+      "headers": { "Authorization": "Bearer ${user_config.api_key}" },
+      "timeout": 300000
+    }
+  }
+}
