@@ -78,38 +78,19 @@ function trustedOrigins(): Set<string> {
  */
 let warnedUnsetTrustedOriginInCloud = false;
 
-export function csrfGuard(req: Request, res: Response, next: NextFunction): void {
-  if (SAFE_METHODS.has(req.method)) {
-    next();
-    return;
-  }
-
-  const origin = req.headers['origin'];
-  const referer = req.headers['referer'];
-
-  // State-changing requests must declare their origin. Browsers always send
-  // Origin on cross-origin unsafe-method fetches; absence means a client we
-  // can't attribute, so refuse rather than allow by default.
-  if (!origin && !referer) {
-    res.status(403).json({ error: 'forbidden' });
-    return;
-  }
-
-  const headerValue = origin ?? referer!;
-
+/**
+ * Whether a request that names `headerValue` as its Origin (or Referer) may
+ * change anything, by the rules described at {@link csrfGuard}.
+ */
+export function isTrustedOrigin(headerValue: string): boolean {
   // Opt-in: when one or more trusted parent origins are configured the app is in
   // cloud/public mode, so loopback is NO LONGER auto-trusted — only an exact
   // match against the configured origin(s) passes. Compare scheme+host+port so a
   // Referer's path doesn't matter.
   const trusted = trustedOrigins();
   if (trusted.size > 0) {
-    const reqOrigin = extractOrigin(headerValue);
-    if (reqOrigin !== null && trusted.has(reqOrigin)) {
-      next();
-      return;
-    }
-    res.status(403).json({ error: 'forbidden' });
-    return;
+    const origin = extractOrigin(headerValue);
+    return origin !== null && trusted.has(origin);
   }
 
   // Fail-closed: cloud mode with no configured trusted origin must NOT fall
@@ -127,17 +108,28 @@ export function csrfGuard(req: Request, res: Response, next: NextFunction): void
           'parent origin(s) to allow cross-origin state-changing requests.',
       });
     }
-    res.status(403).json({ error: 'forbidden' });
-    return;
+    return false;
   }
 
   // Default (local) mode: any loopback origin is trusted. A present-but-
   // unparseable Origin/Referer is rejected too.
   const hostname = extractHostname(headerValue);
-  if (hostname !== null && isLoopbackHostname(hostname)) {
+  return hostname !== null && isLoopbackHostname(hostname);
+}
+
+export function csrfGuard(req: Request, res: Response, next: NextFunction): void {
+  if (SAFE_METHODS.has(req.method)) {
     next();
     return;
   }
 
+  // State-changing requests must declare their origin. Browsers always send
+  // Origin on cross-origin unsafe-method fetches; absence means a client we
+  // can't attribute, so refuse rather than allow by default.
+  const headerValue = req.headers['origin'] ?? req.headers['referer'];
+  if (headerValue && isTrustedOrigin(headerValue)) {
+    next();
+    return;
+  }
   res.status(403).json({ error: 'forbidden' });
 }
