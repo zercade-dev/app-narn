@@ -88,6 +88,9 @@ const OrphansTab = lazy(() =>
 const BackupTab = lazy(() =>
   import('../backup/BackupTab.js').then((m) => ({ default: m.BackupTab })),
 );
+const BackupWithoutProject = lazy(() =>
+  import('../backup/BackupTab.js').then((m) => ({ default: m.BackupWithoutProject })),
+);
 const SourceAiReviewTab = lazy(() =>
   import('../review/SourceAiReviewTab.js').then((m) => ({ default: m.SourceAiReviewTab })),
 );
@@ -758,13 +761,13 @@ export function AppShell() {
                   )}
                   {activeTab === 'backup' && (
                     <div className="flex-1 overflow-auto p-4">
-                      {activeProject ? (
-                        <Suspense fallback={<TabFallback />}>
+                      <Suspense fallback={<TabFallback />}>
+                        {activeProject ? (
                           <BackupTab projectId={activeProject.id} />
-                        </Suspense>
-                      ) : (
-                        <NoProjectEmptyState message={t('tabPlaceholder.backup')} />
-                      )}
+                        ) : (
+                          <BackupWithoutProject />
+                        )}
+                      </Suspense>
                     </div>
                   )}
                   {activeTab === 'routing' && (
