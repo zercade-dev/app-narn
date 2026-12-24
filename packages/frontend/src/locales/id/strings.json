@@ -404,8 +404,8 @@
     "resumeWithDescriptionProvider": "Pilih modul untuk menerjemahkan pasangan yang tersisa pada putaran ini, alih-alih menunggu NARN Freeway mencoba lagi.",
     "resumeWithModulePlaceholder": "Pilih modul",
     "resumeWithNoModules": "Tidak ada modul yang tersedia untuk melanjutkan.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Batal",
+    "resumeWithConfirm": "Lanjutkan",
     "resumeWithStarted": "Melanjutkan dengan modul yang dipilih",
     "startNow": "Mulai sekarang",
     "moveUp": "Naikkan dalam antrean",
@@ -490,7 +490,14 @@
     "retryFailed_other": "Coba ulang {{count}} yang gagal",
     "retryStarted": "Mencoba ulang entri yang gagal",
     "revert": "Kembalikan",
+    "revertTitle": "Kembalikan putaran ini?",
+    "revertBody": "Setiap teks dari putaran ini dikembalikan ke isinya sebelum putaran dimulai, meskipun setelah putaran ini sudah diubah atau disetujui seseorang. Hanya yang disimpan agen setelah putaran ini yang tetap ada.",
+    "revertAgentBody": "Setiap teks yang disimpan agen dalam putaran ini dikembalikan ke isinya sebelum putaran dimulai. Teks yang diubah atau disetujui seseorang setelah disimpan agen tetap seperti sekarang.",
+    "revertConfirm": "Kembalikan",
+    "reverting": "Mengembalikan…",
     "revertSuccess_other": "{{count}} terjemahan dikembalikan",
+    "revertPartly_other": "{{reverted}} dari {{total}} teks dikembalikan, sisanya sudah diubah atau disetujui setelah putaran ini",
+    "revertNothing": "Tidak ada yang dikembalikan. Semua teks dari putaran ini sudah diubah atau disetujui setelah itu.",
     "revertedBadge": "Dikembalikan",
     "detailsShow": "Tampilkan rincian",
     "sourceReviewDetailsShow": "Tampilkan tinjauan sumber",
@@ -504,6 +511,7 @@
     "typeRelinkRetranslate": "Terjemah ulang AI (hubung ulang)",
     "typeOrphanAiDraft": "Draf AI entri yatim",
     "typeStageDetailsTranslation": "Terjemahan Detail Stage",
+    "typeAgentTranslation": "Terjemahan agen",
     "typeChatTextStyler": "Obrolan asisten (Penata Teks)",
     "typeChatStageDetails": "Obrolan asisten (Detail Stage)",
     "typeChatGeneric": "Obrolan asisten",
@@ -511,6 +519,7 @@
     "perMillionNote": "Biaya diperkirakan dari harga tiap model per 1 juta token.",
     "detailsTitle": "Rincian putaran",
     "detailsDescription": "Apa yang diterjemahkan putaran ini, percobaan ulang yang dilakukan, dan pemakaian karakter (termasuk percobaan ulang).",
+    "agentDetailsDescription": "Teks yang disimpan agen.",
     "detailsLoading": "Memuat rincian putaran…",
     "detailsEmpty": "Tidak ada rincian yang tercatat untuk putaran ini.",
     "detailsNoEntries": "Tidak ada entri yang diterjemahkan pada putaran ini.",
@@ -581,6 +590,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (dari CSV)"
+    "imported": "manual (dari CSV)",
+    "agent": "agen"
   }
 }

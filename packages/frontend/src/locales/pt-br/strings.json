@@ -411,8 +411,8 @@
     "resumeWithDescriptionProvider": "Escolha um módulo para traduzir os pares restantes desta execução, em vez de esperar o NARN Freeway tentar novamente.",
     "resumeWithModulePlaceholder": "Selecione um módulo",
     "resumeWithNoModules": "Nenhum módulo disponível para retomar.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Cancelar",
+    "resumeWithConfirm": "Retomar",
     "resumeWithStarted": "Retomando com o módulo selecionado.",
     "startNow": "Iniciar agora",
     "moveUp": "Mover para cima na fila",
@@ -500,8 +500,16 @@
     "retryFailed_other": "Repetir {{count}} com falha",
     "retryStarted": "Repetindo as entradas com falha",
     "revert": "Reverter",
+    "revertTitle": "Reverter esta execução?",
+    "revertBody": "Todos os textos desta execução voltam a ser como eram antes dela, mesmo que alguém os tenha alterado ou aprovado depois. Só permanece o que um agente salvou depois da execução.",
+    "revertAgentBody": "Todos os textos que o agente salvou nesta execução voltam a ser como eram antes. Os que alguém alterou ou aprovou depois da execução ficam como estão.",
+    "revertConfirm": "Reverter",
+    "reverting": "Revertendo…",
     "revertSuccess_one": "{{count}} tradução revertida",
     "revertSuccess_other": "{{count}} traduções revertidas",
+    "revertPartly_one": "Textos revertidos: {{reverted}} de {{total}}; o outro foi alterado ou aprovado depois da execução",
+    "revertPartly_other": "Textos revertidos: {{reverted}} de {{total}}; os outros foram alterados ou aprovados depois da execução",
+    "revertNothing": "Nada foi revertido. Todos os textos desta execução foram alterados ou aprovados mais tarde.",
     "revertedBadge": "Revertida",
     "detailsShow": "Ver detalhes",
     "sourceReviewDetailsShow": "Ver a revisão da origem",
@@ -515,6 +523,7 @@
     "typeRelinkRetranslate": "Retradução por IA na revinculação",
     "typeOrphanAiDraft": "Rascunhos de IA de órfãos",
     "typeStageDetailsTranslation": "Tradução dos detalhes da fase",
+    "typeAgentTranslation": "Tradução do agente",
     "typeChatTextStyler": "Chat do assistente (Estilizador de texto)",
     "typeChatStageDetails": "Chat do assistente (Detalhes da fase)",
     "typeChatGeneric": "Chat do assistente",
@@ -523,6 +532,7 @@
     "perMillionNote": "Os custos são estimados a partir do preço por 1 milhão de tokens de cada modelo.",
     "detailsTitle": "Detalhe da execução",
     "detailsDescription": "O que esta execução traduziu, as tentativas feitas e o uso de caracteres (incluindo as tentativas).",
+    "agentDetailsDescription": "Os textos que um agente salvou.",
     "detailsLoading": "Carregando o detalhe da execução…",
     "detailsEmpty": "Nenhum detalhe registrado para esta execução.",
     "detailsNoEntries": "Nenhuma entrada foi traduzida nesta execução.",
@@ -596,6 +606,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (via CSV)"
+    "imported": "manual (via CSV)",
+    "agent": "agente"
   }
 }

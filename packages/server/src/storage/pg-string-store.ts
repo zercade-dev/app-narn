@@ -3,11 +3,17 @@ import type {
   CsvCollection,
   LQAResult,
   OrphanAiDraftRecord,
+  RunDetailPreviousValue,
   StringEntry,
   TranslationRecord,
   TranslationVersion,
 } from '@zercade-dev/narn-shared';
-import { MAX_PREVIOUS_VERSIONS, carryIgnored, entryCollection } from '@zercade-dev/narn-shared';
+import {
+  CLIENT_ENTRY_ID_PREFIX,
+  MAX_PREVIOUS_VERSIONS,
+  carryIgnored,
+  entryCollection,
+} from '@zercade-dev/narn-shared';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { EntryNotFoundError, StaleTranslationError } from '../types/errors.js';
 import type { Queryable } from './pg/pool.js';
@@ -32,6 +38,10 @@ import { getRunStore } from './registry.js';
 
 /** How many strings one write of `setTranslationStatuses` locks. */
 const STATUSES_AT_ONCE = 500;
+
+/** How much of an id `findByIdPrefix` compares in SQL. */
+const ID_START = 8;
+const CLIENT_ID_START = CLIENT_ENTRY_ID_PREFIX.length + ID_START;
 
 /**
  * Folds the previous translation record into the next one's bounded version
@@ -472,6 +482,23 @@ export class PgStringStore implements StringStore {
     );
   }
 
+  async findByIdPrefix(projectId: string, prefixes: readonly string[]): Promise<StringEntry[]> {
+    if (prefixes.length === 0) return [];
+    // Comparing a fixed-length start with a list lets Postgres hash the list,
+    // where one pattern per prefix would be tried against every row.
+    const start = (prefix: string) =>
+      prefix.slice(0, prefix.startsWith(CLIENT_ENTRY_ID_PREFIX) ? CLIENT_ID_START : ID_START);
+    const { rows } = await this.db.query<{ data: StringEntry }>(
+      `select data from strings
+       where project_id = $1 and (left(id, ${ID_START}) = any($2) or left(id, ${CLIENT_ID_START}) = any($2))
+       order by seq`,
+      [projectId, [...new Set(prefixes.map(start))]],
+    );
+    return rows
+      .map((row) => stripLegacy(row.data))
+      .filter((entry) => prefixes.some((prefix) => entry.id.startsWith(prefix)));
+  }
+
   async updateMany(
     projectId: string,
     ids: readonly string[],
@@ -487,6 +514,44 @@ export class PgStringStore implements StringStore {
         }
         await this.rewriteMany(projectId, written, tx);
         return written;
+      }),
+    );
+  }
+
+  async undoRun(
+    projectId: string,
+    runId: string,
+    previousValues: readonly RunDetailPreviousValue[],
+  ): Promise<number> {
+    const byEntry = new Map<string, RunDetailPreviousValue[]>();
+    for (const value of previousValues) {
+      const values = byEntry.get(value.entryId);
+      if (values) values.push(value);
+      else byEntry.set(value.entryId, [value]);
+    }
+    return this.writeLock.withLock(projectId, () =>
+      withTransaction(this.db, async (tx) => {
+        const written: StringEntry[] = [];
+        let restored = 0;
+        for (const current of await this.selectMany(projectId, [...byEntry.keys()], tx)) {
+          const untouched = byEntry.get(current.id)!.filter(({ targetLanguage }) => {
+            const stored = current.translations[targetLanguage];
+            return stored?.runId === runId && stored.status !== 'reviewed';
+          });
+          if (untouched.length === 0) continue;
+          const translations = { ...current.translations };
+          const lqaResults = { ...current.lqaResults };
+          for (const { targetLanguage, previousValue } of untouched) {
+            if (previousValue) translations[targetLanguage] = previousValue;
+            else delete translations[targetLanguage];
+            // The verdict belongs to the text that goes away.
+            delete lqaResults[targetLanguage];
+          }
+          written.push({ ...current, translations, lqaResults, updatedAt: Date.now() });
+          restored += untouched.length;
+        }
+        await this.rewriteMany(projectId, written, tx);
+        return restored;
       }),
     );
   }
@@ -577,17 +642,32 @@ export class PgStringStore implements StringStore {
    * ends up in its place. Single-row, under the same per-project write lock
    * as `setTranslation`.
    */
+  restoreTranslation(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    record: TranslationRecord | null,
+  ): Promise<StringEntry>;
+  restoreTranslation(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    record: TranslationRecord | null,
+    keep: (stored: TranslationRecord | undefined) => boolean,
+  ): Promise<StringEntry | null>;
   async restoreTranslation(
     projectId: string,
     entryId: string,
     targetLanguage: string,
     record: TranslationRecord | null,
-  ): Promise<StringEntry> {
+    keep?: (stored: TranslationRecord | undefined) => boolean,
+  ): Promise<StringEntry | null> {
     return this.writeLock.withLock(projectId, async () => {
       const current = await this.selectOne(projectId, entryId);
       if (!current) {
         throw new EntryNotFoundError(entryId);
       }
+      if (keep?.(current.translations[targetLanguage])) return null;
       const translations = { ...current.translations };
       if (record) {
         translations[targetLanguage] = record;

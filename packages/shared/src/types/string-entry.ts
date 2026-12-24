@@ -44,6 +44,9 @@ export interface OrphanAiDraftRecord {
   createdAt: number;
 }
 
+/** The `moduleId` of texts that a person's own agent wrote through the MCP server. */
+export const AGENT_MODULE_ID = 'mcp';
+
 export interface TranslationRecord {
   text: string;
   status: 'pending' | 'translated' | 'reviewed' | 'flagged';

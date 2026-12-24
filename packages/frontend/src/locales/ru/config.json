@@ -195,7 +195,7 @@
     "categoriesConfiguredHint": "Категории настраиваются на вкладке «Переводы».",
     "allCategories": "Все категории",
     "nSelected": "Выбрано: {{count}}",
-    "sectionAgentSettings": "Настройки агента",
+    "sectionAiSettings": "Настройки ИИ",
     "promptOptionsOptional": "Все поля полностью необязательны.",
     "ruleNameOptional": "Название правила (необязательно)",
     "templateMeta": "· все типы контента · не более {{maxLength}} симв. · все языки",

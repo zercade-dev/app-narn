@@ -404,8 +404,8 @@
     "resumeWithDescriptionProvider": "NARN Freewayの再試行を待つ代わりに、この実行の残りのペアを翻訳するモジュールを選んでください。",
     "resumeWithModulePlaceholder": "モジュールを選択…",
     "resumeWithNoModules": "再開に使えるモジュールがありません。",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "キャンセル",
+    "resumeWithConfirm": "再開",
     "resumeWithStarted": "選択したモジュールで再開しました。",
     "startNow": "今すぐ開始",
     "moveUp": "キューで上に移動",
@@ -490,7 +490,14 @@
     "retryFailed_other": "失敗した{{count}}件を再試行",
     "retryStarted": "失敗したエントリを再試行しています",
     "revert": "取り消し",
-    "revertSuccess_other": "翻訳{{count}}件を取り消しました",
+    "revertTitle": "この実行の変更を元に戻しますか？",
+    "revertBody": "この実行のすべてのテキストが、実行前の状態に戻ります。実行後に誰かが変更または承認したテキストも戻ります。エージェントが実行後に保存したものだけは、そのまま残ります。",
+    "revertAgentBody": "この実行でエージェントが保存したすべてのテキストが、保存前の状態に戻ります。保存後に誰かが変更または承認したテキストは、そのまま残ります。",
+    "revertConfirm": "元に戻す",
+    "reverting": "元に戻しています…",
+    "revertSuccess_other": "翻訳{{count}}件を元に戻しました",
+    "revertPartly_other": "テキスト{{total}}件のうち{{reverted}}件を元に戻しました。残りは、実行後に変更または承認されています",
+    "revertNothing": "元に戻したテキストはありません。この実行のテキストは、実行後にすべて変更または承認されています。",
     "revertedBadge": "取り消し済み",
     "detailsShow": "詳細を表示",
     "sourceReviewDetailsShow": "原文レビューを表示",
@@ -504,6 +511,7 @@
     "typeRelinkRetranslate": "再リンク後のAI再翻訳",
     "typeOrphanAiDraft": "孤立エントリのAI下書き",
     "typeStageDetailsTranslation": "ステージ詳細の翻訳",
+    "typeAgentTranslation": "エージェントによる翻訳",
     "typeChatTextStyler": "アシスタントチャット（テキスト装飾）",
     "typeChatStageDetails": "アシスタントチャット（ステージ詳細）",
     "typeChatGeneric": "アシスタントチャット",
@@ -511,6 +519,7 @@
     "perMillionNote": "費用は、各モデルの100万トークンあたりの価格から推定しています。",
     "detailsTitle": "実行の詳細",
     "detailsDescription": "この実行が翻訳した内容、行った再試行、文字数の使用量（再試行を含む）です。",
+    "agentDetailsDescription": "エージェントが保存したテキストです。",
     "detailsLoading": "実行の詳細を読み込み中…",
     "detailsEmpty": "この実行には詳細が記録されていません。",
     "detailsNoEntries": "この実行で翻訳されたエントリはありません。",
@@ -581,6 +590,7 @@
   },
   "origin": {
     "manual": "手動",
-    "imported": "手動（CSV）"
+    "imported": "手動（CSV）",
+    "agent": "エージェント"
   }
 }

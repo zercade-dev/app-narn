@@ -177,7 +177,7 @@
     "categoriesConfiguredHint": "카테고리는 번역 탭에서 설정해요.",
     "allCategories": "모든 카테고리",
     "nSelected": "{{count}}개 선택됨",
-    "sectionAgentSettings": "에이전트 설정",
+    "sectionAiSettings": "AI 설정",
     "promptOptionsOptional": "모든 필드는 선택 사항이에요.",
     "ruleNameOptional": "규칙 이름 (선택 사항)",
     "templateMeta": "· 모든 콘텐츠 유형 · 최대 {{maxLength}}자 · 모든 언어",

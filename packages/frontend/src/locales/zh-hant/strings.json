@@ -404,8 +404,8 @@
     "resumeWithDescriptionProvider": "選擇要用來翻譯本次執行剩餘配對的模組，而不必等待 NARN Freeway 重試。",
     "resumeWithModulePlaceholder": "選擇模組",
     "resumeWithNoModules": "沒有可用於繼續的模組。",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "取消",
+    "resumeWithConfirm": "繼續",
     "resumeWithStarted": "已使用所選模組繼續。",
     "startNow": "立即開始",
     "moveUp": "在佇列中上移",
@@ -490,7 +490,14 @@
     "retryFailed_other": "重試 {{count}} 個失敗項",
     "retryStarted": "正在重試失敗的條目",
     "revert": "回溯",
+    "revertTitle": "要回溯這次執行嗎？",
+    "revertBody": "這次執行的所有譯文都會回到執行前的狀態，即使執行後有人變更或核准過也一樣。只有 AI 代理在執行後儲存的內容會保留。",
+    "revertAgentBody": "AI 代理在這次執行中儲存的所有譯文都會回到儲存前的狀態。儲存後有人變更或核准過的譯文則維持不變。",
+    "revertConfirm": "回溯",
+    "reverting": "回溯中…",
     "revertSuccess_other": "已回溯 {{count}} 筆譯文",
+    "revertPartly_other": "{{total}} 筆譯文中已回溯 {{reverted}} 筆，其餘在儲存後已被變更或核准",
+    "revertNothing": "沒有回溯任何譯文。這次執行的所有譯文在儲存後都已被變更或核准。",
     "revertedBadge": "已回溯",
     "detailsShow": "顯示詳情",
     "sourceReviewDetailsShow": "顯示原文審閱",
@@ -504,6 +511,7 @@
     "typeRelinkRetranslate": "重新連結 AI 重新翻譯",
     "typeOrphanAiDraft": "孤立條目 AI 草稿",
     "typeStageDetailsTranslation": "關卡詳情翻譯",
+    "typeAgentTranslation": "AI 代理翻譯",
     "typeChatTextStyler": "助理對話（文字樣式工具）",
     "typeChatStageDetails": "助理對話（關卡詳情）",
     "typeChatGeneric": "助理對話",
@@ -511,6 +519,7 @@
     "perMillionNote": "費用是依各模型每 100 萬 token 的價格估算。",
     "detailsTitle": "執行詳情",
     "detailsDescription": "這次執行翻譯了什麼、重試了幾次，以及字元用量（含重試）。",
+    "agentDetailsDescription": "AI 代理儲存的譯文。",
     "detailsLoading": "載入執行詳情中…",
     "detailsEmpty": "這次執行沒有記錄詳情。",
     "detailsNoEntries": "這次執行沒有翻譯任何條目。",
@@ -581,6 +590,7 @@
   },
   "origin": {
     "manual": "手動",
-    "imported": "手動（CSV）"
+    "imported": "手動（CSV）",
+    "agent": "AI 代理"
   }
 }

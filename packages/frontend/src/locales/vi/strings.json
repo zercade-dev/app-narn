@@ -404,8 +404,8 @@
     "resumeWithDescriptionProvider": "Chọn một mô-đun để dịch các cặp còn lại của lần chạy này, thay vì chờ NARN Freeway thử lại.",
     "resumeWithModulePlaceholder": "Chọn một mô-đun",
     "resumeWithNoModules": "Không có mô-đun nào khả dụng để tiếp tục.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Hủy",
+    "resumeWithConfirm": "Tiếp tục",
     "resumeWithStarted": "Đang tiếp tục với mô-đun đã chọn.",
     "startNow": "Chạy ngay",
     "moveUp": "Đưa lên trong hàng đợi",
@@ -490,7 +490,14 @@
     "retryFailed_other": "Thử lại {{count}} mục lỗi",
     "retryStarted": "Đang thử lại các mục lỗi",
     "revert": "Hoàn nguyên",
+    "revertTitle": "Hoàn nguyên lần chạy này?",
+    "revertBody": "Mọi văn bản của lần chạy này sẽ trở lại như trước khi chạy, kể cả những văn bản sau đó đã có người sửa hoặc chấp thuận. Chỉ những gì tác tử lưu sau lần chạy này mới được giữ lại.",
+    "revertAgentBody": "Mọi văn bản mà tác tử đã lưu trong lần chạy này sẽ trở lại như trước đó. Những văn bản đã có người sửa hoặc chấp thuận sau lần chạy thì vẫn giữ nguyên.",
+    "revertConfirm": "Hoàn nguyên",
+    "reverting": "Đang hoàn nguyên…",
     "revertSuccess_other": "Đã hoàn nguyên {{count}} bản dịch",
+    "revertPartly_other": "Đã hoàn nguyên {{reverted}} trên {{total}} văn bản, phần còn lại đã được sửa hoặc chấp thuận sau lần chạy",
+    "revertNothing": "Không có văn bản nào được hoàn nguyên. Mọi văn bản của lần chạy này đều đã được sửa hoặc chấp thuận sau khi chạy.",
     "revertedBadge": "Đã hoàn nguyên",
     "detailsShow": "Xem chi tiết",
     "sourceReviewDetailsShow": "Xem lượt rà soát nguồn",
@@ -504,6 +511,7 @@
     "typeRelinkRetranslate": "Liên kết lại — AI dịch lại",
     "typeOrphanAiDraft": "Bản nháp AI cho mục mồ côi",
     "typeStageDetailsTranslation": "Dịch chi tiết màn chơi",
+    "typeAgentTranslation": "Dịch bằng tác tử",
     "typeChatTextStyler": "Trò chuyện với trợ lý (Tạo kiểu văn bản)",
     "typeChatStageDetails": "Trò chuyện với trợ lý (Chi tiết màn chơi)",
     "typeChatGeneric": "Trò chuyện với trợ lý",
@@ -511,6 +519,7 @@
     "perMillionNote": "Chi phí được ước tính từ giá mỗi 1 triệu token của từng mô hình.",
     "detailsTitle": "Chi tiết lần chạy",
     "detailsDescription": "Lần chạy này đã dịch gì, đã thử lại bao nhiêu, và dùng hết bao nhiêu ký tự (kể cả các lần thử lại).",
+    "agentDetailsDescription": "Những văn bản mà tác tử đã lưu.",
     "detailsLoading": "Đang tải chi tiết lần chạy…",
     "detailsEmpty": "Lần chạy này không ghi lại chi tiết nào.",
     "detailsNoEntries": "Lần chạy này không dịch mục nào.",
@@ -581,6 +590,7 @@
   },
   "origin": {
     "manual": "thủ công",
-    "imported": "thủ công (CSV)"
+    "imported": "thủ công (CSV)",
+    "agent": "tác tử"
   }
 }

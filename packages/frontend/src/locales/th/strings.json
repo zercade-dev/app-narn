@@ -404,8 +404,8 @@
     "resumeWithDescriptionProvider": "เลือกโมดูลเพื่อแปลคู่ที่เหลือของรอบการทำงานนี้ แทนที่จะรอให้ NARN Freeway ลองใหม่",
     "resumeWithModulePlaceholder": "เลือกโมดูล",
     "resumeWithNoModules": "ไม่มีโมดูลที่ใช้ทำต่อได้",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "ยกเลิก",
+    "resumeWithConfirm": "ทำต่อ",
     "resumeWithStarted": "กำลังทำต่อด้วยโมดูลที่เลือก",
     "startNow": "เริ่มเดี๋ยวนี้",
     "moveUp": "เลื่อนขึ้นในคิว",
@@ -490,7 +490,14 @@
     "retryFailed_other": "ลองใหม่ {{count}} รายการที่ล้มเหลว",
     "retryStarted": "กำลังลองรายการที่ล้มเหลวใหม่",
     "revert": "ย้อนกลับ",
+    "revertTitle": "ย้อนกลับรอบนี้หรือไม่",
+    "revertBody": "ข้อความทั้งหมดของรอบนี้จะกลับไปเป็นเหมือนก่อนเริ่มรอบ แม้จะมีคนแก้ไขหรืออนุมัติหลังรอบนี้แล้วก็ตาม มีเพียงสิ่งที่เอเจนต์บันทึกหลังจบรอบที่จะยังคงอยู่",
+    "revertAgentBody": "ข้อความทั้งหมดที่เอเจนต์บันทึกในรอบนี้จะกลับไปเป็นเหมือนก่อนหน้านี้ ส่วนข้อความที่มีคนแก้ไขหรืออนุมัติหลังจบรอบจะคงไว้ตามที่เป็นอยู่",
+    "revertConfirm": "ย้อนกลับรอบนี้",
+    "reverting": "กำลังย้อนกลับ…",
     "revertSuccess_other": "ย้อนกลับคำแปลแล้ว {{count}} รายการ",
+    "revertPartly_other": "ย้อนกลับข้อความแล้ว {{reverted}} จาก {{total}} รายการ ส่วนที่เหลือถูกแก้ไขหรืออนุมัติไปแล้วหลังจบรอบ",
+    "revertNothing": "ไม่มีข้อความใดถูกย้อนกลับ ข้อความทั้งหมดของรอบนี้ถูกแก้ไขหรืออนุมัติไปแล้วหลังจบรอบ",
     "revertedBadge": "ย้อนกลับแล้ว",
     "detailsShow": "แสดงรายละเอียด",
     "sourceReviewDetailsShow": "แสดงรีวิวต้นฉบับ",
@@ -504,6 +511,7 @@
     "typeRelinkRetranslate": "เชื่อมใหม่แล้วให้ AI แปลใหม่",
     "typeOrphanAiDraft": "ฉบับร่าง AI ของรายการกำพร้า",
     "typeStageDetailsTranslation": "การแปลรายละเอียดด่าน",
+    "typeAgentTranslation": "การแปลโดยเอเจนต์",
     "typeChatTextStyler": "แชทผู้ช่วย (ตัวแต่งข้อความ)",
     "typeChatStageDetails": "แชทผู้ช่วย (รายละเอียดด่าน)",
     "typeChatGeneric": "แชทผู้ช่วย",
@@ -511,6 +519,7 @@
     "perMillionNote": "ค่าใช้จ่ายประมาณจากราคาต่อ 1 ล้านโทเค็นของแต่ละโมเดล",
     "detailsTitle": "รายละเอียดรอบการทำงาน",
     "detailsDescription": "รอบนี้แปลอะไรไปบ้าง ลองใหม่กี่ครั้ง และใช้อักขระไปเท่าไร (รวมการลองใหม่)",
+    "agentDetailsDescription": "ข้อความที่เอเจนต์บันทึก",
     "detailsLoading": "กำลังโหลดรายละเอียดรอบการทำงาน…",
     "detailsEmpty": "ไม่มีรายละเอียดที่บันทึกไว้สำหรับรอบนี้",
     "detailsNoEntries": "ไม่มีรายการใดถูกแปลในรอบนี้",
@@ -581,6 +590,7 @@
   },
   "origin": {
     "manual": "ด้วยตนเอง",
-    "imported": "ด้วยตนเอง (CSV)"
+    "imported": "ด้วยตนเอง (CSV)",
+    "agent": "เอเจนต์"
   }
 }

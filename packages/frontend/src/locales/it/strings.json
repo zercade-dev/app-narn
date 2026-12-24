@@ -411,8 +411,8 @@
     "resumeWithDescriptionProvider": "Scegli un modulo con cui tradurre le coppie rimanenti di questa esecuzione, invece di aspettare il nuovo tentativo di NARN Freeway.",
     "resumeWithModulePlaceholder": "Seleziona un modulo",
     "resumeWithNoModules": "Nessun modulo disponibile per la ripresa.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Annulla",
+    "resumeWithConfirm": "Riprendi",
     "resumeWithStarted": "Ripresa avviata con il modulo selezionato.",
     "startNow": "Avvia subito",
     "moveUp": "Sposta in su nella coda",
@@ -500,8 +500,16 @@
     "retryFailed_other": "Riprova {{count}} non riuscite",
     "retryStarted": "Nuovo tentativo sulle voci non riuscite",
     "revert": "Riporta indietro",
+    "revertTitle": "Riportare indietro questa esecuzione?",
+    "revertBody": "Ogni testo di questa esecuzione torna com'era prima dell'esecuzione, anche se nel frattempo qualcuno l'ha modificato o approvato. Resta solo ciò che un agente ha salvato dopo l'esecuzione.",
+    "revertAgentBody": "Ogni testo salvato dall'agente in questa esecuzione torna com'era prima. I testi che qualcuno ha modificato o approvato dopo l'esecuzione restano come sono.",
+    "revertConfirm": "Riporta indietro",
+    "reverting": "Operazione in corso…",
     "revertSuccess_one": "Riportata indietro {{count}} traduzione",
     "revertSuccess_other": "Riportate indietro {{count}} traduzioni",
+    "revertPartly_one": "Testi riportati indietro: {{reverted}} di {{total}}; l'altro è stato modificato o approvato dopo l'esecuzione",
+    "revertPartly_other": "Testi riportati indietro: {{reverted}} di {{total}}; gli altri sono stati modificati o approvati dopo l'esecuzione",
+    "revertNothing": "Nessun testo è stato riportato indietro. Nel frattempo tutti i testi di questa esecuzione sono stati modificati o approvati.",
     "revertedBadge": "Riportata indietro",
     "detailsShow": "Mostra i dettagli",
     "sourceReviewDetailsShow": "Mostra la revisione dell'origine",
@@ -515,6 +523,7 @@
     "typeRelinkRetranslate": "Ritraduzione IA dopo il ricollegamento",
     "typeOrphanAiDraft": "Bozze IA delle orfane",
     "typeStageDetailsTranslation": "Traduzione dei dettagli del livello",
+    "typeAgentTranslation": "Traduzione dell'agente",
     "typeChatTextStyler": "Chat con l'assistente (Stile testo)",
     "typeChatStageDetails": "Chat con l'assistente (Dettagli livello)",
     "typeChatGeneric": "Chat con l'assistente",
@@ -523,6 +532,7 @@
     "perMillionNote": "I costi sono stimati dal prezzo per 1 milione di token di ciascun modello.",
     "detailsTitle": "Dettaglio dell'esecuzione",
     "detailsDescription": "Che cosa ha tradotto questa esecuzione, i tentativi effettuati e i caratteri usati (tentativi inclusi).",
+    "agentDetailsDescription": "I testi che un agente ha salvato.",
     "detailsLoading": "Caricamento del dettaglio dell'esecuzione…",
     "detailsEmpty": "Nessun dettaglio registrato per questa esecuzione.",
     "detailsNoEntries": "In questa esecuzione non è stata tradotta alcuna voce.",
@@ -596,6 +606,7 @@
   },
   "origin": {
     "manual": "manuale",
-    "imported": "manuale (CSV)"
+    "imported": "manuale (CSV)",
+    "agent": "agente"
   }
 }

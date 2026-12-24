@@ -128,10 +128,11 @@ interface RunStore {
   /** Re-enqueues only the (entry, language) pairs that failed in the given run. */
   retryRun: (projectId: string, runId: string) => Promise<void>;
   /**
-   * Restores the pre-run translation values captured for a completed
-   * translation run's affected entries, then marks the run reverted. Throws on
-   * failure (already reverted, a newer completed run exists, nothing
-   * captured, …) so the caller can surface the server's message.
+   * Puts back the texts a completed run replaced, marks the run reverted and
+   * answers how many of its texts are back. What an agent run saved stays where
+   * somebody has changed or approved it since. Throws on failure (already
+   * reverted, a newer completed run exists, nothing left to put back, …) so the
+   * caller can surface the server's message.
    */
   revertRun: (projectId: string, runId: string) => Promise<{ reverted: number; total: number }>;
   /** Re-runs the judge on only the (entry, language) pairs that failed in a judge run. */

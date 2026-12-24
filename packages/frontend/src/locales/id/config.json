@@ -177,7 +177,7 @@
     "categoriesConfiguredHint": "Kategori diatur di tab Terjemahan.",
     "allCategories": "Semua kategori",
     "nSelected": "{{count}} dipilih",
-    "sectionAgentSettings": "Pengaturan agen",
+    "sectionAiSettings": "Pengaturan AI",
     "promptOptionsOptional": "Semua kolom sepenuhnya opsional.",
     "ruleNameOptional": "Nama aturan (opsional)",
     "templateMeta": "· semua jenis konten · maks {{maxLength}} karakter · semua bahasa",

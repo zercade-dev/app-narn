@@ -1125,6 +1125,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     try {
       const sourceRun = await this.runStore.getRun(status.projectId, status.sourceRunId);
       if (!sourceRun) return;
+      // An agent run can get more texts during the review, which it hasn't seen.
+      if ((sourceRun.finishedAt ?? 0) > status.startedAt) return;
       sourceRun.aiScore = score;
       await this.runStore.updateRun(status.projectId, sourceRun);
     } catch (err) {
