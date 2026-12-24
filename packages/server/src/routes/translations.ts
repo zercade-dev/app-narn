@@ -11,6 +11,7 @@ import { projectIdParam } from '../middleware/path-params.js';
 import { assertRunVisible, assertProjectAccess } from '../middleware/authz.js';
 import { can, BATCH_GROUPING_DIMENSIONS } from '@zercade-dev/narn-shared';
 import { ForbiddenError } from '../types/errors.js';
+import { idSchema, targetLanguagesSchema } from './shared-schemas.js';
 
 export const translationsRouter: Router = Router({ mergeParams: true });
 
@@ -28,17 +29,16 @@ translationsApproveRouter.param('projectId', projectIdParam);
 
 // Request-size bounds. `entryIds` × `targetLanguages` is the job-fan-out of
 // a run, so an unbounded pair lets a single request build millions of jobs (a
-// memory/queue DoS). Cap both to generous-but-finite limits well above any real
-// project (the largest projects are tens of thousands of strings; a target set
-// is at most a few dozen locales) — an oversized request takes the existing
-// zod-400 path. Shared by the enqueue + preview + approve schemas so the bound
-// is enforced on every job-fan-out entry point.
+// memory/queue DoS). `targetLanguagesSchema` caps the languages, and this the
+// entries, well above any real project (the largest are tens of thousands of
+// strings) — an oversized request takes the existing zod-400 path. Shared by
+// the enqueue + preview + approve schemas so the bound is enforced on every
+// job-fan-out entry point.
 const MAX_ENTRY_IDS = 50_000;
-const MAX_TARGET_LANGUAGES = 100;
 
 const enqueueSchema = z.object({
   entryIds: z.array(z.string()).min(1).max(MAX_ENTRY_IDS),
-  targetLanguages: z.array(z.string()).min(1).max(MAX_TARGET_LANGUAGES),
+  targetLanguages: targetLanguagesSchema,
   reTranslate: z.boolean().optional(),
   /**
    * "Start after the current run finishes". Queuing happens automatically
@@ -50,7 +50,7 @@ const enqueueSchema = z.object({
    * Language whose existing translations are attached to each job as LLM
    * prompt context ("reference translation").
    */
-  referenceLanguage: z.string().min(1).optional(),
+  referenceLanguage: idSchema.min(1).optional(),
   /**
    * Skip the translation-memory auto-apply path for this run only: every entry
    * goes to the model regardless of stored TM variants. Default behaviour
@@ -108,7 +108,7 @@ const enqueueSchema = z.object({
 /** Dry-run TM preview: how many of these pairs would auto-apply from memory. */
 const memoryPreviewSchema = z.object({
   entryIds: z.array(z.string()).min(1).max(MAX_ENTRY_IDS),
-  targetLanguages: z.array(z.string()).min(1).max(MAX_TARGET_LANGUAGES),
+  targetLanguages: targetLanguagesSchema,
 });
 
 /**
@@ -118,7 +118,7 @@ const memoryPreviewSchema = z.object({
  */
 const localModelPreviewSchema = z.object({
   entryIds: z.array(z.string()).min(1).max(MAX_ENTRY_IDS),
-  targetLanguages: z.array(z.string()).min(1).max(MAX_TARGET_LANGUAGES),
+  targetLanguages: targetLanguagesSchema,
 });
 
 /**
@@ -130,8 +130,8 @@ const localModelPreviewSchema = z.object({
 const previewSchema = z.object({
   entryId: z.string().min(1),
   text: z.string().min(1),
-  sourceLanguage: z.string().min(1),
-  targetLanguage: z.string().min(1),
+  sourceLanguage: idSchema.min(1),
+  targetLanguage: idSchema.min(1),
 });
 
 /**
@@ -151,7 +151,7 @@ const approveSchema = z.object({
   // Each pair records one (entry, target language) translation to the TM, so
   // bound the list like the run fan-out (oversized → zod-400).
   pairs: z
-    .array(z.object({ entryId: z.string().min(1), targetLanguage: z.string().min(1) }))
+    .array(z.object({ entryId: z.string().min(1), targetLanguage: idSchema.min(1) }))
     .min(1)
     .max(MAX_ENTRY_IDS),
 });

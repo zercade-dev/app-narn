@@ -149,7 +149,7 @@ export class CSVImporter {
     const parsed = parseGameCSV(csvContent, { maxRows: maxRows + 1 });
 
     if (parsed.rows.length > maxRows) {
-      throw new Error(`CSV exceeds maximum row limit of ${maxRows}`);
+      throw new ValidationError(`CSV exceeds maximum row limit of ${maxRows}`);
     }
 
     const headers = parsed.headers;
