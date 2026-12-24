@@ -62,7 +62,10 @@
     "printf-escape-mismatch": "Escape de porcentaje distinto",
     "end-punctuation-mismatch": "Discrepancia de puntuación final",
     "mask-mismatch": "Discrepancia de máscara",
-    "large-rewrite": "Reescritura extensa"
+    "large-rewrite": "Reescritura extensa",
+    "agent-note": "Nota del agente",
+    "agent-report": "Señalado por el agente",
+    "wrong-language": "Idioma incorrecto"
   },
   "checkDetails": {
     "times": " (×{{times}})",
@@ -97,7 +100,10 @@
     "maskUnknown": "{{token}} desconocido",
     "maskDuplicate": "{{token}} duplicado",
     "maskPairMoved": "el par de etiquetas {{token}} encierra marcadores distintos de los del original",
-    "maskPairEmptied": "el par de etiquetas {{token}} ha perdido su texto"
+    "maskPairEmptied": "el par de etiquetas {{token}} ha perdido su texto",
+    "maskExtra": "no está en el original: {{token}}",
+    "nameMissing": "el nombre «{{name}}» falta en la traducción",
+    "wrongScript": "la traducción no usa la escritura correcta para {{language}}"
   },
   "byLanguage": {
     "title": "Tasa de aprobación por idioma",
