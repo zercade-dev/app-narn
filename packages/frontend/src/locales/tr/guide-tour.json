@@ -456,11 +456,6 @@
       "what": "Projeyi indirip geri yükleyebileceğiniz bir arşive paketler.",
       "why": "Bir içe aktarma veya toplu değişiklik ters giderse önceki bir duruma dönün."
     },
-    "sharing": {
-      "title": "Paylaşım",
-      "what": "Ortak çalışanları davet edin ve her birinin hangi dilleri düzenleyebileceğini seçin.",
-      "why": "Çevirmenler kendi dilleri üzerinde, kendi yapay zekâ sağlayıcılarıyla çalışır."
-    },
     "global-config": {
       "title": "Genel yapılandırma",
       "what": "Tüm çalışma alanının ayarları: sağlayıcılar, modeller ve kimlik bilgisi kasası.",

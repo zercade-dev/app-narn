@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveNicknames } from '../lib/collab-api.js';
+import { personLabel } from '../lib/project-display.js';
 
 /**
  * Shared "who did this" nickname resolution + display-label logic,
@@ -66,7 +67,7 @@ export function useNicknameLabels(
       if (id === selfUserId) return t('collab:activity.you');
       if (!id) return '—';
       const nickname = nicknames[id];
-      return nickname ? `@${nickname}` : t('collab:activity.formerMember');
+      return nickname ? personLabel(id, nickname) : t('collab:activity.formerMember');
     },
     [selfUserId, nicknames, t],
   );

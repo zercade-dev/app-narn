@@ -65,6 +65,7 @@
     "genericTitle": "Notificación",
     "viewInActivity": "Ver en Actividad",
     "openProject": "Abrir proyecto",
+    "openSharing": "Ir a Compartir",
     "inProject": "Proyecto: {{project}}",
     "aCollaborator": "Un colaborador",
     "theProvider": "el proveedor de IA",
@@ -105,6 +106,18 @@
       "both_one": "{{name}} editó {{edits}} y tradujo {{count}} texto.",
       "both_other": "{{name}} editó {{edits}} y tradujo {{count}} textos.",
       "translatedLanguages": "Traducido a {{languages}}."
+    },
+    "accessKeyOpened": {
+      "title": "Se abrió el enlace de {{name}}",
+      "body": "Si no fue {{name}}, finaliza el acceso de inmediato."
+    },
+    "accessKeyEnding": {
+      "title": "El acceso de {{name}} termina pronto",
+      "body": "Termina el {{date}}. Si {{name}} necesita más tiempo, cambia la fecha de fin."
+    },
+    "accessKeyLocked": {
+      "title": "El acceso de {{name}} está bloqueado",
+      "body": "Se introdujo una contraseña incorrecta demasiadas veces. Para que {{name}} pueda volver a entrar, crea un enlace nuevo."
     }
   },
   "signOut": "Cerrar sesión"

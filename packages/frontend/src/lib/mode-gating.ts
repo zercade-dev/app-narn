@@ -1,8 +1,9 @@
 /**
  * Simple/Advanced mode rules for navigation. Simple shows only the tabs a
- * first translation needs (and Backups, to undo a test) and hides the workspace-wide Global Config and
- * Translation Memory views; Advanced shows everything the caller's access
- * allows. Tab access rules stay in `tab-gating.ts` — this narrows them.
+ * first translation needs, Sharing, and Backups to undo a test, and hides the
+ * workspace-wide Global Config and Translation Memory views; Advanced shows
+ * everything the caller's access allows. Tab access rules stay in
+ * `tab-gating.ts` — this narrows them.
  */
 import { useMemo } from 'react';
 import { sharedKeyId } from './shared-project.js';
@@ -16,7 +17,14 @@ import type { ShellView, Tab } from '../stores/view-store.js';
 
 export type { NavTarget };
 
-export const SIMPLE_TABS: readonly Tab[] = ['config', 'data', 'strings', 'runs', 'backup'];
+export const SIMPLE_TABS: readonly Tab[] = [
+  'config',
+  'data',
+  'sharing',
+  'strings',
+  'runs',
+  'backup',
+];
 export const SIMPLE_HIDDEN_VIEWS: readonly ShellView[] = ['global-config', 'translation-memory'];
 /** About an account or all of its projects. Somebody with an access key has neither. */
 const NOT_IN_SHARED_PROJECTS: readonly ShellView[] = [

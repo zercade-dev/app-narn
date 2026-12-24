@@ -17,7 +17,6 @@
     "membersTitle": "Anggota",
     "membersDescription": "Semua orang yang punya akses ke proyek ini.",
     "membersLoading": "Memuat anggota…",
-    "membersEmpty": "Belum ada anggota.",
     "columnMember": "Anggota",
     "columnJoined": "Bergabung",
     "columnLanguages": "Bahasa yang dapat diedit",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "Rekam suntingan teks manual yang dilakukan kolaborator pada proyek ini.",
     "auditToggleCheckboxLabel": "Rekam suntingan manual",
     "auditToggleUnsharedHint": "Bagikan proyek ini kepada seorang kolaborator untuk mengaktifkan perekaman suntingan manual.",
-    "auditToggleFailed": "Tidak bisa memperbarui pengaturan perekaman suntingan manual: {{message}}"
+    "auditToggleFailed": "Tidak bisa memperbarui pengaturan perekaman suntingan manual: {{message}}",
+    "loadFailed": "NARN tidak bisa memuat daftar orang yang punya akses ke proyek ini.",
+    "accessKeyBadge": "Kunci akses"
+  },
+  "share": {
+    "title": "Berbagi proyek ini",
+    "account": "Orang yang punya akun NARN",
+    "accountHint": "Kirim kode undangan kepadanya, lalu dia bergabung dengan akunnya sendiri.",
+    "noAccount": "Orang yang tidak punya akun NARN",
+    "noAccountHint": "Kirim tautan yang hanya membuka proyek ini. Anda yang menentukan kapan aksesnya berakhir."
+  },
+  "accessKeys": {
+    "title": "Kunci akses",
+    "description": "Orang yang membuka proyek ini lewat tautan, tanpa akun.",
+    "columnEnds": "Akses sampai",
+    "state": {
+      "notOpened": "Belum dibuka",
+      "linkTooOld": "Tautan kedaluwarsa",
+      "inUse": "Sedang dipakai",
+      "locked": "Terkunci",
+      "ended": "Diakhiri",
+      "expired": "Kedaluwarsa",
+      "removed": "Dikeluarkan"
+    },
+    "about": {
+      "notOpened": "Tautannya berlaku sampai {{date}}.",
+      "linkTooOld": "Tidak ada yang membukanya tepat waktu. Buat tautan baru.",
+      "inUse": "Terakhir dipakai: {{time}}",
+      "locked": "Terlalu banyak percobaan dengan kata sandi yang salah. Dengan tautan baru, orang ini bisa masuk lagi."
+    },
+    "create": {
+      "action": "Buat kunci akses",
+      "again": "Kunci baru",
+      "title": "Buat kunci akses",
+      "description": "Anda mendapat tautan yang hanya membuka proyek ini, lalu Anda sendiri yang mengirimkannya kepada orang itu.",
+      "name": "Nama",
+      "nameHint": "Agar Anda mengenalinya nanti. Orang itu juga bisa melihat nama ini.",
+      "languages": "Bahasa yang dapat diedit",
+      "noLanguages": "Proyek ini belum punya bahasa target. Pilih dulu di tab Data.",
+      "record": "Rekam suntingan manual pada proyek ini",
+      "recordHint": "Setelah itu, tab Aktivitas menampilkan setiap teks yang diubah secara manual dan siapa yang mengubahnya.",
+      "recordFailed": "Kunci aksesnya sudah siap, tetapi NARN tidak bisa mengaktifkan perekaman suntingan manual. Anda bisa mengaktifkannya di bagian akhir halaman ini.",
+      "busy": "Membuat…"
+    },
+    "end": {
+      "question": "Berapa lama aksesnya berlaku?",
+      "hours24": "24 jam",
+      "days7": "7 hari",
+      "days30": "30 hari",
+      "months3": "3 bulan",
+      "day": "Sampai tanggal tertentu",
+      "lastDay": "Hari terakhir",
+      "lastDayHint": "Akses berakhir tengah malam, di akhir hari itu."
+    },
+    "link": {
+      "title": "Kirim tautan ini kepada {{name}}",
+      "body": "Tautan ini hanya berfungsi di peramban pertama yang membukanya, jadi jangan kirimkan kepada orang lain. Tautan ini bisa dibuka sampai {{date}}.",
+      "onlyNow": "NARN hanya menampilkan tautan ini sekarang — Anda tidak akan bisa melihatnya lagi. Jika hilang, Anda bisa membuat yang baru."
+    },
+    "newLink": {
+      "action": "Tautan baru",
+      "title": "Buat tautan baru untuk {{name}}?",
+      "body": "Tautan sebelumnya tidak akan berfungsi lagi. Jika orang itu sudah membukanya, aksesnya langsung terputus, teks yang sudah diketik tetapi belum disimpan akan hilang, dan dia harus menyiapkan penyedia AI-nya lagi. Terjemahannya tetap ada di proyek.",
+      "confirm": "Buat tautan baru"
+    },
+    "changeEnd": {
+      "action": "Ubah tanggal berakhir",
+      "title": "Ubah tanggal berakhir untuk {{name}}",
+      "body": "Saat ini aksesnya berakhir pada {{date}}. Jangka waktunya dihitung ulang mulai sekarang, dan tautannya tetap sama.",
+      "done": "Akses {{name}} sekarang berakhir pada {{date}}."
+    },
+    "endAccess": {
+      "action": "Akhiri akses",
+      "title": "Akhiri akses {{name}}?",
+      "body": "Aksesnya langsung terputus, dan teks yang sudah diketik tetapi belum disimpan akan hilang. Terjemahan dan riwayatnya tetap ada di proyek.",
+      "busy": "Mengakhiri…",
+      "done": "{{name}} tidak bisa lagi membuka proyek ini."
+    },
+    "problem": {
+      "name": "Masukkan nama.",
+      "languages": "Pilih setidaknya satu bahasa.",
+      "day": "Pilih tanggal antara besok dan tiga bulan dari sekarang.",
+      "projectFull": "Proyek ini sudah penuh. Keluarkan dulu salah satu anggota.",
+      "languagesChanged": "Bahasa proyek ini sepertinya sudah berubah. Muat ulang halaman lalu coba lagi.",
+      "ended": "Akses ini sudah berakhir. Anda bisa membuat kunci baru.",
+      "failed": "Tidak berhasil. Silakan coba lagi."
+    }
   },
   "invites": {
     "title": "Undangan",
-    "description": "Undang orang untuk berkolaborasi pada proyek ini.",
-    "loading": "Memuat undangan…",
     "loadErrorState": "Tidak bisa memuat undangan.",
-    "empty": "Belum ada undangan.",
     "generateButton": "Buat kode undangan",
     "generating": "Membuat…",
     "columnCreated": "Dibuat",

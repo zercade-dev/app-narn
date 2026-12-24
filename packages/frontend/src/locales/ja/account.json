@@ -64,6 +64,7 @@
     "genericTitle": "通知",
     "viewInActivity": "アクティビティで表示",
     "openProject": "プロジェクトを開く",
+    "openSharing": "共有タブを開く",
     "inProject": "プロジェクト: {{project}}",
     "aCollaborator": "共同作業者",
     "theProvider": "AIプロバイダー",
@@ -98,6 +99,18 @@
       "translated_other": "{{name}}が{{count}}件を翻訳しました。",
       "both_other": "{{name}}が{{edits}}を編集し、{{count}}件を翻訳しました。",
       "translatedLanguages": "翻訳先: {{languages}}。"
+    },
+    "accessKeyOpened": {
+      "title": "{{name}}用のリンクが開かれました",
+      "body": "開いたのが{{name}}でない場合は、すぐにアクセスを終了してください。"
+    },
+    "accessKeyEnding": {
+      "title": "{{name}}のアクセスがまもなく終了します",
+      "body": "{{date}}に終了します。{{name}}にもっと時間が必要な場合は、終了日を変更してください。"
+    },
+    "accessKeyLocked": {
+      "title": "{{name}}のアクセスがロックされています",
+      "body": "間違ったパスワードが何度も入力されました。{{name}}がもう一度アクセスできるようにするには、新しいリンクを作成してください。"
     }
   },
   "signOut": "サインアウト"

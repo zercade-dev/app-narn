@@ -456,11 +456,6 @@
       "what": "Empacota o projeto num arquivo que você pode baixar e restaurar.",
       "why": "Volte a um estado anterior se uma importação ou uma alteração em massa der errado."
     },
-    "sharing": {
-      "title": "Compartilhamento",
-      "what": "Convide colaboradores e escolha quais idiomas cada um pode editar.",
-      "why": "Os tradutores trabalham nos próprios idiomas, com os próprios provedores de IA."
-    },
     "global-config": {
       "title": "Configuração global",
       "what": "Configurações de todo o espaço de trabalho: provedores, modelos e o cofre de credenciais.",

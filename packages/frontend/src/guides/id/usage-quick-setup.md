@@ -12,7 +12,7 @@ Baru di NARN? Jalur singkat di bawah membawa Anda dari nol hingga terjemahan yan
 4. **Terjemahkan.** Di **Terjemahan**, pilih semua entri lalu klik **Terjemahkan**. NARN Freeway memilihkan model gratis untuk Anda; pantau kemajuan di **Aktivitas**.
 5. **Ekspor.** Unduh berkas terjemahan Anda dari proyek.
 
-Pengguna baru memulai dalam **mode Sederhana**, yang hanya menampilkan Konfigurasi, Data, Terjemahan, dan Aktivitas (plus Panduan, Pengaturan, dan **Kunci penyedia**). Beralihlah antara **Sederhana** dan **Lanjutan** dari bilah atas atau di Pengaturan kapan saja.
+Pengguna baru memulai dalam **mode Sederhana**, yang hanya menampilkan apa yang diperlukan untuk terjemahan pertama. Beralihlah antara **Sederhana** dan **Lanjutan** dari bilah atas atau di Pengaturan kapan saja.
 
 ## Jika Anda ingin lebih
 

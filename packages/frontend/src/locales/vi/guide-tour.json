@@ -456,11 +456,6 @@
       "what": "Đóng gói dự án thành một tệp lưu trữ mà bạn có thể tải xuống và khôi phục.",
       "why": "Quay lại trạng thái trước nếu một lần nhập hoặc thay đổi hàng loạt gặp sự cố."
     },
-    "sharing": {
-      "title": "Chia sẻ",
-      "what": "Mời cộng tác viên và chọn ngôn ngữ mỗi người được sửa.",
-      "why": "Người dịch làm việc trên ngôn ngữ của mình, với nhà cung cấp AI của riêng họ."
-    },
     "global-config": {
       "title": "Cấu hình chung",
       "what": "Cài đặt cho toàn bộ không gian làm việc: nhà cung cấp, mô hình và kho bảo mật.",

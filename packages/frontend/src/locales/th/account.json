@@ -64,6 +64,7 @@
     "genericTitle": "การแจ้งเตือน",
     "viewInActivity": "ดูในกิจกรรม",
     "openProject": "เปิดโปรเจกต์",
+    "openSharing": "ไปที่แท็บการแบ่งปัน",
     "inProject": "โปรเจกต์: {{project}}",
     "aCollaborator": "ผู้ร่วมงาน",
     "theProvider": "ผู้ให้บริการ AI",
@@ -98,6 +99,18 @@
       "translated_other": "{{name}} แปล {{count}} รายการ",
       "both_other": "{{name}} แก้ไข {{edits}} และแปล {{count}} รายการ",
       "translatedLanguages": "แปลเป็น {{languages}}"
+    },
+    "accessKeyOpened": {
+      "title": "มีคนเปิดลิงก์ของ {{name}} แล้ว",
+      "body": "หากคนนั้นไม่ใช่ {{name}} ให้ยุติการเข้าถึงทันที"
+    },
+    "accessKeyEnding": {
+      "title": "การเข้าถึงของ {{name}} ใกล้สิ้นสุดแล้ว",
+      "body": "จะสิ้นสุดวันที่ {{date}} หาก {{name}} ต้องการเวลาเพิ่ม ให้เปลี่ยนวันสิ้นสุด"
+    },
+    "accessKeyLocked": {
+      "title": "การเข้าถึงของ {{name}} ถูกล็อก",
+      "body": "มีการป้อนรหัสผ่านผิดหลายครั้งเกินไป หากต้องการให้ {{name}} เข้าได้อีกครั้ง ให้สร้างลิงก์ใหม่"
     }
   },
   "signOut": "ลงชื่อออก"

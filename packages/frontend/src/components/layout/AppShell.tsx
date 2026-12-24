@@ -30,6 +30,7 @@ import { LegalView } from '../legal/LegalView.js';
 import { ChangelogView } from '../page/ChangelogView.js';
 import { AboutNarnView } from '../page/AboutNarnView.js';
 import { SettingsView } from '../settings/SettingsView.js';
+import { AccessKeyLinkDialog } from '../sharing/AccessKeyLinkDialog.js';
 import { JoinProjectView } from '../collab/JoinProjectView.js';
 import { VaultUnlockDialog } from '../vault/VaultUnlockDialog.js';
 import { VaultEditorDialog } from '../vault/VaultEditorDialog.js';
@@ -379,6 +380,8 @@ export function AppShell() {
   const loadSharedProjectNicknames = useProjectStore((s) => s.loadSharedProjectNicknames);
   const loadSelfNickname = useProjectStore((s) => s.loadSelfNickname);
   const cloudManaged = useVaultStore((s) => s.cloudManaged ?? false);
+  // Until the server has answered, the tabs of the cloud stay reachable.
+  const mayBeCloud = useVaultStore((s) => s.cloudManaged ?? true);
   const supportEmail = useSystemStatusStore((s) => s.status?.supportEmail ?? null);
 
   // Decorate shared rows with their owner's nickname, and load the viewer's
@@ -404,11 +407,11 @@ export function AppShell() {
   // map populating after an optimistic project switch — fall back to the
   // first tab that IS available rather than showing a gated/blank panel.
   useEffect(() => {
-    const allowed = visibleTabs(activeAccess, cloudManaged, uiMode);
+    const allowed = visibleTabs(activeAccess, mayBeCloud, uiMode);
     if (!allowed.includes(activeTab)) {
-      setActiveTab(firstVisibleTab(activeAccess, cloudManaged, uiMode));
+      setActiveTab(firstVisibleTab(activeAccess, mayBeCloud, uiMode));
     }
-  }, [activeProjectId, activeAccess, cloudManaged, activeTab, setActiveTab, uiMode]);
+  }, [activeProjectId, activeAccess, mayBeCloud, activeTab, setActiveTab, uiMode]);
 
   // Switching to Simple while on a view it hides falls back to the project
   // view quietly (no offer: the user just chose Simple).
@@ -893,6 +896,7 @@ export function AppShell() {
             focusKey={vaultFocusKey}
           />
           <AdvancedOnlyDialog />
+          <AccessKeyLinkDialog />
           <WebSearchDialog />
           <Toaster
             position="bottom-right"
