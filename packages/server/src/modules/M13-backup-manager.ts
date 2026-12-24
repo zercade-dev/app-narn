@@ -33,6 +33,13 @@ export const MAX_UNCOMPRESSED_BYTES = 104_857_600; // 100 MB
  */
 const PROJECT_ID = /^[a-z0-9-]*-\d{13}(-[0-9a-f]{8})?$/;
 
+/**
+ * Texts, runs, glossaries and terms have a hash or a random id, which end up in the
+ * addresses of requests. With one of these in it, a request to change one text would
+ * change another one, or something else.
+ */
+const UNUSABLE_ID = /^\.{0,2}$|[/\\?#%\s]/;
+
 export interface BackupManifestEntry {
   path: string;
   sha256: string;
@@ -227,6 +234,22 @@ export class BackupManager {
     }
   }
 
+  /** Refuses ids that NARN never makes: see {@link UNUSABLE_ID}. */
+  private validateSnapshotIds({ strings, runs, glossaries }: ProjectSnapshot): void {
+    const ids: unknown[] = [
+      ...strings.map(({ id }) => id),
+      ...runs.map(({ run }) => run.runId),
+      // A term without one only can't be changed, which is no reason to refuse the rest.
+      ...glossaries.flatMap(({ id, terms }) => [id, ...terms.flatMap((term) => term.id ?? [])]),
+    ];
+    for (const id of ids) {
+      if (typeof id === 'string' && !UNUSABLE_ID.test(id)) continue;
+      throw new BackupIntegrityError(
+        `Backup has an id that NARN never makes: ${JSON.stringify(id)}`,
+      );
+    }
+  }
+
   /**
    * Reads and validates the `manifest.json` entry from an opened backup zip.
    * Single source of truth shared by {@link restoreBackup} and
@@ -304,6 +327,7 @@ export class BackupManager {
       throw new BackupIntegrityError(`Backup ${PG_DATA_FILENAME} is not valid JSON`);
     }
 
+    this.validateSnapshotIds(snapshot);
     // SSRF guard: reject a link-local/metadata baseURL BEFORE persisting, so
     // nothing is applied to Postgres on rejection. Same validator the
     // uploaded-zip restore and live config-PUT use; operator-env override only.
@@ -436,6 +460,7 @@ export class BackupManager {
           `Backup manifest projectId "${manifest.projectId}" does not match snapshot projectId "${snapshot.config?.id}"`,
         );
       }
+      this.validateSnapshotIds(snapshot);
       // SSRF guard: validate every module config's baseURL in the restored
       // snapshot BEFORE persisting (a crafted archive could otherwise smuggle a
       // link-local/metadata baseURL that exfiltrates the vault key on the next

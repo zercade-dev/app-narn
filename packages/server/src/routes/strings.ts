@@ -477,6 +477,11 @@ export const bulkUpdateSchema = z.object({
   partial: updateEntrySchema.omit({ achievementType: true, achievementId: true }).extend({
     translations: z.record(z.string(), translationRecordPatchSchema).optional(),
   }),
+  /**
+   * For a judgement about texts: the time stamp of the translation that was read, by
+   * id. An entry that has another one by now is left out, also of the answer.
+   */
+  timestamps: z.record(z.string(), z.number()).optional(),
 });
 
 // PATCH /api/projects/:id/strings — bulk update entries by id
@@ -485,7 +490,7 @@ stringsRouter.patch(
   validateBody(bulkUpdateSchema),
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
-    const { ids, partial } = req.body as z.infer<typeof bulkUpdateSchema>;
+    const { ids, partial, timestamps } = req.body as z.infer<typeof bulkUpdateSchema>;
     const access = await assertProjectAccess(projectId, { type: 'read' });
     assertEntryPatchAllowed(access, partial);
     if (partial.flaggedNew === true) {
@@ -506,11 +511,10 @@ stringsRouter.patch(
       partial.assignedGlossaryIds !== undefined
         ? { ...partial, manualGlossaryIds: partial.assignedGlossaryIds }
         : partial;
-    const updated = recordManualEdits
-      ? await getStringStore().bulkUpdate(projectId, ids, partialWithManual, {
-          recordManualEdits: true,
-        })
-      : await getStringStore().bulkUpdate(projectId, ids, partialWithManual);
+    const updated = await getStringStore().bulkUpdate(projectId, ids, partialWithManual, {
+      recordManualEdits,
+      timestamps,
+    });
     res.json(updated);
   }),
 );

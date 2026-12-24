@@ -821,8 +821,9 @@ export class PgStringStore implements StringStore {
     },
     // See updateEntry — optional, default false, same audit semantics applied
     // per touched entry.
-    opts?: { recordManualEdits?: boolean },
+    opts?: { recordManualEdits?: boolean; timestamps?: Readonly<Record<string, number>> },
   ): Promise<StringEntry[]> {
+    const languages = Object.keys(partial.translations ?? {});
     return this.writeLock.withLock(projectId, () =>
       withTransaction(this.db, async (tx) => {
         const { rows } = await tx.query<{ id: string; data: StringEntry }>(
@@ -831,6 +832,8 @@ export class PgStringStore implements StringStore {
         );
         const updated: StringEntry[] = [];
         for (const { id, data } of rows) {
+          const seen = opts?.timestamps;
+          if (seen && languages.some((l) => data.translations[l]?.timestamp !== seen[id])) continue;
           // Deep-merge translations: preserve existing language records and
           // merge individual record fields so that a per-language flag update
           // does not wipe out fields (text, status, etc.) on other languages.

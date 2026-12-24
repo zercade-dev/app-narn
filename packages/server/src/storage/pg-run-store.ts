@@ -224,7 +224,7 @@ export class PgRunStore implements RunStore {
       'select data, created_by from runs where project_id = $1 order by started_at',
       [projectId],
     );
-    return rows.map((r) => this.overlayCreatedBy(r.data, r.created_by));
+    return rows.map((r) => this.overlayColumns(projectId, r.data, r.created_by));
   }
 
   /**
@@ -309,7 +309,7 @@ export class PgRunStore implements RunStore {
       [projectId, limit],
     );
     return rows.map((r) => {
-      const status = this.overlayCreatedBy(r.data, r.created_by);
+      const status = this.overlayColumns(projectId, r.data, r.created_by);
       if (Number(r.pending_correction_count) > 0) {
         status.pendingCorrectionCount = Number(r.pending_correction_count);
       }
@@ -358,21 +358,22 @@ export class PgRunStore implements RunStore {
       [runId, projectId],
     );
     const row = rows[0];
-    return row ? this.overlayCreatedBy(row.data, row.created_by) : null;
+    return row ? this.overlayColumns(projectId, row.data, row.created_by) : null;
   }
 
   /**
-   * Overlays the GUC-stamped `created_by` mirror column over the parsed
-   * `data` jsonb's own `createdBy` field — the column wins (it can never be
-   * spoofed by a stale/forged JS object), but legacy rows persisted before
-   * migration 0024 have a null column and fall back to whatever `data`
-   * carries (typically also absent, per the field's own doc comment).
+   * Overlays the `project_id` and the GUC-stamped `created_by` mirror column over
+   * the parsed `data` jsonb's own fields — the columns win (they can never be
+   * spoofed by a stale/forged JS object, or by an archive somebody restored), but
+   * legacy rows persisted before migration 0024 have a null `created_by` and fall
+   * back to whatever `data` carries (typically also absent, per the field's own
+   * doc comment).
    */
-  private overlayCreatedBy(data: RunStatus, createdBy: string | null): RunStatus {
+  private overlayColumns(projectId: string, data: RunStatus, createdBy: string | null): RunStatus {
     // `pendingCorrectionCount` is only ever a derived list projection; never hand
     // back a stored one (rows written before it stopped being persisted).
     const { pendingCorrectionCount: _derived, ...rest } = data;
-    return { ...rest, createdBy: createdBy ?? data.createdBy };
+    return { ...rest, projectId, createdBy: createdBy ?? data.createdBy };
   }
 
   /**

@@ -492,7 +492,9 @@ export interface StringStore {
   deleteEntry(projectId: string, id: string): Promise<void>;
   /**
    * See `updateEntry` — same optional, default-false `recordManualEdits` audit
-   * opt-in, without the language list.
+   * opt-in, without the language list. With `timestamps`, an entry is left out unless
+   * its translations into the languages of `partial` still have the time stamp given
+   * for its id.
    */
   bulkUpdate(
     projectId: string,
@@ -500,7 +502,7 @@ export interface StringStore {
     partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText' | 'translations'>> & {
       translations?: Record<string, Partial<TranslationRecord>>;
     },
-    opts?: { recordManualEdits?: boolean },
+    opts?: { recordManualEdits?: boolean; timestamps?: Readonly<Record<string, number>> },
   ): Promise<StringEntry[]>;
   setReviewSortIndices(projectId: string, indexById: ReadonlyMap<string, number>): Promise<number>;
   /**
