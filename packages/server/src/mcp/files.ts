@@ -19,7 +19,8 @@ const MAX_PAUSE_MS = 10_000;
 export type FilePurpose =
   | {
       method: 'PUT';
-      needs: 'manage';
+      /** Reading is enough if the web version takes the file and checks the rest itself. */
+      needs: 'read' | 'manage';
       receive(file: Buffer, scope: ProjectScope): Promise<unknown>;
     }
   | {

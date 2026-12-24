@@ -7,6 +7,7 @@ import { validateBody, validateQuery } from '../middleware/validate.js';
 import { lqaGate } from '../modules/M10-lqa-gate.js';
 import { parse as parseTags } from '../modules/M14-tag-parser.js';
 import { runImportPipeline } from '../services/import-pipeline.js';
+import { isStorable } from '../mcp/rows.js';
 import type { LQAResult, Project, ProjectAccess, StringEntry } from '@zercade-dev/narn-shared';
 import {
   LANGUAGE_REGISTRY,
@@ -119,6 +120,19 @@ export const updateEntrySchema = z.object({
     })
     .optional(),
   translations: z.record(z.string(), translationRecordSchema).optional(),
+});
+
+const saveEntrySchema = updateEntrySchema.extend({
+  /**
+   * By language, the texts the person knew. Pages send them for a copy of a web project, also
+   * those of which they don't know if they were saved. One that can't be stored never was.
+   */
+  seen: z
+    .record(
+      z.string(),
+      z.array(z.string()).transform((texts) => texts.filter(isStorable)),
+    )
+    .optional(),
 });
 
 const booleanFlag = z.enum(['true', 'false']).optional();
@@ -327,9 +341,9 @@ export async function resolveRecordManualEdits(
 // PUT /api/projects/:id/strings/:entryId
 stringsRouter.put(
   '/:id/strings/:entryId',
-  validateBody(updateEntrySchema),
+  validateBody(saveEntrySchema),
   asyncHandler(async (req, res) => {
-    const body = req.body as z.infer<typeof updateEntrySchema>;
+    const { seen, ...body } = req.body as z.infer<typeof saveEntrySchema>;
     const { categories, ...rest } = body;
     const projectId = req.params.id as string;
     const entryId = req.params.entryId as string;
@@ -401,11 +415,11 @@ stringsRouter.put(
     } else {
       const project = await getProjectStore().loadProject(projectId);
       const recordManualEdits = await resolveRecordManualEdits(projectId, project, access);
-      updated = recordManualEdits
-        ? await getStringStore().updateEntry(projectId, entryId, partial, {
-            recordManualEdits: true,
-          })
-        : await getStringStore().updateEntry(projectId, entryId, partial);
+      const options = { ...(recordManualEdits && { recordManualEdits }), ...(seen && { seen }) };
+      updated =
+        Object.keys(options).length > 0
+          ? await getStringStore().updateEntry(projectId, entryId, partial, options)
+          : await getStringStore().updateEntry(projectId, entryId, partial);
     }
     res.json(updated);
   }),

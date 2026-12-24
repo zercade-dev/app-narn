@@ -15,11 +15,12 @@ import {
   type ImportPipelineResult,
 } from '../../services/import-pipeline.js';
 import { getGlossaryStore, getProjectStore } from '../../storage/registry.js';
+import { importFileOnWeb } from '../../sync/local/web-tools.js';
 import { runInTurns } from '../../utils/take-turns.js';
 import { backUpBeforeImport, noteImport } from '../backup.js';
 import { blockingIssues, checkMarkup, maskOptions, wrongScript } from '../check-text.js';
 import { hasDoubledQuotes } from '../doubled-quotes.js';
-import { createFileLink } from '../files.js';
+import { createFileLink, type FilePurpose } from '../files.js';
 import { isStorable } from '../rows.js';
 import { table } from '../table.js';
 import { defineProjectTool, type ProjectScope } from '../tool.js';
@@ -243,8 +244,11 @@ async function importFile(id: string, removeMissing: boolean, scope: ProjectScop
 }
 
 /** The first call without a file: how to send one from this computer. */
-function askForFile(scope: ProjectScope) {
-  const link = createFileLink(scope, { method: 'PUT', needs: 'manage', receive: showImport });
+function askForFile(
+  scope: ProjectScope,
+  purpose: Pick<Extract<FilePurpose, { method: 'PUT' }>, 'needs' | 'receive'>,
+) {
+  const link = createFileLink(scope, { method: 'PUT', ...purpose });
   return {
     command: `curl -sS -T FILE '${link}'`,
     note: 'Put the path of the file in place of FILE. Quotes inside a cell are written once, not doubled. The link works for 10 minutes and one file. The answer shows what would change, nothing is imported yet.',
@@ -261,6 +265,14 @@ export const importStrings = defineProjectTool({
   heavy: true,
   needs: 'manage',
   onWeb: true,
+  // The web version can't reach a file on this computer, so it is passed on.
+  runHere: ({ csv, apply, remove_missing }, scope) =>
+    csv || apply || remove_missing
+      ? undefined
+      : askForFile(scope, {
+          needs: 'read',
+          receive: (file, { project }) => importFileOnWeb(project.id, file),
+        }),
   input: {
     csv: z
       .string()
@@ -288,6 +300,6 @@ export const importStrings = defineProjectTool({
     }
     if (apply) return importFile(apply, remove_missing, scope);
     if (csv) return showImport(csv, scope);
-    return askForFile(scope);
+    return askForFile(scope, { needs: 'manage', receive: showImport });
   },
 });

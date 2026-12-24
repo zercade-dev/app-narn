@@ -1,6 +1,12 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { getMemberStore, getProjectStore, getRunStore } from '../storage/registry.js';
+import { isCloudMode } from '../identity/registry.js';
+import {
+  getMemberStore,
+  getProjectStore,
+  getRunStore,
+  getWebCopyStore,
+} from '../storage/registry.js';
 import { languageConfig } from '../modules/M4-language-config.js';
 import { validateBody } from '../middleware/validate.js';
 import { assertSafeBaseURL, assertNoForbiddenConfigKeys } from '../utils/validate-module-config.js';
@@ -147,6 +153,7 @@ projectsRouter.get(
     const byProject = new Map(memberships.map((m) => [m.projectId, m]));
     const counts = await getMemberStore().countMembersByProject();
     const foreignRunProjects = new Set(await getRunStore().listProjectsWithForeignRuns());
+    const copies = isCloudMode() ? [] : await getWebCopyStore().listCopies();
     const access = Object.fromEntries(
       projects.map((p) => {
         const m = byProject.get(p.id);
@@ -158,6 +165,7 @@ projectsRouter.get(
             writableLanguages: m?.writableLanguages ?? [],
             sharedEver:
               role === 'owner' && ((counts[p.id] ?? 1) > 1 || foreignRunProjects.has(p.id)),
+            ...(copies.some(({ projectId }) => projectId === p.id) && { isCopy: true }),
           },
         ];
       }),

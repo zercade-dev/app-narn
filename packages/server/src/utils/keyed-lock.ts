@@ -31,6 +31,9 @@
 export class KeyedAsyncLock {
   private readonly locks = new Map<string, Promise<void>>();
 
+  /** `onRelease` hears the key each time some work is through, also if it failed. */
+  constructor(private readonly onRelease?: (key: string) => void) {}
+
   /**
    * Runs `fn` while holding the lock for `key`, releasing it (even on
    * rejection) once `fn` settles. Returns whatever `fn` returns.
@@ -49,6 +52,7 @@ export class KeyedAsyncLock {
     } finally {
       this.locks.delete(key);
       unlock();
+      this.onRelease?.(key);
     }
   }
 }
