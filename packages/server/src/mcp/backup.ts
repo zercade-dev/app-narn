@@ -7,9 +7,18 @@ import { ToolError } from './tool-error.js';
 /** Restoring a backup never costs more than this much of an agent's work. */
 const SHARED_FOR_MS = 30 * 60_000;
 
+interface RecentBackup {
+  id: string;
+  madeAt: number;
+  createdAt: string;
+  /** When the last import that shares it was done. */
+  importedAt?: number;
+}
+
 /** The newest backup from before each person's agents changed each project. Lost on a restart, then there is one more. */
-const backups = new Map<string, { id: string; madeAt: number; createdAt: string }>();
+const backups = new Map<string, RecentBackup>();
 const lock = new KeyedAsyncLock();
+const keyOf = (projectId: string, userId: string) => `${projectId}:${userId}`;
 
 function explainTooBig(err: unknown): never {
   if (!(err instanceof BackupTooBigError)) throw err;
@@ -33,7 +42,7 @@ export function backUpBeforeChange(
   userId: string,
   newestLoss = 0,
 ): Promise<string> {
-  const key = `${projectId}:${userId}`;
+  const key = keyOf(projectId, userId);
   return lock.withLock(key, async () => {
     const now = Date.now();
     for (const [other, { madeAt }] of backups) {
@@ -47,4 +56,24 @@ export function backUpBeforeChange(
     backups.set(key, { id, madeAt: now, createdAt });
     return createdAt;
   });
+}
+
+/**
+ * The same before an import. Only a backup takes an import back, and with it everything
+ * else that was done in the project since. So this shares only the backup of the import
+ * before, and only if nothing has changed in between. `changedAt` is the last change.
+ */
+export function backUpBeforeImport(
+  projectId: string,
+  userId: string,
+  changedAt: number,
+): Promise<string> {
+  const importedAt = backups.get(keyOf(projectId, userId))?.importedAt ?? 0;
+  return backUpBeforeChange(projectId, userId, changedAt > importedAt ? changedAt : 0);
+}
+
+/** An import is done. What it has changed needs no backup before the next import. */
+export function noteImport(projectId: string, userId: string): void {
+  const recent = backups.get(keyOf(projectId, userId));
+  if (recent) recent.importedAt = Date.now();
 }

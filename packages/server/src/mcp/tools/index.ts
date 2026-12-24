@@ -1,8 +1,10 @@
 import type { McpTool } from '../tool.js';
 import { createProject } from './create-project.js';
+import { exportStrings } from './export-strings.js';
 import { getGlossary } from './get-glossary.js';
 import { getProject } from './get-project.js';
 import { getWork } from './get-work.js';
+import { importStrings } from './import-strings.js';
 import { listProjects } from './list-projects.js';
 import { reviewTranslations } from './review-translations.js';
 import { saveContext } from './save-context.js';
@@ -26,4 +28,6 @@ export const TOOLS: readonly McpTool[] = [
   reviewTranslations,
   createProject,
   updateProject,
+  importStrings,
+  exportStrings,
 ];

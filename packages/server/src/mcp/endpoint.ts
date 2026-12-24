@@ -9,6 +9,7 @@ import { isTrustedOrigin } from '../middleware/csrf-guard.js';
 import { logger } from '../modules/M15-console-logger.js';
 import { runWithTenant } from '../storage/pg/tenant-context.js';
 import type { AgentContext } from './agent.js';
+import { mountFileLinks } from './files.js';
 import { buildMcpServer } from './server.js';
 
 /** Also with two slashes: an address from a browser ends with one, and programs put "/mcp" behind it. */
@@ -77,9 +78,9 @@ function answerError(
 }
 
 /**
- * The endpoint for agents on this computer. It asks for no key, like the rest of a
- * local NARN, so it must never be mounted in the web version. Mount it before the
- * CSRF guard, because agents send no Origin.
+ * The endpoint for agents on this computer and the links for their files. It asks
+ * for no key, like the rest of a local NARN, so it must never be mounted in the
+ * web version. Mount it before the CSRF guard, because agents send no Origin.
  */
 export function mountMcp(app: Application, callerOf = localAgent): void {
   const onerror = (err: Error) => logger.warn('mcp:protocol-error', { message: err.message });
@@ -92,6 +93,7 @@ export function mountMcp(app: Application, callerOf = localAgent): void {
     { onerror, maxRequestBodySize: MAX_BODY },
   );
 
+  mountFileLinks(app, checkOrigin);
   app.all(
     PATH,
     checkOrigin,
