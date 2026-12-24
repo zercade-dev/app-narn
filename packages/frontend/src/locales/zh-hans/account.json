@@ -65,6 +65,7 @@
     "viewInActivity": "在活动中查看",
     "openProject": "打开项目",
     "openSharing": "前往共享标签页",
+    "openConnect": "查看 NARN API 密钥",
     "inProject": "项目：{{project}}",
     "aCollaborator": "一位协作者",
     "theProvider": "AI 提供商",
@@ -99,6 +100,10 @@
       "translated_other": "{{name}} 翻译了 {{count}} 个条目。",
       "both_other": "{{name}} 编辑了 {{edits}}，并翻译了 {{count}} 个条目。",
       "translatedLanguages": "已翻译为 {{languages}}。"
+    },
+    "apiKeyCreated": {
+      "title": "新的 NARN API 密钥：{{name}}",
+      "body": "如果不是您创建的，请立即删除。此密钥有效期至 {{date}}。"
     },
     "accessKeyOpened": {
       "title": "{{name}} 的链接已被打开",

@@ -30,6 +30,9 @@ import { LegalView } from '../legal/LegalView.js';
 import { ChangelogView } from '../page/ChangelogView.js';
 import { AboutNarnView } from '../page/AboutNarnView.js';
 import { SettingsView } from '../settings/SettingsView.js';
+import { ConnectView } from '../connect/ConnectView.js';
+import { CopyBar } from '../connect/CopyBar.js';
+import { CreateKeyDialog } from '../connect/CreateKeyDialog.js';
 import { AccessKeyLinkDialog } from '../sharing/AccessKeyLinkDialog.js';
 import { JoinProjectView } from '../collab/JoinProjectView.js';
 import { VaultUnlockDialog } from '../vault/VaultUnlockDialog.js';
@@ -190,6 +193,7 @@ export function RoutingTabContent({
   const runs = useRunStore((s) => s.runs);
   const startPolling = useRunStore((s) => s.startPolling);
   const isCollaborator = role === 'collaborator';
+  const isCopy = useProjectStore((s) => accessFor(s, projectId).isCopy);
 
   const translationsInProgress = runs.some(
     (r) => r.status === RunStatusCode.Pending || r.status === RunStatusCode.Running,
@@ -311,7 +315,9 @@ export function RoutingTabContent({
     <div className="space-y-6">
       {isCollaborator && (
         <Card data-testid="collab-routing-scope-note" className="p-4">
-          <p className="text-xs text-muted-foreground">{t('collab:routing.scopeNote')}</p>
+          <p className="text-xs text-muted-foreground">
+            {t(isCopy ? 'connect:webCopy.routing' : 'collab:routing.scopeNote')}
+          </p>
         </Card>
       )}
       {isCollaborator && collabLoadState === 'loading' && (
@@ -532,6 +538,7 @@ export function AppShell() {
                 the shell) so their text starts to the right of the sidebar and is
                 never hidden behind it. */}
             <SharedProjectBar />
+            <CopyBar />
             <RestartBanners />
             <header className="flex items-center gap-1 px-2 py-1 border-b border-border">
               <SidebarTrigger data-testid="sidebar-trigger" />
@@ -592,6 +599,10 @@ export function AppShell() {
               ) : view === 'settings' ? (
                 <div className="flex-1 overflow-auto p-4">
                   <SettingsView />
+                </div>
+              ) : view === 'connect' ? (
+                <div className="flex-1 overflow-auto p-4">
+                  <ConnectView />
                 </div>
               ) : view === 'join-project' ? (
                 <div className="flex-1 overflow-auto p-4">
@@ -899,6 +910,7 @@ export function AppShell() {
             focusKey={vaultFocusKey}
           />
           <AdvancedOnlyDialog />
+          <CreateKeyDialog />
           <AccessKeyLinkDialog />
           <WebSearchDialog />
           <Toaster

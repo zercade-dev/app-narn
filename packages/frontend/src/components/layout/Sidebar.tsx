@@ -59,9 +59,11 @@ import {
   Archive,
   BookMarked,
   BookOpen,
+  Bot,
   Check,
   ChevronsUpDown,
   ClipboardCheck,
+  Cloud,
   Columns2,
   Database,
   FileSearch,
@@ -502,6 +504,7 @@ export function Sidebar() {
     const icon = project.icon ?? projectIcons[project.id] ?? DEFAULT_ICON;
     const isPickerOpen = pickerOpenFor === project.id;
     const role = shared ? 'collaborator' : 'owner';
+    const isCopy = accessFor({ access }, project.id).isCopy;
     const label = displayName({
       name: project.name,
       role,
@@ -549,6 +552,16 @@ export function Sidebar() {
             <Check className="size-4 shrink-0 text-primary" aria-hidden />
           )}
         </button>
+        {isCopy && (
+          <span
+            role="img"
+            aria-label={t('connect:webCopy.sign')}
+            title={t('connect:webCopy.sign')}
+            className="absolute top-1/2 right-1 flex aspect-square w-5 -translate-y-1/2 items-center justify-center text-muted-foreground"
+          >
+            <Cloud className="size-3" />
+          </span>
+        )}
         {shared ? (
           !isMobile &&
           sharedKeyId === null && (
@@ -562,7 +575,7 @@ export function Sidebar() {
               <LogOut className="size-3" />
             </button>
           )
-        ) : (
+        ) : isCopy ? null : (
           <>
             {!isMobile && (
               <button
@@ -876,6 +889,22 @@ export function Sidebar() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </>
+              )}
+              {isViewVisible('connect', uiMode) && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    data-testid="sidebar-connect"
+                    isActive={view === 'connect'}
+                    onClick={() => {
+                      setView('connect');
+                      closeMobileNav();
+                    }}
+                    tooltip={t('connectAgent')}
+                  >
+                    <Bot className="size-4 shrink-0" />
+                    <span className="truncate">{t('connectAgent')}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               )}
               {showContinueSetup && (
                 <SidebarMenuItem>

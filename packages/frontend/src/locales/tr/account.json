@@ -66,6 +66,7 @@
     "viewInActivity": "Etkinlikte göster",
     "openProject": "Projeyi aç",
     "openSharing": "Paylaşım sekmesini aç",
+    "openConnect": "NARN API anahtarlarını göster",
     "inProject": "Proje: {{project}}",
     "aCollaborator": "Bir ortak çalışan",
     "theProvider": "yapay zekâ sağlayıcısı",
@@ -106,6 +107,10 @@
       "both_one": "{{name}} şunları düzenledi: {{edits}}; ayrıca {{count}} girdiyi çevirdi.",
       "both_other": "{{name}} şunları düzenledi: {{edits}}; ayrıca {{count}} girdiyi çevirdi.",
       "translatedLanguages": "Çeviri dilleri: {{languages}}."
+    },
+    "apiKeyCreated": {
+      "title": "Yeni NARN API anahtarı: {{name}}",
+      "body": "Bu anahtarı siz oluşturmadıysanız hemen silin. {{date}} tarihine kadar geçerlidir."
     },
     "accessKeyOpened": {
       "title": "{{name}} için oluşturduğunuz bağlantı açıldı",

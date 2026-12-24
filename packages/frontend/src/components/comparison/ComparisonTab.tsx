@@ -640,11 +640,12 @@ export function ComparisonTab({
       entryId: string,
       language: string,
       content: Omit<TranslationRecord, 'timestamp'>,
-      { isTyped = false } = {},
+      { isTyped = false, over }: { isTyped?: boolean; over?: string } = {},
     ) => {
       const record = { ...content, timestamp: Date.now() };
       const stored = findEntry(entryId)?.translations[language];
-      const save = updateEntry(projectId, entryId, { translations: { [language]: record } });
+      const translations = { [language]: record };
+      const save = updateEntry(projectId, entryId, { translations }, { over });
       noteSent(translationKey(projectId, entryId, language), { record, stored, save, isTyped });
       return save;
     },
@@ -652,7 +653,7 @@ export function ComparisonTab({
   );
 
   const handleSaveTranslation = useCallback(
-    async (entryId: string, language: string, text: string): Promise<void> => {
+    async (entryId: string, language: string, text: string, over?: string): Promise<void> => {
       // The text shown before this edit; restoring it is the Undo action below.
       const prior = findEntry(entryId)?.translations[language];
       const priorText = prior?.text ?? '';
@@ -667,7 +668,7 @@ export function ComparisonTab({
             needsReview: Boolean(text),
             ...(prior?.reviewSource ? { reviewSource: prior.reviewSource } : {}),
           },
-          { isTyped: text !== '' },
+          { isTyped: text !== '', over },
         );
         // Offer to undo back to the prior record. Only when text actually
         // changed and there was a non-empty prior value to restore. Restores
@@ -678,7 +679,7 @@ export function ComparisonTab({
             action: {
               label: t('compare.undo'),
               onClick: () => {
-                saveRecord(entryId, language, prior).catch((err: unknown) => {
+                saveRecord(entryId, language, prior, { over: text }).catch((err: unknown) => {
                   toast.error(errorMessage(err, 'Failed to undo'));
                 });
               },

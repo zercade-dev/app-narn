@@ -1,6 +1,7 @@
 import {
   runTypeLabel,
   type AccessKeyNotificationData,
+  type ApiKeyCreatedData,
   type CollabDigestData,
   type FailureCode,
   type NotificationRecord,
@@ -12,7 +13,7 @@ import { RUN_TYPE_KEY } from './run-kind.js';
 import { languageName } from './language-name.js';
 import { failureAction } from './log-presentation/registry.js';
 import type { Translate } from './log-presentation/types.js';
-import { formatEnd } from './project-display.js';
+import { formatDateAndTime, formatEnd } from './project-display.js';
 
 /**
  * Turns a stored notification into what the user reads. A typed row stores only
@@ -26,7 +27,7 @@ import { formatEnd } from './project-display.js';
  */
 
 export interface NotificationAction {
-  id: 'view-activity' | 'fix' | 'open-project' | 'open-sharing';
+  id: 'view-activity' | 'fix' | 'open-project' | 'open-sharing' | 'open-connect';
   label: string;
   disabled?: boolean;
   run: () => void;
@@ -103,6 +104,11 @@ function asDigestData(data: unknown): CollabDigestData | undefined {
       isNum(c.translated.count),
   );
   return ok ? (data as unknown as CollabDigestData) : undefined;
+}
+
+function asApiKeyData(data: unknown): ApiKeyCreatedData | undefined {
+  if (!isObj(data) || !isStr(data.name) || !isStr(data.expiresAt)) return undefined;
+  return data as unknown as ApiKeyCreatedData;
 }
 
 function asAccessKeyData(data: unknown): AccessKeyNotificationData | undefined {
@@ -332,6 +338,22 @@ function presentDigest(
   };
 }
 
+function presentApiKey(data: ApiKeyCreatedData, t: Translate): PresentedNotification {
+  return {
+    title: t(`${NS}apiKeyCreated.title`, { name: data.name }),
+    body: t(`${NS}apiKeyCreated.body`, { date: formatDateAndTime(data.expiresAt) }),
+    tone: 'info',
+    problem: false,
+    actions: [
+      {
+        id: 'open-connect',
+        label: t(`${NS}openConnect`),
+        run: () => useViewStore.getState().setView('connect'),
+      },
+    ],
+  };
+}
+
 const ACCESS_KEY_TEXTS = {
   'access-key-opened': 'accessKeyOpened',
   'access-key-ending': 'accessKeyEnding',
@@ -388,6 +410,11 @@ export function presentNotification(
     case 'collab-digest': {
       const data = asDigestData(n.data);
       presented = data ? presentDigest(data, t, ctx) : undefined;
+      break;
+    }
+    case 'api-key-created': {
+      const data = asApiKeyData(n.data);
+      presented = data ? presentApiKey(data, t) : undefined;
       break;
     }
     case 'access-key-opened':

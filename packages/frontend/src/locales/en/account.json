@@ -66,6 +66,7 @@
     "viewInActivity": "View in Activity",
     "openProject": "Open project",
     "openSharing": "Open Sharing",
+    "openConnect": "See NARN API keys",
     "inProject": "Project: {{project}}",
     "aCollaborator": "A collaborator",
     "theProvider": "the AI provider",
@@ -106,6 +107,10 @@
       "both_one": "{{name}} edited {{edits}} and translated {{count}} string.",
       "both_other": "{{name}} edited {{edits}} and translated {{count}} strings.",
       "translatedLanguages": "Translated into {{languages}}."
+    },
+    "apiKeyCreated": {
+      "title": "New NARN API key: {{name}}",
+      "body": "If you didn't create it, delete it right away. It works until {{date}}."
     },
     "accessKeyOpened": {
       "title": "The link for {{name}} was opened",

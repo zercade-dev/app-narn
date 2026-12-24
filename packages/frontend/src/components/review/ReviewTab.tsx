@@ -445,7 +445,7 @@ function ProjectReview({ projectId }: Readonly<ReviewTabProps>) {
     async (
       item: ReviewItem,
       patch: Partial<TranslationRecord>,
-      { isTyped = false } = {},
+      { isTyped = false, over }: { isTyped?: boolean; over: string },
     ): Promise<TranslationRecord | null> => {
       const merged: TranslationRecord = { ...item.record, ...patch };
       // A patch that replaces the text (a manual edit or its undo) leaves the
@@ -457,9 +457,8 @@ function ProjectReview({ projectId }: Readonly<ReviewTabProps>) {
         delete merged.freewayBelowTarget;
         delete merged.freewayBucketKey;
       }
-      const save = updateEntry(projectId, item.entry.id, {
-        translations: { [item.language]: merged },
-      });
+      const translations = { [item.language]: merged };
+      const save = updateEntry(projectId, item.entry.id, { translations }, { over });
       const key = translationKey(projectId, item.entry.id, item.language);
       noteSent(key, { record: merged, stored: item.record, save, isTyped });
       try {
@@ -490,12 +489,12 @@ function ProjectReview({ projectId }: Readonly<ReviewTabProps>) {
   // Restores a record's text to the value it held before an edit, going through
   // the same patchRecord path as the save. Used by the Undo toast action.
   const handleUndoEdit = useCallback(
-    async (item: ReviewItem, previousText: string) => {
-      const ok = await patchRecord(item, {
-        text: previousText,
-        moduleId: 'manual',
-        timestamp: Date.now(),
-      });
+    async (item: ReviewItem, previousText: string, savedText: string) => {
+      const ok = await patchRecord(
+        item,
+        { text: previousText, moduleId: 'manual', timestamp: Date.now() },
+        { over: savedText },
+      );
       if (ok) toast.success(t('undoneToast'));
     },
     [patchRecord, t],
@@ -527,7 +526,7 @@ function ProjectReview({ projectId }: Readonly<ReviewTabProps>) {
         moduleId: 'manual',
         timestamp: Date.now(),
       },
-      { isTyped: true },
+      { isTyped: true, over: record.text },
     );
     // Not only once it is saved: the answers to two saves can come in another order.
     const sent = recordToEdit(textKey, current.record);
@@ -544,7 +543,7 @@ function ProjectReview({ projectId }: Readonly<ReviewTabProps>) {
         toast.success(t('savedToast'), {
           action: {
             label: t('undo'),
-            onClick: () => void handleUndoEdit(editedItem, previousText),
+            onClick: () => void handleUndoEdit(editedItem, previousText, draft),
           },
         });
       }

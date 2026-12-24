@@ -65,6 +65,7 @@
     "viewInActivity": "在活動中檢視",
     "openProject": "開啟專案",
     "openSharing": "前往共用分頁",
+    "openConnect": "檢視 NARN API 金鑰",
     "inProject": "專案：{{project}}",
     "aCollaborator": "一位協作者",
     "theProvider": "AI 供應商",
@@ -99,6 +100,10 @@
       "translated_other": "{{name}} 翻譯了 {{count}} 個條目。",
       "both_other": "{{name}} 編輯了 {{edits}}，並翻譯了 {{count}} 個條目。",
       "translatedLanguages": "已翻譯為 {{languages}}。"
+    },
+    "apiKeyCreated": {
+      "title": "新的 NARN API 金鑰：{{name}}",
+      "body": "如果不是您建立的，請立即刪除。這個金鑰在 {{date}} 前都有效。"
     },
     "accessKeyOpened": {
       "title": "{{name}} 的連結已被開啟",

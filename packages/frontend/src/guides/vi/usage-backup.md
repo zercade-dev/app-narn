@@ -19,6 +19,7 @@ Mỗi bản sao lưu chứa tối đa 100 MB. Nếu dự án của bạn lớn h
 
 * **Trước khi nhập CSV** — một điểm khôi phục ngay trước lần nhập.
 * **Trước khi dịch lại** — một điểm khôi phục ngay trước khi các mục bị ghi đè.
+* **Trước khi tác tử sửa dự án** — một điểm khôi phục từ trước khi [tác tử của bạn](guide:usage-connect-agent) nhập văn bản hoặc thay đổi bảng thuật ngữ, bối cảnh hay cài đặt.
 
 Cấu hình chung có mục **Số bản sao lưu tối đa mỗi dự án** (mặc định 20); các bản cũ hơn mức đó sẽ bị dọn bớt.
 
