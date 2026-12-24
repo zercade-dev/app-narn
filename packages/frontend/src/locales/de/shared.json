@@ -42,6 +42,12 @@
     "close": "Projekt schließen",
     "toAccount": "Zurück zu meinem Konto"
   },
+  "securityCheck": {
+    "working": "Die Sicherheitsprüfung läuft…",
+    "slow": "Die Sicherheitsprüfung lädt nur langsam. Neuer Versuch läuft…",
+    "stuck": "Die Sicherheitsprüfung funktioniert gerade nicht. Bitte die Verbindung prüfen und erneut versuchen.",
+    "theirTurn": "Schließe die Sicherheitsprüfung ab, um das Projekt zu öffnen."
+  },
   "problem": {
     "tooShort": "Das Passwort muss mindestens 8 Zeichen lang sein.",
     "notTheSame": "Die beiden Passwörter stimmen nicht überein.",
@@ -51,6 +57,7 @@
     "wrongPassphrase_one": "Falsches Passwort. Noch {{count}} Versuch übrig.",
     "wrongPassphrase_other": "Falsches Passwort. Noch {{count}} Versuche übrig.",
     "tooMany": "Zu viele Versuche. Bitte ein paar Minuten warten und erneut versuchen.",
+    "securityCheck": "Die Sicherheitsprüfung hat nicht geklappt. Bitte erneut versuchen.",
     "unreachable": "NARN ist gerade nicht erreichbar. Bitte die Verbindung prüfen und erneut versuchen."
   },
   "message": {

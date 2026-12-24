@@ -42,6 +42,12 @@
     "close": "Chiudi il progetto",
     "toAccount": "Torna al mio account"
   },
+  "securityCheck": {
+    "working": "Controllo di sicurezza in corso…",
+    "slow": "Il controllo di sicurezza è lento a caricarsi. Nuovo tentativo in corso…",
+    "stuck": "Al momento il controllo di sicurezza non funziona. Controlla la connessione e riprova.",
+    "theirTurn": "Completa il controllo di sicurezza per aprire il progetto."
+  },
   "problem": {
     "tooShort": "La password deve contenere almeno 8 caratteri.",
     "notTheSame": "Le due password non coincidono.",
@@ -51,6 +57,7 @@
     "wrongPassphrase_one": "Password errata. {{count}} tentativo rimasto.",
     "wrongPassphrase_other": "Password errata. {{count}} tentativi rimasti.",
     "tooMany": "Troppi tentativi. Attendi qualche minuto e riprova.",
+    "securityCheck": "Il controllo di sicurezza non è riuscito. Riprova.",
     "unreachable": "Al momento non è possibile raggiungere NARN. Controlla la connessione e riprova."
   },
   "message": {

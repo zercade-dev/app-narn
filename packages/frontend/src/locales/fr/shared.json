@@ -42,6 +42,12 @@
     "close": "Fermer le projet",
     "toAccount": "Retour à mon compte"
   },
+  "securityCheck": {
+    "working": "Contrôle de sécurité en cours…",
+    "slow": "Le contrôle de sécurité met du temps à se charger. Nouvelle tentative…",
+    "stuck": "Le contrôle de sécurité ne fonctionne pas pour le moment. Vérifiez votre connexion, puis réessayez.",
+    "theirTurn": "Terminez le contrôle de sécurité pour ouvrir le projet."
+  },
   "problem": {
     "tooShort": "Le mot de passe doit comporter au moins 8 caractères.",
     "notTheSame": "Les deux mots de passe ne sont pas identiques.",
@@ -51,6 +57,7 @@
     "wrongPassphrase_one": "Mot de passe incorrect. Il reste {{count}} tentative.",
     "wrongPassphrase_other": "Mot de passe incorrect. Il reste {{count}} tentatives.",
     "tooMany": "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
+    "securityCheck": "Le contrôle de sécurité a échoué. Veuillez réessayer.",
     "unreachable": "Impossible de joindre NARN pour le moment. Vérifiez votre connexion, puis réessayez."
   },
   "message": {

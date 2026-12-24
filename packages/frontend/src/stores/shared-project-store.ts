@@ -7,6 +7,7 @@
  * was typed stays there, and requests that were refused wait and are repeated.
  */
 import { create } from 'zustand';
+import type { Proofs } from '../lib/human-check.js';
 import {
   ShareError,
   closeSession,
@@ -152,10 +153,10 @@ export function sharedSessionIsBack(): Promise<boolean> {
 }
 
 /** Throws a {@link ShareError} if the person can try again. */
-export async function enterPassphrase(passphrase: string): Promise<void> {
+export async function enterPassphrase(passphrase: string, proofs: Proofs): Promise<void> {
   try {
     const saved = await savedKey();
-    isOpen(await inTurn(saved.id, () => openSaved(saved, passphrase)));
+    isOpen(await openSaved(saved, passphrase, proofs));
   } catch (err) {
     const over = err instanceof ShareError ? reasonOf(err) : undefined;
     if (!over) throw err;

@@ -31,7 +31,7 @@ O link só funciona no primeiro navegador que o abrir, então envie-o a uma úni
 
 1. Abre o link em um computador, no navegador em que quer trabalhar. Uma janela anônima não serve, porque ela esquece a chave.
 2. Escolhe uma senha. A pessoa vai precisar dela sempre que voltar e, se a esquecer, ninguém poderá dizer qual é.
-3. Clica em **Abrir projeto**.
+3. Clica em **Abrir projeto**. Às vezes, uma verificação de segurança pede que a pessoa marque uma caixa antes.
 
 Para voltar, ela escolhe **Abra sem ter uma conta** na página de login e digita a senha. Também funciona salvar o projeto nos favoritos do navegador.
 

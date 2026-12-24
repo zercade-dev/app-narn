@@ -31,7 +31,7 @@ Esto es lo que hace la otra persona, y no necesita una cuenta para ello:
 
 1. Abre el enlace en un equipo de escritorio o portátil, en el navegador en el que quiera trabajar. Una ventana privada no sirve, porque olvida la clave.
 2. Elige una contraseña. La necesitará cada vez que vuelva y, si la olvida, nadie podrá decírsela.
-3. Hace clic en **Abrir proyecto**.
+3. Hace clic en **Abrir proyecto**. A veces, una comprobación de seguridad le pide que marque antes una casilla.
 
 Para volver, elige **Ábrelo sin cuenta** en la página de inicio de sesión e introduce su contraseña. También sirve guardar el proyecto en los marcadores del navegador.
 

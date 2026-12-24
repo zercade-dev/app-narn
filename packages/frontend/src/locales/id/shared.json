@@ -42,6 +42,12 @@
     "close": "Tutup proyek",
     "toAccount": "Kembali ke akun saya"
   },
+  "securityCheck": {
+    "working": "Pemeriksaan keamanan sedang berlangsung…",
+    "slow": "Pemeriksaan keamanan lambat dimuat. Mencoba lagi…",
+    "stuck": "Pemeriksaan keamanan sedang tidak berfungsi. Periksa koneksi Anda lalu coba lagi.",
+    "theirTurn": "Selesaikan pemeriksaan keamanan untuk membuka proyek."
+  },
   "problem": {
     "tooShort": "Kata sandi harus terdiri dari setidaknya 8 karakter.",
     "notTheSame": "Kedua kata sandi tidak sama.",
@@ -50,6 +56,7 @@
     "termsChanged": "Kebijakannya baru saja berubah. Silakan baca dan setujui lagi.",
     "wrongPassphrase_other": "Kata sandi salah. Sisa {{count}} percobaan.",
     "tooMany": "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.",
+    "securityCheck": "Pemeriksaan keamanan tidak berhasil. Silakan coba lagi.",
     "unreachable": "NARN sedang tidak bisa dijangkau. Periksa koneksi Anda lalu coba lagi."
   },
   "message": {

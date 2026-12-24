@@ -42,6 +42,12 @@
     "close": "Cerrar proyecto",
     "toAccount": "Volver a mi cuenta"
   },
+  "securityCheck": {
+    "working": "Comprobación de seguridad en curso…",
+    "slow": "La comprobación de seguridad tarda en cargar. Reintentando…",
+    "stuck": "La comprobación de seguridad no funciona en este momento. Comprueba tu conexión e inténtalo de nuevo.",
+    "theirTurn": "Completa la comprobación de seguridad para abrir el proyecto."
+  },
   "problem": {
     "tooShort": "La contraseña debe tener al menos 8 caracteres.",
     "notTheSame": "Las dos contraseñas no coinciden.",
@@ -51,6 +57,7 @@
     "wrongPassphrase_one": "Contraseña incorrecta. Queda {{count}} intento.",
     "wrongPassphrase_other": "Contraseña incorrecta. Quedan {{count}} intentos.",
     "tooMany": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+    "securityCheck": "La comprobación de seguridad no funcionó. Inténtalo de nuevo.",
     "unreachable": "No se puede conectar con NARN en este momento. Comprueba tu conexión e inténtalo de nuevo."
   },
   "message": {

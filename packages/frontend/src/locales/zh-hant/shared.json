@@ -42,6 +42,12 @@
     "close": "關閉專案",
     "toAccount": "返回我的帳戶"
   },
+  "securityCheck": {
+    "working": "正在進行安全驗證…",
+    "slow": "安全驗證載入較慢，正在重試…",
+    "stuck": "安全驗證目前無法使用。請檢查網路連線後再試一次。",
+    "theirTurn": "請完成安全驗證以開啟專案。"
+  },
   "problem": {
     "tooShort": "密碼至少需要 8 個字元。",
     "notTheSame": "兩次輸入的密碼不一致。",
@@ -50,6 +56,7 @@
     "termsChanged": "政策剛剛有所變更。請重新閱讀並同意。",
     "wrongPassphrase_other": "密碼錯誤。還剩 {{count}} 次嘗試機會。",
     "tooMany": "嘗試次數過多。請等待幾分鐘後再試一次。",
+    "securityCheck": "安全驗證未通過。請再試一次。",
     "unreachable": "目前無法連線到 NARN。請檢查網路連線後再試一次。"
   },
   "message": {

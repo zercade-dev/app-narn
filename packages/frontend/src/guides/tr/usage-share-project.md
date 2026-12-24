@@ -31,7 +31,7 @@ Bunu diğer kişi yapar ve bunun için hesaba ihtiyacı yoktur:
 
 1. Bağlantıyı bir bilgisayarda, çalışmak istediği tarayıcıda açar. Gizli pencere işe yaramaz, çünkü anahtarı unutur.
 2. Bir parola belirler. Her geri döndüğünde bu parola gerekir ve unutursa kimse onun için bulamaz.
-3. **Projeyi aç** düğmesine tıklar.
+3. **Projeyi aç** düğmesine tıklar. Bazen güvenlik kontrolü önce bir kutuyu işaretlemesini ister.
 
 Geri dönmek için oturum açma sayfasında **Hesap olmadan açın** bağlantısına tıklar ve parolasını girer. Projeyi yer imlerine ekleyip oradan açmak da işe yarar.
 

@@ -31,7 +31,7 @@ Orang itu mengikuti langkah-langkah berikut, dan dia tidak perlu punya akun:
 
 1. Buka tautannya di komputer, di peramban yang ingin dipakai untuk bekerja. Jendela pribadi tidak bisa dipakai, karena tidak menyimpan kuncinya.
 2. Buat kata sandi. Kata sandi itu diperlukan setiap kali kembali, dan tidak ada yang bisa memberitahukannya jika lupa.
-3. Klik **Buka proyek**.
+3. Klik **Buka proyek**. Kadang pemeriksaan keamanan memintanya mencentang kotak lebih dulu.
 
 Untuk kembali, dia memilih **Buka tanpa akun** di halaman masuk, lalu memasukkan kata sandinya. Bookmark ke proyek itu juga bisa dipakai.
 
