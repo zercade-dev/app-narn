@@ -25,6 +25,14 @@ const PG_DATA_FILENAME = 'pg-data.json';
 // larger than this can't be restored, so creation rejects it too.
 export const MAX_UNCOMPRESSED_BYTES = 104_857_600; // 100 MB
 
+/**
+ * How NARN makes the id of a project: a slug of the name, which is empty for a
+ * name without Latin letters, the time, and eight random hex digits that older
+ * projects lack. The id in an uploaded archive could be any text, and other code
+ * relies on ids being harmless in paths, links and commands.
+ */
+const PROJECT_ID = /^[a-z0-9-]*-\d{13}(-[0-9a-f]{8})?$/;
+
 export interface BackupManifestEntry {
   path: string;
   sha256: string;
@@ -259,6 +267,9 @@ export class BackupManager {
       !manifest.projectId
     ) {
       throw new BackupIntegrityError('Backup manifest has an unsupported shape');
+    }
+    if (!PROJECT_ID.test(manifest.projectId)) {
+      throw new BackupIntegrityError('Backup manifest names a project id that NARN never makes');
     }
 
     return manifest;

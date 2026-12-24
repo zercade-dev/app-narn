@@ -158,7 +158,8 @@ export class PgBackupStore implements BackupStore {
     // pruned. `order by created_at desc, id desc` makes the tiebreak (two
     // automatic snapshots sharing a created_at) deterministic. Runs under the
     // tenant tx → RLS already scopes the candidates; the explicit project_id
-    // keeps it to the one project being snapshotted.
+    // keeps it to the one project being snapshotted. Only backups of the current
+    // person count: in a shared project nobody may push out those of the others.
     // Candidate triggers are sourced from AUTOMATIC_BACKUP_TRIGGERS (not a
     // hard-coded literal) so a newly-added automatic trigger (e.g. 'pre-accept')
     // is pruned without editing this SQL. Bound as $3.. after the two fixed args.
@@ -175,6 +176,7 @@ export class PgBackupStore implements BackupStore {
                   ) as rn
            from project_backups
            where project_id = $1
+             and created_by = current_setting('app.user_id')
              and trigger in (${triggerPlaceholders})
          ) ranked
          where rn > $2

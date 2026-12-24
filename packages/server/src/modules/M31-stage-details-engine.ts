@@ -84,6 +84,8 @@ export interface StageDetailsRunRequest {
   model?: string;
   /** Per-run reasoning-effort override. */
   reasoningEffort?: string;
+  /** Leaves the selection the project uses by default alone, which only its owner changes. */
+  keepDefault?: boolean;
 }
 
 export interface StageDetailsEngineDeps {
@@ -100,6 +102,7 @@ interface RequestedSelection {
   requestedId?: string;
   requestedModel?: string;
   requestedEffort?: string;
+  keepDefault?: boolean;
 }
 
 export class StageDetailsEngine extends BackgroundRunEngine<never> {
@@ -172,11 +175,13 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
       ...((request.reasoningEffort ?? savedTuning.reasoningEffort) !== undefined
         ? { requestedEffort: request.reasoningEffort ?? savedTuning.reasoningEffort }
         : {}),
+      ...(request.keepDefault ? { keepDefault: true } : {}),
     };
     if (
-      request.moduleId !== undefined ||
-      request.model !== undefined ||
-      request.reasoningEffort !== undefined
+      !request.keepDefault &&
+      (request.moduleId !== undefined ||
+        request.model !== undefined ||
+        request.reasoningEffort !== undefined)
     ) {
       const config: AiRunModuleSelection = {
         ...(requested.requestedId !== undefined ? { moduleId: requested.requestedId } : {}),
@@ -308,7 +313,7 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
       // which AI to use. Persist the FIRST resolved real-language selection as
       // the default (once, and only if no config exists yet) — pseudo-only runs
       // never reach this because pseudo languages are skipped below.
-      const isAutoPick = requested.requestedId === undefined;
+      const isAutoPick = requested.requestedId === undefined && !requested.keepDefault;
       let autoPickPersisted = false;
 
       for (const lang of languages) {

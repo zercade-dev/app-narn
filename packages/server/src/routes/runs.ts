@@ -6,6 +6,7 @@ import {
   hasRunDetailsKind,
   laterRunToRevertFirst,
   BATCH_GROUPING_DIMENSIONS,
+  can,
   type RunStatus,
 } from '@zercade-dev/narn-shared';
 import { getProjectStore, getRunStore, getStringStore } from '../storage/registry.js';
@@ -85,6 +86,15 @@ function retryTargetLanguages(run: RunStatus): string[] {
     if (err.stringId && err.targetLang) languages.add(err.targetLang);
   }
   return [...languages];
+}
+
+/**
+ * A review stores its verdicts with the translations, so it needs the right to
+ * write them. Without languages it covers the whole project.
+ */
+async function assertReviewAllowed(projectId: string, languages?: string[]): Promise<void> {
+  if (languages) await assertLanguagesWritable(projectId, languages);
+  else await assertProjectAccess(projectId, { type: 'manage' });
 }
 
 /**
@@ -285,6 +295,7 @@ runsRouter.post(
     await assertRunVisible(projectId, runId);
     const sessionId = getSessionId(res);
     const { targetLanguage, instructions } = req.body as z.infer<typeof suggestVerdictSchema>;
+    await assertReviewAllowed(projectId, [targetLanguage]);
     // JudgeNotPossibleError (404/409) propagates to the central error handler.
     const updated = await judgeEngine.suggestVerdict(
       projectId,
@@ -315,6 +326,7 @@ runsRouter.delete(
     const { projectId, runId, entryId } = req.params;
     await assertRunVisible(projectId, runId);
     const { targetLanguage } = req.body as z.infer<typeof discardSuggestionSchema>;
+    await assertReviewAllowed(projectId, [targetLanguage]);
     const updated = await judgeEngine.discardSuggestion(projectId, runId, entryId, targetLanguage);
     res.json(updated);
   }),
@@ -541,16 +553,21 @@ runsRouter.post(
   validateBody(judgeSchema),
   asyncHandler(async (req, res) => {
     const { projectId, runId } = req.params;
-    await assertRunVisible(projectId, runId);
+    const run = await assertRunVisible(projectId, runId);
     const sessionId = getSessionId(res);
     const override = req.body as z.infer<typeof judgeSchema>;
+    await assertReviewAllowed(projectId, override.languages ?? run.request?.targetLanguages);
+    const access = await assertProjectAccess(projectId, { type: 'read' });
     // JudgeNotPossibleError (404/409) propagates to the central error handler.
     await enqueueRun(res, async () => {
       const result = await judgeEngine.enqueue(projectId, runId, sessionId, override);
       // Remember the explicit selection as this project's translation-review
       // default. Best-effort and fire-and-forget (it swallows its own errors),
       // after the run already started — so it never delays the 202 response.
-      void rememberReviewSelection(projectId, 'judgeConfig', override);
+      // Not for collaborators: the default is the owner's, and so are its costs.
+      if (can(access, { type: 'manage' })) {
+        void rememberReviewSelection(projectId, 'judgeConfig', override);
+      }
       return result;
     });
   }),
@@ -570,7 +587,8 @@ runsRouter.post(
     // in-memory run map keyed by runId ALONE (no membership check), and vault-unlock
     // is not membership — confirm the run is visible under `:projectId` (404 else)
     // before re-running, so a tenant can't retry another tenant's judge run by UUID.
-    await assertRunVisible(projectId, runId);
+    const run = await assertRunVisible(projectId, runId);
+    await assertReviewAllowed(projectId, retryTargetLanguages(run));
     const sessionId = getSessionId(res);
     const result = await judgeEngine.retryFailed(projectId, runId, sessionId);
     if (!result) {

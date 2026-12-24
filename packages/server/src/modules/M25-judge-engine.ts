@@ -33,6 +33,7 @@ import {
   type BatchDispatchOptions,
   type BatchGroupingDimension,
   carryIgnored,
+  hasRunDetailsKind,
   suggestionDropsFormatting,
   projectTargetLanguages,
   effectivePromptOptions,
@@ -384,8 +385,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     const sourceRun = sourceRunId ? await this.runStore.getRun(projectId, sourceRunId) : null;
     if (sourceRunId) {
       if (!sourceRun) throw new JudgeNotPossibleError('source run not found');
-      if (sourceRun.kind === 'judge') {
-        throw new JudgeNotPossibleError('cannot judge an AI-review run');
+      if (!hasRunDetailsKind(sourceRun.kind)) {
+        throw new JudgeNotPossibleError('this run wrote no translations');
       }
     }
 

@@ -24,6 +24,9 @@ export interface DrainLogger {
   warn(message: string, metadata?: Record<string, unknown>): void;
 }
 
+/** How long a request may wait for runs to stop, when it takes access or a project away. */
+export const STOP_RUNS_MS = 5_000;
+
 /** Default overall drain budget — generous enough for a normal settle, short
  * enough that account deletion never noticeably stalls. */
 const DEFAULT_DRAIN_TIMEOUT_MS = 15_000;

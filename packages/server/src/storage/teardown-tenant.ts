@@ -1,6 +1,48 @@
 import { runWithTenant } from './pg/tenant-context.js';
 import { getPool, withTenantTransaction, type Queryable } from './pg/pool.js';
 
+/** Project-scoped — children before parents, all before project_members. */
+const PROJECT_TABLES: readonly string[] = [
+  'run_sidecars',
+  'runs',
+  'review_order',
+  'strings',
+  'glossary_overrides',
+  'glossaries',
+  'project_backups',
+  // Membership-scoped like the rows above, so it MUST stay in this block,
+  // ahead of the trailing `project_members` delete — its RLS resolves through
+  // membership, and after that row is gone the delete silently matches zero.
+  // relinquishCollaboratorMemberships() runs first in every pass, so this only
+  // ever removes edits on projects the departing tenant OWNS; a collaborator's
+  // edits inside someone else's project are deliberately left alone.
+  'manual_edits',
+  'projects',
+];
+
+/** User-global (GUC-scoped) — order-independent. */
+const PERSONAL_TABLES: readonly string[] = [
+  'templates',
+  'collab_routing',
+  'translation_memory',
+  'module_instances',
+  'module_configs',
+  'workspace_settings',
+  'global_config_meta',
+  'active_project',
+  'device_vaults',
+  'policy_acceptances',
+  'account_deletion_tokens',
+  'notifications',
+  'api_keys',
+  // Quota ledger + per-bucket cooldown/stats, both tenant_id-scoped. Deleting
+  // them is inert for every other tenant and only "refunds" quota to an account
+  // that no longer exists. The 0028 sweep never prunes the rpd/monthly cells,
+  // so without these the rows would outlive the account permanently.
+  'freeway_usage',
+  'freeway_buckets',
+];
+
 /**
  * RLS-visibility-safe deletion order. Every DELETE is WHERE-less: it runs as the
  * non-owner `app_user` role under the tenant GUC, so each table's RLS USING
@@ -27,46 +69,24 @@ import { getPool, withTenantTransaction, type Queryable } from './pg/pool.js';
  * catalog (`pg_class.relrowsecurity`) and fails when one is missing here.
  */
 const DELETE_ORDER: readonly string[] = [
-  // project-scoped — children before parents, all before project_members
-  'run_sidecars',
-  'runs',
-  'review_order',
-  'strings',
-  'glossary_overrides',
-  'glossaries',
-  'project_backups',
-  // Membership-scoped like the rows above, so it MUST stay in this block,
-  // ahead of the trailing `project_members` delete — its RLS resolves through
-  // membership, and after that row is gone the delete silently matches zero.
-  // relinquishCollaboratorMemberships() runs first in every pass, so this only
-  // ever removes edits on projects the departing tenant OWNS; a collaborator's
-  // edits inside someone else's project are deliberately left alone.
-  'manual_edits',
-  'projects',
-  // user-global (GUC-scoped) — order-independent
-  'templates',
-  'collab_routing',
-  'translation_memory',
-  'module_instances',
-  'module_configs',
-  'workspace_settings',
-  'global_config_meta',
-  'active_project',
-  'device_vaults',
-  'policy_acceptances',
-  'account_deletion_tokens',
-  'notifications',
-  'api_keys',
-  // Quota ledger + per-bucket cooldown/stats, both tenant_id-scoped. Deleting
-  // them is inert for every other tenant and only "refunds" quota to an account
-  // that no longer exists. The 0028 sweep never prunes the rpd/monthly cells,
-  // so without these the rows would outlive the account permanently.
-  'freeway_usage',
-  'freeway_buckets',
+  ...PROJECT_TABLES,
+  ...PERSONAL_TABLES,
   // user-scoped membership anchor — MUST be last (every project-scoped policy
   // above resolves visibility through it)
   'project_members',
 ];
+
+/**
+ * Erases only what somebody stored for themselves, such as settings, AI providers
+ * and templates. Their projects and memberships stay, with all they did there.
+ */
+export async function clearPersonalData(userId: string): Promise<void> {
+  await runWithTenant({ userId }, () =>
+    withTenantTransaction(getPool(), async (tx) => {
+      for (const table of PERSONAL_TABLES) await tx.query(`delete from ${table}`); // RLS-scoped
+    }),
+  );
+}
 
 /**
  * Upper bound on convergence passes. Each pass is a full atomic sweep; a healthy
