@@ -229,6 +229,8 @@ export {
 } from './csv-headers.js';
 export {
   parseGameCSV,
+  parseGameCSVByLine,
+  MAX_CSV_COLUMNS,
   buildCsvColumnMap,
   findRawNewlineLanguages,
   serializeGameCSV,

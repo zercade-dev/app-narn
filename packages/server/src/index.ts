@@ -194,8 +194,8 @@ app.use('/api/lqa', lqaRouter);
 app.use('/api/tm', tmRouter);
 // Mounted ungated at the app level: the router applies requireUnlockedVault
 // itself, per-route (`POST /chat`), so it doesn't need the shared
-// gatedProjectRouters gate/limiter (this isn't a `/api/projects` route anyway).
-app.use('/api/color-text', colorTextRouter);
+// gatedProjectRouters gate (this isn't a `/api/projects` route anyway).
+app.use('/api/color-text', paidRunLimiter, colorTextRouter);
 // Ambient-tenant only, same reasoning as tmRouter above: no LLM-credential
 // dependency, so no requireUnlockedVault gate.
 app.use('/api/notifications', notificationsRouter);

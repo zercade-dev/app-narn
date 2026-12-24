@@ -25,7 +25,7 @@ import type { Assignment, BucketView, DifficultyBand, FreewayJob, JobGroup } fro
  * M17 export that just counts these generic placeholder shapes, so this
  * regex is the intentional fallback.
  */
-const PLACEHOLDER_RE = /\{\{?[^}]*\}\}?|%[sd]/g;
+const PLACEHOLDER_RE = /\{\{[^{}]*\}\}|\{[^{}]*\}|%[sd]/g;
 
 export interface FreewayResolution {
   /** Rewritten concrete decisions, grouped per assignment (one array per assignment). */

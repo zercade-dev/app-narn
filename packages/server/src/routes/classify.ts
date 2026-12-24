@@ -9,6 +9,7 @@ import { validateBody } from '../middleware/validate.js';
 import { asyncHandler, enqueueRun, respondSuggestions } from '../http/index.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { projectIdParam } from '../middleware/path-params.js';
+import { idSchema } from './shared-schemas.js';
 import { getSessionId } from '../middleware/session.js';
 import { assertProjectAccess, assertRunVisible } from '../middleware/authz.js';
 
@@ -21,9 +22,9 @@ classifyRouter.param('id', projectIdParam);
 const addCategorySchema = z.object({ category: z.string() });
 
 const suggestCategoriesSchema = z.object({
-  moduleId: z.string().min(1),
-  model: z.string().optional(),
-  reasoningEffort: z.string().optional(),
+  moduleId: idSchema.min(1),
+  model: idSchema.optional(),
+  reasoningEffort: idSchema.optional(),
   entryIds: z.array(z.string()).optional(),
   includeExisting: z.boolean().optional(),
   maxCategories: z.number().int().positive().max(40).optional(),
