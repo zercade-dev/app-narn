@@ -8,6 +8,7 @@ import { useUiSettings } from './stores/ui-settings-store.js';
 import { activateTheme, applyThemeAttribute } from './themes/theme-registry.js';
 import App from './App.js';
 import { ErrorBoundary } from './components/error/ErrorBoundary.js';
+import { leaveKeysToInputMethod } from './lib/input-method.js';
 import { startForGuests } from './lib/shared-start.js';
 import {
   installShareMarker,
@@ -23,6 +24,8 @@ const SharedEntry = lazy(() => import('./components/shared/SharedEntry.js'));
 installShareMarker();
 const firstLink = isSharedEntry ? takeLinkFromAddress() : null;
 if (sharedKeyId || isSharedEntry) await startForGuests();
+
+leaveKeysToInputMethod();
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Root element not found');
