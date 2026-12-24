@@ -141,7 +141,7 @@ interface RoutingTabContentProps {
   routingRules: RoutingRule[];
   routingRuleGroups?: RoutingRuleGroup[];
   activeRoutingRuleGroupId?: string | null;
-  onSaved: () => void;
+  onSaved: () => void | Promise<void>;
 }
 
 /** Stable empty reference so the moduleConfigs store selector never re-renders. */
@@ -311,6 +311,8 @@ export function RoutingTabContent({
       )}
       {showRoutingEditor && (
         <RoutingRulesConfig
+          // A document per project, or one per collaborator: each gets its own editor.
+          key={isCollaborator ? 'collab' : projectId}
           projectId={projectId}
           rules={effectiveRules}
           routingRuleGroups={effectiveGroups}
@@ -749,9 +751,7 @@ export function AppShell() {
                             routingRules={activeProject.routingRules ?? []}
                             routingRuleGroups={activeProject.routingRuleGroups}
                             activeRoutingRuleGroupId={activeProject.activeRoutingRuleGroupId}
-                            onSaved={() => {
-                              void useProjectStore.getState().fetchProjects();
-                            }}
+                            onSaved={() => useProjectStore.getState().fetchProjects()}
                           />
                         </Suspense>
                       ) : (

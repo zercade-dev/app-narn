@@ -67,7 +67,8 @@ export interface RoutingRulesConfigProps {
   disabledModuleIds?: Set<string>;
   /** Overrides the save target; omit for the default project-scoped PUT. */
   routingBackend?: RoutingBackend;
-  onSave?: (rules: RoutingRule[]) => void;
+  /** Called after each save. A returned promise (a reload) counts as part of the save. */
+  onSave?: (rules: RoutingRule[]) => void | Promise<void>;
 }
 
 function newRule(priority: number): RoutingRule {
@@ -255,12 +256,12 @@ export function RoutingRulesConfig({
   // Auto-save: every mutator below computes its own fresh next-state values and
   // calls `schedule()` with the resulting payload directly (rather than a
   // `useEffect` watching `mergedGroups`) — the props-sync block just below
-  // resets local state to the server's last-saved shape after OUR OWN save
-  // completes (via the parent's `onSave` → `fetchProjects`), and reacting to
-  // that echo would re-trigger an identical, redundant save in a loop.
+  // takes over what a reload brings, and reacting to that would send the
+  // server its own document back.
   const {
     status: autoSaveStatus,
     error: autoSaveError,
+    unsaved,
     schedule,
     flush,
   } = useAutoSave<RoutingSavePayload>({
@@ -271,18 +272,22 @@ export function RoutingRulesConfig({
         await apiRequest(`/projects/${projectId}/routing-rules`, {
           method: 'PUT',
           body: JSON.stringify(payload),
+          // Waits out a locked vault: the save ends when the unlock dialog has
+          // sent it again (or fails when the person dismisses the dialog).
+          onVaultLockedRetry: () => {},
         });
       }
       // Routing set here is the person's latest word: a Simple-mode choice
       // still waiting for its key must not overwrite it later.
       const guide = useGuideStore.getState();
       guide.setPendingProvider(routingBackend ? 'collab' : projectId, null);
-      onSave?.(payload.rules);
+      await onSave?.(payload.rules);
     },
   });
 
   // Re-derive local editing state during render when the server-provided props
-  // change (the initializers above cover the mount case).
+  // change (the initializers above cover the mount case). An edit that is not
+  // saved yet is newer than anything a reload brings, so it stays.
   const [prevSync, setPrevSync] = useState({ routingRuleGroups, activeRoutingRuleGroupId, rules });
   const syncingProps =
     prevSync.routingRuleGroups !== routingRuleGroups ||
@@ -290,11 +295,13 @@ export function RoutingRulesConfig({
     prevSync.rules !== rules;
   if (syncingProps) {
     setPrevSync({ routingRuleGroups, activeRoutingRuleGroupId, rules });
-    setGroups(savedGroups);
-    setActiveGroupId(savedActiveGroupId);
-    setDraft(
-      normalizeRules(savedGroups.find((group) => group.id === savedActiveGroupId)?.rules ?? []),
-    );
+    if (!unsaved) {
+      setGroups(savedGroups);
+      setActiveGroupId(savedActiveGroupId);
+      setDraft(
+        normalizeRules(savedGroups.find((group) => group.id === savedActiveGroupId)?.rules ?? []),
+      );
+    }
   }
 
   // A different project is a fresh decision, so its own document decides the
@@ -449,8 +456,10 @@ export function RoutingRulesConfig({
           ? { ...rule, targetLanguages: languages.length > 0 ? [languages] : [] }
           : rule;
       });
-      setDraft(normalized);
-      schedule(buildPayload(groups, activeGroupId, normalized));
+      // In the order the server puts them in, by priority: the file may list them in another.
+      const nextDraft = normalizeRules(normalized);
+      setDraft(nextDraft);
+      schedule(buildPayload(groups, activeGroupId, nextDraft));
     } catch {
       setError(t('routing.importFailed'));
     }
