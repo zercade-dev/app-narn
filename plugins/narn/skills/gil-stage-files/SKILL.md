@@ -9,7 +9,7 @@ description: Use when working with a stage save of Miliastra Wonderland (a .gil 
 
 ## The original stays as it is
 
-`apply` writes a new file. Whenever you hand one over, tell the person to keep the original, load the new file in the editor and look at the texts there before they publish. The file format isn't documented officially, so only the editor can confirm that a changed save is fine.
+`apply` writes a new file and never replaces one. Whenever you hand one over, tell the person to keep the original, load the new file in the editor and look at the texts there before they publish. The file format isn't documented officially, so only the editor can confirm that a changed save is fine.
 
 ## Translate in the file itself
 
@@ -18,14 +18,14 @@ Good for a few hundred texts that nobody else has to review.
 1. `node scripts/gil.mjs info stage.gil` shows the languages and what is missing.
 2. `node scripts/gil.mjs list stage.gil --missing "es,fr" --limit 200` prints one text per line: `{"id":"#1a2b3c4d","text":"Open the chest"}`. A line that also has `"fr"` needs only Spanish.
 3. Write a file with your translations, one line per text: `{"id":"#1a2b3c4d","es":"Abre el cofre","fr":"Ouvrez le coffre"}`. Tags, variables like `{1:lv.name}` and line breaks stay as they are in the source.
-4. `node scripts/gil.mjs apply stage.gil translations.jsonl --only-missing --out stage-translated.gil` writes the new save and names every text that is too long or lost a tag, a variable or a line break. Correct those lines and run it again with `--force`. Every run starts from `stage.gil`, so with several files name them all: `apply stage.gil part1.jsonl part2.jsonl --only-missing --out stage-translated.gil --force`.
+4. `node scripts/gil.mjs apply stage.gil translations.jsonl --strict --out stage-translated.gil` writes the new save. When a text is too long or lost a tag, a variable or a line break, it names that text and writes nothing. Correct those lines and run the same command again. If they are fine as they are, leave out `--strict`. Every run starts from `stage.gil`, so with several files name them all: `apply stage.gil part1.jsonl part2.jsonl --strict --out stage-translated.gil`.
 5. `node scripts/gil.mjs info stage-translated.gil` shows whether anything is still missing.
 
 ## Translate in NARN
 
 Better for a whole stage, or when people review the translations. You need NARN's tools for this.
 
-1. `node scripts/gil.mjs export stage.gil --out .` writes `stage.main.csv` and `stage.client.csv`, the same files the editor exports.
+1. `node scripts/gil.mjs export stage.gil --out .` writes `stage.main.csv` and `stage.client.csv` for NARN, in the format of the editor's own export.
 2. Bring in both with `import_strings`, then translate as in the skill `narn-translate-game-texts`.
 3. Get both back with `export_strings`, once for each collection, and put them into the save: `node scripts/gil.mjs apply stage.gil <main csv> <client csv> --out stage-translated.gil`
 

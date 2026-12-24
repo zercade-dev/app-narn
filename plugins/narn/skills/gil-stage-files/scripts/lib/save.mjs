@@ -316,48 +316,68 @@ export function assertSupported(table, code) {
   }
 }
 
-/** Puts all edits of an entry together. The last one wins, but an empty text never does. */
+/**
+ * Puts all edits of an entry together. The last one wins, but an empty text never does.
+ * Different values for the same thing are listed in `conflicts`.
+ */
 function mergeEdits(save, edits, { allowEmpty }, result) {
   const byKey = {};
   for (const [kind, table] of Object.entries(save.tables)) {
     byKey[kind] = new Map(table.entries.map((entry) => [entry.key, entry]));
   }
   const merged = new Map();
-  for (const { table, key, texts, needsTranslation } of edits) {
+  for (const { table, key, texts, unsure = [], needsTranslation } of edits) {
     const entry = byKey[table]?.get(key);
     if (!entry) {
       result.notFound.push({ table, key });
       continue;
     }
-    const wanted = merged.get(entry) ?? { table, entry, texts: {}, empty: new Set() };
+    const wanted = merged.get(entry) ?? {
+      ...{ table, entry, texts: {} },
+      ...{ empty: new Set(), unsure: new Set(), conflicts: new Set() },
+    };
     merged.set(entry, wanted);
     for (const [code, text] of Object.entries(texts)) {
       assertSupported(save.tables[table], code);
-      if (text === '' && !allowEmpty) wanted.empty.add(code);
-      else wanted.texts[code] = text;
+      if (text === '') {
+        if (allowEmpty) wanted.texts[code] ??= '';
+        else wanted.empty.add(code);
+        continue;
+      }
+      if (wanted.texts[code] && wanted.texts[code] !== text) wanted.conflicts.add(code);
+      wanted.texts[code] = text;
+      if (unsure.includes(code)) wanted.unsure.add(code);
+      else wanted.unsure.delete(code);
     }
-    if (needsTranslation !== undefined) wanted.needsTranslation = needsTranslation;
+    if (needsTranslation === undefined) continue;
+    if (wanted.needsTranslation === !needsTranslation) {
+      wanted.conflicts.add('"Need translation?"');
+    }
+    wanted.needsTranslation = needsTranslation;
+  }
+  for (const { entry, conflicts } of merged.values()) {
+    for (const code of conflicts) result.conflicts.push({ entry, code });
   }
   return [...merged.values()];
 }
 
-/** Keeps the parts of an edit that change something, counting what was left out and why. */
-function planChange({ table, entry, texts: wanted, empty, needsTranslation }, options, result) {
+/** Keeps the parts of an edit that change something, noting what was left out and why. */
+function planChange(edit, options, result) {
+  const { table, entry, texts: wanted, empty, unsure, needsTranslation } = edit;
   const texts = {};
   for (const [code, text] of Object.entries(wanted)) {
     const current = entry.texts[code] ?? '';
     if (text === current) continue;
-    if (current !== '' && options.onlyMissing) {
-      result.keptExisting++;
-      continue;
-    }
-    if (current !== '') result.replaced++;
-    texts[code] = text;
+    if (current !== '')
+      (options.replace ? result.replaced : result.kept).push({ entry, code, text });
+    if (current === '' || options.replace) texts[code] = text;
   }
-  for (const code of empty) if (entry.texts[code] && !(code in wanted)) result.skippedEmpty++;
+  for (const code of empty) {
+    if (entry.texts[code] && !(code in wanted)) result.skippedEmpty.push({ entry, code });
+  }
   const changesMark = needsTranslation !== undefined && needsTranslation !== entry.needsTranslation;
   if (Object.keys(texts).length === 0 && !changesMark) return undefined;
-  return { table, entry, texts, ...(changesMark && { needsTranslation }) };
+  return { table, entry, texts, unsure, ...(changesMark && { needsTranslation }) };
 }
 
 /** Reads the new file back and makes sure it holds the asked changes and nothing else. */
@@ -383,12 +403,13 @@ function checkWritten(save, file, changes) {
 }
 
 /**
- * Returns a new file with the edits applied, the changes that were made and a count of what
- * was left out. An edit names a table and a key, with `texts` by language code and,
- * optionally, `needsTranslation`.
+ * Returns a new file with the edits applied, the changes that were made and what was left out.
+ * An edit names a table and a key, with `texts` by language code and, optionally,
+ * `needsTranslation`.
  *
- * Options: `allowEmpty` lets an empty text erase a translation, `onlyMissing` leaves
- * translations that already exist alone.
+ * A translation that already exists stays and is listed in `kept`. Options: `replace` uses the
+ * new text instead and lists it in `replaced`, `allowEmpty` lets an empty text count as one.
+ * The `text` in both lists is the new one, so an empty one means erasing.
  */
 export function writeTexts(save, edits, options = {}) {
   if (!sameBytes(render(save, new Map()), save.file)) {
@@ -396,7 +417,7 @@ export function writeTexts(save, edits, options = {}) {
       'This save is stored in a way this tool cannot reproduce exactly. Nothing was written.',
     );
   }
-  const result = { replaced: 0, skippedEmpty: 0, keptExisting: 0, notFound: [] };
+  const result = { conflicts: [], replaced: [], kept: [], skippedEmpty: [], notFound: [] };
   const changes = mergeEdits(save, edits, options, result)
     .map((wanted) => planChange(wanted, options, result))
     .filter(Boolean);

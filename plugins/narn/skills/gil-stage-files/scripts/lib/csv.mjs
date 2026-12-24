@@ -7,12 +7,17 @@
  */
 
 const isBreak = (char) => char === '\n' || char === '\r';
+export const countLines = (text) => text.split(/\r\n|\r|\n/).length;
 
-/** Reads ordinary CSV. `brokenAt` is the place of a quote that ordinary CSV doesn't allow. */
+/**
+ * Reads ordinary CSV. `brokenAt` is the place of a quote after which it can't be read.
+ * `hasBareQuote` is for one in a cell without quotes, which no program writes.
+ */
 function splitOrdinary(content) {
   const rows = [];
+  let hasBareQuote = false;
   let row = [];
-  let rowStart = 0;
+  let number = 1;
   let at = 0;
   while (at <= content.length) {
     let cell = '';
@@ -32,40 +37,47 @@ function splitOrdinary(content) {
       const from = at;
       while (at < content.length && content[at] !== ',' && !isBreak(content[at])) at++;
       cell = content.slice(from, at);
+      hasBareQuote ||= cell.includes('"');
     }
     row.push(cell);
     if (at < content.length && content[at] !== ',' && !isBreak(content[at])) {
       return { brokenAt: at };
     }
     if (content[at] !== ',') {
-      const isEmptyLine = at === rowStart;
-      if (!isEmptyLine) rows.push(row);
+      const isEmptyLine = row.length === 1 && cell.trim() === '';
+      if (!isEmptyLine) rows.push({ cells: row, number });
+      number++;
       row = [];
       if (content[at] === '\r' && content[at + 1] === '\n') at++;
-      rowStart = at + 1;
     }
     at++;
   }
-  return { rows };
+  return { rows, hasBareQuote };
 }
 
 /**
  * Reads a file in which every cell is quoted, which is how NARN writes. There only `","`
  * separates cells and only a line break between two quotes separates rows, so a text can hold
  * any other quote. Returns nothing when the file isn't like that.
+ *
+ * A row that can be read in more than one way is `unclear`. It is split at everything that can be
+ * the end of a row, so that each row in it can be named. Nobody can count the rows after it, so
+ * they have no `number`.
  */
 function splitAllQuoted(content) {
-  const file = content.trimEnd();
+  const file = content.trim();
   if (!/^"[^]*"$/.test(file)) return undefined;
   const body = file.slice(1, -1);
-  const rowEnd = body.includes('"\r\n"') ? String.raw`\r\n` : String.raw`\n`;
-  const separator = `(?:,|${rowEnd})`;
+  const rowEnd = /"(\r?\n)(?:\s*\n)?"/.exec(body)?.[1] ?? '\n';
+  // Blank lines between two rows belong to the end of the first one.
+  const separator = String.raw`(?:,|${rowEnd}(?:\s*\n)?)`;
   // The last quote of a separator can be the first one of another, as in `"a",","b"`. Then
   // there are two ways to read the row, and the last group is set.
   const separators = new RegExp(`"(${separator})"(?=(${separator}(?:"|$))?)`, 'g');
 
   const rows = [];
-  let row = { cells: [], unclear: false };
+  let number = countLines(content.slice(0, content.indexOf('"')));
+  let row = { cells: [], unclear: false, number };
   let from = 0;
   for (const match of body.matchAll(separators)) {
     const [whole, kind, other] = match;
@@ -74,7 +86,8 @@ function splitAllQuoted(content) {
     if (other !== undefined) row.unclear = true;
     if (kind !== ',') {
       rows.push(row);
-      row = { cells: [], unclear: other !== undefined };
+      number += countLines(kind) - 1;
+      row = { cells: [], unclear: other !== undefined, number };
     }
   }
   row.cells.push(body.slice(from));
@@ -85,49 +98,79 @@ function splitAllQuoted(content) {
   // A text that holds a row separator itself leaves a short row behind, next to one that can
   // look complete.
   const isShort = (index) => rows[index]?.cells.length < columns;
-  return rows.map(({ cells, unclear }, i) => ({
-    cells,
-    unclear: i > 0 && (unclear || cells.length > columns || [i - 1, i, i + 1].some(isShort)),
-  }));
+  const isUnclear = ({ cells, unclear }, i) =>
+    i > 0 && (unclear || cells.length > columns || [i - 1, i, i + 1].some(isShort));
+  const firstUnclear = rows.findIndex(isUnclear);
+  return rows.flatMap((row, i) => {
+    const number = firstUnclear === -1 || i <= firstUnclear ? row.number : undefined;
+    if (!isUnclear(row, i)) return [{ cells: row.cells, number }];
+    const parts = row.cells.join('","').split(/(?:^|")(?=[ \t]*[\r\n])\s+"/);
+    return parts
+      .map((part, n) => ({
+        cells: part.split('","'),
+        unclear: true,
+        number: n === 0 ? number : undefined,
+      }))
+      .filter(({ cells }) => cells.some((cell) => cell !== ''));
+  });
 }
 
 /**
- * Reads a CSV file into rows keyed by header. A row that can be read in more than one way is
- * left out and named in `unclearRows`, counted like in a spreadsheet, where the headers are
- * row 1. A file that isn't CSV at all has a `brokenLine`.
+ * Reads a CSV file into rows keyed by header. A short row has no key for the cells it lacks.
+ * Rows are counted like in a spreadsheet, where the headers are row 1. `notes` has the number (if
+ * it is known) and the cells of each row, and the headers of the cells in which a doubled quote
+ * was read as one although NARN may have meant two.
+ *
+ * A row that can be read in more than one way is left out and is in `unclearRows` instead. Columns
+ * with content but without a header are in `unnamedColumns`. A file that isn't CSV at all has a
+ * `brokenLine`.
  */
 export function parseCsv(file) {
   const content = file.replace(/^\ufeff/, '');
-  const { rows: ordinary, brokenAt } = splitOrdinary(content);
+  const { rows: ordinary, brokenAt, hasBareQuote } = splitOrdinary(content);
   const quoted = splitAllQuoted(content);
-  const isEven = ordinary?.every((cells) => cells.length === ordinary[0].length);
+  const columns = ordinary?.[0]?.cells.length;
+  const isOrdinary = !hasBareQuote && ordinary?.every(({ cells }) => cells.length === columns);
 
-  let rows;
-  if (quoted && !isEven) {
+  let all;
+  if (quoted && !isOrdinary) {
     // Text that came from the editor keeps its doubled quotes on the way through NARN.
-    rows = quoted.map((row) => ({
+    all = quoted.map(({ cells, ...row }) => ({
       ...row,
-      cells: row.cells.map((cell) => cell.replaceAll('""', '"')),
+      cells: cells.map((cell) => cell.replaceAll('""', '"')),
+      merged: cells.map((cell) => cell.includes('""')),
     }));
   } else if (ordinary) {
-    const columns = ordinary[0]?.length;
-    rows = ordinary.map((cells) => ({ cells, unclear: cells.length > columns }));
+    all = ordinary.map(({ cells, number }) => ({
+      cells,
+      unclear: cells.length > columns,
+      number,
+      merged: cells.map((cell) => quoted !== undefined && cell.includes('"')),
+    }));
   } else {
-    const brokenLine = content.slice(0, brokenAt).split(/\r\n|\r|\n/).length;
+    const brokenLine = countLines(content.slice(0, brokenAt));
     return { headers: [], rows: [], unclearRows: [], everyCellQuoted: false, brokenLine };
   }
 
-  const headers = rows[0]?.cells ?? [];
-  const unclearRows = rows.flatMap(({ unclear }, i) => (unclear ? [i + 1] : []));
+  const headers = all[0]?.cells ?? [];
+  const clear = all.slice(1).filter(({ unclear }) => !unclear);
+  const isUnnamed = (i) => headers[i].trim() === '' && clear.some(({ cells }) => cells[i]?.trim());
   return {
     headers,
-    rows: rows.slice(1).flatMap(({ cells, unclear }) => {
-      if (unclear) return [];
+    rows: clear.map(({ cells }) => {
       const row = Object.create(null);
-      headers.forEach((header, i) => (row[header] = cells[i] ?? ''));
-      return [row];
+      cells.forEach((cell, i) => (row[headers[i]] = cell));
+      return row;
     }),
-    unclearRows,
+    notes: clear.map(({ number, cells, merged }) => ({
+      number,
+      cells,
+      mergedQuotes: headers.filter((_, i) => merged[i]),
+    })),
+    unclearRows: all
+      .filter(({ unclear }) => unclear)
+      .map(({ number, cells }) => ({ number, cells })),
+    unnamedColumns: headers.flatMap((_, i) => (isUnnamed(i) ? [i + 1] : [])),
     everyCellQuoted: quoted !== undefined,
   };
 }
