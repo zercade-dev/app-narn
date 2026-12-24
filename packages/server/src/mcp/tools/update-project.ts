@@ -78,6 +78,7 @@ export const updateProject = defineProjectTool({
   effect: 'replace',
   heavy: true,
   needs: 'manage',
+  onWeb: true,
   input: {
     name: projectNameInput.optional(),
     add_languages: z.array(z.string().max(20)).max(20).default([]),

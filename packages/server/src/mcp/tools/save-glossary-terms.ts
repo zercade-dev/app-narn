@@ -264,6 +264,7 @@ export const saveGlossaryTerms = defineProjectTool({
   effect: 'replace',
   heavy: true,
   needs: 'by-language',
+  onWeb: true,
   input: {
     glossary: z
       .string()

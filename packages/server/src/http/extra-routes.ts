@@ -1,5 +1,8 @@
 import type { Application } from 'express';
 
+// A cloud composition root has only the types of Express.
+export { default as express } from 'express';
+
 /**
  * Route-injection seam (open-core).
  *

@@ -4,7 +4,7 @@ import { CONTEXT, cut } from './string-columns.js';
 import { troubleWith } from './work-filters.js';
 
 /** How many values and strings of a project are remembered. The oldest go first, to be read again if needed. */
-const MAX_PER_PROJECT = 30_000;
+export const MAX_PER_PROJECT = 30_000;
 /**
  * Digests in all memories, about 60 MB, or 150 MB if they are only glossary terms. Then the
  * project that was idle the longest is forgotten.
@@ -45,6 +45,16 @@ export interface Knowledge {
 type PartTime = { changedAt: number } | { typedAt: number };
 /** For what takes nothing away from anybody, or comes with what was there before. */
 export const NO_NEWS: PartTime = { changedAt: 0 };
+
+/**
+ * All that an agent knows about a project, for its calls that the web version carries
+ * out. The digests are the same there. `own` are the values it has written itself.
+ */
+export interface Digests {
+  own: string[];
+  read: string[];
+  news: string[];
+}
 
 interface Memory {
   /** Digests of the values an agent knows, the newest last, and since when. */
@@ -121,8 +131,29 @@ const keyOf = (agentId: string, projectId: string) => `${agentId}:${projectId}`;
 const digestOf = (...value: string[]) =>
   createHash('sha256').update(value.join('\0')).digest().toString('base64url', 0, 12);
 
-/** What an agent knows about a project. */
-export function knowledgeOf(agentId: string, projectId: string): Knowledge {
+/** Takes over what an agent knows from the other version. What it was told here stays no news. */
+export function learn(
+  agentId: string,
+  projectId: string,
+  { own = [], read = [], news = [] }: Partial<Digests>,
+): void {
+  const key = keyOf(agentId, projectId);
+  const now = Date.now();
+  const memory = memoryOf(key);
+  for (const digest of news) {
+    if (!memory.values.has(digest)) memory.news.add(digest);
+    remember(memory, digest, now);
+  }
+  for (const digest of read) remember(memory, digest, now);
+  for (const digest of own) remember(memory, digest, 0);
+}
+
+/** What an agent knows about a project. `onWrote` hears the digest of all it writes from now on. */
+export function knowledgeOf(
+  agentId: string,
+  projectId: string,
+  onWrote?: (digest: string) => void,
+): Knowledge {
   const key = keyOf(agentId, projectId);
   // Where there is nothing, there is nothing to know or to lose.
   const since = (id: string, part: string, value: string) =>
@@ -150,6 +181,7 @@ export function knowledgeOf(agentId: string, projectId: string): Knowledge {
       remember(memory, digest, 0);
       memory.news.delete(digest);
       setLast(seenOf(memory, id), part, digest);
+      onWrote?.(digest);
     },
     since,
     has: (...value) => since(...value) < Infinity,
