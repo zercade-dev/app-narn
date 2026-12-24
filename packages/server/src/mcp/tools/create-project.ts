@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createNewProject } from '../../services/new-project.js';
 import { readLanguageCode } from '../inputs.js';
+import { projectNameInput } from '../rows.js';
 import { defineTool } from '../tool.js';
 
 export const createProject = defineTool({
@@ -12,7 +13,7 @@ export const createProject = defineTool({
   effect: 'write',
   allProjectsOnly: true,
   input: {
-    name: z.string().trim().min(1).max(128),
+    name: projectNameInput,
     source_language: z.string().max(20),
     languages: z.array(z.string().max(20)).max(20).describe('Languages to translate into'),
   },

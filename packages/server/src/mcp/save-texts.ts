@@ -11,6 +11,7 @@ import { glossaryAdherenceCheck } from '../modules/M10/content-checks.js';
 import { needsTranslation } from '../modules/trivial-matchers.js';
 import { recordAgentWork, type AgentSavedPair } from '../services/agent-runs.js';
 import { getStringStore } from '../storage/registry.js';
+import { takeTurns } from '../utils/take-turns.js';
 import type { AgentContext } from './agent.js';
 import {
   blockingIssues,
@@ -24,8 +25,8 @@ import {
 import { freeAnswer, takeKept } from './free-answers.js';
 import { overwriteFor } from './inputs.js';
 import { AGENT_NOTE, issuesToFix } from './issues.js';
-import { rememberShown, wasShown } from './shown-texts.js';
-import { termLookup, type TermLookup } from './terms.js';
+import { knowledgeOf, knownProblems, knownText, problemsIn } from './knowledge.js';
+import { termLookup, termsIn, type TermLookup } from './terms.js';
 
 export interface AgentText {
   entry: StringEntry;
@@ -64,7 +65,8 @@ const silent = { info() {}, warn() {} };
 const quietGate = (terms: TermLookup) =>
   new LQAGate({
     logger: silent,
-    glossaryTermsProvider: (_id, _project, entry, language) => terms.all(entry, language),
+    glossaryTermsProvider: async (_id, _project, entry, language) =>
+      termsIn(entry.sourceText, await terms.all(entry, language)),
   });
 
 function excludedBecause(entry: StringEntry): string | undefined {
@@ -79,13 +81,14 @@ const isSame = (a: TranslationRecord | undefined, b: TranslationRecord | undefin
 
 /**
  * Stores texts as the work of an agent, all in one write. Returns the stored
- * ones: a text somebody changed since its entry was read is left out.
+ * ones with their entries as they are now: a text somebody changed since its
+ * entry was read is left out.
  */
 async function storeTexts<T extends TextToStore>(
   project: Project,
   agent: AgentContext,
   texts: readonly T[],
-): Promise<Set<T>> {
+): Promise<Map<T, StringEntry>> {
   const byEntry = new Map<string, T[]>();
   for (const one of texts) {
     const others = byEntry.get(one.entry.id);
@@ -93,9 +96,11 @@ async function storeTexts<T extends TextToStore>(
     else byEntry.set(one.entry.id, [one]);
   }
   const stored = new Set<T>();
+  const now = new Map<string, StringEntry>();
   await recordAgentWork(project.id, agent, async (runId) => {
     const saved: AgentSavedPair[] = [];
-    await getStringStore().updateMany(project.id, [...byEntry.keys()], (current) => {
+    const ids = [...byEntry.keys()];
+    const written = await getStringStore().updateMany(project.id, ids, (current) => {
       const translations: Record<string, TranslationRecord> = {};
       const lqaResults: Record<string, LQAResult> = {};
       for (const one of byEntry.get(current.id)!) {
@@ -122,9 +127,10 @@ async function storeTexts<T extends TextToStore>(
       }
       return Object.keys(translations).length > 0 ? { translations, lqaResults } : undefined;
     });
+    for (const entry of written) now.set(entry.id, entry);
     return saved;
   });
-  return stored;
+  return new Map([...stored].map((one) => [one, now.get(one.entry.id)!]));
 }
 
 /**
@@ -144,15 +150,19 @@ export async function saveAgentTexts(input: {
   const { project, agent, keepFailing = false, overwrite = false } = input;
   const { mayOverwrite, becauseOfKey } = overwriteFor(agent, overwrite);
   const outcome: SaveOutcome = { saved: 0, unchanged: 0, refused: [], problems: [] };
+  const known = knowledgeOf(agent.keyId, project.id);
   const terms = termLookup(project);
   const gate = quietGate(terms);
+  const letOthers = takeTurns();
 
-  const texts = input.texts.map((one) => {
+  const texts: (AgentText & { isForeign: boolean })[] = [];
+  for (const one of input.texts) {
+    await letOthers();
     const { entry, language } = one;
     const text = cleanAgentText(entry.sourceText, one.text);
     const isForeign = wrongScript(entry.sourceText, text, language, maskOptions(entry));
-    return { ...one, text, isForeign };
-  });
+    texts.push({ ...one, text, isForeign });
+  }
   const refusedEntries = new Map<string, string>();
   for (const { entry, language, isForeign } of texts) {
     if (refusedEntries.has(entry.id)) continue;
@@ -165,12 +175,6 @@ export async function saveAgentTexts(input: {
     outcome.refused.push({ entryId: entry.id, language: '', reason });
   }
 
-  const placeOf = (entry: StringEntry, language: string) => ({
-    keyId: agent.keyId,
-    projectId: project.id,
-    entryId: entry.id,
-    language,
-  });
   /**
    * Why the text that is there stays. One a person typed or approved does unless
    * the agent was told to change it, and no text is replaced by an agent that
@@ -184,7 +188,7 @@ export async function saveAgentTexts(input: {
     if (isByPerson && !mayOverwrite) {
       return (isApproved ? 'approved' : 'written by a person') + becauseOfKey;
     }
-    if (wasShown(placeOf(entry, language), record)) return undefined;
+    if (known.has(entry.id, language, knownText(record))) return undefined;
     return isByPerson
       ? 'read this text again first, it is not as you saw it'
       : "has a text already that you haven't read";
@@ -193,6 +197,7 @@ export async function saveAgentTexts(input: {
   const ready: (TextToStore & { problems: LQAIssue[] })[] = [];
   for (const { entry, language, text, note, isForeign } of texts) {
     if (refusedEntries.has(entry.id)) continue;
+    await letOthers();
     const before = entry.translations[language];
     const options = maskOptions(entry);
     const markup = checkMarkup(entry.sourceText, text, options);
@@ -207,23 +212,33 @@ export async function saveAgentTexts(input: {
     }
     if (text === before?.text) {
       outcome.unchanged += 1;
+      const notes = entry.lqaResults[language]?.issues.filter(({ type }) => type === AGENT_NOTE);
+      if (note && !notes?.some(({ detail }) => detail === note)) {
+        const noteReason = 'the text is there already, so your note was not saved';
+        outcome.refused.push({ entryId: entry.id, language, reason: noteReason });
+      }
       continue;
     }
 
-    const known = await terms.all(entry, language);
     const verdict = await gate.check(entry, text, language, {
       project,
       projectId: project.id,
       extraIssues: [
         ...markup.issues,
-        ...missingNames(entry.sourceText, text, known, language, options),
+        ...missingNames(
+          entry.sourceText,
+          text,
+          await terms.all(entry, language),
+          language,
+          options,
+        ),
         ...blockingIssues(markup, isForeign, language),
       ],
     });
     // Off in most projects, but the terms a person chose are worth telling the agent.
     const ownTerms = await glossaryAdherenceCheck.run(entry, text, language, {
       project,
-      glossaryTerms: await terms.own(entry, language),
+      glossaryTerms: termsIn(entry.sourceText, await terms.own(entry, language)),
       options: {},
     });
     const problems = issuesToFix(verdict.issues);
@@ -242,13 +257,16 @@ export async function saveAgentTexts(input: {
 
   const stored = await storeTexts(project, agent, ready);
   for (const one of ready) {
-    const ref = { entryId: one.entry.id, language: one.language };
-    if (!stored.has(one)) {
+    const { language } = one;
+    const ref = { entryId: one.entry.id, language };
+    const now = stored.get(one);
+    if (!now) {
       outcome.refused.push({ ...ref, reason: 'changed just now' });
       continue;
     }
     outcome.saved += 1;
-    rememberShown(placeOf(one.entry, one.language), { status: 'translated', text: one.text });
+    known.wrote(now.id, language, knownText(now.translations[language]));
+    known.wrote(now.id, problemsIn(language), knownProblems(now, language));
     if (one.problems.length > 0) outcome.problems.push({ ...ref, issues: one.problems });
   }
   return outcome;
@@ -267,10 +285,12 @@ export async function fillFreeAnswers(
   const entries = await getStringStore().findByIdPrefix(project.id, [...gaps.keys()]);
   const terms = termLookup(project);
   const gate = quietGate(terms);
+  const letOthers = takeTurns();
   const ready: TextToStore[] = [];
   for (const entry of entries) {
     if (excludedBecause(entry)) continue;
     for (const language of gaps.get(entry.id) ?? []) {
+      await letOthers();
       if (!writable.includes(language) || !needsTranslation(entry, language, false)) continue;
       const answer = freeAnswer(
         entry,

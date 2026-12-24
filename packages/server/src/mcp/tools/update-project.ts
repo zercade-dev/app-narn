@@ -6,6 +6,7 @@ import { getGlossaryStore, getProjectStore } from '../../storage/registry.js';
 import { findGlossary } from '../glossaries.js';
 import { isSourceLanguage, readLanguageCode, refusedPart, type Refusal } from '../inputs.js';
 import { findLanguage } from '../languages.js';
+import { projectNameInput } from '../rows.js';
 import { defineProjectTool, type ProjectScope } from '../tool.js';
 import { ToolError } from '../tool-error.js';
 
@@ -78,7 +79,7 @@ export const updateProject = defineProjectTool({
   heavy: true,
   needs: 'manage',
   input: {
-    name: z.string().trim().min(1).max(128).optional(),
+    name: projectNameInput.optional(),
     add_languages: z.array(z.string().max(20)).max(20).default([]),
     remove_languages: z.array(z.string().max(20)).max(20).default([]),
     glossaries: z
@@ -87,24 +88,29 @@ export const updateProject = defineProjectTool({
       .describe('{"Name or id": true} switches a glossary on'),
   },
   async run({ name, add_languages, remove_languages, glossaries }, scope) {
+    const store = getProjectStore();
     const { id } = scope.project;
-    const refused: Refusal[] = [];
-    const before = await getProjectStore().loadProject(id);
-    const activeLanguages = changeLanguages(before, add_languages, remove_languages, refused);
-    const patch = {
-      ...(name !== undefined && name !== before.name && { name }),
-      ...(!isDeepStrictEqual(activeLanguages, before.activeLanguages) && { activeLanguages }),
+    const patchFor = (project: Project, problems: Refusal[]) => {
+      const activeLanguages = changeLanguages(project, add_languages, remove_languages, problems);
+      const patch = {
+        ...(name !== undefined && name !== project.name && { name }),
+        ...(!isDeepStrictEqual(activeLanguages, project.activeLanguages) && { activeLanguages }),
+      };
+      return Object.keys(patch).length > 0 ? patch : undefined;
     };
-    const isPatched = Object.keys(patch).length > 0;
-    if (isPatched) await scope.backUp();
-    const project = isPatched ? await getProjectStore().updateProject(id, patch) : before;
+    if (patchFor(await store.loadProject(id), [])) await scope.backUp();
+    // A backup takes a while, and somebody else may have changed the languages meanwhile.
+    const refused: Refusal[] = [];
+    const before = await store.loadProject(id);
+    const patch = patchFor(before, refused);
+    const project = patch ? await store.updateProject(id, patch) : before;
     const switched = await switchGlossaries(scope, glossaries, refused);
     return {
       name: project.name,
       languages: projectTargetLanguages(project),
       ...(switched.length > 0 && { glossaries: switched }),
       ...refusedPart(refused),
-      ...(!isPatched && switched.length === 0 && { note: 'Nothing changed.' }),
+      ...(!patch && switched.length === 0 && { note: 'Nothing changed.' }),
     };
   },
 });

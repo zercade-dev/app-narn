@@ -4,6 +4,7 @@ import { assertGlossaryTermEditAllowed } from '../../middleware/authz.js';
 import { glossarySyncService } from '../../modules/M21-glossary-sync-service.js';
 import { isExcludedFromTranslation } from '../../modules/M9/engine-helpers.js';
 import { getGlossaryStore, getStringStore } from '../../storage/registry.js';
+import type { GlossaryTermChanges } from '../../storage/types.js';
 import { findGlossary } from '../glossaries.js';
 import {
   readLanguageColumns,
@@ -12,10 +13,11 @@ import {
   refusedPart,
   type Refusal,
 } from '../inputs.js';
+import type { Knowledge } from '../knowledge.js';
 import { writableLanguages } from '../languages.js';
-import { readRows, rowsInput } from '../rows.js';
+import { readRows, rowsInput, textInput } from '../rows.js';
 import { termsIn } from '../terms.js';
-import { defineProjectTool } from '../tool.js';
+import { defineProjectTool, type ProjectScope } from '../tool.js';
 import { ToolError } from '../tool-error.js';
 
 const MAX_TERM = 300;
@@ -165,20 +167,63 @@ function additionProblem(change: Change, isOwner: boolean): string | undefined {
     : 'a new term needs a translation, a note or a place in fixed';
 }
 
-/** What a change makes different about a stored term, if anything. */
-function patchFor(stored: GlossaryTerm, change: Change): Partial<GlossaryTerm> | undefined {
-  const translations = Object.fromEntries(
-    Object.entries(change.translations).filter(
-      ([language, text]) => text !== stored.translations[language],
-    ),
+/**
+ * What a change makes different about a stored term, if anything. What it would
+ * replace without the agent having read it stays and is refused.
+ */
+function patchFor(
+  stored: GlossaryTerm,
+  { source, translations, constant, notes }: Change,
+  known: Knowledge,
+  refused: Refusal[],
+): Partial<GlossaryTerm> | undefined {
+  const isNew = (part: string, text: string, before = '') => {
+    if (text === before) return false;
+    if (known.has(stored.id, part, before)) return true;
+    refused.push([source, `${part}: has something already that you haven't read`]);
+    return false;
+  };
+  const changed = Object.entries(translations).filter(([language, text]) =>
+    isNew(language, text, stored.translations[language]),
   );
   const patch = {
-    ...(Object.keys(translations).length > 0 && { translations }),
-    ...(change.constant && !stored.constant && { constant: true }),
-    ...(change.notes !== undefined &&
-      change.notes !== (stored.notes ?? '') && { notes: change.notes }),
+    ...(changed.length > 0 && { translations: Object.fromEntries(changed) }),
+    ...(constant && !stored.constant && { constant }),
+    ...(notes !== undefined && isNew('note', notes, stored.notes) && { notes }),
   };
   return Object.keys(patch).length > 0 ? patch : undefined;
+}
+
+/**
+ * By person and glossary: the state their agents left it in, and when somebody
+ * else last changed it before that. Lost on a restart, then there is one more backup.
+ */
+const lastChanges = new Map<string, { updatedAt: number; byOthers: number }>();
+const MAX_REMEMBERED = 1_000;
+
+/** Backs up and changes terms in one go, so a backup has everything that others wrote. */
+async function changeTerms(
+  glossary: Glossary,
+  changes: GlossaryTermChanges,
+  { agent, project, backUp }: ProjectScope,
+): Promise<GlossaryTerm[]> {
+  const key = `${agent.userId}:${project.id}:${glossary.id}`;
+  const last = lastChanges.get(key);
+  const byOthers = last?.updatedAt === glossary.updatedAt ? last.byOthers : glossary.updatedAt;
+  const onlyAdds = changes.update.size + changes.remove.length === 0;
+  await backUp(onlyAdds ? 0 : byOthers);
+
+  const store = getGlossaryStore();
+  const outcome = await store.changeTerms(project.id, glossary.id, changes, glossary.updatedAt);
+  if (!outcome) {
+    throw new ToolError(
+      'Somebody changed the glossary just now. Nothing was saved. Send the same call again.',
+    );
+  }
+  lastChanges.delete(key);
+  lastChanges.set(key, { updatedAt: outcome.updatedAt, byOthers });
+  if (lastChanges.size > MAX_REMEMBERED) lastChanges.delete(lastChanges.keys().next().value!);
+  return outcome.saved;
 }
 
 async function countStringsWith(projectId: string, terms: readonly GlossaryTerm[]) {
@@ -191,7 +236,7 @@ export const saveGlossaryTerms = defineProjectTool({
   name: 'save_glossary_terms',
   title: 'Save glossary terms',
   description:
-    'Adds, changes or deletes terms of the project’s own glossary, so every translation uses the same words. Terms are matched by their source. For names that stay the same in every language use fixed. Official glossaries can’t be changed.',
+    'Adds, changes or deletes terms of the project’s own glossary, so every translation uses the same words. Terms are matched by their source. For names that stay the same in every language use fixed. A translation or note that is there already is only replaced if you have read it. Official glossaries can’t be changed.',
   permission: 'context',
   effect: 'delete',
   heavy: true,
@@ -210,16 +255,12 @@ export const saveGlossaryTerms = defineProjectTool({
     rows: rowsInput(
       '[["term","translation in the 1st language","in the 2nd"], …]. "" leaves a translation as it is',
     ).optional(),
-    fixed: z
-      .array(z.string().max(MAX_TERM))
-      .max(300)
-      .default([])
-      .describe('Terms that are fixed names'),
+    fixed: z.array(textInput(MAX_TERM)).max(300).default([]).describe('Terms that are fixed names'),
     notes: rowsInput('[["term","what it means"], …]').optional(),
     delete: z.array(z.string().max(MAX_TERM)).max(300).default([]).describe('Terms to delete'),
   },
   async run({ glossary: wanted, languages, rows, fixed, notes, delete: toDelete }, scope) {
-    const { project, access, backUp } = scope;
+    const { project, access, known } = scope;
     const isOwner = can(access, { type: 'manage' });
     const writable = writableLanguages(project, access);
     const { columns, refused: refusedLanguages } = readLanguageColumns(
@@ -259,9 +300,10 @@ export const saveGlossaryTerms = defineProjectTool({
         else add.push(change);
         continue;
       }
-      const patch = patchFor(term, change);
+      const refusedBefore = refused.length;
+      const patch = patchFor(term, change, known, refused);
       if (!patch) {
-        unchanged += 1;
+        if (refused.length === refusedBefore) unchanged += 1;
         continue;
       }
       assertGlossaryTermEditAllowed(access, patch);
@@ -269,16 +311,19 @@ export const saveGlossaryTerms = defineProjectTool({
     }
 
     let saved: GlossaryTerm[] = [];
-    let deleted = 0;
     if (add.length + update.size + remove.length > 0) {
-      await backUp();
-      const store = getGlossaryStore();
-      glossary ??= await store.createGlossary(project.id, 'Default');
-      const outcome = await store.changeTerms(project.id, glossary.id, { add, update, remove });
-      const { gone } = outcome;
-      saved = outcome.saved;
-      deleted = remove.filter((id) => !gone.includes(id)).length;
-      for (const id of gone) refused.push([stored.get(id)!.source, 'no longer in this glossary']);
+      if (!glossary) {
+        await scope.backUp();
+        glossary = await getGlossaryStore().createGlossary(project.id, 'Default');
+      }
+      saved = await changeTerms(glossary, { add, update, remove }, scope);
+      for (const term of saved) {
+        const { translations = {}, notes = '' } = update.get(term.id) ?? term;
+        for (const [language, text] of Object.entries(translations)) {
+          known.wrote(term.id, language, text);
+        }
+        known.wrote(term.id, 'note', notes);
+      }
       glossarySyncService.syncProject(project.id);
       await glossarySyncService.awaitSync(project.id);
     }
@@ -288,7 +333,7 @@ export const saveGlossaryTerms = defineProjectTool({
       ...(add.length > 0 && { added: add.length }),
       ...(changed > 0 && { changed }),
       ...(unchanged > 0 && { unchanged }),
-      ...(deleted > 0 && { deleted }),
+      ...(remove.length > 0 && { deleted: remove.length }),
       ...(saved.length > 0 && { strings_with_terms: await countStringsWith(project.id, saved) }),
       ...(saved.length > 0 &&
         glossary?.enabled === false && {

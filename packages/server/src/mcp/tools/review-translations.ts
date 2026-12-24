@@ -11,10 +11,10 @@ import { translationEngine } from '../../modules/M9-translation-engine.js';
 import { getStringStore } from '../../storage/registry.js';
 import { EntryNotFoundError } from '../../types/errors.js';
 import { readNamedRows, refusedPart, type Refusal } from '../inputs.js';
-import { AGENT_NOTE, AGENT_REPORT } from '../issues.js';
+import { AGENT_REPORT, issuesToFix } from '../issues.js';
+import { knownProblems, knownText, problemsIn, type Knowledge } from '../knowledge.js';
 import { pickLanguages, writableLanguages } from '../languages.js';
 import { readCell, rowsInput } from '../rows.js';
-import { wasShown } from '../shown-texts.js';
 import { findStrings, readReference, refersTo } from '../string-ids.js';
 import { defineProjectTool, type ProjectScope } from '../tool.js';
 import { ToolError } from '../tool-error.js';
@@ -116,29 +116,47 @@ async function readWishes(
   return { wishes, refused };
 }
 
-/** Why an agent may not approve a text, however good it is. */
-function approvalProblem(record: TranslationRecord, wasRead: boolean): string | undefined {
-  if (record.status === 'reviewed') return 'already approved';
-  if (record.status !== 'translated') return `marked as ${record.status}, a person has to decide`;
-  if (record.moduleId === AGENT_MODULE_ID) return 'written by an agent, a person has to approve it';
-  if (FROM_GLOSSARY.has(record.moduleId)) {
-    return 'filled in from the glossary, a person has to approve it';
+/** Whether the agent knows a text as it is stored now. One that is gone can't be judged. */
+function knowsText(
+  known: Knowledge,
+  id: string,
+  language: string,
+  record: TranslationRecord | undefined,
+): boolean {
+  const text = knownText(record);
+  return text !== '' && known.has(id, language, text);
+}
+
+/**
+ * Why an agent can't judge a text: it doesn't know the text, or what was found
+ * in it, as they are stored now.
+ */
+function unread(known: Knowledge, entry: StringEntry, language: string): string | undefined {
+  if (!knowsText(known, entry.id, language, entry.translations[language])) {
+    return 'not read yet, or changed since. Read it as it is now first';
   }
-  if (!wasRead) return 'not read yet, or changed since. Read it as it is now, then approve it';
-  return undefined;
+  return known.has(entry.id, problemsIn(language), knownProblems(entry, language))
+    ? undefined
+    : "has a problem you haven't read yet. Read it as it is now first";
+}
+
+/** Why an agent may not approve a text, however good it is. */
+function approvalProblem({ status, moduleId }: TranslationRecord): string | undefined {
+  if (status === 'reviewed') return 'already approved';
+  if (status !== 'translated') return `marked as ${status}, a person has to decide`;
+  if (moduleId === AGENT_MODULE_ID) return 'written by an agent, a person has to approve it';
+  return FROM_GLOSSARY.has(moduleId)
+    ? 'filled in from the glossary, a person has to approve it'
+    : undefined;
 }
 
 /** Approves what this key may approve and returns how many texts that were. */
 async function approve(
   wishes: readonly Wish[],
-  { scope: { agent, project, backUp }, language, refused }: Task,
+  { scope: { agent, project, known, backUp }, language, refused }: Task,
 ): Promise<number> {
-  const problemWith = (entryId: string, record: TranslationRecord) => {
-    const place = { keyId: agent.keyId, projectId: project.id, entryId, language };
-    return approvalProblem(record, wasShown(place, record));
-  };
   const open = wishes.filter(({ reference, entry, record }) => {
-    const problem = problemWith(entry.id, record);
+    const problem = approvalProblem(record) ?? unread(known, entry, language);
     if (problem) refused.push([reference, problem]);
     return !problem;
   });
@@ -152,7 +170,8 @@ async function approve(
     remember: agent.projectIds === null,
     // Others may save meanwhile, so each text is judged again as it is stored by then.
     onlyIf({ entryId }, current) {
-      if (problemWith(entryId, current)) return false;
+      if (approvalProblem(current) || !knowsText(known, entryId, language, current)) return false;
+      known.wrote(entryId, language, knownText({ ...current, status: 'reviewed' }));
       approved.add(entryId);
       return true;
     },
@@ -164,27 +183,29 @@ async function approve(
 }
 
 /**
- * Changes the check result a text has by now and returns its string. Refuses it
- * when the string was deleted or `change` finds nothing left to do.
+ * Changes the check result of a text and returns its string. Refuses it when
+ * the string was deleted, or is not as the agent has read it any more.
  */
 async function changeResult(
-  { reference, entry }: Wish,
-  { scope, language, refused }: Task,
+  { reference, entry: { id } }: Wish,
+  { scope: { project, known }, language, refused }: Task,
   change: (current: LQAResult | undefined) => LQAResult | undefined,
 ): Promise<StringEntry | undefined> {
-  let isChanged = false;
+  let isAsRead = false;
   try {
     const stored = await getStringStore().mutateLqaResult(
-      scope.project.id,
-      entry.id,
+      project.id,
+      id,
       language,
-      (current) => {
-        const next = change(current);
-        isChanged = next !== undefined;
-        return next;
+      (result, current) => {
+        isAsRead = unread(known, current, language) === undefined;
+        return isAsRead ? change(result) : undefined;
       },
     );
-    if (isChanged) return stored;
+    if (isAsRead) {
+      known.wrote(id, problemsIn(language), knownProblems(stored, language));
+      return stored;
+    }
     refused.push([reference, CHANGED]);
   } catch (error) {
     if (!(error instanceof EntryNotFoundError)) throw error;
@@ -223,40 +244,32 @@ async function report(
   return { reported, stillApproved };
 }
 
-/** Remarks for the reviewer stay open: agents aren't shown them, so they can't mean them. */
-const isOpenWarning = (issue: LQAIssue) =>
-  !issue.ignored && !isBlockingIssue(issue) && issue.type !== AGENT_NOTE;
-
-/** Marks those of these warnings as ignored that are still open, if there are any. */
-function withoutWarnings(
-  result: LQAResult | undefined,
-  warnings: readonly LQAIssue[],
-): LQAResult | undefined {
-  // Issues have no id of their own: type and detail together name one.
-  const isMeant = (issue: LQAIssue) =>
-    isOpenWarning(issue) &&
-    warnings.some(({ type, detail }) => type === issue.type && detail === issue.detail);
-  if (!result?.issues.some(isMeant)) return undefined;
-  return {
-    ...result,
-    issues: result.issues.map((issue) => (isMeant(issue) ? { ...issue, ignored: true } : issue)),
-  };
+/** Marks the warnings as ignored that agents are shown. The others stay open. */
+function withoutWarnings(result: LQAResult | undefined): LQAResult | undefined {
+  const shown = new Set(issuesToFix(result?.issues));
+  return (
+    result && {
+      ...result,
+      issues: result.issues.map((issue) =>
+        shown.has(issue) && !isBlockingIssue(issue) ? { ...issue, ignored: true } : issue,
+      ),
+    }
+  );
 }
 
-/** Marks the warnings that were read as no problem and returns at how many texts. */
+/** Marks the warnings as no problem and returns at how many texts. */
 async function dismiss(wishes: readonly Wish[], task: Task): Promise<number> {
   let dismissed = 0;
   for (const wish of wishes) {
-    const issues = wish.entry.lqaResults[task.language]?.issues ?? [];
-    const warnings = issues.filter(isOpenWarning);
-    if (issues.some(isBlockingIssue)) {
+    const issues = issuesToFix(wish.entry.lqaResults[task.language]?.issues);
+    const errors = issues.filter(isBlockingIssue);
+    const hasWarnings = issues.length > errors.length;
+    if (errors.length > 0) {
       task.refused.push([wish.reference, "has an error that can't be dismissed"]);
-    } else if (warnings.length === 0) {
+    } else if (!hasWarnings) {
       task.refused.push([wish.reference, 'has no open warning']);
     }
-    if (warnings.length === 0) continue;
-    const stored = await changeResult(wish, task, (current) => withoutWarnings(current, warnings));
-    if (stored) dismissed += 1;
+    if (hasWarnings && (await changeResult(wish, task, withoutWarnings))) dismissed += 1;
   }
   return dismissed;
 }
@@ -281,9 +294,14 @@ export const reviewTranslations = defineProjectTool({
     const { wishes, refused } = await readWishes(scope.project.id, language, lists);
     const task = { scope, language, refused };
     const wishesTo = (action: Wish['action']) => wishes.filter((wish) => wish.action === action);
+    const isRead = ({ reference, entry }: Wish) => {
+      const problem = unread(scope.known, entry, language);
+      if (problem) refused.push([reference, problem]);
+      return !problem;
+    };
     const approved = await approve(wishesTo('approve'), task);
-    const { reported, stillApproved } = await report(wishesTo('report'), task);
-    const dismissed = await dismiss(wishesTo('dismiss'), task);
+    const { reported, stillApproved } = await report(wishesTo('report').filter(isRead), task);
+    const dismissed = await dismiss(wishesTo('dismiss').filter(isRead), task);
     return {
       approved,
       ...(reported > 0 && { reported }),

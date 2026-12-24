@@ -5,14 +5,13 @@ import {
   type GlossaryTerm,
   type LQAIssue,
   type StringEntry,
+  type TagNode,
 } from '@zercade-dev/narn-shared';
+import { parse } from '../modules/M14-tag-parser.js';
 import {
-  maskApprovedForMemory,
-  maskDiagnosticsToIssues,
   maskText,
   restoreEdgeWhitespace,
   restoreText,
-  verifyMaskedTranslation,
   type MaskOptions,
 } from '../modules/M17-translation-masker.js';
 
@@ -56,12 +55,69 @@ const tagsOf = ({ tags }: Plan): Map<number, string> =>
     ]),
   );
 
+/** The tags of a text whose other half is missing. */
+function strayTags(nodes: readonly TagNode[]): string[] {
+  return nodes.flatMap(({ type, content, children = [] }) => {
+    if (type !== 'error') return strayTags(children);
+    return `${content} without ${content.startsWith('</') ? 'its opening' : 'its closing'} tag`;
+  });
+}
+
 /** The tags, variables and escapes of a text, as written there. */
-function markupOf(plan: Plan): string[] {
+function markupOf(text: string, plan: Plan): string[] {
   return [
     ...Array.from(plan.vars.values(), (slot) => slot.original),
     ...tagsOf(plan).values(),
+    ...strayTags(parse(text)),
     ...Array.from(plan.escapes.values(), (slot) => slot.original),
+  ];
+}
+
+interface TagPair {
+  tag: string;
+  /** The tag and the markup between it and its other half, in no order. */
+  contents: string;
+  hasText: boolean;
+}
+
+function pairsOf(plan: Plan): TagPair[] {
+  const tags = tagsOf(plan);
+  const asWritten = (token: string): string => {
+    const [, slash, kind, digits] = /^\{(\/?)([tve]):(\d+)\}$/.exec(token)!;
+    const id = Number(digits);
+    if (kind === 't') return `${slash}${tags.get(id)}`;
+    return (kind === 'v' ? plan.vars : plan.escapes).get(id)!.original;
+  };
+  return Array.from(plan.tags, ([id, { enclosed, enclosedHasText }]) => {
+    const tag = tags.get(id)!;
+    const markup = Object.entries(enclosed).flatMap(([token, count]) =>
+      Array<string>(count).fill(asWritten(token)),
+    );
+    return { tag, contents: JSON.stringify([tag, ...markup.sort()]), hasText: enclosedHasText };
+  });
+}
+
+/**
+ * Tags that enclose something else than in the source. Tags, variables and line
+ * breaks that look the same may change places: nobody can tell them apart.
+ */
+function pairIssues(source: Plan, translation: Plan): LQAIssue[] {
+  const wanted = pairsOf(source);
+  const found = pairsOf(translation);
+  const contentsOf = (pairs: readonly TagPair[]) => pairs.map(({ contents }) => contents);
+  const withText = (pairs: readonly TagPair[]) => contentsOf(pairs.filter((one) => one.hasText));
+
+  const shifted = surplus(contentsOf(wanted), contentsOf(found));
+  const emptied = surplus(withText(wanted), withText(found)).filter(
+    (one) => !shifted.includes(one),
+  );
+  const issue = (contents: string, problem: string): LQAIssue => {
+    const tag = wanted.find((one) => one.contents === contents)!.tag;
+    return { type: 'mask-mismatch', detail: `tag pair ${tag} ${problem}` };
+  };
+  return [
+    ...shifted.map((one) => issue(one, 'encloses different placeholders than in the source')),
+    ...emptied.map((one) => issue(one, 'lost its text content')),
   ];
 }
 
@@ -87,23 +143,13 @@ export interface MarkupCheck {
 /** Compares the tags, variables and escapes of a translation with its source. */
 export function checkMarkup(source: string, text: string, opts: MaskOptions): MarkupCheck {
   const { plan } = maskText(source, [], opts);
-  const wanted = markupOf(plan);
-  const found = markupOf(maskText(text, [], opts).plan);
+  const { plan: textPlan } = maskText(text, [], opts);
+  const wanted = markupOf(source, plan);
+  const found = markupOf(text, textPlan);
   const missing = surplus(wanted, found);
   const extra = surplus(found, wanted);
-  const underPlan = maskApprovedForMemory(source, text, [], opts);
-  const issues = underPlan
-    ? maskDiagnosticsToIssues(verifyMaskedTranslation(underPlan.maskedTranslation, plan))
-    : [];
-  // The numbers of the tags mean something only inside of NARN.
-  const tags = tagsOf(plan);
-  for (const issue of issues) {
-    issue.detail = issue.detail.replace(
-      /\{t:(\d+)\}/g,
-      (token, id) => tags.get(Number(id)) ?? token,
-    );
-  }
-  return { missing, extra, issues };
+  const isComplete = missing.length === 0 && extra.length === 0;
+  return { missing, extra, issues: isComplete ? pairIssues(plan, textPlan) : [] };
 }
 
 /** What a translation has lost and added, in words. Empty if its markup is complete. */
@@ -228,7 +274,7 @@ export function wrongScript(
   language: string,
   opts: MaskOptions,
 ): boolean {
-  if (text === source) return false;
+  if (text.toLowerCase() === source.toLowerCase()) return false;
   const expected = lettersOf(language);
   if (!expected) return false;
   const { masked } = maskText(text, [], opts);

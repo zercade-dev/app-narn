@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { gunzip, gzip } from 'node:zlib';
 import {
@@ -15,6 +16,7 @@ import {
 } from '../../services/import-pipeline.js';
 import { blockingIssues, checkMarkup, maskOptions, wrongScript } from '../check-text.js';
 import { createFileLink } from '../files.js';
+import { isStorable } from '../rows.js';
 import { table } from '../table.js';
 import { defineProjectTool, type ProjectScope } from '../tool.js';
 import { ToolError } from '../tool-error.js';
@@ -56,14 +58,19 @@ function whyEmpty(result: ImportPipelineResult, sourceLanguage: string): string 
   ].join(' ');
 }
 
+/** One short text for a list of strings, whatever their order. */
+const digestOf = (ids: readonly string[]) =>
+  createHash('sha256')
+    .update([...ids].sort().join('\n'))
+    .digest('base64url');
+
+/** With `remove_missing`: the {@link digestOf} the strings the agent has seen the number of. */
+type Removal = { shown: string } | undefined;
+
 /** Throws if a file has nothing to import or does what the agent may not do. */
-function refuseUnfit(
-  result: ImportPipelineResult,
-  scope: ProjectScope,
-  removeMissing: boolean,
-): void {
+function refuseUnfit(result: ImportPipelineResult, scope: ProjectScope, removal: Removal): void {
   const { permissions } = scope.agent;
-  const { withSource, filled, notes } = result.agent!;
+  const { withSource, filled, notes, missing } = result.agent!;
   if (withSource === 0) throw new ToolError(whyEmpty(result, scope.project.sourceLanguage));
   const translated = Object.keys(filled);
   if (translated.length > 0 && !permissions.has('translate')) {
@@ -76,16 +83,21 @@ function refuseUnfit(
       `The file has new notes (${notes}) and this key lacks the permission "context". Ask the person for a key that has it, or send the file without the column for notes.`,
     );
   }
-  if (removeMissing && result.malformedRows > 0) {
+  if (removal && result.malformedRows > 0) {
     throw new ToolError(
       `Nothing was imported. The file has broken_rows (${result.malformedRows}), so remove_missing would also remove strings that are in the file. ${BROKEN} Correct them and send the file again, or leave out remove_missing.`,
     );
   }
+  if (removal && digestOf(missing) !== removal.shown) {
+    throw new ToolError(
+      'Nothing was imported. Somebody has added or removed strings since you looked at the file, so remove_missing would remove others than those in missing_in_file. Send the file again and look at the new number.',
+    );
+  }
 }
 
-const agentImport = (scope: ProjectScope, removeMissing = false): AgentImport => ({
+const agentImport = (scope: ProjectScope, removal?: Removal): AgentImport => ({
   check: errorsIn,
-  approve: (planned) => refuseUnfit(planned, scope, removeMissing),
+  approve: (planned) => refuseUnfit(planned, scope, removal),
   backUp: () => scope.backUp(),
 });
 
@@ -105,7 +117,7 @@ function countsOf(result: ImportPipelineResult) {
   return {
     new: added,
     changed: result.diff.changed,
-    missing_in_file: missing,
+    missing_in_file: missing.length,
     ...withoutEmpty({
       updates: updated,
       notes,
@@ -122,12 +134,21 @@ function countsOf(result: ImportPipelineResult) {
   };
 }
 
+const isBroken = () =>
+  new ToolError('The file has broken characters. Save it as UTF-8 and send it again.');
+
+function decode(file: Buffer): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(file);
+  } catch {
+    throw isBroken();
+  }
+}
+
 /** Shows what a file would change. Nothing is imported before the agent has seen that. */
 async function showFile(csv: string, scope: ProjectScope) {
   const { project } = scope;
-  if (csv.includes('\0')) {
-    throw new ToolError('The file contains NUL characters. Save it as UTF-8 and send it again.');
-  }
+  if (!isStorable(csv)) throw isBroken();
   const { headers } = parseGameCSV(csv, { maxRows: 1 });
   // Without this column every row would become a string that has no source text.
   if (![...buildCsvColumnMap(headers).colToCode.values()].includes(project.sourceLanguage)) {
@@ -144,7 +165,7 @@ async function showFile(csv: string, scope: ProjectScope) {
     'Nothing has changed yet. To import the file, call import_strings with apply set to this id within 10 minutes.',
     result.malformedRows > 0
       ? `broken_rows are left out and their strings count as missing, so remove_missing is refused. ${BROKEN}`
-      : missing > 0 &&
+      : missing.length > 0 &&
         'Strings missing in the file stay in the project. Add remove_missing only if the person wants them gone.',
     updated > 0 && 'updates counts strings that get the place or "Need translation?" of the file.',
     Object.keys(kept).length > 0 &&
@@ -165,27 +186,27 @@ async function showFile(csv: string, scope: ProjectScope) {
         problem: ({ issues }) => cut(issues.map(({ detail }) => detail).join('; ')),
       }),
     }),
-    apply: keepFile(await zip(csv), scope),
+    apply: keepFile({ packed: await zip(csv), missing: digestOf(missing) }, scope),
     note: note.filter(Boolean).join(' '),
   };
 }
 
 async function importFile(id: string, removeMissing: boolean, scope: ProjectScope) {
-  const packed = waitingFile(id, scope);
-  if (!packed) {
+  const file = waitingFile(id, scope);
+  if (!file) {
     throw new ToolError(
       'No file is waiting under this id. A file waits 10 minutes, for one import and until the next one is shown. Only the last 3 files of a person wait. Send the file again.',
     );
   }
-  const csv = (await unzip(packed)).toString();
+  const csv = (await unzip(file.packed)).toString();
   const result = await runImportPipeline(scope.project.id, csv, {
     mode: removeMissing ? 'full-replace' : 'add-only',
-    agent: agentImport(scope, removeMissing),
+    agent: agentImport(scope, removeMissing ? { shown: file.missing } : undefined),
   });
   forgetFile(id);
   return {
     ...countsOf(result),
-    ...(removeMissing && { removed: result.agent!.missing }),
+    ...(removeMissing && { removed: result.agent!.missing.length }),
     backup: result.agent!.backup,
   };
 }
@@ -200,7 +221,11 @@ export const importStrings = defineProjectTool({
   heavy: true,
   needs: 'manage',
   input: {
-    csv: z.string().max(200_000).optional().describe('Content of the file'),
+    csv: z
+      .string()
+      .max(200_000)
+      .optional()
+      .describe('Content of the file. Quotes inside a cell are written once, not doubled'),
     apply: z.string().max(100).optional().describe('Id from the first call'),
     remove_missing: z
       .boolean()
@@ -222,7 +247,11 @@ export const importStrings = defineProjectTool({
     }
     if (apply) return importFile(apply, remove_missing, scope);
     if (csv) return showFile(csv, scope);
-    const link = createFileLink(scope, { method: 'PUT', needs: 'manage', receive: showFile });
+    const link = createFileLink(scope, {
+      method: 'PUT',
+      needs: 'manage',
+      receive: (file, now) => showFile(decode(file), now),
+    });
     return {
       command: `curl -sS -T FILE '${link}'`,
       note: 'Put the path of the file in place of FILE. The link works for 10 minutes and one file. The answer shows what would change, nothing is imported yet.',

@@ -2,8 +2,8 @@ import { projectTargetLanguages, type StringEntry } from '@zercade-dev/narn-shar
 import { z } from 'zod';
 import { getStringStore } from '../../storage/registry.js';
 import { refusedPart } from '../inputs.js';
+import { rememberString } from '../knowledge.js';
 import { loadStrings, shownLanguages } from '../languages.js';
-import { rememberShown } from '../shown-texts.js';
 import { columnOf, contextColumns, cut, isByPerson, textColumns } from '../string-columns.js';
 import { findStrings, idNamer, positionAfter, readReference, refersTo } from '../string-ids.js';
 import { table } from '../table.js';
@@ -33,7 +33,7 @@ function showRows(
   rows: readonly Row[],
   languages: readonly string[],
   maxText: number,
-  { project, agent }: ProjectScope,
+  { project, known }: ProjectScope,
 ) {
   const targets = projectTargetLanguages(project);
   const columns: Record<string, (row: Row) => unknown> = {
@@ -56,15 +56,13 @@ function showRows(
   });
   const page = end === -1 ? rows : rows.slice(0, end);
 
-  // An agent may only replace or approve a person's text that it has read in
-  // full, together with the source.
-  for (const { id, sourceText, translations } of page) {
-    if (sourceText.length > maxText) continue;
-    for (const language of languages) {
-      const record = translations[language];
-      if (!record?.text || record.text.length > maxText) continue;
-      rememberShown({ keyId: agent.keyId, projectId: project.id, entryId: id, language }, record);
-    }
+  for (const entry of page) {
+    const isUncut = (text = '') => text.length <= maxText;
+    // Nobody knows a translation without having read all of its source.
+    const texts = languages.filter(
+      (l) => isUncut(entry.sourceText) && isUncut(entry.translations[l]?.text),
+    );
+    rememberString(known, entry, { texts, problems: languages });
   }
   return {
     page,

@@ -8,9 +8,10 @@ import {
 import { z } from 'zod';
 import { isExcludedFromTranslation } from '../../modules/M9/engine-helpers.js';
 import { needsTranslation } from '../../modules/trivial-matchers.js';
-import { freeAnswer, keepForNextSave } from '../free-answers.js';
+import { takeTurns } from '../../utils/take-turns.js';
+import { freeAnswer, keepForNextSave, MAX_FILLED } from '../free-answers.js';
+import { rememberString, type Knowledge } from '../knowledge.js';
 import { loadStrings, pickLanguages, writableLanguages } from '../languages.js';
-import { rememberShown } from '../shown-texts.js';
 import { nearlySame, sharingRareWords } from '../similar.js';
 import { columnOf, contextColumns, isByPerson, textColumns } from '../string-columns.js';
 import { idNamer, positionAfter } from '../string-ids.js';
@@ -63,7 +64,9 @@ async function findFreeGaps(
   terms: TermLookup,
 ): Promise<Map<string, string[]>> {
   const gaps = new Map<string, string[]>();
+  const letOthers = takeTurns();
   for (const entry of entries) {
+    await letOthers();
     const free: string[] = [];
     for (const language of languages) {
       if (!needsTranslation(entry, language, false)) continue;
@@ -110,31 +113,52 @@ function fillPage(
   return page;
 }
 
+interface TermRow {
+  term: GlossaryTerm;
+  /** What is shown for a language, and the term it comes from: several glossaries can have one. */
+  texts: Map<string, { text: string; from: GlossaryTerm }>;
+  uses: number;
+}
+
 /** The glossary terms that occur on a page, one row for all languages. */
-async function termsOnPage(page: readonly Work[], languages: readonly string[], terms: TermLookup) {
-  const found = new Map<string, { term: GlossaryTerm; texts: Map<string, string>; uses: number }>();
+async function termsOnPage(
+  page: readonly Work[],
+  languages: readonly string[],
+  terms: TermLookup,
+  known: Knowledge,
+) {
+  const found = new Map<string, TermRow>();
   for (const { entry } of page) {
     const seen = new Set<string>();
     for (const language of languages) {
       for (const term of termsIn(entry.sourceText, await terms.all(entry, language))) {
         const key = term.source.toLowerCase();
-        const row = found.get(key) ?? { term, texts: new Map<string, string>(), uses: 0 };
+        const row = found.get(key) ?? { term, texts: new Map(), uses: 0 };
         found.set(key, row);
         if (!seen.has(key)) row.uses += 1;
         seen.add(key);
         const text = term.translations[language] || (term.constant ? term.source : '');
-        if (!row.texts.get(language)) row.texts.set(language, text);
+        if (!row.texts.get(language)?.text) row.texts.set(language, { text, from: term });
       }
     }
   }
   const rows = [...found.values()].sort((a, b) => b.uses - a.uses);
+  const shown = rows.slice(0, MAX_TERMS);
+  // Nobody can change the others, so there is no need to remember them.
+  const own = await terms.ownIds();
+  for (const { term, texts } of shown) {
+    if (own.has(term.id)) known.read(term.id, 'note', term.notes ?? '');
+    for (const [language, { from }] of texts) {
+      if (own.has(from.id)) known.read(from.id, language, from.translations[language] ?? '');
+    }
+  }
   return {
-    terms: table(rows.slice(0, MAX_TERMS), {
+    terms: table(shown, {
       term: ({ term }) => term.source,
       ...Object.fromEntries(
         languages.map((language) => [
           columnOf(language),
-          (row: (typeof rows)[0]) => row.texts.get(language),
+          (row: TermRow) => row.texts.get(language)?.text,
         ]),
       ),
       fixed_name: ({ term }) => (term.constant ? 'yes' : ''),
@@ -199,7 +223,7 @@ export const getWork = defineProjectTool({
       .describe('"2/4" for the second of four agents that work side by side'),
   },
   async run({ languages: wanted, filter, category, collection, limit, after, part }, scope) {
-    const { project, access, agent } = scope;
+    const { project, access, agent, known } = scope;
     const languages = pickLanguages(project, wanted);
     const writable = writableLanguages(project, access);
     const closed = languages.filter((language) => !writable.includes(language));
@@ -215,7 +239,8 @@ export const getWork = defineProjectTool({
     const terms = termLookup(project);
     const fillsGaps = filter === 'missing' || filter === 'all';
     const free = fillsGaps ? await findFreeGaps(project, live, languages, terms) : new Map();
-    keepForNextSave(agent.keyId, project.id, free);
+    const mayTranslate = agent.permissions.has('translate');
+    if (mayTranslate) keepForNextSave(agent.keyId, project.id, free);
 
     const start = positionAfter(entries, after);
     const isMine = readPart(part);
@@ -226,7 +251,9 @@ export const getWork = defineProjectTool({
       ),
     );
     const open: Omit<Work, 'was'>[] = [];
+    const letOthers = takeTurns();
     for (const [index, entry] of entries.entries()) {
+      await letOthers();
       if (index < start || !isMine(index) || isExcludedFromTranslation(entry)) continue;
       if (!inCategory(entry) || (collection && entryCollection(entry) !== collection)) continue;
       const automatic = free.get(entry.id) ?? [];
@@ -242,18 +269,14 @@ export const getWork = defineProjectTool({
       }
     };
     const page = fillPage(withRemoved(), shown, limit, filter === 'missing' || filter === 'issues');
-    for (const { entry } of page) {
-      for (const language of shown) {
-        const record = entry.translations[language];
-        const place = { keyId: agent.keyId, projectId: project.id, entryId: entry.id, language };
-        if (record?.text) rememberShown(place, record);
-      }
+    for (const { entry, todo } of page) {
+      rememberString(known, entry, { texts: shown, problems: todo });
     }
 
     const nameOf = idNamer(entries.map((entry) => entry.id));
     const left = open.length - page.length;
     const auto = [...free.values()].reduce((sum, gaps) => sum + gaps.length, 0);
-    const { terms: termTable, leftOut } = await termsOnPage(page, languages, terms);
+    const { terms: termTable, leftOut } = await termsOnPage(page, languages, terms, known);
     const examples = reworks ? [] : examplesFor(page, live, languages);
     const isLong = page.some(({ entry }) => entry.sourceText.length > LONG_SOURCE);
     const ofEntry = (read: (entry: StringEntry) => unknown) => (one: Work) => read(one.entry);
@@ -262,12 +285,7 @@ export const getWork = defineProjectTool({
       left,
       ...(left > 0 && { next: nameOf(page.at(-1)!.entry.id) }),
       ...(auto > 0 && { auto }),
-      ...(page.length === 0 && {
-        note:
-          auto > 0
-            ? `Nothing left to write. Call save_translations with an empty list of rows and NARN fills in the last ${auto} texts by itself.`
-            : 'Nothing to do here.',
-      }),
+      ...(page.length === 0 && { note: whatIsLeft(auto, mayTranslate) }),
       ...(isLong && { limits: limitsOf(languages) }),
       ...(termTable.rows.length > 0 && { terms: termTable }),
       ...(leftOut > 0 && { more_terms: `${leftOut} more, see get_glossary` }),
@@ -287,9 +305,7 @@ export const getWork = defineProjectTool({
               ),
             ),
             issues: ({ entry, todo }) =>
-              reworks
-                ? todo.flatMap((l) => troubleWith(entry, l).map((detail) => `${l}: ${detail}`))
-                : '',
+              todo.flatMap((l) => troubleWith(entry, l).map((detail) => `${l}: ${detail}`)),
             by_person: ofEntry((entry) => shown.filter((l) => isByPerson(entry.translations[l]))),
             was: ({ was }) =>
               was && [was.sourceText, ...languages.map((l) => was.translations[l]?.text ?? '')],
@@ -300,6 +316,16 @@ export const getWork = defineProjectTool({
     };
   },
 });
+
+/** What an agent reads when there is no string for it, only texts that NARN fills in. */
+function whatIsLeft(auto: number, mayTranslate: boolean): string {
+  if (auto === 0) return 'Nothing to do here.';
+  if (!mayTranslate) {
+    return `Nothing left to write. NARN fills in the last ${auto} texts by itself when a key that may translate saves something.`;
+  }
+  const some = auto > MAX_FILLED ? `${MAX_FILLED} of the last ${auto}` : `the last ${auto}`;
+  return `Nothing left to write. Call save_translations with an empty list of rows and NARN fills in ${some} texts by itself.`;
+}
 
 function limitsOf(languages: readonly string[]): Record<string, string> {
   const limits = languages.flatMap((language) => {

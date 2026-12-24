@@ -14,10 +14,12 @@ import { defineProjectTool } from '../tool.js';
 const TOKENS_TO_READ = 8_000;
 /** Quotes, commas and the mark of a fixed name, on top of the texts of a term. */
 const TOKENS_AROUND = 10;
+/** The longest source the app takes for a term. */
+const MAX_SOURCE = 20_000;
 
 interface Row {
-  /** The name of the glossary the term is from. */
-  glossary: string;
+  /** The glossary the term is from. */
+  glossary: GlossarySummary;
   term: GlossaryTerm;
 }
 
@@ -30,9 +32,9 @@ async function glossariesInUse(projectId: string): Promise<GlossarySummary[]> {
 
 async function termsOf(project: Project, glossaries: readonly GlossarySummary[]): Promise<Row[]> {
   const all = await Promise.all(
-    glossaries.map(async ({ id, name }) => {
-      const terms = await usableTerms(project, id);
-      return terms.map((term) => ({ glossary: name, term }));
+    glossaries.map(async (glossary) => {
+      const terms = await usableTerms(project, glossary.id);
+      return terms.map((term) => ({ glossary, term }));
     }),
   );
   return all.flat();
@@ -91,9 +93,9 @@ export const getGlossary = defineProjectTool({
       .describe('Translations to show. All of them if the project has 3 or fewer'),
     suggest: z.boolean().default(false),
     limit: z.number().int().min(1).max(300).default(100),
-    after: z.string().max(300).optional().describe('next from the last answer'),
+    after: z.string().max(MAX_SOURCE).optional().describe('next from the last answer'),
   },
-  async run({ glossary, query = '', languages, suggest, limit, after }, { project }) {
+  async run({ glossary, query = '', languages, suggest, limit, after }, { project, known }) {
     if (suggest) return suggestTerms(project);
 
     const shown = shownLanguages(project, languages);
@@ -112,7 +114,13 @@ export const getGlossary = defineProjectTool({
     const rest =
       after === undefined ? found : found.filter(({ term }) => inOrder(term.source, after) > 0);
     const page = fillPage(rest, shown, limit);
-    const hasSeveral = new Set(found.map((row) => row.glossary)).size > 1;
+    const hasSeveral = new Set(found.map((row) => row.glossary.name)).size > 1;
+    for (const { term } of page.filter((row) => !row.glossary.readOnly)) {
+      known.read(term.id, 'note', term.notes ?? '');
+      for (const language of shown) {
+        known.read(term.id, language, term.translations[language] ?? '');
+      }
+    }
 
     return {
       found: found.length,
@@ -125,7 +133,7 @@ export const getGlossary = defineProjectTool({
         terms: table(
           page,
           {
-            glossary: (row) => (hasSeveral ? row.glossary : ''),
+            glossary: (row) => (hasSeveral ? row.glossary.name : ''),
             term: ({ term }) => term.source,
             ...Object.fromEntries(
               shown.map((language) => [

@@ -25,9 +25,22 @@ export function readRows(name: string, value: unknown): unknown[] {
   return rows;
 }
 
+/** Whether a text can be stored: the database takes no NUL and no half of an emoji. */
+export const isStorable = (text: string): boolean =>
+  !text.includes('\0') && !/\p{Surrogate}/u.test(text);
+
+/** Why {@link readCell} returns nothing. */
+export const NOT_A_TEXT = 'not a text, or it has a broken character';
+
 /** A cell as text: `null` and nothing become "", numbers their digits. */
 export function readCell(value: unknown): string | undefined {
   if (value === null || value === undefined) return '';
-  if (typeof value === 'string') return value;
+  if (typeof value === 'string') return isStorable(value) ? value : undefined;
   return typeof value === 'number' || typeof value === 'boolean' ? String(value) : undefined;
 }
+
+/** An argument that is stored as text. */
+export const textInput = (max: number) =>
+  z.string().max(max).refine(isStorable, { error: 'has a broken character' });
+
+export const projectNameInput = textInput(128).trim().min(1);

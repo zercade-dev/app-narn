@@ -1,8 +1,7 @@
 import { z } from 'zod';
-import type { ProjectScope } from '../tool.js';
-import { listPart, refusedPart } from '../inputs.js';
+import { listPart, readLanguageColumns, refusedPart } from '../inputs.js';
 import { findLanguage, writableLanguages } from '../languages.js';
-import { readCell, readRows, rowsInput } from '../rows.js';
+import { NOT_A_TEXT, readCell, readRows, rowsInput } from '../rows.js';
 import { fillFreeAnswers, saveAgentTexts, type AgentText } from '../save-texts.js';
 import { findStrings, readReference } from '../string-ids.js';
 import { defineProjectTool } from '../tool.js';
@@ -17,19 +16,6 @@ const MAX_TEXT = 5_000;
 
 /** Id, language and reason. The language is empty when the whole row is meant. */
 type Refusal = [reference: string, language: string, reason: string];
-
-/** Why each asked language can't be saved, or how the project spells it. */
-function readLanguages(wanted: readonly string[], { project, access }: ProjectScope) {
-  const writable = writableLanguages(project, access);
-  const problems: [language: string, reason: string][] = [];
-  const columns = wanted.map((one) => {
-    const language = findLanguage(project, one);
-    if (language && writable.includes(language)) return language;
-    problems.push([one, language ? 'you may not write it' : 'not a target language here']);
-    return undefined;
-  });
-  return { columns, writable, problems };
-}
 
 export const saveTranslations = defineProjectTool({
   name: 'save_translations',
@@ -63,11 +49,13 @@ export const saveTranslations = defineProjectTool({
       ),
   },
   async run({ languages, rows: rawRows, notes: rawNotes, keep_failing, overwrite }, scope) {
-    const { project, agent } = scope;
+    const { project, access, agent } = scope;
     const rows = readRows('rows', rawRows);
     const notes = readRows('notes', rawNotes);
-    if (rows.length > MAX_ROWS) {
-      throw new ToolError(`At most ${MAX_ROWS} rows per call. Nothing was saved.`);
+    if (rows.length > MAX_ROWS || notes.length > MAX_ROWS) {
+      throw new ToolError(
+        `At most ${MAX_ROWS} rows and as many notes per call. Nothing was saved.`,
+      );
     }
     if (keep_failing && rows.length > MAX_FAILING_ROWS) {
       throw new ToolError(
@@ -75,7 +63,15 @@ export const saveTranslations = defineProjectTool({
       );
     }
 
-    const { columns, writable, problems } = readLanguages(languages, scope);
+    const writable = writableLanguages(project, access);
+    const { columns, refused: refusedLanguages } = readLanguageColumns(
+      project,
+      languages,
+      (language) => {
+        if (language === project.sourceLanguage) return 'not a target language here';
+        return writable.includes(language) ? undefined : 'you may not write it';
+      },
+    );
     const refused: Refusal[] = [];
     const cells = new Map<string, unknown[]>();
     for (const row of rows) {
@@ -103,21 +99,25 @@ export const saveTranslations = defineProjectTool({
       for (const [i, language] of columns.entries()) {
         const text = readCell(cells.get(reference)![i]);
         if (!language || text === '') continue;
-        if (text === undefined) refused.push([reference, language, 'not a text']);
+        if (text === undefined) refused.push([reference, language, NOT_A_TEXT]);
         else if (text.length > MAX_TEXT) {
           refused.push([reference, language, `longer than ${MAX_TEXT} characters`]);
         } else texts.push({ entry, language, text });
       }
     }
+    const keyOf = (id: string | undefined, language: string | undefined) => `${id} ${language}`;
+    const byKey = new Map(texts.map((one) => [keyOf(one.entry.id, one.language), one]));
     for (const row of notes) {
-      const [id, wanted, note] = (Array.isArray(row) ? row : [row]) as unknown[];
+      const [id, wanted, cell] = (Array.isArray(row) ? row : [row]) as unknown[];
       const reference = readReference(id);
       const language = findLanguage(project, readCell(wanted) ?? '');
-      const target = texts.find(
-        (one) => one.language === language && one.entry === entries.get(reference),
-      );
-      if (target) target.note = readCell(note)?.trim().slice(0, MAX_NOTE);
-      else refused.push([reference, language ?? '', 'the note belongs to no text in rows']);
+      const target = byKey.get(keyOf(entries.get(reference)?.id, language));
+      const note = readCell(cell)?.trim();
+      if (!target) {
+        refused.push([reference, language ?? '', 'the note belongs to no text in rows']);
+      } else if (note === undefined) {
+        refused.push([reference, language ?? '', `the note is ${NOT_A_TEXT}`]);
+      } else target.note = [...note].slice(0, MAX_NOTE).join('');
     }
 
     const outcome = await saveAgentTexts({
@@ -140,7 +140,7 @@ export const saveTranslations = defineProjectTool({
       saved: outcome.saved,
       ...(outcome.unchanged > 0 && { unchanged: outcome.unchanged }),
       ...(auto > 0 && { auto }),
-      ...(problems.length > 0 && { refused_languages: problems }),
+      ...(refusedLanguages.length > 0 && { refused_languages: refusedLanguages }),
       ...refusedPart(refused),
       ...listPart('check', check),
     };

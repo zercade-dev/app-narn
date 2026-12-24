@@ -15,7 +15,7 @@ const MAX_FILE = '25 MB';
 
 /** What a link does, and what both the key and the person must be allowed to do for it. */
 type Purpose =
-  | { method: 'PUT'; needs: 'manage'; receive(file: string, scope: ProjectScope): Promise<unknown> }
+  | { method: 'PUT'; needs: 'manage'; receive(file: Buffer, scope: ProjectScope): Promise<unknown> }
   | {
       method: 'GET';
       needs: 'read';
@@ -78,7 +78,7 @@ async function currentAgent({ agent, projectId, needs }: FileLink): Promise<Agen
 }
 
 /** Reads the file of a request into its body. A packed one could be far bigger than it looks. */
-const readFile = promisify(express.text({ type: () => true, limit: MAX_FILE, inflate: false }));
+const readFile = promisify(express.raw({ type: () => true, limit: MAX_FILE, inflate: false }));
 
 /**
  * Does what a link is for once the person's other heavy work is done. Until then
@@ -100,7 +100,7 @@ async function useLink(req: Request, res: Response): Promise<void> {
       const scope = projectScope(agent, project, access);
       if (link.method === 'PUT') {
         await readFile(req, res);
-        const file = req.body as string | undefined;
+        const file = req.body as Buffer | undefined;
         // Nothing was sent, or the sender hung up during the wait.
         if (file === undefined) {
           throw new ToolError('No file arrived. Ask for a new link and send one.');

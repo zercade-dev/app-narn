@@ -48,26 +48,35 @@ export function freeAnswer(
 /** The open languages of strings whose text needs no translator, by string id. */
 export type FreeGaps = ReadonlyMap<string, readonly string[]>;
 
-const MAX_WAITING = 500;
-/** By key and project. Lost on a restart, then the next `get_work` finds them again. */
+/** How many texts one save fills in. More would keep the agent waiting. */
+export const MAX_FILLED = 2_000;
+/** All lists together take 30 MB at most. */
+const MAX_LISTS = 100;
+
+/** By key and project. Whatever is lost or left out here is found again by the next `get_work`. */
 const waiting = new Map<string, FreeGaps>();
 const waitingKey = (keyId: string, projectId: string) => `${keyId}:${projectId}`;
 
 /**
- * Keeps the gaps found while an agent asks for work, for its next save to fill.
- * Several agents may share a key, so earlier ones stay. Filling a gap twice
- * does no harm.
+ * Keeps gaps found while an agent asks for work, as many as its next save fills.
+ * Several agents may share a key, so earlier ones stay. Filling a gap twice does
+ * no harm.
  */
 export function keepForNextSave(keyId: string, projectId: string, gaps: FreeGaps): void {
-  if (gaps.size === 0) return;
   const key = waitingKey(keyId, projectId);
   const all = new Map(waiting.get(key));
+  let count = [...all.values()].reduce((sum, languages) => sum + languages.length, 0);
   for (const [id, languages] of gaps) {
-    all.set(id, [...new Set([...(all.get(id) ?? []), ...languages])]);
+    if (count >= MAX_FILLED) break;
+    const before = all.get(id) ?? [];
+    const together = [...new Set([...before, ...languages])];
+    all.set(id, together);
+    count += together.length - before.length;
   }
+  if (count === 0) return;
   waiting.delete(key);
   waiting.set(key, all);
-  if (waiting.size > MAX_WAITING) waiting.delete(waiting.keys().next().value!);
+  if (waiting.size > MAX_LISTS) waiting.delete(waiting.keys().next().value!);
 }
 
 /** The gaps kept for this key and project. They are handed out once. */

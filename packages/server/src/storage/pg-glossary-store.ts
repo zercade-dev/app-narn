@@ -427,12 +427,13 @@ export class PgGlossaryStore implements GlossaryStore {
     projectId: string,
     glossaryId: string,
     { add, update, remove }: GlossaryTermChanges,
-  ): Promise<{ saved: GlossaryTerm[]; gone: string[] }> {
+    readAt: number,
+  ): Promise<{ saved: GlossaryTerm[]; updatedAt: number } | undefined> {
     return this.writeLock.withLock(`glossary:${projectId}:${glossaryId}`, () =>
       withTransaction(this.db, async (tx) => {
         const glossary = await this.getGlossary(projectId, glossaryId, tx);
         if (glossary.readOnly) throw new ReadOnlyGlossaryError(glossaryId);
-        const stored = new Set(glossary.terms.map(({ id }) => id));
+        if (glossary.updatedAt !== readAt) return undefined;
         const removed = new Set(remove);
         const kept = glossary.terms
           .filter(({ id }) => !removed.has(id))
@@ -442,7 +443,7 @@ export class PgGlossaryStore implements GlossaryStore {
         await this.saveGlossary(projectId, glossaryId, glossary, tx);
         return {
           saved: [...kept.filter(({ id }) => update.has(id)), ...added],
-          gone: [...update.keys(), ...remove].filter((id) => !stored.has(id)),
+          updatedAt: glossary.updatedAt,
         };
       }),
     );

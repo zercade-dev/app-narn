@@ -24,6 +24,15 @@ export const textColumns = (languages: readonly string[], maxText = Infinity): C
     ]),
   );
 
+/** What `save_context` can change about a string, as the read tools show it. */
+export const CONTEXT = {
+  note: ({ context }: StringEntry) => context,
+  character: ({ metadata }: StringEntry) => metadata?.character ?? '',
+  tone: ({ metadata }: StringEntry) => metadata?.tone ?? '',
+  gender: ({ metadata }: StringEntry) => metadata?.gender ?? '',
+  categories: ({ categories }: StringEntry) => categories.join(', '),
+};
+
 /**
  * What a translator should know about a string besides its text. Columns nobody
  * filled in are dropped by `table`.
@@ -36,11 +45,11 @@ export function contextColumns(project: Project): Columns {
   return {
     place: (entry) => entry.sources.join(', '),
     key: (entry) => entry.textKey,
-    note: (entry) => entry.context,
-    character: (entry) => entry.metadata?.character,
-    tone: (entry) => entry.metadata?.tone,
-    gender: (entry) => entry.metadata?.gender,
-    category: (entry) => entry.categories.join(', '),
+    note: CONTEXT.note,
+    character: CONTEXT.character,
+    tone: CONTEXT.tone,
+    gender: CONTEXT.gender,
+    category: CONTEXT.categories,
     achievement: (entry) => entry.achievementType,
     max_bytes: ({ achievementType }) =>
       achievementType ? resolveAchievementMaxBytes(achievementType, limits) : undefined,

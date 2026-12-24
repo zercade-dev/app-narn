@@ -14,6 +14,8 @@ export interface TermLookup {
   all(entry: StringEntry, language: string): Promise<GlossaryTerm[]>;
   /** Only those from the project's own glossaries, without the official ones. */
   own(entry: StringEntry, language: string): Promise<GlossaryTerm[]>;
+  /** The ids of all terms in the project's own glossaries. */
+  ownIds(): Promise<ReadonlySet<string>>;
 }
 
 /**
@@ -25,7 +27,11 @@ export function termLookup(project: Project): TermLookup {
   const cache = createGlossaryTermsCache();
   const targets = projectTargetLanguages(project);
   const known = new Map<string, Promise<GlossaryTerm[]>>();
-  let ownIds: Promise<Set<string>> | undefined;
+  let ownGlossaries: Promise<Set<string>> | undefined;
+  const findOwnGlossaries = () =>
+    (ownGlossaries ??= store
+      .listGlossaries(project.id)
+      .then((all) => new Set(all.filter((one) => !one.readOnly).map((one) => one.id))));
 
   const once = (key: string, find: () => Promise<GlossaryTerm[]>) => {
     let terms = known.get(key);
@@ -45,13 +51,15 @@ export function termLookup(project: Project): TermLookup {
       ),
     own: (entry, language) =>
       once(`own\0${glossaryEntryKey(language, entry)}`, async () => {
-        ownIds ??= store
-          .listGlossaries(project.id)
-          .then((all) => new Set(all.filter((one) => !one.readOnly).map((one) => one.id)));
-        const own = await ownIds;
+        const own = await findOwnGlossaries();
         const ids = idsOf(entry).filter((id) => own.has(id));
         return store.getTermsForLanguage(project.id, language, ids, targets, cache);
       }),
+    ownIds: async () => {
+      const ids = [...(await findOwnGlossaries())];
+      const own = await Promise.all(ids.map((id) => store.getGlossary(project.id, id)));
+      return new Set(own.flatMap(({ terms }) => terms.map((term) => term.id)));
+    },
   };
 }
 

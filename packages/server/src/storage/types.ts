@@ -211,14 +211,17 @@ export interface GlossaryStore {
   deleteTerm(projectId: string, glossaryId: string, termId: string): Promise<void>;
   /**
    * Adds, changes and deletes any number of terms in one transaction. Changes
-   * merge as in `updateTerm`. Returns the terms that were changed or added as
-   * they are stored now, and the ids to change or delete that were gone by then.
+   * merge as in `updateTerm`. `readAt` is the `updatedAt` of the glossary the
+   * changes were made for: if it has another one by now, nothing is changed and
+   * the answer is `undefined`. Otherwise it has the terms that were changed or
+   * added, and the new `updatedAt`.
    */
   changeTerms(
     projectId: string,
     glossaryId: string,
     changes: GlossaryTermChanges,
-  ): Promise<{ saved: GlossaryTerm[]; gone: string[] }>;
+    readAt: number,
+  ): Promise<{ saved: GlossaryTerm[]; updatedAt: number } | undefined>;
   pushToDeepL(
     projectId: string,
     glossaryId?: string,
@@ -452,15 +455,16 @@ export interface StringStore {
    * `lqaResults[targetLanguage]` replaced (all other languages/fields
    * preserved). `fn` receives the FRESH per-language verdict, never a caller's
    * pre-lock snapshot — so a judge pass appending its issues merges into the
-   * current gate result instead of reverting a concurrent verdict. When `fn`
-   * returns `undefined`, nothing is written and the stored entry comes back as
-   * it is. Throws `EntryNotFoundError` when the entry is gone.
+   * current gate result instead of reverting a concurrent verdict. It also gets
+   * the entry as it is stored then. When `fn` returns `undefined`, nothing is
+   * written and the stored entry comes back as it is. Throws
+   * `EntryNotFoundError` when the entry is gone.
    */
   mutateLqaResult(
     projectId: string,
     entryId: string,
     targetLanguage: string,
-    fn: (current: LQAResult | undefined) => LQAResult | undefined,
+    fn: (current: LQAResult | undefined, entry: StringEntry) => LQAResult | undefined,
   ): Promise<StringEntry>;
   /**
    * Flips STATUS-ONLY fields (`status`/`needsReview`) on one language's

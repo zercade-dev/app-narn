@@ -2,7 +2,7 @@ import { PSEUDO_LANGUAGE_CODE, type Project } from '@zercade-dev/narn-shared';
 import { languageConfig } from '../modules/M4-language-config.js';
 import type { AgentContext } from './agent.js';
 import { findLanguage } from './languages.js';
-import { readCell, readRows } from './rows.js';
+import { NOT_A_TEXT, readCell, readRows } from './rows.js';
 import { ToolError } from './tool-error.js';
 
 const MAX_ROWS = 1_000;
@@ -46,7 +46,7 @@ export function readNamedRows(
   columns: readonly unknown[],
   refused: Refusal[],
   {
-    readName = (cell: unknown) => readCell(cell)?.trim() ?? '',
+    readName = (cell: unknown): string | undefined => readCell(cell)?.trim(),
     keyOf = (name: string): string | undefined => name.toLowerCase(),
   } = {},
 ): Map<string, NamedRow> {
@@ -58,6 +58,10 @@ export function readNamedRows(
   for (const row of rows) {
     const [first, ...cells] = (Array.isArray(row) ? row : [row]) as unknown[];
     const name = readName(first);
+    if (name === undefined) {
+      refused.push([String(first).slice(0, 40), NOT_A_TEXT]);
+      continue;
+    }
     if (name.length > MAX_NAME) {
       refused.push([`${name.slice(0, 40)}…`, `longer than ${MAX_NAME} characters`]);
       continue;
@@ -77,7 +81,7 @@ export function readNamedRows(
 /** Reads a cell as a text of limited length, or tells why it can't be saved. */
 export function readText(cell: unknown, max: number): { text: string } | { problem: string } {
   const text = readCell(cell)?.trim();
-  if (text === undefined) return { problem: 'not a text' };
+  if (text === undefined) return { problem: NOT_A_TEXT };
   return text.length > max ? { problem: `longer than ${max} characters` } : { text };
 }
 
@@ -107,11 +111,18 @@ export function readLanguageColumns(
   problemWith: (language: string) => string | undefined,
 ): { columns: (string | undefined)[]; refused: Refusal[] } {
   const refused: Refusal[] = [];
+  const seen = new Set<string>();
   const columns = wanted.map((one) => {
     const language = isSourceLanguage(project, one)
       ? project.sourceLanguage
       : findLanguage(project, one);
-    const problem = language ? problemWith(language) : 'not a target language here';
+    const isRepeated = language !== undefined && seen.has(language);
+    const problem = isRepeated
+      ? 'named twice, only the first column counts'
+      : language
+        ? problemWith(language)
+        : 'not a target language here';
+    if (language) seen.add(language);
     if (!problem) return language;
     refused.push([one, problem]);
     return undefined;

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  AGENT_MODULE_ID,
   RunStatusCode,
   type RunDetailPreviousValue,
   type RunDetails,
@@ -177,7 +178,9 @@ async function findCurrentRun(projectId: string, key: string): Promise<RunStatus
 /**
  * The details of the run with `saved` added. When the run writes a text again,
  * the text it goes back to stays the same, unless somebody changed or approved
- * the text in between: then it goes back to theirs.
+ * the text in between: then it goes back to theirs. Other agents don't count.
+ * Two runs that took turns on a text would only name each other, and the text
+ * from before both of them would be lost.
  */
 async function addToDetails(
   projectId: string,
@@ -204,8 +207,9 @@ async function addToDetails(
     details.chars.outputUsed += pair.translatedChars;
     const before = known.get(pairKey(pair));
     if (before) {
-      const own = previousValue?.runId === runId && previousValue.status !== 'reviewed';
-      if (!own) before.previousValue = previousValue;
+      const isByAgent =
+        previousValue?.runId === runId || previousValue?.moduleId === AGENT_MODULE_ID;
+      if (!isByAgent || previousValue?.status === 'reviewed') before.previousValue = previousValue;
       continue;
     }
     const added = { entryId, targetLanguage, previousValue };

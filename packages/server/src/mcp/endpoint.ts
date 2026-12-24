@@ -13,7 +13,8 @@ import { mountFileLinks } from './files.js';
 import { buildMcpServer } from './server.js';
 import { SignInError, signInAgent } from './sign-in.js';
 
-const PATH = '/mcp';
+/** Also with two slashes: an address from a browser ends with one, and programs put "/mcp" behind it. */
+const PATH = /^\/+mcp\/?$/i;
 const MINUTE = 60_000;
 /** A few hundred long texts in several languages stay well below this. */
 const MAX_BODY = 1024 * 1024;
@@ -59,7 +60,8 @@ function hasTooManyFields(message: unknown): boolean {
     const values: unknown[] = Array.isArray(next) ? next : Object.values(next);
     if (values !== next) count += 1 + values.length;
     if (count > MAX_FIELDS) return true;
-    for (const value of values) if (typeof value === 'object') open.push(value);
+    // `null` is an empty cell of a row, and no object.
+    for (const value of values) if (value !== null && typeof value === 'object') open.push(value);
   }
   return false;
 }

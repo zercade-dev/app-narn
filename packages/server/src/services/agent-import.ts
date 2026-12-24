@@ -16,8 +16,8 @@ export interface AgentImportReport {
   withSource: number;
   /** Strings that come into use, because they are new or were gone. */
   added: number;
-  /** Strings in use that the file lacks. */
-  missing: number;
+  /** The ids of strings in use that the file lacks. */
+  missing: string[];
   /** Strings in use that get another place in the game or "Need translation?" mark. */
   updated: number;
   /** Notes the file fills in. */
@@ -52,8 +52,10 @@ export async function prepareAgentImport(
   const storedById = new Map(storedEntries.map((entry) => [entry.id, entry]));
   const isInUse = (id: string) => storedById.get(id)!.orphanedAt == null;
   // A client string with a new text has a new id, only its key is the same.
-  const replaced = diff.superseded.map((id) => storedById.get(id)!);
-  const replacedByKey = new Map(replaced.map((entry) => [entry.textKey, entry]));
+  const superseded = new Set(diff.superseded);
+  const replacedByKey = new Map(
+    diff.superseded.map((id) => storedById.get(id)!).map((entry) => [entry.textKey, entry]),
+  );
   const freePosition = storedEntries.reduce(
     (free, { sortIndex = -1 }) => Math.max(free, sortIndex + 1),
     0,
@@ -62,7 +64,7 @@ export async function prepareAgentImport(
   const report: AgentImportReport = {
     withSource: entries.filter(({ sourceText }) => sourceText.trim() !== '').length,
     added: 0,
-    missing: diff.removed.filter(isInUse).length - replaced.length,
+    missing: diff.removed.filter((id) => isInUse(id) && !superseded.has(id)),
     updated: 0,
     notes: 0,
     filled: {},
@@ -85,7 +87,8 @@ export async function prepareAgentImport(
     else if (!replacedEntry && !isDeepStrictEqual(placeAndMark(entry), placeAndMark(before))) {
       report.updated += 1;
     }
-    if (entry.context && !stored?.context) report.notes += 1;
+    const isNewNote = entry.context !== '' && entry.context !== replacedEntry?.context;
+    if (isNewNote && !stored?.context) report.notes += 1;
 
     for (const [language, record] of Object.entries(entry.translations)) {
       record.moduleId = AGENT_MODULE_ID;

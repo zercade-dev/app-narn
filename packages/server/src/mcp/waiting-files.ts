@@ -12,6 +12,8 @@ interface WaitingFile {
   keyId: string;
   projectId: string;
   packed: Buffer;
+  /** Stands for the strings the agent was told are missing in the file. */
+  missing: string;
   endsAt: number;
 }
 
@@ -26,7 +28,10 @@ const isFor = ({ keyId, projectId }: WaitingFile, { agent, project }: ProjectSco
  * one from the same key for the same project, and the oldest of the person if
  * there is no room for one more. Files of other people never have to go.
  */
-export function keepFile(packed: Buffer, scope: ProjectScope): string {
+export function keepFile(
+  { packed, missing }: Pick<WaitingFile, 'packed' | 'missing'>,
+  scope: ProjectScope,
+): string {
   const now = Date.now();
   const { userId, keyId } = scope.agent;
   const others = files.filter((file) => file.endsAt > now && !isFor(file, scope));
@@ -46,16 +51,17 @@ export function keepFile(packed: Buffer, scope: ProjectScope): string {
     keyId,
     projectId: scope.project.id,
     packed,
+    missing,
     endsAt: now + LIFETIME_MS,
   };
   files = [...staying, file];
+  setTimeout(() => forgetFile(id), LIFETIME_MS).unref();
   return id;
 }
 
 /** The file with this id, if it still waits and is meant for this key and project. */
-export function waitingFile(id: string, scope: ProjectScope): Buffer | undefined {
-  const file = files.find((one) => one.id === id && isFor(one, scope));
-  return file && file.endsAt > Date.now() ? file.packed : undefined;
+export function waitingFile(id: string, scope: ProjectScope): WaitingFile | undefined {
+  return files.find((one) => one.id === id && isFor(one, scope) && one.endsAt > Date.now());
 }
 
 export function forgetFile(id: string): void {

@@ -13,8 +13,15 @@ const lock = new KeyedAsyncLock();
  * the glossary, notes or settings, and answers when that backup was made. Changes
  * within half an hour share one, whatever key they come with: only the newest
  * backups are kept, so nobody can push the older ones out with many small calls.
+ *
+ * `newestLoss` is when somebody else last changed anything the agent is about to
+ * replace. A backup from before that would not bring it back, so there is a new one.
  */
-export function backUpBeforeChange(projectId: string, userId: string): Promise<string> {
+export function backUpBeforeChange(
+  projectId: string,
+  userId: string,
+  newestLoss = 0,
+): Promise<string> {
   const key = `${projectId}:${userId}`;
   return lock.withLock(key, async () => {
     const now = Date.now();
@@ -22,7 +29,7 @@ export function backUpBeforeChange(projectId: string, userId: string): Promise<s
       if (now - madeAt >= SHARED_FOR_MS) backups.delete(other);
     }
     const recent = backups.get(key);
-    if (recent) return recent.createdAt;
+    if (recent && recent.madeAt > newestLoss) return recent.createdAt;
     const { createdAt } = await createSnapshot(projectId, 'pre-agent');
     backups.set(key, { madeAt: now, createdAt });
     return createdAt;

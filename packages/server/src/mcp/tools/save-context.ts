@@ -4,7 +4,9 @@ import { z } from 'zod';
 import { getProjectStore, getStringStore } from '../../storage/registry.js';
 import type { EntryPatch } from '../../storage/types.js';
 import { readNamedRows, readText, refusedPart, type Refusal } from '../inputs.js';
-import { readCell, readRows, rowsInput } from '../rows.js';
+import { CATEGORY, type Knowledge } from '../knowledge.js';
+import { NOT_A_TEXT, readCell, readRows, rowsInput, textInput } from '../rows.js';
+import { CONTEXT } from '../string-columns.js';
 import { findStrings, readReference } from '../string-ids.js';
 import { defineProjectTool } from '../tool.js';
 import { ToolError } from '../tool-error.js';
@@ -13,6 +15,8 @@ const MAX_NOTE = 2_000;
 const MAX_VALUE = 200;
 /** The app doesn't accept longer names either. */
 const MAX_CATEGORY = 64;
+
+const CHANGED = 'changed just now';
 
 const FIELDS = ['note', 'character', 'tone', 'gender', 'categories'] as const;
 type Field = (typeof FIELDS)[number];
@@ -86,7 +90,7 @@ function readValue(
     if ('problem' in read) return read.problem;
     cells = splitCategories(read.text, categories);
   }
-  if (!cells.every((name) => name !== undefined)) return 'not a text';
+  if (!cells.every((name) => name !== undefined)) return NOT_A_TEXT;
   const names = cells.map((name) => name.trim()).filter((name) => name !== '');
   if (names.join(', ').length > MAX_VALUE) return `longer than ${MAX_VALUE} characters`;
   if (names.some((name) => name.length > MAX_CATEGORY)) {
@@ -94,6 +98,15 @@ function readValue(
   }
   values.categories = [...new Set(names.map(categories.spell))];
   return undefined;
+}
+
+/** The fields in which these values replace something else. */
+function replacedBy(values: Values, entry: StringEntry): Field[] {
+  return FIELDS.filter((field) => {
+    const before = CONTEXT[field](entry);
+    const after = values[field];
+    return after !== undefined && before !== '' && [after].flat().join(', ') !== before;
+  });
 }
 
 const withoutEmpty = (metadata: StringEntry['metadata']) =>
@@ -117,11 +130,12 @@ function patchFor(
   return isDeepStrictEqual(before, after) ? undefined : after;
 }
 
-/** The descriptions of a call that differ from the stored ones, by category. */
+/** The descriptions of a call that differ from the stored ones and may replace them, by category. */
 function readDescriptions(
   wanted: Readonly<Record<string, string>>,
-  stored: Readonly<Record<string, string>>,
+  stored: ReadonlyMap<string, string>,
   spell: (category: string) => string,
+  known: Knowledge,
   refused: Refusal[],
 ): Map<string, string> {
   const texts = new Map<string, string>();
@@ -135,27 +149,49 @@ function readDescriptions(
       texts.set(spell(name), description.trim());
     }
   }
-  return new Map([...texts].filter(([name, text]) => text !== (stored[name] ?? '')));
+  const changes = new Map<string, string>();
+  for (const [name, text] of texts) {
+    const before = stored.get(name) ?? '';
+    if (text === before) continue;
+    if (known.has(CATEGORY, name, before)) changes.set(name, text);
+    else refused.push([name, "has a description already that you haven't read"]);
+  }
+  return changes;
 }
 
+/** Saves descriptions and returns how many. One that was changed since they were read stays. */
 async function saveDescriptions(
   projectId: string,
   changes: ReadonlyMap<string, string>,
-): Promise<void> {
-  const { categoryDescriptions } = await getProjectStore().loadProject(projectId);
-  const descriptions = { ...categoryDescriptions };
+  known: Knowledge,
+  refused: Refusal[],
+): Promise<number> {
+  const { categoryDescriptions = {} } = await getProjectStore().loadProject(projectId);
+  const descriptions = new Map(Object.entries(categoryDescriptions));
+  let saved = 0;
   for (const [name, text] of changes) {
-    if (text === '') delete descriptions[name];
-    else descriptions[name] = text;
+    if (!known.has(CATEGORY, name, descriptions.get(name) ?? '')) {
+      refused.push([name, CHANGED]);
+      continue;
+    }
+    if (text === '') descriptions.delete(name);
+    else descriptions.set(name, text);
+    known.wrote(CATEGORY, name, text);
+    saved += 1;
   }
-  await getProjectStore().updateProject(projectId, { categoryDescriptions: descriptions });
+  if (saved > 0) {
+    await getProjectStore().updateProject(projectId, {
+      categoryDescriptions: Object.fromEntries(descriptions),
+    });
+  }
+  return saved;
 }
 
 export const saveContext = defineProjectTool({
   name: 'save_context',
   title: 'Save context',
   description:
-    'Saves what translators should know about strings: a note, tone, who speaks, their gender, and categories. Also describes categories. Worth it for texts that are unclear on their own, not for every string.',
+    'Saves what translators should know about strings: a note, tone, who speaks, their gender, and categories. Also describes categories. Worth it for texts that are unclear on their own, not for every string. What is there already is only replaced if you have read it.',
   permission: 'context',
   effect: 'write',
   heavy: true,
@@ -170,11 +206,11 @@ export const saveContext = defineProjectTool({
       '[["3f9a12bc","value of the 1st field"], …]. "" clears a field, null leaves it. Several categories: "UI, Shop"',
     ).optional(),
     category_descriptions: z
-      .record(z.string().max(200), z.string().max(500))
+      .record(textInput(200), textInput(500))
       .default({})
       .describe('{"UI": "Short labels on buttons"}. "" removes a description'),
   },
-  async run({ fields, rows: rawRows, category_descriptions }, { project, backUp }) {
+  async run({ fields, rows: rawRows, category_descriptions }, { project, known, backUp }) {
     if (fields.length === 0 && readRows('rows', rawRows).length > 0) {
       throw new ToolError(
         'fields has to name the columns of rows, such as ["note"]. Nothing was saved.',
@@ -185,12 +221,25 @@ export const saveContext = defineProjectTool({
     const { entries, problems } = await findStrings(project.id, rows.keys());
     refused.push(...problems);
 
-    const { categoryDescriptions = {} } = project;
+    const storedDescriptions = new Map(Object.entries(project.categoryDescriptions ?? {}));
     const all = await getStringStore().loadLanguages(project.id, []);
     const categories = categoryNames([
       ...all.flatMap((entry) => entry.categories),
-      ...Object.keys(categoryDescriptions),
+      ...storedDescriptions.keys(),
     ]);
+    /** An agent that sends an old list again must not undo what a person has corrected since. */
+    const takeOutUnread = (
+      values: Values,
+      entry: StringEntry,
+      reference: string,
+      reason: string,
+    ) => {
+      for (const field of replacedBy(values, entry)) {
+        if (known.has(entry.id, field, CONTEXT[field](entry))) continue;
+        delete values[field];
+        refused.push([reference, `${field}: ${reason}`]);
+      }
+    };
     const wanted = new Map<string, { reference: string; entry: StringEntry; values: Values }>();
     for (const [reference, entry] of entries) {
       const twin = wanted.get(entry.id);
@@ -209,27 +258,53 @@ export const saveContext = defineProjectTool({
           cell === null ? undefined : readValue(values, field, cell, entry, categories);
         if (problem) refused.push([reference, `${field}: ${problem}`]);
       }
+      takeOutUnread(values, entry, reference, "has something already that you haven't read");
       if (Object.keys(values).length > 0) wanted.set(entry.id, { reference, entry, values });
     }
     const descriptions = readDescriptions(
       category_descriptions,
-      categoryDescriptions,
+      storedDescriptions,
       categories.spell,
+      known,
       refused,
     );
 
     const toChange = [...wanted.values()].filter(({ entry, values }) => patchFor(entry, values));
-    if (toChange.length + descriptions.size > 0) await backUp();
-    const { length: changed } = await getStringStore().updateMany(
+    if (toChange.length + descriptions.size > 0) {
+      const newestLoss = Math.max(
+        ...toChange.flatMap(({ entry, values }) =>
+          replacedBy(values, entry).map((field) =>
+            Math.min(entry.updatedAt, known.since(entry.id, field, CONTEXT[field](entry))),
+          ),
+        ),
+        ...[...descriptions.keys()].map((name) =>
+          Math.min(
+            project.updatedAt,
+            known.since(CATEGORY, name, storedDescriptions.get(name) ?? ''),
+          ),
+        ),
+      );
+      await backUp(newestLoss);
+    }
+    const changed = await getStringStore().updateMany(
       project.id,
       toChange.map(({ entry }) => entry.id),
-      (current) => patchFor(current, wanted.get(current.id)!.values),
+      (current) => {
+        const { reference, values } = wanted.get(current.id)!;
+        takeOutUnread(values, current, reference, CHANGED);
+        return patchFor(current, values);
+      },
     );
-    if (descriptions.size > 0) await saveDescriptions(project.id, descriptions);
+    for (const entry of changed) {
+      for (const field of Object.keys(wanted.get(entry.id)!.values) as Field[]) {
+        known.wrote(entry.id, field, CONTEXT[field](entry));
+      }
+    }
+    const described = await saveDescriptions(project.id, descriptions, known, refused);
     return {
-      changed,
-      ...(wanted.size > changed && { unchanged: wanted.size - changed }),
-      ...(descriptions.size > 0 && { descriptions: descriptions.size }),
+      changed: changed.length,
+      ...(wanted.size > changed.length && { unchanged: wanted.size - changed.length }),
+      ...(described > 0 && { descriptions: described }),
       ...refusedPart(refused),
     };
   },

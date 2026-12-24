@@ -9,7 +9,6 @@ import {
   type Project,
   type ProjectAccess,
   type RoutingRule,
-  type StageDetails,
   type StringEntry,
 } from '@zercade-dev/narn-shared';
 import { z } from 'zod';
@@ -17,13 +16,15 @@ import { languageConfig } from '../../modules/M4-language-config.js';
 import { isExcludedFromTranslation } from '../../modules/M9/engine-helpers.js';
 import { resolveRoutingRules } from '../../modules/M9/resolve-routing.js';
 import { getGlossaryStore, getStringStore } from '../../storage/registry.js';
+import { takeTurns } from '../../utils/take-turns.js';
 import { usableTerms } from '../glossaries.js';
-import { pickLanguages, writableLanguages } from '../languages.js';
+import { CATEGORY, STAGE, stagePart } from '../knowledge.js';
+import { pickLanguages, shownLanguages, writableLanguages } from '../languages.js';
 import { STAGE_FIELDS } from '../stage-fields.js';
-import { cut } from '../string-columns.js';
+import { columnOf, cut } from '../string-columns.js';
 import { table, type Table } from '../table.js';
 import { tokensOf } from '../tokens.js';
-import { defineProjectTool } from '../tool.js';
+import { defineProjectTool, type ProjectScope } from '../tool.js';
 import { IS_WORK } from '../work-filters.js';
 
 /** About how much the lists of an answer may take together. */
@@ -45,8 +46,14 @@ function room(max: number): HasRoomFor {
 }
 
 /** A list as part of the answer. Rows that don't fit are only counted. */
-function part(name: string, { cols, rows }: Table, hasRoomFor: HasRoomFor) {
+function part(
+  name: string,
+  { cols, rows }: Table,
+  hasRoomFor: HasRoomFor,
+  onShown: (row: unknown[]) => void = () => {},
+) {
   const shown = rows.filter((row) => hasRoomFor(JSON.stringify(row)));
+  shown.forEach(onShown);
   return {
     ...(shown.length > 0 && { [name]: { cols, rows: shown } }),
     ...(shown.length < rows.length && { [`more_${name}`]: rows.length - shown.length }),
@@ -57,23 +64,30 @@ function part(name: string, { cols, rows }: Table, hasRoomFor: HasRoomFor) {
 const isDone = (entry: StringEntry, language: string) =>
   !IS_WORK.missing(entry, language) && !IS_WORK.needs_review(entry, language);
 
-function progress(
+async function progress(
   project: Project,
   access: ProjectAccess,
   live: readonly StringEntry[],
   languages: readonly string[],
-): Table {
+): Promise<Table> {
   const writable = writableLanguages(project, access);
-  const count = (test: (entry: StringEntry, language: string) => boolean) => (language: string) =>
-    live.filter((entry) => test(entry, language)).length;
+  const letOthers = takeTurns();
+  const count = async (test: (entry: StringEntry, language: string) => boolean) => {
+    const counts = new Map<string, number>();
+    for (const language of languages) {
+      await letOthers();
+      counts.set(language, live.filter((entry) => test(entry, language)).length);
+    }
+    return (language: string) => counts.get(language);
+  };
   const mayWrite = (language: string) => (writable.includes(language) ? 'yes' : 'no');
   return table(languages, {
     language: (language) => language,
     name: (language) => languageConfig.getLanguage(language)?.name,
-    missing: count(IS_WORK.missing),
-    needs_review: count(IS_WORK.needs_review),
-    issues: count(IS_WORK.issues),
-    approved: count(isDone),
+    missing: await count(IS_WORK.missing),
+    needs_review: await count(IS_WORK.needs_review),
+    issues: await count(IS_WORK.issues),
+    approved: await count(isDone),
     max_chars: (language) => getLengthLimit(language)?.maxChars,
     max_bytes: (language) => getLengthLimit(language)?.maxBytes,
     you_may_write: access.role === 'collaborator' ? mayWrite : () => '',
@@ -173,23 +187,40 @@ async function glossaries(project: Project): Promise<{ all: Table; isOfficialOff
   };
 }
 
-/** Texts of the stage, by the names in `STAGE_FIELDS`, and what their translations need. */
+/**
+ * Texts of the stage, by the names in `STAGE_FIELDS`, with their translations
+ * into the `shown` languages and what those into all `languages` need.
+ */
 function stageDetails(
-  details: StageDetails,
+  { project, known }: ProjectScope,
   names: readonly string[],
   languages: readonly string[],
   hasRoomFor: HasRoomFor,
+  shown: readonly string[] = [],
 ): Table {
+  const details = project.stageDetails ?? emptyStageDetails();
   const rows = names.map((name) => {
-    const field = details[STAGE_FIELDS[name]!];
+    const id = STAGE_FIELDS.get(name)!;
+    const field = details[id];
     const text = field.sourceText;
-    return { name, field, source: hasRoomFor(text) ? text : cut(text, MAX_PREVIEW) };
+    const isComplete = hasRoomFor(text);
+    if (isComplete) known.read(STAGE, stagePart(id, project.sourceLanguage), text);
+    for (const language of shown) {
+      known.read(STAGE, stagePart(id, language), field.translations[language]?.text ?? '');
+    }
+    return { name, field, source: isComplete ? text : cut(text, MAX_PREVIEW) };
   });
   return table(
     rows,
     {
       field: ({ name }) => name,
       source: ({ source }) => source,
+      ...Object.fromEntries(
+        shown.map((language) => [
+          columnOf(language),
+          ({ field }: (typeof rows)[0]) => field.translations[language]?.text,
+        ]),
+      ),
       max_length: ({ field }) => field.maxLength,
       missing: ({ field }) =>
         field.sourceText ? languages.filter((l) => !field.translations[l]?.text) : '',
@@ -219,16 +250,20 @@ export const getProject = defineProjectTool({
         'Narrows progress, guidance and stage details to these target languages. Shows their guidance in full',
       ),
     stage_field: z
-      .enum(Object.keys(STAGE_FIELDS))
+      .enum([...STAGE_FIELDS.keys()])
       .optional()
-      .describe('Answers only this text of the stage, in full'),
+      .describe(
+        'Answers only this text of the stage, in full and with its translations into languages, or into all if there are 3 or fewer',
+      ),
   },
-  async run({ languages: wanted, stage_field: stageField }, { project, access, agent }) {
+  async run({ languages: wanted, stage_field: stageField }, scope) {
+    const { project, access, agent, known } = scope;
     const targets = projectTargetLanguages(project);
     const languages = wanted ? pickLanguages(project, wanted) : targets;
-    const stage = project.stageDetails ?? emptyStageDetails();
     if (stageField) {
-      return { stage_details: stageDetails(stage, [stageField], languages, () => true) };
+      const shown = shownLanguages(project, wanted);
+      const texts = stageDetails(scope, [stageField], languages, () => true, shown);
+      return { stage_details: texts };
     }
 
     const entries = await getStringStore().load(project.id);
@@ -240,7 +275,7 @@ export const getProject = defineProjectTool({
           (entry) => entry.orphanedAt != null && targets.some((l) => entry.translations[l]?.text),
         ).length
       : 0;
-    const perLanguage = progress(project, access, live, languages);
+    const perLanguage = await progress(project, access, live, languages);
 
     // The order decides what gets the room. Guidance is needed for every text,
     // and stage texts that don't fit can be asked for one by one.
@@ -252,12 +287,16 @@ export const getProject = defineProjectTool({
       (text) => hasRoomFor(text) || wanted !== undefined,
     );
     const { all: allGlossaries, isOfficialOff } = await glossaries(project);
+    const descriptions = new Map(Object.entries(project.categoryDescriptions ?? {}));
     const lists = {
       ...part('glossaries', allGlossaries, hasRoomFor),
-      ...part('categories', categories(project, live), hasRoomFor),
+      ...part('categories', categories(project, live), hasRoomFor, ([name]) => {
+        known.read(CATEGORY, String(name), descriptions.get(String(name)) ?? '');
+      }),
     };
     const maySwitch = can(access, { type: 'manage' }) && agent.permissions.has('manage');
-    const stageTexts = stageDetails(stage, Object.keys(STAGE_FIELDS), languages, hasRoomFor);
+    const stageTexts = stageDetails(scope, [...STAGE_FIELDS.keys()], languages, hasRoomFor);
+    const hasStageTexts = Object.values(project.stageDetails ?? {}).some((one) => one.sourceText);
 
     return {
       id: project.id,
@@ -273,7 +312,7 @@ export const getProject = defineProjectTool({
         note: `The official glossaries hold the words the game itself uses. They are off here, so get_work doesn't show them. ${maySwitch ? 'update_project switches them on.' : 'The project owner can switch them on.'}`,
       }),
       ...lists,
-      ...(Object.values(stage).some((field) => field.sourceText) && { stage_details: stageTexts }),
+      ...(hasStageTexts && { stage_details: stageTexts }),
       review_link: `${agent.origin}/review/manual?project=${project.id}`,
     };
   },
