@@ -25,7 +25,14 @@ To update the plugin later, run `claude plugin update narn@narn`.
 
 "Connect an agent" in NARN also shows the setup for Codex, Cursor, VS Code and others.
 
-The folders in `skills/` follow the open [Agent Skills](https://agentskills.io) format. Copy them to `.agents/skills/` in your home folder, where Codex, Cursor and others look for skills.
+The skills come separately. In Codex you get them with the plugin:
+
+```
+codex plugin marketplace add zercade-dev/app-narn@main
+codex plugin add narn@narn
+```
+
+For other programs, copy the folders in `skills/` to `.agents/skills/` in your home folder. They follow the open [Agent Skills](https://agentskills.io) format, which Cursor and many others read.
 
 ## What is inside
 
@@ -40,7 +47,7 @@ For everything else, such as reviewing translations, searching strings or adding
 ## Good to know
 
 - Your agent reads the texts of the projects its key can reach and sends them to the company that runs its model.
-- "Activity" in NARN lists the translations an agent saved, and "Revert" takes them back. Before an agent changes your glossary, notes or settings, NARN makes a backup.
+- "Activity" in NARN lists the translations an agent saved, and "Revert" takes them back. Before an agent changes your glossary, context or settings, NARN makes a backup.
 - A key ends on the day you choose. You can delete it at any time.
 
 NARN is a fan-made tool. It isn't affiliated with or endorsed by HoYoverse.
