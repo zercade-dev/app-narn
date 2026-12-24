@@ -75,6 +75,7 @@ import {
 } from './M9/run-engine.js';
 import { assertRunCapacity } from './M9/run-capacity.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
+import { assertStillWritable } from './M9/still-writable.js';
 
 export const LLM_JUDGE_CHECK_ID = 'llm-judge';
 
@@ -649,6 +650,10 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
             });
           }
         }
+        await assertStillWritable(
+          projectId,
+          items.map((item) => item.targetLanguage),
+        );
         return { items, entriesById };
       },
       summary: {

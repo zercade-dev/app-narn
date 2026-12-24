@@ -51,6 +51,7 @@ import { isAbortError } from './M9/errors.js';
 import { BackgroundRunEngine, type LoggerLike } from './M9/run-engine.js';
 import { classifyFailure } from './M9/failure-code.js';
 import { assertRunCapacity } from './M9/run-capacity.js';
+import { assertStillWritable } from './M9/still-writable.js';
 import {
   savedTuningForRequest,
   selectCapableModule,
@@ -201,6 +202,7 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
       (id) => (project.stageDetails?.[id]?.sourceText ?? '') !== '',
     );
 
+    await assertStillWritable(projectId, languages);
     const status = await this.createRunStatus(projectId, languages.length, {
       kind: 'stage-details',
       status: RunStatusCode.Running,

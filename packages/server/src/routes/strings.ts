@@ -172,10 +172,15 @@ stringsRouter.get(
     const orphanIdSet = new Set(getOrphanIds(projectId));
     const store = getStringStore();
     // Hide orphans from the working list: add-only orphans (in-memory ids)
-    // and full-replace orphans (persisted orphanedAt).
-    async function* liveEntries(): AsyncGenerator<StringEntry> {
+    // and full-replace orphans (persisted orphanedAt). Somebody who asks what
+    // has changed gets them, or their list would keep strings that are gone.
+    async function* listedEntries(): AsyncGenerator<StringEntry> {
       for await (const entry of store.queryEach(projectId, filters)) {
-        if (!orphanIdSet.has(entry.id) && entry.orphanedAt == null) yield entry;
+        const isGone = orphanIdSet.has(entry.id) || entry.orphanedAt != null;
+        if (!isGone) yield entry;
+        else if (changedSince !== undefined) {
+          yield { ...entry, orphanedAt: entry.orphanedAt ?? entry.updatedAt };
+        }
       }
     }
     // Streamed rather than `res.json(...)`: this route returns the WHOLE project
@@ -183,7 +188,7 @@ stringsRouter.get(
     // tens of MB and `res.json` would build every byte of it as one string,
     // synchronously, on top of the entries it was built from. See
     // `http/json-array-response.ts` for what streaming costs in exchange.
-    await sendJsonArray(res, liveEntries());
+    await sendJsonArray(res, listedEntries());
   }),
 );
 

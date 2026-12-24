@@ -160,6 +160,8 @@ export class PgBackupStore implements BackupStore {
     // tenant tx → RLS already scopes the candidates; the explicit project_id
     // keeps it to the one project being snapshotted. Only backups of the current
     // person count: in a shared project nobody may push out those of the others.
+    // Those of people who have left count together, for the owner, who is the
+    // only one to see who is a member.
     // Candidate triggers are sourced from AUTOMATIC_BACKUP_TRIGGERS (not a
     // hard-coded literal) so a newly-added automatic trigger (e.g. 'pre-accept')
     // is pruned without editing this SQL. Bound as $3.. after the two fixed args.
@@ -171,13 +173,20 @@ export class PgBackupStore implements BackupStore {
          from (
            select id,
                   row_number() over (
-                    partition by project_id, trigger
+                    partition by trigger, created_by is not distinct from current_setting('app.user_id')
                     order by created_at desc, id desc
                   ) as rn
-           from project_backups
+           from project_backups b
            where project_id = $1
-             and created_by = current_setting('app.user_id')
              and trigger in (${triggerPlaceholders})
+             and (
+               created_by = current_setting('app.user_id')
+               or narn_is_project_owner($1, current_setting('app.user_id'))
+                 and not exists (
+                   select 1 from project_members m
+                   where m.project_id = $1 and m.user_id = b.created_by
+                 )
+             )
          ) ranked
          where rn > $2
        ) victims

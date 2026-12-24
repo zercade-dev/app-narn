@@ -593,6 +593,11 @@ export interface RunStatus {
   /** Epoch ms when the run was reverted. Absent unless `reverted` is true. */
   revertedAt?: number;
   /**
+   * Only in the run list of a collaborator: somebody else's run, which they
+   * can't see, would have to be reverted before this one.
+   */
+  waitsForOthers?: true;
+  /**
    * Set while a translation run is re-attempting strings that failed the
    * quality gate on the first pass (one batched pass at the end of the run).
    * `total` is the strings queued for correction, `done` how many have settled.

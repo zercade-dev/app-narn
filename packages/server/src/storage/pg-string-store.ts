@@ -1128,10 +1128,10 @@ export class PgStringStore implements StringStore {
     return this.writeLock.withLock(projectId, async () => {
       const { rows } = await this.db.query<{ id: string }>(
         `update strings
-         set data = jsonb_set(data, '{orphanedAt}', to_jsonb($3::bigint))
+         set data = data || jsonb_build_object('orphanedAt', $3::bigint, 'updatedAt', $4::bigint)
          where project_id = $1 and id = any($2)
          returning id`,
-        [projectId, ids, timestamp],
+        [projectId, ids, timestamp, Date.now()],
       );
       return rows.length;
     });

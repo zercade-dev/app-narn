@@ -39,7 +39,12 @@ export type NotificationKind =
  * Kinds that report something the user should look at. "Mark informational
  * read" leaves these unread.
  */
-export const PROBLEM_NOTIFICATION_KINDS = ['run-failed', 'run-finished-with-problems'] as const;
+export const PROBLEM_NOTIFICATION_KINDS = [
+  'run-failed',
+  'run-finished-with-problems',
+  'access-key-ending',
+  'access-key-locked',
+] as const satisfies readonly NotificationKind[];
 
 /** Payload of the `run-*` kinds. */
 export interface RunNotificationData {

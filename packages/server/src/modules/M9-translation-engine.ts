@@ -200,6 +200,7 @@ import {
   rateLimitConfig,
 } from './M9/engine-helpers.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
+import { assertStillWritable } from './M9/still-writable.js';
 import {
   accumulateUsage,
   defaultPricingProvider,
@@ -1412,15 +1413,15 @@ export class TranslationEngine {
    * `onlyIf` gets each text as it is stored right before it is approved, and
    * one it returns `false` for stays as it is.
    */
-  async approveTranslations(
+  async approveTranslations<Pair extends RunEntryLanguagePair>(
     projectId: string,
-    pairs: RunEntryLanguagePair[],
+    pairs: Pair[],
     {
       remember = true,
       onlyIf,
     }: {
       remember?: boolean;
-      onlyIf?: (pair: RunEntryLanguagePair, current: TranslationRecord) => boolean;
+      onlyIf?: (pair: Pair, current: TranslationRecord) => boolean;
     } = {},
   ): Promise<{ approved: number }> {
     const project = await this.projectStore.loadProject(projectId);
@@ -2180,6 +2181,11 @@ export class TranslationEngine {
         decisions[i] = rewritten;
       }
     }
+
+    await assertStillWritable(
+      projectId,
+      decisions.map((d) => d.targetLanguage),
+    );
 
     // The cancel-vs-dequeue race: a concurrent cancel during the awaits above
     // flipped this dequeued Queued run to Cancelled on its shared status

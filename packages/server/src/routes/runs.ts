@@ -240,10 +240,16 @@ runsRouter.get(
     // `startedAt` both survive it. Filtering/sorting a few dozen now-small
     // objects here is free, and keeps the role logic out of the storage layer.
     const runs = await getRunStore().listRunSummaries(projectId);
-    const visible =
-      access.role === 'collaborator'
-        ? runs.filter((r) => r.createdBy === requireTenant().userId)
-        : runs;
+    let visible = runs;
+    if (access.role === 'collaborator') {
+      const { userId } = requireTenant();
+      const others = runs.filter((run) => run.createdBy !== userId);
+      visible = runs
+        .filter((run) => run.createdBy === userId)
+        .map((run) =>
+          laterRunToRevertFirst(run, others) ? { ...run, waitsForOthers: true } : run,
+        );
+    }
     // Sort by startedAt descending (most recent first)
     visible.sort((a, b) => b.startedAt - a.startedAt);
     res.json(visible);
