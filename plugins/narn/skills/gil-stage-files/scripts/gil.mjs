@@ -1,83 +1,62 @@
 #!/usr/bin/env node
 /**
- * Reads and writes the translatable text of a Miliastra Wonderland stage save (.gil).
+ * Reads the translatable text of a Miliastra Wonderland stage save (.gil) or an exported asset
+ * (.gia). It never writes such a file: the only ones it creates are CSV files.
  * Needs Node 20 or newer and nothing else. Run `node gil.mjs help` for the commands.
  */
-import { existsSync, lstatSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { writeCsv } from './lib/csv.mjs';
-import {
-  KEY_HEADER,
-  NEEDS_HEADER,
-  SOURCE_HEADER,
-  canNarnRead,
-  checkText,
-  nameEntries,
-  readEdits,
-  startOf,
-} from './lib/edits.mjs';
-import { LANGUAGES, SaveError, assertSupported, openSave, writeTexts } from './lib/save.mjs';
+import { toCsv } from './lib/csv.mjs';
+import { SaveError, assertSupported, openAsset, openSave } from './lib/save.mjs';
+import { canNarnRead, checkText, nameEntries, startOf } from './lib/texts.mjs';
 
-const HELP = `Reads and writes the translatable text of a stage save (.gil).
+const HELP = `Reads the translatable text of a stage save (.gil) or an exported asset (.gia). It never changes
+these files.
 
-  node gil.mjs info <save>
-      What the save holds: languages, how many texts, and how many are missing.
+  node gil.mjs info <file>
+      What the file holds: languages, how many texts, and how many are missing.
       --json            the same as JSON
 
-  node gil.mjs list <save>
+  node gil.mjs list <file>
       Texts marked as needing translation, one JSON object per line.
-      --missing "es,fr" only those without a Spanish or a French text; one of the two that
-                        is there already is shown, so you can leave it out
-      --show "es,fr"    add these languages to each line
+      --missing "es,fr" only those without a Spanish or a French text. If one of the two is
+                        there, the line shows it
+      --show "es,fr"    add these translations to each line
       --table stage     only stage text; "client" for Script Text Variables
       --search word     only texts that contain this word
       --all             also texts marked as not needing translation
       --limit 50        how many lines (default 50)
       --from 50         where to start
 
-  node gil.mjs export <save> --out <folder>
-      Writes <save>.main.csv and <save>.client.csv for NARN, in the format of the editor's own
-      export. Texts that NARN can't read from such a file are left out and named.
+  node gil.mjs export <file> --out <folder>
+      Writes <name>.main.csv and <name>.client.csv, in the format of the editor's own export.
+      NARN can import them, and the editor can import them again with translations. Texts that
+      NARN can't read from such a file are left out and named. Files that are already there are
+      never replaced.
       --all             name every text that was left out
 
-  node gil.mjs apply <save> <edits...> --out <new save>
-      Writes translations into a copy of the save. Edits are CSV files, or JSON Lines like
-      {"id": "#1a2b3c4d", "es": "Hola"} with the ids that "list" prints. Every run starts from
-      <save>, so name all the edits you want in the new file. When they have two texts for the
-      same translation, the last one wins, so the last file wins. An empty text never beats a
-      real one. Translations that are already in the save stay.
-      The report names what was kept, replaced, erased or left out, changed "Need translation?"
-      marks, translations with two texts in the edits, and texts to look at (see "check").
-      --dry-run         only report
-      --replace         use the texts of the edits also where the save has another translation
-      --set-needed      also copy the "Need translation?" column of a CSV
-      --allow-empty     let an empty text erase a translation. Erasing is replacing, so it
-                        needs --replace too
-      --strict          write nothing when there are texts to look at. Nothing else stops it,
-                        for example texts that were kept or left out
-      --all             name everything
-
-  node gil.mjs check <save>
+  node gil.mjs check <file>
       Lists the texts to look at: translations that are too long, are only spaces, start with an
       apostrophe from NARN's export for spreadsheets, or don't have the same placeholders, tags,
-      line breaks and control characters as the original. "apply" does this for the texts it
-      changes, and also names those where a CSV doesn't show if one quote or two are meant.
+      line breaks and control characters as the original.
       --all             name every text
 
-No command replaces a file that is already there.
-Reports of "export", "apply" and "check" show up to 20 lines of each list. --all shows every line.
+Nobody has tried this with a real asset yet, so compare a few of the texts with the asset first.
+"info" shows whether an asset has translations of its own. If it doesn't:
+  list          adds "from", which says where a text is. That helps to tell names in the logic
+                of a stage from texts that players see
+  export        marks all texts as needing translation
+  check         has nothing to check
 
-Exit code 1 means that you have to decide or correct something:
-  any command   it could not do its work. The message says why
-  apply         nothing to change, a translation was kept because the save has another one,
-                the edits have two texts for the same translation or TRUE and FALSE for the same
-                mark, a text, row or column was left out, or there are texts to look at
-  check         there are texts to look at
-"export" ends with 0 also when it had to leave texts out.
+Reports of "export" and "check" show up to 20 lines of each list. --all shows every line.
+
+Exit code 1 means that a command could not do its work, and the message says why, or that "check"
+found texts to look at. "export" ends with 0 also when it had to leave texts out.
 `;
 
-const NAME_BY_CODE = new Map(LANGUAGES.map(({ code, name }) => [code, name]));
+const isAsset = (name) => /\.gia$/i.test(name);
+
 const TABLES = ['stage', 'client'];
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -85,8 +64,6 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /** Shows control characters as text, so that a save from somebody else can't act on the terminal. */
 const print = (line, to = console.log) =>
   to(line.replace(/\p{Cc}/gu, (c) => `\\u${c.codePointAt(0).toString(16).padStart(4, '0')}`));
-
-const endsWithSlash = (name) => /[/\\]$/.test(name);
 
 function readFile(name) {
   try {
@@ -105,17 +82,7 @@ function readFile(name) {
   }
 }
 
-function readText(name) {
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(readFile(name));
-  } catch (error) {
-    if (error instanceof SaveError) throw error;
-    throw new SaveError(`${name} is not UTF-8. Save it as UTF-8 and try again.`);
-  }
-}
-
-const alreadyExists = (name, what = 'name') =>
-  new SaveError(`${name} already exists. Pick another ${what}.`);
+const alreadyExists = (name) => new SaveError(`${name} already exists. Pick another folder.`);
 
 function assertFolder(name) {
   // Without a slash at the end, which would hide a file with this name.
@@ -128,11 +95,11 @@ function assertFolder(name) {
   }
 }
 
-function assertFree(name, what) {
-  if (lstatSync(name, { throwIfNoEntry: false })) throw alreadyExists(name, what);
+function assertFree(name) {
+  if (existsSync(name)) throw alreadyExists(name);
 }
 
-/** Only ever creates a file, even if one with this name appeared a moment ago. */
+/** Only ever creates a file. A link to a file that doesn't exist is in the way, too. */
 function writeFile(name, content) {
   try {
     writeFileSync(name, content, { flag: 'wx' });
@@ -145,8 +112,8 @@ function writeFile(name, content) {
 }
 
 function open(name) {
-  if (!name) throw new SaveError('Say which save to use.');
-  return openSave(readFile(name));
+  if (!name) throw new SaveError('Say which file to read.');
+  return (isAsset(name) ? openAsset : openSave)(readFile(name));
 }
 
 function languageList(save, value = '') {
@@ -173,8 +140,34 @@ function summarize(table) {
   return { entries: table.entries.length, needTranslation: needed.length, missing };
 }
 
+/** What an asset without translations holds: how many texts, and where they are. */
+function describeAsset({ tables }, { json }) {
+  const { entries } = tables.stage;
+  const sources = {};
+  for (const source of entries.flatMap((entry) => entry.sources)) {
+    sources[source] = (sources[source] ?? 0) + 1;
+  }
+  if (json) {
+    console.log(JSON.stringify({ texts: entries.length, sources, holdsTranslations: false }));
+  } else if (entries.length === 0) {
+    console.log('No texts found in this asset.');
+  } else {
+    const places = Object.entries(sources)
+      .sort(([, a], [, b]) => b - a)
+      .map(([source, n]) => `${source}: ${n}`);
+    console.log(`${count(entries.length, 'text', 'texts')}. ${places.join(', ')}.`);
+    console.log(
+      'No translations found in this asset. They belong in the save of a stage that has the asset in it.',
+    );
+  }
+}
+
 function info([name], { json }) {
   const save = open(name);
+  if (!save.holdsTranslations) {
+    describeAsset(save, { json });
+    return;
+  }
   const languages = (save.tables.stage ?? save.tables.client).languages;
   const tables = Object.fromEntries(
     TABLES.filter((kind) => save.tables[kind]).map((kind) => [kind, summarize(save.tables[kind])]),
@@ -202,8 +195,8 @@ function list([name], options) {
     throw new SaveError('--table is "stage" or "client".');
   }
   const word = options.search?.toLowerCase();
-  const found = [...nameEntries(save)].filter(
-    ([id, { table, entry }]) =>
+  const found = nameEntries(save).filter(
+    ({ id, table, entry }) =>
       (!options.table || table === options.table) &&
       (options.all || entry.needsTranslation) &&
       (missing.length === 0 || missing.some((code) => !entry.texts[code])) &&
@@ -212,10 +205,16 @@ function list([name], options) {
           t.toLowerCase().includes(word),
         )),
   );
-  printPage(found, options, ([id, { entry }]) => {
-    const there = missing.filter((code) => entry.texts[code]);
-    const texts = [...there, ...show].map((code) => [code, entry.texts[code] ?? '']);
-    return JSON.stringify({ id, text: entry.source, ...Object.fromEntries(texts) });
+  printPage(found, options, ({ id, entry }) => {
+    const codes = [...missing.filter((code) => entry.texts[code]), ...show];
+    const translations = Object.fromEntries(codes.map((code) => [code, entry.texts[code] ?? '']));
+    return JSON.stringify({
+      id,
+      text: entry.source,
+      // An asset doesn't say which texts need a translation. Where a text is helps to tell.
+      ...(!save.holdsTranslations && { from: entry.sources.join(', ') }),
+      ...(codes.length > 0 && { translations }),
+    });
   });
 }
 
@@ -229,12 +228,6 @@ function printList(heading, items, { all }) {
   for (const item of shown) print(`  ${item}`);
   const left = items.length - shown.length;
   if (left > 0) print(`  and ${left} more. Add --all to see every one.`);
-}
-
-/** Returns a function that names a text, or a translation when there is a code. */
-function namer(save) {
-  const ids = new Map([...nameEntries(save)].map(([id, { entry }]) => [entry, id]));
-  return ({ entry, code }) => `${ids.get(entry)} ${code ? `${code} ` : ''}${startOf(entry.source)}`;
 }
 
 /** Prints as many lines as asked for, and how to get the others. */
@@ -252,14 +245,14 @@ function exportCsv([name], options) {
   const save = open(name);
   const { out } = options;
   if (!out) throw new SaveError('Say where to write the files with --out <folder>.');
-  const base = path.basename(name).replace(/\.gil$/i, '');
+  const base = path.basename(name).replace(/\.gi[la]$/i, '');
   const files = TABLES.filter((kind) => save.tables[kind]).map((kind) => ({
     file: path.join(out, `${base}.${kind === 'client' ? 'client' : 'main'}.csv`),
     table: save.tables[kind],
   }));
   assertFolder(out);
-  for (const { file } of files) assertFree(file, 'folder');
-  const nameOf = namer(save);
+  for (const { file } of files) assertFree(file);
+  const ids = new Map(nameEntries(save).map(({ id, entry }) => [entry, id]));
   for (const { file, table } of files) {
     const entries = table.entries.filter((entry) => canNarnRead(table, entry));
     writeFile(file, toCsv(table, entries));
@@ -269,210 +262,32 @@ function exportCsv([name], options) {
     const them = leftOut.length === 1 ? 'it' : 'them';
     printList(
       `${count(leftOut.length, 'text is', 'texts are')} not in this file, because NARN can't read ${them}. ` +
-        `Translate ${them} in the save itself, with list and apply`,
-      leftOut.map((entry) => nameOf({ entry })),
+        `Translate ${them} in the editor`,
+      leftOut.map((entry) => `${ids.get(entry)} ${startOf(entry.source)}`),
       options,
     );
   }
 }
 
-function toCsv(table, entries) {
-  const isClient = table.kind === 'client';
-  const first = isClient ? KEY_HEADER : SOURCE_HEADER;
-  const headers = [
-    first,
-    NEEDS_HEADER,
-    'English',
-    ...table.languages.map((c) => NAME_BY_CODE.get(c)),
-  ];
-  const rows = entries.map((entry) => ({
-    [first]: isClient ? entry.key : entry.sources.join(','),
-    [NEEDS_HEADER]: entry.needsTranslation ? 'TRUE' : 'FALSE',
-    English: entry.source,
-    ...Object.fromEntries(table.languages.map((c) => [NAME_BY_CODE.get(c), entry.texts[c] ?? ''])),
-  }));
-  return writeCsv(headers, rows);
-}
-
-const UNSURE_QUOTES =
-  'two quotes ("") were read as one, and the original has another number of quotes. ' +
-  'To be sure, take it out of the CSV and write it in a JSON Lines file';
-
-/** One line for each of these texts that needs a look. */
-function findProblems(nameOf, changes) {
-  return changes.flatMap(({ table, entry, texts, unsure }) =>
-    Object.entries(texts).flatMap(([code, text]) => {
-      const found = text === '' ? [] : checkText(table, entry.source, code, text);
-      if (unsure?.has(code)) found.push(UNSURE_QUOTES);
-      return found.length > 0 ? [`${nameOf({ entry, code })}: ${found.join('; ')}`] : [];
-    }),
-  );
-}
-
-const toLookAt = (problems) => `${count(problems.length, 'text', 'texts')} to look at`;
-
 function check([name], options) {
   const save = open(name);
-  const everything = TABLES.flatMap((table) =>
-    (save.tables[table]?.entries ?? []).map((entry) => ({ table, entry, texts: entry.texts })),
+  if (!save.holdsTranslations) {
+    throw new SaveError('No translations found in this asset, so there is nothing to check.');
+  }
+  const problems = nameEntries(save).flatMap(({ id, table, entry }) =>
+    Object.entries(entry.texts).flatMap(([code, text]) => {
+      const found = text === '' ? [] : checkText(table, entry.source, code, text);
+      return found.length > 0
+        ? [`${id} ${code} ${startOf(entry.source)}: ${found.join('; ')}`]
+        : [];
+    }),
   );
-  const problems = findProblems(namer(save), everything);
   if (problems.length === 0) {
     print('No problems found.');
     return;
   }
   process.exitCode = 1;
-  printList(toLookAt(problems), problems, options);
-}
-
-function readAllEdits(files, save, options) {
-  const names = nameEntries(save);
-  return files.map((file) => readEdits(file, readText(file), save, names, options));
-}
-
-function apply([name, ...editFiles], options) {
-  const save = open(name);
-  const { out, 'dry-run': dryRun } = options;
-  if (editFiles.length === 0) {
-    throw new SaveError('Say which edits to apply: CSV or JSON Lines files.');
-  }
-  if (!dryRun) {
-    if (!out) throw new SaveError('Say where to write the new save with --out <file>.');
-    // For "new/" this is "new", which is meant as a folder even if there is none.
-    const folder = path.dirname(`${out}.`);
-    const isNewFolder = endsWithSlash(out) && !existsSync(folder);
-    if (isNewFolder || (existsSync(out) && statSync(out).isDirectory())) {
-      throw new SaveError(`${out} is a folder. Add a name for the new file.`);
-    }
-    assertFolder(folder);
-    assertFree(out);
-  }
-
-  const read = readAllEdits(editFiles, save, { withMarks: options['set-needed'] });
-  const edits = read.flatMap((one) => one.edits);
-  dropUnsupportedEmpties(save, edits);
-  const result = writeTexts(save, edits, {
-    allowEmpty: options['allow-empty'],
-    replace: options.replace,
-  });
-  const nameOf = namer(save);
-  const problems = findProblems(nameOf, result.changes);
-  const blocked = options.strict && problems.length > 0;
-  const changed = count(result.changes.length, 'entry', 'entries');
-  if (result.changes.length === 0) {
-    const reason = result.kept.length > 0 ? 'None of the new texts was used' : 'Nothing to change';
-    print(`${reason}, so no file was written.`);
-  } else if (blocked) {
-    print('Nothing was written, because of the texts to look at.');
-  } else if (dryRun) {
-    print(`${changed} would change. Nothing was written.`);
-  } else {
-    writeFile(out, result.file);
-    print(`${changed} changed, written to ${out}.`);
-  }
-
-  const toDecide = [...describeUndecided(read, result, nameOf), [toLookAt(problems), problems]];
-  const done = describeDone(result, nameOf, !dryRun && !blocked);
-  for (const [heading, items] of [...done, ...toDecide]) printList(heading, items, options);
-  if (result.changes.length === 0 || toDecide.some(([, items]) => items.length > 0)) {
-    process.exitCode = 1;
-  }
-}
-
-const translations = (list) => count(list.length, 'translation', 'translations');
-const was = (list) => (list.length === 1 ? 'was' : 'were');
-const isErasing = ({ text }) => text === '';
-const isReplacing = ({ text }) => text !== '';
-
-/** Lists of what happened as asked, each one a heading and its lines. */
-function describeDone({ replaced, changes }, nameOf, isWritten) {
-  const happened = (list) => (isWritten ? was(list) : 'would be');
-  const newTexts = replaced.filter(isReplacing);
-  const erased = replaced.filter(isErasing);
-  const marks = changes.filter(({ needsTranslation }) => needsTranslation !== undefined);
-  return [
-    [`${translations(newTexts)} ${happened(newTexts)} replaced`, newTexts.map(nameOf)],
-    [`${translations(erased)} ${happened(erased)} erased`, erased.map(nameOf)],
-    [
-      `${count(marks.length, `"${NEEDS_HEADER}" mark`, `"${NEEDS_HEADER}" marks`)} ${happened(marks)} changed`,
-      marks.map((one) => `${nameOf(one)}: now ${one.needsTranslation ? 'TRUE' : 'FALSE'}`),
-    ],
-  ];
-}
-
-/** Lists of what somebody has to decide or correct, each one a heading and its lines. */
-function describeUndecided(read, { conflicts, kept, skippedEmpty }, nameOf) {
-  const all = (kind) => read.flatMap((one) => one[kind]);
-  const different = kept.filter(isReplacing);
-  const notErased = kept.filter(isErasing);
-  const unknown = all('unknown');
-  const changedOriginals = all('changedOriginals');
-  const incompleteRows = all('incompleteRows');
-  const unclearRows = all('unclearRows');
-  const unusedColumns = all('unusedColumns');
-  return [
-    [
-      `The edits have two different texts for ${translations(conflicts)}. Only the last one counts`,
-      conflicts.map(nameOf),
-    ],
-    [
-      count(
-        different.length,
-        'translation in the save is different and was kept. Add --replace to use the new one instead',
-        'translations in the save are different and were kept. Add --replace to use the new ones instead',
-      ),
-      different.map(nameOf),
-    ],
-    [
-      count(
-        notErased.length,
-        'translation was kept, although the edits have an empty text for it. Add --replace to erase it',
-        'translations were kept, although the edits have empty texts for them. Add --replace to erase them',
-      ),
-      notErased.map(nameOf),
-    ],
-    [
-      `${count(unknown.length, 'text is', 'texts are')} not in this save and ${was(unknown)} left out. ` +
-        'Use "list --all" to see the texts of the save',
-      unknown.map(startOf),
-    ],
-    [
-      `${count(changedOriginals.length, 'script text has', 'script texts have')} a different original in this save and ${was(changedOriginals)} left out. ` +
-        'Translate the original that "list" shows',
-      changedOriginals.map(nameOf),
-    ],
-    [
-      `${count(skippedEmpty.length, 'empty text', 'empty texts')} ${was(skippedEmpty)} left out. ` +
-        'Add --allow-empty and --replace to erase the translation that is there',
-      skippedEmpty.map(nameOf),
-    ],
-    [
-      `${count(incompleteRows.length, 'row has', 'rows have')} no original or no ID and ${was(incompleteRows)} left out`,
-      incompleteRows,
-    ],
-    [
-      `It isn't clear where the cells end in ${count(unclearRows.length, 'row, which was', 'rows or parts of rows, which were')} left out. ` +
-        'Write these texts in a JSON Lines file instead',
-      unclearRows,
-    ],
-    [
-      count(
-        unusedColumns.length,
-        'column was not used, because its name is not a language',
-        'columns were not used, because their names are not languages',
-      ),
-      unusedColumns,
-    ],
-  ];
-}
-
-/** A CSV can have columns for languages the save doesn't use. Empty ones are not a mistake. */
-function dropUnsupportedEmpties(save, edits) {
-  for (const { table, texts } of edits) {
-    for (const [code, text] of Object.entries(texts)) {
-      if (text === '' && !save.tables[table].languages.includes(code)) delete texts[code];
-    }
-  }
+  printList(`${count(problems.length, 'text', 'texts')} to look at`, problems, options);
 }
 
 const flag = { type: 'boolean' };
@@ -492,18 +307,6 @@ const COMMANDS = {
     },
   },
   export: { run: exportCsv, options: { out: value, all: flag } },
-  apply: {
-    run: apply,
-    options: {
-      out: value,
-      'dry-run': flag,
-      replace: flag,
-      'set-needed': flag,
-      'allow-empty': flag,
-      strict: flag,
-      all: flag,
-    },
-  },
   check: { run: check, options: { all: flag } },
 };
 
@@ -531,13 +334,8 @@ function main([name, ...args]) {
     throw new SaveError(`"${name}" is not a command. Run "node gil.mjs help".`);
   }
   const { positionals, values } = readOptions(name, args);
-  if ([...positionals, values.out ?? ''].some((file) => /\.gia$/i.test(file))) {
-    throw new SaveError(
-      "This tool can't read .gia files. If the texts are part of a stage, use the save of that stage.",
-    );
-  }
   // PowerShell turns es,fr into two words.
-  if (name !== 'apply' && positionals.length > 1) {
+  if (positionals.length > 1) {
     throw new SaveError(
       `"${positionals[1]}" is one word too many. Put lists and names with spaces in quotes.`,
     );

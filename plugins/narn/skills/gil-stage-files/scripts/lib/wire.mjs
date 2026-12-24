@@ -1,10 +1,24 @@
 /**
- * The field encoding used inside a save: a run of fields, each one a number and a type
- * followed by a value. Values this tool doesn't need stay as the original bytes.
+ * Reads the field encoding used inside a save: a run of fields, each one a number and a type
+ * followed by a value. Values this tool doesn't need are skipped.
  */
 
+const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+/** Reads the bytes as text, and throws when they are something else. */
+export const readText = (bytes) => decoder.decode(bytes);
+
+/** What `read` returns, or undefined when it throws because the bytes are something else. */
+export function attempt(read) {
+  try {
+    return read();
+  } catch {
+    return undefined;
+  }
+}
+
 /** Reads one variable-length number. Exact up to 2^53; larger values are never used here. */
-export function readVarint(bytes, start, end) {
+function readVarint(bytes, start, end) {
   let value = 0;
   let scale = 1;
   for (let i = start; i < end && i < start + 10; i++) {
@@ -16,26 +30,14 @@ export function readVarint(bytes, start, end) {
   throw new Error('a number runs past the end of its field');
 }
 
-export function writeVarint(value) {
-  const out = [];
-  let rest = value;
-  while (rest > 0x7f) {
-    out.push((rest % 0x80) | 0x80);
-    rest = Math.floor(rest / 0x80);
-  }
-  out.push(rest);
-  return Uint8Array.from(out);
-}
-
 /**
- * Splits a run of bytes into its fields. `raw` is the whole field, `body` the content of a
- * length-prefixed field (type 2) and `value` the number of a plain one (type 0).
+ * Splits a run of bytes into its fields. `body` is the content of a length-prefixed field
+ * (type 2) and `value` the number of a plain one (type 0).
  */
 export function readFields(bytes) {
   const fields = [];
   let at = 0;
   while (at < bytes.length) {
-    const start = at;
     const tag = readVarint(bytes, at, bytes.length);
     const number = Math.floor(tag.value / 8);
     const type = tag.value % 8;
@@ -57,18 +59,16 @@ export function readFields(bytes) {
       throw new Error(`a field has the unknown type ${type}`);
     }
     if (at > bytes.length) throw new Error('a field runs past the end of the data');
-    fields.push({ number, type, value, body, raw: bytes.subarray(start, at) });
+    fields.push({ number, type, value, body });
   }
   return fields;
 }
 
-export function numberField(number, value) {
-  return joinBytes([writeVarint(number * 8), writeVarint(value)]);
-}
-
-export function bodyField(number, body) {
-  return joinBytes([writeVarint(number * 8 + 2), writeVarint(body.length), body]);
-}
+/** The fields with this number that hold bytes: a text, a message or a list of numbers. */
+export const listOf = (fields, number) => fields.filter((f) => f.number === number && f.type === 2);
+/** The plain number in the field with this number. */
+export const numberIn = (fields, number) =>
+  fields.find((f) => f.number === number && f.type === 0)?.value;
 
 export function readPackedNumbers(bytes) {
   const out = [];
@@ -79,20 +79,4 @@ export function readPackedNumbers(bytes) {
     at = next;
   }
   return out;
-}
-
-export function joinBytes(parts) {
-  let length = 0;
-  for (const part of parts) length += part.length;
-  const out = new Uint8Array(length);
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-}
-
-export function sameBytes(a, b) {
-  return a.length === b.length && Buffer.compare(a, b) === 0;
 }

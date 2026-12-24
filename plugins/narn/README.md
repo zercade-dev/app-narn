@@ -6,7 +6,7 @@ It works with the model of your agent. The AI providers you connected in NARN ar
 
 ## Claude Code
 
-You need Git and a current version of Claude Code (`claude update`). Working on stage files also needs Node 20 or newer.
+You need Git and a current version of Claude Code (`claude update`). Reading stage files also needs Node 20 or newer.
 
 1. Open "Connect an agent" in NARN and create a key.
 2. Install the plugin:
@@ -36,11 +36,11 @@ For other programs, copy the folders in `skills/` to `.agents/skills/` in your h
 
 ## What is inside
 
-| Name                        | For                                                             |
-| --------------------------- | --------------------------------------------------------------- |
-| `narn-translate-game-texts` | translating a project, small or very large                      |
-| `narn-translator`           | subagent that takes a share of a large project                  |
-| `gil-stage-files`           | reading and writing the texts of a stage file (`.gil`) directly |
+| Name                        | For                                                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `narn-translate-game-texts` | translating a project, small or very large                                                                                   |
+| `narn-translator`           | subagent that takes a share of a large project                                                                               |
+| `gil-stage-files`           | reading the texts of a stage file (`.gil`) without the editor, and those of an asset (`.gia`, not tried with a real one yet) |
 
 For everything else, such as reviewing translations, searching strings or adding notes, the tools of NARN explain themselves. Just ask your agent.
 
