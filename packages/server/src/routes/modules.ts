@@ -1,7 +1,6 @@
 import { Router, type Response } from 'express';
 import { z } from 'zod';
 import { promises as fsp } from 'node:fs';
-import { resolve } from 'node:path';
 import { moduleRegistry } from '../modules/M6-module-registry.js';
 import { getGlobalConfigStore, getProjectStore } from '../storage/registry.js';
 import { validateBody } from '../middleware/validate.js';
@@ -26,31 +25,14 @@ import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { getCurrentTenant, requireTenant } from '../storage/pg/tenant-context.js';
 import { resolveProjectPath } from '../utils/project-path.js';
 import { PathTraversalError } from '../errors/PathTraversalError.js';
-import { getModelsCacheBase } from '../config/env.js';
+import { modelsCacheDirOf } from '../utils/models-cache-dir.js';
 import { assertProjectAccess } from '../middleware/authz.js';
 
 const MODELS_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
-// Caches live under <cwd>/.cache so the permission sandbox (start:secure) can
-// allowlist a single directory instead of individual files in the server root.
-// CWD is packages/server/ for both `pnpm dev` and `start:secure`.
-// Honors MODELS_CACHE_DIR so the read-only cloud container can point the cache at
-// a writable tmpfs (/tmp/...); defaults to <cwd>/.cache locally so the start:secure
-// single-dir allowlist (see note above) is unchanged.
-const MODELS_CACHE_DIR = resolve(getModelsCacheBase(), '.cache');
-
-// The model-cache is written using one tenant's BYOK token (it embeds the
-// provider model list + token-derived state), so it MUST be tenant-scoped —
-// otherwise tenant B serves (and can poison) tenant A's cache on a shared
-// filesystem. Files live at `<cwd>/.cache/<tenantId>/<id>-models-cache.json`.
 // Every modules route runs inside the HTTP tenant context, so requireTenant() is
-// always satisfied here (fail-closed off a request). In local mode the tenant is
-// 'local', so this is `<cwd>/.cache/local/<id>-models-cache.json`.
-function getTenantModelsCacheDir(): string {
-  const tenantId = requireTenant().userId;
-  // Validate `tenantId` as a single safe path segment (defense-in-depth).
-  return resolveProjectPath(MODELS_CACHE_DIR, tenantId);
-}
+// always satisfied here (fail-closed off a request).
+const getTenantModelsCacheDir = (): string => modelsCacheDirOf(requireTenant().userId);
 
 /** The cache file for an id already known to be a real module id. */
 function modelsCachePathFor(id: string): string {

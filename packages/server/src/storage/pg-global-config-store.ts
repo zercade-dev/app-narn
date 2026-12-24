@@ -72,6 +72,10 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
     return cfg;
   }
 
+  forget(userId: string): void {
+    this.cache.delete(userId);
+  }
+
   cachedSettings(): WorkspaceSettings | undefined {
     const t = getCurrentTenant();
     return t ? this.cache.get(t.userId)?.settings : undefined;

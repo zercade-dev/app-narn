@@ -397,7 +397,7 @@ export { app };
 // A cloud composition root calls this before tearing a tenant down, during
 // account deletion, to drain a tenant's in-flight background runs. Exposed via the
 // root barrel only — NOT `./storage` (storage must not import modules/engines).
-export { drainProjectRuns, type DrainLogger } from './modules/run-drain.js';
+export { cancelRunsStartedBy, drainProjectRuns, type DrainLogger } from './modules/run-drain.js';
 // A cloud composition root calls this from its own vault-unlock handler, to
 // recover runs parked on free quota whose sessions a restart dropped. Exposed
 // via the root barrel only (like drainProjectRuns above) and imported LAZILY by
