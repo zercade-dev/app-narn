@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "パーセントエスケープの不一致",
     "end-punctuation-mismatch": "文末の句読点の不一致",
     "mask-mismatch": "マスクの不一致",
-    "large-rewrite": "大幅な書き換え"
+    "large-rewrite": "大幅な書き換え",
+    "agent-note": "エージェントのメモ",
+    "agent-report": "エージェントの報告",
+    "wrong-language": "言語の誤り"
   },
   "byLanguage": {
     "title": "言語別の合格率",

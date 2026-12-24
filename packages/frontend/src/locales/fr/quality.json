@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "Échappement de pourcentage différent",
     "end-punctuation-mismatch": "Discordance de ponctuation finale",
     "mask-mismatch": "Discordance de masque",
-    "large-rewrite": "Réécriture importante"
+    "large-rewrite": "Réécriture importante",
+    "agent-note": "Note de l’agent",
+    "agent-report": "Signalé par l’agent",
+    "wrong-language": "Mauvaise langue"
   },
   "byLanguage": {
     "title": "Taux de réussite par langue",

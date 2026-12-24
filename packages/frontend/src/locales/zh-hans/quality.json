@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "百分号转义不一致",
     "end-punctuation-mismatch": "句末标点不一致",
     "mask-mismatch": "掩码不一致",
-    "large-rewrite": "大幅改写"
+    "large-rewrite": "大幅改写",
+    "agent-note": "智能体备注",
+    "agent-report": "智能体报告的问题",
+    "wrong-language": "语言不符"
   },
   "byLanguage": {
     "title": "按语言的通过率",

@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "Escape de porcentaje distinto",
     "end-punctuation-mismatch": "Discrepancia de puntuación final",
     "mask-mismatch": "Discrepancia de máscara",
-    "large-rewrite": "Reescritura extensa"
+    "large-rewrite": "Reescritura extensa",
+    "agent-note": "Nota del agente",
+    "agent-report": "Señalado por el agente",
+    "wrong-language": "Idioma incorrecto"
   },
   "byLanguage": {
     "title": "Tasa de aprobación por idioma",

@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "퍼센트 이스케이프 불일치",
     "end-punctuation-mismatch": "끝 문장 부호 불일치",
     "mask-mismatch": "마스크 불일치",
-    "large-rewrite": "대폭 수정"
+    "large-rewrite": "대폭 수정",
+    "agent-note": "에이전트 메모",
+    "agent-report": "에이전트가 보고한 문제",
+    "wrong-language": "잘못된 언어"
   },
   "byLanguage": {
     "title": "언어별 통과율",

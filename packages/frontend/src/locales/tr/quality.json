@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "Yüzde kaçışı uyuşmazlığı",
     "end-punctuation-mismatch": "Bitiş noktalaması uyuşmazlığı",
     "mask-mismatch": "Maske uyuşmazlığı",
-    "large-rewrite": "Kapsamlı yeniden yazım"
+    "large-rewrite": "Kapsamlı yeniden yazım",
+    "agent-note": "Aracının notu",
+    "agent-report": "Aracının bildirdiği sorun",
+    "wrong-language": "Yanlış dil"
   },
   "byLanguage": {
     "title": "Dile göre geçme oranı",
