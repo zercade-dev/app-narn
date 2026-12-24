@@ -1,0 +1,21 @@
+{
+  "name": "narn",
+  "displayName": "NARN",
+  "description": "Translate and review the texts of your Miliastra Wonderland stages in NARN with your own agent",
+  "author": {
+    "name": "Zercade",
+    "url": "https://github.com/zercade-dev"
+  },
+  "homepage": "https://github.com/zercade-dev/app-narn",
+  "repository": "https://github.com/zercade-dev/app-narn",
+  "license": "BUSL-1.1",
+  "keywords": ["translation", "localization", "miliastra-wonderland"],
+  "userConfig": {
+    "api_url": {
+      "type": "string",
+      "title": "Address of NARN",
+      "description": "The address you open the NARN on this computer with, without anything after it. Keep http://127.0.0.1:3001 unless you chose another port.",
+      "default": "http://127.0.0.1:3001"
+    }
+  }
+}
