@@ -276,7 +276,8 @@
     "saving": "Guardando…",
     "clearNeedsReview": "Quitar la marca «necesita revisión»",
     "clearReviewed": "Quitar el estado «revisado»",
-    "updateFailed": "No se pudo actualizar esta entrada"
+    "updateFailed": "No se pudo actualizar esta entrada",
+    "changedMeanwhile": "La traducción cambió mientras tanto y se dejó como está."
   },
   "editor": {
     "sourceReadOnly": "Texto de origen (solo lectura)",
@@ -291,7 +292,9 @@
     "delete": "Eliminar entrada",
     "deleteConfirm": "¿Eliminar esta entrada? Esto eliminará permanentemente el texto fuente y todas las traducciones.",
     "deleteConfirmYes": "Sí, eliminar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "gone": "Esta entrada ya no está en el proyecto",
+    "goneText": "No se pudo guardar lo que escribiste en {{language}}:"
   },
   "warnings": {
     "ignore": "Ignorar",

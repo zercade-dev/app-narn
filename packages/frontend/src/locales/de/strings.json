@@ -276,7 +276,8 @@
     "saving": "Wird gespeichert…",
     "clearNeedsReview": "Markierung „zu prüfen“ entfernen",
     "clearReviewed": "Status „geprüft“ entfernen",
-    "updateFailed": "Dieser Eintrag konnte nicht aktualisiert werden"
+    "updateFailed": "Dieser Eintrag konnte nicht aktualisiert werden",
+    "changedMeanwhile": "Die Übersetzung wurde inzwischen geändert und bleibt, wie sie ist."
   },
   "editor": {
     "sourceReadOnly": "Quelltext (schreibgeschützt)",
@@ -291,7 +292,9 @@
     "delete": "Eintrag löschen",
     "deleteConfirm": "Diesen Eintrag löschen? Dadurch werden der Quelltext und alle Übersetzungen dauerhaft entfernt.",
     "deleteConfirmYes": "Ja, löschen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "gone": "Dieser Eintrag ist nicht mehr im Projekt",
+    "goneText": "Dein Text auf {{language}} konnte nicht gespeichert werden:"
   },
   "warnings": {
     "ignore": "Ignorieren",

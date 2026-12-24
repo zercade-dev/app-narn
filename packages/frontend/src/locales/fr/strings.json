@@ -276,7 +276,8 @@
     "saving": "Enregistrement…",
     "clearNeedsReview": "Effacer l’indicateur « à réviser »",
     "clearReviewed": "Effacer le statut « révisé »",
-    "updateFailed": "Impossible de mettre à jour cette entrée"
+    "updateFailed": "Impossible de mettre à jour cette entrée",
+    "changedMeanwhile": "La traduction a été modifiée entre-temps et a été laissée telle quelle."
   },
   "editor": {
     "sourceReadOnly": "Texte source (lecture seule)",
@@ -291,7 +292,9 @@
     "delete": "Supprimer l’entrée",
     "deleteConfirm": "Supprimer cette entrée ? Cela supprimera définitivement le texte source et toutes les traductions.",
     "deleteConfirmYes": "Oui, supprimer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "gone": "Cette entrée ne fait plus partie du projet",
+    "goneText": "Votre texte en {{language}} n’a pas pu être enregistré :"
   },
   "warnings": {
     "ignore": "Ignorer",

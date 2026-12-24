@@ -33,6 +33,7 @@ export interface ComparisonRowProps {
   readonly onToggleSelected: (id: string) => void;
   readonly getNodes: (entryId: string, language: string, text: string) => TagNode[] | undefined;
   readonly onSaveTranslation: (entryId: string, language: string, text: string) => Promise<void>;
+  readonly onEdit: (entryId: string | null) => void;
   readonly onRetranslate: (entryId: string, language: string) => Promise<void>;
   readonly onMarkReviewed: (entryId: string, language: string) => Promise<void>;
   readonly onSaveContext: (entryId: string, value: string) => Promise<void>;
@@ -56,6 +57,7 @@ export const ComparisonRow = memo(function ComparisonRow({
   onToggleSelected,
   getNodes,
   onSaveTranslation,
+  onEdit,
   onRetranslate,
   onMarkReviewed,
   onSaveContext,
@@ -164,12 +166,17 @@ export const ComparisonRow = memo(function ComparisonRow({
         {/* Translation cell */}
         {targetLang && (
           <div className="min-w-0">
+            {/* The key: when this language leaves the project, another one takes its
+                place, and what is being typed must not become a text of that one. */}
             <ComparisonCell
+              key={targetLang}
+              projectId={projectId}
               entry={entry}
               language={targetLang}
               mode={mode}
               getNodes={getNodes}
               onSave={onSaveTranslation}
+              onEdit={onEdit}
               retranslateKey={`${entry.id}:${targetLang}`}
               onRetranslate={() => onRetranslate(entry.id, targetLang)}
               onMarkReviewed={() => onMarkReviewed(entry.id, targetLang)}
@@ -183,6 +190,7 @@ export const ComparisonRow = memo(function ComparisonRow({
         {referenceLanguage && (
           <div className="min-w-0">
             <ComparisonCell
+              projectId={projectId}
               entry={entry}
               language={referenceLanguage}
               mode={mode}
@@ -218,12 +226,14 @@ export const ComparisonRow = memo(function ComparisonRow({
                 entryId={entry.id}
                 initialValue={entry.context ?? ''}
                 onSave={onSaveContext}
+                onEdit={onEdit}
               />
               <ToneEditor
                 entryId={entry.id}
                 initialValue={entry.metadata?.tone ?? ''}
                 knownTones={knownTones}
                 onSave={onSaveTone}
+                onEdit={onEdit}
               />
             </>
           )}

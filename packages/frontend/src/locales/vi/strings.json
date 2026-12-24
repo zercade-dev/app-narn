@@ -271,7 +271,8 @@
     "saving": "Đang lưu…",
     "clearNeedsReview": "Xóa cờ “cần duyệt”",
     "clearReviewed": "Xóa trạng thái “đã duyệt”",
-    "updateFailed": "Không cập nhật được mục này"
+    "updateFailed": "Không cập nhật được mục này",
+    "changedMeanwhile": "Bản dịch đã thay đổi trong lúc đó nên được giữ nguyên."
   },
   "editor": {
     "sourceReadOnly": "Văn bản nguồn (chỉ đọc)",
@@ -286,7 +287,9 @@
     "delete": "Xóa mục",
     "deleteConfirm": "Xóa mục này? Thao tác này sẽ xóa vĩnh viễn văn bản nguồn và mọi bản dịch.",
     "deleteConfirmYes": "Đúng, xóa",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "gone": "Mục này không còn trong dự án",
+    "goneText": "Không lưu được nội dung bạn đã gõ cho {{language}}:"
   },
   "warnings": {
     "ignore": "Bỏ qua",

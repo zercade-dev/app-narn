@@ -35,6 +35,7 @@ import { VaultEditorDialog } from '../vault/VaultEditorDialog.js';
 import { WebSearchDialog } from './WebSearchDialog.js';
 import { useSystemStatusStore } from '@/stores/system-status-store.js';
 import { useNotificationStore } from '@/stores/notification-store.js';
+import { useStringStore } from '../../stores/string-store.js';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
@@ -174,6 +175,12 @@ export function RoutingTabContent({
     [availableModules, tConfig],
   );
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
+  // Those of the project before are not offered in another one.
+  const [prevProjectId, setPrevProjectId] = useState(projectId);
+  if (prevProjectId !== projectId) {
+    setPrevProjectId(projectId);
+    setAvailableCategories([]);
+  }
   const runs = useRunStore((s) => s.runs);
   const startPolling = useRunStore((s) => s.startPolling);
   const isCollaborator = role === 'collaborator';
@@ -183,12 +190,23 @@ export function RoutingTabContent({
   );
 
   useEffect(() => {
+    let stale = false;
     void apiRequest<string[]>(`/projects/${projectId}/categories`)
-      .then((cats) => setAvailableCategories(cats))
-      .catch(() => {
-        /* non-critical */
+      .catch(() => [])
+      .then((cats) => {
+        if (!stale) setAvailableCategories(cats);
       });
+    return () => {
+      stale = true;
+    };
   }, [projectId]);
+
+  // The editor offers the source labels and tones of the texts.
+  const loadedProjectId = useStringStore((s) => s.loadedProjectId);
+  const fetchEntries = useStringStore((s) => s.fetchEntries);
+  useEffect(() => {
+    if (loadedProjectId !== projectId) void fetchEntries(projectId);
+  }, [loadedProjectId, projectId, fetchEntries]);
 
   // Collaborators: load the per-user routing doc once on mount (independent
   // of the project — see collabRoutingBackend above). Owners keep using the

@@ -276,7 +276,8 @@
     "saving": "Kaydediliyor…",
     "clearNeedsReview": "“inceleme gerekli” işaretini temizle",
     "clearReviewed": "“incelendi” durumunu temizle",
-    "updateFailed": "Bu girdi güncellenemedi"
+    "updateFailed": "Bu girdi güncellenemedi",
+    "changedMeanwhile": "Çeviri bu sırada değişti ve olduğu gibi bırakıldı."
   },
   "editor": {
     "sourceReadOnly": "Kaynak metin (salt okunur)",
@@ -291,7 +292,9 @@
     "delete": "Girdiyi sil",
     "deleteConfirm": "Bu girdi silinsin mi? Bu işlem kaynak metni ve tüm çevirileri kalıcı olarak kaldırır.",
     "deleteConfirmYes": "Evet, sil",
-    "cancel": "İptal"
+    "cancel": "İptal",
+    "gone": "Bu girdi artık projede yok",
+    "goneText": "{{language}} için yazdığınız metin kaydedilemedi:"
   },
   "warnings": {
     "ignore": "Yok say",

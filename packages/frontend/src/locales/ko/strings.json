@@ -271,7 +271,8 @@
     "saving": "저장하는 중…",
     "clearNeedsReview": "“검토 필요” 표시 지우기",
     "clearReviewed": "“검토됨” 상태 지우기",
-    "updateFailed": "이 항목을 업데이트하지 못했어요"
+    "updateFailed": "이 항목을 업데이트하지 못했어요",
+    "changedMeanwhile": "번역이 그사이 변경돼서 그대로 두었어요."
   },
   "editor": {
     "sourceReadOnly": "원문 (읽기 전용)",
@@ -286,7 +287,9 @@
     "delete": "항목 삭제",
     "deleteConfirm": "이 항목을 삭제할까요? 원문과 모든 번역이 영구적으로 사라져요.",
     "deleteConfirmYes": "네, 삭제할게요",
-    "cancel": "취소"
+    "cancel": "취소",
+    "gone": "이 항목은 더 이상 프로젝트에 없어요",
+    "goneText": "입력한 {{language}} 텍스트를 저장하지 못했어요:"
   },
   "warnings": {
     "ignore": "무시",

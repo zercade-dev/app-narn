@@ -1188,7 +1188,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         const item = itemByPair.get(`${answer.entryId}::${answer.targetLanguage}`);
         const verdict = await this.withCheckedVersion(project, entry, answer, item?.glossary);
         try {
-          await this.persistVerdict(projectId, entry, verdict);
+          await this.persistVerdict(projectId, entry, verdict, item?.translatedText);
         } catch (err) {
           this.recordFailure(
             status,
@@ -1281,12 +1281,14 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
   /**
    * Replaces previous llm-judge issues for the (entry, language) pair with
    * the new verdict's issues. Warning severity only — the judge is
-   * report-only in v1 and never flips the gate's pass/fail.
+   * report-only in v1 and never flips the gate's pass/fail. A text that has
+   * changed since it was sent keeps what is stored for it.
    */
   private async persistVerdict(
     projectId: string,
     entry: StringEntry,
     verdict: JudgeVerdict,
+    judgedText?: string,
   ): Promise<void> {
     // Read-modify-write ONLY the judged language's verdict under the store's
     // write lock, basing the merge on the FRESH stored verdict (`current`), not
@@ -1299,7 +1301,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       projectId,
       entry.id,
       verdict.targetLanguage,
-      (current) => {
+      (current, { translations }) => {
+        if (translations[verdict.targetLanguage]?.text !== judgedText) return undefined;
         const base: LQAResult = current ?? {
           passed: true,
           issues: [],

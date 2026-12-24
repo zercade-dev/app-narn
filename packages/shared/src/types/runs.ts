@@ -104,7 +104,16 @@ export interface RunRequest {
 export interface RunEntryLanguagePair {
   entryId: string;
   targetLanguage: string;
+  /**
+   * The text the run found for a pair that waits or has failed, `null` if there was
+   * none. When the pair gets its next turn, any other text was written in between.
+   * Missing in runs of older versions.
+   */
+  found?: FoundText | null;
 }
+
+/** Enough of a stored translation to notice that somebody has written or approved it since. */
+export type FoundText = Pick<TranslationRecord, 'timestamp' | 'status'>;
 
 /**
  * Error details for a single item within a translation run.
@@ -137,6 +146,8 @@ export interface RunErrorEntry {
   targetLang?: string;
   message: string;
   timestamp: number;
+  /** See {@link RunEntryLanguagePair.found}. */
+  found?: FoundText | null;
 }
 
 /**

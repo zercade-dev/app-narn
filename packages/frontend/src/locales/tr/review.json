@@ -101,6 +101,8 @@
   "revealShowMore": "{{count}} tane daha göster",
   "approveAll": "Tümünü onayla",
   "approveAllSuccess": "{{count}} çeviri onaylandı",
+  "approveSkipped_one": "{{count}} çeviri bu sırada değişti ve onaylanmadı.",
+  "approveSkipped_other": "{{count}} çeviri bu sırada değişti ve onaylanmadı.",
   "approveUnchangedPassing": "Değişmemiş ve geçenleri onayla",
   "approveUnchangedPassingHint": "Yalnızca çalıştırmanın değiştirmediği ve yapay zekâ incelemesinin geçirdiği öğeleri onaylar (farklı bir öneri yok).",
   "approveUnchangedPassingSuccess": "Değişmemiş ve geçen {{count}} çeviri onaylandı",

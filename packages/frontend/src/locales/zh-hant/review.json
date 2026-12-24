@@ -101,6 +101,7 @@
   "revealShowMore": "再顯示 {{count}} 則",
   "approveAll": "全部核准",
   "approveAllSuccess": "已核准 {{count}} 筆譯文",
+  "approveSkipped_other": "{{count}} 筆譯文在此期間已被變更，因此未核准。",
   "approveUnchangedPassing": "核准未變更且通過的",
   "approveUnchangedPassingHint": "只核准本次執行未變更、且 AI 審閱通過（沒有不同建議）的項目。",
   "approveUnchangedPassingSuccess": "已核准 {{count}} 筆未變更且通過的譯文",
