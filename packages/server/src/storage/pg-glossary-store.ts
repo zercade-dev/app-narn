@@ -34,32 +34,18 @@ import {
 } from '../data/global-glossaries/index.js';
 import type { Queryable } from './pg/pool.js';
 import { withTransaction } from './pg/pool.js';
-import type { GlossaryStore, IncompleteGlossary } from './types.js';
+import type { GlossaryStore, GlossaryTermsCache, IncompleteGlossary } from './types.js';
 // Resolve the project store lazily (call-time, inside pushToDeepL) so the
 // registry↔store import cycle is safe and a per-test setProjectStore() is honored.
 import { getProjectStore } from './registry.js';
+
+export type { GlossaryTermsCache };
 
 export interface PgGlossaryStoreDeps {
   deepLModuleProvider?: (
     config: Record<string, unknown> | undefined,
     sessionId: string | undefined,
   ) => TranslationModule | undefined;
-}
-
-/**
- * Optional per-(run,language) memo a caller builds once (via
- * {@link createGlossaryTermsCache}) and passes into every `getTermsForLanguage`
- * call for that run — one call per translated entry in M9/M10/M25 — so the
- * `listGlossaries` summaries, the `glossary_overrides` row, and each distinct
- * glossary's full row are read from Postgres at most ONCE per run instead of
- * once per entry (the N+1 this cache exists to collapse). Omitting `cache`
- * entirely preserves the exact prior per-call behavior — this is purely
- * additive/backward-compatible.
- */
-export interface GlossaryTermsCache {
-  summaries?: GlossarySummary[];
-  overrides?: Record<string, boolean>;
-  glossariesById: Map<string, Glossary>;
 }
 
 /** Creates an empty {@link GlossaryTermsCache} for a caller to reuse across entries. */

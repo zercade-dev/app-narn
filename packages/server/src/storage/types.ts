@@ -129,6 +129,18 @@ export interface IncompleteGlossary {
 }
 
 /**
+ * Optional memo a caller builds once (via `createGlossaryTermsCache`) and passes
+ * into every `getTermsForLanguage` call of one piece of work, so the summaries,
+ * the `glossary_overrides` row and each glossary are read from Postgres at most
+ * once instead of once per entry. Without it every call reads them afresh.
+ */
+export interface GlossaryTermsCache {
+  summaries?: GlossarySummary[];
+  overrides?: Record<string, boolean>;
+  glossariesById: Map<string, Glossary>;
+}
+
+/**
  * Port: project-scoped glossary persistence (the former M8 GlossaryManager
  * consumer surface — signatures copied verbatim, including the two-overload
  * `addTerm`/`updateTerm`/`deleteTerm` that discriminate on whether the second
@@ -205,6 +217,8 @@ export interface GlossaryStore {
      * is actually present among the effective summaries.
      */
     projectTargetLangs?: string[],
+    /** One memo for many calls in a row, see {@link GlossaryTermsCache}. */
+    cache?: GlossaryTermsCache,
   ): Promise<GlossaryTerm[]>;
   findIncompleteGlossaries(
     projectId: string,
@@ -266,6 +280,12 @@ export interface StatusChange {
  */
 export interface StringStore {
   load(projectId: string): Promise<StringEntry[]>;
+  /**
+   * Every entry with the texts and check results of these languages only, and
+   * without version history, drafts and source reviews. Far smaller than `load`
+   * in a project with many languages. Never write such an entry back.
+   */
+  loadLanguages(projectId: string, languages: readonly string[]): Promise<StringEntry[]>;
   getById(projectId: string, id: string): Promise<StringEntry>;
   /**
    * Entries whose id begins with one of `prefixes`, in stored order. A prefix

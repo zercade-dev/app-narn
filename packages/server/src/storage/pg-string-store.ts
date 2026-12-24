@@ -315,6 +315,22 @@ export class PgStringStore implements StringStore {
     return rows.map((r) => stripLegacy(r.data));
   }
 
+  async loadLanguages(projectId: string, languages: readonly string[]): Promise<StringEntry[]> {
+    const { rows } = await this.db.query<{ data: StringEntry }>(
+      `select data - array['translations', 'lqaResults', 'orphanAiDrafts', 'sourceReview']
+         || jsonb_build_object(
+              'translations', (
+                select coalesce(jsonb_object_agg(l, data->'translations'->l #- '{previousVersions}'), '{}')
+                from unnest($2::text[]) l where data->'translations' ? l),
+              'lqaResults', (
+                select coalesce(jsonb_object_agg(l, data->'lqaResults'->l), '{}')
+                from unnest($2::text[]) l where data->'lqaResults' ? l)) as data
+       from strings where project_id = $1 order by seq`,
+      [projectId, languages],
+    );
+    return rows.map((row) => stripLegacy(row.data));
+  }
+
   /**
    * Count of every entry the current tenant can see, across all their projects.
    * `this.db` is a tenant-scoped {@link TenantDb}, so the `strings` membership
