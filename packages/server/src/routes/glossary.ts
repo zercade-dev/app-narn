@@ -51,6 +51,17 @@ glossaryRouter.param('glossaryId', (_req, _res, next, id) => {
   next();
 });
 
+/**
+ * Owners unlock their vault before they change a glossary. Collaborators may only
+ * translate its terms, and their vault holds nothing but their own AI keys, which
+ * that doesn't need.
+ */
+const requireOwnersUnlockedVault = asyncHandler(async (req, res, next) => {
+  const access = await assertProjectAccess(req.params.projectId as string, { type: 'read' });
+  if (access.role === 'collaborator') next();
+  else requireUnlockedVault(req, res, next);
+});
+
 // Collaborators write here, too, so the texts of a term need a limit.
 const termTextSchema = z.string().max(20_000);
 
@@ -232,7 +243,7 @@ glossaryRouter.post(
 // PATCH /api/projects/:projectId/glossaries/:glossaryId/terms/:termId
 glossaryRouter.patch(
   '/:projectId/glossaries/:glossaryId/terms/:termId',
-  requireUnlockedVault,
+  requireOwnersUnlockedVault,
   validateBody(updateTermSchema),
   asyncHandler(async (req, res) => {
     const { projectId } = req.params;
@@ -458,7 +469,7 @@ glossaryRouter.post(
 // PATCH /api/projects/:projectId/glossary/terms/:termId
 glossaryRouter.patch(
   '/:projectId/glossary/terms/:termId',
-  requireUnlockedVault,
+  requireOwnersUnlockedVault,
   validateBody(updateTermSchema),
   asyncHandler(async (req, res) => {
     const { projectId } = req.params;

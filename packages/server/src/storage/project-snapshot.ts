@@ -330,16 +330,29 @@ export async function restoreProject(db: Queryable, snap: ProjectSnapshot): Prom
 
     // runs + run_sidecars. Runs are keyed by the global `run_id`; the scalar
     // columns mirror the same fields PgRunStore.upsert writes.
-    for (const { run, sidecars } of snap.runs) {
-      await tx.query(
+    //
+    // The archive can name any project and any person in a run. Whoever reads the run
+    // later acts on that project and notifies that person.
+    const members = await tx.query<{ user_id: string }>(
+      'select user_id from project_members where project_id = $1',
+      [projectId],
+    );
+    const memberIds = new Set(members.rows.map((row) => row.user_id));
+    for (const { run: archived, sidecars } of snap.runs) {
+      const { createdBy, ...rest } = archived;
+      const run: RunStatus = {
+        ...rest,
+        projectId,
+        ...(createdBy && memberIds.has(createdBy) ? { createdBy } : {}),
+      };
+      // This project's own runs are gone by now, so an id that is still taken belongs
+      // to a run of another project. That one stays, and this one is left out.
+      const inserted = await tx.query(
         `insert into runs (run_id, project_id, tenant_id, status, kind, total, completed, failed,
             started_at, finished_at, queue_position, source_run_id, ai_score, estimated_cost_usd, data)
          values ($1,$2,current_setting('app.user_id'),$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
-         on conflict (run_id) do update set
-           status=excluded.status, kind=excluded.kind, total=excluded.total, completed=excluded.completed,
-           failed=excluded.failed, started_at=excluded.started_at, finished_at=excluded.finished_at,
-           queue_position=excluded.queue_position, source_run_id=excluded.source_run_id,
-           ai_score=excluded.ai_score, estimated_cost_usd=excluded.estimated_cost_usd, data=excluded.data`,
+         on conflict (run_id) do nothing
+         returning run_id`,
         [
           run.runId,
           projectId,
@@ -357,6 +370,7 @@ export async function restoreProject(db: Queryable, snap: ProjectSnapshot): Prom
           JSON.stringify(run),
         ],
       );
+      if (inserted.rows.length === 0) continue;
       for (const kind of SIDECAR_KINDS) {
         if (!(kind in sidecars)) continue;
         await tx.query(

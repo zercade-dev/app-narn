@@ -99,7 +99,7 @@
   "workspaceSettingsTitle": "Paramètres de l’espace de travail",
   "workspaceSettingsDescription": "Paramètres globaux s’appliquant à l’ensemble de l’espace de travail.",
   "maxBackupsLabel": "Sauvegardes max par projet",
-  "maxBackupsDescription": "Nombre de sauvegardes à conserver par projet avant suppression des plus anciennes. Laissez vide pour utiliser la valeur par défaut (10).",
+  "maxBackupsDescription": "Nombre de sauvegardes à conserver par projet avant suppression des plus anciennes. Laissez vide pour utiliser la valeur par défaut (20).",
   "autoSaveSaving": "Enregistrement…",
   "autoSaveSaved": "Enregistré",
   "autoSaveError": "Échec de l’enregistrement : {{message}}",

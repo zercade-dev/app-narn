@@ -18,7 +18,7 @@ L’application effectue aussi pour vous des instantanés de sécurité, listés
 * **Avant un import CSV** — un point de restauration juste avant l’import.
 * **Avant une retraduction** — un point de restauration juste avant l’écrasement des entrées.
 
-Configuration globale définit le nombre de **Sauvegardes max par projet** (10 par défaut) ; au-delà, les plus anciennes sont supprimées.
+Configuration globale définit le nombre de **Sauvegardes max par projet** (20 par défaut) ; au-delà, les plus anciennes sont supprimées.
 
 ## Restaurer
 

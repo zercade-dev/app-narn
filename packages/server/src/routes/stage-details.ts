@@ -34,6 +34,7 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import {
+  can,
   emptyStageDetails,
   type StageDetailFieldId,
   type StageDetails,
@@ -247,7 +248,11 @@ export function createStageDetailsRouter(
       assertStageDetailsTranslateAllowed(access, body);
 
       const sessionId = getSessionId(res);
-      const request: StageDetailsRunRequest = body;
+      const request: StageDetailsRunRequest = {
+        ...body,
+        // The default is the owner's, and so are its costs.
+        ...(can(access, { type: 'manage' }) ? {} : { keepDefault: true }),
+      };
       const result = await engine.enqueue(projectId, request, sessionId);
       res.status(202).json(result);
     }),

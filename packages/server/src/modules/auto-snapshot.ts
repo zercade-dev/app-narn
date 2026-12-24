@@ -8,8 +8,8 @@
  *
  *   - automatic snapshots are pruned to the newest `maxBackupsPerProject`
  *     (WorkspaceSettings, falling back to the `MAX_BACKUPS_PER_PROJECT` env
- *     var, default 20) PER TRIGGER, so aggressive auto-snapshotting cannot
- *     crowd anything out. In cloud mode retention is env-only: the workspace
+ *     var, default 20) PER TRIGGER and person, so aggressive auto-snapshotting
+ *     cannot crowd anything out. In cloud mode retention is env-only: the workspace
  *     setting is ignored so a tenant cannot raise its own backup quota;
  *   - manual backups are never auto-pruned.
  *

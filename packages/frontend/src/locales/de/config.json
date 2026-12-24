@@ -98,7 +98,7 @@
   "workspaceSettingsTitle": "Workspace-Einstellungen",
   "workspaceSettingsDescription": "Globale Einstellungen, die für den gesamten Workspace gelten.",
   "maxBackupsLabel": "Max. Backups pro Projekt",
-  "maxBackupsDescription": "Wie viele Backups pro Projekt aufbewahrt werden, bevor die ältesten entfernt werden. Für den Standardwert (10) leer lassen.",
+  "maxBackupsDescription": "Wie viele Backups pro Projekt aufbewahrt werden, bevor die ältesten entfernt werden. Für den Standardwert (20) leer lassen.",
   "autoSaveSaving": "Wird gespeichert…",
   "autoSaveSaved": "Gespeichert",
   "autoSaveError": "Speichern fehlgeschlagen: {{message}}",

@@ -99,7 +99,7 @@
   "workspaceSettingsTitle": "Configurações do espaço de trabalho",
   "workspaceSettingsDescription": "Configurações globais que se aplicam a todo o espaço de trabalho.",
   "maxBackupsLabel": "Máximo de backups por projeto",
-  "maxBackupsDescription": "Quantos backups manter por projeto antes que os mais antigos sejam removidos. Deixe em branco para usar o padrão (10).",
+  "maxBackupsDescription": "Quantos backups manter por projeto antes que os mais antigos sejam removidos. Deixe em branco para usar o padrão (20).",
   "autoSaveSaving": "Salvando…",
   "autoSaveSaved": "Salvo",
   "autoSaveError": "Falha ao salvar: {{message}}",

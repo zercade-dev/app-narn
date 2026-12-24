@@ -17,6 +17,7 @@ import {
 import { assertProjectAccess } from '../middleware/authz.js';
 import { logger } from '../modules/M15-console-logger.js';
 import { translationEngine } from '../modules/M9-translation-engine.js';
+import { drainProjectRuns, STOP_RUNS_MS } from '../modules/run-drain.js';
 import { asyncHandler } from '../http/index.js';
 import { projectIdParam } from '../middleware/path-params.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
@@ -26,6 +27,8 @@ import {
   PROJECT_ICONS,
   BATCH_GROUPING_DIMENSIONS,
   REASONING_EFFORTS,
+  type Project,
+  type ProjectRole,
 } from '@zercade-dev/narn-shared';
 
 export const projectsRouter: Router = Router();
@@ -133,6 +136,30 @@ const languagesSchema = z.object({
   sourceLanguage: z.string().optional(),
 });
 
+/**
+ * A project as somebody with this role may read it, without any credential an
+ * old row can still hold. The runs of collaborators use their own providers and
+ * rules, so the owner's prompts and model settings are left out for them. Which
+ * modules are off stays, because the app shows those as switched off.
+ */
+function readableProject(project: Project, role: ProjectRole): Project {
+  if (role === 'owner') return redactModuleConfigSecrets(project);
+  const moduleConfigs = Object.fromEntries(
+    // A project restored from an old backup can lack them.
+    Object.entries(project.moduleConfigs ?? {}).map(([id, entry]) => [
+      id,
+      { ...entry, config: {} },
+    ]),
+  );
+  return {
+    ...project,
+    routingRules: [],
+    routingRuleGroups: undefined,
+    activeRoutingRuleGroupId: undefined,
+    moduleConfigs,
+  };
+}
+
 // GET /api/projects
 projectsRouter.get(
   '/',
@@ -165,12 +192,8 @@ projectsRouter.get(
       }),
     );
     const selfUserId = requireTenant().userId;
-    // Strip `format: 'password'` module-config values before serializing: this
-    // list is visible to every MEMBER of a project (RLS), including read-only
-    // collaborators, and a legacy project row can still hold a credential under
-    // such a key. See utils/module-config-secrets.ts.
     res.json({
-      projects: projects.map((p) => redactModuleConfigSecrets(p)),
+      projects: projects.map((p) => readableProject(p, access[p.id]!.role)),
       activeId,
       access,
       selfUserId,
@@ -216,11 +239,8 @@ projectsRouter.get(
   '/:id',
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
-    const project = await getProjectStore().loadProject(projectId);
-    // Same redaction as the list route: membership RLS alone decides visibility
-    // here, so a read-only collaborator must not receive the owner's legacy
-    // password-format module config.
-    res.json(redactModuleConfigSecrets(project));
+    const { role } = await assertProjectAccess(projectId, { type: 'read' });
+    res.json(readableProject(await getProjectStore().loadProject(projectId), role));
   }),
 );
 
@@ -295,6 +315,8 @@ projectsRouter.delete(
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
     await assertProjectAccess(projectId, { type: 'manage' });
+    // They would go on using up their starter's AI quota for a project that's gone.
+    await drainProjectRuns([projectId], { timeoutMs: STOP_RUNS_MS, logger });
     await getProjectStore().deleteProject(projectId);
     logger.info('Project deleted', { projectId: req.params.id });
     res.status(204).send();
@@ -304,14 +326,14 @@ projectsRouter.delete(
 // POST /api/projects/:id/activate
 projectsRouter.post(
   '/:id/activate',
-  requireUnlockedVault,
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
     // `switchProject` only writes the caller's own `active_project` pointer
     // (per-tenant, i.e. per-user) — it touches no shared project data, so a
     // collaborator switching to a project they're a member of needs plain
     // membership, not the owner-only `manage` capability the other mutating
-    // routes on this router require.
+    // routes on this router require. Nothing here uses a key, so the vault may
+    // stay locked.
     await assertProjectAccess(projectId, { type: 'read' });
     await getProjectStore().switchProject(projectId);
     res.json({ activeId: req.params.id });
