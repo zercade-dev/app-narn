@@ -145,10 +145,12 @@ function readEntry(kind, field, languages) {
     all[code] = text;
   }
   const { [ORIGINAL_LANGUAGE]: original, ...texts } = all;
-  // The original of a script text is there next to its translations.
-  const isOriginalElsewhere =
-    original === undefined && Object.keys(texts).some((code) => !languages.includes(code));
-  if (kind === 'client' && isOriginalElsewhere) throw notEnglish();
+  // Script text has its original next to the translations, stage text only has translations there.
+  const isEnglish =
+    kind === 'stage'
+      ? original === undefined
+      : original !== undefined || Object.keys(texts).every((code) => languages.includes(code));
+  if (!isEnglish) throw notEnglish();
   const sources = only(fields, SOURCES_FIELD);
   return {
     key,
@@ -221,29 +223,37 @@ export function openSave(file) {
     }
     const tables = readTables(readFields(holder));
     if (!tables.stage && !tables.client) {
-      throw new SaveError('This file has no text table, so there is nothing to translate in it.');
+      throw new SaveError(
+        'This save has no list of texts. In the editor, open "Manage Multi-language Text", ' +
+          'press "Refresh List" and export the save again.',
+      );
     }
     return { tables, holdsTranslations: true };
   });
 }
+
+const isKnown = (language) => CODE_BY_ID.has(language);
+
+/** The languages these bytes list if they are a text table. Of something else, any numbers or none. */
+const listedLanguages = (body) =>
+  attempt(() =>
+    listOf(readFields(body), TABLE_LANGUAGES_FIELD).flatMap((f) => readPackedNumbers(f.body)),
+  ) ?? [];
 
 /**
  * Whether these bytes are a text table: they list languages, and one of the entries has a
  * translation. When something else about it is unusual, reading it says so, as with a save.
  */
 function isTable(body) {
-  const isKnown = (language) => CODE_BY_ID.has(language);
   const isTranslated = (entry) =>
     attempt(() => {
       const fields = readFields(entry.body);
       readText(only(fields, KEY_FIELD).body);
       return listOf(fields, TRANSLATION_FIELD).some((f) => isKnown(readTranslation(f).language));
     });
-  return attempt(() => {
-    const fields = readFields(body);
-    const languages = readPackedNumbers(only(fields, TABLE_LANGUAGES_FIELD).body);
-    return languages.some(isKnown) && listOf(fields, ENTRY_FIELD).some(isTranslated);
-  });
+  return (
+    listedLanguages(body).some(isKnown) && listOf(readFields(body), ENTRY_FIELD).some(isTranslated)
+  );
 }
 
 /** The text tables in each place that has some, at any depth. */
@@ -253,11 +263,13 @@ function findTables(payload) {
   while (waiting.length > 0) {
     const body = waiting.pop();
     const fields = (attempt(() => readFields(body)) ?? []).filter((f) => f.type === 2);
-    const tables = fields.filter(
-      (f) => Object.values(TABLE_FIELDS).includes(f.number) && isTable(f.body),
-    );
-    if (tables.length > 0) found.push(tables);
-    else for (const field of fields) waiting.push(field.body);
+    const maybe = fields.filter((f) => Object.values(TABLE_FIELDS).includes(f.number));
+    const translated = maybe.filter((f) => isTable(f.body));
+    // The other table of a place lists the same languages, and may have no translations yet.
+    const lists = new Set(translated.map((f) => String(listedLanguages(f.body))));
+    const tables = new Set(maybe.filter((f) => lists.has(String(listedLanguages(f.body)))));
+    if (tables.size > 0) found.push([...tables]);
+    for (const field of fields) if (!tables.has(field)) waiting.push(field.body);
   }
   return found;
 }

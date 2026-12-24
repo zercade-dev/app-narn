@@ -14,16 +14,16 @@ Translations get into a stage through CSV files, which the person imports in the
 ## Look at the texts
 
 - `node scripts/gil.mjs info stage.gil` shows the languages and what is missing.
-- `node scripts/gil.mjs list stage.gil --missing "es,fr" --limit 200` prints one text per line: `{"id":"#1a2b3c4d","text":"Open the chest"}`. Texts marked as not needing translation are left out; `--all` shows them, too.
+- `node scripts/gil.mjs list stage.gil --missing "es,fr" --limit 200` prints one text per line: `{"id":"#1a2b3c4d","text":"Open the chest"}`. `--show "fr"` adds the French that is already there, so you can review it. Texts marked as not needing translation are left out; `--all` shows them, too.
 - `node scripts/gil.mjs check stage.gil` names translations that are too long or lost a tag, a variable or a line break.
 
 ## Translate a stage
 
-1. `node scripts/gil.mjs export stage.gil --out .` writes `stage.main.csv` and, if there are script texts, `stage.client.csv`. Both look like the editor's own export. If it names texts that are not in the files, the person has to type those translations into the editor, so give them a list.
+1. A save lists the texts that were there when somebody last pressed "Refresh List" under "Manage Multi-language Text" in the editor. If texts were added since, the person presses it again and exports a new save. Then `node scripts/gil.mjs export stage.gil --out .` writes `stage.main.csv` and, if there are script texts, `stage.client.csv`. Both look like the editor's own export. NARN can't read a few texts from such files, for example one with a quotation mark before a comma. The tool leaves them out and names them. The person has to type those translations into the editor, so give them a list.
 2. Translate them:
    - **With NARN's tools:** bring in each file with `import_strings`, translate as in the skill `narn-translate-game-texts`, and get each one back with `export_strings`, once for each collection. Export all languages, also when only one of them is new.
-   - **Without them:** fill in the empty cells of the rows with `TRUE` under "Need translation?". Everything else stays as it is, above all the first line and the English texts. Tags, variables like `{1:lv.name}` and line breaks have to be in the translation, too. A line break is written as `\n` in stage text and is a real one in script text.
-3. Tell the person how to import the files: in the editor, open "Manage Multi-language Text" and press "Import". Script texts have a place of their own there, "Script Text Variables". The editor only takes a file with exactly the columns of its own export, and it fills in the texts whose English original is the same. When the person has saved the stage again, `check` on the new file shows whether a translation is too long or lost something.
+   - **Without them:** fill in the empty cells of the languages you were asked for, in the rows with `TRUE` under "Need translation?". Everything else stays as it is, above all the first line and the English texts. Tags, variables like `{1:lv.name}` and line breaks have to be in the translation, too. A line break is written as `\n` in stage text and is a real one in script text.
+3. Tell the person how to import the files: in the editor, open "Manage Multi-language Text" and press "Import". Script texts have a place of their own there, "Script Text Variables". The editor only takes a file with exactly the columns of its own export, and it fills in the texts whose English original is the same. Nobody has tried whether an empty cell clears a translation that is already in the stage, so make the files from the newest save. When the person has saved the stage again, `check` on the new file shows whether a translation is too long or lost something.
 
 ## Exported assets (.gia)
 

@@ -134,6 +134,7 @@ If you have a real asset, check these three first and correct this section. When
 
 ## What is not known
 
-- Saves whose original language is not English. All three were written in English. The tool stops at what it would expect in another one: English is among the languages of a table, field 2 of a table is not 1, or a script text has no English but a text in a language that is not in the list. This is a guess, so it may miss such a save.
+- Saves whose original language is not English. All three were written in English. The tool stops at what it would expect in another one: English is among the languages of a table, field 2 of a table is not 1, a stage text has a translation into English, or a script text has no English but a text in a language that is not in the list. This is a guess, so it may miss such a save.
+- Stages with only some of the languages turned on. All three saves list all 14. The tool assumes that the list of such a stage has only its languages, in the order of the editor's columns, and that translations into the others may still be there.
 - Whether the editor accepts a save that was changed outside it.
 - Everything about real `.gia` files, see above.

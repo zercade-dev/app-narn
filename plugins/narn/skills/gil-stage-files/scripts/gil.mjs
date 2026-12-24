@@ -275,7 +275,8 @@ function check([name], options) {
     throw new SaveError('No translations found in this asset, so there is nothing to check.');
   }
   const problems = nameEntries(save).flatMap(({ id, table, entry }) =>
-    Object.entries(entry.texts).flatMap(([code, text]) => {
+    save.tables[table].languages.flatMap((code) => {
+      const text = entry.texts[code] ?? '';
       const found = text === '' ? [] : checkText(table, entry.source, code, text);
       return found.length > 0
         ? [`${id} ${code} ${startOf(entry.source)}: ${found.join('; ')}`]
