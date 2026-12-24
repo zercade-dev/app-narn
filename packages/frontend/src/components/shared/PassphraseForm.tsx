@@ -1,10 +1,12 @@
-import { useId, useState, type SyntheticEvent } from 'react';
+import { useId, useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useHumanCheck } from '../../hooks/use-human-check.js';
 import { problemOf, ShareError } from '../../lib/share-api.js';
 import { enterPassphrase, useSharedProject } from '../../stores/shared-project-store.js';
+import { HumanCheck } from './HumanCheck.js';
 
 /** Asks for the passphrase until it is right or the key can't be used any more. */
 export function PassphraseForm() {
@@ -14,6 +16,8 @@ export function PassphraseForm() {
   const [passphrase, setPassphrase] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const check = useHumanCheck();
+  const field = useRef<HTMLInputElement>(null);
 
   const submit = async (event: SyntheticEvent): Promise<void> => {
     event.preventDefault();
@@ -21,13 +25,16 @@ export function PassphraseForm() {
     setIsBusy(true);
     setProblem(null);
     try {
-      await enterPassphrase(passphrase);
+      await enterPassphrase(passphrase, check);
     } catch (err) {
-      setProblem(
-        err instanceof ShareError && err.code === 'wrong-passphrase'
-          ? t('problem.wrongPassphrase', { count: Number(err.data.triesLeft) })
-          : t(problemOf(err)),
-      );
+      if (err instanceof ShareError && err.code === 'wrong-passphrase') {
+        setProblem(t('problem.wrongPassphrase', { count: Number(err.data.triesLeft) }));
+        // The button lost the focus while it was disabled.
+        field.current?.focus();
+        field.current?.select();
+      } else {
+        setProblem(t(problemOf(err)));
+      }
     } finally {
       setIsBusy(false);
     }
@@ -40,10 +47,12 @@ export function PassphraseForm() {
       <div className="space-y-1.5">
         <Label htmlFor={id}>{t('passphrase.label')}</Label>
         <Input
+          ref={field}
           id={id}
           type="password"
           autoComplete="current-password"
           autoFocus
+          readOnly={isBusy}
           value={passphrase}
           onChange={(e) => setPassphrase(e.target.value)}
           aria-invalid={problem !== null}
@@ -55,6 +64,7 @@ export function PassphraseForm() {
         </p>
       </div>
       <p className="text-xs text-muted-foreground">{t('passphrase.forgot')}</p>
+      <HumanCheck check={check} isWaiting={isBusy} />
       <Button type="submit" disabled={!passphrase || isBusy} data-testid="shared-passphrase-submit">
         {isBusy ? t('new.opening') : t('new.open')}
       </Button>

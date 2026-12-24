@@ -3,6 +3,7 @@
  * These requests name their access key themselves and need no account.
  */
 import type { NarnKey } from '@zercade-dev/narn-shared';
+import type { Proofs } from './human-check.js';
 import {
   createBrowserKey,
   newSalt,
@@ -69,11 +70,13 @@ export class ShareError extends Error {
   }
 }
 
+type Problem = 'problem.tooMany' | 'problem.securityCheck' | 'problem.unreachable';
+
 /** What to tell somebody who can only try again. The key of a text in `shared`. */
-export function problemOf(err: unknown): 'problem.tooMany' | 'problem.unreachable' {
-  return err instanceof ShareError && err.code === 'too-many-requests'
-    ? 'problem.tooMany'
-    : 'problem.unreachable';
+export function problemOf(err: unknown): Problem {
+  const code = err instanceof ShareError ? err.code : undefined;
+  if (code === 'too-many-requests') return 'problem.tooMany';
+  return code === 'check-failed' ? 'problem.securityCheck' : 'problem.unreachable';
 }
 
 async function send<T>(action: string, body: object): Promise<T> {
@@ -97,26 +100,59 @@ export function inspectLink(key: string): Promise<Inspection> {
 
 type Signer = Pick<SavedKey, 'id' | 'signingKey'>;
 
-async function sendSigned(
+/** What a request says to show that it comes from the key. The server accepts it once. */
+async function sign(
   signer: Signer,
   action: SignedFields['action'],
-  signed: Pick<SignedFields, 'secret' | 'link' | 'browserKey'> = {},
-  more: object = {},
-): Promise<SharedProject> {
+  more: Pick<SignedFields, 'secret' | 'link' | 'browserKey'> = {},
+): Promise<object> {
   const keyId = signer.id;
   const { challenge } = await send<{ challenge: string }>('challenge', { keyId });
-  const signature = await signFields(signer.signingKey, { action, keyId, challenge, ...signed });
-  return send(action, { keyId, challenge, ...signed, ...more, signature });
+  const signed = { keyId, challenge, ...more };
+  return { ...signed, signature: await signFields(signer.signingKey, { action, ...signed }) };
 }
 
-/** A challenge is lost when another tab opens or renews the session in between. */
+const sendRenewal = async (signer: Signer): Promise<SharedProject> =>
+  send('renew', await sign(signer, 'renew'));
+
+/**
+ * What may work the second time: a challenge is lost when another tab opens or
+ * renews the session in between, and the proof of a person can be too old.
+ */
+const WORTH_ANOTHER_TRY = new Set(['invalid-key', 'check-failed']);
+
 async function twiceIfNeeded<T>(work: () => Promise<T>): Promise<T> {
   try {
     return await work();
   } catch (err) {
-    if (err instanceof ShareError && err.code === 'invalid-key') return work();
+    if (err instanceof ShareError && WORTH_ANOTHER_TRY.has(err.code)) return work();
     throw err;
   }
+}
+
+/** Answers that come before the server looks at the proof of a person. */
+const BEFORE_THE_PROOF = new Set(['terms-changed', 'too-many-requests']);
+
+/**
+ * Asks for the proof first. A person may take their time for it, and meanwhile the
+ * challenge would get too old and other tabs couldn't use the key.
+ */
+function sendOpen(
+  signer: Signer,
+  signed: Pick<SignedFields, 'secret' | 'link' | 'browserKey'>,
+  { proof, usedUp }: Proofs,
+  more: object = {},
+): Promise<SharedProject> {
+  return twiceIfNeeded(async () => {
+    const check = await proof();
+    return inTurn(signer.id, async () => {
+      const body = { ...(await sign(signer, 'open', signed)), ...more, check };
+      return send<SharedProject>('open', body).catch((err: unknown) => {
+        if (!(err instanceof ShareError && BEFORE_THE_PROOF.has(err.code))) usedUp(check);
+        throw err;
+      });
+    });
+  });
 }
 
 /** Answers after which the key of an opening never opens anything. */
@@ -131,6 +167,7 @@ export async function openLink(
   link: NarnKey,
   { project, owner, endsAt, termsVersion }: NewLink,
   passphrase: string,
+  proofs: Proofs,
 ): Promise<SharedProject> {
   const about = { project: project.name, owner, endsAt };
   const opening = await createBrowserKey()
@@ -144,7 +181,7 @@ export async function openLink(
     browserKey,
   };
   try {
-    const shared = await twiceIfNeeded(() => sendSigned(opening, 'open', signed, { termsVersion }));
+    const shared = await sendOpen(opening, signed, proofs, { termsVersion });
     await keepOpening(opening);
     return shared;
   } catch (err) {
@@ -156,7 +193,7 @@ export async function openLink(
     // the project never opens before this one was checked.
     const saved = await getSavedKey(link.id).catch(() => undefined);
     if (!saved) throw err;
-    return inTurn(link.id, () => openSaved(saved, passphrase)).catch((again: unknown) => {
+    return openSaved(saved, passphrase, proofs).catch((again: unknown) => {
       // A key from before there was a new link, which another browser has used.
       throw again instanceof ShareError && again.code === 'replaced' ? err : again;
     });
@@ -166,7 +203,7 @@ export async function openLink(
 /** Whether the project belongs to this key, even if it can't be used right now. */
 async function isTheKey(key: SavedKey): Promise<boolean> {
   try {
-    await inTurn(key.id, () => twiceIfNeeded(() => sendSigned(key, 'renew')));
+    await inTurn(key.id, () => twiceIfNeeded(() => sendRenewal(key)));
     return true;
   } catch (err) {
     if (!(err instanceof ShareError)) throw err;
@@ -190,15 +227,19 @@ export async function hasTheKey(keyId: string): Promise<boolean> {
 }
 
 /** Every opening after the first. */
-export async function openSaved(saved: SavedKey, passphrase: string): Promise<SharedProject> {
+export async function openSaved(
+  saved: SavedKey,
+  passphrase: string,
+  proofs: Proofs,
+): Promise<SharedProject> {
   const secret = await secretFrom(passphrase, saved);
-  return remember(saved, await twiceIfNeeded(() => sendSigned(saved, 'open', { secret })));
+  return remember(saved, await sendOpen(saved, { secret }, proofs));
 }
 
 /** Goes on without the passphrase, as long as the session is alive. */
 export async function renew(saved: SavedKey): Promise<SharedProject> {
   try {
-    return await remember(saved, await twiceIfNeeded(() => sendSigned(saved, 'renew')));
+    return await remember(saved, await twiceIfNeeded(() => sendRenewal(saved)));
   } catch (err) {
     if (err instanceof ShareError && err.code === 'share-session-ended') {
       const { endsAt } = err.data;

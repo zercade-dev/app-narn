@@ -42,6 +42,12 @@
     "close": "Đóng dự án",
     "toAccount": "Quay lại tài khoản của tôi"
   },
+  "securityCheck": {
+    "working": "Đang kiểm tra bảo mật…",
+    "slow": "Bước kiểm tra bảo mật tải chậm. Đang thử lại…",
+    "stuck": "Bước kiểm tra bảo mật hiện không hoạt động. Hãy kiểm tra kết nối rồi thử lại.",
+    "theirTurn": "Hãy hoàn tất bước kiểm tra bảo mật để mở dự án."
+  },
   "problem": {
     "tooShort": "Mật khẩu phải có ít nhất 8 ký tự.",
     "notTheSame": "Hai mật khẩu vừa nhập không khớp nhau.",
@@ -50,6 +56,7 @@
     "termsChanged": "Các chính sách vừa thay đổi. Hãy đọc và đồng ý lại.",
     "wrongPassphrase_other": "Mật khẩu không đúng. Còn {{count}} lần thử.",
     "tooMany": "Quá nhiều lần thử. Hãy chờ vài phút rồi thử lại.",
+    "securityCheck": "Bước kiểm tra bảo mật không thành công. Hãy thử lại.",
     "unreachable": "Hiện không kết nối được với NARN. Hãy kiểm tra kết nối rồi thử lại."
   },
   "message": {

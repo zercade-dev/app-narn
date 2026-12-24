@@ -42,6 +42,12 @@
     "close": "Projeyi kapat",
     "toAccount": "Hesabıma dön"
   },
+  "securityCheck": {
+    "working": "Güvenlik kontrolü yapılıyor…",
+    "slow": "Güvenlik kontrolü yavaş yükleniyor. Yeniden deneniyor…",
+    "stuck": "Güvenlik kontrolü şu anda çalışmıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "theirTurn": "Projeyi açmak için güvenlik kontrolünü tamamlayın."
+  },
   "problem": {
     "tooShort": "Parola en az 8 karakter olmalıdır.",
     "notTheSame": "Girdiğiniz iki parola aynı değil.",
@@ -51,6 +57,7 @@
     "wrongPassphrase_one": "Parola yanlış. {{count}} deneme hakkınız kaldı.",
     "wrongPassphrase_other": "Parola yanlış. {{count}} deneme hakkınız kaldı.",
     "tooMany": "Çok fazla deneme. Birkaç dakika bekleyip tekrar deneyin.",
+    "securityCheck": "Güvenlik kontrolü başarısız oldu. Lütfen tekrar deneyin.",
     "unreachable": "NARN'a şu anda ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin."
   },
   "message": {

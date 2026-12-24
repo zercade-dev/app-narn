@@ -31,7 +31,7 @@ Voici les étapes pour l’autre personne, qui n’a pas besoin de compte pour c
 
 1. Ouvrir le lien sur un ordinateur, dans le navigateur où elle veut travailler. Une fenêtre de navigation privée ne convient pas, car elle oublie la clé.
 2. Choisir un mot de passe. Elle en aura besoin chaque fois qu’elle reviendra, et personne ne pourra le retrouver pour elle.
-3. Cliquer sur **Ouvrir le projet**.
+3. Cliquer sur **Ouvrir le projet**. Parfois, un contrôle de sécurité demande d’abord de cocher une case.
 
 Pour y revenir, elle choisit **Ouvrez-le sans compte** sur la page de connexion et saisit son mot de passe. Un marque-page du projet fonctionne aussi.
 

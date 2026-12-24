@@ -51,7 +51,13 @@ export default function SharedProjectPage() {
       <>
         <App />
         <Dialog open={status === 'passphrase'}>
-          <DialogContent showCloseButton={false} data-testid="shared-passphrase-dialog">
+          {/* On a phone held sideways it is higher than the screen. Not centered with a
+              transform, because that would also move the windows the check opens. */}
+          <DialogContent
+            showCloseButton={false}
+            className="inset-0 m-auto h-fit translate-none overflow-y-auto"
+            data-testid="shared-passphrase-dialog"
+          >
             <DialogHeader>
               <DialogTitle>{t('passphrase.title')}</DialogTitle>
               <DialogDescription>{t('passphrase.goOn')}</DialogDescription>

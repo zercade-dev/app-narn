@@ -31,7 +31,7 @@ This is what the other person does, and they don't need an account for it:
 
 1. Open the link on a computer, in the browser they want to work in. A private window doesn't work, because it forgets the key.
 2. Choose a passphrase. They need it whenever they come back, and nobody can look it up for them.
-3. Click **Open project**.
+3. Click **Open project**. Sometimes a security check asks them to tick a box first.
 
 To come back, they choose **Open it without an account** on the sign-in page and enter their passphrase. A bookmark of the project works, too.
 

@@ -42,6 +42,12 @@
     "close": "关闭项目",
     "toAccount": "返回我的账户"
   },
+  "securityCheck": {
+    "working": "正在进行安全验证…",
+    "slow": "安全验证加载较慢，正在重试…",
+    "stuck": "安全验证目前无法使用。请检查网络连接后重试。",
+    "theirTurn": "请完成安全验证以打开项目。"
+  },
   "problem": {
     "tooShort": "密码至少需要 8 个字符。",
     "notTheSame": "两次输入的密码不一致。",
@@ -50,6 +56,7 @@
     "termsChanged": "相关政策刚刚更新。请重新阅读并接受。",
     "wrongPassphrase_other": "密码错误。还剩 {{count}} 次尝试机会。",
     "tooMany": "尝试次数过多。请在几分钟后重试。",
+    "securityCheck": "安全验证未通过。请重试。",
     "unreachable": "目前无法连接到 NARN。请检查网络连接后重试。"
   },
   "message": {

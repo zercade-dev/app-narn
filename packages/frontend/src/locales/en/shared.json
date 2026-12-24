@@ -42,6 +42,12 @@
     "close": "Close project",
     "toAccount": "Back to my account"
   },
+  "securityCheck": {
+    "working": "Security check in progress…",
+    "slow": "The security check is slow to load. Trying again…",
+    "stuck": "The security check isn't working right now. Check your connection and try again.",
+    "theirTurn": "Complete the security check to open the project."
+  },
   "problem": {
     "tooShort": "The passphrase needs at least 8 characters.",
     "notTheSame": "The two passphrases aren't the same.",
@@ -51,6 +57,7 @@
     "wrongPassphrase_one": "Wrong passphrase. {{count}} try left.",
     "wrongPassphrase_other": "Wrong passphrase. {{count}} tries left.",
     "tooMany": "Too many attempts. Wait a few minutes and try again.",
+    "securityCheck": "The security check didn't work. Please try again.",
     "unreachable": "NARN can't be reached right now. Check your connection and try again."
   },
   "message": {

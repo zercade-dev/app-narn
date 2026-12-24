@@ -31,7 +31,7 @@ Das macht die andere Person, und sie braucht dafür kein Konto:
 
 1. Den Link an einem Computer öffnen, und zwar in dem Browser, in dem sie arbeiten möchte. Ein privates Fenster funktioniert nicht, weil es den Schlüssel vergisst.
 2. Ein Passwort festlegen. Sie braucht es jedes Mal, wenn sie wiederkommt, und niemand kann es für sie nachsehen.
-3. Auf **Projekt öffnen** klicken.
+3. Auf **Projekt öffnen** klicken. Manchmal muss sie vorher bei einer Sicherheitsprüfung ein Häkchen setzen.
 
 Um wiederzukommen, wählt sie auf der Anmeldeseite **Ohne Konto öffnen** und gibt ihr Passwort ein. Ein Lesezeichen für das Projekt funktioniert auch.
 

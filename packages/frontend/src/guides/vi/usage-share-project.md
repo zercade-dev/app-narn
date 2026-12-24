@@ -31,7 +31,7 @@ Liên kết chỉ dùng được trong trình duyệt đầu tiên mở nó, nê
 
 1. Mở liên kết trên máy tính, trong trình duyệt mà họ muốn dùng để làm việc. Cửa sổ ẩn danh không dùng được vì nó không nhớ khóa.
 2. Đặt mật khẩu. Họ cần mật khẩu này mỗi khi quay lại, và không ai có thể tra lại giúp họ.
-3. Bấm **Mở dự án**.
+3. Bấm **Mở dự án**. Đôi khi bước kiểm tra bảo mật yêu cầu họ đánh dấu vào một ô trước.
 
 Để quay lại, họ chọn **Mở mà không cần tài khoản** ở trang đăng nhập rồi nhập mật khẩu. Dùng dấu trang của dự án cũng được.
 

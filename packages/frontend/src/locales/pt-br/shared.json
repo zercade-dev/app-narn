@@ -42,6 +42,12 @@
     "close": "Fechar projeto",
     "toAccount": "Voltar para a minha conta"
   },
+  "securityCheck": {
+    "working": "Verificação de segurança em andamento…",
+    "slow": "A verificação de segurança está demorando para carregar. Tentando de novo…",
+    "stuck": "A verificação de segurança não está funcionando no momento. Verifique a sua conexão e tente de novo.",
+    "theirTurn": "Complete a verificação de segurança para abrir o projeto."
+  },
   "problem": {
     "tooShort": "A senha precisa ter pelo menos 8 caracteres.",
     "notTheSame": "As duas senhas não coincidem.",
@@ -51,6 +57,7 @@
     "wrongPassphrase_one": "Senha incorreta. {{count}} tentativa restante.",
     "wrongPassphrase_other": "Senha incorreta. {{count}} tentativas restantes.",
     "tooMany": "Tentativas demais. Espere alguns minutos e tente de novo.",
+    "securityCheck": "A verificação de segurança não funcionou. Tente de novo.",
     "unreachable": "Não é possível acessar o NARN no momento. Verifique a sua conexão e tente de novo."
   },
   "message": {
