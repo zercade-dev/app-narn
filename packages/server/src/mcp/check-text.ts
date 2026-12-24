@@ -1,8 +1,10 @@
 import {
   decodeLeakedHtmlEntities,
+  entryCollection,
   MASK_TOKEN_SOURCE,
   type GlossaryTerm,
   type LQAIssue,
+  type StringEntry,
 } from '@zercade-dev/narn-shared';
 import {
   maskApprovedForMemory,
@@ -23,10 +25,13 @@ function repairLineBreaks(source: string, text: string): string {
   const spelledOut = (value: string) => value.split('\\n').length;
   if (spelledOut(text) < spelledOut(source)) return text.replace(/\r\n|\r|\n/g, '\\n');
   const lines = text.split(/[\r\n]+/).map((line) => line.trim());
-  return lines.filter(Boolean).reduce((joined, line) => {
-    const glue = joined.endsWith('\\n') || line.startsWith('\\n') ? '' : ' ';
-    return joined + glue + line;
-  }, '');
+  return lines
+    .filter(Boolean)
+    .map((line, i, all) => {
+      const alreadyBroken = i === 0 || all[i - 1]!.endsWith('\\n') || line.startsWith('\\n');
+      return alreadyBroken ? line : ` ${line}`;
+    })
+    .join('');
 }
 
 /** Undoes what goes wrong on the way: HTML entities, line breaks, lost spaces at the ends. */
@@ -35,25 +40,39 @@ export function cleanAgentText(source: string, text: string): string {
   return restoreEdgeWhitespace(source, repairLineBreaks(source, decoded));
 }
 
-/** The tags, variables and escapes of a text, as written there. */
-function markupOf(text: string, opts: MaskOptions): string[] {
-  const { vars, tags, escapes } = maskText(text, [], opts).plan;
-  return [
-    ...Array.from(vars.values(), (slot) => slot.original),
-    ...Array.from(tags.values(), ({ tagName, attribute }) =>
+/** What counts as markup in the texts of an entry. */
+export const maskOptions = (entry: StringEntry): MaskOptions => ({
+  runtimePlaceholders: entryCollection(entry) === 'client',
+});
+
+type Plan = ReturnType<typeof maskText>['plan'];
+
+/** The opening tag of every pair, as it is written, by its number. */
+const tagsOf = ({ tags }: Plan): Map<number, string> =>
+  new Map(
+    Array.from(tags, ([id, { tagName, attribute }]) => [
+      id,
       attribute ? `<${tagName}=${attribute}>` : `<${tagName}>`,
-    ),
-    ...Array.from(escapes.values(), (slot) => slot.original),
+    ]),
+  );
+
+/** The tags, variables and escapes of a text, as written there. */
+function markupOf(plan: Plan): string[] {
+  return [
+    ...Array.from(plan.vars.values(), (slot) => slot.original),
+    ...tagsOf(plan).values(),
+    ...Array.from(plan.escapes.values(), (slot) => slot.original),
   ];
 }
 
 /** What `list` holds more often than `other`. */
 function surplus(list: readonly string[], other: readonly string[]): string[] {
-  const rest = [...other];
+  const rest = new Map<string, number>();
+  for (const item of other) rest.set(item, (rest.get(item) ?? 0) + 1);
   return list.filter((item) => {
-    const i = rest.indexOf(item);
-    if (i === -1) return true;
-    rest.splice(i, 1);
+    const left = rest.get(item) ?? 0;
+    if (left === 0) return true;
+    rest.set(item, left - 1);
     return false;
   });
 }
@@ -67,17 +86,77 @@ export interface MarkupCheck {
 
 /** Compares the tags, variables and escapes of a translation with its source. */
 export function checkMarkup(source: string, text: string, opts: MaskOptions): MarkupCheck {
-  const wanted = markupOf(source, opts);
-  const found = markupOf(text, opts);
+  const { plan } = maskText(source, [], opts);
+  const wanted = markupOf(plan);
+  const found = markupOf(maskText(text, [], opts).plan);
   const missing = surplus(wanted, found);
   const extra = surplus(found, wanted);
   const underPlan = maskApprovedForMemory(source, text, [], opts);
   const issues = underPlan
-    ? maskDiagnosticsToIssues(
-        verifyMaskedTranslation(underPlan.maskedTranslation, maskText(source, [], opts).plan),
-      )
+    ? maskDiagnosticsToIssues(verifyMaskedTranslation(underPlan.maskedTranslation, plan))
     : [];
+  // The numbers of the tags mean something only inside of NARN.
+  const tags = tagsOf(plan);
+  for (const issue of issues) {
+    issue.detail = issue.detail.replace(
+      /\{t:(\d+)\}/g,
+      (token, id) => tags.get(Number(id)) ?? token,
+    );
+  }
   return { missing, extra, issues };
+}
+
+/** What a translation has lost and added, in words. Empty if its markup is complete. */
+export function markupReason({ missing, extra }: MarkupCheck): string {
+  return [
+    ...(missing.length > 0 ? [`missing ${missing.join(' ')}`] : []),
+    ...(extra.length > 0 ? [`not in the source: ${extra.join(' ')}`] : []),
+  ].join('; ');
+}
+
+/** The errors for which a text is refused, as they are stored with one that is kept anyway. */
+export function blockingIssues(
+  markup: MarkupCheck,
+  isForeign: boolean,
+  language: string,
+): LQAIssue[] {
+  const broken = markupReason(markup);
+  const errors = [
+    ...(broken ? [{ type: 'mask-mismatch', detail: broken }] : []),
+    ...(isForeign
+      ? [{ type: 'wrong-language', detail: `not written in the script of ${language}` }]
+      : []),
+  ];
+  return errors.map((error) => ({ ...error, severity: 'blocking' }));
+}
+
+interface FixedName {
+  term: GlossaryTerm;
+  /** The name as the glossary writes it, and in capitals. */
+  spellings: [string, string];
+}
+
+/** The fixed names of a list, longest first. A call asks the same list for every text. */
+const nameLists = new WeakMap<readonly GlossaryTerm[], FixedName[]>();
+
+/**
+ * The fixed names that may occur in a text, longest first. Masking is slow with
+ * every name of the official glossaries, and the others make no difference to
+ * it. `terms` must not change afterwards.
+ */
+export function namesIn(text: string, terms: readonly GlossaryTerm[]): FixedName[] {
+  let names = nameLists.get(terms);
+  if (!names) {
+    names = terms
+      .filter((term) => term.constant && term.source.trim() !== '')
+      .map((term): FixedName => {
+        const name = term.source.trim();
+        return { term, spellings: [name, name.toUpperCase()] };
+      })
+      .sort((a, b) => b.spellings[0].length - a.spellings[0].length);
+    nameLists.set(terms, names);
+  }
+  return names.filter(({ spellings }) => spellings.some((one) => text.includes(one)));
 }
 
 /**
@@ -91,7 +170,7 @@ export function missingNames(
   language: string,
   opts: MaskOptions,
 ): LQAIssue[] {
-  const names = terms.filter((term) => term.constant);
+  const names = namesIn(source, terms).map(({ term }) => term);
   if (names.length === 0) return [];
   const { plan } = maskText(source, names, opts);
   const byId = new Map(names.map((term) => [term.id, term]));
@@ -109,6 +188,9 @@ export function missingNames(
 
 /** Fewer letters than this say nothing about the language. */
 const MIN_LETTERS = 4;
+/** How much of a text has to be in the script of its language. */
+const MIN_SHARE = 0.7;
+const LATIN = /\p{Script=Latin}/u;
 
 /** Languages written with more than one script, or with one Unicode names differently. */
 const WRITTEN_WITH: Record<string, readonly string[]> = {
@@ -152,7 +234,8 @@ export function wrongScript(
   const { masked } = maskText(text, [], opts);
   const letters = masked.replace(new RegExp(MASK_TOKEN_SOURCE, 'g'), ' ').match(/\p{L}/gu) ?? [];
   if (letters.length < MIN_LETTERS) return false;
-  const matching = letters.filter((letter) => expected.test(letter)).length / letters.length;
-  // Other scripts mix in Latin names and abbreviations all the time, not the other way round.
-  return matching < (expected.test('a') ? 0.7 : 0.5);
+  const own = letters.filter((letter) => expected.test(letter)).length;
+  // Latin names and abbreviations stand in texts of every script, so they prove nothing.
+  const foreign = letters.filter((l) => !expected.test(l) && !LATIN.test(l)).length;
+  return own === 0 || own / (own + foreign) < MIN_SHARE;
 }

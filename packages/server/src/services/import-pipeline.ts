@@ -6,6 +6,7 @@ import { assignGlossaryIds } from '../modules/M20-glossary-assigner.js';
 import { getOrphanIds, setOrphanIds } from '../modules/orphan-id-store.js';
 import { logger } from '../modules/M15-console-logger.js';
 import { createSnapshot } from '../modules/auto-snapshot.js';
+import { prepareAgentImport, type AgentImportReport, type TextCheck } from './agent-import.js';
 import { assertStringEntryCapacity } from './tenant-storage-quota.js';
 import {
   DEFAULT_OVERFLOW_RATIO,
@@ -51,12 +52,28 @@ export interface ImportPipelineResult {
    * cells beginning with an apostrophe and a trigger, kept as written.
    */
   formulaGuardCells: number;
-  /** Pre-import safety snapshot; absent on dry runs (nothing is written). */
+  /** Pre-import safety snapshot; absent on dry runs (nothing is written) and for agents. */
   snapshot?: { id: string; createdAt: string };
   /** Mode this pipeline ran (or, on dry runs, would run) under. */
   mode: ImportMode;
   /** Which string collection the file belongs to, detected from its headers. */
   collection: CsvCollection;
+  /** Only for the import of an agent. */
+  agent?: AgentImportReport;
+}
+
+/**
+ * What is special when an agent brings in a file. It never replaces a stored
+ * translation or note, in either mode, and the texts it fills in are stored as
+ * the agent's own, so they wait for a person to review them.
+ */
+export interface AgentImport {
+  /** A text with errors is stored as one that has failed its check. */
+  check: TextCheck;
+  /** Gets the result before anything is written, also in a dry run. Throws to stop the import. */
+  approve(planned: ImportPipelineResult): void;
+  /** Takes the place of the pre-import snapshot, and answers when the backup was made. */
+  backUp(): Promise<string>;
 }
 
 function summarizeDiff(diff: ImportDiff): ImportDiffSummary {
@@ -71,7 +88,7 @@ function summarizeDiff(diff: ImportDiff): ImportDiffSummary {
 
 /**
  * Single code path for the CSV import pipeline, used by the manual upload
- * route (`POST /:id/import`):
+ * route (`POST /:id/import`) and by agents:
  *
  * importCSV → assignGlossaryIds → bulkUpsert → orphan detection.
  *
@@ -82,10 +99,11 @@ function summarizeDiff(diff: ImportDiff): ImportDiffSummary {
 export async function runImportPipeline(
   projectId: string,
   csvContent: string,
-  opts?: { dryRun?: boolean; mode?: ImportMode },
+  opts?: { dryRun?: boolean; mode?: ImportMode; agent?: AgentImport },
 ): Promise<ImportPipelineResult> {
   const dryRun = opts?.dryRun === true;
   const mode: ImportMode = opts?.mode ?? 'add-only';
+  const agent = opts?.agent;
 
   const previousEntries = await getStringStore().load(projectId);
   const globalSettings = await getGlobalConfigStore()
@@ -94,18 +112,8 @@ export async function runImportPipeline(
   const defaultOverflowRatio =
     (globalSettings as { overflowRatio?: number }).overflowRatio ?? DEFAULT_OVERFLOW_RATIO;
 
-  const {
-    entries,
-    diff,
-    unrecognizedHeaders,
-    duplicateLanguageHeaders,
-    skippedRows,
-    malformedRows,
-    languagesWithData,
-    rawNewlineLanguages,
-    formulaGuardCells,
-    collection,
-  } = await csvImporter.importCSV(csvContent, projectId, { defaultOverflowRatio });
+  const file = await csvImporter.importCSV(csvContent, projectId, { defaultOverflowRatio });
+  const { entries, diff, skippedRows, malformedRows, collection } = file;
 
   // Per-tenant stored-entry ceiling, charged on what this import would ADD, so
   // a re-import that only updates existing rows is never refused. Ahead of the
@@ -123,39 +131,48 @@ export async function runImportPipeline(
   // activated on apply so the imported data is immediately visible.
   const project = await getProjectStore().loadProject(projectId);
   const activeSet = new Set(project.activeLanguages);
-  const activatedLanguages = languagesWithData.filter(
+  const activatedLanguages = file.languagesWithData.filter(
     (code) => !activeSet.has(code) && code !== project.sourceLanguage,
   );
 
-  if (dryRun) {
-    return {
-      imported: entries.length,
-      diff: summarizeDiff(diff),
-      orphans: orphans.length,
-      unrecognizedHeaders,
-      duplicateLanguageHeaders,
-      skippedRows,
-      malformedRows,
-      ghostsBlocked: 0,
-      glossariesSkipped: 0,
-      activatedLanguages,
-      rawNewlineLanguages,
-      formulaGuardCells,
-      mode,
-      collection,
-    };
+  const planned: ImportPipelineResult = {
+    imported: entries.length,
+    diff: summarizeDiff(diff),
+    orphans: orphans.length,
+    unrecognizedHeaders: file.unrecognizedHeaders,
+    duplicateLanguageHeaders: file.duplicateLanguageHeaders,
+    skippedRows,
+    malformedRows,
+    ghostsBlocked: 0,
+    glossariesSkipped: 0,
+    activatedLanguages,
+    rawNewlineLanguages: file.rawNewlineLanguages,
+    formulaGuardCells: file.formulaGuardCells,
+    mode,
+    collection,
+  };
+  if (agent) {
+    planned.agent = await prepareAgentImport(file, previousEntries, agent.check);
+    agent.approve(planned);
   }
+  if (dryRun) return planned;
 
   // Automatic safety snapshot (pre-import): taken BEFORE any store write so a
   // bad CSV can be rolled back from the Backup tab. Awaited deliberately — the
   // snapshot must be fully persisted (the PG backup row) before the first write;
   // never race them.
-  const snapshot = await createSnapshot(projectId, 'pre-import');
+  if (agent) {
+    planned.agent!.backup = await agent.backUp();
+  } else {
+    const { id, createdAt } = await createSnapshot(projectId, 'pre-import');
+    planned.snapshot = { id, createdAt };
+  }
 
   // Auto-assign applicable glossaries to each entry based on source text matching
   const { glossariesSkipped } = await assignGlossaryIds(projectId, entries);
   const { ghostsBlocked } = await getStringStore().bulkUpsert(projectId, entries, {
     overwriteTranslations: mode === 'full-replace',
+    ...(agent && { keepTexts: true }),
   });
 
   // Soft-delete the orphaned rows by stamping orphanedAt, and surface them in
@@ -192,21 +209,5 @@ export async function runImportPipeline(
     collection,
   });
 
-  return {
-    imported: entries.length,
-    diff: summarizeDiff(diff),
-    orphans: orphans.length,
-    unrecognizedHeaders,
-    duplicateLanguageHeaders,
-    skippedRows,
-    malformedRows,
-    ghostsBlocked,
-    glossariesSkipped,
-    activatedLanguages,
-    rawNewlineLanguages,
-    formulaGuardCells,
-    snapshot: { id: snapshot.id, createdAt: snapshot.createdAt },
-    mode,
-    collection,
-  };
+  return { ...planned, ghostsBlocked, glossariesSkipped };
 }

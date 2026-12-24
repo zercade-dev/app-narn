@@ -1,5 +1,6 @@
 import {
   projectTargetLanguages,
+  termMatchesText,
   type GlossaryTerm,
   type Project,
   type StringEntry,
@@ -52,4 +53,15 @@ export function termLookup(project: Project): TermLookup {
         return store.getTermsForLanguage(project.id, language, ids, targets, cache);
       }),
   };
+}
+
+/**
+ * The terms that occur in a text. Building a pattern for every term is slow, so
+ * only those whose letters are there at all get one.
+ */
+export function termsIn(text: string, terms: readonly GlossaryTerm[]): GlossaryTerm[] {
+  const lower = text.toLowerCase();
+  return terms.filter(
+    ({ source }) => lower.includes(source.toLowerCase()) && termMatchesText(source, text),
+  );
 }

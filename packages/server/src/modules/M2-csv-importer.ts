@@ -43,6 +43,10 @@ export interface ImportDiff {
 export interface ImportResult {
   /** Which collection the file belongs to, from its headers. */
   collection: CsvCollection;
+  /** Whether the file has the column that says where in the game a string is used. */
+  hasSourceColumn: boolean;
+  /** Whether the file has the column that says if a string is to be translated. */
+  hasNeedsTranslationColumn: boolean;
   entries: StringEntry[];
   diff: ImportDiff;
   unrecognizedHeaders: string[];
@@ -92,6 +96,8 @@ export interface ExportOptions {
   pseudoAs?: string;
   discardUntranslatable?: boolean;
   collection?: CsvCollection;
+  /** Leave out main strings that have left the project. Client exports never have them. */
+  skipOrphans?: boolean;
   /** Apostrophe-guard formula-trigger cells for opening in a spreadsheet. */
   protectForSpreadsheets?: boolean;
 }
@@ -279,6 +285,8 @@ export class CSVImporter {
 
     return {
       collection,
+      hasSourceColumn: sourceMetaColName !== undefined,
+      hasNeedsTranslationColumn: needsTransColName !== undefined,
       entries: imported,
       diff,
       unrecognizedHeaders,
@@ -484,18 +492,23 @@ export class CSVImporter {
   }
 
   /**
-   * Like {@link exportCSVString} but also reports cells that will not survive a
-   * re-import because their content mis-splits on the game dialect's
-   * unescaped-quote ambiguity (see {@link findRoundTripUnsafeCells}). The export
-   * still succeeds — the warning is advisory so the caller can surface it.
+   * Like {@link exportCSVString} but also counts the strings and reports cells
+   * that will not survive a re-import because their content mis-splits on the
+   * game dialect's unescaped-quote ambiguity (see {@link findRoundTripUnsafeCells}).
+   * The export still succeeds — the warning is advisory so the caller can surface it.
    */
   async exportCSVWithWarnings(
     projectId: string,
     options?: ExportOptions,
-  ): Promise<{ csv: string; roundTripWarnings: { count: number; columns: string[] } }> {
+  ): Promise<{
+    csv: string;
+    rowCount: number;
+    roundTripWarnings: { count: number; columns: string[] };
+  }> {
     const { headerOrder, rows } = await this.buildExportRows(projectId, options);
     return {
       csv: serializeGameCSV(headerOrder, rows, { formulaGuard: exportGuardMode(options) }),
+      rowCount: rows.length,
       roundTripWarnings: findRoundTripUnsafeCells(headerOrder, rows),
     };
   }
@@ -559,9 +572,11 @@ export class CSVImporter {
     const allEntries = await this.ss.load(projectId);
     const isClient = options?.collection === 'client';
     // Orphaned client rows are superseded or removed strings; dropping them
-    // keeps a key from appearing twice. Main export keeps orphans as before.
-    const inCollection = allEntries.filter((e) =>
-      isClient ? entryCollection(e) === 'client' && !e.orphanedAt : entryCollection(e) === 'main',
+    // keeps a key from appearing twice. Main export keeps orphans unless told otherwise.
+    const skipOrphans = isClient || options?.skipOrphans === true;
+    const inCollection = allEntries.filter(
+      (e) =>
+        entryCollection(e) === (isClient ? 'client' : 'main') && !(skipOrphans && e.orphanedAt),
     );
     const entries =
       options?.discardUntranslatable === true

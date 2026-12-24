@@ -29,6 +29,7 @@ import {
   TM_MODULE_ID,
   type TranslationJob,
   type TranslationModule,
+  type TranslationRecord,
   type TranslationResult,
   type RunStatus,
   type LanguageProgress,
@@ -123,7 +124,11 @@ import {
 import { classifyFailure } from './M9/failure-code.js';
 import { RunSlowdownTracker } from './M9/provider-slowdown.js';
 import { assertRunCapacity, PROCESS_START_MS, sweepOrphanedRuns } from './M9/run-capacity.js';
-import { PreviewNotPossibleError, StaleTranslationError } from '../types/errors.js';
+import {
+  EntryNotFoundError,
+  PreviewNotPossibleError,
+  StaleTranslationError,
+} from '../types/errors.js';
 import {
   abortableSleep,
   isAbortError,
@@ -1400,10 +1405,23 @@ export class TranslationEngine {
    * projects whose match policy is `disabled`, and is best-effort: a failed
    * write is logged but never undoes the review-status update. Returns the
    * number of pairs approved. Needs no vault session (no LLM calls).
+   *
+   * `remember: false` keeps the texts out of the memory, which spans all
+   * projects of a person. For callers that may only touch this one.
+   *
+   * `onlyIf` gets each text as it is stored right before it is approved, and
+   * one it returns `false` for stays as it is.
    */
   async approveTranslations(
     projectId: string,
     pairs: RunEntryLanguagePair[],
+    {
+      remember = true,
+      onlyIf,
+    }: {
+      remember?: boolean;
+      onlyIf?: (pair: RunEntryLanguagePair, current: TranslationRecord) => boolean;
+    } = {},
   ): Promise<{ approved: number }> {
     const project = await this.projectStore.loadProject(projectId);
     const tmPolicy: TmMatchPolicy = project.tmPolicy ?? 'disabled';
@@ -1419,8 +1437,11 @@ export class TranslationEngine {
     // statement is its own tenant transaction.
     const constantTermsByKey = new Map<string, GlossaryTerm[]>();
 
+    const approval = { status: 'reviewed', needsReview: false } as const;
+
     let approved = 0;
-    for (const { entryId, targetLanguage } of pairs) {
+    for (const pair of pairs) {
+      const { entryId, targetLanguage } = pair;
       const entry = byId.get(entryId);
       const record = entry?.translations[targetLanguage];
       if (!entry || !record?.text) continue;
@@ -1432,18 +1453,31 @@ export class TranslationEngine {
       // the snapshot. setTranslationStatus never carries text — the current
       // stored text survives. It returns the fresh entry, from which we re-read
       // the CURRENT text/moduleId for the TM record below (never the snapshot).
-      const flipped = await this.stringStore.setTranslationStatus(
-        projectId,
-        entryId,
-        targetLanguage,
-        {
-          status: 'reviewed',
-          needsReview: false,
-        },
-      );
+      let flipped: StringEntry | null;
+      try {
+        flipped = onlyIf
+          ? await this.stringStore.setTranslationStatus(
+              projectId,
+              entryId,
+              targetLanguage,
+              approval,
+              (current) => onlyIf(pair, current),
+            )
+          : await this.stringStore.setTranslationStatus(
+              projectId,
+              entryId,
+              targetLanguage,
+              approval,
+            );
+      } catch (err) {
+        // Deleted meanwhile. The other pairs still count.
+        if (err instanceof EntryNotFoundError) continue;
+        throw err;
+      }
+      if (!flipped) continue;
       approved++;
 
-      if (tmPolicy === 'disabled') continue;
+      if (!remember || tmPolicy === 'disabled') continue;
       const currentRecord = flipped.translations[targetLanguage] ?? record;
       try {
         const decision = this.router.route(entry, targetLanguage, rules, availableModules);

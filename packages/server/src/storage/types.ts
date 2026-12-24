@@ -142,6 +142,15 @@ export interface GlossaryTermsCache {
   glossariesById: Map<string, Glossary>;
 }
 
+/** What `GlossaryStore.changeTerms` writes at once. */
+export interface GlossaryTermChanges {
+  add: readonly Omit<GlossaryTerm, 'id'>[];
+  /** By the id of the term. */
+  update: ReadonlyMap<string, Partial<GlossaryTerm>>;
+  /** Ids of terms to delete. */
+  remove: readonly string[];
+}
+
 /**
  * Port: project-scoped glossary persistence (the former M8 GlossaryManager
  * consumer surface — signatures copied verbatim, including the two-overload
@@ -200,6 +209,16 @@ export interface GlossaryStore {
   // Overload: deleteTerm(projectId, glossaryId, termId) — specific glossary
   deleteTerm(projectId: string, termId: string): Promise<void>;
   deleteTerm(projectId: string, glossaryId: string, termId: string): Promise<void>;
+  /**
+   * Adds, changes and deletes any number of terms in one transaction. Changes
+   * merge as in `updateTerm`. Returns the terms that were changed or added as
+   * they are stored now, and the ids to change or delete that were gone by then.
+   */
+  changeTerms(
+    projectId: string,
+    glossaryId: string,
+    changes: GlossaryTermChanges,
+  ): Promise<{ saved: GlossaryTerm[]; gone: string[] }>;
   pushToDeepL(
     projectId: string,
     glossaryId?: string,
@@ -258,6 +277,9 @@ export interface ScoredCandidate extends RelinkCandidate {
   similarity: number;
 }
 
+/** The parts of an entry a write may change. The source text only comes from imports. */
+export type EntryPatch = Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>;
+
 /**
  * Port: project-scoped string-entry persistence (the former M3 StringStore
  * consumer surface — originally the exact 10-method surface, since extended
@@ -268,11 +290,14 @@ export interface ScoredCandidate extends RelinkCandidate {
  * 'local' tenant); a cloud composition root injects a multi-tenant adapter
  * later.
  */
-/** The parts of an entry a write may change. The source text only comes from imports. */
-export type EntryPatch = Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>;
-
 export interface StringStore {
   load(projectId: string): Promise<StringEntry[]>;
+  /**
+   * Every entry with the texts and check results of these languages only, and
+   * without version history, drafts and source reviews. Far smaller than `load`
+   * in a project with many languages. Never write such an entry back.
+   */
+  loadLanguages(projectId: string, languages: readonly string[]): Promise<StringEntry[]>;
   getById(projectId: string, id: string): Promise<StringEntry>;
   /**
    * Entries whose id begins with one of `prefixes`, in stored order. A prefix
@@ -444,6 +469,8 @@ export interface StringStore {
    * preserved, so this cannot revert a concurrent text write (unlike passing a
    * whole snapshot record through `updateEntry`). A no-op when the language has
    * no stored record. Throws `EntryNotFoundError` when the entry is gone.
+   * With `onlyIf`, only a stored record it returns `true` for is changed.
+   * Otherwise the answer is `null`.
    */
   setTranslationStatus(
     projectId: string,
@@ -451,6 +478,13 @@ export interface StringStore {
     targetLanguage: string,
     patch: { status?: TranslationRecord['status']; needsReview?: boolean },
   ): Promise<StringEntry>;
+  setTranslationStatus(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
+    onlyIf: (current: TranslationRecord) => boolean,
+  ): Promise<StringEntry | null>;
   deleteEntry(projectId: string, id: string): Promise<void>;
   /**
    * See `updateEntry` — same optional, default-false `recordManualEdits` audit
@@ -469,11 +503,14 @@ export interface StringStore {
    * `overwriteTranslations` (full-replace CSV import): an incoming translation
    * whose text differs from the stored one replaces it whatever its source
    * (AI, DeepL, manual). Default: only csv-import-sourced records are refreshed.
+   * `keepTexts` rules both out: a stored translation or note always stays, and
+   * incoming ones only fill what is empty. An incoming check result is stored
+   * together with the text it belongs to.
    */
   bulkUpsert(
     projectId: string,
     incoming: StringEntry[],
-    opts?: { overwriteTranslations?: boolean },
+    opts?: { overwriteTranslations?: boolean; keepTexts?: boolean },
   ): Promise<{ entries: StringEntry[]; ghostsBlocked: number }>;
   /**
    * Stamps `orphanedAt = timestamp` on each listed entry (full-replace CSV

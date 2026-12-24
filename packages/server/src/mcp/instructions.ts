@@ -21,7 +21,7 @@ export function instructionsFor(agent: AgentContext): string {
   ].join(' ');
   return `NARN holds the texts of games and their translations.
 
-To translate: list_projects, then get_project for languages, limits and notes, then get_work for the next strings with their context, then save_translations with the same ids. Repeat get_work and save_translations until nothing is left.
+To translate: list_projects, get_project for languages, limits and guidance, then get_work. Send save_translations for that page and get_work for the next one (after = next) in the same message, until left is 0. Then call get_work once without after: what was skipped or refused comes up again.
 
 Keep tags, variables and placeholders exactly as they are in the source. What you save is checked at once and waits for a person's review.
 

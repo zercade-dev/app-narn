@@ -1,0 +1,63 @@
+import { randomBytes } from 'node:crypto';
+import { ToolError } from './tool-error.js';
+import type { ProjectScope } from './tool.js';
+
+const LIFETIME_MS = 10 * 60_000;
+const MAX_PER_PERSON = 3;
+const MAX_BYTES = 200 * 1024 * 1024;
+
+interface WaitingFile {
+  id: string;
+  userId: string;
+  keyId: string;
+  projectId: string;
+  packed: Buffer;
+  endsAt: number;
+}
+
+/** Files an agent has seen the effect of and may import now, the oldest first. Lost on a restart. */
+let files: WaitingFile[] = [];
+
+const isFor = ({ keyId, projectId }: WaitingFile, { agent, project }: ProjectScope) =>
+  keyId === agent.keyId && projectId === project.id;
+
+/**
+ * Keeps a packed file for its import and returns the id for that. It replaces the
+ * one from the same key for the same project, and the oldest of the person if
+ * there is no room for one more. Files of other people never have to go.
+ */
+export function keepFile(packed: Buffer, scope: ProjectScope): string {
+  const now = Date.now();
+  const { userId, keyId } = scope.agent;
+  const others = files.filter((file) => file.endsAt > now && !isFor(file, scope));
+  const ofPerson = others.filter((file) => file.userId === userId);
+  const oldest = ofPerson.length < MAX_PER_PERSON ? undefined : ofPerson[0];
+  const staying = others.filter((file) => file !== oldest);
+  const bytes = staying.reduce((sum, file) => sum + file.packed.length, packed.length);
+  if (bytes > MAX_BYTES) {
+    throw new ToolError(
+      'Too many big files are waiting for their import, so this one was not kept. Send it again in 10 minutes.',
+    );
+  }
+  const id = randomBytes(6).toString('hex');
+  const file = {
+    id,
+    userId,
+    keyId,
+    projectId: scope.project.id,
+    packed,
+    endsAt: now + LIFETIME_MS,
+  };
+  files = [...staying, file];
+  return id;
+}
+
+/** The file with this id, if it still waits and is meant for this key and project. */
+export function waitingFile(id: string, scope: ProjectScope): Buffer | undefined {
+  const file = files.find((one) => one.id === id && isFor(one, scope));
+  return file && file.endsAt > Date.now() ? file.packed : undefined;
+}
+
+export function forgetFile(id: string): void {
+  files = files.filter((file) => file.id !== id);
+}

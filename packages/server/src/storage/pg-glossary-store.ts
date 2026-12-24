@@ -34,7 +34,12 @@ import {
 } from '../data/global-glossaries/index.js';
 import type { Queryable } from './pg/pool.js';
 import { withTransaction } from './pg/pool.js';
-import type { GlossaryStore, GlossaryTermsCache, IncompleteGlossary } from './types.js';
+import type {
+  GlossaryStore,
+  GlossaryTermChanges,
+  GlossaryTermsCache,
+  IncompleteGlossary,
+} from './types.js';
 // Resolve the project store lazily (call-time, inside pushToDeepL) so the
 // registry↔store import cycle is safe and a per-test setProjectStore() is honored.
 import { getProjectStore } from './registry.js';
@@ -51,6 +56,30 @@ export interface PgGlossaryStoreDeps {
 /** Creates an empty {@link GlossaryTermsCache} for a caller to reuse across entries. */
 export function createGlossaryTermsCache(): GlossaryTermsCache {
   return { glossariesById: new Map() };
+}
+
+/**
+ * The term after a partial write.
+ *
+ * `translations` merges PER LANGUAGE — it is never replaced wholesale.
+ * A caller legitimately sends a partial map: the collaborator term
+ * PATCH *must* send only the languages it may write, because
+ * assertGlossaryTermEditAllowed rejects a body naming any language the
+ * caller cannot write. A flat spread therefore deleted every sibling
+ * language's translation whenever a collaborator saved a term.
+ * Clearing one language is still expressed by sending it as an empty
+ * string, which merges through — every consumer treats '' as "no
+ * translation" (see getTermsForLanguage and findIncompleteGlossaries).
+ */
+function mergeTerm(existing: GlossaryTerm, partial: Partial<GlossaryTerm>): GlossaryTerm {
+  return {
+    ...existing,
+    ...partial,
+    translations: partial.translations
+      ? { ...existing.translations, ...partial.translations }
+      : existing.translations,
+    id: existing.id,
+  };
 }
 
 export class PgGlossaryStore implements GlossaryStore {
@@ -362,24 +391,7 @@ export class PgGlossaryStore implements GlossaryStore {
         if (index === -1) {
           throw new GlossaryTermNotFoundError(termId);
         }
-        const existing = glossary.terms[index]!;
-        // `translations` merges PER LANGUAGE — it is never replaced wholesale.
-        // A caller legitimately sends a partial map: the collaborator term
-        // PATCH *must* send only the languages it may write, because
-        // assertGlossaryTermEditAllowed rejects a body naming any language the
-        // caller cannot write. A flat spread therefore deleted every sibling
-        // language's translation whenever a collaborator saved a term.
-        // Clearing one language is still expressed by sending it as an empty
-        // string, which merges through — every consumer treats '' as "no
-        // translation" (see getTermsForLanguage and findIncompleteGlossaries).
-        const merged: GlossaryTerm = {
-          ...existing,
-          ...partial,
-          translations: partial.translations
-            ? { ...existing.translations, ...partial.translations }
-            : existing.translations,
-          id: existing.id,
-        };
+        const merged = mergeTerm(glossary.terms[index]!, partial);
         glossary.terms[index] = merged;
         await this.saveGlossary(projectId, glossaryId, glossary, tx);
         return merged;
@@ -407,6 +419,31 @@ export class PgGlossaryStore implements GlossaryStore {
           throw new GlossaryTermNotFoundError(termId);
         }
         await this.saveGlossary(projectId, glossaryId, glossary, tx);
+      }),
+    );
+  }
+
+  async changeTerms(
+    projectId: string,
+    glossaryId: string,
+    { add, update, remove }: GlossaryTermChanges,
+  ): Promise<{ saved: GlossaryTerm[]; gone: string[] }> {
+    return this.writeLock.withLock(`glossary:${projectId}:${glossaryId}`, () =>
+      withTransaction(this.db, async (tx) => {
+        const glossary = await this.getGlossary(projectId, glossaryId, tx);
+        if (glossary.readOnly) throw new ReadOnlyGlossaryError(glossaryId);
+        const stored = new Set(glossary.terms.map(({ id }) => id));
+        const removed = new Set(remove);
+        const kept = glossary.terms
+          .filter(({ id }) => !removed.has(id))
+          .map((term) => mergeTerm(term, update.get(term.id) ?? {}));
+        const added = add.map((term): GlossaryTerm => ({ id: randomUUID(), ...term }));
+        glossary.terms = [...kept, ...added];
+        await this.saveGlossary(projectId, glossaryId, glossary, tx);
+        return {
+          saved: [...kept.filter(({ id }) => update.has(id)), ...added],
+          gone: [...update.keys(), ...remove].filter((id) => !stored.has(id)),
+        };
       }),
     );
   }

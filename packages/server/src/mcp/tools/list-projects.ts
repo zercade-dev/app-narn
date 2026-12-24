@@ -4,6 +4,9 @@ import { listAgentProjects } from '../projects.js';
 import { table } from '../table.js';
 import { defineTool } from '../tool.js';
 
+/** An agent mentions the end of its key when it is this close. */
+const SOON_MS = 7 * 24 * 60 * 60_000;
+
 export const listProjects = defineTool({
   name: 'list_projects',
   title: 'List projects',
@@ -19,7 +22,7 @@ export const listProjects = defineTool({
         .filter((member) => member.role === 'collaborator')
         .map((member) => [member.projectId, member.writableLanguages]),
     );
-    return table(projects, {
+    const list = table(projects, {
       id: (project) => project.id,
       name: (project) => project.name,
       source: (project) => project.sourceLanguage,
@@ -30,5 +33,9 @@ export const listProjects = defineTool({
         return languages.length > 0 ? languages : 'nothing';
       },
     });
+    if (agent.keyEndsAt.getTime() - Date.now() > SOON_MS) return list;
+    const day = agent.keyEndsAt.toISOString().slice(0, 10);
+    const note = `This API key stops working on ${day}. Tell the person that they can extend it in NARN under "Connect an agent".`;
+    return { ...list, note };
   },
 });

@@ -4,8 +4,11 @@ import { z } from 'zod';
 import { assertProjectAccess } from '../middleware/authz.js';
 import { logger } from '../modules/M15-console-logger.js';
 import { ForbiddenError } from '../types/errors.js';
+import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import type { AgentContext } from './agent.js';
+import { backUpBeforeChange } from './backup.js';
 import { findProject } from './projects.js';
+import { checkKeyStillWorks, SignInError } from './sign-in.js';
 import { ToolError } from './tool-error.js';
 
 type Shape = z.ZodRawShape;
@@ -14,8 +17,8 @@ type ToolPermission = 'read' | ApiKeyPermission;
 
 /**
  * What the person behind the key must be allowed to do in the project. With
- * `by-language` the tool itself calls `assertLanguagesWritable`, because only it
- * knows which languages a call touches.
+ * `by-language` the tool itself checks which languages they may write, because
+ * only it knows which ones a call touches.
  */
 export type ProjectNeed = 'read' | 'manage' | 'by-language';
 
@@ -28,6 +31,8 @@ interface ToolText<S extends Shape> {
   /** What the key must allow. In a list, one of them is enough. */
   permission: ToolPermission | readonly ApiKeyPermission[];
   effect: 'read' | 'write' | 'delete';
+  /** Reads or rewrites a whole project. Each person gets one such call at a time. */
+  heavy?: boolean | ((args: Args<S>) => boolean);
   input: S;
 }
 
@@ -36,6 +41,8 @@ export interface McpTool {
   permissions: readonly ToolPermission[];
   /** `none` for tools that work on no particular project. */
   projectNeed: ProjectNeed | 'none';
+  /** Not for keys that are limited to chosen projects. */
+  allProjectsOnly: boolean;
   addTo(server: McpServer, agent: AgentContext): void;
 }
 
@@ -45,12 +52,44 @@ const ANNOTATIONS: Record<ToolText<Shape>['effect'], ToolAnnotations> = {
   delete: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
 };
 
+const heavyWork = new KeyedAsyncLock();
+
+/** Heavy work of one person, one piece after another. */
+export const runHeavy = <T>(userId: string, work: () => Promise<T>): Promise<T> =>
+  heavyWork.withLock(userId, work);
+
+/**
+ * How many calls of one person can be under way, which is more than all their
+ * subagents need. Each keeps what it carries in memory until it is done.
+ */
+const MAX_OPEN_CALLS = 60;
+const openCalls = new Map<string, number>();
+
+async function asOpenCall<T>(userId: string, work: () => Promise<T>): Promise<T> {
+  const open = openCalls.get(userId) ?? 0;
+  if (open >= MAX_OPEN_CALLS) {
+    throw new ToolError(
+      'Too many calls at the same time. Wait for some answers, then send this one again.',
+    );
+  }
+  openCalls.set(userId, open + 1);
+  try {
+    return await work();
+  } finally {
+    const left = openCalls.get(userId)! - 1;
+    if (left > 0) openCalls.set(userId, left);
+    else openCalls.delete(userId);
+  }
+}
+
 export function mayUse(tool: McpTool, agent: AgentContext): boolean {
+  if (tool.allProjectsOnly && agent.projectIds) return false;
   return tool.permissions.some((one) => one === 'read' || agent.permissions.has(one));
 }
 
-function explain(tool: string, err: unknown): string {
-  if (err instanceof ToolError) return err.message;
+/** What an agent is told about a failure. Anything unexpected only goes to the log. */
+export function explain(tool: string, err: unknown): string {
+  if (err instanceof ToolError || err instanceof SignInError) return err.message;
   if (err instanceof ForbiddenError) {
     const language = /^(?:write-language|review-manual):(.+)$/.exec(err.capability)?.[1];
     return language === undefined
@@ -75,15 +114,34 @@ async function answer(tool: string, work: () => Promise<unknown>): Promise<CallT
 
 /** A tool that works on no particular project. */
 export function defineTool<S extends Shape>(
-  def: ToolText<S> & { run(args: Args<S>, agent: AgentContext): Promise<unknown> },
+  def: ToolText<S> & {
+    allProjectsOnly?: boolean;
+    run(args: Args<S>, agent: AgentContext): Promise<unknown>;
+  },
 ): McpTool {
-  return register(def, 'none', def.run);
+  const { allProjectsOnly = false } = def;
+  return register(def, { projectNeed: 'none', allProjectsOnly }, def.run);
 }
 
 export interface ProjectScope {
   agent: AgentContext;
   project: Project;
   access: ProjectAccess;
+  /**
+   * Makes sure there is a recent backup and answers when it was made. For changes
+   * that reverting an agent's run doesn't undo. Call it right before the first
+   * one, once it's clear that there is something to save.
+   */
+  backUp(): Promise<string>;
+}
+
+/** The scope of a call or a link, once `access` has been checked. */
+export function projectScope(
+  agent: AgentContext,
+  project: Project,
+  access: ProjectAccess,
+): ProjectScope {
+  return { agent, project, access, backUp: () => backUpBeforeChange(project.id, agent.userId) };
 }
 
 /**
@@ -100,25 +158,28 @@ export function defineProjectTool<S extends Shape>(
     project: z.string().min(1).max(200).describe('Project id or exact name'),
     ...def.input,
   };
-  return register({ ...def, input }, def.needs, async (args, agent) => {
+  const { needs } = def;
+  const heavy = def.heavy as ToolText<typeof input>['heavy'];
+  const traits = { projectNeed: needs, allProjectsOnly: false };
+  return register({ ...def, input, heavy }, traits, async (args, agent) => {
     const project = await findProject((args as { project: string }).project, agent);
     const access = await assertProjectAccess(project.id, {
-      type: def.needs === 'manage' ? 'manage' : 'read',
+      type: needs === 'manage' ? 'manage' : 'read',
     });
-    return def.run(args as unknown as Args<S>, { agent, project, access });
+    return def.run(args as unknown as Args<S>, projectScope(agent, project, access));
   });
 }
 
 function register<S extends Shape>(
   def: ToolText<S>,
-  projectNeed: McpTool['projectNeed'],
+  traits: Pick<McpTool, 'projectNeed' | 'allProjectsOnly'>,
   run: (args: Args<S>, agent: AgentContext) => Promise<unknown>,
 ): McpTool {
-  const { name, title, description, permission } = def;
+  const { name, title, description, permission, heavy = false } = def;
   return {
     name,
     permissions: typeof permission === 'string' ? [permission] : permission,
-    projectNeed,
+    ...traits,
     addTo(server, agent) {
       server.registerTool(
         name,
@@ -128,7 +189,18 @@ function register<S extends Shape>(
           inputSchema: z.strictObject(def.input),
           annotations: ANNOTATIONS[def.effect],
         },
-        (args) => answer(name, () => run(args as Args<S>, agent)),
+        (args) => {
+          const { userId, keyId } = agent;
+          const isHeavy = typeof heavy === 'function' ? heavy(args as Args<S>) : heavy;
+          const work = async () => {
+            // The key may have ended while the call waited for its turn or for its last bytes.
+            await checkKeyStillWorks(keyId);
+            return run(args as Args<S>, agent);
+          };
+          return answer(name, () =>
+            asOpenCall(userId, () => (isHeavy ? runHeavy(userId, work) : work())),
+          );
+        },
       );
     },
   };
