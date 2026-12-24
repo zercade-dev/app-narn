@@ -317,6 +317,7 @@
     "topicFreeway": "NARN Freeway",
     "topicVault": "Cassaforte delle credenziali",
     "topicShareProject": "Condivisione di un progetto",
+    "topicConnectAgent": "Connessione di un agente",
     "topicDocker": "Docker",
     "topicRouting": "Scheda Routing",
     "topicMultiLanguage": "Scheda Traduzioni",

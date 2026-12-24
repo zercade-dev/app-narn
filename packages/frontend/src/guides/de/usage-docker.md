@@ -12,7 +12,7 @@ Die App wird als Docker-Image plus einer `docker-compose.yml` ausgeliefert, die 
 
 ## Ausführen
 
-Im Ordner, der `docker-compose.yml` enthält — eine heruntergeladene Kopie dieser einen Datei genügt, oder die oberste Ebene der NARN-Quellen:
+Im Ordner, der `docker-compose.yml` enthält — eine [heruntergeladene Kopie](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml) dieser einen Datei genügt, oder die oberste Ebene der NARN-Quellen:
 
 ```
 docker compose up
@@ -26,6 +26,17 @@ Der Stack verwendet zwei benannte Volumes, damit die Daten Neustarts überstehen
 * **`translator-data`** — die lokale Tresor-Datei sowie projektbezogene Backups und Auto-Snapshots.
 
 Postgres veröffentlicht keinen Host-Port und sitzt in einem internen Docker-Netzwerk, ist also nur für den App-Container erreichbar.
+
+## Aktualisieren
+
+Im selben Ordner:
+
+```
+docker compose pull
+docker compose up
+```
+
+Der erste Befehl lädt die neueste Version herunter, der zweite startet sie. Deine Projekte bleiben erhalten.
 
 ## Den Host-Port ändern
 

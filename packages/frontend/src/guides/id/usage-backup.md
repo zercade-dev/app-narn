@@ -23,6 +23,7 @@ bersama cadangan manual:
 * **Sebelum impor CSV** — titik pemulihan tepat sebelum impornya.
 * **Sebelum penerjemahan ulang** — titik pemulihan tepat sebelum entri
   ditimpa.
+* **Sebelum perubahan oleh agen** — titik pemulihan dari sebelum [agen Anda](guide:usage-connect-agent) mengimpor teks atau mengubah glosarium, konteks, atau pengaturan.
 
 Konfigurasi Global mengatur **Maksimum cadangan per proyek** (bawaan 20);
 cadangan yang lebih lama dari itu dipangkas.

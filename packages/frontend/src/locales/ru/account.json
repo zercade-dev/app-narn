@@ -68,6 +68,7 @@
     "viewInActivity": "Открыть в разделе «Активность»",
     "openProject": "Открыть проект",
     "openSharing": "Открыть раздел «Доступ»",
+    "openConnect": "Посмотреть API-ключи NARN",
     "inProject": "Проект: {{project}}",
     "aCollaborator": "Один из соавторов",
     "theProvider": "ИИ-провайдер",
@@ -120,6 +121,10 @@
       "both_many": "{{name}} изменил(а): {{edits}}, и перевел(а) {{count}} записей.",
       "both_other": "{{name}} изменил(а): {{edits}}, и перевел(а) {{count}} записи.",
       "translatedLanguages": "Переведено на: {{languages}}."
+    },
+    "apiKeyCreated": {
+      "title": "Новый API-ключ NARN: {{name}}",
+      "body": "Если ключ создали не вы, сразу же удалите его. Он действует до {{date}}."
     },
     "accessKeyOpened": {
       "title": "Открыта ссылка для участника {{name}}",

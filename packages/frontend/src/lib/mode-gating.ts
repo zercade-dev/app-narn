@@ -31,6 +31,7 @@ const NOT_IN_SHARED_PROJECTS: readonly ShellView[] = [
   'translation-memory',
   'account',
   'join-project',
+  'connect',
   'welcome',
 ];
 

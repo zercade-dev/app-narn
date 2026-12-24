@@ -24,6 +24,7 @@ listados junto com os backups manuais:
   da importação.
 - **Antes de uma retradução** — um ponto de restauração de logo antes de as
   entradas serem sobrescritas.
+- **Antes das alterações de um agente** — um ponto de restauração de antes de [seu agente](guide:usage-connect-agent) importar textos ou alterar o glossário, o contexto ou as configurações.
 
 A Configuração global define o **Máximo de backups por projeto** (padrão 20);
 backups mais antigos são removidos além desse limite.

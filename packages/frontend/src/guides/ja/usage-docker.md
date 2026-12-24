@@ -12,7 +12,7 @@
 
 ## 実行
 
-`docker-compose.yml`があるフォルダー — そのファイル1つだけをダウンロードしたものでも、NARNのソースのトップレベルでも構いません — で次を実行します。
+`docker-compose.yml`があるフォルダー — そのファイル1つだけを[ダウンロードしたもの](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml)でも、NARNのソースのトップレベルでも構いません — で次を実行します。
 
 ```
 docker compose up
@@ -26,6 +26,17 @@ Composeはまず先にPostgresを起動し、ヘルスチェックを待って�
 * **`translator-data`** — ローカルの保管庫ファイルと、プロジェクトごとのバックアップ・自動スナップショットです。
 
 Postgresはホスト側のポートを公開せず、Dockerの内部ネットワーク上に置かれるため、appコンテナからのみ到達できます。
+
+## 更新
+
+同じフォルダーで次を実行します。
+
+```
+docker compose pull
+docker compose up
+```
+
+1つ目のコマンドで最新バージョンをダウンロードし、2つ目のコマンドで起動します。プロジェクトはそのまま残ります。
 
 ## ホスト側のポートの変更
 

@@ -17,6 +17,7 @@ Die App legt außerdem eigenständig Sicherheits-Snapshots an, die neben den man
 
 * **Vor einem CSV-Import** — ein Wiederherstellungspunkt von kurz vor dem Import.
 * **Vor einer Neuübersetzung** — ein Wiederherstellungspunkt von kurz bevor Einträge überschrieben wurden.
+* **Vor den Änderungen eines Agenten** — ein Wiederherstellungspunkt aus der Zeit, bevor [dein Agent](guide:usage-connect-agent) Texte importiert oder Glossar, Kontext oder Einstellungen geändert hat.
 
 Die Globale Konfiguration legt **Max. Backups pro Projekt** fest (Standard: 20); ältere Backups werden darüber hinaus entfernt.
 

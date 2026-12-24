@@ -29,6 +29,7 @@
   "providerSetupFailed": "プロジェクトは作成されましたが、プロバイダーを設定できませんでした。「プロバイダーのキー」を開いて確認してください。（{{message}}）",
   "changeProjectIcon": "プロジェクトのアイコンを変更",
   "providerKeys": "プロバイダーのキー",
+  "connectAgent": "エージェントの接続",
   "advancedOnlyTitle": "詳細モードで利用できます",
   "advancedOnlyBody": "{{place}}は詳細モードの機能です。詳細モードに切り替えて開きますか？",
   "advancedOnlySwitch": "詳細モードに切り替える",

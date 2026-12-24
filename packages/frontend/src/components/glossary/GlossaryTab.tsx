@@ -37,7 +37,7 @@ import {
 import { LANG_NAMES, isComplete, projectTargetLanguages } from '@zercade-dev/narn-shared';
 import type { Glossary, GlossarySummary, GlossaryTerm } from '@zercade-dev/narn-shared';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
-import { writableSubset } from '@/lib/collab-locks';
+import { beyondTranslations, writableSubset } from '@/lib/collab-locks';
 import { useStringStore } from '../../stores/string-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
@@ -100,7 +100,7 @@ function ProjectGlossaries({ projectId, activeLanguages }: Readonly<GlossaryTabP
   const access = useProjectStore((s) => accessFor(s, projectId));
   const isCollaborator = access.role === 'collaborator';
   const writableLanguages = useMemo(
-    () => writableSubset(access, activeLanguages),
+    () => writableSubset(beyondTranslations(access), activeLanguages),
     [access, activeLanguages],
   );
 
@@ -897,7 +897,7 @@ function ProjectGlossaries({ projectId, activeLanguages }: Readonly<GlossaryTabP
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
         {isCollaborator && (
           <div className="text-xs text-muted-foreground" data-testid="glossary-collab-hint">
-            {t('collab:locks.glossaryEditScoped')}
+            {t(access.isCopy ? 'connect:webCopy.glossary' : 'collab:locks.glossaryEditScoped')}
           </div>
         )}
         {selectedGlossary ? (
@@ -1228,9 +1228,11 @@ function ProjectGlossaries({ projectId, activeLanguages }: Readonly<GlossaryTabP
                     >
                       <BookText className="size-5 text-muted-foreground" />
                       <p className="text-sm font-medium">{t('emptyTermsTitle')}</p>
-                      <p className="max-w-sm text-xs text-muted-foreground">
-                        {isReadOnly ? t('emptyTermsReadOnly') : t('emptyTermsHint')}
-                      </p>
+                      {(isReadOnly || !isCollaborator) && (
+                        <p className="max-w-sm text-xs text-muted-foreground">
+                          {isReadOnly ? t('emptyTermsReadOnly') : t('emptyTermsHint')}
+                        </p>
+                      )}
                     </div>
                   )}
                   <div className="m-3 flex items-center gap-2 text-xs text-muted-foreground">

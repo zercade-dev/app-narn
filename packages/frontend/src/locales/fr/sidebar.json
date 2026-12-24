@@ -29,6 +29,7 @@
   "providerSetupFailed": "Projet créé, mais son fournisseur n’a pas pu être configuré. Ouvrez « Clés des fournisseurs » pour le vérifier. ({{message}})",
   "changeProjectIcon": "Changer l’icône du projet",
   "providerKeys": "Clés des fournisseurs",
+  "connectAgent": "Connecter un agent",
   "advancedOnlyTitle": "Disponible en mode avancé",
   "advancedOnlyBody": "{{place}} fait partie du mode avancé. Passer en mode Avancé pour l’ouvrir ?",
   "advancedOnlySwitch": "Passer en mode Avancé",

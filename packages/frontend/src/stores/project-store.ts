@@ -18,6 +18,8 @@ export interface ProjectAccessInfo {
   writableLanguages: string[];
   /** True once a project has ever had more than one member (owner-only signal). */
   sharedEver: boolean;
+  /** The project is a copy of one in the web version. Only the local version has these. */
+  isCopy?: boolean;
 }
 
 /**
@@ -95,10 +97,11 @@ interface ProjectStore {
   fetchProjects: () => Promise<void>;
   /**
    * Looks for projects that were added, changed or deleted elsewhere, without a
-   * loading state or an error. Of a known project it takes over only what
-   * somebody else can change, because some pages save the rest with a delay. The open
-   * project stays even when it is gone. `hasChanged` means that something has
-   * changed just now, which a look already on its way may miss.
+   * loading state or an error. Of a known project it takes over only what this
+   * person may do there and what somebody else can change, because some pages
+   * save the rest with a delay. The open project stays even when it is gone.
+   * `hasChanged` means that something has changed just now, which a look already
+   * on its way may miss.
    */
   refreshProjects: (hasChanged?: boolean) => Promise<void>;
   createProject: (
@@ -109,6 +112,8 @@ interface ProjectStore {
   ) => Promise<Project>;
   updateProject: (id: string, partial: Partial<Project>) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
+  /** Takes a project that the server has deleted off the list, and closes it. */
+  forgetProject: (id: string) => void;
   duplicateProject: (id: string) => Promise<Project>;
   activateProject: (id: string) => Promise<void>;
   /**
@@ -210,12 +215,16 @@ export const useProjectStore = create<ProjectStore>()(
           // One that was there before the request has been deleted here since.
           const added = [...incoming.values()].filter((p) => !before.has(p.id));
           next.push(...added);
-          if (next.length === projects.length && next.every((p, i) => p === projects[i])) return;
-          const theirs = added.flatMap(({ id }) => {
-            const own = answer.access?.[id];
-            return own ? [[id, own] as const] : [];
+          const newAccess = Object.entries(answer.access ?? {}).filter(
+            ([id, own]) => next.some((p) => p.id === id) && !isSameData(own, access[id]),
+          );
+          const isSame = next.length === projects.length && next.every((p, i) => p === projects[i]);
+          if (isSame && newAccess.length === 0) return;
+          set({
+            projects: isSame ? projects : next,
+            access:
+              newAccess.length === 0 ? access : { ...access, ...Object.fromEntries(newAccess) },
           });
-          set({ projects: next, access: { ...access, ...Object.fromEntries(theirs) } });
         };
         lookingAtProjects = (async () => {
           do {
@@ -250,11 +259,14 @@ export const useProjectStore = create<ProjectStore>()(
 
       deleteProject: async (id) => {
         await apiRequest(`/projects/${id}`, { method: 'DELETE' });
+        get().forgetProject(id);
+      },
+
+      forgetProject: (id) =>
         set((s) => ({
           projects: s.projects.filter((p) => p.id !== id),
           activeProjectId: s.activeProjectId === id ? null : s.activeProjectId,
-        }));
-      },
+        })),
 
       duplicateProject: async (id) => {
         const project = await apiRequest<Project>(`/projects/${id}/duplicate`, {

@@ -66,6 +66,7 @@
     "viewInActivity": "Voir dans l'activité",
     "openProject": "Ouvrir le projet",
     "openSharing": "Ouvrir l’onglet Partage",
+    "openConnect": "Voir les clés API NARN",
     "inProject": "Projet : {{project}}",
     "aCollaborator": "Un collaborateur",
     "theProvider": "le fournisseur d'IA",
@@ -106,6 +107,10 @@
       "both_one": "{{name}} a modifié {{edits}} et traduit {{count}} texte.",
       "both_other": "{{name}} a modifié {{edits}} et traduit {{count}} textes.",
       "translatedLanguages": "Traduit en {{languages}}."
+    },
+    "apiKeyCreated": {
+      "title": "Nouvelle clé API NARN : {{name}}",
+      "body": "Si ce n’est pas vous qui l’avez créée, supprimez-la tout de suite. Elle est valable jusqu’au {{date}}."
     },
     "accessKeyOpened": {
       "title": "Le lien pour {{name}} a été ouvert",

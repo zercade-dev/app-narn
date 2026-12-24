@@ -312,6 +312,7 @@
     "topicFreeway": "NARN Freeway",
     "topicVault": "자격 증명 보관함",
     "topicShareProject": "프로젝트 공유",
+    "topicConnectAgent": "에이전트 연결",
     "topicDocker": "Docker",
     "topicRouting": "배정 탭",
     "topicMultiLanguage": "번역 탭",

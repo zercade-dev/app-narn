@@ -1,9 +1,9 @@
 /**
- * Cloud-only project naming + color helpers. A single `displayName`
- * centralizes the `@alias/name` rule so the selector list rows and the
- * selector trigger in `Sidebar.tsx` can't drift from each other;
- * `rowTintClass` centralizes the own-vs-collab fixed-hue row tint the same
- * way.
+ * How shared projects and the people in them are shown (cloud only). A single
+ * `displayName` centralizes the `@alias/name` rule so the selector list rows and
+ * the selector trigger in `Sidebar.tsx` can't drift from each other;
+ * `rowTintClass` centralizes the own-vs-collab fixed-hue row tint the same way.
+ * `personLabel` and `formatEnd` do that for names and for when an access ends.
  */
 import i18n from '../i18n/index.js';
 
@@ -45,6 +45,7 @@ export function rowTintClass(role: 'owner' | 'collaborator'): string {
     ? 'border-l-2 border-l-amber-500 bg-amber-500/10 hover:bg-amber-500/20'
     : 'border-l-2 border-l-blue-500 bg-blue-500/10 hover:bg-blue-500/20';
 }
+
 /** People have a nickname, except those with an access key: the owner gave them a name. */
 export function personLabel(userId: string, name: string): string {
   return userId.startsWith('guest_') ? name : `@${name}`;
@@ -57,6 +58,7 @@ export function formatDateAndTime(date: string | number): string {
     timeStyle: 'short',
   }).format(new Date(date));
 }
+
 /**
  * When the access of somebody ends. Shown a minute early, so an end at midnight
  * reads as the day it was chosen for and not as the next one.
