@@ -39,6 +39,8 @@ vengono eliminati.
    glossario attuali del progetto — questa operazione non può essere
    annullata, quindi crea un backup fresco prima se hai dei dubbi.
 
+Funziona anche quando nessun progetto è aperto. Se il progetto non esiste ancora, NARN lo crea: così puoi spostare un progetto in un altro NARN.
+
 ## Eliminare
 
 Usa **Elimina** su un backup salvato per rimuovere definitivamente

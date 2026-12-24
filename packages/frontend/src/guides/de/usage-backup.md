@@ -26,6 +26,8 @@ Die Globale Konfiguration legt **Max. Backups pro Projekt** fest (Standard: 20);
 2. Die App verifiziert die Prüfsummen und zeigt eine Vorschau (Projekt, Dateien, Erstellungszeit).
 3. Bestätigen. Beim Wiederherstellen werden Konfiguration, Einträge und Glossar des Projekts überschrieben — das lässt sich nicht rückgängig machen, im Zweifel also zuerst ein frisches Backup erstellen.
 
+Das funktioniert auch, wenn kein Projekt geöffnet ist. Gibt es das Projekt noch nicht, legt NARN es an. So kannst du ein Projekt in ein anderes NARN übertragen.
+
 ## Löschen
 
 Mit **Löschen** bei einem gespeicherten Backup dieses Archiv dauerhaft vom Server entfernen.

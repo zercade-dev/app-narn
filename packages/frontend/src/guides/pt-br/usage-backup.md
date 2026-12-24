@@ -38,6 +38,8 @@ backups mais antigos são removidos além desse limite.
    atuais do projeto — isso não pode ser desfeito, então crie um backup novo
    primeiro se tiver dúvida.
 
+Isso também funciona quando nenhum projeto está aberto. Se o projeto ainda não existir, o NARN o cria. Assim, você pode levar um projeto para outro NARN.
+
 ## Excluindo
 
 Use **Excluir** em qualquer backup salvo para remover esse arquivo do

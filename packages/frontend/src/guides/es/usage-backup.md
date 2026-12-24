@@ -26,6 +26,8 @@ Configuración global fija **Máx. copias de seguridad por proyecto** (20 por de
 2. La aplicación comprueba las sumas de verificación y muestra una vista previa (proyecto, archivos, fecha de creación).
 3. Confirma. Restaurar sobrescribe la configuración, las entradas y el glosario actuales del proyecto — esto no se puede deshacer, así que crea una copia de seguridad reciente primero si tienes dudas.
 
+También funciona cuando no hay ningún proyecto abierto. Si el proyecto aún no existe, NARN lo crea; así puedes llevar un proyecto a otro NARN.
+
 ## Eliminar
 
 Usa **Eliminar** en cualquier copia guardada para quitar ese archivo del servidor de forma permanente.
