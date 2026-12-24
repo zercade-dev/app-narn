@@ -1417,6 +1417,9 @@ export class TranslationEngine {
    * write is logged but never undoes the review-status update. Returns the
    * number of pairs approved. Needs no vault session (no LLM calls).
    *
+   * `approvedIn` is the run of the agent that approves the texts. Without it,
+   * they count as approved by a person.
+   *
    * `onlyIf` gets each text as it is stored right before it is approved, and
    * one it returns `false` for stays as it is.
    */
@@ -1424,8 +1427,10 @@ export class TranslationEngine {
     projectId: string,
     pairs: Pair[],
     {
+      approvedIn,
       onlyIf,
     }: {
+      approvedIn?: string;
       onlyIf?: (pair: Pair, current: TranslationRecord) => boolean;
     } = {},
   ): Promise<{ approved: number }> {
@@ -1443,7 +1448,11 @@ export class TranslationEngine {
       .map((pair) => ({
         entryId: pair.entryId,
         targetLanguage: pair.targetLanguage,
-        patch: { status: 'reviewed', needsReview: false } as const,
+        patch: {
+          status: 'reviewed' as const,
+          needsReview: false,
+          ...(approvedIn && { approvedIn }),
+        },
         onlyIf: (current: TranslationRecord) => onlyIf?.(pair, current) ?? true,
       }));
     const flipped = await this.stringStore.setTranslationStatuses(projectId, approvals);

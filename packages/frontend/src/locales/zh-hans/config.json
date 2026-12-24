@@ -177,7 +177,7 @@
     "categoriesConfiguredHint": "类别在译文标签页中配置。",
     "allCategories": "全部类别",
     "nSelected": "已选 {{count}} 项",
-    "sectionAgentSettings": "智能体设置",
+    "sectionAiSettings": "AI 设置",
     "promptOptionsOptional": "所有字段均为可选。",
     "ruleNameOptional": "规则名称（可选）",
     "templateMeta": "· 全部内容类型 · 最长 {{maxLength}} 个字符 · 全部语言",

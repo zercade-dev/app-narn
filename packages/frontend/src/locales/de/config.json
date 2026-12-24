@@ -183,7 +183,7 @@
     "categoriesConfiguredHint": "Kategorien werden im Tab Übersetzungen konfiguriert.",
     "allCategories": "Alle Kategorien",
     "nSelected": "{{count}} ausgewählt",
-    "sectionAgentSettings": "Agent-Einstellungen",
+    "sectionAiSettings": "KI-Einstellungen",
     "promptOptionsOptional": "Alle Felder sind vollständig optional.",
     "ruleNameOptional": "Regelname (optional)",
     "templateMeta": "· alle Inhaltstypen · max. Zeichen: {{maxLength}} · alle Sprachen",

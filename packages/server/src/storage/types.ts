@@ -19,6 +19,8 @@ import type {
   ProjectTemplateConfig,
   RoutingRule,
   RoutingRuleGroup,
+  RunDetailApproval,
+  RunDetailPreviousValue,
   RunDetails,
   RunStatus,
   SourceReviewFinding,
@@ -244,11 +246,14 @@ export interface ScoredCandidate extends RelinkCandidate {
 /** The parts of an entry a write may change. The source text only comes from imports. */
 export type EntryPatch = Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>;
 
+/** A text that an agent has approved, and how it was before. */
+export type ApprovedPair = Omit<RunDetailApproval, 'sourceText'>;
+
 /** One translation that gets another status, see `setTranslationStatuses`. */
 export interface StatusChange {
   entryId: string;
   targetLanguage: string;
-  patch: { status?: TranslationRecord['status']; needsReview?: boolean };
+  patch: Partial<Pick<TranslationRecord, 'status' | 'needsReview' | 'approvedIn'>>;
   /** Decides on the record as it is stored now. */
   onlyIf?(current: TranslationRecord): boolean;
 }
@@ -266,6 +271,11 @@ export interface StatusChange {
 export interface StringStore {
   load(projectId: string): Promise<StringEntry[]>;
   getById(projectId: string, id: string): Promise<StringEntry>;
+  /**
+   * Entries whose id begins with one of `prefixes`, in stored order. A prefix
+   * has at least 8 characters, not counting the `client:` of client script texts.
+   */
+  findByIdPrefix(projectId: string, prefixes: readonly string[]): Promise<StringEntry[]>;
   /**
    * The list-view read: every entry matching `filters`, in `seq` order, yielded
    * ONE AT A TIME so no caller is forced to hold the whole project in memory.
@@ -385,6 +395,8 @@ export interface StringStore {
    * the run that is being reverted). Also clears `lqaResults[targetLanguage]`,
    * since that verdict was computed against the text being discarded. Atomic
    * under the same per-project write lock as every other single-entry write.
+   * With `keep`, a stored record it returns `true` for stays, and the answer is
+   * `null`.
    */
   restoreTranslation(
     projectId: string,
@@ -392,6 +404,25 @@ export interface StringStore {
     targetLanguage: string,
     record: TranslationRecord | null,
   ): Promise<StringEntry>;
+  restoreTranslation(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    record: TranslationRecord | null,
+    keep: (stored: TranslationRecord | undefined) => boolean,
+  ): Promise<StringEntry | null>;
+  /**
+   * Puts back what a run replaced, in one transaction, but only where the
+   * stored text is still the one from that run and nobody has approved it.
+   * Takes back its `approvals`, too, where nobody else has decided since.
+   * Returns how many texts were changed.
+   */
+  undoRun(
+    projectId: string,
+    runId: string,
+    previousValues: readonly RunDetailPreviousValue[],
+    approvals?: readonly ApprovedPair[],
+  ): Promise<number>;
   /**
    * Atomic read-modify-write of a SINGLE language's LQA verdict under the
    * per-project write lock: reads the entry inside the lock, computes `next =

@@ -231,7 +231,8 @@ export function startLiveEntries(): () => void {
         r.reverted !== was.reverted
       );
     });
-    const stopped = changed.filter((r) => !r.reverted);
+    // An agent's run looks finished from the start and grows with every save.
+    const stopped = changed.filter((r) => r.kind !== 'agent' && !r.reverted);
     mine.ended = new Map(over.map((r) => [r.runId, r]));
     mine.runActive = over.length < writing.length;
     mine.going = writing
@@ -248,6 +249,8 @@ export function startLiveEntries(): () => void {
       }
     }
     updateFillingRuns();
+    // On the first look, it may have been at work before the rows were asked for.
+    if (changed.some((r) => r.kind === 'agent')) lookAtProjects(true);
     if (mine.runActive || before === null) {
       // The first look also catches what was stored while the rows were loading.
       if (writing.length > 0) ask('changes');
@@ -256,8 +259,8 @@ export function startLiveEntries(): () => void {
     if (changed.length === 0) return;
     const paused = RunStatusCode.Paused;
     if (stopped.every((r) => r.status === paused && before.get(r.runId)?.status === paused)) {
-      // A run was undone, or the texts that were on their way when one was paused are
-      // stored now.
+      // An agent saved something, a run was undone, or the texts that were on
+      // their way when a run was paused are stored now.
       ask('changes');
     } else {
       ask('all');

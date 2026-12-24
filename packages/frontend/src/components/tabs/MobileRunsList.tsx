@@ -8,6 +8,7 @@ import { RunProgressBar } from '../ui/run-progress-bar';
 import { RunStatusBadge } from './RunStatusBadge.js';
 import { ProviderFailureNotices } from './ProviderFailureNotices.js';
 import { ProviderSlowdownNotice } from './ProviderSlowdownNotice.js';
+import { AgentRunChanges } from './AgentRunChanges.js';
 import { chatRunData, chatTypeKey } from './run-status-ui.js';
 import { RUN_TYPE_KEY, isChatRun } from '@/lib/run-kind';
 import { relativeTime } from '@/lib/utils';
@@ -70,6 +71,14 @@ export function MobileRunsList({ projectId }: Readonly<{ projectId: string }>) {
                 </span>
                 <RunStatusBadge status={run.status} />
               </div>
+              {run.agentSummary?.name && (
+                <p
+                  className="text-xs break-words text-muted-foreground"
+                  data-testid={`mobile-run-agent-${run.runId}`}
+                >
+                  {run.agentSummary.name}
+                </p>
+              )}
               <div className="flex items-center justify-between gap-2">
                 {isChat ? (
                   // A chat session has no progress semantics (no total to
@@ -81,6 +90,8 @@ export function MobileRunsList({ projectId }: Readonly<{ projectId: string }>) {
                   >
                     {t('runs.chatTurns', { count: chatData?.turns ?? run.total })}
                   </span>
+                ) : run.kind === 'agent' && run.total === 0 ? (
+                  <AgentRunChanges {...run.agentSummary} className="flex-1" />
                 ) : (
                   <RunProgressBar
                     completed={run.completed}
@@ -101,6 +112,7 @@ export function MobileRunsList({ projectId }: Readonly<{ projectId: string }>) {
                   {relativeTime(new Date(run.startedAt))}
                 </span>
               </div>
+              {run.total > 0 && <AgentRunChanges {...run.agentSummary} />}
               <ProviderFailureNotices run={run} />
               <ProviderSlowdownNotice run={run} />
             </Card>
