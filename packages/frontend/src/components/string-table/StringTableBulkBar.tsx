@@ -39,11 +39,8 @@ const RETRANSLATE_BELOW_TIER_OPTIONS = [2, 3, 4] as const;
 
 interface StringTableBulkBarProps {
   /**
-   * Every action in the "Bulk Operation" popover (approve/ignore/
-   * clear-new-flag/category add-remove) patches a non-`translations` field —
-   * 'manage'-only server-side (`assertEntryPatchAllowed`) — so the whole
-   * popover is hidden outright for collaborators rather than offered only to
-   * 403 on submit.
+   * Hides the "Bulk Operation" and "AI Generation" popovers: the server lets
+   * only the owner do what is in there, except for approving.
    */
   readonly isCollaborator: boolean;
   readonly visibleSelectedCount: number;
@@ -177,10 +174,7 @@ export function StringTableBulkBar({
         {/* Bulk Operation: consolidates category-add, category-remove,
             approve-to-memory, and ignore-entry into one popover so the
             toolbar reads as three sibling controls (Bulk Operation | AI
-            Generation | Translate Selected) instead of a long button row.
-            Every action here patches a non-`translations` field —
-            'manage'-only server-side (`assertEntryPatchAllowed`) — so hidden
-            outright for collaborators rather than offered only to 403. */}
+            Generation | Translate Selected) instead of a long button row. */}
         {!isCollaborator && showBulkOperations && (
           <Popover
             open={bulkOpOpen}
@@ -349,7 +343,7 @@ export function StringTableBulkBar({
 
         {/* AI Generation: opens the selection-scoped glossary dialog, or
             hands the selection off to the Category tab. */}
-        {showAiGeneration && (
+        {!isCollaborator && showAiGeneration && (
           <Popover open={aiGenOpen} onOpenChange={setAiGenOpen}>
             <PopoverTrigger
               render={
@@ -388,7 +382,7 @@ export function StringTableBulkBar({
           </Popover>
         )}
 
-        <span className="text-muted-foreground">|</span>
+        {!isCollaborator && <span className="text-muted-foreground">|</span>}
         {batchRunId ? (
           <span
             className="inline-flex items-center gap-2 text-xs text-muted-foreground"

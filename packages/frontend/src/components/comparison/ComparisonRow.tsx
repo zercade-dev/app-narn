@@ -13,12 +13,15 @@ import { cn } from '@/lib/utils';
 import { Checkbox } from '../ui/checkbox';
 import { ComparisonCell } from './ComparisonCell.js';
 import { ContextEditor } from './ContextEditor.js';
+import { ReadOnlyNote } from './ReadOnlyNote.js';
 import { ToneEditor } from './ToneEditor.js';
 import { StringTableContextMenu } from '../string-table/StringTableContextMenu.js';
 import { RichRenderer } from './RichRenderer.js';
 import { entryNeedsAttention } from './comparison-tab-types.js';
 
 export interface ComparisonRowProps {
+  /** Leaves only the translation to edit: the server lets only the owner change the rest. */
+  readonly isCollaborator: boolean;
   readonly entry: StringEntry;
   readonly isSelected: boolean;
   readonly colTemplate: string;
@@ -41,6 +44,7 @@ export interface ComparisonRowProps {
 }
 
 export const ComparisonRow = memo(function ComparisonRow({
+  isCollaborator,
   entry,
   isSelected,
   colTemplate,
@@ -130,26 +134,30 @@ export const ComparisonRow = memo(function ComparisonRow({
               <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap bg-muted text-muted-foreground ring-1 ring-border">
                 {t('row.ignored')}
               </span>
+              {!isCollaborator && (
+                <button
+                  type="button"
+                  onClick={() => void onToggleIgnored(entry.id)}
+                  aria-label={t('row.unignoreAction')}
+                  data-testid="comparison-unignore-action"
+                  className="inline-flex items-center justify-center size-4 rounded-full text-muted-foreground/50 hover:text-muted-foreground hover:bg-accent cursor-pointer"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          ) : (
+            !isCollaborator && (
               <button
                 type="button"
                 onClick={() => void onToggleIgnored(entry.id)}
-                aria-label={t('row.unignoreAction')}
-                data-testid="comparison-unignore-action"
-                className="inline-flex items-center justify-center size-4 rounded-full text-muted-foreground/50 hover:text-muted-foreground hover:bg-accent cursor-pointer"
+                aria-label={t('row.ignoreAction')}
+                data-testid="comparison-ignore-action"
+                className="self-start text-[10px] text-muted-foreground/50 hover:text-muted-foreground underline-offset-2 hover:underline cursor-pointer opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
               >
-                ×
+                {t('row.ignoreAction')}
               </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void onToggleIgnored(entry.id)}
-              aria-label={t('row.ignoreAction')}
-              data-testid="comparison-ignore-action"
-              className="self-start text-[10px] text-muted-foreground/50 hover:text-muted-foreground underline-offset-2 hover:underline cursor-pointer opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
-            >
-              {t('row.ignoreAction')}
-            </button>
+            )
           )}
         </div>
 
@@ -191,17 +199,34 @@ export const ComparisonRow = memo(function ComparisonRow({
           className="border-r border-border px-3 py-2 text-sm min-w-0 overflow-hidden flex flex-col"
           data-testid="comparison-context-cell"
         >
-          <ContextEditor
-            entryId={entry.id}
-            initialValue={entry.context ?? ''}
-            onSave={onSaveContext}
-          />
-          <ToneEditor
-            entryId={entry.id}
-            initialValue={entry.metadata?.tone ?? ''}
-            knownTones={knownTones}
-            onSave={onSaveTone}
-          />
+          {isCollaborator ? (
+            <>
+              <ReadOnlyNote
+                label={t('compare.contextLabel')}
+                text={entry.context ?? ''}
+                testId={`comparison-context-note-${entry.id}`}
+              />
+              <ReadOnlyNote
+                label={t('filters.tone')}
+                text={entry.metadata?.tone ?? ''}
+                testId={`comparison-tone-note-${entry.id}`}
+              />
+            </>
+          ) : (
+            <>
+              <ContextEditor
+                entryId={entry.id}
+                initialValue={entry.context ?? ''}
+                onSave={onSaveContext}
+              />
+              <ToneEditor
+                entryId={entry.id}
+                initialValue={entry.metadata?.tone ?? ''}
+                knownTones={knownTones}
+                onSave={onSaveTone}
+              />
+            </>
+          )}
         </div>
       </div>
     </StringTableContextMenu>

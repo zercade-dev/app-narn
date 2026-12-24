@@ -22,6 +22,8 @@ import { Button } from '@/components/ui/button';
 import { PAGE_SIZE_OPTIONS } from './string-table-view-types.js';
 
 interface StringTablePaginationProps {
+  /** Hides "Sort by similarity": the server lets only the owner compute that order. */
+  readonly isCollaborator: boolean;
   readonly entriesLength: number;
   readonly totalEntries: number;
   readonly onShowAll: () => void;
@@ -39,6 +41,7 @@ interface StringTablePaginationProps {
 }
 
 export function StringTablePagination({
+  isCollaborator,
   entriesLength,
   totalEntries,
   onShowAll,
@@ -115,22 +118,24 @@ export function StringTablePagination({
             </Select>
             {orderMode === 'custom' && (
               <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7 gap-1 text-xs"
-                  disabled={presorting || !activeProjectId}
-                  onClick={onPresort}
-                  title={t('order.presortHint')}
-                  data-testid="string-order-presort"
-                >
-                  {presorting ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <ArrowDownWideNarrow className="h-3.5 w-3.5" />
-                  )}
-                  {t('order.presort')}
-                </Button>
+                {!isCollaborator && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 gap-1 text-xs"
+                    disabled={presorting || !activeProjectId}
+                    onClick={onPresort}
+                    title={t('order.presortHint')}
+                    data-testid="string-order-presort"
+                  >
+                    {presorting ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <ArrowDownWideNarrow className="h-3.5 w-3.5" />
+                    )}
+                    {t('order.presort')}
+                  </Button>
+                )}
                 <span className="text-muted-foreground" data-testid="string-order-presort-meta">
                   {orderMeta && orderMeta.computed !== false && orderMeta.count !== undefined
                     ? t('order.presortLast', { count: orderMeta.count })

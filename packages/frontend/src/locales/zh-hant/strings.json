@@ -87,6 +87,7 @@
     "addContext": "+ 情境",
     "editContext": "編輯譯者情境",
     "contextPlaceholder": "新增譯者情境（Enter 儲存，Shift+Enter 換行，Esc 取消）…",
+    "contextLabel": "情境：",
     "addTone": "+ 語氣",
     "editTone": "編輯語氣",
     "tonePlaceholder": "新增語氣（Enter 儲存，Shift+Enter 換行，Esc 取消）…",
@@ -199,7 +200,8 @@
     "ignoreAction": "忽略條目",
     "unignoreAction": "取消忽略條目",
     "new": "新",
-    "newTooltip": "由最近一次 CSV 匯入新增——可透過「清除新標記」清除"
+    "newTooltip": "由最近一次 CSV 匯入新增——可透過「清除新標記」清除",
+    "newTooltipShort": "由最近一次 CSV 匯入新增"
   },
   "bulk": {
     "rowsSelected_other": "已選取 {{count}} 列",
@@ -247,6 +249,7 @@
     "presortFailed": "無法排序條目"
   },
   "contextMenu": {
+    "categories": "類別",
     "editCategories": "編輯類別",
     "editCategoriesDescription": "為這個條目新增或移除類別。",
     "noCategories": "尚無類別。",

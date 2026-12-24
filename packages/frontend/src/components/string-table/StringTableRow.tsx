@@ -1,7 +1,8 @@
 import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TriangleAlert, Check, CircleAlert, EyeOff, Loader2, Sparkles, Trophy } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { toast } from '@/lib/toast';
+import { cn, errorMessage } from '@/lib/utils';
 import { isBlockingIssue, issueName, splitIssues } from '@/lib/lqa';
 import { PixelIcon } from '@/components/ui/pixel-icon';
 import type { LQAIssue, StringEntry, GlossarySummary } from '@zercade-dev/narn-shared';
@@ -14,7 +15,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { TEXT_ARRIVAL_CLASS, useTextArrival } from '../../hooks/use-text-arrival.js';
 import { useStringStore } from '../../stores/string-store.js';
-import { useProjectStore } from '../../stores/project-store.js';
+import { accessFor, useProjectStore } from '../../stores/project-store.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { StringTableContextMenu } from './StringTableContextMenu.js';
 import { AchievementLinkDialog } from './AchievementLinkDialog.js';
@@ -298,6 +299,11 @@ export const StringTableRow = memo(function StringTableRow({
   const { t, i18n } = useTranslation('strings');
   const updateEntry = useStringStore((s) => s.updateEntry);
   const activeProjectId = useProjectStore((s) => s.activeProjectId);
+  // The server lets only the owner ignore entries and sort achievements.
+  // Collaborators read here how that is set, without the buttons.
+  const isCollaborator = useProjectStore(
+    (s) => accessFor(s, s.activeProjectId).role === 'collaborator',
+  );
 
   const hasMissingTranslation = languages.some((lang) => !entry.translations[lang]?.text);
   const isActiveRow = selection?.entryId === entry.id;
@@ -332,18 +338,21 @@ export const StringTableRow = memo(function StringTableRow({
   const isAchievement = useMemo(() => isAchievementSource(entry.sources), [entry.sources]);
   const [linkOpen, setLinkOpen] = useState(false);
 
-  const handleAchievementTypeChange = async (opt: 'name' | 'description') => {
+  const update = async (change: Pick<StringEntry, 'achievementType' | 'ignored'>) => {
     if (!activeProjectId) return;
-    // Tri-state toggle: clicking the already-active option clears the tag (null),
-    // so a mistag can be undone; otherwise set the chosen type.
-    const next = entry.achievementType === opt ? null : opt;
-    await updateEntry(activeProjectId, entry.id, { achievementType: next });
+    try {
+      await updateEntry(activeProjectId, entry.id, change);
+    } catch (err) {
+      toast.error(errorMessage(err, t('contextMenu.updateFailed'), t));
+    }
   };
 
-  const handleToggleIgnored = async () => {
-    if (!activeProjectId) return;
-    await updateEntry(activeProjectId, entry.id, { ignored: !entry.ignored });
-  };
+  // Tri-state toggle: clicking the already-active option clears the tag (null),
+  // so a mistag can be undone; otherwise set the chosen type.
+  const handleAchievementTypeChange = (opt: 'name' | 'description') =>
+    update({ achievementType: entry.achievementType === opt ? null : opt });
+
+  const handleToggleIgnored = () => update({ ignored: !entry.ignored });
 
   return (
     <StringTableContextMenu entry={entry} projectId={activeProjectId ?? ''}>
@@ -412,13 +421,20 @@ export const StringTableRow = memo(function StringTableRow({
               <Tooltip>
                 <TooltipTrigger
                   render={
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleIgnored()}
-                      aria-label={t('row.unignoreAction')}
-                      className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap cursor-pointer bg-muted text-muted-foreground ring-1 ring-border"
-                    />
+                    isCollaborator ? (
+                      <span />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleIgnored()}
+                        aria-label={t('row.unignoreAction')}
+                      />
+                    )
                   }
+                  className={cn(
+                    'inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap bg-muted text-muted-foreground ring-1 ring-border',
+                    isCollaborator ? 'cursor-default' : 'cursor-pointer',
+                  )}
                 >
                   <EyeOff className="size-2.5" aria-hidden />
                   {t('row.ignored')}
@@ -427,24 +443,26 @@ export const StringTableRow = memo(function StringTableRow({
               </Tooltip>
             </div>
           ) : (
-            <div className="flex items-center gap-1">
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleIgnored()}
-                      aria-label={t('row.ignoreAction')}
-                      data-testid="string-table-ignore-action"
-                      className="inline-flex items-center justify-center size-4 rounded-full text-muted-foreground/50 hover:text-muted-foreground hover:bg-accent cursor-pointer"
-                    />
-                  }
-                >
-                  <EyeOff className="size-2.5" aria-hidden />
-                </TooltipTrigger>
-                <TooltipContent>{t('row.ignoreAction')}</TooltipContent>
-              </Tooltip>
-            </div>
+            !isCollaborator && (
+              <div className="flex items-center gap-1">
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleIgnored()}
+                        aria-label={t('row.ignoreAction')}
+                        data-testid="string-table-ignore-action"
+                        className="inline-flex items-center justify-center size-4 rounded-full text-muted-foreground/50 hover:text-muted-foreground hover:bg-accent cursor-pointer"
+                      />
+                    }
+                  >
+                    <EyeOff className="size-2.5" aria-hidden />
+                  </TooltipTrigger>
+                  <TooltipContent>{t('row.ignoreAction')}</TooltipContent>
+                </Tooltip>
+              </div>
+            )
           )}
 
           {/* New badge — entry was added by the most recent CSV import (not an
@@ -460,7 +478,9 @@ export const StringTableRow = memo(function StringTableRow({
                     {t('row.new')}
                   </span>
                 </TooltipTrigger>
-                <TooltipContent>{t('row.newTooltip')}</TooltipContent>
+                <TooltipContent>
+                  {t(isCollaborator ? 'row.newTooltipShort' : 'row.newTooltip')}
+                </TooltipContent>
               </Tooltip>
             </div>
           )}
@@ -508,12 +528,17 @@ export const StringTableRow = memo(function StringTableRow({
           {/* Achievement name/description type — only for achievement-source
               entries. Tags whether this string is the achievement's name or its
               description (reserved for achievement-aware features). */}
-          {isAchievement && (
+          {isAchievement && (!isCollaborator || entry.achievementType) && (
             <div className="flex items-center gap-1" data-testid="achievement-type-toggle">
               <span className="text-[9px] uppercase tracking-wide text-muted-foreground">
                 {t('achievement.label')}
               </span>
-              {(['name', 'description'] as const).map((opt) => (
+              {isCollaborator && entry.achievementType && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full border font-medium bg-type-achievement/20 text-type-achievement border-type-achievement/50">
+                  {t(`achievement.${entry.achievementType}`)}
+                </span>
+              )}
+              {(isCollaborator ? [] : (['name', 'description'] as const)).map((opt) => (
                 <button
                   key={opt}
                   type="button"
@@ -539,7 +564,12 @@ export const StringTableRow = memo(function StringTableRow({
               opens a searchable picker dialog so a user can (re-)link to any
               opposite-typed or untyped achievement entry, or join an existing
               group. The label reflects whether a group key is already set. */}
-          {entry.achievementType && (
+          {isCollaborator && entry.achievementId && (
+            <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+              {t('achievement.linked')}
+            </span>
+          )}
+          {!isCollaborator && entry.achievementType && (
             <div className="flex items-center gap-1">
               <button
                 type="button"

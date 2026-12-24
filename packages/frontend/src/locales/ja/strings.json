@@ -87,6 +87,7 @@
     "addContext": "+コンテキスト",
     "editContext": "翻訳者コンテキストを編集",
     "contextPlaceholder": "翻訳者コンテキストを入力（Enterで保存、Shift+Enterで改行、Escでキャンセル）…",
+    "contextLabel": "コンテキスト：",
     "addTone": "+トーン",
     "editTone": "トーンを編集",
     "tonePlaceholder": "トーンを入力（Enterで保存、Shift+Enterで改行、Escでキャンセル）…",
@@ -199,7 +200,8 @@
     "ignoreAction": "エントリを無視",
     "unignoreAction": "エントリの無視を解除",
     "new": "新規",
-    "newTooltip": "直近のCSVインポートで追加されました。「新規フラグを解除」で解除できます"
+    "newTooltip": "直近のCSVインポートで追加されました。「新規フラグを解除」で解除できます",
+    "newTooltipShort": "直近のCSVインポートで追加されました"
   },
   "bulk": {
     "rowsSelected_other": "{{count}}行を選択中",
@@ -247,6 +249,7 @@
     "presortFailed": "エントリを並べ替えられませんでした"
   },
   "contextMenu": {
+    "categories": "カテゴリ",
     "editCategories": "カテゴリを編集",
     "editCategoriesDescription": "このエントリにカテゴリを追加したり、外したりします。",
     "noCategories": "カテゴリはまだありません。",

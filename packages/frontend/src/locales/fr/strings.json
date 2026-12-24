@@ -87,6 +87,7 @@
     "addContext": "+ Contexte",
     "editContext": "Modifier le contexte du traducteur",
     "contextPlaceholder": "Ajouter un contexte pour le traducteur (Entrée pour enregistrer, Maj+Entrée pour un saut de ligne, Échap pour annuler)…",
+    "contextLabel": "Contexte :",
     "addTone": "+ Ton",
     "editTone": "Modifier le ton",
     "tonePlaceholder": "Ajouter un ton (Entrée pour enregistrer, Maj+Entrée pour un saut de ligne, Échap pour annuler)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Ignorer l'entrée",
     "unignoreAction": "Ne plus ignorer",
     "new": "Nouveau",
-    "newTooltip": "Ajoutée par le dernier import CSV — à ignorer via « Effacer les marques nouveau »"
+    "newTooltip": "Ajoutée par le dernier import CSV — à ignorer via « Effacer les marques nouveau »",
+    "newTooltipShort": "Ajoutée par le dernier import CSV"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} ligne sélectionnée",
@@ -252,6 +254,7 @@
     "presortFailed": "Impossible de trier les entrées"
   },
   "contextMenu": {
+    "categories": "Catégories",
     "editCategories": "Modifier les catégories",
     "editCategoriesDescription": "Ajoutez ou supprimez des catégories pour cette entrée.",
     "noCategories": "Aucune catégorie pour l'instant.",

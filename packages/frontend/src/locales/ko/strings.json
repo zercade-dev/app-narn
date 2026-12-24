@@ -87,6 +87,7 @@
     "addContext": "+ 참고 정보",
     "editContext": "번역 참고 정보 편집",
     "contextPlaceholder": "번역 참고 정보 추가 (Enter로 저장, Shift+Enter로 줄바꿈, Esc로 취소)…",
+    "contextLabel": "참고 정보:",
     "addTone": "+ 톤",
     "editTone": "톤 편집",
     "tonePlaceholder": "톤 추가 (Enter로 저장, Shift+Enter로 줄바꿈, Esc로 취소)…",
@@ -199,7 +200,8 @@
     "ignoreAction": "항목 무시",
     "unignoreAction": "항목 무시 해제",
     "new": "신규",
-    "newTooltip": "가장 최근 CSV 가져오기로 추가됐어요. “새 항목 표시 지우기”로 없앨 수 있어요"
+    "newTooltip": "가장 최근 CSV 가져오기로 추가됐어요. “새 항목 표시 지우기”로 없앨 수 있어요",
+    "newTooltipShort": "가장 최근 CSV 가져오기로 추가됐어요"
   },
   "bulk": {
     "rowsSelected_other": "{{count}}개 행 선택됨",
@@ -247,6 +249,7 @@
     "presortFailed": "항목을 정렬하지 못했어요"
   },
   "contextMenu": {
+    "categories": "카테고리",
     "editCategories": "카테고리 편집",
     "editCategoriesDescription": "이 항목의 카테고리를 추가하거나 제거해요.",
     "noCategories": "아직 카테고리가 없어요.",

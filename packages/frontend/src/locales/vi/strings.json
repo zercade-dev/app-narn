@@ -87,6 +87,7 @@
     "addContext": "+ Bối cảnh",
     "editContext": "Sửa bối cảnh cho người dịch",
     "contextPlaceholder": "Thêm bối cảnh cho người dịch (Enter để lưu, Shift+Enter để xuống dòng, Esc để hủy)…",
+    "contextLabel": "Bối cảnh:",
     "addTone": "+ Sắc thái",
     "editTone": "Sửa sắc thái",
     "tonePlaceholder": "Thêm sắc thái (Enter để lưu, Shift+Enter để xuống dòng, Esc để hủy)…",
@@ -199,7 +200,8 @@
     "ignoreAction": "Bỏ qua mục",
     "unignoreAction": "Ngừng bỏ qua mục",
     "new": "Mới",
-    "newTooltip": "Được thêm bởi lần nhập CSV gần nhất — bỏ đi bằng “Xóa cờ mới”"
+    "newTooltip": "Được thêm bởi lần nhập CSV gần nhất — bỏ đi bằng “Xóa cờ mới”",
+    "newTooltipShort": "Được thêm bởi lần nhập CSV gần nhất"
   },
   "bulk": {
     "rowsSelected_other": "Đã chọn {{count}} hàng",
@@ -247,6 +249,7 @@
     "presortFailed": "Không sắp xếp được các mục"
   },
   "contextMenu": {
+    "categories": "Danh mục",
     "editCategories": "Sửa danh mục",
     "editCategoriesDescription": "Thêm hoặc gỡ danh mục cho mục này.",
     "noCategories": "Chưa có danh mục nào.",

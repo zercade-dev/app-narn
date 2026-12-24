@@ -23,6 +23,7 @@ import {
 } from '../lib/run-kind.js';
 import { getErrorMessage } from '../lib/utils.js';
 import { wasLeft } from './open-project.js';
+import { useProjectStore } from './project-store.js';
 import { mutateThenRefresh, runAction } from './store-helpers.js';
 import { toast } from '../lib/toast.js';
 import i18n from '../i18n/index.js';
@@ -525,9 +526,12 @@ export const useRunStore = create<RunStore>((set, get) => {
         const projectSeen = lastRunsFetchProjectId === projectId;
         lastRunsFetchProjectId = projectId;
         set({ runs, loading: false, error: null });
-        notifyFailedRunTransitions(previousRuns, runs);
-        notifyNewProviderFailures(projectId, previousRuns, runs);
-        notifyNewSlowdowns(projectSeen, previousRuns, runs);
+        // An owner's list also holds the runs of others, who are told in their own tab.
+        const { selfUserId } = useProjectStore.getState();
+        const own = runs.filter((run) => !run.createdBy || run.createdBy === selfUserId);
+        notifyFailedRunTransitions(previousRuns, own);
+        notifyNewProviderFailures(projectId, previousRuns, own);
+        notifyNewSlowdowns(projectSeen, previousRuns, own);
 
         // Poll while any run is in pending or running state.
         // Queued runs count as active: they will transition to running without

@@ -18,6 +18,7 @@ import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
 import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
 import { isOfferableModule, basesWithInstances, isEnabledModule } from '@/lib/module-options';
 import { hasNonDefaultValues } from '../../lib/advanced-modified.js';
+import { writableSubset } from '../../lib/collab-locks.js';
 import type { ModuleSelectOption } from '../ui/module-select';
 import {
   Dialog,
@@ -38,7 +39,7 @@ import {
   BatchGroupingControls,
   type GroupingChoice,
 } from '../config/BatchGroupingControls.js';
-import { useProjectStore } from '../../stores/project-store.js';
+import { accessFor, useProjectStore } from '../../stores/project-store.js';
 import { useDialogSettings } from '../../hooks/use-dialog-settings.js';
 import type { BatchGroupingDimension } from '@zercade-dev/narn-shared';
 
@@ -135,11 +136,14 @@ export function AiReviewDialog({
   const activeProject = useProjectStore((s) => s.getActiveProject());
   // Every active language except the source and the synthetic pseudo-test one is
   // a reviewable target language, mirroring the server's own reconstructScope()
-  // language derivation (both go through projectTargetLanguages).
-  const targetLanguages = projectTargetLanguages({
+  // language derivation (both go through projectTargetLanguages). Collaborators
+  // can only have those reviewed that they may write.
+  const access = useProjectStore((s) => accessFor(s, s.activeProjectId));
+  const allLanguages = projectTargetLanguages({
     activeLanguages: activeProject?.activeLanguages ?? [],
     sourceLanguage: activeProject?.sourceLanguage ?? '',
   });
+  const targetLanguages = writableSubset(access, allLanguages);
   const modules = useModules();
   const freewayUsable = useFreewayUsable();
   // Everything below the module/model/effort picker is tuning, not the choice
@@ -370,7 +374,7 @@ export function AiReviewDialog({
       ...(responseLanguage && responseLanguage !== 'en' ? { responseLanguage } : {}),
       // Every language still checked ⇒ no restriction, matches today's
       // implicit "review everything" behavior; omit the field entirely.
-      ...(uncheckedLanguages.size > 0 ? { languages: checkedLanguages } : {}),
+      ...(checkedLanguages.length < allLanguages.length ? { languages: checkedLanguages } : {}),
       // 'default' = inherit project/workspace; omit the per-run override.
       ...(grouping === 'custom'
         ? { customBatchSize }

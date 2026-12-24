@@ -6,6 +6,7 @@
     "emptyTitle": "아직 번역 검토가 없어요",
     "emptyHintRun": "최근 실행 검토를 누르면 가장 최근에 완료된 번역 실행({{date}})을 평가해요.",
     "emptyHintNoRun": "번역 실행을 완료하거나 “모든 번역 검토”를 눌러 프로젝트의 번역된 모든 항목을 검토하세요.",
+    "emptyHintNoRunCollaborator": "먼저 번역을 실행한 다음 “최근 실행 검토”를 눌러 AI에게 검토를 맡기세요.",
     "reviewAll": "모든 번역 검토",
     "runReview": "최근 실행 검토",
     "runReviewNoRun": "아직 검토할 완료된 번역 실행이 없어요.",

@@ -92,13 +92,10 @@ export function StringTable() {
   const activeProjectId = useProjectStore((s) => s.activeProjectId);
   const projects = useProjectStore((s) => s.projects);
   const activeProject = projects.find((p) => p.id === activeProjectId);
-  // The bulk bar's "Bulk Operation" menu (approve/ignore/clear-new-flag/
-  // category add-remove) patches non-translation fields, which is
-  // 'manage'-only server-side (`assertEntryPatchAllowed`) — hidden outright
-  // for collaborators, mirroring the Glossary tab's management-affordance
-  // gating. "Translate Selected" stays available but its target languages are
-  // scoped to what this access may WRITE (writableSubset is a no-op filter for
-  // owners, so this is byte-identical to prior behavior for them).
+  // Collaborators don't see what the server lets only the owner do: the bulk
+  // bar's two menus and "Sort by similarity". "Translate Selected" stays
+  // available but its target languages are scoped to what this access may WRITE
+  // (writableSubset is a no-op filter for owners).
   const access = useProjectStore((s) => accessFor(s, activeProjectId));
   const isCollaborator = access.role === 'collaborator';
 
@@ -380,8 +377,11 @@ export function StringTable() {
   // identity, which lets the memoized Cell component skip re-renders.
   const columns = useMemo(() => {
     const rawColumns = visibleLanguages.length > 0 ? visibleLanguages : (activeLanguages ?? []);
-    return sortByRegistry(rawColumns.filter((c) => c !== srcLang));
-  }, [visibleLanguages, activeLanguages, srcLang]);
+    const sorted = sortByRegistry(rawColumns.filter((c) => c !== srcLang));
+    // What a collaborator may edit comes first, or it could be far to the right.
+    const editable = writableSubset(access, sorted);
+    return [...editable, ...sorted.filter((c) => !editable.includes(c))];
+  }, [visibleLanguages, activeLanguages, srcLang, access]);
 
   // What the reader chose to see. Not the order: changing it does not go back to
   // page 1.
@@ -875,6 +875,7 @@ export function StringTable() {
       {/* Top: pagination + click-to-edit detail panel */}
       <div className="flex flex-col gap-2 mb-2">
         <StringTablePagination
+          isCollaborator={isCollaborator}
           entriesLength={entries.length}
           totalEntries={totalEntries}
           onShowAll={handleShowAll}
