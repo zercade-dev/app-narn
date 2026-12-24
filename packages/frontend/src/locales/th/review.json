@@ -101,6 +101,7 @@
   "revealShowMore": "แสดงเพิ่มอีก {{count}}",
   "approveAll": "อนุมัติทั้งหมด",
   "approveAllSuccess": "อนุมัติคำแปลแล้ว {{count}} รายการ",
+  "approveSkipped_other": "คำแปล {{count}} รายการถูกแก้ไขไปแล้วในระหว่างนี้ จึงไม่ได้รับการอนุมัติ",
   "approveUnchangedPassing": "อนุมัติรายการที่ไม่เปลี่ยนและผ่าน",
   "approveUnchangedPassingHint": "อนุมัติเฉพาะรายการที่รอบการทำงานไม่ได้เปลี่ยนแปลงและผ่านการรีวิวด้วย AI (ไม่มีข้อเสนอแนะที่ต่างออกไป)",
   "approveUnchangedPassingSuccess": "อนุมัติคำแปลที่ไม่เปลี่ยนและผ่านแล้ว {{count}} รายการ",

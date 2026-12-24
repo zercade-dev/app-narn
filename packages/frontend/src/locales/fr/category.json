@@ -3,6 +3,7 @@
   "subtitle": "Parcourez les catégories de votre projet, consultez leurs entrées et modifiez les descriptions. Attribuez des catégories aux entrées depuis l'onglet Traductions.",
   "currentTitle": "Catégories actuelles",
   "loading": "Chargement des catégories…",
+  "loadFailed": "Échec du chargement des catégories.",
   "empty": "Aucune catégorie pour l'instant. Générez-les avec l'IA ou attribuez des catégories aux entrées depuis l'onglet Traductions.",
   "countLabel_one": "{{count}} entrée",
   "countLabel_other": "{{count}} entrées",

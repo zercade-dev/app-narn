@@ -3,6 +3,7 @@
   "subtitle": "Explore as categorias do seu projeto, veja as entradas delas e edite as descrições. Atribua categorias às entradas na aba Traduções.",
   "currentTitle": "Categorias atuais",
   "loading": "Carregando categorias…",
+  "loadFailed": "Falha ao carregar as categorias.",
   "empty": "Nenhuma categoria ainda. Gere-as com IA ou atribua categorias às entradas na aba Traduções.",
   "countLabel_one": "{{count}} entrada",
   "countLabel_other": "{{count}} entradas",

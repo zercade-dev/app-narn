@@ -56,6 +56,14 @@ import {
   type ReviewItem,
 } from './review-tab-types.js';
 import { originLabel } from '@/lib/translation-origin';
+import {
+  giveUpTyped,
+  isUnsent,
+  noteSent,
+  recordToEdit,
+  saveOnItsWay,
+  translationKey,
+} from '@/lib/sent-texts';
 
 type ReviewFilter = 'needsReview' | 'fromOrphans' | 'flagged';
 
@@ -63,11 +71,37 @@ interface ReviewTabProps {
   projectId: string;
 }
 
+/**
+ * The card whose editor is open, what is typed there, and the filter it was opened
+ * under. The card stays in that queue until the editor closes, even if a run
+ * overwrites its record and it no longer matches: the typed text would go with it.
+ */
+interface EditedCard {
+  key: string;
+  filter: ReviewFilter;
+  /** What the editor started with, or what it has sent since. */
+  record: TranslationRecord;
+  draft: string;
+  /** It closes once its text is saved, unless the reviewer has typed on. */
+  wasSent?: boolean;
+}
+
+/**
+ * Starts afresh with every project: what is open in the editor or still on its way
+ * belongs to one of them, and a copy has the same texts under the same ids.
+ */
 export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
+  return <ProjectReview key={projectId} projectId={projectId} />;
+}
+
+function ProjectReview({ projectId }: Readonly<ReviewTabProps>) {
   const { t } = useTranslation('review');
   const { t: tBatch } = useTranslation('batch');
   const entries = useStringStore((s) => s.entries);
-  const loadedProjectId = useStringStore((s) => s.loadedProjectId);
+  // Only the first load of a project counts, and one that failed falls through.
+  const isLoading = useStringStore(
+    (s) => s.entries.length === 0 && s.loadedProjectId !== projectId && !s.error,
+  );
   const fetchEntries = useStringStore((s) => s.fetchEntries);
   const updateEntry = useStringStore((s) => s.updateEntry);
   const fetchEntry = useStringStore((s) => s.fetchEntry);
@@ -108,29 +142,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
     total: number;
   } | null>(null);
 
-  // Reset all retranslate tracking state when the project changes — otherwise
-  // a stale `retranslateRun` from the previous project can never resolve (its
-  // run id doesn't exist in the new project's run store), leaving the
-  // Retranslate button stuck disabled. Guard the completion-capture block
-  // below with `projectChanged` too, so the same render pass that resets the
-  // state doesn't immediately repopulate it from the pre-reset (stale
-  // project's) `retranslateRun`/`prevRetranslateStatus` values — those local
-  // bindings don't reflect the resets above until the next render.
-  const [prevProjectIdForRetranslate, setPrevProjectIdForRetranslate] = useState(projectId);
-  const projectChanged = prevProjectIdForRetranslate !== projectId;
-  if (projectChanged) {
-    setPrevProjectIdForRetranslate(projectId);
-    setRetranslateRun(null);
-    setPrevRetranslateStatus(undefined);
-    setRetranslateNotice(null);
-    // Must clear synchronously in this render so the immediate re-render (from
-    // the setState calls above) sees a cleared id in its `!projectChanged`
-    // capture block below; a post-commit effect would run too late.
-    // eslint-disable-next-line react-hooks/refs
-    notifiedRetranslateRunId.current = null;
-  }
-
-  if (!projectChanged && prevRetranslateStatus !== retranslateRunStatus) {
+  if (prevRetranslateStatus !== retranslateRunStatus) {
     setPrevRetranslateStatus(retranslateRunStatus);
 
     const isFinished =
@@ -197,12 +209,16 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   // (status === 'flagged', needsReview cleared).
   const [filter, setFilter] = useState<ReviewFilter>('needsReview');
 
-  // The card whose editor is open, and the filter it was opened under. The card
-  // stays in that queue until the editor closes, even if a run overwrites its
-  // record and it no longer matches: the typed text would go with it.
-  const [editedCard, setEditedCard] = useState<{ key: string; filter: ReviewFilter } | null>(null);
+  const [editedCard, setEditedCard] = useState<EditedCard | null>(null);
   const editing = editedCard !== null;
   const heldKey = editedCard?.filter === filter ? editedCard.key : null;
+  const editedCardRef = useRef(editedCard);
+  useEffect(() => {
+    editedCardRef.current = editedCard;
+  }, [editedCard]);
+
+  // The cards whose approval waits for a save.
+  const [waiting, setWaiting] = useState<Set<string>>(new Set());
 
   // (entry, language) keys approved this session but not yet confirmed by the
   // store refresh. Approving drops the card optimistically (smoother review);
@@ -288,12 +304,6 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
     setShownLanguage(effectiveLanguage);
     setIndex(0);
   }
-  // Another project starts with its own first language.
-  const [prevLoadedProjectId, setPrevLoadedProjectId] = useState(loadedProjectId);
-  if (prevLoadedProjectId !== loadedProjectId) {
-    setPrevLoadedProjectId(loadedProjectId);
-    if (prevLoadedProjectId !== null) setShownLanguage(null);
-  }
   // Keep the shown card in view when the queue changes under it (a run or another
   // tab adds or removes an earlier item): if the card shown before the change
   // is still queued at a different position, follow it. When the card itself
@@ -350,7 +360,6 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
     [current, glossaries],
   );
 
-  const [draft, setDraft] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Display-only back-translation of the current target text into the source
@@ -359,24 +368,31 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   const [backTranslation, setBackTranslation] = useState<string | null>(null);
 
   // Reset editing + back-translation state during render whenever the current
-  // item changes (a reference from the previous entry must not leak across).
+  // item changes (a reference from the previous entry must not leak across). A
+  // back-translation also goes when only the text it was made from is replaced;
+  // an open editor stays then.
   const currentKey = current ? itemKey(current.entry.id, current.language) : '';
-  const [prevKey, setPrevKey] = useState(currentKey);
-  if (prevKey !== currentKey) {
-    setPrevKey(currentKey);
-    setEditedCard(null);
+  const textKey = current ? translationKey(projectId, current.entry.id, current.language) : '';
+  const isWaiting = waiting.has(currentKey);
+  // The server approves no empty text.
+  const hasText = Boolean(editedCard ? editedCard.draft : current?.record.text);
+  const currentText = current?.record.text;
+  const [prevCard, setPrevCard] = useState({ key: currentKey, text: currentText });
+  if (prevCard.key !== currentKey || prevCard.text !== currentText) {
+    setPrevCard({ key: currentKey, text: currentText });
+    if (prevCard.key !== currentKey) setEditedCard(null);
     setBackTranslation(null);
     setBackTranslating(false);
   }
 
-  // Tracks the latest `currentKey` for `handleBackTranslate`'s stale-response
-  // guard below (mirrors GlossaryTab's `selectedGlossaryIdRef` pattern) — synced
-  // in an effect (not during render) so an async callback can tell whether the
-  // card it was fired for is still the one displayed.
-  const currentKeyRef = useRef(currentKey);
+  // Tracks the latest card for `handleBackTranslate`'s stale-response guard below
+  // (mirrors GlossaryTab's `selectedGlossaryIdRef` pattern) — synced in an effect
+  // (not during render) so an async callback can tell whether the card and text it
+  // was fired for are still the ones displayed.
+  const currentCardRef = useRef({ key: currentKey, text: currentText });
   useEffect(() => {
-    currentKeyRef.current = currentKey;
-  }, [currentKey]);
+    currentCardRef.current = { key: currentKey, text: currentText };
+  }, [currentKey, currentText]);
 
   useEffect(() => {
     if (editing && textareaRef.current) {
@@ -408,71 +424,200 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
     setShownLanguage(null);
   }, []);
 
+  // Ends with the saved record, or with null when that failed.
   const patchRecord = useCallback(
-    async (item: ReviewItem, patch: Partial<TranslationRecord>): Promise<boolean> => {
+    async (
+      item: ReviewItem,
+      patch: Partial<TranslationRecord>,
+      { isTyped = false } = {},
+    ): Promise<TranslationRecord | null> => {
+      const merged: TranslationRecord = { ...item.record, ...patch };
+      // A patch that replaces the text (a manual edit or its undo) leaves the
+      // old record's Freeway tier (and its bucket key) attributed to text
+      // that tier never produced — clear both, never carry them onto
+      // human-written text.
+      if (patch.text !== undefined) {
+        delete merged.freewayTier;
+        delete merged.freewayBelowTarget;
+        delete merged.freewayBucketKey;
+      }
+      const save = updateEntry(projectId, item.entry.id, {
+        translations: { [item.language]: merged },
+      });
+      const key = translationKey(projectId, item.entry.id, item.language);
+      noteSent(key, { record: merged, stored: item.record, save, isTyped });
       try {
-        const merged: TranslationRecord = { ...item.record, ...patch };
-        // A patch that replaces the text (a manual edit or its undo) leaves the
-        // old record's Freeway tier (and its bucket key) attributed to text
-        // that tier never produced — clear both, never carry them onto
-        // human-written text.
-        if (patch.text !== undefined) {
-          delete merged.freewayTier;
-          delete merged.freewayBelowTarget;
-          delete merged.freewayBucketKey;
-        }
-        await updateEntry(projectId, item.entry.id, {
-          translations: { [item.language]: merged },
-        });
-        return true;
+        await save;
+        return merged;
       } catch (err) {
         toast.error(errorMessage(err, t('actionFailed')));
-        return false;
+        return null;
       }
     },
     [projectId, updateEntry, t],
   );
 
+  // The server skips a text that was replaced after the reviewer had read it.
+  const reportSkipped = useCallback(
+    (count: number) => {
+      if (count > 0) toast.warning(t('approveSkipped', { count }));
+    },
+    [t],
+  );
+
+  // Restores a record's text to the value it held before an edit, going through
+  // the same patchRecord path as the save. Used by the Undo toast action.
+  const handleUndoEdit = useCallback(
+    async (item: ReviewItem, previousText: string) => {
+      const ok = await patchRecord(item, {
+        text: previousText,
+        moduleId: 'manual',
+        timestamp: Date.now(),
+      });
+      if (ok) toast.success(t('undoneToast'));
+    },
+    [patchRecord, t],
+  );
+
+  // Saving an edit persists only the new text — it does NOT approve the entry.
+  // The translation stays in the review queue (status/needsReview unchanged) so
+  // the reviewer can keep editing and approve explicitly via the Approve button.
+  // Resolves to the saved record, or to null when that failed.
+  const handleSaveEdit = useCallback(async (): Promise<TranslationRecord | null> => {
+    if (!current || !editedCard) return null;
+    const { draft, record } = editedCard;
+    // Nothing is left to be saved. The stored text can be a newer one by now.
+    if (!isUnsent(textKey, draft, record)) {
+      setEditedCard(null);
+      return record;
+    }
+    // Capture the pre-edit text and item up front so Undo can restore exactly
+    // this value even after the queue has advanced to another card.
+    const previousText = current.record.text;
+    const editedItem = current;
+    const changed = draft !== previousText;
+    const saving = patchRecord(
+      current,
+      {
+        text: draft,
+        // Approved since the editor was opened: that was for the old text.
+        ...(current.record.status === 'reviewed' && { status: 'translated', needsReview: true }),
+        moduleId: 'manual',
+        timestamp: Date.now(),
+      },
+      { isTyped: true },
+    );
+    // Not only once it is saved: the answers to two saves can come in another order.
+    const sent = recordToEdit(textKey, current.record);
+    setEditedCard({ ...editedCard, record: sent, wasSent: true });
+    const saved = await saving;
+    if (saved) {
+      // By now, the reviewer may be typing in the next card, or typing on in this one,
+      // or have opened it again.
+      setEditedCard((open) =>
+        open?.key === currentKey && open.wasSent && open.draft === draft ? null : open,
+      );
+      // Offer a one-click undo only when the edit actually changed the text.
+      if (changed) {
+        toast.success(t('savedToast'), {
+          action: {
+            label: t('undo'),
+            onClick: () => void handleUndoEdit(editedItem, previousText),
+          },
+        });
+      }
+    }
+    return saved;
+  }, [current, currentKey, textKey, editedCard, patchRecord, handleUndoEdit, t]);
+
   // Approving records the translation into the (global) translation memory and
   // marks it reviewed — the memory holds only human-approved variants, so this
   // is the manual gate that lets a translation enter the TM.
   const handleApprove = useCallback(async () => {
-    if (!current) return;
+    if (!current || isWaiting || !hasText) return;
     const { entry, language } = current;
-    const key = itemKey(entry.id, language);
+    const key = currentKey;
+    // A text the reviewer has just typed is approved once it is saved. Its card
+    // stays until then: should the save fail, the text is still in the editor.
+    const mustSave = editedCard && isUnsent(textKey, editedCard.draft, editedCard.record);
+    const save = mustSave ? handleSaveEdit() : saveOnItsWay(textKey);
+    if (save) setWaiting((s) => withKeys(s, [key]));
+    const record = await (save ?? editedCard?.record ?? current.record);
+    if (save) setWaiting((s) => withoutKeys(s, [key]));
+    if (!record) return;
     // Drop the card immediately so the next item slides in without waiting on
     // the round-trip. The marker is cleared either way once we know the result.
     setOptimisticApproved((s) => withKeys(s, [key]));
     try {
-      await apiRequest(`/projects/${projectId}/approve`, {
-        method: 'POST',
-        body: JSON.stringify({
-          pairs: [{ entryId: entry.id, targetLanguage: language }],
-        }),
-      });
+      const { approved } = await apiRequest<{ approved: number }>(
+        `/projects/${projectId}/approve`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            pairs: [{ entryId: entry.id, targetLanguage: language, timestamp: record.timestamp }],
+          }),
+        },
+      );
       // The refreshed entry no longer needs review, so it leaves the queue on
-      // its own — drop the optimistic marker now that the store agrees.
+      // its own — drop the optimistic marker now that the store agrees. A skipped
+      // one comes back with its new text.
       await fetchEntry(projectId, entry.id);
       setOptimisticApproved((s) => withoutKeys(s, [key]));
+      reportSkipped(1 - approved);
     } catch (err) {
       // Restore the card: clearing the marker brings it back into the queue.
       setOptimisticApproved((s) => withoutKeys(s, [key]));
       toast.error(errorMessage(err, t('actionFailed')));
     }
-  }, [current, projectId, fetchEntry, t]);
+  }, [
+    current,
+    currentKey,
+    textKey,
+    editedCard,
+    hasText,
+    isWaiting,
+    handleSaveEdit,
+    projectId,
+    fetchEntry,
+    reportSkipped,
+    t,
+  ]);
 
   // Approve a batch of review items through the shared /approve flow: cards drop
   // optimistically (like single approve), the affected entries refetch so their
   // 'reviewed' status reaches the store (queue + progress card re-derive from
-  // it), the dialog closes, and a success toast reports the server's count. A
-  // failure restores the whole batch. `successToast` lets each caller phrase its
-  // own message from the count. Shared by both Approve-all buttons.
+  // it), the dialog closes, and toasts report how many the server approved and how
+  // many it skipped. A failure restores the whole batch. `successToast` lets each
+  // caller phrase its own message from the count. Shared by both Approve-all
+  // buttons.
   const approveItems = useCallback(
-    async (approveList: ReviewItem[], successToast: (count: number) => string): Promise<void> => {
+    async (listed: ReviewItem[], successToast: (count: number) => string): Promise<void> => {
+      // Here too, a text that was just typed counts once it is saved. A card whose
+      // save fails is left out, and one without a text.
+      const saved = await Promise.all(
+        listed.map(async (it) => {
+          const save = saveOnItsWay(translationKey(projectId, it.entry.id, it.language));
+          const record = await (save ?? it.record);
+          return record?.text ? { ...it, record } : null;
+        }),
+      );
+      const ready = saved.filter((it) => it !== null);
+      // So is the one with another text in its editor, which may be half done. The
+      // reviewer can have closed the list and typed there during the wait.
+      const open = editedCardRef.current;
+      const approveList = ready.filter(
+        (it) => open?.key !== itemKey(it.entry.id, it.language) || open.draft === it.record.text,
+      );
+      const unsaved = ready.length - approveList.length;
+      if (approveList.length === 0) {
+        reportSkipped(unsaved);
+        return;
+      }
       const keys = approveList.map((it) => itemKey(it.entry.id, it.language));
       const pairs = approveList.map((it) => ({
         entryId: it.entry.id,
         targetLanguage: it.language,
+        timestamp: it.record.timestamp,
       }));
       // Unique affected entries — refreshed individually below (the queue is
       // scoped to one language, so each entry appears at most once).
@@ -480,23 +625,27 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
       const dropKeys = () => setOptimisticApproved((s) => withoutKeys(s, keys));
       setOptimisticApproved((s) => withKeys(s, keys));
       try {
-        const result = await apiRequest<{ approved: number }>(`/projects/${projectId}/approve`, {
-          method: 'POST',
-          body: JSON.stringify({ pairs }),
-        });
+        const { approved } = await apiRequest<{ approved: number }>(
+          `/projects/${projectId}/approve`,
+          {
+            method: 'POST',
+            body: JSON.stringify({ pairs }),
+          },
+        );
         // Surgical fetches avoid re-applying the list filters that a full refetch
         // would, which can drop entries from the progress totals.
         await Promise.all(entryIds.map((id) => fetchEntry(projectId, id)));
         dropKeys();
         setAllItemsOpen(false);
-        toast.success(successToast(result.approved));
+        if (approved > 0) toast.success(successToast(approved));
+        reportSkipped(unsaved + pairs.length - approved);
       } catch (err) {
         // Restore every card: clearing the markers brings them back into the queue.
         dropKeys();
         toast.error(errorMessage(err, t('actionFailed')));
       }
     },
-    [projectId, fetchEntry, t],
+    [projectId, fetchEntry, reportSkipped, t],
   );
 
   // What the overview lists: the items it was opened with, as long as they are
@@ -558,69 +707,33 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
     [queuesByLanguage],
   );
 
-  // Close the editor of this card once the server has answered; the reviewer may
-  // be typing in the next one by then.
-  const closeEditorOf = useCallback((key: string) => {
-    setEditedCard((open) => (open?.key === key ? null : open));
-  }, []);
-
   const handleFlag = useCallback(async () => {
     if (!current) return;
-    const ok = await patchRecord(current, { status: 'flagged', needsReview: false });
-    if (ok) {
-      closeEditorOf(currentKey);
-      toast.info(t('flaggedToast'));
+    // Only the flag: the whole record would bring back a text replaced since.
+    try {
+      await bulkUpdate(projectId, [current.entry.id], {
+        translations: { [current.language]: { status: 'flagged', needsReview: false } },
+      });
+    } catch (err) {
+      toast.error(errorMessage(err, t('actionFailed')));
+      return;
     }
-  }, [current, currentKey, patchRecord, closeEditorOf, t]);
+    // The reviewer may be typing in the next card by now.
+    setEditedCard((open) => (open?.key === currentKey ? null : open));
+    toast.info(t('flaggedToast'));
+  }, [current, currentKey, projectId, bulkUpdate, t]);
 
   const startEdit = useCallback(() => {
     if (!current) return;
-    setDraft(current.record.text);
-    setEditedCard({ key: currentKey, filter });
-  }, [current, currentKey, filter]);
-
-  // Restores a record's text to the value it held before an edit, going through
-  // the same patchRecord path as the save. Used by the Undo toast action.
-  const handleUndoEdit = useCallback(
-    async (item: ReviewItem, previousText: string) => {
-      const ok = await patchRecord(item, {
-        text: previousText,
-        moduleId: 'manual',
-        timestamp: Date.now(),
-      });
-      if (ok) toast.success(t('undoneToast'));
-    },
-    [patchRecord, t],
-  );
-
-  // Saving an edit persists only the new text — it does NOT approve the entry.
-  // The translation stays in the review queue (status/needsReview unchanged) so
-  // the reviewer can keep editing and approve explicitly via the Approve button.
-  const handleSaveEdit = useCallback(async () => {
-    if (!current) return;
-    // Capture the pre-edit text and item up front so Undo can restore exactly
-    // this value even after the queue has advanced to another card.
-    const previousText = current.record.text;
-    const editedItem = current;
-    const changed = draft !== previousText;
-    const ok = await patchRecord(current, {
-      text: draft,
-      moduleId: 'manual',
-      timestamp: Date.now(),
-    });
-    if (ok) {
-      closeEditorOf(currentKey);
-      // Offer a one-click undo only when the edit actually changed the text.
-      if (changed) {
-        toast.success(t('savedToast'), {
-          action: {
-            label: t('undo'),
-            onClick: () => void handleUndoEdit(editedItem, previousText),
-          },
-        });
-      }
-    }
-  }, [current, currentKey, draft, patchRecord, closeEditorOf, handleUndoEdit, t]);
+    // Until the last text is saved, the card shows the one before it. After a save that
+    // failed as well, but what was typed is still here.
+    const record = recordToEdit(textKey, current.record);
+    setEditedCard({ key: currentKey, filter, record, draft: record.text });
+  }, [current, currentKey, textKey, filter]);
+  const cancelEdit = (): void => {
+    giveUpTyped(textKey);
+    setEditedCard(null);
+  };
 
   // Queue a re-translation for the current item through the vault-retry flow.
   // The (entry, language) target is captured at click time and carried on the
@@ -691,10 +804,12 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
     const text = current.record.text;
     if (!text) return;
     // Capture the card this request was fired for so a resolve after the
-    // reviewer has switched cards (the render-reset above already cleared
-    // `backTranslation` for the new card) can't repopulate it under the wrong
-    // one — see the guard just before `setBackTranslation` below.
+    // reviewer has switched cards, or after the text was replaced (the
+    // render-reset above already cleared `backTranslation`), can't repopulate it
+    // under the wrong one, nor end the wait for a newer request.
     const key = currentKey;
+    const isShown = () =>
+      currentCardRef.current.key === key && currentCardRef.current.text === text;
     setBackTranslating(true);
     setBackTranslation(null);
     try {
@@ -713,15 +828,14 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
           vaultRetryKey: `back:${current.entry.id}:${current.language}`,
         },
       );
-      if (key !== currentKeyRef.current) return;
-      setBackTranslation(result.text);
+      if (isShown()) setBackTranslation(result.text);
     } catch (err) {
       // A 423 just opened the unlock dialog; stay silent (no error toast).
       if (!(err instanceof ApiError && err.status === 423)) {
         toast.error(errorMessage(err, t('actionFailed')));
       }
     } finally {
-      setBackTranslating(false);
+      if (isShown()) setBackTranslating(false);
     }
   }, [current, currentKey, projectId, sourceLanguage, t]);
 
@@ -752,6 +866,18 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   useReviewShortcuts(shortcuts, !editing && !allItemsOpen);
 
   const previousVersion = current?.record.previousVersions?.at(-1);
+
+  if (isLoading) {
+    return (
+      <p
+        className="py-16 text-center text-sm text-muted-foreground"
+        role="status"
+        data-testid="review-loading"
+      >
+        {t('common:loading')}
+      </p>
+    );
+  }
 
   return (
     <div
@@ -1010,16 +1136,16 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
                 {t('currentTranslation')}
               </h3>
               {editing ? (
-                <div className="space-y-2">
+                <fieldset disabled={isWaiting} className="min-w-0 space-y-2">
                   <textarea
                     ref={textareaRef}
                     rows={4}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
+                    value={editedCard.draft}
+                    onChange={(e) => setEditedCard({ ...editedCard, draft: e.target.value })}
                     onKeyDown={(e) => {
                       if (e.key === 'Escape') {
                         e.preventDefault();
-                        setEditedCard(null);
+                        cancelEdit();
                       } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                         e.preventDefault();
                         void handleSaveEdit();
@@ -1040,13 +1166,13 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => setEditedCard(null)}
+                      onClick={cancelEdit}
                       data-testid="review-edit-cancel"
                     >
                       {t('cancel')}
                     </Button>
                   </div>
-                </div>
+                </fieldset>
               ) : (
                 <p
                   className="whitespace-pre-wrap break-words text-sm leading-relaxed"
@@ -1186,8 +1312,17 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
 
           {/* Actions */}
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-            <Button size="sm" onClick={() => void handleApprove()} data-testid="review-approve">
-              <Check className="size-4" aria-hidden />
+            <Button
+              size="sm"
+              onClick={() => void handleApprove()}
+              disabled={isWaiting || !hasText}
+              data-testid="review-approve"
+            >
+              {isWaiting ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <Check className="size-4" aria-hidden />
+              )}
               {t('approve')}
             </Button>
             <Button

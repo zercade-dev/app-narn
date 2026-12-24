@@ -270,7 +270,8 @@
     "saving": "Kaydediliyor…",
     "clearNeedsReview": "“inceleme gerekli” işaretini temizle",
     "clearReviewed": "“incelendi” durumunu temizle",
-    "updateFailed": "Bu girdi güncellenemedi"
+    "updateFailed": "Bu girdi güncellenemedi",
+    "changedMeanwhile": "Çeviri bu sırada değişti ve olduğu gibi bırakıldı."
   },
   "editor": {
     "sourceReadOnly": "Kaynak metin (salt okunur)",

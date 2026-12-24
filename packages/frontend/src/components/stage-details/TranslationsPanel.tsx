@@ -66,14 +66,14 @@ function TranslationCell({
   const persisted = translation?.text ?? '';
   const [text, setText] = useState(persisted);
 
-  // Re-sync when switching language or after an external write (translate run),
-  // using the "adjust state during render" pattern (endorsed over an effect) so
-  // the buffer tracks the store without a set-state-in-effect cascade.
-  const syncKey = `${lang}\u0000${persisted}`;
-  const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
-  if (prevSyncKey !== syncKey) {
-    setPrevSyncKey(syncKey);
-    setText(persisted);
+  // Re-sync when switching language or after an external write (translate run,
+  // somebody else), using the "adjust state during render" pattern (endorsed over an
+  // effect) so the buffer tracks the store without a set-state-in-effect
+  // cascade. A write leaves a text alone that is being typed.
+  const [prev, setPrev] = useState({ lang, persisted });
+  if (prev.lang !== lang || prev.persisted !== persisted) {
+    setPrev({ lang, persisted });
+    if (prev.lang !== lang || text === prev.persisted) setText(persisted);
   }
 
   const stale = isStaleTranslation(field, lang);

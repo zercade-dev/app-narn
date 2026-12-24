@@ -3,6 +3,7 @@
   "subtitle": "Die Kategorien deines Projekts durchsehen, ihre Einträge anzeigen und Beschreibungen bearbeiten. Kategorien im Tab Übersetzungen den Einträgen zuweisen.",
   "currentTitle": "Aktuelle Kategorien",
   "loading": "Kategorien werden geladen…",
+  "loadFailed": "Kategorien konnten nicht geladen werden.",
   "empty": "Noch keine Kategorien. Mit KI generieren oder im Tab Übersetzungen den Einträgen Kategorien zuweisen.",
   "countLabel_one": "{{count}} Eintrag",
   "countLabel_other": "{{count}} Einträge",

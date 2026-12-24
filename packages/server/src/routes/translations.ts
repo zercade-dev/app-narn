@@ -151,7 +151,15 @@ const approveSchema = z.object({
   // Each pair records one (entry, target language) translation to the TM, so
   // bound the list like the run fan-out (oversized → zod-400).
   pairs: z
-    .array(z.object({ entryId: z.string().min(1), targetLanguage: idSchema.min(1) }))
+    .array(
+      z.object({
+        entryId: z.string().min(1),
+        targetLanguage: idSchema.min(1),
+        // The time stamp of the text the person has seen. If there is another
+        // text by now, nobody has read that one, so it isn't approved.
+        timestamp: z.number().optional(),
+      }),
+    )
     .min(1)
     .max(MAX_ENTRY_IDS),
 });
@@ -353,7 +361,10 @@ translationsApproveRouter.post(
         throw new ForbiddenError(`write-language:${language}`);
       }
     }
-    const result = await translationEngine.approveTranslations(projectId, pairs);
+    const result = await translationEngine.approveTranslations(projectId, pairs, {
+      onlyIf: ({ timestamp }, current) =>
+        timestamp === undefined || timestamp === current.timestamp,
+    });
     res.json(result);
   }),
 );

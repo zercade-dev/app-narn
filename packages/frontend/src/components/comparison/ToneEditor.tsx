@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useEditedRow } from '../../hooks/use-page-rows.js';
 
 const TONE_PREVIEW_CHARS = 40;
 const TONE_SAVE_DEBOUNCE_MS = 300;
@@ -17,6 +18,8 @@ export interface ToneEditorProps {
   initialValue: string;
   knownTones: string[];
   onSave: (entryId: string, value: string) => Promise<void>;
+  /** See `useEditedRow`. */
+  onEdit?: (entryId: string | null) => void;
 }
 
 export function ToneEditor({
@@ -24,6 +27,7 @@ export function ToneEditor({
   initialValue,
   knownTones,
   onSave,
+  onEdit,
 }: Readonly<ToneEditorProps>) {
   const { t } = useTranslation('strings');
   const [editing, setEditing] = useState(false);
@@ -31,6 +35,11 @@ export function ToneEditor({
   const taRef = useRef<HTMLTextAreaElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingSaveRef = useRef<(() => void) | null>(null);
+  // What the open editor started from. Somebody else can change the value under
+  // it, and an untouched draft must not overwrite the new one.
+  const openedValueRef = useRef(initialValue);
+
+  useEditedRow(editing, entryId, onEdit);
 
   const [prevDraftSync, setPrevDraftSync] = useState({ initialValue, editing });
   if (prevDraftSync.initialValue !== initialValue || prevDraftSync.editing !== editing) {
@@ -72,12 +81,17 @@ export function ToneEditor({
     [entryId, onSave],
   );
 
+  const open = (): void => {
+    openedValueRef.current = initialValue;
+    setEditing(true);
+  };
+
   const commit = useCallback(
     (value: string) => {
       setEditing(false);
-      if (value !== initialValue) scheduleSave(value);
+      if (value !== openedValueRef.current) scheduleSave(value);
     },
-    [initialValue, scheduleSave],
+    [scheduleSave],
   );
 
   const cancel = useCallback(() => {
@@ -159,7 +173,7 @@ export function ToneEditor({
   return (
     <button
       type="button"
-      onClick={() => setEditing(true)}
+      onClick={open}
       className={cn(
         'mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors max-w-full',
         // The "+ Tone" ghost affordance only reveals on row hover/focus (mirrors

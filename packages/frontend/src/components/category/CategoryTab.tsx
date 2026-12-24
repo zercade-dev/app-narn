@@ -166,6 +166,7 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
   // Description editing — draft synced to the selected category's stored value.
   const [descDraft, setDescDraft] = useState('');
   const [descCat, setDescCat] = useState<string | null>(null);
+  const [descBase, setDescBase] = useState('');
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   // AI generation state.
@@ -392,7 +393,9 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
   // updates land only in the promise continuation (never synchronously), so this
   // is safe to call from both the load effect and after AI apply. A response for
   // a project the user has since switched away from is dropped rather than
-  // overwriting the new project's tab strip — or, down the catch, blanking it.
+  // overwriting the new project's tab strip. Without an answer, what is shown
+  // stays: an empty strip would say that there are no categories, and take the
+  // description somebody is typing with it.
   const refreshCategories = useCallback(
     () =>
       apiRequest<string[]>(`/projects/${projectId}/categories`)
@@ -401,15 +404,14 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
           setCategories(list);
           setSelectedCategory((cur) => (cur && list.includes(cur) ? cur : (list[0] ?? null)));
         })
-        .catch(() => {
-          if (projectIdRef.current !== projectId) return;
-          setCategories([]);
-          setSelectedCategory(null);
+        .catch((err: unknown) => {
+          if (projectIdRef.current === projectId)
+            toast.error(errorMessage(err, t('loadFailed'), t));
         })
         .finally(() => {
           if (projectIdRef.current === projectId) setLoadingCategories(false);
         }),
-    [projectId],
+    [projectId, t],
   );
 
   useEffect(() => {
@@ -509,13 +511,15 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
   );
 
   // Sync the description draft to the selected category's stored value whenever
-  // the selection changes (render-time "prev value" pattern — no effect setState).
+  // the selection changes, or the value does and nobody is typing (render-time
+  // "prev value" pattern — no effect setState).
   const descriptions = project?.categoryDescriptions ?? {};
-  if (descCat !== selectedCategory) {
-    setDescCat(selectedCategory);
-    setDescDraft(selectedCategory ? (descriptions[selectedCategory] ?? '') : '');
-  }
   const storedDesc = selectedCategory ? (descriptions[selectedCategory] ?? '') : '';
+  if (descCat !== selectedCategory || descBase !== storedDesc) {
+    setDescCat(selectedCategory);
+    setDescBase(storedDesc);
+    if (descCat !== selectedCategory || descDraft === descBase) setDescDraft(storedDesc);
+  }
   const descDirty = descDraft.trim() !== storedDesc;
 
   const realAiModules = useMemo(() => {
@@ -615,21 +619,24 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
     genContext.customBatchSize,
   ]);
 
-  // Save the selected category's description. Routed through
-  // `useVaultRetryAction` (rather than the project store's plain `updateProject`)
-  // so a locked vault's post-unlock replay still lands the store refresh in
-  // `onResult` — mirroring `suggestRun`/`applyRun` below. Without this, the
-  // global replay re-issues only the raw PUT and the description save is lost
-  // from the UI even though it landed server-side.
+  // Save the selected category's description. The server takes the descriptions of
+  // all categories, and another tab or somebody else may have changed them since this
+  // page was loaded, so they are loaded right before.
+  //
+  // The empty update in front waits for a locked vault: the unlock dialog sends a
+  // request again just as it was, and by then the descriptions would be out of date.
   const saveDescriptionRun = useVaultRetryAction<Project>(
-    ({ onRetry }) => {
+    async ({ onRetry }) => {
+      const path = `/projects/${projectId}`;
+      await apiRequest(path, { method: 'PUT', onVaultLockedRetry: () => {}, body: '{}' });
+      const stored = await apiRequest<Project>(path);
       const trimmed = descDraft.trim();
-      const next = { ...(project?.categoryDescriptions ?? {}) };
+      const next = { ...stored.categoryDescriptions };
       if (selectedCategory) {
         if (trimmed) next[selectedCategory] = trimmed;
         else delete next[selectedCategory];
       }
-      return apiRequest<Project>(`/projects/${projectId}`, {
+      return apiRequest<Project>(path, {
         method: 'PUT',
         onVaultLockedRetry: onRetry,
         body: JSON.stringify({ categoryDescriptions: next }),
@@ -651,32 +658,23 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
     { errorFallback: t('descriptionSaveFailed') },
   );
 
-  // Carries the entry id + post-removal category list from `removeFromCategory`
-  // to `removeFromCategoryRun`'s `run`/`onResult`. Pinned immediately before
-  // `invoke()` (mirroring StringTable's `batchRequestRef`) because — unlike
-  // `saveDescriptionRun`/`deleteCategoryRun` above, which always act on the
-  // single selected category — this request varies per row/click.
-  const removeFromCategoryRef = useRef<{ entryId: string; categories: string[] } | null>(null);
+  // Carries the entry id from `removeFromCategory` to `removeFromCategoryRun`'s
+  // `run`. Pinned immediately before `invoke()` (mirroring StringTable's
+  // `batchRequestRef`) because — unlike `saveDescriptionRun`/`deleteCategoryRun`,
+  // which always act on the single selected category — this request varies per
+  // row/click.
+  const removeFromCategoryRef = useRef<string | null>(null);
 
-  // Remove the selected category from a single entry (browse view). Routed
-  // through `useVaultRetryAction` (the string store's plain `updateEntry` has
-  // no `onVaultLockedRetry` hook to wire in) so a locked vault's post-unlock
-  // replay still lands the entries + category-tabs refresh in `onResult` —
-  // mirroring `saveDescriptionRun`/`deleteCategoryRun` above. Without this,
-  // the global replay re-issues only the raw PUT and the removal lands
-  // server-side while the UI keeps showing the entry under the category (the
-  // same class of bug D4b fixed for save/delete).
+  // Remove the selected category from a single entry (browse view). The server
+  // takes out this one, so a category the entry has got meanwhile stays. Routed
+  // through `useVaultRetryAction` so a locked vault's post-unlock replay still
+  // lands the entries + category-tabs refresh in `onResult`.
   const removeFromCategoryRun = useVaultRetryAction<StringEntry>(
-    ({ onRetry }) => {
-      // `run` is only invoked by `invoke()`, which `removeFromCategory` calls
-      // immediately after pinning `removeFromCategoryRef`, so it's always set.
-      const req = removeFromCategoryRef.current!;
-      return apiRequest<StringEntry>(`/projects/${projectId}/strings/${req.entryId}`, {
-        method: 'PUT',
-        onVaultLockedRetry: onRetry,
-        body: JSON.stringify({ categories: req.categories }),
-      });
-    },
+    ({ onRetry }) =>
+      apiRequest<StringEntry>(
+        `/projects/${projectId}/strings/${removeFromCategoryRef.current}/categories?name=${encodeURIComponent(selectedCategory ?? '')}`,
+        { method: 'DELETE', onVaultLockedRetry: onRetry },
+      ),
     {
       onResult: () => {
         void refreshCategories();
@@ -685,12 +683,9 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
       onError: (err) => toast.error(errorMessage(err, t('applyFailed'))),
     },
   );
-  const removeFromCategory = async (entry: { id: string; categories: string[] }) => {
+  const removeFromCategory = async (entryId: string) => {
     if (!selectedCategory) return;
-    removeFromCategoryRef.current = {
-      entryId: entry.id,
-      categories: entry.categories.filter((c) => c !== selectedCategory),
-    };
+    removeFromCategoryRef.current = entryId;
     await removeFromCategoryRun.invoke();
   };
 
@@ -703,7 +698,7 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
   const deleteCategoryRun = useVaultRetryAction<{ removed: number }>(
     ({ onRetry }) =>
       apiRequest<{ removed: number }>(
-        `/projects/${projectId}/categories/${encodeURIComponent(selectedCategory ?? '')}`,
+        `/projects/${projectId}/categories?name=${encodeURIComponent(selectedCategory ?? '')}`,
         { method: 'DELETE', onVaultLockedRetry: onRetry },
       ),
     {
@@ -1152,7 +1147,7 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
                               variant="ghost"
                               size="icon"
                               className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
-                              onClick={() => void removeFromCategory(entry)}
+                              onClick={() => void removeFromCategory(entry.id)}
                               aria-label={t('removeFromCategory')}
                               data-testid={`category-remove-entry-${entry.id}`}
                             >

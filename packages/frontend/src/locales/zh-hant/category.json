@@ -3,6 +3,7 @@
   "subtitle": "瀏覽專案的類別、檢視其條目並編輯說明。可在譯文分頁中為條目指派類別。",
   "currentTitle": "目前的類別",
   "loading": "載入類別中…",
+  "loadFailed": "無法載入類別。",
   "empty": "尚無類別。請以 AI 生成，或在譯文分頁中為條目指派類別。",
   "countLabel_other": "{{count}} 個條目",
   "emptySource": "（原文為空）",

@@ -66,6 +66,7 @@ export function SourceFieldEditor({
   // after a translate run or an external edit). Uses React's "adjust state
   // during render from a prior render's value" pattern (endorsed over an
   // effect; see AiReviewDialog's prevRunId) so the buffer never lags the store.
+  // What is being typed stays.
   const persistedMax = field.maxLength ?? null;
   const [prev, setPrev] = useState<{ src: string; max: number | null }>({
     src: field.sourceText,
@@ -73,8 +74,11 @@ export function SourceFieldEditor({
   });
   if (prev.src !== field.sourceText || prev.max !== persistedMax) {
     setPrev({ src: field.sourceText, max: persistedMax });
-    setText(field.sourceText);
-    setMaxLen(persistedMax != null ? String(persistedMax) : '');
+    if (text === prev.src) setText(field.sourceText);
+    const typedMax = parseMaxLength(maxLen);
+    if (typedMax === prev.max || typedMax === persistedMax) {
+      setMaxLen(persistedMax != null ? String(persistedMax) : '');
+    }
   }
 
   // The max-length editor is deliberately opt-in: char limits are unlimited by

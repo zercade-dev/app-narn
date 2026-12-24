@@ -270,7 +270,8 @@
     "saving": "Wird gespeichert…",
     "clearNeedsReview": "Markierung „zu prüfen“ entfernen",
     "clearReviewed": "Status „geprüft“ entfernen",
-    "updateFailed": "Dieser Eintrag konnte nicht aktualisiert werden"
+    "updateFailed": "Dieser Eintrag konnte nicht aktualisiert werden",
+    "changedMeanwhile": "Die Übersetzung wurde inzwischen geändert und bleibt, wie sie ist."
   },
   "editor": {
     "sourceReadOnly": "Quelltext (schreibgeschützt)",

@@ -3,6 +3,7 @@
   "subtitle": "Projenizin kategorilerine göz atın, girdilerini görüntüleyin ve açıklamaları düzenleyin. Kategorileri girdilere Çeviriler sekmesinden atayın.",
   "currentTitle": "Mevcut kategoriler",
   "loading": "Kategoriler yükleniyor…",
+  "loadFailed": "Kategoriler yüklenemedi.",
   "empty": "Henüz kategori yok. Bunları yapay zekâ ile üretin veya kategorileri girdilere Çeviriler sekmesinden atayın.",
   "countLabel_one": "{{count}} girdi",
   "countLabel_other": "{{count}} girdi",

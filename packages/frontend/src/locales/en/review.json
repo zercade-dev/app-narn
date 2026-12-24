@@ -101,6 +101,8 @@
   "revealShowMore": "Show {{count}} more",
   "approveAll": "Approve all",
   "approveAllSuccess": "Approved {{count}} translation(s)",
+  "approveSkipped_one": "{{count}} translation has changed in the meantime and wasn't approved.",
+  "approveSkipped_other": "{{count}} translations have changed in the meantime and weren't approved.",
   "approveUnchangedPassing": "Approve unchanged & passing",
   "approveUnchangedPassingHint": "Approves only items the run left unchanged and the AI review passed (no differing suggestion).",
   "approveUnchangedPassingSuccess": "Approved {{count}} unchanged & passing translation(s)",

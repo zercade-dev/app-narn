@@ -270,7 +270,8 @@
     "saving": "Enregistrement…",
     "clearNeedsReview": "Effacer l’indicateur « à réviser »",
     "clearReviewed": "Effacer le statut « révisé »",
-    "updateFailed": "Impossible de mettre à jour cette entrée"
+    "updateFailed": "Impossible de mettre à jour cette entrée",
+    "changedMeanwhile": "La traduction a été modifiée entre-temps et a été laissée telle quelle."
   },
   "editor": {
     "sourceReadOnly": "Texte source (lecture seule)",

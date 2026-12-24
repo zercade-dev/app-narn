@@ -172,10 +172,15 @@ stringsRouter.get(
     const orphanIdSet = new Set(getOrphanIds(projectId));
     const store = getStringStore();
     // Hide orphans from the working list: add-only orphans (in-memory ids)
-    // and full-replace orphans (persisted orphanedAt).
-    async function* liveEntries(): AsyncGenerator<StringEntry> {
+    // and full-replace orphans (persisted orphanedAt). Somebody who asks what
+    // has changed gets them, or their list would keep strings that are gone.
+    async function* listedEntries(): AsyncGenerator<StringEntry> {
       for await (const entry of store.queryEach(projectId, filters)) {
-        if (!orphanIdSet.has(entry.id) && entry.orphanedAt == null) yield entry;
+        const isGone = orphanIdSet.has(entry.id) || entry.orphanedAt != null;
+        if (!isGone) yield entry;
+        else if (changedSince !== undefined) {
+          yield { ...entry, orphanedAt: entry.orphanedAt ?? entry.updatedAt };
+        }
       }
     }
     // Streamed rather than `res.json(...)`: this route returns the WHOLE project
@@ -183,7 +188,7 @@ stringsRouter.get(
     // tens of MB and `res.json` would build every byte of it as one string,
     // synchronously, on top of the entries it was built from. See
     // `http/json-array-response.ts` for what streaming costs in exchange.
-    await sendJsonArray(res, liveEntries());
+    await sendJsonArray(res, listedEntries());
   }),
 );
 
@@ -472,6 +477,11 @@ export const bulkUpdateSchema = z.object({
   partial: updateEntrySchema.omit({ achievementType: true, achievementId: true }).extend({
     translations: z.record(z.string(), translationRecordPatchSchema).optional(),
   }),
+  /**
+   * For a judgement about texts: the time stamp of the translation that was read, by
+   * id. An entry that has another one by now is left out, also of the answer.
+   */
+  timestamps: z.record(z.string(), z.number()).optional(),
 });
 
 // PATCH /api/projects/:id/strings — bulk update entries by id
@@ -480,7 +490,7 @@ stringsRouter.patch(
   validateBody(bulkUpdateSchema),
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
-    const { ids, partial } = req.body as z.infer<typeof bulkUpdateSchema>;
+    const { ids, partial, timestamps } = req.body as z.infer<typeof bulkUpdateSchema>;
     const access = await assertProjectAccess(projectId, { type: 'read' });
     assertEntryPatchAllowed(access, partial);
     if (partial.flaggedNew === true) {
@@ -501,11 +511,10 @@ stringsRouter.patch(
       partial.assignedGlossaryIds !== undefined
         ? { ...partial, manualGlossaryIds: partial.assignedGlossaryIds }
         : partial;
-    const updated = recordManualEdits
-      ? await getStringStore().bulkUpdate(projectId, ids, partialWithManual, {
-          recordManualEdits: true,
-        })
-      : await getStringStore().bulkUpdate(projectId, ids, partialWithManual);
+    const updated = await getStringStore().bulkUpdate(projectId, ids, partialWithManual, {
+      recordManualEdits,
+      timestamps,
+    });
     res.json(updated);
   }),
 );

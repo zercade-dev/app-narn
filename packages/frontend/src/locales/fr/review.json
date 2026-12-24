@@ -101,6 +101,8 @@
   "revealShowMore": "Afficher {{count}} de plus",
   "approveAll": "Tout approuver",
   "approveAllSuccess": "{{count}} traduction(s) approuvée(s)",
+  "approveSkipped_one": "{{count}} traduction a été modifiée entre-temps et n’a pas été approuvée.",
+  "approveSkipped_other": "{{count}} traductions ont été modifiées entre-temps et n’ont pas été approuvées.",
   "approveUnchangedPassing": "Approuver inchangées et validées",
   "approveUnchangedPassingHint": "N'approuve que les éléments laissés inchangés par l'exécution et validés par la révision IA (sans suggestion différente).",
   "approveUnchangedPassingSuccess": "{{count}} traduction(s) inchangée(s) et validée(s) approuvée(s)",

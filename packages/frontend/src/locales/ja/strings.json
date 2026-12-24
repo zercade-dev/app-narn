@@ -265,7 +265,8 @@
     "saving": "保存中…",
     "clearNeedsReview": "「要レビュー」フラグを解除",
     "clearReviewed": "「レビュー済み」の状態を解除",
-    "updateFailed": "このエントリを更新できませんでした"
+    "updateFailed": "このエントリを更新できませんでした",
+    "changedMeanwhile": "翻訳はその間に変更されたため、そのままにしました。"
   },
   "editor": {
     "sourceReadOnly": "原文（読み取り専用）",

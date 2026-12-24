@@ -270,7 +270,8 @@
     "saving": "Saving…",
     "clearNeedsReview": "Clear \"needs review\" flag",
     "clearReviewed": "Clear \"reviewed\" status",
-    "updateFailed": "Couldn't update this entry"
+    "updateFailed": "Couldn't update this entry",
+    "changedMeanwhile": "The translation has changed in the meantime and was left as it is."
   },
   "editor": {
     "sourceReadOnly": "Source text (read-only)",

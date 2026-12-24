@@ -527,9 +527,10 @@ export function StageDetailsTab(): React.JSX.Element | null {
         <div className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-6 lg:space-y-0 lg:grid-rows-[auto_auto_auto_auto]">
           <section className="space-y-4 lg:grid lg:grid-rows-subgrid lg:row-span-4 lg:space-y-0">
             <h3 className="text-sm font-medium text-muted-foreground">{t('sourceHeading')}</h3>
+            {/* Keyed by project: an unsaved text belongs to the one it was typed in. */}
             {STAGE_DETAIL_FIELD_IDS.map((fieldId) => (
               <SourceFieldEditor
-                key={fieldId}
+                key={`${activeProjectId}:${fieldId}`}
                 fieldId={fieldId}
                 field={stageDetails[fieldId]}
                 isMobile={isMobile}
@@ -540,6 +541,7 @@ export function StageDetailsTab(): React.JSX.Element | null {
           </section>
 
           <TranslationsPanel
+            key={activeProjectId}
             languages={languages}
             selectedLang={effectiveLang}
             onSelectLang={setSelectedLang}

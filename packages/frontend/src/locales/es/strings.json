@@ -270,7 +270,8 @@
     "saving": "Guardando…",
     "clearNeedsReview": "Quitar la marca «necesita revisión»",
     "clearReviewed": "Quitar el estado «revisado»",
-    "updateFailed": "No se pudo actualizar esta entrada"
+    "updateFailed": "No se pudo actualizar esta entrada",
+    "changedMeanwhile": "La traducción cambió mientras tanto y se dejó como está."
   },
   "editor": {
     "sourceReadOnly": "Texto de origen (solo lectura)",

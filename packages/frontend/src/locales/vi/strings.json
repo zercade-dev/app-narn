@@ -265,7 +265,8 @@
     "saving": "Đang lưu…",
     "clearNeedsReview": "Xóa cờ “cần duyệt”",
     "clearReviewed": "Xóa trạng thái “đã duyệt”",
-    "updateFailed": "Không cập nhật được mục này"
+    "updateFailed": "Không cập nhật được mục này",
+    "changedMeanwhile": "Bản dịch đã thay đổi trong lúc đó nên được giữ nguyên."
   },
   "editor": {
     "sourceReadOnly": "Văn bản nguồn (chỉ đọc)",

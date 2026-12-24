@@ -5,7 +5,7 @@ import { contentClassifier } from '../modules/M5-content-classifier.js';
 import { categoryGenEngine } from '../modules/M29-category-gen-engine.js';
 import { createSnapshot } from '../modules/auto-snapshot.js';
 import { getRunStore } from '../storage/registry.js';
-import { validateBody } from '../middleware/validate.js';
+import { validateBody, validateQuery } from '../middleware/validate.js';
 import { asyncHandler, enqueueRun, respondSuggestions } from '../http/index.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { projectIdParam } from '../middleware/path-params.js';
@@ -136,39 +136,44 @@ classifyRouter.post(
   }),
 );
 
-// DELETE /api/projects/:id/categories/:category — remove a whole category from
+/**
+ * Anybody can choose the name of a category. In the path, a browser would take `..`
+ * for the address above, which deletes the string or the whole project.
+ */
+const categoryQuerySchema = z.object({ name: z.string().min(1) });
+type CategoryQuery = z.infer<typeof categoryQuerySchema>;
+
+// DELETE /api/projects/:id/categories?name=… — remove a whole category from
 // every entry that carries it and drop its description. Vault-gated (mutating).
 // A safety snapshot is taken first (mirrors /categories/assign) so a mistaken
 // bulk delete is recoverable.
 classifyRouter.delete(
-  '/:id/categories/:category',
+  '/:id/categories',
   requireUnlockedVault,
+  validateQuery(categoryQuerySchema),
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
     await assertProjectAccess(projectId, { type: 'manage' });
-    // Express already url-decodes route params — decoding again here would
-    // throw URIError on a literal `%` and silently mis-delete for `a%20b`.
-    const category = req.params.category as string;
+    const { name } = req.query as CategoryQuery;
     await createSnapshot(projectId, 'pre-accept');
-    const removed = await contentClassifier.deleteCategory(projectId, category);
+    const removed = await contentClassifier.deleteCategory(projectId, name);
     res.json({ removed });
   }),
 );
 
-// DELETE /api/projects/:id/strings/:entryId/categories/:category
+// DELETE /api/projects/:id/strings/:entryId/categories?name=…
 classifyRouter.delete(
-  '/:id/strings/:entryId/categories/:category',
+  '/:id/strings/:entryId/categories',
   requireUnlockedVault,
+  validateQuery(categoryQuerySchema),
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
     await assertProjectAccess(projectId, { type: 'manage' });
-    // Express already url-decodes route params — see the sibling DELETE
-    // /:id/categories/:category handler above for why decoding again is wrong.
-    const category = req.params.category as string;
+    const { name } = req.query as CategoryQuery;
     const updated = await contentClassifier.removeCategory(
       projectId,
       req.params.entryId as string,
-      category,
+      name,
     );
     res.json(updated);
   }),
