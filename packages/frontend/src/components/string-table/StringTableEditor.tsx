@@ -4,6 +4,7 @@ import type { TranslationRecord } from '@zercade-dev/narn-shared';
 import { toast } from '@/lib/toast';
 import { errorMessage } from '@/lib/utils';
 import { canWriteLanguage } from '@/lib/collab-locks';
+import { useAskBeforeLeaving } from '../../hooks/use-ask-before-leaving.js';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { Button } from '@/components/ui/button';
@@ -52,15 +53,20 @@ export function StringTableEditor({
   const [draft, setDraft] = useState(initial);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  // Re-derive editor state during render. Two distinct cases must NOT be
+  // Re-derive editor state during render. Distinct cases must NOT be
   // conflated: (1) the user selected a different cell — always adopt the new
   // cell's text; (2) the store text changed under the same cell (e.g. a
   // background batch-translate refetch) — only adopt it if the draft is still
-  // pristine, otherwise the user's in-progress edit would be silently clobbered.
+  // pristine, otherwise the user's in-progress edit would be silently clobbered;
+  // (3) the row was removed — forget the draft, or it would be back with the row.
   const [prevSelection, setPrevSelection] = useState(selection);
   const [prevInitial, setPrevInitial] = useState(initial);
   if (prevSelection !== selection) {
     setPrevSelection(selection);
+    setPrevInitial(initial);
+    setDraft(initial);
+    setConfirmDelete(false);
+  } else if (!entry && (draft !== '' || confirmDelete)) {
     setPrevInitial(initial);
     setDraft(initial);
     setConfirmDelete(false);
@@ -69,6 +75,9 @@ export function StringTableEditor({
     // Keep a dirty draft; only live-update a pristine one.
     if (draft === prevInitial) setDraft(initial);
   }
+
+  // Without the editor in sight, nobody could tell what the browser asks about.
+  useAskBeforeLeaving(!!entry && !!activeProjectId && draft !== initial);
 
   // No cell selected → render nothing. The old always-on "Select a cell…" hint
   // bar burned a permanent row above the table; the editor panel now only

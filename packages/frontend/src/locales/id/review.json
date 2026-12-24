@@ -101,6 +101,7 @@
   "revealShowMore": "Tampilkan {{count}} lagi",
   "approveAll": "Setujui semua",
   "approveAllSuccess": "{{count}} terjemahan disetujui",
+  "approveSkipped_other": "{{count}} terjemahan sudah berubah sementara itu dan tidak disetujui.",
   "approveUnchangedPassing": "Setujui yang tak berubah & lulus",
   "approveUnchangedPassingHint": "Hanya menyetujui butir yang tidak diubah oleh putaran itu dan lulus tinjauan AI (tanpa saran yang berbeda).",
   "approveUnchangedPassingSuccess": "{{count}} terjemahan tak berubah & lulus disetujui",

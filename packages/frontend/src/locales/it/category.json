@@ -3,6 +3,7 @@
   "subtitle": "Sfoglia le categorie del tuo progetto, vedine le voci e modifica le descrizioni. Assegna le categorie alle voci dalla scheda Traduzioni.",
   "currentTitle": "Categorie attuali",
   "loading": "Caricamento delle categorie…",
+  "loadFailed": "Impossibile caricare le categorie.",
   "empty": "Ancora nessuna categoria. Puoi generarle con l'IA, oppure assegnare le categorie alle voci dalla scheda Traduzioni.",
   "countLabel_one": "{{count}} voce",
   "countLabel_other": "{{count}} voci",

@@ -385,6 +385,8 @@ export interface StringStore {
    * preserved, so this cannot revert a concurrent text write (unlike passing a
    * whole snapshot record through `updateEntry`). A no-op when the language has
    * no stored record. Throws `EntryNotFoundError` when the entry is gone.
+   * With `onlyIf`, only a stored record it returns `true` for is changed.
+   * Otherwise the answer is `null`.
    */
   setTranslationStatus(
     projectId: string,
@@ -392,10 +394,19 @@ export interface StringStore {
     targetLanguage: string,
     patch: { status?: TranslationRecord['status']; needsReview?: boolean },
   ): Promise<StringEntry>;
+  setTranslationStatus(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
+    onlyIf: (current: TranslationRecord) => boolean,
+  ): Promise<StringEntry | null>;
   deleteEntry(projectId: string, id: string): Promise<void>;
   /**
    * See `updateEntry` — same optional, default-false `recordManualEdits` audit
-   * opt-in, without the language list.
+   * opt-in, without the language list. With `timestamps`, an entry is left out unless
+   * its translations into the languages of `partial` still have the time stamp given
+   * for its id.
    */
   bulkUpdate(
     projectId: string,
@@ -403,7 +414,7 @@ export interface StringStore {
     partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText' | 'translations'>> & {
       translations?: Record<string, Partial<TranslationRecord>>;
     },
-    opts?: { recordManualEdits?: boolean },
+    opts?: { recordManualEdits?: boolean; timestamps?: Readonly<Record<string, number>> },
   ): Promise<StringEntry[]>;
   setReviewSortIndices(projectId: string, indexById: ReadonlyMap<string, number>): Promise<number>;
   /**

@@ -101,6 +101,8 @@
   "revealShowMore": "Weitere anzeigen ({{count}})",
   "approveAll": "Alle freigeben",
   "approveAllSuccess": "Freigegebene Übersetzungen: {{count}}",
+  "approveSkipped_one": "{{count}} Übersetzung wurde inzwischen geändert und nicht freigegeben.",
+  "approveSkipped_other": "{{count}} Übersetzungen wurden inzwischen geändert und nicht freigegeben.",
   "approveUnchangedPassing": "Unveränderte & bestandene freigeben",
   "approveUnchangedPassingHint": "Gibt nur die Einträge frei, die der Durchlauf unverändert gelassen hat und die das KI-Review bestanden haben (kein abweichender Vorschlag).",
   "approveUnchangedPassingSuccess": "Freigegebene unveränderte und bestandene Übersetzungen: {{count}}",

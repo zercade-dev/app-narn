@@ -265,7 +265,8 @@
     "saving": "Menyimpan…",
     "clearNeedsReview": "Hapus tanda “perlu ditinjau”",
     "clearReviewed": "Hapus status “ditinjau”",
-    "updateFailed": "Tidak bisa memperbarui entri ini"
+    "updateFailed": "Tidak bisa memperbarui entri ini",
+    "changedMeanwhile": "Terjemahan ini sudah berubah sementara itu dan dibiarkan apa adanya."
   },
   "editor": {
     "sourceReadOnly": "Teks sumber (hanya-baca)",

@@ -265,7 +265,8 @@
     "saving": "儲存中…",
     "clearNeedsReview": "清除「待審校」標記",
     "clearReviewed": "清除「已審校」狀態",
-    "updateFailed": "無法更新這個條目"
+    "updateFailed": "無法更新這個條目",
+    "changedMeanwhile": "譯文在此期間已被變更，因此未作更動。"
   },
   "editor": {
     "sourceReadOnly": "原文（唯讀）",

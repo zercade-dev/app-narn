@@ -270,7 +270,8 @@
     "saving": "Salvataggio in corso…",
     "clearNeedsReview": "Rimuovi il contrassegno “da revisionare”",
     "clearReviewed": "Rimuovi lo stato “revisionato”",
-    "updateFailed": "Impossibile aggiornare questa voce"
+    "updateFailed": "Impossibile aggiornare questa voce",
+    "changedMeanwhile": "La traduzione è cambiata nel frattempo ed è stata lasciata così com'è."
   },
   "editor": {
     "sourceReadOnly": "Testo di origine (sola lettura)",

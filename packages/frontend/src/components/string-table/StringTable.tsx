@@ -10,6 +10,7 @@ import { useStartedRun } from '../../hooks/use-started-run.js';
 import { useVaultRetryAction } from '../../hooks/use-vault-retry-action.js';
 import { useNoRouteDialog } from '../../hooks/use-no-route-dialog.js';
 import { useGlossaryGenAccept } from '../../hooks/use-glossary-gen-accept.js';
+import { wasLeft } from '../../stores/open-project.js';
 import { accessFor, useProjectStore } from '../../stores/project-store.js';
 import { NoProjectEmptyState } from '../common/NoProjectEmptyState.js';
 import { writableSubset } from '@/lib/collab-locks';
@@ -103,7 +104,13 @@ export function StringTable() {
   const allEntries = useStringStore((s) => s.entries);
   const storedFilters = useStringStore((s) => s.filters);
   // View-only: in Simple, fields behind hidden controls read as defaults (never written back).
-  const filters = useEffectiveFilters(storedFilters);
+  const effectiveFilters = useEffectiveFilters(storedFilters);
+  const activeLanguages = activeProject?.activeLanguages;
+  // Those of the project as it is now: the stored ones follow only after the table is drawn.
+  const filters = useMemo(
+    () => (activeLanguages ? { ...effectiveFilters, activeLanguages } : effectiveFilters),
+    [effectiveFilters, activeLanguages],
+  );
   const setFilter = useStringStore((s) => s.setFilter);
   const updateEntry = useStringStore((s) => s.updateEntry);
   const bulkUpdate = useStringStore((s) => s.bulkUpdate);
@@ -371,7 +378,6 @@ export function StringTable() {
     [glossarySummaries],
   );
 
-  const activeLanguages = activeProject?.activeLanguages;
   const srcLang = activeProject?.sourceLanguage ?? '';
   // Memoized so language-cell callbacks in StringTableRow keep a stable
   // identity, which lets the memoized Cell component skip re-renders.
@@ -384,10 +390,17 @@ export function StringTable() {
   }, [visibleLanguages, activeLanguages, srcLang, access]);
 
   // What the reader chose to see. Not the order: changing it does not go back to
-  // page 1.
+  // page 1. Nor does a new language of the project, which somebody else may have added,
+  // but the project itself does when it comes after its texts.
   const viewKey = useMemo(
-    () => JSON.stringify([activeProjectId, pageSize, { ...filters, orderMode: undefined }]),
-    [activeProjectId, pageSize, filters],
+    () =>
+      JSON.stringify([
+        activeProjectId,
+        activeLanguages !== undefined,
+        pageSize,
+        { ...filters, orderMode: undefined, activeLanguages: undefined },
+      ]),
+    [activeProjectId, activeLanguages, pageSize, filters],
   );
   // The page can hold rows that are no longer in `entries`: see usePageRows.
   const { pageEntries, page, totalPages, setPage, showRow } = usePageRows({
@@ -415,11 +428,12 @@ export function StringTable() {
     }
   }, [activeProjectId, fetchEntries]);
 
-  // Clear glossary summaries during render when the project is deselected.
+  // Clear what belongs to a project during render when another one is opened.
   const [prevGlossaryProjectId, setPrevGlossaryProjectId] = useState(activeProjectId);
   if (prevGlossaryProjectId !== activeProjectId) {
     setPrevGlossaryProjectId(activeProjectId);
-    if (!activeProjectId) setGlossarySummaries([]);
+    setGlossarySummaries([]);
+    setCategorySuggestions([]);
   }
 
   // Shared by the mount effect below and by the AI-generation glossary accept
@@ -428,8 +442,10 @@ export function StringTable() {
   const refreshGlossarySummaries = useCallback(() => {
     if (!activeProjectId) return undefined;
     return apiRequest<GlossarySummary[]>(`/projects/${activeProjectId}/glossaries`)
-      .then(setGlossarySummaries)
-      .catch(() => setGlossarySummaries([]));
+      .catch(() => [])
+      .then((summaries) => {
+        if (!wasLeft(activeProjectId)) setGlossarySummaries(summaries);
+      });
   }, [activeProjectId]);
 
   useEffect(() => {
@@ -465,9 +481,11 @@ export function StringTable() {
   // Category suggestions for the bulk "change category" combobox.
   useEffect(() => {
     if (!activeProjectId) return;
-    apiRequest<string[]>(`/projects/${activeProjectId}/categories`)
-      .then(setCategorySuggestions)
-      .catch(() => setCategorySuggestions([]));
+    void apiRequest<string[]>(`/projects/${activeProjectId}/categories`)
+      .catch(() => [])
+      .then((categories) => {
+        if (!wasLeft(activeProjectId)) setCategorySuggestions(categories);
+      });
   }, [activeProjectId]);
 
   // Sync active languages into the filter so untranslated check knows which languages to check
@@ -677,12 +695,16 @@ export function StringTable() {
   // that writes to the (global) TM — runs no longer auto-record.
   const handleApproveSelected = async () => {
     if (!activeProjectId || visibleSelectedIds.size === 0) return;
-    const pairs: { entryId: string; targetLanguage: string }[] = [];
+    const pairs: { entryId: string; targetLanguage: string; timestamp: number }[] = [];
     for (const id of visibleSelectedIds) {
       const entry = entriesById.get(id);
       if (!entry) continue;
       for (const lang of batchTargetLanguages) {
-        if (entry.translations[lang]?.text) pairs.push({ entryId: id, targetLanguage: lang });
+        const record = entry.translations[lang];
+        // With the time stamp, the server leaves out a text replaced since.
+        if (record?.text) {
+          pairs.push({ entryId: id, targetLanguage: lang, timestamp: record.timestamp });
+        }
       }
     }
     if (pairs.length === 0) {
@@ -694,7 +716,9 @@ export function StringTable() {
         `/projects/${activeProjectId}/approve`,
         { method: 'POST', body: JSON.stringify({ pairs }) },
       );
-      toast.success(t('bulk.approveSuccess', { count: approved }));
+      const skipped = pairs.length - approved;
+      if (approved > 0) toast.success(t('bulk.approveSuccess', { count: approved }));
+      if (skipped > 0) toast.warning(t('review:approveSkipped', { count: skipped }));
       await fetchEntries(activeProjectId);
       clearSelection();
     } catch (err) {

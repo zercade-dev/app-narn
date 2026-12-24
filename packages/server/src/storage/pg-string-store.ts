@@ -607,18 +607,33 @@ export class PgStringStore implements StringStore {
    * is a no-op (nothing to flip). The review-flag invariant
    * (`normalizeReviewFlags`) is applied, matching every other record write.
    */
+  setTranslationStatus(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
+  ): Promise<StringEntry>;
+  setTranslationStatus(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
+    onlyIf: (current: TranslationRecord) => boolean,
+  ): Promise<StringEntry | null>;
   async setTranslationStatus(
     projectId: string,
     entryId: string,
     targetLanguage: string,
     patch: { status?: TranslationRecord['status']; needsReview?: boolean },
-  ): Promise<StringEntry> {
+    onlyIf?: (current: TranslationRecord) => boolean,
+  ): Promise<StringEntry | null> {
     return this.writeLock.withLock(projectId, async () => {
       const current = await this.selectOne(projectId, entryId);
       if (!current) {
         throw new EntryNotFoundError(entryId);
       }
       const currentRecord = current.translations[targetLanguage];
+      if (onlyIf && !(currentRecord && onlyIf(currentRecord))) return null;
       // Nothing to flip on a language that was never translated — a status-only
       // record with no text would be misclassified downstream. Leave as-is.
       if (!currentRecord) return current;
@@ -670,8 +685,9 @@ export class PgStringStore implements StringStore {
     },
     // See updateEntry — optional, default false, same audit semantics applied
     // per touched entry.
-    opts?: { recordManualEdits?: boolean },
+    opts?: { recordManualEdits?: boolean; timestamps?: Readonly<Record<string, number>> },
   ): Promise<StringEntry[]> {
+    const languages = Object.keys(partial.translations ?? {});
     return this.writeLock.withLock(projectId, () =>
       withTransaction(this.db, async (tx) => {
         const { rows } = await tx.query<{ id: string; data: StringEntry }>(
@@ -680,6 +696,8 @@ export class PgStringStore implements StringStore {
         );
         const updated: StringEntry[] = [];
         for (const { id, data } of rows) {
+          const seen = opts?.timestamps;
+          if (seen && languages.some((l) => data.translations[l]?.timestamp !== seen[id])) continue;
           // Deep-merge translations: preserve existing language records and
           // merge individual record fields so that a per-language flag update
           // does not wipe out fields (text, status, etc.) on other languages.
@@ -969,10 +987,10 @@ export class PgStringStore implements StringStore {
     return this.writeLock.withLock(projectId, async () => {
       const { rows } = await this.db.query<{ id: string }>(
         `update strings
-         set data = jsonb_set(data, '{orphanedAt}', to_jsonb($3::bigint))
+         set data = data || jsonb_build_object('orphanedAt', $3::bigint, 'updatedAt', $4::bigint)
          where project_id = $1 and id = any($2)
          returning id`,
-        [projectId, ids, timestamp],
+        [projectId, ids, timestamp, Date.now()],
       );
       return rows.length;
     });

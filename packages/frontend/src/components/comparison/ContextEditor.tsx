@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil } from 'lucide-react';
+import { useEditedRow } from '../../hooks/use-page-rows.js';
 
 const CONTEXT_PREVIEW_CHARS = 40;
 const CONTEXT_SAVE_DEBOUNCE_MS = 300;
@@ -9,6 +10,8 @@ export interface ContextEditorProps {
   entryId: string;
   initialValue: string;
   onSave: (entryId: string, value: string) => Promise<void>;
+  /** See `useEditedRow`. */
+  onEdit?: (entryId: string | null) => void;
   /**
    * Prefix for the `data-testid` attributes (`<prefix>-toggle-<id>` and
    * `<prefix>-editor-<id>`). Lets each host tab keep stable, distinct selectors.
@@ -30,6 +33,7 @@ export function ContextEditor({
   entryId,
   initialValue,
   onSave,
+  onEdit,
   testIdPrefix = 'comparison-context',
 }: Readonly<ContextEditorProps>) {
   const { t } = useTranslation('strings');
@@ -40,6 +44,11 @@ export function ContextEditor({
   // Latest pending debounced save, captured as a ref so the unmount-only
   // cleanup can FLUSH it without capturing a stale entryId/onSave/value.
   const pendingSaveRef = useRef<(() => void) | null>(null);
+  // What the open editor started from. Somebody else can change the value under
+  // it, and an untouched draft must not overwrite the new one.
+  const openedValueRef = useRef(initialValue);
+
+  useEditedRow(editing, entryId, onEdit);
 
   // Re-sync draft during render when the saved value changes (or editing
   // ends) and we aren't editing.
@@ -88,12 +97,17 @@ export function ContextEditor({
     [entryId, onSave],
   );
 
+  const open = (): void => {
+    openedValueRef.current = initialValue;
+    setEditing(true);
+  };
+
   const commit = useCallback(
     (value: string) => {
       setEditing(false);
-      if (value !== initialValue) scheduleSave(value);
+      if (value !== openedValueRef.current) scheduleSave(value);
     },
-    [initialValue, scheduleSave],
+    [scheduleSave],
   );
 
   const cancel = useCallback(() => {
@@ -145,7 +159,7 @@ export function ContextEditor({
   return (
     <button
       type="button"
-      onClick={() => setEditing(true)}
+      onClick={open}
       className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors max-w-full"
       data-testid={`${testIdPrefix}-toggle-${entryId}`}
       aria-label={preview ? t('compare.editContext') : t('compare.addContext')}

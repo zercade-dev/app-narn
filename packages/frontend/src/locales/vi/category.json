@@ -3,6 +3,7 @@
   "subtitle": "Xem các danh mục của dự án, xem các mục thuộc từng danh mục và sửa mô tả. Việc gán danh mục cho từng mục được thực hiện ở tab Bản dịch.",
   "currentTitle": "Danh mục hiện có",
   "loading": "Đang tải danh mục…",
+  "loadFailed": "Không tải được danh mục.",
   "empty": "Chưa có danh mục nào. Hãy sinh danh mục bằng AI, hoặc gán danh mục cho các mục ở tab Bản dịch.",
   "countLabel_other": "{{count}} mục",
   "emptySource": "(văn bản nguồn trống)",

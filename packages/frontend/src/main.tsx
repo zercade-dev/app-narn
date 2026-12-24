@@ -7,6 +7,9 @@ import './i18n/index.js';
 import { activateTheme, applyThemeAttribute, readStoredTheme } from './themes/theme-registry.js';
 import App from './App.js';
 import { ErrorBoundary } from './components/error/ErrorBoundary.js';
+import { leaveKeysToInputMethod } from './lib/input-method.js';
+
+leaveKeysToInputMethod();
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Root element not found');
