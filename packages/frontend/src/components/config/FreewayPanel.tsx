@@ -659,7 +659,7 @@ export function FreewayPanel({
             data-testid="freeway-toggle"
             aria-label={t('freeway.toggleAria')}
           >
-            <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+            <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-panel-open:rotate-180" />
             <div className="min-w-0">
               <CardTitle>{t('freeway.title')}</CardTitle>
               <CardDescription>{t('freeway.description')}</CardDescription>
