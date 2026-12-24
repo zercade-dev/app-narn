@@ -1408,6 +1408,9 @@ export class TranslationEngine {
    * write is logged but never undoes the review-status update. Returns the
    * number of pairs approved. Needs no vault session (no LLM calls).
    *
+   * `remember: false` keeps the texts out of the memory, which spans all
+   * projects of a person. For callers that may only touch this one.
+   *
    * `onlyIf` gets each text as it is stored right before it is approved, and
    * one it returns `false` for stays as it is.
    */
@@ -1415,8 +1418,10 @@ export class TranslationEngine {
     projectId: string,
     pairs: Pair[],
     {
+      remember = true,
       onlyIf,
     }: {
+      remember?: boolean;
       onlyIf?: (pair: Pair, current: TranslationRecord) => boolean;
     } = {},
   ): Promise<{ approved: number }> {
@@ -1438,7 +1443,7 @@ export class TranslationEngine {
         onlyIf: (current: TranslationRecord) => onlyIf?.(pair, current) ?? true,
       }));
     const flipped = await this.stringStore.setTranslationStatuses(projectId, approvals);
-    if (tmPolicy === 'disabled') return { approved: flipped.size };
+    if (!remember || tmPolicy === 'disabled') return { approved: flipped.size };
 
     // Resolve this tenant's effective routing once (owner→project rules,
     // collaborator→their collab doc) and thread it through this flow.

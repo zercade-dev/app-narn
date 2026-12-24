@@ -1,4 +1,4 @@
-import type { McpTool } from '../tool.js';
+import type { McpTool, ProjectTool } from '../tool.js';
 import { createProject } from './create-project.js';
 import { exportStrings } from './export-strings.js';
 import { getGlossary } from './get-glossary.js';
@@ -31,3 +31,10 @@ export const TOOLS: readonly McpTool[] = [
   importStrings,
   exportStrings,
 ];
+
+/** The tools that the web version carries out for a copy. */
+export const WEB_TOOLS: ReadonlyMap<string, ProjectTool> = new Map(
+  TOOLS.filter((tool): tool is ProjectTool => 'onWeb' in tool && tool.onWeb === true).map(
+    (tool) => [tool.name, tool],
+  ),
+);

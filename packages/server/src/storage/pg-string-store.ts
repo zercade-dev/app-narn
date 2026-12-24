@@ -36,6 +36,12 @@ import type {
 // db the registry's default RunStore happens to point at.
 import { getRunStore } from './registry.js';
 
+/**
+ * Tells whether two versions of a project have the same strings: how many they are and
+ * a sum over their ids. The order doesn't matter, and any Postgres gets the same.
+ */
+export const STRINGS_DIGEST = `count(*) || ':' || coalesce(sum(('x' || left(md5(id), 8))::bit(32)::bigint), 0)`;
+
 /** How many strings one write of `setTranslationStatuses` locks. */
 const STATUSES_AT_ONCE = 500;
 
@@ -411,7 +417,7 @@ export class PgStringStore implements StringStore {
    * Locked load→mutate→reconcile for callers that read and rewrite the whole
    * entry list (M21's glossary-id assignment is the sole caller). The entries
    * are loaded inside the per-project write lock, handed to `fn` to mutate in
-   * place (or return a replacement list), then the full set is replaced under
+   * place (or return a replacement list), then what has changed is written under
    * the same lock+transaction — so a concurrent locked write can never land
    * between the load and the save and be overwritten.
    */
@@ -422,8 +428,20 @@ export class PgStringStore implements StringStore {
     await this.writeLock.withLock(projectId, () =>
       withTransaction(this.db, async (tx) => {
         const entries = await this.loadTx(tx, projectId);
-        const result = await fn(entries);
-        await this.replaceAll(tx, projectId, result ?? entries);
+        const before = entries.map((entry) => JSON.stringify(entry));
+        const ids = entries.map((entry) => entry.id);
+        const result = (await fn(entries)) ?? entries;
+        if (result.length !== ids.length || result.some((entry, i) => entry.id !== ids[i])) {
+          await this.replaceAll(tx, projectId, result);
+          return;
+        }
+        const changed = result.filter((entry, i) => JSON.stringify(entry) !== before[i]);
+        const updatedAt = Date.now();
+        await this.rewriteMany(
+          projectId,
+          changed.map((entry) => ({ ...entry, updatedAt })),
+          tx,
+        );
       }),
     );
   }
@@ -519,6 +537,7 @@ export class PgStringStore implements StringStore {
     projectId: string,
     ids: readonly string[],
     decide: (current: StringEntry) => EntryPatch | undefined,
+    opts?: { recordManualEdits?: boolean },
   ): Promise<StringEntry[]> {
     return this.writeLock.withLock(projectId, () =>
       withTransaction(this.db, async (tx) => {
@@ -527,6 +546,9 @@ export class PgStringStore implements StringStore {
           const patch = decide(current);
           if (!patch) continue;
           written.push(mergeEntry(current, patch));
+          if (opts?.recordManualEdits) {
+            await this.recordManualEdits(tx, projectId, current.id, current, patch.translations);
+          }
         }
         await this.rewriteMany(projectId, written, tx);
         return written;

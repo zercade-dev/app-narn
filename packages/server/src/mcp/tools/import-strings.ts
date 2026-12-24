@@ -145,7 +145,7 @@ function decode(file: Buffer): string {
 }
 
 /** Shows what a file would change. Nothing is imported before the agent has seen that. */
-async function showImport(file: Buffer | string, scope: ProjectScope) {
+export async function showImport(file: Buffer | string, scope: ProjectScope) {
   const { project } = scope;
   const csv = typeof file === 'string' ? file : decode(file);
   if (!isStorable(csv)) throw isBroken();
@@ -239,6 +239,7 @@ export const importStrings = defineProjectTool({
   effect: 'delete',
   heavy: true,
   needs: 'manage',
+  onWeb: true,
   input: {
     csv: z
       .string()

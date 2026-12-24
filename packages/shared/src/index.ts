@@ -56,8 +56,22 @@ export {
   isAchievementSource,
 } from './achievement-sources.js';
 export { isExcludedFromAi } from './entry-exclusion.js';
-export type { ApiKeyPermission } from './types/api-keys.js';
-export { API_KEY_PERMISSIONS } from './types/api-keys.js';
+export type {
+  ApiKeyPermission,
+  ApiKeySummary,
+  CreateApiKeyRequest,
+  CreateApiKeyResponse,
+  ExtendApiKeyRequest,
+} from './types/api-keys.js';
+export {
+  API_KEY_DEFAULT_HOURS,
+  API_KEY_MAX_HOURS,
+  API_KEY_MIN_HOURS,
+  API_KEY_NAME_MAX_LENGTH,
+  API_KEY_PERMISSIONS,
+  MAX_ACTIVE_API_KEYS,
+} from './types/api-keys.js';
+export type { RefusalReason, TextAuthor } from './types/web-copies.js';
 export type { NarnKey, NarnKeyKind, ParseNarnKeyResult } from './narn-key.js';
 export {
   KEY_NAME_PATTERN,
@@ -217,6 +231,7 @@ export { TM_MODULE_ID } from './types/tm.js';
 export type { TmMatchPolicy, TmFingerprint, TmVariant, TmSegment } from './types/tm.js';
 export type {
   AccessKeyNotificationData,
+  ApiKeyCreatedData,
   CollabDigestData,
   NotificationKind,
   NotificationRecord,

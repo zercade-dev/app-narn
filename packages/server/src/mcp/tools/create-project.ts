@@ -11,6 +11,7 @@ export const createProject = defineTool({
     'Creates an empty project. Then bring in the strings with import_strings. Language codes look like en, es, pt-br, zh-hans.',
   permission: 'manage',
   effect: 'write',
+  allProjectsOnly: true,
   input: {
     name: projectNameInput,
     source_language: z.string().max(20),

@@ -151,7 +151,7 @@ function approvalProblem({ status, moduleId }: TranslationRecord): string | unde
 /** Approves what this agent may approve and returns how many texts that were. */
 async function approve(
   wishes: readonly Wish[],
-  { scope: { project, known, backUp }, language, refused }: Task,
+  { scope: { agent, project, known, backUp }, language, refused }: Task,
 ): Promise<number> {
   const open = wishes.filter(({ reference, entry, record }) => {
     const problem = approvalProblem(record) ?? unread(known, entry, language);
@@ -164,6 +164,8 @@ async function approve(
   const approved = new Set<string>();
   const pairs = open.map(({ entry }) => ({ entryId: entry.id, targetLanguage: language }));
   await translationEngine.approveTranslations(project.id, pairs, {
+    // The memory spans all projects of the person, so a limited agent adds nothing to it.
+    remember: agent.projectIds === null,
     // Others may save meanwhile, so each text is judged again as it is stored by then.
     onlyIf({ entryId }, current) {
       if (approvalProblem(current) || !knowsText(known, entryId, language, current)) return false;
@@ -279,6 +281,7 @@ export const reviewTranslations = defineProjectTool({
   effect: 'write',
   heavy: true,
   needs: 'by-language',
+  onWeb: true,
   input: {
     language: z.string().max(20),
     approve: idsInput('Ids'),
