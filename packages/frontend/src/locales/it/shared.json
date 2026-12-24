@@ -1,0 +1,107 @@
+{
+  "title": "Progetti condivisi",
+  "description": "Apri un progetto che qualcuno condivide con te. Per farlo non ti serve un account.",
+  "linkLabel": "Link o chiave di accesso",
+  "continue": "Continua",
+  "checking": "Verifica del link in corso…",
+  "tryAgain": "Riprova",
+  "allProjects": "Tutti i progetti condivisi",
+  "signIn": "Accedi a NARN",
+  "sharedBy": "Condiviso da @{{owner}}",
+  "sharedByOwner": "Condiviso dal proprietario del progetto",
+  "endsOn": "Fine dell'accesso: {{date}}",
+  "copyLink": "Copia il link",
+  "copied": "Copiato",
+  "saved": {
+    "title": "In questo browser",
+    "ended": "Accesso terminato",
+    "open": "Apri",
+    "remove": "Rimuovi",
+    "removeTitle": "Rimuovere questo progetto?",
+    "removeBody": "Questo browser non potrà più aprire “{{name}}”. Per rientrare ti servirebbe un nuovo link dal proprietario del progetto. Le tue traduzioni restano nel progetto.",
+    "cancel": "Annulla"
+  },
+  "new": {
+    "languages": "Lingue che puoi modificare: {{languages}}",
+    "oneBrowser": "Questo link funziona in un solo browser",
+    "oneBrowserBody": "Quando avrai aperto il progetto qui, il link non funzionerà più da nessun'altra parte. Se preferisci lavorare in un altro browser o su un altro computer, apri il link lì.",
+    "passphrase": "Scegli una password",
+    "passphraseHint": "Almeno 8 caratteri. Ti servirà quando tornerai, e nessuno potrà recuperarla per te.",
+    "repeat": "Ripeti la password",
+    "accept": "Ho almeno 18 anni e accetto i <terms>Termini di servizio</terms>, l'<privacy>Informativa sulla privacy</privacy> e l'<cookies>Informativa sui cookie</cookies>.",
+    "open": "Apri il progetto",
+    "opening": "Apertura in corso…"
+  },
+  "passphrase": {
+    "title": "Inserisci la tua password",
+    "goOn": "È passato un po' di tempo dalla tua ultima attività. Inserisci la password per continuare. Nulla di ciò che hai scritto è andato perso.",
+    "label": "Password",
+    "forgot": "L'hai dimenticata? Chiedi un nuovo link al proprietario del progetto."
+  },
+  "bar": {
+    "close": "Chiudi il progetto",
+    "toAccount": "Torna al mio account"
+  },
+  "problem": {
+    "tooShort": "La password deve contenere almeno 8 caratteri.",
+    "notTheSame": "Le due password non coincidono.",
+    "accept": "Accetta le politiche per continuare.",
+    "otherPassphrase": "Avevi già aperto questo link con un'altra password. Inserisci la password precedente in entrambi i campi per continuare.",
+    "termsChanged": "Le politiche sono appena cambiate. Leggile e accettale di nuovo.",
+    "wrongPassphrase_one": "Password errata. {{count}} tentativo rimasto.",
+    "wrongPassphrase_other": "Password errata. {{count}} tentativi rimasti.",
+    "tooMany": "Troppi tentativi. Attendi qualche minuto e riprova.",
+    "unreachable": "Al momento non è possibile raggiungere NARN. Controlla la connessione e riprova."
+  },
+  "message": {
+    "used": {
+      "title": "Un altro browser sta usando questo link",
+      "body": "Una chiave di accesso funziona solo nel browser che la apre per primo. Se eri tu, continua lì. Altrimenti avvisa il proprietario del progetto, che può terminare quell'accesso e inviarti un nuovo link."
+    },
+    "no-key": {
+      "title": "Questo browser non può aprire il progetto",
+      "body": "Può farlo solo il browser che ha aperto il link per primo. Se era questo, nel frattempo ha cancellato la chiave. Succede con la navigazione privata, quando si cancellano i dati del browser e, in Safari, dopo una settimana senza visite. Chiedi un nuovo link al proprietario del progetto. Le tue traduzioni sono ancora nel progetto."
+    },
+    "link-expired": {
+      "title": "Questo link è troppo vecchio",
+      "body": "Un link va aperto entro una settimana. Chiedine uno nuovo al proprietario del progetto."
+    },
+    "ended": {
+      "title": "Questo progetto non è più condiviso con te",
+      "body": "Il tuo accesso è terminato. Le tue traduzioni restano nel progetto. Se vuoi continuare, chiedi un nuovo link al proprietario del progetto."
+    },
+    "invalid": {
+      "title": "NARN non riconosce questa chiave di accesso",
+      "body": "Controlla di aver copiato il link per intero e aprilo di nuovo. Se non basta, chiedine uno nuovo al proprietario del progetto."
+    },
+    "invite-code": {
+      "title": "Questo è un codice di invito",
+      "body": "I codici di invito sono per chi ha un account NARN. Accedi e unisciti al progetto dal tuo account."
+    },
+    "member": {
+      "title": "Hai già accesso a questo progetto",
+      "body": "Puoi aprirlo con il tuo account. Il link resta inutilizzato, quindi un'altra persona può ancora aprirlo."
+    },
+    "no-storage": {
+      "title": "Questo browser non può conservare la chiave",
+      "body": "Potresti aprire il progetto una volta sola e poi mai più. Succede con la navigazione privata e quando un browser non salva alcun dato. Apri il link in una finestra normale o in un altro browser."
+    },
+    "phone": {
+      "title": "Apri questo link su un computer",
+      "body": "Su uno schermo piccolo puoi leggere in NARN, ma non tradurre. Il link funziona in un solo browser, quindi conservalo per il computer su cui vuoi lavorare. Se è questo, allarga la finestra."
+    },
+    "replaced": {
+      "title": "C'è un nuovo link per questo progetto",
+      "body": "Il proprietario del progetto ne ha creato uno nuovo, e senza quello questo browser non può aprire il progetto. Apri qui il nuovo link."
+    },
+    "locked": {
+      "title": "Questa chiave di accesso è bloccata",
+      "body": "È stata inserita troppe volte una password errata. Chiedi un nuovo link al proprietario del progetto. Le tue traduzioni sono ancora nel progetto."
+    },
+    "not-here": {
+      "title": "I progetti condivisi fanno parte della versione web",
+      "body": "Questa è la versione locale di NARN, installata su un computer, dove non sono disponibili. Apri il link nel browser così come l'hai ricevuto."
+    }
+  },
+  "openWithAccount": "Apri con il mio account"
+}

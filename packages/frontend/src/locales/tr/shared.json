@@ -1,0 +1,107 @@
+{
+  "title": "Paylaşılan projeler",
+  "description": "Birinin sizinle paylaştığı bir projeyi açın. Bunun için hesap gerekmez.",
+  "linkLabel": "Bağlantı veya erişim anahtarı",
+  "continue": "Devam et",
+  "checking": "Bağlantı kontrol ediliyor…",
+  "tryAgain": "Yeniden dene",
+  "allProjects": "Paylaşılan tüm projeler",
+  "signIn": "NARN'da oturum aç",
+  "sharedBy": "Paylaşan: @{{owner}}",
+  "sharedByOwner": "Paylaşan: proje sahibi",
+  "endsOn": "Erişim bitişi: {{date}}",
+  "copyLink": "Bağlantıyı kopyala",
+  "copied": "Kopyalandı",
+  "saved": {
+    "title": "Bu tarayıcıda",
+    "ended": "Erişim sona erdi",
+    "open": "Aç",
+    "remove": "Kaldır",
+    "removeTitle": "Bu proje kaldırılsın mı?",
+    "removeBody": "Bu tarayıcı “{{name}}” projesini artık açamaz. Geri dönmek için proje sahibinden yeni bir bağlantı almanız gerekir. Çevirileriniz projede kalır.",
+    "cancel": "İptal"
+  },
+  "new": {
+    "languages": "Düzenleyebileceğiniz diller: {{languages}}",
+    "oneBrowser": "Bu proje yalnızca tek bir tarayıcıda açılabilir",
+    "oneBrowserBody": "Projeyi burada açtığınızda bağlantı başka hiçbir yerde çalışmaz. Başka bir tarayıcı veya bilgisayar kullanmak istiyorsanız bağlantıyı orada açın.",
+    "passphrase": "Bir parola belirleyin",
+    "passphraseHint": "En az 8 karakter. Geri döndüğünüzde bu parola gerekir ve unutursanız kimse sizin için bulamaz.",
+    "repeat": "Parolayı tekrar girin",
+    "accept": "En az 18 yaşındayım ve aşağıdaki politikaları kabul ediyorum: <terms>Hizmet Şartları</terms>, <privacy>Gizlilik Politikası</privacy> ve <cookies>Çerez Politikası</cookies>.",
+    "open": "Projeyi aç",
+    "opening": "Açılıyor…"
+  },
+  "passphrase": {
+    "title": "Parolanızı girin",
+    "goOn": "Bir süredir uzaktaydınız. Devam etmek için parolanızı girin. Yazdığınız hiçbir şey kaybolmadı.",
+    "label": "Parola",
+    "forgot": "Parolanızı mı unuttunuz? Proje sahibinden yeni bir bağlantı isteyin."
+  },
+  "bar": {
+    "close": "Projeyi kapat",
+    "toAccount": "Hesabıma dön"
+  },
+  "problem": {
+    "tooShort": "Parola en az 8 karakter olmalıdır.",
+    "notTheSame": "Girdiğiniz iki parola aynı değil.",
+    "accept": "Devam etmek için lütfen politikaları kabul edin.",
+    "otherPassphrase": "Bu bağlantıyı daha önce başka bir parolayla açtınız. Devam etmek için o parolayı iki alana da girin.",
+    "termsChanged": "Politikalar az önce değişti. Lütfen yeniden okuyup kabul edin.",
+    "wrongPassphrase_one": "Parola yanlış. {{count}} deneme hakkınız kaldı.",
+    "wrongPassphrase_other": "Parola yanlış. {{count}} deneme hakkınız kaldı.",
+    "tooMany": "Çok fazla deneme. Birkaç dakika bekleyip tekrar deneyin.",
+    "unreachable": "NARN'a şu anda ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "message": {
+    "used": {
+      "title": "Bu bağlantı başka bir tarayıcıda kullanılıyor",
+      "body": "Erişim anahtarı yalnızca onu ilk açan tarayıcıda çalışır. İlk açan sizseniz o tarayıcıda devam edin. Değilseniz proje sahibine haber verin; o erişimi sonlandırıp size yeni bir bağlantı gönderebilir."
+    },
+    "no-key": {
+      "title": "Bu tarayıcı projeyi açamıyor",
+      "body": "Projeyi yalnızca bağlantıyı ilk açan tarayıcı açabilir. O tarayıcı buysa anahtarı bu arada silmiş demektir. Bu; gizli pencerelerde, tarayıcı verileri temizlendikten sonra ve Safari'de siteye bir hafta girilmediğinde olur. Proje sahibinden yeni bir bağlantı isteyin. Çevirileriniz hâlâ projede."
+    },
+    "link-expired": {
+      "title": "Bu bağlantının süresi dolmuş",
+      "body": "Bir bağlantının bir hafta içinde açılması gerekir. Proje sahibinden yenisini isteyin."
+    },
+    "ended": {
+      "title": "Bu proje artık sizinle paylaşılmıyor",
+      "body": "Erişiminiz sona erdi. Çevirileriniz projede kalır. Devam etmek istiyorsanız proje sahibinden yeni bir bağlantı isteyin."
+    },
+    "invalid": {
+      "title": "NARN bu erişim anahtarını tanımıyor",
+      "body": "Bağlantının tamamını kopyaladığınızdan emin olun ve bir kez daha açın. İşe yaramazsa proje sahibinden yeni bir bağlantı isteyin."
+    },
+    "invite-code": {
+      "title": "Bu bir davet kodu",
+      "body": "Davet kodları NARN hesabı olan kişiler içindir. Oturum açın ve projeye oradan katılın."
+    },
+    "member": {
+      "title": "Bu projeye zaten erişiminiz var",
+      "body": "Projeyi hesabınızla açabilirsiniz. Bağlantı kullanılmamış kalır, yani başka biri onu hâlâ açabilir."
+    },
+    "no-storage": {
+      "title": "Bu tarayıcı anahtarı saklayamıyor",
+      "body": "Projeyi yalnızca bir kez açabilir, bir daha açamazdınız. Bu, gizli pencerelerde ve tarayıcı hiç veri kaydetmediğinde olur. Bağlantıyı normal bir pencerede veya başka bir tarayıcıda açın."
+    },
+    "phone": {
+      "title": "Bu bağlantıyı bir bilgisayarda açın",
+      "body": "Küçük bir ekranda NARN'daki metinleri okuyabilirsiniz ama çeviri yapamazsınız. Bağlantı yalnızca tek bir tarayıcıda çalışır, bu yüzden onu çalışmak istediğiniz bilgisayar için saklayın. O bilgisayar buysa pencereyi genişletin."
+    },
+    "replaced": {
+      "title": "Bu proje için yeni bir bağlantı var",
+      "body": "Proje sahibi yeni bir bağlantı oluşturdu ve bu tarayıcı projeyi o bağlantı olmadan açamaz. Yeni bağlantıyı burada açın."
+    },
+    "locked": {
+      "title": "Bu erişim anahtarı kilitlendi",
+      "body": "Parola çok fazla kez yanlış girildi. Proje sahibinden yeni bir bağlantı isteyin. Çevirileriniz hâlâ projede."
+    },
+    "not-here": {
+      "title": "Paylaşılan projeler web sürümünde bulunur",
+      "body": "Bu NARN, tek bir bilgisayarda çalışan yerel sürümdür; burada paylaşılan proje bulunmaz. Bağlantıyı size geldiği hâliyle tarayıcınızda açın."
+    }
+  },
+  "openWithAccount": "Hesabımla aç"
+}

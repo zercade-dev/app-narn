@@ -1,0 +1,107 @@
+{
+  "title": "Geteilte Projekte",
+  "description": "Öffne ein Projekt, das jemand mit dir teilt. Dafür brauchst du kein Konto.",
+  "linkLabel": "Link oder Zugangsschlüssel",
+  "continue": "Weiter",
+  "checking": "Link wird geprüft…",
+  "tryAgain": "Erneut versuchen",
+  "allProjects": "Alle geteilten Projekte",
+  "signIn": "Bei NARN anmelden",
+  "sharedBy": "Geteilt von @{{owner}}",
+  "sharedByOwner": "Vom Projektinhaber geteilt",
+  "endsOn": "Zugang bis {{date}}",
+  "copyLink": "Link kopieren",
+  "copied": "Kopiert",
+  "saved": {
+    "title": "In diesem Browser",
+    "ended": "Zugang beendet",
+    "open": "Öffnen",
+    "remove": "Entfernen",
+    "removeTitle": "Dieses Projekt entfernen?",
+    "removeBody": "Dieser Browser kann „{{name}}“ dann nicht mehr öffnen. Um zurückzukommen, brauchst du einen neuen Link vom Projektinhaber. Deine Übersetzungen bleiben im Projekt.",
+    "cancel": "Abbrechen"
+  },
+  "new": {
+    "languages": "Diese Sprachen kannst du bearbeiten: {{languages}}",
+    "oneBrowser": "Dieser Link funktioniert nur in einem einzigen Browser",
+    "oneBrowserBody": "Sobald du es hier öffnest, funktioniert der Link nirgendwo sonst mehr. Wenn du lieber in einem anderen Browser oder an einem anderen Computer arbeiten möchtest, öffne den Link dort.",
+    "passphrase": "Passwort festlegen",
+    "passphraseHint": "Mindestens 8 Zeichen. Du brauchst es, wenn du wiederkommst, und niemand kann es für dich nachsehen.",
+    "repeat": "Passwort wiederholen",
+    "accept": "Ich bin 18 Jahre oder älter und akzeptiere die <terms>Nutzungsbedingungen</terms>, die <privacy>Datenschutzerklärung</privacy> und die <cookies>Cookie-Richtlinie</cookies>.",
+    "open": "Projekt öffnen",
+    "opening": "Wird geöffnet…"
+  },
+  "passphrase": {
+    "title": "Passwort eingeben",
+    "goOn": "Du warst eine Weile weg. Gib dein Passwort ein, um weiterzumachen. Von deinen Eingaben ist nichts verloren gegangen.",
+    "label": "Passwort",
+    "forgot": "Passwort vergessen? Bitte den Projektinhaber um einen neuen Link."
+  },
+  "bar": {
+    "close": "Projekt schließen",
+    "toAccount": "Zurück zu meinem Konto"
+  },
+  "problem": {
+    "tooShort": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+    "notTheSame": "Die beiden Passwörter stimmen nicht überein.",
+    "accept": "Bitte die Richtlinien akzeptieren, um fortzufahren.",
+    "otherPassphrase": "Du hast diesen Link schon einmal geöffnet, mit einem anderen Passwort. Gib das frühere Passwort in beide Felder ein, um fortzufahren.",
+    "termsChanged": "Die Richtlinien haben sich gerade geändert. Bitte noch einmal lesen und akzeptieren.",
+    "wrongPassphrase_one": "Falsches Passwort. Noch {{count}} Versuch übrig.",
+    "wrongPassphrase_other": "Falsches Passwort. Noch {{count}} Versuche übrig.",
+    "tooMany": "Zu viele Versuche. Bitte ein paar Minuten warten und erneut versuchen.",
+    "unreachable": "NARN ist gerade nicht erreichbar. Bitte die Verbindung prüfen und erneut versuchen."
+  },
+  "message": {
+    "used": {
+      "title": "Dieser Link wird schon in einem anderen Browser verwendet",
+      "body": "Ein Zugangsschlüssel funktioniert nur in dem Browser, der ihn zuerst öffnet. Wenn du das warst, mach dort weiter. Wenn nicht, sag dem Projektinhaber Bescheid. Dann lässt sich der fremde Zugang beenden, und du kannst einen neuen Link bekommen."
+    },
+    "no-key": {
+      "title": "Dieser Browser kann das Projekt nicht öffnen",
+      "body": "Das kann nur der Browser, in dem der Link zuerst geöffnet wurde. Wenn es dieser hier war, hat er den Schlüssel inzwischen gelöscht. Das passiert in privaten Fenstern, nach dem Löschen der Browserdaten und in Safari nach einer Woche ohne Besuch. Bitte den Projektinhaber um einen neuen Link. Deine Übersetzungen sind noch im Projekt."
+    },
+    "link-expired": {
+      "title": "Dieser Link ist abgelaufen",
+      "body": "Ein Link muss innerhalb einer Woche geöffnet werden. Bitte den Projektinhaber um einen neuen."
+    },
+    "ended": {
+      "title": "Dieses Projekt wird nicht mehr mit dir geteilt",
+      "body": "Dein Zugang ist beendet. Deine Übersetzungen bleiben im Projekt. Wenn du weitermachen möchtest, bitte den Projektinhaber um einen neuen Link."
+    },
+    "invalid": {
+      "title": "NARN kennt diesen Zugangsschlüssel nicht",
+      "body": "Prüfe, ob du den ganzen Link kopiert hast, und öffne ihn noch einmal. Wenn das nicht hilft, bitte den Projektinhaber um einen neuen."
+    },
+    "invite-code": {
+      "title": "Das ist ein Einladungscode",
+      "body": "Einladungscodes sind für Personen mit einem NARN-Konto. Melde dich an und tritt dem Projekt dort bei."
+    },
+    "member": {
+      "title": "Du hast bereits Zugriff auf dieses Projekt",
+      "body": "Du kannst es mit deinem Konto öffnen. Der Link bleibt unbenutzt, jemand anderes kann ihn also noch öffnen."
+    },
+    "no-storage": {
+      "title": "Dieser Browser kann den Schlüssel nicht speichern",
+      "body": "Du könntest das Projekt nur ein einziges Mal öffnen und danach nie wieder. Das passiert in privaten Fenstern und wenn ein Browser keine Daten speichert. Öffne den Link in einem normalen Fenster oder in einem anderen Browser."
+    },
+    "phone": {
+      "title": "Öffne diesen Link am Computer",
+      "body": "Auf einem kleinen Bildschirm kannst du in NARN lesen, aber nicht übersetzen. Der Link funktioniert nur in einem einzigen Browser, also heb ihn für den Computer auf, an dem du arbeiten möchtest. Wenn das dieser Computer ist, mach das Fenster breiter."
+    },
+    "replaced": {
+      "title": "Für dieses Projekt gibt es einen neuen Link",
+      "body": "Der Projektinhaber hat ihn erstellt, und ohne ihn kann dieser Browser das Projekt nicht mehr öffnen. Öffne den neuen Link hier."
+    },
+    "locked": {
+      "title": "Dieser Zugangsschlüssel ist gesperrt",
+      "body": "Das Passwort wurde zu oft falsch eingegeben. Bitte den Projektinhaber um einen neuen Link. Deine Übersetzungen sind noch im Projekt."
+    },
+    "not-here": {
+      "title": "Geteilte Projekte gehören zur Webversion",
+      "body": "Dieses NARN läuft lokal auf einem Computer und hat keine geteilten Projekte. Öffne den Link im Browser genau so, wie du ihn bekommen hast."
+    }
+  },
+  "openWithAccount": "Mit meinem Konto öffnen"
+}

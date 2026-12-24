@@ -96,7 +96,11 @@
     "joinButton": "加入项目",
     "joining": "加入中…",
     "joinSuccess": "您已加入该项目。",
-    "refreshFailed": "已加入——但项目列表未能刷新；稍后就会显示出来。"
+    "refreshFailed": "已加入——但项目列表未能刷新；稍后就会显示出来。",
+    "accessKeyLine": "如果您收到的是链接或访问密钥，则不需要账户。",
+    "accessKeyLink": "打开共享项目",
+    "isAccessKey": "这是访问密钥，不是邀请码。它可以直接打开项目，因此无需加入。",
+    "openAccessKey": "打开项目"
   },
   "routing": {
     "scopeNote": "这些分发规则仅属于您，并适用于共享给您的每一个项目——它们在您自己的 AI 实例上运行。",

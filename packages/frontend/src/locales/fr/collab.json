@@ -96,7 +96,11 @@
     "joinButton": "Rejoindre le projet",
     "joining": "Adhésion…",
     "joinSuccess": "Vous avez rejoint le projet.",
-    "refreshFailed": "Projet rejoint — mais la liste des projets n'a pas pu s'actualiser ; elle apparaîtra sous peu."
+    "refreshFailed": "Projet rejoint — mais la liste des projets n'a pas pu s'actualiser ; elle apparaîtra sous peu.",
+    "accessKeyLine": "Vous avez reçu un lien ou une clé d’accès plutôt qu’un code ? Vous n’avez alors pas besoin de compte.",
+    "accessKeyLink": "Ouvrir un projet partagé",
+    "isAccessKey": "C’est une clé d’accès, pas un code d’invitation. Elle ouvre directement le projet, vous n’avez donc pas besoin de le rejoindre.",
+    "openAccessKey": "Ouvrir le projet"
   },
   "routing": {
     "scopeNote": "Ces règles de routage vous appartiennent en propre et s'appliquent à tous les projets partagés avec vous — elles s'exécutent sur vos propres instances d'IA.",

@@ -96,7 +96,11 @@
     "joinButton": "Entrar no projeto",
     "joining": "Entrando…",
     "joinSuccess": "Você entrou no projeto.",
-    "refreshFailed": "Você entrou — mas não foi possível atualizar a lista de projetos; ela vai aparecer em instantes."
+    "refreshFailed": "Você entrou — mas não foi possível atualizar a lista de projetos; ela vai aparecer em instantes.",
+    "accessKeyLine": "Recebeu um link ou uma chave de acesso em vez de um código? Nesse caso, você não precisa de uma conta.",
+    "accessKeyLink": "Abrir um projeto compartilhado",
+    "isAccessKey": "Isto é uma chave de acesso, não um código de convite. Ela abre o projeto diretamente, então não é preciso entrar como colaborador.",
+    "openAccessKey": "Abrir o projeto"
   },
   "routing": {
     "scopeNote": "Estas regras de roteamento são só suas e valem para todos os projetos compartilhados com você — elas rodam nas suas próprias instâncias de IA.",

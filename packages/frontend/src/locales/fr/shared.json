@@ -1,0 +1,107 @@
+{
+  "title": "Projets partagés",
+  "description": "Ouvrez un projet que quelqu’un partage avec vous. Vous n’avez pas besoin de compte pour cela.",
+  "linkLabel": "Lien ou clé d’accès",
+  "continue": "Continuer",
+  "checking": "Vérification du lien…",
+  "tryAgain": "Réessayer",
+  "allProjects": "Tous les projets partagés",
+  "signIn": "Se connecter à NARN",
+  "sharedBy": "Partagé par @{{owner}}",
+  "sharedByOwner": "Partagé par le propriétaire du projet",
+  "endsOn": "Accès jusqu’au {{date}}",
+  "copyLink": "Copier le lien",
+  "copied": "Copié",
+  "saved": {
+    "title": "Dans ce navigateur",
+    "ended": "Accès terminé",
+    "open": "Ouvrir",
+    "remove": "Retirer",
+    "removeTitle": "Retirer ce projet ?",
+    "removeBody": "Ce navigateur ne pourra plus ouvrir « {{name}} ». Pour y revenir, il vous faudrait demander un nouveau lien au propriétaire du projet. Vos traductions restent dans le projet.",
+    "cancel": "Annuler"
+  },
+  "new": {
+    "languages": "Langues que vous pouvez modifier : {{languages}}",
+    "oneBrowser": "Ce lien ne fonctionne que dans un seul navigateur",
+    "oneBrowserBody": "Dès que vous l’aurez ouvert ici, le lien ne fonctionnera plus nulle part ailleurs. Si vous préférez travailler dans un autre navigateur ou sur un autre ordinateur, ouvrez-y plutôt le lien.",
+    "passphrase": "Choisissez un mot de passe",
+    "passphraseHint": "Au moins 8 caractères. Vous en aurez besoin quand vous reviendrez, et personne ne pourra le retrouver pour vous.",
+    "repeat": "Répétez le mot de passe",
+    "accept": "J’ai 18 ans ou plus et j’accepte les <terms>Conditions d’utilisation</terms>, la <privacy>Politique de confidentialité</privacy> et la <cookies>Politique relative aux cookies</cookies>.",
+    "open": "Ouvrir le projet",
+    "opening": "Ouverture…"
+  },
+  "passphrase": {
+    "title": "Saisissez votre mot de passe",
+    "goOn": "Après un moment d’inactivité, votre mot de passe est de nouveau nécessaire pour continuer. Rien de ce que vous avez saisi n’est perdu.",
+    "label": "Mot de passe",
+    "forgot": "Vous l’avez oublié ? Demandez un nouveau lien au propriétaire du projet."
+  },
+  "bar": {
+    "close": "Fermer le projet",
+    "toAccount": "Retour à mon compte"
+  },
+  "problem": {
+    "tooShort": "Le mot de passe doit comporter au moins 8 caractères.",
+    "notTheSame": "Les deux mots de passe ne sont pas identiques.",
+    "accept": "Veuillez accepter les politiques pour continuer.",
+    "otherPassphrase": "Vous avez déjà ouvert ce lien, avec un autre mot de passe. Saisissez ce premier mot de passe dans les deux champs pour continuer.",
+    "termsChanged": "Les politiques viennent de changer. Veuillez les lire et les accepter à nouveau.",
+    "wrongPassphrase_one": "Mot de passe incorrect. Il reste {{count}} tentative.",
+    "wrongPassphrase_other": "Mot de passe incorrect. Il reste {{count}} tentatives.",
+    "tooMany": "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
+    "unreachable": "Impossible de joindre NARN pour le moment. Vérifiez votre connexion, puis réessayez."
+  },
+  "message": {
+    "used": {
+      "title": "Un autre navigateur utilise ce lien",
+      "body": "Une clé d’accès ne fonctionne que dans le premier navigateur qui l’ouvre. Si c’était vous, continuez dans ce navigateur-là. Sinon, prévenez le propriétaire du projet, qui peut mettre fin à cet accès et vous envoyer un nouveau lien."
+    },
+    "no-key": {
+      "title": "Ce navigateur ne peut pas ouvrir le projet",
+      "body": "Seul le navigateur qui a ouvert le lien en premier peut le faire. Si c’était celui-ci, il a supprimé la clé depuis. Cela arrive en navigation privée, après l’effacement des données du navigateur et, dans Safari, après une semaine sans visite. Demandez un nouveau lien au propriétaire du projet. Vos traductions sont toujours dans le projet."
+    },
+    "link-expired": {
+      "title": "Ce lien est trop ancien",
+      "body": "Un lien doit être ouvert dans un délai d’une semaine. Demandez-en un nouveau au propriétaire du projet."
+    },
+    "ended": {
+      "title": "Ce projet n’est plus partagé avec vous",
+      "body": "Votre accès a pris fin. Vos traductions restent dans le projet. Si vous voulez continuer, demandez un nouveau lien au propriétaire du projet."
+    },
+    "invalid": {
+      "title": "NARN ne reconnaît pas cette clé d’accès",
+      "body": "Vérifiez que vous avez copié le lien en entier, puis ouvrez-le à nouveau. Si cela ne suffit pas, demandez-en un nouveau au propriétaire du projet."
+    },
+    "invite-code": {
+      "title": "C’est un code d’invitation",
+      "body": "Les codes d’invitation sont destinés aux personnes qui ont un compte NARN. Connectez-vous, puis rejoignez le projet depuis votre compte."
+    },
+    "member": {
+      "title": "Vous avez déjà accès à ce projet",
+      "body": "Vous pouvez l’ouvrir avec votre compte. Le lien reste inutilisé, une autre personne peut donc encore l’ouvrir."
+    },
+    "no-storage": {
+      "title": "Ce navigateur ne peut pas conserver la clé",
+      "body": "Vous pourriez ouvrir le projet une fois, puis plus jamais. Cela arrive en navigation privée et quand un navigateur n’enregistre aucune donnée. Ouvrez le lien dans une fenêtre normale ou dans un autre navigateur."
+    },
+    "phone": {
+      "title": "Ouvrez ce lien sur un ordinateur",
+      "body": "Sur un petit écran, vous pouvez lire dans NARN, mais pas traduire. Le lien ne fonctionne que dans un seul navigateur, gardez-le donc pour l’ordinateur sur lequel vous voulez travailler. Si c’est celui-ci, élargissez la fenêtre."
+    },
+    "replaced": {
+      "title": "Il y a un nouveau lien pour ce projet",
+      "body": "Le propriétaire du projet en a créé un nouveau, et ce navigateur en a besoin pour ouvrir le projet. Ouvrez le nouveau lien ici."
+    },
+    "locked": {
+      "title": "Cette clé d’accès est verrouillée",
+      "body": "Un mot de passe incorrect a été saisi trop de fois. Demandez un nouveau lien au propriétaire du projet. Vos traductions sont toujours dans le projet."
+    },
+    "not-here": {
+      "title": "Les projets partagés font partie de la version web",
+      "body": "Vous utilisez la version locale de NARN, installée sur un ordinateur, qui ne les propose pas. Ouvrez le lien dans votre navigateur, exactement tel que vous l’avez reçu."
+    }
+  },
+  "openWithAccount": "Ouvrir avec mon compte"
+}

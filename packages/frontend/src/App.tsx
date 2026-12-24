@@ -4,6 +4,7 @@ import { useVaultStore } from './stores/vault-store.js';
 import { startSessionKeepalive } from './lib/session-keepalive.js';
 import { startLiveEntries } from './stores/live-entries.js';
 import { useUrlSync } from './hooks/use-url-sync.js';
+import { sharedKeyId } from './lib/shared-project.js';
 
 export default function App() {
   useUrlSync();
@@ -12,10 +13,11 @@ export default function App() {
   // mid-session. `cloudManaged` is server-derived (/api/vault/status) and false
   // in open-core — where /auth/refresh does not exist — so the keep-alive is
   // never started there. The scheduler funnels through the single-flight
-  // `refreshSession`, so it cannot race the reactive 401 refresh.
+  // `refreshSession`, so it cannot race the reactive 401 refresh. A shared
+  // project has a session of its own and leaves the account's alone.
   const cloudManaged = useVaultStore((s) => s.cloudManaged);
   useEffect(() => {
-    if (!cloudManaged) return;
+    if (!cloudManaged || sharedKeyId) return;
     return startSessionKeepalive();
   }, [cloudManaged]);
 

@@ -5,6 +5,7 @@ import { apiRequest } from '../hooks/use-api.js';
 import { isSameData } from '../lib/same-data.js';
 import { runAction } from './store-helpers.js';
 import { CollabApiError, getNickname, listSharedProjects } from '../lib/collab-api.js';
+import { scoped, sharedKeyId } from '../lib/shared-project.js';
 
 /**
  * A project's collaboration access for the CURRENT user. Mirrors the
@@ -174,7 +175,10 @@ export const useProjectStore = create<ProjectStore>()(
               // client active id, so Back/Forward navigation (which sets the
               // active id client-side) isn't snapped back to a stale project by a
               // refetch re-imposing the server's value.
-              activeProjectId: s.activeProjectId ?? data.activeId,
+              // A shared project is the only one there is.
+              activeProjectId: sharedKeyId
+                ? (data.projects[0]?.id ?? null)
+                : (s.activeProjectId ?? data.activeId),
               access: data.access ?? {},
               selfUserId: data.selfUserId ?? null,
             }));
@@ -323,7 +327,7 @@ export const useProjectStore = create<ProjectStore>()(
       },
     }),
     {
-      name: 'translator-project-store',
+      name: scoped('translator-project-store'),
       partialize: (s) => ({ activeProjectId: s.activeProjectId }),
     },
   ),

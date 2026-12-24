@@ -96,7 +96,11 @@
     "joinButton": "Join project",
     "joining": "Joining…",
     "joinSuccess": "You've joined the project.",
-    "refreshFailed": "Joined — but the project list couldn't refresh; it will appear shortly."
+    "refreshFailed": "Joined — but the project list couldn't refresh; it will appear shortly.",
+    "accessKeyLine": "Did you get a link or an access key instead? You don't need an account for it.",
+    "accessKeyLink": "Open a shared project",
+    "isAccessKey": "This is an access key, not an invite code. It opens the project directly, so you don't need to join.",
+    "openAccessKey": "Open the project"
   },
   "routing": {
     "scopeNote": "These routing rules are yours alone and apply to every project shared with you — they run on your own AI instances.",

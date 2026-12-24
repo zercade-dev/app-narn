@@ -13,6 +13,8 @@
  * defined in exactly one place.
  */
 
+import { sharedSessionIsBack } from '../stores/shared-project-store.js';
+
 /**
  * Thrown by every `collab-api` call on a non-2xx response. `code` is the
  * server's `error` field (snake_case, e.g. `'nickname_taken'`), or
@@ -52,7 +54,7 @@ export interface InviteRecord {
  * endpoints always get real JSON from the routes they call, so this only
  * matters on the error path in practice.
  */
-async function collabFetch<T>(path: string, init?: RequestInit): Promise<T> {
+async function collabFetch<T>(path: string, init?: RequestInit, isRepeated = false): Promise<T> {
   const headers: Record<string, string> = {};
   if (init?.body !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -82,6 +84,10 @@ async function collabFetch<T>(path: string, init?: RequestInit): Promise<T> {
       typeof (body as { error?: unknown }).error === 'string'
         ? (body as { error: string }).error
         : 'unknown_error';
+    // The page of the shared project asks for the passphrase meanwhile.
+    if (code === 'share-session-ended' && !isRepeated && (await sharedSessionIsBack())) {
+      return collabFetch<T>(path, init, true);
+    }
     throw new CollabApiError(code, response.status);
   }
 

@@ -12,3 +12,4 @@ A few fixes for imports, reviews, runs and backups.
 - After you open another project, Manual review, Source AI review and Config no longer show anything of the previous one.
 - Holding down a key in Manual review or Compare no longer approves one translation after the other.
 - Routing now offers the source labels of your project also when you open or reload that page directly.
+- When the connection drops for a moment, the web version no longer sends you to the sign-in page.

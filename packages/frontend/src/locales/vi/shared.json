@@ -1,0 +1,106 @@
+{
+  "title": "Dự án được chia sẻ",
+  "description": "Mở dự án mà người khác chia sẻ với bạn, không cần tài khoản.",
+  "linkLabel": "Liên kết hoặc khóa truy cập",
+  "continue": "Tiếp tục",
+  "checking": "Đang kiểm tra liên kết…",
+  "tryAgain": "Thử lại",
+  "allProjects": "Mọi dự án được chia sẻ",
+  "signIn": "Đăng nhập vào NARN",
+  "sharedBy": "Do @{{owner}} chia sẻ",
+  "sharedByOwner": "Do chủ dự án chia sẻ",
+  "endsOn": "Truy cập được cho đến {{date}}",
+  "copyLink": "Chép liên kết",
+  "copied": "Đã chép",
+  "saved": {
+    "title": "Trong trình duyệt này",
+    "ended": "Quyền truy cập đã kết thúc",
+    "open": "Mở",
+    "remove": "Gỡ",
+    "removeTitle": "Gỡ dự án này?",
+    "removeBody": "Trình duyệt này sẽ không mở được “{{name}}” nữa. Muốn quay lại, bạn sẽ cần liên kết mới từ chủ dự án. Các bản dịch của bạn vẫn được giữ trong dự án.",
+    "cancel": "Hủy"
+  },
+  "new": {
+    "languages": "Bạn được phép sửa: {{languages}}",
+    "oneBrowser": "Liên kết này chỉ dùng được trong một trình duyệt duy nhất",
+    "oneBrowserBody": "Sau khi bạn mở dự án ở đây, liên kết sẽ không dùng được ở nơi nào khác. Nếu bạn muốn làm việc trong trình duyệt khác hoặc trên máy tính khác, hãy mở liên kết ở đó.",
+    "passphrase": "Đặt mật khẩu",
+    "passphraseHint": "Ít nhất 8 ký tự. Bạn sẽ cần mật khẩu này khi quay lại, và không ai có thể tra lại giúp bạn.",
+    "repeat": "Nhập lại mật khẩu",
+    "accept": "Tôi từ 18 tuổi trở lên và đồng ý với <terms>Điều khoản dịch vụ</terms>, <privacy>Chính sách quyền riêng tư</privacy> và <cookies>Chính sách cookie</cookies>.",
+    "open": "Mở dự án",
+    "opening": "Đang mở…"
+  },
+  "passphrase": {
+    "title": "Nhập mật khẩu của bạn",
+    "goOn": "Bạn đã rời đi một lúc. Hãy nhập mật khẩu để tiếp tục. Những gì bạn đã gõ vẫn còn nguyên.",
+    "label": "Mật khẩu",
+    "forgot": "Quên mật khẩu? Hãy nhờ chủ dự án gửi liên kết mới."
+  },
+  "bar": {
+    "close": "Đóng dự án",
+    "toAccount": "Quay lại tài khoản của tôi"
+  },
+  "problem": {
+    "tooShort": "Mật khẩu phải có ít nhất 8 ký tự.",
+    "notTheSame": "Hai mật khẩu vừa nhập không khớp nhau.",
+    "accept": "Hãy đồng ý với các chính sách để tiếp tục.",
+    "otherPassphrase": "Bạn đã mở liên kết này trước đây bằng một mật khẩu khác. Hãy nhập mật khẩu đó vào cả hai ô để tiếp tục.",
+    "termsChanged": "Các chính sách vừa thay đổi. Hãy đọc và đồng ý lại.",
+    "wrongPassphrase_other": "Mật khẩu không đúng. Còn {{count}} lần thử.",
+    "tooMany": "Quá nhiều lần thử. Hãy chờ vài phút rồi thử lại.",
+    "unreachable": "Hiện không kết nối được với NARN. Hãy kiểm tra kết nối rồi thử lại."
+  },
+  "message": {
+    "used": {
+      "title": "Một trình duyệt khác đang dùng liên kết này",
+      "body": "Khóa truy cập chỉ dùng được trong trình duyệt đầu tiên mở nó. Nếu chính bạn đã mở, hãy tiếp tục trong trình duyệt đó. Nếu không, hãy báo cho chủ dự án. Họ có thể kết thúc quyền truy cập đó và gửi cho bạn liên kết mới."
+    },
+    "no-key": {
+      "title": "Trình duyệt này không mở được dự án",
+      "body": "Liên kết của bạn chỉ dùng được trong trình duyệt đầu tiên mở nó. Nếu đó chính là trình duyệt này thì nó đã xóa mất khóa. Điều này xảy ra trong cửa sổ ẩn danh, sau khi xóa dữ liệu trình duyệt, và trong Safari khi bạn không truy cập suốt một tuần. Hãy nhờ chủ dự án gửi liên kết mới. Các bản dịch của bạn vẫn còn trong dự án."
+    },
+    "link-expired": {
+      "title": "Liên kết này đã quá cũ",
+      "body": "Liên kết phải được mở trong vòng một tuần. Hãy nhờ chủ dự án gửi liên kết mới."
+    },
+    "ended": {
+      "title": "Dự án này không còn được chia sẻ với bạn",
+      "body": "Quyền truy cập của bạn đã kết thúc. Các bản dịch của bạn vẫn được giữ trong dự án. Nếu muốn tiếp tục, hãy nhờ chủ dự án gửi liên kết mới."
+    },
+    "invalid": {
+      "title": "NARN không nhận ra khóa truy cập này",
+      "body": "Hãy kiểm tra xem bạn đã chép đủ cả liên kết chưa, rồi mở lại. Nếu vẫn không được, hãy nhờ chủ dự án gửi liên kết mới."
+    },
+    "invite-code": {
+      "title": "Đây là mã mời",
+      "body": "Mã mời dành cho người có tài khoản NARN. Hãy đăng nhập rồi tham gia dự án ở đó."
+    },
+    "member": {
+      "title": "Bạn đã có quyền truy cập dự án này",
+      "body": "Bạn có thể mở dự án bằng tài khoản của mình. Liên kết vẫn chưa được dùng, nên người khác vẫn có thể mở nó."
+    },
+    "no-storage": {
+      "title": "Trình duyệt này không giữ được khóa",
+      "body": "Bạn sẽ chỉ mở được dự án một lần duy nhất, sau đó không mở lại được nữa. Điều này xảy ra trong cửa sổ ẩn danh và khi trình duyệt không lưu dữ liệu nào. Hãy mở liên kết trong cửa sổ bình thường hoặc trong trình duyệt khác."
+    },
+    "phone": {
+      "title": "Hãy mở liên kết này trên máy tính",
+      "body": "Trên màn hình nhỏ, bạn có thể đọc trong NARN nhưng không dịch được. Liên kết chỉ dùng được trong một trình duyệt duy nhất, nên hãy để dành nó cho máy tính mà bạn muốn dùng để làm việc. Nếu đây chính là máy tính đó, hãy mở rộng cửa sổ."
+    },
+    "replaced": {
+      "title": "Dự án này đã có liên kết mới",
+      "body": "Chủ dự án đã tạo một liên kết mới. Không có liên kết đó, trình duyệt này không mở được dự án. Hãy mở liên kết mới ở đây."
+    },
+    "locked": {
+      "title": "Quyền truy cập này đã bị khóa",
+      "body": "Mật khẩu đã bị nhập sai quá nhiều lần. Hãy nhờ chủ dự án gửi liên kết mới. Các bản dịch của bạn vẫn còn trong dự án."
+    },
+    "not-here": {
+      "title": "Dự án được chia sẻ chỉ có ở phiên bản web",
+      "body": "Bạn đang dùng phiên bản cục bộ của NARN, phiên bản này không có các dự án được chia sẻ. Hãy mở liên kết trong trình duyệt đúng như khi bạn nhận được."
+    }
+  },
+  "openWithAccount": "Mở bằng tài khoản của tôi"
+}

@@ -5,6 +5,7 @@
  * allows. Tab access rules stay in `tab-gating.ts` — this narrows them.
  */
 import { useMemo } from 'react';
+import { sharedKeyId } from './shared-project.js';
 import { availableTabs } from './tab-gating.js';
 import { goTo, useModeGate, type NavTarget } from '../stores/mode-gate-store.js';
 import { useUiSettings, type UiMode } from '../stores/ui-settings-store.js';
@@ -17,6 +18,13 @@ export type { NavTarget };
 
 export const SIMPLE_TABS: readonly Tab[] = ['config', 'data', 'strings', 'runs', 'backup'];
 export const SIMPLE_HIDDEN_VIEWS: readonly ShellView[] = ['global-config', 'translation-memory'];
+/** About an account or all of its projects. Somebody with an access key has neither. */
+const NOT_IN_SHARED_PROJECTS: readonly ShellView[] = [
+  'translation-memory',
+  'account',
+  'join-project',
+  'welcome',
+];
 
 export function visibleTabs(
   access: ProjectAccessInfo,
@@ -36,6 +44,7 @@ export function firstVisibleTab(
 }
 
 export function isViewVisible(view: ShellView, mode: UiMode): boolean {
+  if (sharedKeyId !== null && NOT_IN_SHARED_PROJECTS.includes(view)) return false;
   return mode !== 'simple' || !SIMPLE_HIDDEN_VIEWS.includes(view);
 }
 
