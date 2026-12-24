@@ -87,6 +87,7 @@
     "addContext": "+ Çevirmen bağlamı",
     "editContext": "Çevirmen bağlamını düzenle",
     "contextPlaceholder": "Çevirmen bağlamı ekleyin (kaydetmek için Enter, yeni satır için Shift+Enter, iptal için Esc)…",
+    "contextLabel": "Çevirmen bağlamı:",
     "addTone": "+ Ton",
     "editTone": "Tonu düzenle",
     "tonePlaceholder": "Ton ekleyin (kaydetmek için Enter, yeni satır için Shift+Enter, iptal için Esc)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Girdiyi yok say",
     "unignoreAction": "Girdiyi yeniden dahil et",
     "new": "Yeni",
-    "newTooltip": "En son CSV içe aktarmasıyla eklendi — “Yeni işaretlerini temizle” ile kaldırın"
+    "newTooltip": "En son CSV içe aktarmasıyla eklendi — “Yeni işaretlerini temizle” ile kaldırın",
+    "newTooltipShort": "En son CSV içe aktarmasıyla eklendi"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} satır seçildi",
@@ -252,6 +254,7 @@
     "presortFailed": "Girdiler sıralanamadı"
   },
   "contextMenu": {
+    "categories": "Kategoriler",
     "editCategories": "Kategorileri düzenle",
     "editCategoriesDescription": "Bu girdi için kategori ekleyin veya kaldırın.",
     "noCategories": "Henüz kategori yok.",

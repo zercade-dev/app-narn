@@ -6,6 +6,7 @@
     "emptyTitle": "Henüz çeviri incelemesi yok",
     "emptyHintRun": "“Son çalıştırmayı incele”, en son tamamlanan çeviri çalıştırmasını ({{date}}) değerlendirir.",
     "emptyHintNoRun": "Bir çeviri çalıştırmasını tamamlayın veya projedeki çevrilmiş her girdiyi incelemek için “Tüm çevirileri incele” düğmesine tıklayın.",
+    "emptyHintNoRunCollaborator": "Önce bir şeyler çevirin, ardından bir yapay zekâya kontrol ettirmek için “Son çalıştırmayı incele” düğmesine tıklayın.",
     "reviewAll": "Tüm çevirileri incele",
     "runReview": "Son çalıştırmayı incele",
     "runReviewNoRun": "Henüz incelenecek tamamlanmış çeviri çalıştırması yok.",

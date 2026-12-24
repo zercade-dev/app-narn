@@ -4,7 +4,7 @@ import { getSourceLabel, type GlossarySummary } from '@zercade-dev/narn-shared';
 import { toast } from '@/lib/toast';
 import { cn, errorMessage } from '@/lib/utils';
 import { useStringStore } from '../../stores/string-store.js';
-import { useProjectStore } from '../../stores/project-store.js';
+import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { apiRequest } from '../../hooks/use-api.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
 import { servedBelowTier } from '../../lib/filter-entries.js';
@@ -50,6 +50,8 @@ export function StringTableFilters() {
   const entries = useStringStore((s) => s.entries);
   const bulkUpdate = useStringStore((s) => s.bulkUpdate);
   const activeProjectId = useProjectStore((s) => s.activeProjectId);
+  const access = useProjectStore((s) => accessFor(s, activeProjectId));
+  const isCollaborator = access.role === 'collaborator';
 
   // Every entry currently flagged new by the last CSV import, regardless of
   // the active filters — the "Clear new flags" action below dismisses ALL of
@@ -546,7 +548,8 @@ export function StringTableFilters() {
                   )}
                 </label>
               )}
-              {showExtraStatus && flaggedNewIds.length > 0 && (
+              {/* The server lets only the owner clear the flags. */}
+              {!isCollaborator && showExtraStatus && flaggedNewIds.length > 0 && (
                 <button
                   type="button"
                   className="mt-0.5 w-full text-left text-[11px] text-primary hover:underline px-1 cursor-pointer"

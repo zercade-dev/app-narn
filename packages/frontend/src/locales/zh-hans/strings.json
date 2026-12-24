@@ -87,6 +87,7 @@
     "addContext": "+ 上下文",
     "editContext": "编辑译者上下文",
     "contextPlaceholder": "添加译者上下文（Enter 保存，Shift+Enter 换行，Esc 取消）…",
+    "contextLabel": "上下文：",
     "addTone": "+ 语气",
     "editTone": "编辑语气",
     "tonePlaceholder": "添加语气（Enter 保存，Shift+Enter 换行，Esc 取消）…",
@@ -199,7 +200,8 @@
     "ignoreAction": "忽略条目",
     "unignoreAction": "取消忽略条目",
     "new": "新增",
-    "newTooltip": "由最近一次 CSV 导入添加——可通过“清除新增标记”消除"
+    "newTooltip": "由最近一次 CSV 导入添加——可通过“清除新增标记”消除",
+    "newTooltipShort": "由最近一次 CSV 导入添加"
   },
   "bulk": {
     "rowsSelected_other": "已选 {{count}} 行",
@@ -247,6 +249,7 @@
     "presortFailed": "无法排序条目"
   },
   "contextMenu": {
+    "categories": "类别",
     "editCategories": "编辑类别",
     "editCategoriesDescription": "为此条目添加或移除类别。",
     "noCategories": "暂无类别。",

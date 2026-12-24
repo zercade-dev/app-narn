@@ -87,6 +87,7 @@
     "addContext": "+ Context",
     "editContext": "Edit translator context",
     "contextPlaceholder": "Add translator context (Enter to save, Shift+Enter for a new line, Esc to cancel)…",
+    "contextLabel": "Context:",
     "addTone": "+ Tone",
     "editTone": "Edit tone",
     "tonePlaceholder": "Add tone (Enter to save, Shift+Enter for a new line, Esc to cancel)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Ignore entry",
     "unignoreAction": "Unignore entry",
     "new": "New",
-    "newTooltip": "Added by the most recent CSV import — dismiss via \"Clear new flags\""
+    "newTooltip": "Added by the most recent CSV import — dismiss via \"Clear new flags\"",
+    "newTooltipShort": "Added by the most recent CSV import"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} row selected",
@@ -252,6 +254,7 @@
     "presortFailed": "Could not sort entries"
   },
   "contextMenu": {
+    "categories": "Categories",
     "editCategories": "Edit categories",
     "editCategoriesDescription": "Add or remove categories for this entry.",
     "noCategories": "No categories yet.",

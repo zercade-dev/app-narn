@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ContextEditor } from '../comparison/ContextEditor.js';
+import { ReadOnlyNote } from '../comparison/ReadOnlyNote.js';
 import { ReviewProgressCard } from './ReviewProgressCard.js';
 import {
   DiffLegend,
@@ -81,6 +82,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
   // retranslate all write), so the per-language queue selector itself is
   // scoped rather than any one action.
   const access = useProjectStore((s) => accessFor(s, projectId));
+  const isCollaborator = access.role === 'collaborator';
 
   const [retranslateRun, setRetranslateRun] = useState<{
     runId: string;
@@ -757,7 +759,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
       data-testid="review-tab"
     >
       {noRouteDialog}
-      {access.role === 'collaborator' && (
+      {isCollaborator && (
         <div className="text-xs text-muted-foreground" data-testid="review-collab-hint">
           {t('collab:locks.reviewLanguagesScoped')}
         </div>
@@ -983,14 +985,23 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
               >
                 {current.entry.sourceText}
               </p>
-              {/* Editable translator context for this entry (persisted). */}
-              <ContextEditor
-                key={current.entry.id}
-                entryId={current.entry.id}
-                initialValue={current.entry.context ?? ''}
-                onSave={handleSaveContext}
-                testIdPrefix="review-context"
-              />
+              {/* Translator context for this entry; only the owner may change it. */}
+              {isCollaborator ? (
+                <ReadOnlyNote
+                  key={current.entry.id}
+                  label={t('strings:compare.contextLabel')}
+                  text={current.entry.context ?? ''}
+                  testId={`review-context-note-${current.entry.id}`}
+                />
+              ) : (
+                <ContextEditor
+                  key={current.entry.id}
+                  entryId={current.entry.id}
+                  initialValue={current.entry.context ?? ''}
+                  onSave={handleSaveContext}
+                  testIdPrefix="review-context"
+                />
+              )}
             </section>
 
             {/* Current translation (or inline editor) */}
@@ -1210,19 +1221,23 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
               <RefreshCw className={cn('size-4', retranslateRun && 'animate-spin')} aria-hidden />
               {t('retranslate')}
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => void handleBackTranslate()}
-              disabled={backTranslating || !sourceLanguage || !current.record.text}
-              data-testid="review-back-translate"
-            >
-              <ArrowLeftRight
-                className={cn('size-4', backTranslating && 'animate-pulse')}
-                aria-hidden
-              />
-              {t('backTranslate')}
-            </Button>
+            {/* The AI answers in the source language here, and a collaborator may
+                only have it write their own languages. */}
+            {!isCollaborator && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void handleBackTranslate()}
+                disabled={backTranslating || !sourceLanguage || !current.record.text}
+                data-testid="review-back-translate"
+              >
+                <ArrowLeftRight
+                  className={cn('size-4', backTranslating && 'animate-pulse')}
+                  aria-hidden
+                />
+                {t('backTranslate')}
+              </Button>
+            )}
           </div>
         </ReviewCardShell>
       )}

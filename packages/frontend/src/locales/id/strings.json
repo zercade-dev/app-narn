@@ -87,6 +87,7 @@
     "addContext": "+ Konteks",
     "editContext": "Sunting konteks penerjemah",
     "contextPlaceholder": "Tambahkan konteks penerjemah (Enter untuk menyimpan, Shift+Enter untuk baris baru, Esc untuk membatalkan)…",
+    "contextLabel": "Konteks:",
     "addTone": "+ Nada",
     "editTone": "Sunting nada",
     "tonePlaceholder": "Tambahkan nada (Enter untuk menyimpan, Shift+Enter untuk baris baru, Esc untuk membatalkan)…",
@@ -199,7 +200,8 @@
     "ignoreAction": "Abaikan entri",
     "unignoreAction": "Jangan abaikan entri",
     "new": "Baru",
-    "newTooltip": "Ditambahkan oleh impor CSV terakhir — hilangkan lewat “Hapus tanda baru”"
+    "newTooltip": "Ditambahkan oleh impor CSV terakhir — hilangkan lewat “Hapus tanda baru”",
+    "newTooltipShort": "Ditambahkan oleh impor CSV terakhir"
   },
   "bulk": {
     "rowsSelected_other": "{{count}} baris dipilih",
@@ -247,6 +249,7 @@
     "presortFailed": "Tidak bisa mengurutkan entri"
   },
   "contextMenu": {
+    "categories": "Kategori",
     "editCategories": "Sunting kategori",
     "editCategoriesDescription": "Tambah atau hapus kategori untuk entri ini.",
     "noCategories": "Belum ada kategori.",

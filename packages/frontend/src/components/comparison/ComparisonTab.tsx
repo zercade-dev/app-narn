@@ -79,6 +79,7 @@ export function ComparisonTab({
   // Reference columns stay choosable across every active language (read-any);
   // only the write-target select is scoped.
   const access = useProjectStore((s) => accessFor(s, projectId));
+  const isCollaborator = access.role === 'collaborator';
   const loadedProjectId = useStringStore((s) => s.loadedProjectId);
   const entries = useStringStore((s) => (s.loadedProjectId === projectId ? s.entries : NO_ENTRIES));
   const updateEntry = useStringStore((s) => s.updateEntry);
@@ -1018,7 +1019,7 @@ export function ComparisonTab({
   return (
     <div className="flex flex-col h-full overflow-hidden" data-testid="comparison-tab">
       {noRouteDialog}
-      {access.role === 'collaborator' && (
+      {isCollaborator && (
         <div
           className="px-3 py-1.5 text-xs text-muted-foreground border-b border-border shrink-0"
           data-testid="comparison-collab-hint"
@@ -1075,6 +1076,7 @@ export function ComparisonTab({
       />
 
       <ComparisonGrid
+        isCollaborator={isCollaborator}
         colTemplate={colTemplate}
         gridMinWidth={gridMinWidth}
         sourceLanguage={sourceLanguage}

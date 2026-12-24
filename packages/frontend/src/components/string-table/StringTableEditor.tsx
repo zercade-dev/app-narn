@@ -37,6 +37,7 @@ export function StringTableEditor({
   const { t } = useTranslation('strings');
   const activeProjectId = useProjectStore((s) => s.activeProjectId);
   const access = useProjectStore((s) => accessFor(s, activeProjectId));
+  const isCollaborator = access.role === 'collaborator';
   const entries = useStringStore((s) => s.entries);
   const updateEntry = useStringStore((s) => s.updateEntry);
   const deleteEntry = useStringStore((s) => s.deleteEntry);
@@ -201,57 +202,65 @@ export function StringTableEditor({
           className="-m-1 max-h-40 overflow-y-auto p-1"
         />
       )}
-      <div className="flex gap-2 justify-between">
-        <div className="flex gap-2 items-center">
-          {confirmDelete ? (
-            <>
-              <span className="text-xs text-destructive">{t('editor.deleteConfirm')}</span>
+      <div className="flex gap-2">
+        {/* The server lets only the owner delete an entry or ignore its overflow. */}
+        {isCollaborator && entry.ignoreOverflow && (
+          <span className="self-center text-xs text-muted-foreground">
+            {t('editor.overflowIgnored')}
+          </span>
+        )}
+        {!isCollaborator && (
+          <div className="flex gap-2 items-center">
+            {confirmDelete ? (
+              <>
+                <span className="text-xs text-destructive">{t('editor.deleteConfirm')}</span>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  data-testid="string-table-delete-confirm-btn"
+                  onClick={handleDelete}
+                >
+                  {t('editor.deleteConfirmYes')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  data-testid="string-table-delete-cancel-btn"
+                  onClick={() => setConfirmDelete(false)}
+                >
+                  {t('editor.cancel')}
+                </Button>
+              </>
+            ) : (
               <Button
                 type="button"
-                variant="destructive"
+                variant="ghost"
                 size="sm"
-                data-testid="string-table-delete-confirm-btn"
-                onClick={handleDelete}
+                className="text-destructive hover:text-destructive"
+                data-testid="string-table-delete-btn"
+                onClick={() => setConfirmDelete(true)}
               >
-                {t('editor.deleteConfirmYes')}
+                <Trash2 className="w-3 h-3 mr-1" />
+                {t('editor.delete')}
               </Button>
+            )}
+            {(hasOverflow || entry.ignoreOverflow) && (
               <Button
                 type="button"
-                variant="outline"
+                variant={entry.ignoreOverflow ? 'secondary' : 'ghost'}
                 size="sm"
-                data-testid="string-table-delete-cancel-btn"
-                onClick={() => setConfirmDelete(false)}
+                className={entry.ignoreOverflow ? 'text-muted-foreground' : 'text-status-warn'}
+                data-testid="string-table-ignore-overflow-btn"
+                onClick={handleToggleIgnoreOverflow}
               >
-                {t('editor.cancel')}
+                {entry.ignoreOverflow ? t('editor.overflowIgnored') : t('editor.ignoreOverflow')}
               </Button>
-            </>
-          ) : (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-destructive hover:text-destructive"
-              data-testid="string-table-delete-btn"
-              onClick={() => setConfirmDelete(true)}
-            >
-              <Trash2 className="w-3 h-3 mr-1" />
-              {t('editor.delete')}
-            </Button>
-          )}
-          {(hasOverflow || entry.ignoreOverflow) && (
-            <Button
-              type="button"
-              variant={entry.ignoreOverflow ? 'secondary' : 'ghost'}
-              size="sm"
-              className={entry.ignoreOverflow ? 'text-muted-foreground' : 'text-status-warn'}
-              data-testid="string-table-ignore-overflow-btn"
-              onClick={handleToggleIgnoreOverflow}
-            >
-              {entry.ignoreOverflow ? t('editor.overflowIgnored') : t('editor.ignoreOverflow')}
-            </Button>
-          )}
-        </div>
-        <div className="flex gap-2 justify-end">
+            )}
+          </div>
+        )}
+        <div className="ml-auto flex gap-2">
           <Button
             type="button"
             variant="outline"

@@ -87,6 +87,7 @@
     "addContext": "+ Kontext",
     "editContext": "Übersetzerkontext bearbeiten",
     "contextPlaceholder": "Übersetzerkontext hinzufügen (Enter zum Speichern, Umschalt+Enter für eine neue Zeile, Esc zum Abbrechen)…",
+    "contextLabel": "Kontext:",
     "addTone": "+ Tonfall",
     "editTone": "Tonfall bearbeiten",
     "tonePlaceholder": "Tonfall hinzufügen (Enter zum Speichern, Umschalt+Enter für eine neue Zeile, Esc zum Abbrechen)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Eintrag ignorieren",
     "unignoreAction": "Eintrag nicht mehr ignorieren",
     "new": "Neu",
-    "newTooltip": "Vom letzten CSV-Import hinzugefügt — über „Neu-Markierungen entfernen“ ausblenden"
+    "newTooltip": "Vom letzten CSV-Import hinzugefügt — über „Neu-Markierungen entfernen“ ausblenden",
+    "newTooltipShort": "Vom letzten CSV-Import hinzugefügt"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} Zeile ausgewählt",
@@ -252,6 +254,7 @@
     "presortFailed": "Einträge konnten nicht sortiert werden"
   },
   "contextMenu": {
+    "categories": "Kategorien",
     "editCategories": "Kategorien bearbeiten",
     "editCategoriesDescription": "Kategorien für diesen Eintrag hinzufügen oder entfernen.",
     "noCategories": "Noch keine Kategorien.",

@@ -87,6 +87,7 @@
     "addContext": "+ บริบท",
     "editContext": "แก้ไขบริบทสำหรับผู้แปล",
     "contextPlaceholder": "เพิ่มบริบทสำหรับผู้แปล (Enter เพื่อบันทึก, Shift+Enter เพื่อขึ้นบรรทัดใหม่, Esc เพื่อยกเลิก)…",
+    "contextLabel": "บริบท:",
     "addTone": "+ น้ำเสียง",
     "editTone": "แก้ไขน้ำเสียง",
     "tonePlaceholder": "เพิ่มน้ำเสียง (Enter เพื่อบันทึก, Shift+Enter เพื่อขึ้นบรรทัดใหม่, Esc เพื่อยกเลิก)…",
@@ -199,7 +200,8 @@
     "ignoreAction": "ละเว้นรายการ",
     "unignoreAction": "เลิกละเว้นรายการ",
     "new": "ใหม่",
-    "newTooltip": "เพิ่มเข้ามาจากการนำเข้า CSV ครั้งล่าสุด — ปิดได้ด้วย \"ล้างเครื่องหมายใหม่\""
+    "newTooltip": "เพิ่มเข้ามาจากการนำเข้า CSV ครั้งล่าสุด — ปิดได้ด้วย \"ล้างเครื่องหมายใหม่\"",
+    "newTooltipShort": "เพิ่มเข้ามาจากการนำเข้า CSV ครั้งล่าสุด"
   },
   "bulk": {
     "rowsSelected_other": "เลือกแล้ว {{count}} แถว",
@@ -247,6 +249,7 @@
     "presortFailed": "จัดเรียงรายการไม่สำเร็จ"
   },
   "contextMenu": {
+    "categories": "หมวดหมู่",
     "editCategories": "แก้ไขหมวดหมู่",
     "editCategoriesDescription": "เพิ่มหรือลบหมวดหมู่ของรายการนี้",
     "noCategories": "ยังไม่มีหมวดหมู่",

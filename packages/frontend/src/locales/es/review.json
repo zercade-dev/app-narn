@@ -6,6 +6,7 @@
     "emptyTitle": "Aún no hay revisión de la traducción",
     "emptyHintRun": "«Revisar la última ejecución» evaluará la última ejecución de traducción completada ({{date}}).",
     "emptyHintNoRun": "Completa una ejecución de traducción, o haz clic en «Revisar todas las traducciones» para revisar todas las entradas traducidas del proyecto.",
+    "emptyHintNoRunCollaborator": "Traduce algo primero y luego haz clic en «Revisar la última ejecución» para que una IA lo revise.",
     "reviewAll": "Revisar todas las traducciones",
     "runReview": "Revisar la última ejecución",
     "runReviewNoRun": "Aún no hay ninguna ejecución de traducción completada para revisar.",

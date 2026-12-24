@@ -59,6 +59,9 @@ export function StringTableContextMenu({
   // read view and loses only the controls that write.
   const access = useProjectStore((s) => accessFor(s, projectId));
   const isCollaborator = access.role === 'collaborator';
+  const categoriesTitle = t(
+    isCollaborator ? 'contextMenu.categories' : 'contextMenu.editCategories',
+  );
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [glossariesOpen, setGlossariesOpen] = useState(false);
   const [newCategory, setNewCategory] = useState('');
@@ -163,7 +166,7 @@ export function StringTableContextMenu({
         <ContextMenuContent>
           <ContextMenuItem onClick={() => setCategoriesOpen(true)}>
             <Tag className="mr-2 h-3.5 w-3.5" />
-            {t('contextMenu.editCategories')}
+            {categoriesTitle}
           </ContextMenuItem>
           <ContextMenuSeparator />
           <ContextMenuItem onClick={() => void handleOpenGlossaries()}>
@@ -198,8 +201,10 @@ export function StringTableContextMenu({
       <Sheet open={categoriesOpen} onOpenChange={setCategoriesOpen}>
         <SheetContent side="right">
           <SheetHeader>
-            <SheetTitle>{t('contextMenu.editCategories')}</SheetTitle>
-            <SheetDescription>{t('contextMenu.editCategoriesDescription')}</SheetDescription>
+            <SheetTitle>{categoriesTitle}</SheetTitle>
+            {!isCollaborator && (
+              <SheetDescription>{t('contextMenu.editCategoriesDescription')}</SheetDescription>
+            )}
           </SheetHeader>
           <div className="flex flex-col gap-3 p-4">
             <div className="flex flex-wrap gap-1.5">
@@ -266,7 +271,9 @@ export function StringTableContextMenu({
         <SheetContent side="right">
           <SheetHeader>
             <SheetTitle>{t('contextMenu.enabledGlossaries')}</SheetTitle>
-            <SheetDescription>{t('contextMenu.enabledGlossariesDescription')}</SheetDescription>
+            {!isCollaborator && (
+              <SheetDescription>{t('contextMenu.enabledGlossariesDescription')}</SheetDescription>
+            )}
           </SheetHeader>
           <div className="flex flex-col gap-2 p-4">
             {glossaries.length === 0 ? (

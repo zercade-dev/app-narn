@@ -4,6 +4,7 @@ import { useRunStore } from '../../stores/run-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
+import { canReviewRun, canWriteAll } from '../../lib/collab-locks.js';
 import { visibleTabs, firstVisibleTab, navigateOrOffer } from '../../lib/mode-gating.js';
 import { useUiMode } from '../../hooks/use-ui-mode.js';
 import { useNicknameLabels } from '../../hooks/use-nickname-labels.js';
@@ -1023,11 +1024,24 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                     // both record a `request` scope the judge engine can review.
                     // Retry-failed stays translation-only — relink has no
                     // retry-failed route.
+                    //
+                    // The server refuses whatever writes a language the caller
+                    // may not write any more, so that isn't offered either.
+                    const canGoOn = canWriteAll(access, run.request?.targetLanguages ?? []);
+                    const canTryAgain =
+                      isTerminal &&
+                      run.failed > 0 &&
+                      canWriteAll(
+                        access,
+                        run.errors.flatMap((error) => error.targetLang ?? []),
+                      );
                     const canShowDetails = hasRunDetails(run) && isTerminal;
-                    const canRetry = isTranslation && isTerminal && run.failed > 0;
-                    const canRetryJudge = isJudge && isTerminal && run.failed > 0;
+                    const canRetry = isTranslation && canTryAgain;
+                    const canRetryJudge = isJudge && canTryAgain;
                     const canAiReview =
-                      hasRunDetails(run) && run.status === RunStatusCode.Completed;
+                      hasRunDetails(run) &&
+                      run.status === RunStatusCode.Completed &&
+                      canReviewRun(access, run);
                     // Revert restores this run's captured pre-run translation
                     // values. Only offered for a completed, not-yet-reverted
                     // revertible run (translation or relink) that is still the
@@ -1036,6 +1050,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                     // `newestCompletedRevertibleRunId`).
                     const canRevert =
                       hasRunDetails(run) &&
+                      canGoOn &&
                       run.status === RunStatusCode.Completed &&
                       !run.reverted &&
                       run.runId === newestCompletedRevertibleRunId;
@@ -1281,7 +1296,8 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-1">
-                              {isQueued && (
+                              {/* The server lets only the owner change the order of the queue. */}
+                              {isQueued && access.role !== 'collaborator' && (
                                 <>
                                   <Button
                                     variant="ghost"
@@ -1305,20 +1321,22 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                   >
                                     <ArrowDown className="size-4" />
                                   </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() =>
-                                      resumeRun(projectId, run.runId).catch((err: unknown) =>
-                                        toast.error((err as Error).message),
-                                      )
-                                    }
-                                    data-testid={`run-start-now-${run.runId}`}
-                                  >
-                                    <Play className="size-4 mr-1" />
-                                    {t('runs.startNow')}
-                                  </Button>
                                 </>
+                              )}
+                              {isQueued && canGoOn && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() =>
+                                    resumeRun(projectId, run.runId).catch((err: unknown) =>
+                                      toast.error((err as Error).message),
+                                    )
+                                  }
+                                  data-testid={`run-start-now-${run.runId}`}
+                                >
+                                  <Play className="size-4 mr-1" />
+                                  {t('runs.startNow')}
+                                </Button>
                               )}
                               {run.status === RunStatusCode.Running && (
                                 <Button
@@ -1335,7 +1353,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                   {t('runs.pause')}
                                 </Button>
                               )}
-                              {isPaused && !isBelowTarget && (
+                              {isPaused && canGoOn && !isBelowTarget && (
                                 <Button
                                   variant="outline"
                                   size="sm"
@@ -1356,7 +1374,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                     : t('runs.resume')}
                                 </Button>
                               )}
-                              {isWaitingForQuota && !isBelowTarget && (
+                              {isWaitingForQuota && canGoOn && !isBelowTarget && (
                                 <Button
                                   variant="outline"
                                   size="sm"
@@ -1466,7 +1484,11 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                             >
                               <BelowTargetNotice
                                 run={run}
-                                onAccept={() => acceptBelowTarget(projectId, run.runId)}
+                                onAccept={
+                                  canGoOn
+                                    ? () => acceptBelowTarget(projectId, run.runId)
+                                    : undefined
+                                }
                               />
                             </TableCell>
                           </TableRow>
