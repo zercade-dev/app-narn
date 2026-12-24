@@ -5,7 +5,7 @@ import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { slugify } from '../utils/slugify.js';
 import type { Queryable } from './pg/pool.js';
 import { withTransaction } from './pg/pool.js';
-import type { ProjectStore } from './types.js';
+import type { ProjectChange, ProjectStore } from './types.js';
 import {
   normalizeLoadedProject,
   normalizeProjectRouting,
@@ -101,10 +101,12 @@ export class PgProjectStore implements ProjectStore {
 
   async updateProject(
     id: string,
-    partial: Partial<Omit<Project, 'id' | 'createdAt'>>,
+    change: ProjectChange | ((current: Project) => ProjectChange | undefined),
   ): Promise<Project> {
     return this.writeLock.withLock(id, async () => {
       const existing = await this.loadProject(id);
+      const partial = typeof change === 'function' ? change(existing) : change;
+      if (!partial) return existing;
       const updated: Project = {
         ...existing,
         ...partial,

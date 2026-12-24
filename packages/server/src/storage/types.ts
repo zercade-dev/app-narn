@@ -34,6 +34,8 @@ import type {
 import type { TmLookupQuery, TmLookupResult } from '../modules/M23-translation-memory.js';
 import type { BackupTrigger } from '../modules/backup-trigger.js';
 
+export type ProjectChange = Partial<Omit<Project, 'id' | 'createdAt'>>;
+
 /**
  * Port: project config persistence. Local default = PgProjectStore (single
  * 'local' tenant); a cloud composition root injects a multi-tenant adapter
@@ -53,7 +55,14 @@ export interface ProjectStore {
   deleteProject(id: string): Promise<void>;
   listProjects(): Promise<Project[]>;
   duplicateProject(id: string): Promise<Project>;
-  updateProject(id: string, partial: Partial<Omit<Project, 'id' | 'createdAt'>>): Promise<Project>;
+  /**
+   * Changes the fields that are named. A function gets the project as it is right before the
+   * write, and changes nothing when it returns `undefined`.
+   */
+  updateProject(
+    id: string,
+    change: ProjectChange | ((current: Project) => ProjectChange | undefined),
+  ): Promise<Project>;
 }
 
 /**
@@ -141,6 +150,15 @@ export interface GlossaryTermsCache {
   glossariesById: Map<string, Glossary>;
 }
 
+/** What `GlossaryStore.changeTerms` writes at once. */
+export interface GlossaryTermChanges {
+  add: readonly Omit<GlossaryTerm, 'id'>[];
+  /** By the id of the term. */
+  update: ReadonlyMap<string, Partial<GlossaryTerm>>;
+  /** Ids of terms to delete. */
+  remove: readonly string[];
+}
+
 /**
  * Port: project-scoped glossary persistence (the former M8 GlossaryManager
  * consumer surface — signatures copied verbatim, including the two-overload
@@ -199,6 +217,19 @@ export interface GlossaryStore {
   // Overload: deleteTerm(projectId, glossaryId, termId) — specific glossary
   deleteTerm(projectId: string, termId: string): Promise<void>;
   deleteTerm(projectId: string, glossaryId: string, termId: string): Promise<void>;
+  /**
+   * Adds, changes and deletes any number of terms in one transaction. Changes
+   * merge as in `updateTerm`. `readAt` is the `updatedAt` of the glossary the
+   * changes were made for: if it has another one by now, nothing is changed and
+   * the answer is `undefined`. Otherwise it has the terms that were changed or
+   * added, and the new `updatedAt`.
+   */
+  changeTerms(
+    projectId: string,
+    glossaryId: string,
+    changes: GlossaryTermChanges,
+    readAt: number,
+  ): Promise<{ saved: GlossaryTerm[]; updatedAt: number } | undefined>;
   pushToDeepL(
     projectId: string,
     glossaryId?: string,
