@@ -8,13 +8,14 @@ import {
   THEME_STORAGE_KEY,
   type UiTheme,
 } from '../themes/theme-registry.js';
+import { scoped } from '../lib/shared-project.js';
 
 /**
  * Languages the interface can be switched to. A locale's files can land under
  * `locales/<code>/` well before it appears here — translation ships dark, and
  * adding the code to this union is the switch that makes it selectable. Keep it
  * in lockstep with `UI_LANGS` (lib/url-state.ts) and `UI_LANGUAGE_LABELS`
- * (components/settings/SettingsView.tsx); `satisfies` and the exhaustive
+ * (components/settings/UiLanguageSelect.tsx); `satisfies` and the exhaustive
  * `Record` make tsc enforce both.
  */
 export type UiLanguage =
@@ -189,7 +190,7 @@ export const useUiSettings = create<UiSettingsState>()(
       },
     }),
     {
-      name: 'translator-ui-settings',
+      name: scoped('translator-ui-settings'),
       partialize: (state) => ({
         language: state.language,
         projectIcons: state.projectIcons,

@@ -13,6 +13,7 @@ La pestaña **Comparar** es un espacio de trabajo centrado en un solo idioma a l
 ## Trabaja en las traducciones
 
 * Edita cualquier celda de destino en línea; se ofrece **Deshacer** después de guardar.
+<!-- with-ai -->
 * **Retraducir** una sola fila cuando lo necesites.
 * **+ Contexto** añade contexto del traductor a una entrada (personaje, tono, notas de la situación) que los módulos reciben en la siguiente traducción.
 
@@ -24,6 +25,7 @@ Haz clic en **Traducir…** para abrir el cuadro de diálogo de traducción por 
 * **Solo completar entradas sin traducir**, o **retraducir traducciones existentes**.
 * **Usar idioma de referencia como contexto** cuando hay uno seleccionado.
 * Define la **agrupación de lotes** para la ejecución, y opcionalmente **desactiva la memoria para esta ejecución** para que cada entrada se traduzca desde cero.
+<!-- /with-ai -->
 
 ## Ayudas de revisión
 

@@ -26,6 +26,7 @@ import { useStringStore } from '../../stores/string-store.js';
 import { useTourAnchor } from '../../hooks/use-tour-anchor.js';
 import { TourOverlay } from './TourOverlay.js';
 import type { TourText } from './TourCallout.js';
+import { scoped } from '../../lib/shared-project.js';
 
 /** The prompt Enable opens, asking whether to apply the glossary's matches. */
 const ENABLE_PROMPT_ANCHOR = 'glossary-enable-prompt';
@@ -43,7 +44,7 @@ const enabledKey = (projectId: string) => `narn-glossaries-tour-enabled:${projec
 
 function rememberEnabled(projectId: string, glossaryId: string): void {
   try {
-    localStorage.setItem(enabledKey(projectId), glossaryId);
+    localStorage.setItem(scoped(enabledKey(projectId)), glossaryId);
   } catch {
     // Storage blocked: the resume falls back as above.
   }
@@ -51,7 +52,7 @@ function rememberEnabled(projectId: string, glossaryId: string): void {
 
 function rememberedEnabled(projectId: string): string | null {
   try {
-    return localStorage.getItem(enabledKey(projectId));
+    return localStorage.getItem(scoped(enabledKey(projectId)));
   } catch {
     return null;
   }

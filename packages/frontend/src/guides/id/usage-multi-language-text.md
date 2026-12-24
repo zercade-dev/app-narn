@@ -3,9 +3,13 @@
 ## Ringkasan
 
 Tab **Terjemahan** adalah kisi entri utama: setiap entri sumber dengan satu
-kolom per bahasa target. Di sinilah Anda membaca, menyunting, menyaring,
-mengkategorikan, dan **memilih** entri untuk diterjemahkan. Tabelnya
-berhalaman (25/50/100/200 baris per halaman).
+kolom per bahasa target. Tabelnya berhalaman (25/50/100/200 baris per
+halaman).
+
+<!-- with-ai -->
+Di sinilah Anda membaca, menyunting, menyaring, mengkategorikan, dan
+**memilih** entri untuk diterjemahkan.
+<!-- /with-ai -->
 
 ## Menyunting
 
@@ -25,6 +29,7 @@ Gunakan bilah alat untuk mempersempit tabelnya:
 * Saring menurut **bahasa**, label **sumber**, atau **kategori**, dan
   tampilkan atau sembunyikan kolom.
 
+<!-- with-ai -->
 ## Memilih dan menerjemahkan
 
 Pilih baris dengan kotak centang (atau pilih seluruh kumpulan tersaring).
@@ -42,3 +47,4 @@ Klik-kanan sebuah baris (atau gunakan tindakannya) untuk **menyunting
 kategori** atau memilih **glosarium** mana yang diaktifkan untuk entri
 tersebut saat menerjemahkan. Kategori juga bisa dibuat secara massal dari
 tab **Kategori**.
+<!-- /with-ai -->

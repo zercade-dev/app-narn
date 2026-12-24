@@ -1,6 +1,7 @@
 {
   "title": "Tạo kiểu văn bản",
   "description": "Tạo kiểu cho văn bản bằng thẻ màu, in đậm, in nghiêng và cỡ chữ — hãy chọn văn bản rồi bấm một màu hoặc một kiểu, hoặc nhờ trợ lý AI tạo kiểu giúp bạn.",
+  "descriptionByHand": "Tạo kiểu cho văn bản bằng thẻ màu, in đậm, in nghiêng và cỡ chữ — hãy chọn văn bản rồi bấm một màu hoặc một kiểu.",
   "modeRaw": "Thô",
   "modeRich": "Có định dạng",
   "formatBold": "In đậm",

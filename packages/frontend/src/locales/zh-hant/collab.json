@@ -96,7 +96,11 @@
     "joinButton": "加入專案",
     "joining": "加入中…",
     "joinSuccess": "您已加入這個專案。",
-    "refreshFailed": "已加入——但專案清單無法重新整理；稍後就會出現。"
+    "refreshFailed": "已加入——但專案清單無法重新整理；稍後就會出現。",
+    "accessKeyLine": "如果您收到的是連結或存取金鑰，就不需要帳戶。",
+    "accessKeyLink": "開啟共用專案",
+    "isAccessKey": "這是存取金鑰，不是邀請碼。它可以直接開啟專案，因此您不需要加入。",
+    "openAccessKey": "開啟專案"
   },
   "routing": {
     "scopeNote": "這些分派規則專屬於您，並套用到每個與您共用的專案——它們會在您自己的 AI 實例上執行。",
@@ -108,7 +112,8 @@
     "readOnlyLanguage": "您在這個專案中對 {{lang}} 只有唯讀權限。",
     "compareTargetsScoped": "可寫入的目標語言僅限於您的可編輯語言；所有語言都仍可讀取以供對照。",
     "reviewLanguagesScoped": "審校佇列僅限於您的可編輯語言。",
-    "glossaryEditScoped": "您可以編輯自己可編輯語言的術語譯文。新增、刪除與生成術語需要擁有者權限。"
+    "glossaryEditScoped": "您可以編輯自己可編輯語言的術語譯文。新增、刪除與生成術語需要擁有者權限。",
+    "glossaryByHand": "您可以編輯自己可編輯語言的術語譯文。只有專案擁有者可以新增或刪除術語。"
   },
   "errors": {
     "invalid_invite": "這組邀請碼無效或已過期。",

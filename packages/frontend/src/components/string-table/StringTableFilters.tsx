@@ -510,7 +510,7 @@ export function StringTableFilters() {
                 </label>
               )}
 
-              {showExtraStatus && (
+              {showFreewayTier && (
                 <label
                   htmlFor="filter-freeway-below-target"
                   className="flex items-center gap-1.5 text-xs py-0.5 cursor-pointer hover:bg-accent rounded-sm px-1"

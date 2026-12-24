@@ -96,7 +96,11 @@
     "joinButton": "加入项目",
     "joining": "加入中…",
     "joinSuccess": "您已加入该项目。",
-    "refreshFailed": "已加入——但项目列表未能刷新；稍后就会显示出来。"
+    "refreshFailed": "已加入——但项目列表未能刷新；稍后就会显示出来。",
+    "accessKeyLine": "如果您收到的是链接或访问密钥，则不需要账户。",
+    "accessKeyLink": "打开共享项目",
+    "isAccessKey": "这是访问密钥，不是邀请码。它可以直接打开项目，因此无需加入。",
+    "openAccessKey": "打开项目"
   },
   "routing": {
     "scopeNote": "这些分发规则仅属于您，并适用于共享给您的每一个项目——它们在您自己的 AI 实例上运行。",
@@ -108,7 +112,8 @@
     "readOnlyLanguage": "在此项目中，您对 {{lang}} 只有只读权限。",
     "compareTargetsScoped": "可写入的目标语言仅限于您的可编辑语言；所有语言都仍可读取以供对照。",
     "reviewLanguagesScoped": "审校队列仅限于您的可编辑语言。",
-    "glossaryEditScoped": "您可以编辑可编辑语言的术语译文。添加、删除和生成术语需要所有者权限。"
+    "glossaryEditScoped": "您可以编辑可编辑语言的术语译文。添加、删除和生成术语需要所有者权限。",
+    "glossaryByHand": "您可以编辑可编辑语言的术语译文。只有项目所有者可以添加或删除术语。"
   },
   "errors": {
     "invalid_invite": "该邀请码无效或已过期。",

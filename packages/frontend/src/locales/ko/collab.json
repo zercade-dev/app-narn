@@ -96,7 +96,11 @@
     "joinButton": "참여하기",
     "joining": "참여하는 중…",
     "joinSuccess": "프로젝트에 참여했어요.",
-    "refreshFailed": "참여했지만 프로젝트 목록을 새로 고치지 못했어요. 곧 나타나요."
+    "refreshFailed": "참여했지만 프로젝트 목록을 새로 고치지 못했어요. 곧 나타나요.",
+    "accessKeyLine": "초대 코드 대신 링크나 액세스 키를 받으셨나요? 그렇다면 계정이 필요 없어요.",
+    "accessKeyLink": "공유받은 프로젝트 열기",
+    "isAccessKey": "초대 코드가 아니라 액세스 키예요. 프로젝트가 바로 열리므로 참여할 필요가 없어요.",
+    "openAccessKey": "프로젝트 열기"
   },
   "routing": {
     "scopeNote": "이 배정 규칙은 나만의 것이고, 공유받은 모든 프로젝트에 적용돼요. 내 AI 인스턴스에서 실행돼요.",
@@ -108,7 +112,8 @@
     "readOnlyLanguage": "이 프로젝트에서 {{lang}} 언어는 읽기 전용이에요.",
     "compareTargetsScoped": "쓸 수 있는 대상 언어는 편집 가능 언어로 제한돼요. 비교를 위해 모든 언어는 계속 읽을 수 있어요.",
     "reviewLanguagesScoped": "검토 대기열은 편집 가능 언어로 제한돼요.",
-    "glossaryEditScoped": "편집 가능 언어의 용어 번역은 편집할 수 있어요. 용어를 추가·삭제·생성하려면 소유자 권한이 필요해요."
+    "glossaryEditScoped": "편집 가능 언어의 용어 번역은 편집할 수 있어요. 용어를 추가·삭제·생성하려면 소유자 권한이 필요해요.",
+    "glossaryByHand": "편집 가능 언어의 용어 번역은 편집할 수 있어요. 용어 추가와 삭제는 프로젝트 소유자만 할 수 있어요."
   },
   "errors": {
     "invalid_invite": "초대 코드가 올바르지 않거나 만료됐어요.",

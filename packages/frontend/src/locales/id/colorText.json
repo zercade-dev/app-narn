@@ -1,6 +1,7 @@
 {
   "title": "Penata Teks",
   "description": "Tata teks dengan tag warna, tebal, miring dan ukuran — pilih teksnya, klik sebuah warna atau format, atau minta asisten AI menatakannya untuk Anda.",
+  "descriptionByHand": "Tata teks dengan tag warna, tebal, miring dan ukuran — pilih teksnya, lalu klik sebuah warna atau format.",
   "modeRaw": "Mentah",
   "modeRich": "Berformat",
   "formatBold": "Tebal",

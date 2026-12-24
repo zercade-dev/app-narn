@@ -1,6 +1,7 @@
 {
   "title": "Metin biçimlendirici",
   "description": "Metni renk, kalın, italik ve boyut etiketleriyle biçimlendirin — metni seçin, bir renge ya da biçime tıklayın ya da yapay zekâ asistanından sizin için biçimlendirmesini isteyin.",
+  "descriptionByHand": "Metni renk, kalın, italik ve boyut etiketleriyle biçimlendirin — metni seçin, sonra bir renge ya da biçime tıklayın.",
   "modeRaw": "Ham",
   "modeRich": "Zengin",
   "formatBold": "Kalın",

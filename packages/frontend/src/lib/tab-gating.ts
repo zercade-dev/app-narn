@@ -2,10 +2,12 @@
  * Pure tab-gating rules for the project shell. Owners see every project tab,
  * plus `'sharing'` when the workspace is cloud-managed (local/open-core mode
  * has no sharing surface at all). Collaborators see a fixed, deliberately
- * small subset — {@link COLLABORATOR_TABS} — regardless of cloud/local mode.
+ * small subset — {@link COLLABORATOR_TABS} — regardless of cloud/local mode,
+ * and people with an access key only what they need to edit by hand.
  * No React here: `Sidebar` and `AppShell` both consume this to decide what's
  * rendered/reachable.
  */
+import { canUseAi } from './shared-project.js';
 import type { Tab } from '../stores/view-store.js';
 import type { ProjectAccessInfo } from '../stores/project-store.js';
 
@@ -31,6 +33,16 @@ export const COLLABORATOR_TABS: readonly Tab[] = [
   'runs',
   'stage-details',
   'review-translation-ai',
+  'review-manual',
+  'glossary',
+  'color-text',
+];
+
+/** {@link COLLABORATOR_TABS} without the ones that are about AI and its runs. */
+const TABS_WITHOUT_AI: readonly Tab[] = [
+  'strings',
+  'compare',
+  'stage-details',
   'review-manual',
   'glossary',
   'color-text',
@@ -65,14 +77,16 @@ const OWNER_TABS: readonly Tab[] = [
  * Owner: every tab (+ `'sharing'` when `cloudManaged`). Collaborator: exactly
  * {@link COLLABORATOR_TABS}, unaffected by `cloudManaged` (a collaborator only
  * exists in cloud mode to begin with, but this stays defensive either way).
+ * A shared project has {@link TABS_WITHOUT_AI}, whatever is known about it so far.
  */
 export function availableTabs(access: ProjectAccessInfo, cloudManaged: boolean): readonly Tab[] {
+  if (!canUseAi) return TABS_WITHOUT_AI;
   if (access.role === 'collaborator') return COLLABORATOR_TABS;
   if (!cloudManaged) return OWNER_TABS;
   return [OWNER_TABS[0], OWNER_TABS[1], 'sharing', ...OWNER_TABS.slice(2)];
 }
 
-/** The first tab in {@link availableTabs} — always `'config'` today, for both roles. */
+/** The first tab in {@link availableTabs}: `'config'`, or the translations in a shared project. */
 export function firstAvailableTab(access: ProjectAccessInfo, cloudManaged: boolean): Tab {
   return availableTabs(access, cloudManaged)[0];
 }

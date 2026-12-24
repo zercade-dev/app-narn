@@ -13,6 +13,7 @@ The **Compare** tab is a focused, one-language-at-a-time workspace for reviewing
 ## Work on translations
 
 * Edit any target cell inline; **Undo** is offered after a save.
+<!-- with-ai -->
 * **Re-translate** a single row on demand.
 * **+ Context** attaches translator context to an entry (character, tone, situational notes) that modules receive on the next translation.
 
@@ -24,6 +25,7 @@ Click **Translate…** to open the batch-translate dialog for the current view:
 * **Only fill untranslated** entries, or **re-translate** existing ones.
 * **Use the reference language as context** when one is selected.
 * Set **batch grouping** for the run, and optionally **disable translation memory** so every entry is freshly translated.
+<!-- /with-ai -->
 
 ## Review helpers
 

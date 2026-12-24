@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
+import { redirectTo } from '../../lib/auth-redirect.js';
 import { CollabApiError, getNickname, joinProject } from '../../lib/collab-api.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import { useViewStore } from '../../stores/view-store.js';
@@ -25,6 +26,22 @@ const KNOWN_ERROR_CODES = new Set([
   'join_failed',
   'unknown_error',
 ]);
+
+/** Also finds a key that was cut off: the page for shared projects says what is wrong with it. */
+const ACCESS_KEY = /narn_access_\w*/;
+
+/** People with an access key end up here, too, and need another page. */
+function SharedProjectHint() {
+  const { t } = useTranslation('collab');
+  return (
+    <p className="pt-2 text-sm text-muted-foreground">
+      {t('join.accessKeyLine')}{' '}
+      <a href="/shared" className="text-foreground underline" data-testid="join-shared-link">
+        {t('join.accessKeyLink')}
+      </a>
+    </p>
+  );
+}
 
 interface JoinProjectFormProps {
   /** Called once, right after a successful join + activate (not on a
@@ -66,6 +83,7 @@ export function JoinProjectForm({ onJoined }: Readonly<JoinProjectFormProps>) {
   const [nickname, setNickname] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [joining, setJoining] = useState(false);
+  const accessKey = ACCESS_KEY.exec(code)?.[0];
 
   const fetchProjects = useProjectStore((s) => s.fetchProjects);
   const loadSharedProjectNicknames = useProjectStore((s) => s.loadSharedProjectNicknames);
@@ -141,6 +159,7 @@ export function JoinProjectForm({ onJoined }: Readonly<JoinProjectFormProps>) {
       <div className="space-y-3" data-testid="join-nickname-gate">
         <p className="text-sm text-muted-foreground">{t('join.nicknameFirst')}</p>
         <NicknameSection onClaimed={(claimed) => setNickname(claimed)} />
+        <SharedProjectHint />
       </div>
     );
   }
@@ -155,13 +174,26 @@ export function JoinProjectForm({ onJoined }: Readonly<JoinProjectFormProps>) {
         placeholder={t('join.codePlaceholder')}
         data-testid="join-code-input"
       />
-      <Button
-        onClick={() => void handleJoin()}
-        disabled={!code.trim() || joining}
-        data-testid="join-submit-btn"
-      >
-        {joining ? t('join.joining') : t('join.joinButton')}
-      </Button>
+      {accessKey ? (
+        <>
+          <p role="status">{t('join.isAccessKey')}</p>
+          <Button
+            onClick={() => redirectTo(`/shared#${encodeURIComponent(accessKey)}`)}
+            data-testid="join-open-access-key"
+          >
+            {t('join.openAccessKey')}
+          </Button>
+        </>
+      ) : (
+        <Button
+          onClick={() => void handleJoin()}
+          disabled={!code.trim() || joining}
+          data-testid="join-submit-btn"
+        >
+          {joining ? t('join.joining') : t('join.joinButton')}
+        </Button>
+      )}
+      <SharedProjectHint />
     </div>
   );
 }

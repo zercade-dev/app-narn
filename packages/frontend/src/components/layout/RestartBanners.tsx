@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils.js';
 import { useSystemStatusStore } from '@/stores/system-status-store.js';
 import { MarqueeText } from './MarqueeText.js';
 import { formatRemaining } from './restart-format.js';
+import { scoped } from '../../lib/shared-project.js';
 
 const COLLAPSE_KEY = (restartAt: number) => `restart-banner-collapsed:${restartAt}`;
 const DISMISS_RESTARTED_KEY = (t: number) => `restart-banner-dismiss-restarted:${t}`;
@@ -12,7 +13,7 @@ const DISMISS_CANCELLED_KEY = (t: number) => `restart-banner-dismiss-cancelled:$
 
 function lsGet(key: string): boolean {
   try {
-    return localStorage.getItem(key) === '1';
+    return localStorage.getItem(scoped(key)) === '1';
   } catch {
     return false;
   }
@@ -20,9 +21,9 @@ function lsGet(key: string): boolean {
 function lsSet(key: string, on: boolean): void {
   try {
     if (on) {
-      localStorage.setItem(key, '1');
+      localStorage.setItem(scoped(key), '1');
     } else {
-      localStorage.removeItem(key);
+      localStorage.removeItem(scoped(key));
     }
   } catch {
     /* ignore */

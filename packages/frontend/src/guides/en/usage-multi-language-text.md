@@ -2,7 +2,11 @@
 
 ## Overview
 
-The **Translations** tab is the main entry grid: every source entry with a column per target language. It is where you read, edit, filter, categorize, and **select** entries to translate. The table is paginated (25/50/100/200 rows per page).
+The **Translations** tab is the main entry grid: every source entry with a column per target language. The table is paginated (25/50/100/200 rows per page).
+
+<!-- with-ai -->
+It is where you read, edit, filter, categorize, and **select** entries to translate.
+<!-- /with-ai -->
 
 ## Editing
 
@@ -16,6 +20,7 @@ Use the toolbar to narrow the table:
 * **Status** filters: untranslated only, LQA failures only, overflow only, needs review, from orphans, same as source, placeholder mismatch.
 * Filter by **language**, **source** label, or **category**, and show or hide columns.
 
+<!-- with-ai -->
 ## Selecting and translating
 
 Select rows with the checkboxes (or select an entire filtered set). With a selection you can:
@@ -27,3 +32,4 @@ Select rows with the checkboxes (or select an entire filtered set). With a selec
 ## Categories and glossaries per entry
 
 Right-click a row (or use its actions) to **edit categories** or choose which **glossaries** are enabled for that entry during translation. Categories can also be generated in bulk from the **Category** tab.
+<!-- /with-ai -->

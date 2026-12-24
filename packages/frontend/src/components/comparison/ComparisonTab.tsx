@@ -59,6 +59,7 @@ import {
   withParsed,
 } from './comparison-tab-types.js';
 import { errorMessage } from '@/lib/utils';
+import { canUseAi, scoped } from '../../lib/shared-project.js';
 
 /** Stands in for the store's rows while they still belong to another project. */
 const NO_ENTRIES: StringEntry[] = [];
@@ -274,7 +275,7 @@ export function ComparisonTab({
   );
 
   const [selectedLanguage, setSelectedLanguage] = useState<string>(() => {
-    const saved = localStorage.getItem(COMPARE_LANG_KEY) ?? '';
+    const saved = localStorage.getItem(scoped(COMPARE_LANG_KEY)) ?? '';
     if (saved && targetCandidates.includes(saved)) return saved;
     return targetCandidates[0] ?? '';
   });
@@ -289,7 +290,7 @@ export function ComparisonTab({
 
   // Persist the language choice.
   useEffect(() => {
-    if (selectedLanguage) localStorage.setItem(COMPARE_LANG_KEY, selectedLanguage);
+    if (selectedLanguage) localStorage.setItem(scoped(COMPARE_LANG_KEY), selectedLanguage);
   }, [selectedLanguage]);
 
   const targetLang = selectedLanguage;
@@ -302,7 +303,7 @@ export function ComparisonTab({
   );
 
   const [referenceLanguage, setReferenceLanguage] = useState<string>(() => {
-    const saved = localStorage.getItem(COMPARE_REF_LANG_KEY) ?? '';
+    const saved = localStorage.getItem(scoped(COMPARE_REF_LANG_KEY)) ?? '';
     if (
       saved &&
       saved !== sourceLanguage &&
@@ -329,7 +330,7 @@ export function ComparisonTab({
   // the reference collides with a freshly-defaulted target — does not wipe the
   // user's saved choice from storage.
   useEffect(() => {
-    if (referenceLanguage) localStorage.setItem(COMPARE_REF_LANG_KEY, referenceLanguage);
+    if (referenceLanguage) localStorage.setItem(scoped(COMPARE_REF_LANG_KEY), referenceLanguage);
   }, [referenceLanguage]);
 
   const rows = useMemo(() => {
@@ -1021,14 +1022,6 @@ export function ComparisonTab({
     );
   }, [projectId, bulkTranslateRunId, setBulkTranslateRunId, tBatch]);
 
-  const colTemplate = (() => {
-    if (!targetLang) return '36px minmax(0, 1fr) minmax(0, 1fr)';
-    if (referenceLanguage) {
-      return '36px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)';
-    }
-    return '36px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)';
-  })();
-
   // Minimum readable width per flexible (non-checkbox) column. With `1fr`
   // columns the grid otherwise squishes to fit any width; pinning a min width
   // makes the matrix scroll horizontally inside its overflow-auto container on
@@ -1036,7 +1029,9 @@ export function ComparisonTab({
   // their sticky columns stay aligned while scrolling.
   const MIN_FLEX_COL_PX = 240;
   const flexColCount = 2 + (targetLang ? 1 : 0) + (referenceLanguage ? 1 : 0);
-  const gridMinWidth = 36 + flexColCount * MIN_FLEX_COL_PX;
+  // The boxes in front only choose what the AI translates.
+  const colTemplate = `${canUseAi ? '36px ' : ''}repeat(${flexColCount}, minmax(0, 1fr))`;
+  const gridMinWidth = (canUseAi ? 36 : 0) + flexColCount * MIN_FLEX_COL_PX;
 
   // Only the first load of a project shows this; a reload keeps the rows and an
   // open editor on screen, and a failed first load falls through.

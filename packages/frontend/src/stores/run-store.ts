@@ -22,6 +22,7 @@ import {
   isRunActive,
 } from '../lib/run-kind.js';
 import { reviewLanguageField } from '../lib/ai-review-language.js';
+import { canUseAi } from '../lib/shared-project.js';
 import { getErrorMessage } from '../lib/utils.js';
 import { wasLeft } from './open-project.js';
 import { useProjectStore } from './project-store.js';
@@ -514,7 +515,7 @@ export const useRunStore = create<RunStore>((set, get) => {
     pollingProjectId: null,
 
     fetchRuns: async (projectId: string) => {
-      if (!projectId || wasLeft(projectId)) return;
+      if (!canUseAi || !projectId || wasLeft(projectId)) return;
       // Capture a token before the await; a project switch (or any newer fetch)
       // bumps it, so a late resolve here is recognised as stale and dropped.
       const token = ++runFetchToken;
@@ -853,7 +854,7 @@ export const useRunStore = create<RunStore>((set, get) => {
     },
 
     startPolling: (projectId: string) => {
-      if (wasLeft(projectId)) return;
+      if (!canUseAi || wasLeft(projectId)) return;
       // A live interval already targeting this project needs no work: tearing it
       // down and re-arming on every call (several actions call startPolling right
       // after fetchRuns) just churns the timer and fires a redundant fetch.

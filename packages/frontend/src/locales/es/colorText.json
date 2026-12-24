@@ -1,6 +1,7 @@
 {
   "title": "Estilizador de texto",
   "description": "Aplica estilos de color, negrita, cursiva y tamaño al texto: selecciona el texto y haz clic en un color o formato, o pide al asistente de IA que lo estilice por ti.",
+  "descriptionByHand": "Aplica estilos de color, negrita, cursiva y tamaño al texto: selecciona el texto y luego haz clic en un color o formato.",
   "modeRaw": "Código",
   "modeRich": "Visual",
   "formatBold": "Negrita",

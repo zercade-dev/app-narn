@@ -3,9 +3,13 @@
 ## Visão geral
 
 A aba **Traduções** é a grade principal de entradas: cada entrada de origem
-com uma coluna por idioma de destino. É onde você lê, edita, filtra,
-categoriza e **seleciona** entradas para traduzir. A tabela é paginada
-(25/50/100/200 linhas por página).
+com uma coluna por idioma de destino. A tabela é paginada (25/50/100/200
+linhas por página).
+
+<!-- with-ai -->
+É onde você lê, edita, filtra, categoriza e **seleciona** entradas para
+traduzir.
+<!-- /with-ai -->
 
 ## Editando
 
@@ -25,6 +29,7 @@ Use a barra de ferramentas para restringir a tabela:
 - Filtre por **idioma**, rótulo de **origem** ou **categoria**, e mostre ou
   oculte colunas.
 
+<!-- with-ai -->
 ## Selecionando e traduzindo
 
 Selecione linhas com as caixas de seleção (ou selecione todo um conjunto
@@ -42,3 +47,4 @@ Clique com o botão direito em uma linha (ou use suas ações) para **editar
 categorias** ou escolher quais **glossários** ficam ativados para essa
 entrada durante a tradução. Categorias também podem ser geradas em massa pela
 aba **Categoria**.
+<!-- /with-ai -->

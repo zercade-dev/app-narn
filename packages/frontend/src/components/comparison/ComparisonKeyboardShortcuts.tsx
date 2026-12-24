@@ -8,6 +8,7 @@
  */
 import { Keyboard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { canUseAi } from '@/lib/shared-project';
 import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 
@@ -32,8 +33,12 @@ export function ComparisonKeyboardShortcuts(): React.JSX.Element {
       <PopoverContent side="bottom" align="end" className="w-72 p-3">
         <p className="text-xs font-semibold mb-2">{t('shortcuts.title')}</p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-          <dt className="font-mono text-muted-foreground">T</dt>
-          <dd>{t('shortcuts.retranslate')}</dd>
+          {canUseAi && (
+            <>
+              <dt className="font-mono text-muted-foreground">T</dt>
+              <dd>{t('shortcuts.retranslate')}</dd>
+            </>
+          )}
           <dt className="font-mono text-muted-foreground">R</dt>
           <dd>{t('shortcuts.markReviewed')}</dd>
           <dt className="font-mono text-muted-foreground">C</dt>

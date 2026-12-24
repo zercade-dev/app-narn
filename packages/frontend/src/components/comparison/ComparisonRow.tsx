@@ -9,6 +9,7 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getSourceLabel, type StringEntry, type TagNode } from '@zercade-dev/narn-shared';
+import { canUseAi } from '@/lib/shared-project';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '../ui/checkbox';
 import { ComparisonCell } from './ComparisonCell.js';
@@ -99,19 +100,24 @@ export const ComparisonRow = memo(function ComparisonRow({
         data-needs-attention={needsAttention ? 'true' : undefined}
       >
         {/* Sticky selection cell */}
-        <div className="sticky left-0 z-10 bg-background border-r border-border flex items-start justify-center pt-2.5">
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={() => onToggleSelected(entry.id)}
-            aria-label={t('compare.selectRow')}
-            className="cursor-pointer"
-            data-testid="comparison-row-select"
-          />
-        </div>
+        {canUseAi && (
+          <div className="sticky left-0 z-10 bg-background border-r border-border flex items-start justify-center pt-2.5">
+            <Checkbox
+              checked={isSelected}
+              onCheckedChange={() => onToggleSelected(entry.id)}
+              aria-label={t('compare.selectRow')}
+              className="cursor-pointer"
+              data-testid="comparison-row-select"
+            />
+          </div>
+        )}
 
         {/* Sticky source cell */}
         <div
-          className="sticky left-9 z-10 bg-background border-r border-border px-3 py-2 text-sm min-w-0 flex flex-col gap-1"
+          className={cn(
+            'sticky z-10 bg-background border-r border-border px-3 py-2 text-sm min-w-0 flex flex-col gap-1',
+            canUseAi ? 'left-9' : 'left-0',
+          )}
           data-testid="comparison-source-cell"
         >
           <div className="whitespace-pre-wrap break-words leading-relaxed">
@@ -131,7 +137,7 @@ export const ComparisonRow = memo(function ComparisonRow({
               </span>
             ))}
           </div>
-          {entry.ignored ? (
+          {canUseAi && entry.ignored ? (
             <div className="flex items-center gap-1" data-testid="comparison-ignored-badge">
               <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap bg-muted text-muted-foreground ring-1 ring-border">
                 {t('row.ignored')}
@@ -178,7 +184,7 @@ export const ComparisonRow = memo(function ComparisonRow({
               onSave={onSaveTranslation}
               onEdit={onEdit}
               retranslateKey={`${entry.id}:${targetLang}`}
-              onRetranslate={() => onRetranslate(entry.id, targetLang)}
+              onRetranslate={canUseAi ? () => onRetranslate(entry.id, targetLang) : undefined}
               onMarkReviewed={() => onMarkReviewed(entry.id, targetLang)}
               onClear={() => onSaveTranslation(entry.id, targetLang, '')}
               onOpenUndo={() => onOpenUndo(entry.id, targetLang)}

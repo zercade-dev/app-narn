@@ -13,6 +13,7 @@ L’onglet **Comparer** est un espace de travail centré sur une seule langue à
 ## Travailler sur les traductions
 
 * Modifiez n’importe quelle cellule cible directement ; **Annuler** est proposé après un enregistrement.
+<!-- with-ai -->
 * **Retraduire** une ligne à la demande.
 * **+ Contexte** attache un contexte de traducteur à une entrée (personnage, ton, notes de situation) que les modules reçoivent lors de la prochaine traduction.
 
@@ -24,6 +25,7 @@ Cliquez sur **Traduire…** pour ouvrir la boîte de dialogue de traduction par 
 * **Compléter uniquement les entrées non traduites**, ou **retraduire les traductions existantes**.
 * **Utiliser la langue de référence comme contexte** lorsqu’une langue de référence est sélectionnée.
 * Réglez le **regroupement des lots** pour l’exécution, et éventuellement **désactiver la mémoire pour cette exécution** pour que chaque entrée soit retraduite à neuf.
+<!-- /with-ai -->
 
 ## Aides à la révision
 

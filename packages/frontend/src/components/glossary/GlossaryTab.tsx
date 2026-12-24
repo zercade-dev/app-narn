@@ -39,6 +39,7 @@ import { isComplete, projectTargetLanguages } from '@zercade-dev/narn-shared';
 import type { Glossary, GlossarySummary, GlossaryTerm } from '@zercade-dev/narn-shared';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { writableSubset } from '@/lib/collab-locks';
+import { canUseAi } from '@/lib/shared-project';
 import { useStringStore } from '../../stores/string-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
@@ -871,8 +872,9 @@ function ProjectGlossaries({ projectId, activeLanguages }: Readonly<GlossaryTabP
   }
 
   // DeepL copy is stale when the glossary changed (e.g. via import) after the
-  // last recorded push.
+  // last recorded push. Only the owner can push it.
   const repushNeeded =
+    !isCollaborator &&
     glossary != null &&
     glossary.id === selectedGlossaryId &&
     glossary.pushedToDeepLAt != null &&
@@ -898,7 +900,7 @@ function ProjectGlossaries({ projectId, activeLanguages }: Readonly<GlossaryTabP
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
         {isCollaborator && (
           <div className="text-xs text-muted-foreground" data-testid="glossary-collab-hint">
-            {t('collab:locks.glossaryEditScoped')}
+            {t(canUseAi ? 'collab:locks.glossaryEditScoped' : 'collab:locks.glossaryByHand')}
           </div>
         )}
         {selectedGlossary ? (

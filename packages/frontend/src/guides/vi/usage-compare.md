@@ -13,6 +13,7 @@ Tab **So sánh** là một không gian làm việc tập trung, xử lý từng 
 ## Làm việc với bản dịch
 
 * Sửa trực tiếp bất kỳ ô đích nào; **Hoàn tác** được đề nghị sau mỗi lần lưu.
+<!-- with-ai -->
 * **Dịch lại** một hàng riêng lẻ theo yêu cầu.
 * **+ Bối cảnh** gắn bối cảnh cho người dịch vào một mục (nhân vật, sắc thái, ghi chú tình huống) mà các mô-đun sẽ nhận được ở lần dịch kế tiếp.
 
@@ -24,6 +25,7 @@ Bấm **Dịch…** để mở hộp thoại dịch theo lô cho khung nhìn hi�
 * **Chỉ điền vào các mục chưa dịch**, hoặc **dịch lại** các mục hiện có.
 * **Dùng ngôn ngữ tham chiếu làm bối cảnh** khi đã chọn một ngôn ngữ tham chiếu.
 * Đặt **cách nhóm lô** cho lần chạy này, và tùy chọn **tắt bộ nhớ dịch cho lần chạy này** để mọi mục đều được dịch mới hoàn toàn.
+<!-- /with-ai -->
 
 ## Công cụ hỗ trợ rà soát
 

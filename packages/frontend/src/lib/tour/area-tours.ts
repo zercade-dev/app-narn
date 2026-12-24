@@ -4,6 +4,7 @@
  * the tab id, so the tab that is open picks the tour to offer.
  */
 import type { Tab } from '@/stores/view-store';
+import { canUseAi } from '../shared-project.js';
 import { startRoutingAdvancedTour } from './routing-advanced-tour.js';
 import type { GuideFacts, Tour, TourStep } from './types.js';
 
@@ -71,7 +72,7 @@ export const AREA_TOURS: Record<AreaTourId, Tour> = {
     steps: [
       step('compare', 'target', 'compare-target'),
       step('compare', 'reference', 'compare-reference'),
-      step('compare', 'translate', 'compare-translate'),
+      ...(canUseAi ? [step('compare', 'translate', 'compare-translate')] : []),
     ],
   },
   'review-translation-ai': {

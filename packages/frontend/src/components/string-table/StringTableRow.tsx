@@ -5,6 +5,7 @@ import { toast } from '@/lib/toast';
 import { cn, errorMessage } from '@/lib/utils';
 import { isBlockingIssue, issueName, splitIssues } from '@/lib/lqa';
 import { issueDetail } from '@/lib/lqa-detail';
+import { canUseAi } from '@/lib/shared-project';
 import { PixelIcon } from '@/components/ui/pixel-icon';
 import type { LQAIssue, StringEntry, GlossarySummary } from '@zercade-dev/narn-shared';
 import {
@@ -313,6 +314,8 @@ export const StringTableRow = memo(function StringTableRow({
   );
 
   const hasMissingTranslation = languages.some((lang) => !entry.translations[lang]?.text);
+  /** On the first cell of the row. */
+  const missingMark = hasMissingTranslation ? 'inset 3px 0 0 0 rgb(251 191 36)' : undefined;
   const isActiveRow = selection?.entryId === entry.id;
 
   // Stable references for the memoized Cell component.
@@ -382,26 +385,28 @@ export const StringTableRow = memo(function StringTableRow({
       >
         {/* Row selection checkbox. Like every sticky cell it is as high as the
             row, or the texts that slide underneath show above and below it. */}
-        <div
-          className="self-stretch flex items-center justify-center shrink-0"
-          style={{
-            width: checkboxColWidth,
-            position: 'sticky',
-            left: 0,
-            zIndex: 1,
-            background: 'var(--row-bg)',
-            boxShadow: hasMissingTranslation ? 'inset 3px 0 0 0 rgb(251 191 36)' : undefined,
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={isSelected}
-            onChange={() => onToggleSelect(entry.id)}
-            aria-label={t('table.selectRowAria')}
-            className="cursor-pointer"
-            data-testid="string-table-row-checkbox"
-          />
-        </div>
+        {checkboxColWidth > 0 && (
+          <div
+            className="self-stretch flex items-center justify-center shrink-0"
+            style={{
+              width: checkboxColWidth,
+              position: 'sticky',
+              left: 0,
+              zIndex: 1,
+              background: 'var(--row-bg)',
+              boxShadow: missingMark,
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={isSelected}
+              onChange={() => onToggleSelect(entry.id)}
+              aria-label={t('table.selectRowAria')}
+              className="cursor-pointer"
+              data-testid="string-table-row-checkbox"
+            />
+          </div>
+        )}
 
         {/* Combined status/meta cell: visibility + status badges + source/
             category/glossary chips, laid out on a single horizontal line that
@@ -415,6 +420,7 @@ export const StringTableRow = memo(function StringTableRow({
             left: checkboxColWidth,
             zIndex: 1,
             background: 'var(--row-bg)',
+            boxShadow: checkboxColWidth > 0 ? undefined : missingMark,
           }}
           data-testid="string-table-classification"
         >
@@ -422,8 +428,8 @@ export const StringTableRow = memo(function StringTableRow({
               (translate, judge, source-review, glossary/category generation).
               Shown, never hidden: filter-entries.ts deliberately does not
               exclude ignored entries from the table — a silently vanishing
-              row would read as data loss. */}
-          {entry.ignored ? (
+              row would read as data loss. It says nothing to people without AI. */}
+          {canUseAi && entry.ignored ? (
             <div className="flex items-center gap-1" data-testid="string-table-ignored-badge">
               <Tooltip>
                 <TooltipTrigger

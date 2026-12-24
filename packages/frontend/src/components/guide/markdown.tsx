@@ -8,8 +8,8 @@ import React from 'react';
 const OPTIONAL_HEADING_RE = /\(\s*optional\s*\)/i;
 
 /**
- * A line that is nothing but an HTML comment — in practice the
- * `<!-- local-only -->` fences `strip-local-only.ts` removes in cloud mode.
+ * A line that is nothing but an HTML comment — in practice one of the fences
+ * `strip-local-only.ts` knows, such as `<!-- local-only -->`.
  * Local/self-hosted mode renders the markdown UNSTRIPPED, so without this the
  * fences fall through to the paragraph branch and display as literal
  * `<!-- local-only -->` text. They did: on the Credential Vault topic in every
@@ -203,8 +203,9 @@ export function renderMarkdown(md: string, opts?: RenderMarkdownOptions): React.
     // Unordered list block
     if (/^[*-]\s/.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^[*-]\s/.test(lines[i])) {
-        items.push(lines[i].replace(/^[*-]\s/, ''));
+      while (i < lines.length && (/^[*-]\s/.test(lines[i]) || COMMENT_LINE_RE.test(lines[i]))) {
+        // A fence can hold only some of the items.
+        if (!COMMENT_LINE_RE.test(lines[i])) items.push(lines[i].replace(/^[*-]\s/, ''));
         i++;
       }
       nodes.push(

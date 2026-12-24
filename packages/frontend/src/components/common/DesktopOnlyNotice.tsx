@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Monitor } from 'lucide-react';
+import { canUseAi } from '@/lib/shared-project';
 
 /**
  * Rendered on mobile viewports in place of any desktop-only view or tab
@@ -14,7 +15,9 @@ export function DesktopOnlyNotice() {
     >
       <Monitor className="size-8 text-muted-foreground" aria-hidden="true" />
       <p className="text-sm font-medium">{t('mobile.desktopOnlyTitle')}</p>
-      <p className="text-sm text-muted-foreground">{t('mobile.desktopOnlyBody')}</p>
+      <p className="text-sm text-muted-foreground">
+        {t(canUseAi ? 'mobile.desktopOnlyBody' : 'mobile.desktopOnlyByHand')}
+      </p>
     </div>
   );
 }
