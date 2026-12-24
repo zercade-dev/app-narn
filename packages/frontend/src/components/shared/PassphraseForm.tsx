@@ -1,0 +1,63 @@
+import { useId, useState, type SyntheticEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { problemOf, ShareError } from '../../lib/share-api.js';
+import { enterPassphrase, useSharedProject } from '../../stores/shared-project-store.js';
+
+/** Asks for the passphrase until it is right or the key can't be used any more. */
+export function PassphraseForm() {
+  const { t } = useTranslation('shared');
+  const id = useId();
+  const project = useSharedProject((s) => s.saved?.project);
+  const [passphrase, setPassphrase] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+
+  const submit = async (event: SyntheticEvent): Promise<void> => {
+    event.preventDefault();
+    if (!passphrase || isBusy) return;
+    setIsBusy(true);
+    setProblem(null);
+    try {
+      await enterPassphrase(passphrase);
+    } catch (err) {
+      setProblem(
+        err instanceof ShareError && err.code === 'wrong-passphrase'
+          ? t('problem.wrongPassphrase', { count: Number(err.data.triesLeft) })
+          : t(problemOf(err)),
+      );
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={(e) => void submit(e)} className="space-y-3">
+      {/* Lets password managers tell several shared projects apart. */}
+      <input type="text" autoComplete="username" value={project ?? ''} readOnly hidden />
+      <div className="space-y-1.5">
+        <Label htmlFor={id}>{t('passphrase.label')}</Label>
+        <Input
+          id={id}
+          type="password"
+          autoComplete="current-password"
+          autoFocus
+          value={passphrase}
+          onChange={(e) => setPassphrase(e.target.value)}
+          aria-invalid={problem !== null}
+          aria-describedby={`${id}-problem`}
+          data-testid="shared-passphrase"
+        />
+        <p id={`${id}-problem`} role="alert" className="text-destructive">
+          {problem}
+        </p>
+      </div>
+      <p className="text-xs text-muted-foreground">{t('passphrase.forgot')}</p>
+      <Button type="submit" disabled={!passphrase || isBusy} data-testid="shared-passphrase-submit">
+        {isBusy ? t('new.opening') : t('new.open')}
+      </Button>
+    </form>
+  );
+}

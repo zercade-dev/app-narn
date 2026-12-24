@@ -25,6 +25,7 @@ import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useTemplateStore } from '../../stores/template-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
+import { sharedKeyId } from '../../lib/shared-project.js';
 import { toast } from '@/lib/toast';
 import { AutoSaveStatus } from '../config/AutoSaveStatus.js';
 import { Button } from '@/components/ui/button';
@@ -248,9 +249,11 @@ export function GlobalConfigView({
     }
   };
 
+  // Templates are for new projects. Somebody with an access key can't create any.
+  const hasTemplates = sharedKeyId === null;
   useEffect(() => {
-    void fetchTemplates();
-  }, [fetchTemplates]);
+    if (hasTemplates) void fetchTemplates();
+  }, [fetchTemplates, hasTemplates]);
 
   const handleExportTemplate = async (templateId: string) => {
     try {
@@ -790,74 +793,76 @@ export function GlobalConfigView({
         </CardContent>
       </Card>
 
-      <Card data-testid="project-templates-card">
-        <CardHeader>
-          <CardTitle>{t('templatesTitle')}</CardTitle>
-          <CardDescription>{t('templatesDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {templates.length === 0 ? (
-            <p className="text-sm text-muted-foreground" data-testid="templates-empty">
-              {t('templatesEmpty')}
-            </p>
-          ) : (
-            <ul className="space-y-2">
-              {templates.map((template) => (
-                <li
-                  key={template.id}
-                  className="flex items-center justify-between gap-2 rounded-md border px-3 py-2"
-                  data-testid={`template-row-${template.id}`}
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">{template.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {t('templateMeta', {
-                        languages: template.config.activeLanguages.length,
-                        rules: template.config.routingRules.length,
-                      })}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleExportTemplate(template.id)}
-                      data-testid={`template-export-${template.id}`}
-                    >
-                      {t('templateExport')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-destructive"
-                      onClick={() => handleDeleteTemplate(template)}
-                      data-testid={`template-delete-${template.id}`}
-                    >
-                      {t('templateDelete')}
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          <input
-            ref={importInputRef}
-            type="file"
-            accept=".json,application/json"
-            className="hidden"
-            onChange={handleImportTemplate}
-            data-testid="template-import-input"
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => importInputRef.current?.click()}
-            data-testid="template-import-button"
-          >
-            {t('templateImport')}
-          </Button>
-        </CardContent>
-      </Card>
+      {hasTemplates && (
+        <Card data-testid="project-templates-card">
+          <CardHeader>
+            <CardTitle>{t('templatesTitle')}</CardTitle>
+            <CardDescription>{t('templatesDescription')}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {templates.length === 0 ? (
+              <p className="text-sm text-muted-foreground" data-testid="templates-empty">
+                {t('templatesEmpty')}
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {templates.map((template) => (
+                  <li
+                    key={template.id}
+                    className="flex items-center justify-between gap-2 rounded-md border px-3 py-2"
+                    data-testid={`template-row-${template.id}`}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium truncate">{template.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t('templateMeta', {
+                          languages: template.config.activeLanguages.length,
+                          rules: template.config.routingRules.length,
+                        })}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleExportTemplate(template.id)}
+                        data-testid={`template-export-${template.id}`}
+                      >
+                        {t('templateExport')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-destructive"
+                        onClick={() => handleDeleteTemplate(template)}
+                        data-testid={`template-delete-${template.id}`}
+                      >
+                        {t('templateDelete')}
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={handleImportTemplate}
+              data-testid="template-import-input"
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => importInputRef.current?.click()}
+              data-testid="template-import-button"
+            >
+              {t('templateImport')}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

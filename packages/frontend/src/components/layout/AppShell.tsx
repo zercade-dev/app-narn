@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RestartBanners } from './RestartBanners.js';
 import { SlotRibbon } from './SlotRibbon.js';
+import { SharedProjectBar } from '../shared/SharedProjectBar.js';
 import { Sidebar } from './Sidebar.js';
 import { ModeSwitch } from './ModeSwitch.js';
 import { useUiMode } from '../../hooks/use-ui-mode.js';
@@ -40,6 +41,7 @@ import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { firstVisibleTab, isViewVisible, visibleTabs } from '../../lib/mode-gating.js';
+import { sharedKeyId } from '../../lib/shared-project.js';
 import { AdvancedOnlyDialog } from './AdvancedOnlyDialog.js';
 import { useIsMobile } from '../../hooks/use-mobile-viewport.js';
 import { isShellViewMobileOk, isTabMobileOk } from '../../lib/mobile-gating.js';
@@ -355,7 +357,9 @@ export function AppShell() {
   // localStorage once, before anything else can write it — see
   // shouldShowThemeChooser's doc comment for why the check must be a
   // one-time, storage-only signal.
-  const [showThemeChooser, setShowThemeChooser] = useState(() => shouldShowThemeChooser());
+  const [showThemeChooser, setShowThemeChooser] = useState(
+    () => sharedKeyId === null && shouldShowThemeChooser(),
+  );
   const [consolePanelOpen, setConsolePanelOpen] = useState(false);
   const [vaultDialogOpen, setVaultDialogOpen] = useState(false);
   const [vaultEditorOpen, setVaultEditorOpen] = useState(false);
@@ -446,6 +450,7 @@ export function AppShell() {
   const appliedWelcomeViewRef = useRef(false);
   useEffect(() => {
     if (!setupRequired || !modeKnown || appliedWelcomeViewRef.current) return;
+    if (!isViewVisible('welcome', 'advanced')) return;
     appliedWelcomeViewRef.current = true;
     // The guide does not run on phone widths, so Welcome still shows there.
     if (!firstRunActive || isMobile) setView('welcome');
@@ -517,9 +522,10 @@ export function AppShell() {
 
           {/* Main content */}
           <SidebarInset className="overflow-hidden h-full min-h-0">
-            {/* Restart banners live INSIDE the content column (not full-width above
+            {/* These banners live INSIDE the content column (not full-width above
                 the shell) so their text starts to the right of the sidebar and is
                 never hidden behind it. */}
+            <SharedProjectBar />
             <RestartBanners />
             <header className="flex items-center gap-1 px-2 py-1 border-b border-border">
               <SidebarTrigger data-testid="sidebar-trigger" />
@@ -839,8 +845,9 @@ export function AppShell() {
               <AreaTourOffer />
             </div>
 
-            {/* Console panel footer — desktop-only (mobile is read-only; the log console is an operator surface) */}
-            {!isMobile && (
+            {/* Console panel footer — desktop-only (mobile is read-only; the log console is an operator surface).
+                Shared projects have none, because its log stream can't carry their marker. */}
+            {!isMobile && sharedKeyId === null && (
               <ConsolePanel
                 open={consolePanelOpen}
                 onToggle={() => setConsolePanelOpen((v) => !v)}

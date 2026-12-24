@@ -96,7 +96,11 @@
     "joinButton": "Projekt beitreten",
     "joining": "Beitritt läuft…",
     "joinSuccess": "Du bist dem Projekt beigetreten.",
-    "refreshFailed": "Beigetreten — die Projektliste konnte jedoch nicht aktualisiert werden; sie erscheint in Kürze."
+    "refreshFailed": "Beigetreten — die Projektliste konnte jedoch nicht aktualisiert werden; sie erscheint in Kürze.",
+    "accessKeyLine": "Hast du stattdessen einen Link oder einen Zugangsschlüssel bekommen? Dafür brauchst du kein Konto.",
+    "accessKeyLink": "Geteiltes Projekt öffnen",
+    "isAccessKey": "Das ist ein Zugangsschlüssel, kein Einladungscode. Er öffnet das Projekt direkt, du musst also nicht beitreten.",
+    "openAccessKey": "Projekt öffnen"
   },
   "routing": {
     "scopeNote": "Diese Routing-Regeln gehören nur dir und gelten für jedes mit dir geteilte Projekt — sie laufen über deine eigenen KI-Instanzen.",

@@ -96,7 +96,11 @@
     "joinButton": "Tham gia dự án",
     "joining": "Đang tham gia…",
     "joinSuccess": "Bạn đã tham gia dự án.",
-    "refreshFailed": "Đã tham gia — nhưng danh sách dự án chưa làm mới được; nó sẽ hiện ra sau ít phút."
+    "refreshFailed": "Đã tham gia — nhưng danh sách dự án chưa làm mới được; nó sẽ hiện ra sau ít phút.",
+    "accessKeyLine": "Bạn nhận được liên kết hoặc khóa truy cập thay vì mã mời? Vậy thì bạn không cần tài khoản.",
+    "accessKeyLink": "Mở dự án được chia sẻ",
+    "isAccessKey": "Đây là khóa truy cập, không phải mã mời. Khóa này mở thẳng dự án, nên bạn không cần tham gia.",
+    "openAccessKey": "Mở dự án"
   },
   "routing": {
     "scopeNote": "Những quy tắc điều phối này là của riêng bạn và áp dụng cho mọi dự án được chia sẻ với bạn — chúng chạy trên các thực thể AI của chính bạn.",

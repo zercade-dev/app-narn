@@ -30,6 +30,7 @@ import { useColorTextStore } from '../stores/color-text-store.js';
 import { useProjectStore } from '../stores/project-store.js';
 import { vaultLockedEvent } from '../lib/vault-events.js';
 import { toast } from '../lib/toast.js';
+import { apiStream } from './use-api.js';
 
 /** One conversation turn — mirrors the server's `ChatTurn` shape. */
 export interface ChatTurn {
@@ -95,7 +96,7 @@ export function useColorTextChat(): UseColorTextChat {
       setStreaming(true);
       setAwaitingFirstToken(true);
       try {
-        const res = await fetch('/api/color-text/chat', {
+        const res = await apiStream('/color-text/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -112,6 +113,7 @@ export function useColorTextChat(): UseColorTextChat {
           }),
           signal: controller.signal,
         });
+        if (!res) return;
 
         // 423 → drive the shared vault-unlock flow exactly as `apiRequest` does:
         // dispatch `vault:locked` with a `retry` thunk that replays THIS send

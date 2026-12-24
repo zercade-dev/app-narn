@@ -4,9 +4,11 @@
  * selected inside a form control's own value, so when the focused element
  * is an `<input>` or `<textarea>` this reads its `selectionStart`/`selectionEnd`
  * slice instead; otherwise it falls back to the document selection. Result
- * is trimmed and capped at 200 characters.
+ * is trimmed and capped at 200 characters. NARN's own keys count as nothing,
+ * because whoever sees one in the address of a search can use it.
  */
 const MAX_LENGTH = 200;
+const KEY_OF_NARN = /narn_(api|access)_/;
 
 function isTextEntryElement(el: Element | null): el is HTMLInputElement | HTMLTextAreaElement {
   return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
@@ -24,5 +26,5 @@ export function getActiveSelectionText(): string {
     raw = window.getSelection?.()?.toString() ?? '';
   }
 
-  return raw.trim().slice(0, MAX_LENGTH);
+  return KEY_OF_NARN.test(raw) ? '' : raw.trim().slice(0, MAX_LENGTH);
 }

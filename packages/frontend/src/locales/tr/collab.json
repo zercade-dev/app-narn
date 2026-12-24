@@ -96,7 +96,11 @@
     "joinButton": "Projeye katıl",
     "joining": "Katılınıyor…",
     "joinSuccess": "Projeye katıldınız.",
-    "refreshFailed": "Katıldınız — ancak proje listesi yenilenemedi; proje birazdan görünecek."
+    "refreshFailed": "Katıldınız — ancak proje listesi yenilenemedi; proje birazdan görünecek.",
+    "accessKeyLine": "Size davet kodu yerine bir bağlantı veya erişim anahtarı mı geldi? Bunun için hesap gerekmez.",
+    "accessKeyLink": "Paylaşılan bir projeyi açın",
+    "isAccessKey": "Bu bir davet kodu değil, erişim anahtarı. Projeyi doğrudan açar, bu yüzden katılmanız gerekmez.",
+    "openAccessKey": "Projeyi aç"
   },
   "routing": {
     "scopeNote": "Bu yönlendirme kuralları yalnızca size aittir ve sizinle paylaşılan her projede geçerlidir — kendi yapay zekâ örneklerinizde çalışır.",

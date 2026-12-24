@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { redirectTo } from '../../lib/auth-redirect.js';
+import { withBase } from '../../lib/shared-project.js';
 import { useRefocusOnLoadingDone } from './use-refocus.js';
 import { apiRequest } from '../../hooks/use-api.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
@@ -289,7 +290,7 @@ export function VaultEditorDialog({
               <Button
                 type="button"
                 data-testid="vault-manage-on-page"
-                onClick={() => redirectTo('/vault')}
+                onClick={() => redirectTo(withBase('/vault'))}
               >
                 {t('manageOnVaultPage')}
               </Button>

@@ -58,6 +58,7 @@ import {
   withParsed,
 } from './comparison-tab-types.js';
 import { errorMessage } from '@/lib/utils';
+import { scoped } from '../../lib/shared-project.js';
 
 /** Stands in for the store's rows while they still belong to another project. */
 const NO_ENTRIES: StringEntry[] = [];
@@ -273,7 +274,7 @@ export function ComparisonTab({
   );
 
   const [selectedLanguage, setSelectedLanguage] = useState<string>(() => {
-    const saved = localStorage.getItem(COMPARE_LANG_KEY) ?? '';
+    const saved = localStorage.getItem(scoped(COMPARE_LANG_KEY)) ?? '';
     if (saved && targetCandidates.includes(saved)) return saved;
     return targetCandidates[0] ?? '';
   });
@@ -288,7 +289,7 @@ export function ComparisonTab({
 
   // Persist the language choice.
   useEffect(() => {
-    if (selectedLanguage) localStorage.setItem(COMPARE_LANG_KEY, selectedLanguage);
+    if (selectedLanguage) localStorage.setItem(scoped(COMPARE_LANG_KEY), selectedLanguage);
   }, [selectedLanguage]);
 
   const targetLang = selectedLanguage;
@@ -301,7 +302,7 @@ export function ComparisonTab({
   );
 
   const [referenceLanguage, setReferenceLanguage] = useState<string>(() => {
-    const saved = localStorage.getItem(COMPARE_REF_LANG_KEY) ?? '';
+    const saved = localStorage.getItem(scoped(COMPARE_REF_LANG_KEY)) ?? '';
     if (
       saved &&
       saved !== sourceLanguage &&
@@ -328,7 +329,7 @@ export function ComparisonTab({
   // the reference collides with a freshly-defaulted target — does not wipe the
   // user's saved choice from storage.
   useEffect(() => {
-    if (referenceLanguage) localStorage.setItem(COMPARE_REF_LANG_KEY, referenceLanguage);
+    if (referenceLanguage) localStorage.setItem(scoped(COMPARE_REF_LANG_KEY), referenceLanguage);
   }, [referenceLanguage]);
 
   const rows = useMemo(() => {

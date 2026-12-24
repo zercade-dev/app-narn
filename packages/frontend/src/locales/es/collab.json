@@ -96,7 +96,11 @@
     "joinButton": "Unirse al proyecto",
     "joining": "Uniéndose…",
     "joinSuccess": "Te has unido al proyecto.",
-    "refreshFailed": "Te uniste — pero la lista de proyectos no se pudo actualizar; aparecerá en breve."
+    "refreshFailed": "Te uniste — pero la lista de proyectos no se pudo actualizar; aparecerá en breve.",
+    "accessKeyLine": "¿Recibiste un enlace o una clave de acceso en lugar de un código? Para usarlos no necesitas una cuenta.",
+    "accessKeyLink": "Abrir un proyecto compartido",
+    "isAccessKey": "Esto es una clave de acceso, no un código de invitación. Abre el proyecto directamente, así que no hace falta que te unas.",
+    "openAccessKey": "Abrir el proyecto"
   },
   "routing": {
     "scopeNote": "Estas reglas de enrutamiento son solo tuyas y se aplican a todos los proyectos compartidos contigo — se ejecutan con tus propias instancias de IA.",

@@ -96,7 +96,11 @@
     "joinButton": "Gabung proyek",
     "joining": "Bergabung…",
     "joinSuccess": "Anda sudah bergabung ke proyek ini.",
-    "refreshFailed": "Bergabung — tetapi daftar proyek tidak bisa disegarkan; sebentar lagi akan muncul."
+    "refreshFailed": "Bergabung — tetapi daftar proyek tidak bisa disegarkan; sebentar lagi akan muncul.",
+    "accessKeyLine": "Anda menerima tautan atau kunci akses, bukan kode? Untuk itu Anda tidak perlu akun.",
+    "accessKeyLink": "Buka proyek yang dibagikan",
+    "isAccessKey": "Ini kunci akses, bukan kode undangan. Kunci ini langsung membuka proyeknya, jadi Anda tidak perlu bergabung.",
+    "openAccessKey": "Buka proyek"
   },
   "routing": {
     "scopeNote": "Aturan penyaluran ini milik Anda sendiri dan berlaku untuk setiap proyek yang dibagikan kepada Anda — semuanya berjalan pada instans AI Anda sendiri.",

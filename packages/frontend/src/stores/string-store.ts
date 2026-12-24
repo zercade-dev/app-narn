@@ -8,6 +8,7 @@ import { noteTranslations } from './onboarding-store.js';
 import { wasLeft } from './open-project.js';
 import { runAction } from './store-helpers.js';
 import { onStringSync, postStringSync, type StringSyncMessage } from './string-sync.js';
+import { scoped } from '../lib/shared-project.js';
 
 type StringFilters = EntryFilters;
 
@@ -393,7 +394,7 @@ export const useStringStore = create<StringStoreState>()(
       },
     }),
     {
-      name: 'translator-string-filters',
+      name: scoped('translator-string-filters'),
       // Persist every filter key (including any added later to EntryFilters)
       // except the two intentionally reset on reload, rather than hand-listing
       // each persisted key — which silently drops new keys until someone
