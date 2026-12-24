@@ -211,15 +211,23 @@ const PARTICLE = /^[的了着著们們吗嗎吧呢啊是在和与與或及而于
 /** A tag can stand in the middle of a name, a variable or line break can't. */
 const TAGS = /<[^<>]*>/g;
 const BREAKS = /\{[^{}]*\}|\\.|%[\w$.]+/g;
+/** Common words that lose their last vowel and stick to the next word, as in "l'épée". */
+const SHORTENED: Record<string, RegExp> = {
+  fr: /(?<!\p{L})(?:[cdjlmnst]|(?:jus|lors|puis|quoi)?qu)['’](?=\p{L})/giu,
+  it: /(?<!\p{L})(?:[cdlmnstv]|gl|un|(?:a|da|de|ne|su|que)ll|quest|anch|com|cos|dov)['’](?=\p{L})/giu,
+};
 
 /** Splits texts into words. Common words, numbers and punctuation end a phrase. */
 function splitter(language: string): (text: string) => Phrase[] {
   const segmenter = new Intl.Segmenter(language, { granularity: 'word' });
   const common = new Set(COMMON_WORDS[language]?.split(/\s+/));
+  const shortened = SHORTENED[language];
   return (text) => {
     const phrases: Phrase[] = [[]];
     let spaceBefore = false;
-    for (const { segment } of segmenter.segment(text.replace(TAGS, '').replace(BREAKS, '\n'))) {
+    let plain = text.replace(TAGS, '').replace(BREAKS, '\n');
+    if (shortened) plain = plain.replace(shortened, '\n');
+    for (const { segment } of segmenter.segment(plain)) {
       const key = keyOf(segment);
       const isCommon = common.has(key);
       const canBeInName = !isCommon || (ONE_CHARACTER.test(segment) && !PARTICLE.test(segment));
@@ -254,11 +262,11 @@ const COMMON_WORDS: Record<string, string> = {
     sido sin sobre solo son soy su sus tal también tan tanto te ti tiene tienes toda todas todo
     todos tras tu tú tus un una uno unos usa usted vez y ya yo`,
   fr: `a à afin ai alors après as au aucun aussi autre autres aux avant avec avez avoir bien car
-    ce cela celui ces cet cette ceux chaque ci comme comment d'un d'une dans de déjà depuis des
-    deux dès donc du elle elles en encore entre es est et été êtes être eux fait faut il ils j'ai
-    je jusqu'à l'un la là le les leur leurs lors lorsque lui ma mais me même mes moi moins mon ne
+    ce cela celui ces cet cette ceux chaque ci comme comment dans de déjà depuis des
+    deux dès donc du elle elles en encore entre es est et été êtes être eux fait faut il ils
+    je la là le les leur leurs lors lorsque lui ma mais me même mes moi moins mon ne
     ni non nos notre nous on ont ou où par pas pendant peu peut peuvent peux plus pour pourquoi
-    pouvez puis qu'il quand que quel quelle qui quoi sa sans se sera ses seul seulement si son
+    pouvez puis quand que quel quelle qui quoi sa sans se sera ses seul seulement si son
     sont sous sur ta te tes toi ton toujours tous tout toute toutes très trop tu un une vers
     voici vos votre vous y`,
   de: `ab aber alle allem allen aller alles als also am an auch auf aus außerdem bei beim bereits
@@ -270,7 +278,7 @@ const COMMON_WORDS: Record<string, string> = {
     nach nicht nichts noch nun nur ob oder ohne schon sehr sein seine seinen seit sich sie sind
     so sobald sollte über um und uns unser unter viel viele vom von vor war warum was weil weiter
     wenn wer werden wie wieder wir wird wirst wo wurde wurden zu zum zur zwei zwischen`,
-  it: `a ad agli ai al alcune alcuni alla alle allo altra altre altri altro anche ancora c'è che
+  it: `a ad agli ai al alcune alcuni alla alle allo altra altre altri altro anche ancora che
     chi ci ciò come con cosa così cui da dagli dai dal dalla dalle degli dei del dell della delle
     dello di dopo dove due e è ed era essere fa fino fra gli già ha hai hanno ho i il in io la le
     lei li lo loro lui ma me meno mentre mi mia mio molti molto ne negli nei nel nella nelle
