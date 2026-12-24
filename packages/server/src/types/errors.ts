@@ -124,7 +124,7 @@ export class ReadOnlyGlossaryError extends Error {
  */
 export class ForbiddenError extends Error {
   readonly statusCode = 403;
-  constructor(capability: string) {
+  constructor(readonly capability: string) {
     super(`forbidden: ${capability}`);
     this.name = 'ForbiddenError';
   }
