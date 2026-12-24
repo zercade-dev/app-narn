@@ -7,11 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useHumanCheck } from '../../hooks/use-human-check.js';
+import { useIsMobile } from '../../hooks/use-mobile-viewport.js';
 import i18n from '../../i18n/index.js';
 import { languageName } from '../../lib/language-name.js';
 import { openLink, problemOf, ShareError, type NewLink as About } from '../../lib/share-api.js';
 import { buildLegalUrl, type LegalSlug } from '../legal/legal-links.js';
 import { CopyLink } from './CopyLink.js';
+import { HumanCheck } from './HumanCheck.js';
 import { PageTitle, SharedFacts } from './SharedFrame.js';
 
 const MIN_PASSPHRASE_LENGTH = 8;
@@ -62,6 +65,8 @@ export function NewLink({ link, about, onOpened, onOver }: NewLinkProps) {
   const [termsVersion, setTermsVersion] = useState(about.termsVersion);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  // On a phone this page is hidden.
+  const check = useHumanCheck(!useIsMobile());
   // Somebody who has gone on to something else is not brought back by a late answer.
   const isShown = useRef(false);
   useEffect(() => {
@@ -94,7 +99,7 @@ export function NewLink({ link, about, onOpened, onOver }: NewLinkProps) {
     if (isMissing) return;
     setIsBusy(true);
     try {
-      await openLink(link, { ...about, termsVersion }, passphrase);
+      await openLink(link, { ...about, termsVersion }, passphrase, check);
       if (isShown.current) onOpened(link.id);
     } catch (err) {
       if (!isShown.current) return;
@@ -143,6 +148,7 @@ export function NewLink({ link, about, onOpened, onOver }: NewLinkProps) {
               id={`${id}-first`}
               type="password"
               autoComplete="new-password"
+              readOnly={isBusy}
               value={passphrase}
               onChange={(e) => setPassphrase(e.target.value)}
               aria-invalid={Boolean(problemAt('first'))}
@@ -159,6 +165,7 @@ export function NewLink({ link, about, onOpened, onOver }: NewLinkProps) {
               id={`${id}-second`}
               type="password"
               autoComplete="new-password"
+              readOnly={isBusy}
               value={repeated}
               onChange={(e) => setRepeated(e.target.value)}
               aria-invalid={Boolean(problemAt('second'))}
@@ -171,6 +178,7 @@ export function NewLink({ link, about, onOpened, onOver }: NewLinkProps) {
             <Checkbox
               id={`${id}-accept`}
               checked={isAccepted}
+              disabled={isBusy}
               onCheckedChange={(checked) => setIsAccepted(checked === true)}
               aria-invalid={Boolean(problemAt('accept'))}
               aria-describedby={problemAt('accept')}
@@ -198,6 +206,7 @@ export function NewLink({ link, about, onOpened, onOver }: NewLinkProps) {
               {t(problem.text)}
             </p>
           )}
+          <HumanCheck check={check} isWaiting={isBusy} />
           <Button
             id={`${id}-submit`}
             type="submit"
