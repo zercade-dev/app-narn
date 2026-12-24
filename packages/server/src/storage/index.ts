@@ -123,7 +123,7 @@ export { runMigrations } from './pg/migrate.js';
 // here so cloud code imports them from the whitelisted
 // `@zercade-dev/narn-server/storage` barrel (deep subpaths like `…/modules/x`
 // do not resolve outside this package).
-export { teardownTenant } from './teardown-tenant.js';
+export { clearPersonalData, teardownTenant } from './teardown-tenant.js';
 // Read-only single-JSON tenant data export (the cloud export route's payload
 // source). Re-exported here so cloud code imports it from the whitelisted
 // `@zercade-dev/narn-server/storage` barrel, not a deep subpath.

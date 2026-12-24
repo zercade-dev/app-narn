@@ -32,7 +32,7 @@ import {
 import { validateBody } from '../middleware/validate.js';
 import { moduleRegistry } from '../modules/M6-module-registry.js';
 import { ModuleNotFoundError } from '../types/errors.js';
-import { getGlobalConfigStore, getProjectStore } from '../storage/registry.js';
+import { getGlobalConfigStore, getMemberStore, getProjectStore } from '../storage/registry.js';
 import { isCloudMode } from '../identity/registry.js';
 import { logger } from '../modules/M15-console-logger.js';
 import { asyncHandler } from '../http/index.js';
@@ -327,7 +327,13 @@ globalConfigRouter.put(
     const isNonInstanceable = meta.instanceable === false;
     const isNewlyEnabled = body.enabled === true && !wasEnabled;
     if (isNewlyEnabled && !isInstance && !isNonInstanceable) {
-      const projects = await getProjectStore().listProjects();
+      // Only the person's own projects: what runs in a shared one is its owner's decision.
+      const owned = new Set(
+        (await getMemberStore().listMyMemberships())
+          .filter((membership) => membership.role === 'owner')
+          .map((membership) => membership.projectId),
+      );
+      const projects = (await getProjectStore().listProjects()).filter((p) => owned.has(p.id));
       for (const project of projects) {
         const existingEntry = project.moduleConfigs[moduleId];
         const moduleConfigs = {

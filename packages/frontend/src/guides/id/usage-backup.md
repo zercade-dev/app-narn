@@ -24,7 +24,7 @@ bersama cadangan manual:
 * **Sebelum penerjemahan ulang** — titik pemulihan tepat sebelum entri
   ditimpa.
 
-Konfigurasi Global mengatur **Maksimum cadangan per proyek** (bawaan 10);
+Konfigurasi Global mengatur **Maksimum cadangan per proyek** (bawaan 20);
 cadangan yang lebih lama dari itu dipangkas.
 
 ## Memulihkan

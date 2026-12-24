@@ -33,6 +33,7 @@ import {
   type BatchDispatchOptions,
   type BatchGroupingDimension,
   carryIgnored,
+  hasRunDetailsKind,
   suggestionDropsFormatting,
   projectTargetLanguages,
   effectivePromptOptions,
@@ -74,6 +75,7 @@ import {
 } from './M9/run-engine.js';
 import { assertRunCapacity } from './M9/run-capacity.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
+import { assertStillWritable } from './M9/still-writable.js';
 
 export const LLM_JUDGE_CHECK_ID = 'llm-judge';
 
@@ -384,8 +386,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     const sourceRun = sourceRunId ? await this.runStore.getRun(projectId, sourceRunId) : null;
     if (sourceRunId) {
       if (!sourceRun) throw new JudgeNotPossibleError('source run not found');
-      if (sourceRun.kind === 'judge') {
-        throw new JudgeNotPossibleError('cannot judge an AI-review run');
+      if (!hasRunDetailsKind(sourceRun.kind)) {
+        throw new JudgeNotPossibleError('this run wrote no translations');
       }
     }
 
@@ -648,6 +650,10 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
             });
           }
         }
+        await assertStillWritable(
+          projectId,
+          items.map((item) => item.targetLanguage),
+        );
         return { items, entriesById };
       },
       summary: {

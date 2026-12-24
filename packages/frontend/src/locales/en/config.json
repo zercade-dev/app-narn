@@ -98,7 +98,7 @@
   "workspaceSettingsTitle": "Workspace Settings",
   "workspaceSettingsDescription": "Global settings that apply to the entire workspace.",
   "maxBackupsLabel": "Max backups per project",
-  "maxBackupsDescription": "How many backups to keep per project before the oldest are pruned. Leave blank to use the default (10).",
+  "maxBackupsDescription": "How many backups to keep per project before the oldest are pruned. Leave blank to use the default (20).",
   "autoSaveSaving": "Saving…",
   "autoSaveSaved": "Saved",
   "autoSaveError": "Failed to save: {{message}}",

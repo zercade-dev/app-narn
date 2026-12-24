@@ -195,6 +195,7 @@ import {
   rateLimitConfig,
 } from './M9/engine-helpers.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
+import { assertStillWritable } from './M9/still-writable.js';
 import {
   accumulateUsage,
   defaultPricingProvider,
@@ -2147,6 +2148,11 @@ export class TranslationEngine {
       }
     }
 
+    await assertStillWritable(
+      projectId,
+      decisions.map((d) => d.targetLanguage),
+    );
+
     // The cancel-vs-dequeue race: a concurrent cancel during the awaits above
     // flipped this dequeued Queued run to Cancelled on its shared status
     // object — do NOT resurrect it to Running or begin work. cancel() of a
@@ -2797,25 +2803,27 @@ export class TranslationEngine {
   }
 
   /**
-   * Cancel every non-terminal run this engine holds for `projectId` and
-   * await their REAL settlement (each run's detached jobs finishing their
-   * `finally`), bounded by `timeoutMs`. Used by cloud account deletion so no run
-   * store write lands after `teardownTenant` removes `project_members`.
+   * Cancel every non-terminal run this engine holds for `projectId` (with
+   * `startedBy`, only that person's) and await their REAL settlement (each run's
+   * detached jobs finishing their `finally`), bounded by `timeoutMs`. Used by
+   * cloud account deletion so no run store write lands after `teardownTenant`
+   * removes `project_members`.
    *
    * Cancels QUEUED runs first, then active (Running/Paused) ones: cancelling an
    * active run fires `startNextQueued`, and draining the queue first guarantees it
-   * finds no queued successor to promote into a NEW writer. Never throws: on
+   * finds no queued successor of theirs to promote into a NEW writer. Never throws: on
    * timeout it returns `timedOut: true` and leaves the straggler to teardown's
    * convergence-loop backstop.
    */
   async cancelAllForProject(
     projectId: string,
-    opts?: { timeoutMs?: number },
+    opts?: { timeoutMs?: number; startedBy?: string },
   ): Promise<{ cancelled: string[]; timedOut: boolean }> {
     const queued: string[] = [];
     const active: string[] = [];
     for (const [runId, status] of this.runs) {
       if (status.projectId !== projectId) continue;
+      if (opts?.startedBy !== undefined && status.createdBy !== opts.startedBy) continue;
       if (status.status === RunStatusCode.Queued) queued.push(runId);
       else if (status.status === RunStatusCode.Running || status.status === RunStatusCode.Paused) {
         active.push(runId);

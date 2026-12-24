@@ -57,7 +57,7 @@ Korean does not. Resolve the control **before** writing the string.
 | Placeholder whose English is a descriptive noun phrase | noun phrase — follow English, do not convert it into an instruction | `stage-details:fields.name.placeholder` “스테이지의 이름” over *The stage's name* |
 | Progress / in-flight status | ~하는 중 (+ “…” **only where English has one**) | `config:duplicating` “복제하는 중…” (English has the ellipsis); `strings:row.translating` “번역 중” (English has none) |
 | Completed status chip | ~됨 — a state, never a sentence | `config:autoSaveSaved` “저장됨”, `strings:compare.cellReviewedBadge` “검토됨” |
-| Description / help / toast | full 해요체 sentence, and it takes 마침표 **only where English does** | `config:maxBackupsDescription` ends “…기본값(10)을 사용해요.”; `strings:compare.editSaved` “번역을 저장했어요” has none, because English's "Translation saved" has none |
+| Description / help / toast | full 해요체 sentence, and it takes 마침표 **only where English does** | `config:maxBackupsDescription` ends “…기본값(20)을 사용해요.”; `strings:compare.editSaved` “번역을 저장했어요” has none, because English's "Translation saved" has none |
 | Inline fragment in a summary row | 모든 〈noun〉 / 〈noun〉 없음, no verb, no 마침표 | `config:routing.anySource` “모든 출처”, `config:routing.noModule` “모듈 없음” |
 | Empty-state title | bare 해요체 clause, 마침표 only where English has one | `glossary:emptyTermsTitle` “이 용어집에는 아직 용어가 없어요”, `review:emptyTitle` “검토 대기열이 비어 있어요” |
 | Error / failure toast | ~하지 못했어요 for a failed attempt; 실패 for a label:value line | `config:autoSaveError` “저장하지 못했어요: {{message}}” against `config:importFailed` “가져오기 실패: {{message}}”, whose English is the same label:value shape |
@@ -107,7 +107,7 @@ and model ids) keeps its English casing and stays half-width.
 - Do not put a space before a particle — the particle attaches to the preceding word.
 - A parenthesis that follows a word takes a space before it where English has one
   (`config:requestTimeoutLabel` “요청 제한 시간 (초)”), and none where the parenthetical is
-  glued to a number (`config:maxBackupsDescription` “기본값(10)”).
+  glued to a number (`config:maxBackupsDescription` “기본값(20)”).
 
 ## Numbers and dates
 

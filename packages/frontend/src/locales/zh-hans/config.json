@@ -94,7 +94,7 @@
   "workspaceSettingsTitle": "工作区设置",
   "workspaceSettingsDescription": "适用于整个工作区的全局设置。",
   "maxBackupsLabel": "每个项目的最大备份数",
-  "maxBackupsDescription": "每个项目保留多少个备份，超出后将清理最旧的备份。留空则使用默认值（10）。",
+  "maxBackupsDescription": "每个项目保留多少个备份，超出后将清理最旧的备份。留空则使用默认值（20）。",
   "autoSaveSaving": "保存中…",
   "autoSaveSaved": "已保存",
   "autoSaveError": "保存失败：{{message}}",
