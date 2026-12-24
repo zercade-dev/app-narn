@@ -948,15 +948,15 @@ export class PgStringStore implements StringStore {
    * | sourceText            | overwritten by import (identical in practice — id is a hash of sourceText, so a real change yields a new id, not a match here) |
    * | sources               | overwritten by import (CSV "Source" column)                          |
    * | needsTranslation      | overwritten by import (CSV "Need translation?" column)               |
-   * | context               | overwritten only when the CSV carries a non-empty Context cell; an empty/missing cell preserves the stored value (clearing context is UI-only) |
+   * | context               | overwritten only when the CSV carries a non-empty Context cell; an empty/missing cell preserves the stored value (clearing context is UI-only). Under `keepTexts` a stored value always stays |
    * | sortIndex             | overwritten by import (current CSV row position)                    |
    * | assignedGlossaryIds   | overwritten by import for the term-matched portion (M20 re-derives it from source text on every import pass, run before bulkUpsert), UNIONED with prev's manualGlossaryIds so a manual override survives the pass that never saw it |
    * | manualGlossaryIds     | **preserved from prev** — parseRow never sets this; a manual override survives import as-is (see the assignedGlossaryIds row above for how it's re-applied) |
-   * | translations          | merged per language: a cell that agrees with the stored text keeps the stored record untouched (status, review flag, history, verdict); a missing language is gap-filled; a csv-import-sourced record is refreshed by a differing cell; any other-sourced record (manual, DeepL, judge-corrected, etc.) is preserved as-is — except under `overwriteTranslations` (full replace), where a differing CSV cell replaces it. A replaced text moves to `previousVersions` and its stale verdict is dropped |
+   * | translations          | merged per language: a cell that agrees with the stored text keeps the stored record untouched (status, review flag, history, verdict); a missing language is gap-filled; a csv-import-sourced record is refreshed by a differing cell; any other-sourced record (manual, DeepL, judge-corrected, etc.) is preserved as-is — except under `overwriteTranslations` (full replace), where a differing CSV cell replaces it. A replaced text moves to `previousVersions` and its stale verdict is dropped. Under `keepTexts` only a language without a text is filled, in both modes |
    * | categories            | **preserved from prev** — parseRow always sets `[]` (CSV carries no categories column) |
    * | metadata              | **preserved from prev** — parseRow always sets `{}` (CSV carries no metadata column) |
    * | overflowRatio         | **preserved from prev** — parseRow always sets the project's global default, never a per-entry curated value |
-   * | lqaResults            | **preserved from prev** — AI review verdicts against the existing translation text; CSV carries none. A language overwritten under `overwriteTranslations` drops its stale verdict |
+   * | lqaResults            | **preserved from prev** — AI review verdicts against the existing translation text; CSV carries none. A language that gets another text drops its stale verdict. A verdict in `entry` (agents' imports check their texts) is stored along with the text it belongs to |
    * | createdAt             | **preserved from prev** — true creation time; parseRow always stamps `now` |
    * | flaggedNew            | **preserved/OR'd**: true if either side says true, else carries `prev`'s exact value forward unchanged (not forced to a fresh `false`) — a still-pending flag survives, a user-cleared flag is never resurrected, and a genuinely-untouched row stays byte-identical to `prev` for the diff above |
    * | orphanedAt            | **cleared on re-import** (both modes): an id that reappears in a CSV is live again — deliberate exception to the "preserved automatically" pattern |
@@ -967,9 +967,11 @@ export class PgStringStore implements StringStore {
   async bulkUpsert(
     projectId: string,
     incoming: StringEntry[],
-    opts?: { overwriteTranslations?: boolean },
+    opts?: { overwriteTranslations?: boolean; keepTexts?: boolean },
   ): Promise<{ entries: StringEntry[]; ghostsBlocked: number }> {
-    const overwriteTranslations = opts?.overwriteTranslations === true;
+    const { overwriteTranslations = false, keepTexts = false } = opts ?? {};
+    const isReplaceable = (stored: TranslationRecord) =>
+      keepTexts ? stored.text === '' : overwriteTranslations || stored.moduleId === 'csv-import';
     return this.writeLock.withLock(projectId, () =>
       withTransaction(this.db, async (tx) => {
         const existing = await this.loadTx(tx, projectId);
@@ -999,7 +1001,8 @@ export class PgStringStore implements StringStore {
             // Merge translations: incoming fills gaps and refreshes csv-import
             // entries. Translations from other sources (DeepL, manual, etc.)
             // are preserved — unless this is a full replace, where a differing
-            // CSV cell wins over any source. The overwritten text goes to
+            // CSV cell wins over any source, or `keepTexts` is set, where a
+            // stored text wins over any cell. The overwritten text goes to
             // version history and its now-stale LQA verdict is dropped; a cell
             // that agrees with the stored text keeps the stored record as-is.
             const mergedTranslations = { ...prev.translations };
@@ -1012,7 +1015,7 @@ export class PgStringStore implements StringStore {
                 // A cell that agrees with the stored text changes nothing,
                 // whatever tagged the stored record.
                 continue;
-              } else if (prevRecord.moduleId === 'csv-import' || overwriteTranslations) {
+              } else if (isReplaceable(prevRecord)) {
                 mergedTranslations[lang] = withTranslationHistory(prevRecord, record);
                 overwrittenLangs.add(lang);
               }
@@ -1025,6 +1028,11 @@ export class PgStringStore implements StringStore {
             const assignedGlossaryIdsUnion = Array.from(
               new Set([...(entry.assignedGlossaryIds ?? []), ...(prev.manualGlossaryIds ?? [])]),
             );
+            let lqaResults = clearStaleLqaResults(prev.lqaResults, overwrittenLangs, new Set());
+            for (const [lang, verdict] of Object.entries(entry.lqaResults)) {
+              const isTextFromFile = mergedTranslations[lang] !== prev.translations[lang];
+              if (isTextFromFile) lqaResults = { ...lqaResults, [lang]: verdict };
+            }
             // Base on `prev` first so any field `entry` doesn't carry at all
             // (ignoreOverflow, ignored, promptOptions, sourceReview,
             // reviewSortIndex, achievementType, achievementId) survives untouched; `entry`'s
@@ -1039,13 +1047,13 @@ export class PgStringStore implements StringStore {
               // CSV only updates context when the file actually carries a
               // value — an empty/missing Context cell never erases curated
               // context. Clearing context is UI-only.
-              context: entry.context || prev.context,
+              context: keepTexts ? prev.context || entry.context : entry.context || prev.context,
               assignedGlossaryIds:
                 assignedGlossaryIdsUnion.length > 0 ? assignedGlossaryIdsUnion : undefined,
               categories: prev.categories,
               metadata: prev.metadata,
               overflowRatio: prev.overflowRatio,
-              lqaResults: clearStaleLqaResults(prev.lqaResults, overwrittenLangs, new Set()),
+              lqaResults,
               createdAt: prev.createdAt,
               // `flaggedNew` is a review flag the user dismisses explicitly
               // (see routes/strings.ts "Clear new flags"), not a live

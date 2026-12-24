@@ -504,11 +504,14 @@ export interface StringStore {
    * `overwriteTranslations` (full-replace CSV import): an incoming translation
    * whose text differs from the stored one replaces it whatever its source
    * (AI, DeepL, manual). Default: only csv-import-sourced records are refreshed.
+   * `keepTexts` rules both out: a stored translation or note always stays, and
+   * incoming ones only fill what is empty. An incoming check result is stored
+   * together with the text it belongs to.
    */
   bulkUpsert(
     projectId: string,
     incoming: StringEntry[],
-    opts?: { overwriteTranslations?: boolean },
+    opts?: { overwriteTranslations?: boolean; keepTexts?: boolean },
   ): Promise<{ entries: StringEntry[]; ghostsBlocked: number }>;
   /**
    * Stamps `orphanedAt = timestamp` on each listed entry (full-replace CSV
