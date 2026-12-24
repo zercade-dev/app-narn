@@ -94,7 +94,7 @@
   "workspaceSettingsTitle": "Pengaturan ruang kerja",
   "workspaceSettingsDescription": "Pengaturan global yang berlaku untuk seluruh ruang kerja.",
   "maxBackupsLabel": "Maksimum cadangan per proyek",
-  "maxBackupsDescription": "Berapa banyak cadangan yang disimpan per proyek sebelum yang terlama dipangkas. Kosongkan untuk memakai nilai bawaan (10).",
+  "maxBackupsDescription": "Berapa banyak cadangan yang disimpan per proyek sebelum yang terlama dipangkas. Kosongkan untuk memakai nilai bawaan (20).",
   "autoSaveSaving": "Menyimpan…",
   "autoSaveSaved": "Tersimpan",
   "autoSaveError": "Gagal menyimpan: {{message}}",

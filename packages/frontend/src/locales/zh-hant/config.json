@@ -94,7 +94,7 @@
   "workspaceSettingsTitle": "工作區設定",
   "workspaceSettingsDescription": "套用至整個工作區的全域設定。",
   "maxBackupsLabel": "每個專案的備份數量上限",
-  "maxBackupsDescription": "在最舊的備份被清除前，每個專案要保留幾份備份。留空則使用預設值（10）。",
+  "maxBackupsDescription": "在最舊的備份被清除前，每個專案要保留幾份備份。留空則使用預設值（20）。",
   "autoSaveSaving": "儲存中…",
   "autoSaveSaved": "已儲存",
   "autoSaveError": "無法儲存：{{message}}",

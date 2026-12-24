@@ -25,7 +25,7 @@ listados junto com os backups manuais:
 - **Antes de uma retradução** — um ponto de restauração de logo antes de as
   entradas serem sobrescritas.
 
-A Configuração global define o **Máximo de backups por projeto** (padrão 10);
+A Configuração global define o **Máximo de backups por projeto** (padrão 20);
 backups mais antigos são removidos além desse limite.
 
 ## Restaurando

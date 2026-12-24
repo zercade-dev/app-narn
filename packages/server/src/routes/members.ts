@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { asyncHandler } from '../http/asyncHandler.js';
 import { validateBody } from '../middleware/validate.js';
 import { assertProjectAccess } from '../middleware/authz.js';
+import { cancelRunsStartedBy, STOP_RUNS_MS } from '../modules/run-drain.js';
 import { getMemberStore, getProjectStore } from '../storage/registry.js';
 import { requireTenant } from '../storage/pg/tenant-context.js';
 import { ProjectNotFoundError, ValidationError } from '../types/errors.js';
@@ -48,10 +49,16 @@ membersRouter.patch(
         );
       }
     }
+    const members = await getMemberStore().listMembers(projectId);
+    const before = members.find((member) => member.userId === userId)?.writableLanguages ?? [];
     const updated = await getMemberStore().updateWritableLanguages(projectId, userId, [
       ...new Set(writableLanguages),
     ]);
     if (!updated) throw new ProjectNotFoundError(projectId); // no such collaborator row → uniform 404
+    // A run writes until it is through, also in languages that are gone.
+    if (before.some((lang) => !writableLanguages.includes(lang))) {
+      await cancelRunsStartedBy(projectId, userId, { timeoutMs: STOP_RUNS_MS });
+    }
     res.json(updated);
   }),
 );
@@ -61,17 +68,19 @@ membersRouter.delete(
   asyncHandler(async (req, res) => {
     const projectId = req.params.projectId as string;
     const userId = req.params.userId as string;
-    const self = requireTenant().userId;
-    if (userId === self) {
-      // Leave: any member may delete their own collaborator row (the store
-      // pins role='collaborator', so an owner "leaving" their own project is
-      // a no-op 404 — owners delete the project instead).
-      await assertProjectAccess(projectId, { type: 'read' });
-    } else {
-      await assertProjectAccess(projectId, { type: 'manage' });
-    }
+    const leaving = userId === requireTenant().userId;
+    const { role } = await assertProjectAccess(projectId, { type: leaving ? 'read' : 'manage' });
+    // Any member may leave except the owner, who deletes the project instead.
+    if (leaving && role === 'owner') throw new ProjectNotFoundError(projectId);
+
+    // Their unfinished runs would keep the project busy for everybody else.
+    // Whoever leaves can only end them before, and after being removed nobody
+    // can start another one.
+    const stopRuns = () => cancelRunsStartedBy(projectId, userId, { timeoutMs: STOP_RUNS_MS });
+    if (leaving) await stopRuns();
     const removed = await getMemberStore().removeMember(projectId, userId);
     if (!removed) throw new ProjectNotFoundError(projectId);
+    if (!leaving) await stopRuns();
     res.status(204).send();
   }),
 );

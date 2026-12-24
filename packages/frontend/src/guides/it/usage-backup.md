@@ -26,7 +26,7 @@ manuali:
   le voci venissero sovrascritte.
 
 Configurazione globale imposta il **Numero massimo di backup per
-progetto** (predefinito 10); i backup più vecchi oltre questo limite
+progetto** (predefinito 20); i backup più vecchi oltre questo limite
 vengono eliminati.
 
 ## Ripristinare
