@@ -6,12 +6,14 @@ import { getProject } from './get-project.js';
 import { getWork } from './get-work.js';
 import { importStrings } from './import-strings.js';
 import { listProjects } from './list-projects.js';
+import { resolveConflicts } from './resolve-conflicts.js';
 import { reviewTranslations } from './review-translations.js';
 import { saveContext } from './save-context.js';
 import { saveGlossaryTerms } from './save-glossary-terms.js';
 import { saveStageDetails } from './save-stage-details.js';
 import { saveTranslations } from './save-translations.js';
 import { searchStrings } from './search-strings.js';
+import { syncProject } from './sync-project.js';
 import { updateProject } from './update-project.js';
 
 /** Every tool there is. */
@@ -30,6 +32,8 @@ export const TOOLS: readonly McpTool[] = [
   updateProject,
   importStrings,
   exportStrings,
+  syncProject,
+  resolveConflicts,
 ];
 
 /** The tools that the web version carries out for a copy. */

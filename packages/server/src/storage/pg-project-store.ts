@@ -17,7 +17,7 @@ import {
  * Project ids are global across tenants, so the timestamp alone isn't enough:
  * two same-named projects created in one millisecond would collide.
  */
-function generateProjectId(name: string): string {
+export function generateProjectId(name: string): string {
   return `${slugify(name)}-${Date.now()}-${randomBytes(4).toString('hex')}`;
 }
 
@@ -158,6 +158,8 @@ export class PgProjectStore implements ProjectStore {
         await tx.query('delete from glossaries where project_id = $1', [id]);
         await tx.query('delete from glossary_overrides where project_id = $1', [id]);
         await tx.query('delete from strings where project_id = $1', [id]);
+        await tx.query('delete from web_copies where project_id = $1', [id]);
+        await tx.query('delete from web_copy_texts where project_id = $1', [id]);
         await tx.query('delete from review_order where project_id = $1', [id]);
         // Runs are execution log, not project config. Cascade-delete the run
         // sidecars first (FK-less, so order is by hand) then the runs themselves.

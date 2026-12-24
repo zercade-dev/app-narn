@@ -61,7 +61,7 @@ const CLIENT_ID_START = CLIENT_ENTRY_ID_PREFIX.length + ID_START;
  *
  * Transcribed verbatim from M3 (M3:21-35) — only the persistence layer changed.
  */
-function withTranslationHistory(
+export function withTranslationHistory(
   prev: TranslationRecord | undefined,
   next: TranslationRecord,
 ): TranslationRecord {
@@ -307,10 +307,16 @@ export class PgStringStore implements StringStore {
   // clobber the other's update — the same guarantee M3's lock gave the file store.
   // DEPLOY INVARIANT: in-process only — correct at exactly ONE server replica.
   // See the KeyedAsyncLock doc (utils/keyed-lock.ts) before scaling out.
-  private readonly writeLock = new KeyedAsyncLock();
+  private readonly writeLock = new KeyedAsyncLock((projectId) => this.onWritten?.(projectId));
+
+  onWritten: ((projectId: string) => void) | undefined;
 
   constructor(db: Queryable) {
     this.db = db;
+  }
+
+  writeTogether<T>(projectId: string, work: (tx: Queryable) => Promise<T>): Promise<T> {
+    return this.writeLock.withLock(projectId, () => withTransaction(this.db, work));
   }
 
   async load(projectId: string): Promise<StringEntry[]> {

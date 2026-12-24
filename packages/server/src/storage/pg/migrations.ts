@@ -1252,4 +1252,84 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
       `alter table module_instances force row level security`,
     ],
   },
+  {
+    // For a NARN on somebody's computer that keeps copies of projects of the web
+    // version. `web_copy_texts` holds the texts in which a copy differs. While one is
+    // `unsent`, `base` is what the web version had before somebody changed it here, and
+    // `sent` stands for what was sent without an answer. `set_aside` is a text that
+    // couldn't be sent. The trigger notes every change in a copy, whoever makes it,
+    // except those that come from the web version. A new text settles what was set
+    // aside, another status or flag for the text of the web version doesn't.
+    name: '0034_web_copies',
+    statements: [
+      `create table if not exists web_connection (
+         tenant_id text primary key,
+         data jsonb not null
+       )`,
+      `create table if not exists web_copies (
+         project_id text primary key,
+         tenant_id text not null,
+         address text not null,
+         web_id text not null,
+         data jsonb not null,
+         unique (tenant_id, address, web_id)
+       )`,
+      `create table if not exists web_copy_texts (
+         project_id text not null,
+         entry_id text not null,
+         language text not null,
+         tenant_id text not null,
+         base jsonb,
+         unsent boolean not null default true,
+         sent text[] not null default '{}',
+         set_aside jsonb,
+         changed_at timestamptz not null default now(),
+         primary key (project_id, entry_id, language)
+       )`,
+      ...['web_connection', 'web_copies', 'web_copy_texts'].flatMap((table) => [
+        `alter table ${table} enable row level security`,
+        `alter table ${table} force row level security`,
+        `create policy tenant_isolation on ${table} using (
+           tenant_id = current_setting('app.user_id', true) and current_setting('app.user_id', true) <> ''
+         ) with check (
+           tenant_id = current_setting('app.user_id', true) and current_setting('app.user_id', true) <> ''
+         )`,
+        `grant select, insert, update, delete on ${table} to app_user`,
+      ]),
+      `create or replace function narn_note_copy_texts() returns trigger
+         language plpgsql set search_path = public as $fn$
+         begin
+           if current_setting('app.from_web', true) = '1'
+              or not exists (select 1 from web_copies c where c.project_id = new.project_id) then
+             return null;
+           end if;
+           insert into web_copy_texts (project_id, entry_id, language, tenant_id, base)
+           select new.project_id, new.id, coalesce(now_there.key, before.key), new.tenant_id,
+                  before.value - 'previousVersions'
+           from jsonb_each(new.data->'translations') as now_there
+           full join jsonb_each(old.data->'translations') as before on before.key = now_there.key
+           where coalesce(now_there.key, before.key) <> 'pseudo-test'
+             and (now_there.value->'text', now_there.value->'status',
+                  coalesce(now_there.value->'needsReview', 'false'))
+             is distinct from (before.value->'text', before.value->'status',
+                               coalesce(before.value->'needsReview', 'false'))
+           on conflict (project_id, entry_id, language) do update
+             set base = case when web_copy_texts.unsent then web_copy_texts.base else excluded.base end,
+                 unsent = true,
+                 set_aside = case
+                   when coalesce(excluded.base->>'text', '') = coalesce(
+                     new.data->'translations'->excluded.language->>'text', '')
+                   then web_copy_texts.set_aside end,
+                 changed_at = excluded.changed_at
+             where web_copy_texts.set_aside is not null;
+           return null;
+         end $fn$`,
+      `create trigger note_copy_texts after update on strings for each row
+         when (new.tenant_id = 'local'
+               and new.data->'translations' is distinct from old.data->'translations'
+               and jsonb_typeof(new.data->'translations') = 'object'
+               and jsonb_typeof(old.data->'translations') = 'object')
+         execute function narn_note_copy_texts()`,
+    ],
+  },
 ];
