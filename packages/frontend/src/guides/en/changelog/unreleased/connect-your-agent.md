@@ -7,3 +7,4 @@ Connect your own AI agent, such as Claude Code or Codex, and let it work on your
 - It works with its own AI model and needs none of your provider keys.
 - A key connects your computer to the web version. You decide what it allows, in which projects, and how long it works.
 - Activity shows what an agent saved, and you can revert it. Its translations wait in Manual review.
+- For Claude Code there is a plugin that also handles projects with thousands of texts.
