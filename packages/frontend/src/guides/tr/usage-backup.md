@@ -17,8 +17,9 @@ Uygulama, elle alınan yedeklerin yanında listelenen güvenlik anlık görünt�
 
 * **Bir CSV içe aktarmadan önce** — içe aktarmadan hemen önce alınan bir anlık görüntü.
 * **Bir yeniden çeviriden önce** — girdilerin üzerine yazılmadan hemen önce alınan bir anlık görüntü.
+* **Bir yapay zekâ aracısının değişikliklerinden önce** — [aracınız](guide:usage-connect-agent) metin içe aktarmadan ya da sözlükçeyi, çevirmen bağlamını veya ayarları değiştirmeden önce alınan bir anlık görüntü.
 
-Genel yapılandırma, **Proje başına en fazla yedek** sayısını belirler (varsayılan 10); bunun ötesindeki eski yedekler budanır.
+Genel yapılandırma, **Proje başına en fazla yedek** sayısını belirler (varsayılan 20); bunun ötesindeki eski yedekler budanır.
 
 ## Geri yükleme
 

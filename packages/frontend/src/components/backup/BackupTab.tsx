@@ -26,7 +26,13 @@ interface CreateBackupResponse {
 }
 
 /** Mirrors the server's backup trigger taxonomy (modules/backup-trigger.ts). */
-const TRIGGER_ORDER = ['manual', 'pre-import', 'pre-retranslate', 'pre-accept'] as const;
+const TRIGGER_ORDER = [
+  'manual',
+  'pre-import',
+  'pre-retranslate',
+  'pre-accept',
+  'pre-agent',
+] as const;
 type BackupTrigger = (typeof TRIGGER_ORDER)[number];
 
 const TRIGGER_LABEL_KEYS: Record<BackupTrigger, string> = {
@@ -34,6 +40,7 @@ const TRIGGER_LABEL_KEYS: Record<BackupTrigger, string> = {
   'pre-import': 'triggerPreImport',
   'pre-retranslate': 'triggerPreRetranslate',
   'pre-accept': 'triggerPreAccept',
+  'pre-agent': 'triggerPreAgent',
 };
 
 interface BackupEntry {
@@ -253,7 +260,7 @@ export function BackupTab({ projectId }: Readonly<BackupTabProps>) {
   };
 
   // Group snapshots by trigger: manual backups first, then the automatic
-  // pre-import / pre-retranslate safety snapshots.
+  // safety snapshots.
   const groupedBackups = TRIGGER_ORDER.map((trigger) => ({
     trigger,
     items: backups.filter((b) => (b.trigger ?? 'manual') === trigger),
@@ -264,6 +271,7 @@ export function BackupTab({ projectId }: Readonly<BackupTabProps>) {
     const date = new Date(b.createdAt).toLocaleString();
     if (b.trigger === 'pre-import') return t('itemPreImport', { date });
     if (b.trigger === 'pre-retranslate') return t('itemPreRetranslate', { date });
+    if (b.trigger === 'pre-agent') return t('itemPreAgent', { date });
     return date;
   };
 

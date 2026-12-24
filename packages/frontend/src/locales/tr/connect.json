@@ -1,0 +1,100 @@
+{
+  "title": "Yapay zekâ aracısı bağlama",
+  "intro": "Claude Code veya Codex gibi kendi yapay zekâ aracınız, NARN'da sizin için çalışabilir. Metinleri çevirir, sözlükçeyle ilgilenir ve projeler oluşturur; yaptığı çeviriler sizin incelemenizi bekler.",
+  "example": "Örneğin ona şunu söyleyin: “{{project}} adlı NARN projemdeki eksik {{language}} çevirileri tamamla.”",
+  "exampleAny": "Örneğin ona şunu söyleyin: “Bana NARN projelerimi ve nelerin henüz çevrilmediğini göster.”",
+  "local": "Anahtar yalnızca yapay zekâ aracınızın burada oturum açmasına yarar. Koruma sağlamaz, çünkü bu bilgisayardaki her program NARN'a zaten erişebilir.",
+  "allProjects": "Tüm projeler",
+  "more": "{{names}} ve {{more}} proje daha",
+  "worksFor": "Geçerlilik süresi",
+  "copy": "Kopyala",
+  "copied": "Kopyalandı",
+  "permissions": {
+    "read": "Projeleri ve metinleri okuma (her zaman dahil)",
+    "translate": "Metinleri çevirme",
+    "context": "Sözlükçeyi ve çevirmen bağlamını düzenleme",
+    "manage": "Proje oluşturma ve metin içe aktarma",
+    "review": "Çevirileri onaylama"
+  },
+  "keys": {
+    "title": "NARN API anahtarlarınız",
+    "description": "Yapay zekâ aracınız NARN'da bu anahtarlardan biriyle oturum açar.",
+    "create": "Anahtar oluştur",
+    "failed": "Anahtarlarınız yüklenemedi.",
+    "tryAgain": "Yeniden dene",
+    "empty": "Henüz anahtarınız yok. İlk yapay zekâ aracınızı bağlamak için bir tane oluşturun.",
+    "onlyRead": "Yalnızca okuyabilir",
+    "gone_one": "{{count}} proje (artık açamıyorsunuz)",
+    "gone_other": "{{count}} proje (artık açamıyorsunuz)",
+    "neverUsed": "Henüz kullanılmadı",
+    "lastUsed": "Son kullanım: {{date}}",
+    "endsOn": "{{date}} tarihinde sona erer",
+    "endedOn": "{{date}} tarihinde sona erdi",
+    "ended": "Sona erdi"
+  },
+  "create": {
+    "title": "NARN API anahtarı oluşturma",
+    "description": "Her program için ayrı bir anahtar oluşturun; böylece her birini ayrı ayrı silebilirsiniz.",
+    "name": "Ad",
+    "namePlaceholder": "Dizüstü bilgisayarımdaki Claude Code",
+    "may": "Yapay zekâ aracısının yapabilecekleri",
+    "reviewHint": "Bir aracının yazdığı metinler, burada ne işaretlerseniz işaretleyin, her zaman bir insanın incelemesini bekler.",
+    "projects": "Projeler",
+    "onlyThese": "Yalnızca şunlar",
+    "noNewProjects": "Yalnızca belirli projeler için geçerli olan bir anahtarla yeni proje oluşturulamaz.",
+    "shared": "Başkalarıyla paylaşılan projeler: {{projects}}. Yapay zekâ aracınız, başkalarının orada yazdıklarını da okur.",
+    "submit": "Anahtar oluştur",
+    "busy": "Anahtar oluşturuluyor…"
+  },
+  "newKey": {
+    "title": "Yeni NARN API anahtarınız",
+    "description": "Bu anahtar yalnızca bu kez gösterilir, bir daha göremezsiniz. Şimdi kopyalayın veya yapay zekâ aracınızı hemen ayarlayın. Kimseyle paylaşmayın, çünkü bu anahtara sahip olan herkes projelerinizde çalışabilir.",
+    "setUp": "Yapay zekâ aracınızı ayarlayın (anahtar zaten yazılı)",
+    "waiting": "İlk istek bekleniyor…",
+    "cannotCheck": "NARN şu anda yapay zekâ aracınızın bağlı olup olmadığını kontrol edemiyor. Denemeyi sürdürüyor.",
+    "connected": "Bağlandı",
+    "done": "Tamam"
+  },
+  "extend": {
+    "action": "Süreyi uzat",
+    "title": "“{{name}}” anahtarının süresini uzatma",
+    "description": "Süre şu andan itibaren işler. Yapay zekâ aracınız aynı anahtarla çalışmaya devam eder."
+  },
+  "delete": {
+    "action": "Sil",
+    "title": "“{{name}}” anahtarı silinsin mi?",
+    "body": "Bu anahtarı kullanan yapay zekâ aracısının erişimi hemen kesilir. Silinen bir anahtar geri getirilemez."
+  },
+  "problem": {
+    "name": "Sonradan tanıyabilmek için anahtara bir ad verin.",
+    "projects": "En az bir proje seçin.",
+    "tooMany_one": "Zaten {{count}} etkin anahtarınız var, daha fazlası mümkün değil. Artık gerek duymadığınız birini silip tekrar deneyin.",
+    "tooMany_other": "Zaten {{count}} etkin anahtarınız var, daha fazlası mümkün değil. Artık gerek duymadığınız birini silip tekrar deneyin.",
+    "projectGone": "Bu projelerden biri artık yok. Listeyi kontrol edip tekrar deneyin.",
+    "keyGone": "Bu anahtar siz işlem yaparken silindi.",
+    "create": "Anahtar oluşturulamadı. Tekrar deneyin.",
+    "extend": "Anahtarın süresi uzatılamadı. Tekrar deneyin.",
+    "delete": "Anahtar silinemedi, bu yüzden hâlâ çalışıyor olabilir. Tekrar deneyin."
+  },
+  "setup": {
+    "title": "Yapay zekâ aracısını ayarlama",
+    "description": "Yeniden ihtiyaç duyarsanız her programın adımları burada.",
+    "placeholder": "{{placeholder}} yazan yere anahtarınızı koyun. Anahtar artık elinizde değilse yenisini oluşturun.",
+    "other": "Diğer",
+    "run": "Bunu bir terminalde çalıştırın:",
+    "file": "Bunu {{file}} dosyasına ekleyin:",
+    "endOfFile": "Bunu {{file}} dosyasının sonuna ekleyin:",
+    "address": "Adres:",
+    "header": "Oturum açmak için kullandığı üst bilgi (header):",
+    "json": "İkisi birlikte, birçok programın istediği JSON biçiminde:",
+    "merge": "Dosyada zaten bir “mcpServers” bölümü varsa ona yalnızca “narn” bölümünü ekleyin; eski bir “narn” bölümü varsa yenisiyle değiştirin.",
+    "userFolder": "Bunu kullanıcı klasörünüzdeki ayarlara ekleyin. Asla bir proje klasörüne koymayın; başkaları anahtarınızı orada bulabilir.",
+    "home": "~ işareti kullanıcı klasörünüzün yerine geçer, Windows'ta örneğin C:\\Users\\Alex. Dosya henüz yoksa oluşturun.",
+    "claudeCode": "Bu komut, NARN'ın oyun metni çevirisi için hazırladığı becerileri (skills) de yükler. Claude Code bu komutu tanımıyorsa önce Claude Code'u güncelleyin.",
+    "codex": "Codex; terminalde, düzenleyicinizde ve ChatGPT masaüstü uygulamasında hep bu dosyayı kullanır. Dosyada eski bir narn bölümü varsa yenisiyle değiştirin.",
+    "copilot": "VS Code ve Copilot CLI bu ayarı ortak kullanır. VS Code'da oturum hedefi (Session Target) olarak Copilot'ı seçin.",
+    "antigravity": "Uygulama, CLI ve IDE bu ayarı ortak kullanır.",
+    "opencode": "opencode bu komutu tanımıyorsa önce programı güncelleyin.",
+    "restart": "Ardından programı yeniden başlatın; böylece NARN'a bağlanır."
+  }
+}

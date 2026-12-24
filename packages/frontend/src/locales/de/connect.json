@@ -1,0 +1,100 @@
+{
+  "title": "Agent verbinden",
+  "intro": "Dein eigener KI-Agent, zum Beispiel Claude Code oder Codex, kann in NARN für dich arbeiten. Er übersetzt Texte, pflegt das Glossar und erstellt Projekte, und seine Übersetzungen warten auf deine Prüfung.",
+  "example": "Sag ihm zum Beispiel: „Übersetze in meinem NARN-Projekt {{project}} alles, was auf {{language}} noch fehlt.“",
+  "exampleAny": "Sag ihm zum Beispiel: „Zeig mir meine NARN-Projekte und was dort noch übersetzt werden muss.“",
+  "local": "Der Schlüssel dient hier nur zur Anmeldung deines Agenten. Er bietet keinen Schutz, denn jedes Programm auf diesem Computer kann ohnehin auf NARN zugreifen.",
+  "allProjects": "Alle Projekte",
+  "more": "{{names}} und {{more}} weitere",
+  "worksFor": "Gültig für",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "permissions": {
+    "read": "Projekte und Texte lesen (immer enthalten)",
+    "translate": "Texte übersetzen",
+    "context": "Glossar und Kontext bearbeiten",
+    "manage": "Projekte erstellen und Texte importieren",
+    "review": "Übersetzungen freigeben"
+  },
+  "keys": {
+    "title": "Deine NARN-API-Schlüssel",
+    "description": "Mit einem dieser Schlüssel meldet sich dein Agent bei NARN an.",
+    "create": "Schlüssel erstellen",
+    "failed": "Deine Schlüssel konnten nicht geladen werden.",
+    "tryAgain": "Erneut versuchen",
+    "empty": "Du hast noch keinen Schlüssel. Erstelle einen, um deinen ersten Agenten zu verbinden.",
+    "onlyRead": "Nur Lesezugriff",
+    "gone_one": "{{count}} Projekt, das du nicht mehr öffnen kannst",
+    "gone_other": "{{count}} Projekte, die du nicht mehr öffnen kannst",
+    "neverUsed": "Noch nicht verwendet",
+    "lastUsed": "Zuletzt verwendet am {{date}}",
+    "endsOn": "Gültig bis {{date}}",
+    "endedOn": "Abgelaufen am {{date}}",
+    "ended": "Abgelaufen"
+  },
+  "create": {
+    "title": "NARN-API-Schlüssel erstellen",
+    "description": "Erstelle für jedes Programm einen eigenen, damit du sie einzeln löschen kannst.",
+    "name": "Name",
+    "namePlaceholder": "Claude Code auf meinem Laptop",
+    "may": "Was der Agent darf",
+    "reviewHint": "Texte, die ein Agent geschrieben hat, warten immer darauf, dass ein Mensch sie prüft, egal was du hier ankreuzt.",
+    "projects": "Projekte",
+    "onlyThese": "Nur diese",
+    "noNewProjects": "Mit einem Schlüssel für bestimmte Projekte lassen sich keine neuen Projekte erstellen.",
+    "shared": "Mit anderen geteilt: {{projects}}. Dein Agent liest auch, was die anderen dort schreiben.",
+    "submit": "Schlüssel erstellen",
+    "busy": "Schlüssel wird erstellt…"
+  },
+  "newKey": {
+    "title": "Dein neuer NARN-API-Schlüssel",
+    "description": "Er wird nur dieses eine Mal angezeigt. Kopiere ihn also jetzt oder richte gleich deinen Agenten ein. Gib ihn nicht weiter, denn wer ihn hat, kann in deinen Projekten arbeiten.",
+    "setUp": "Agent einrichten (der Schlüssel ist schon eingetragen)",
+    "waiting": "Wartet auf die erste Anfrage…",
+    "cannotCheck": "NARN kann gerade nicht prüfen, ob dein Agent verbunden ist, versucht es aber weiter.",
+    "connected": "Verbunden",
+    "done": "Fertig"
+  },
+  "extend": {
+    "action": "Verlängern",
+    "title": "„{{name}}“ verlängern",
+    "description": "Die Zeit zählt ab jetzt. Dein Agent arbeitet mit demselben Schlüssel weiter."
+  },
+  "delete": {
+    "action": "Löschen",
+    "title": "„{{name}}“ löschen?",
+    "body": "Der Agent, der diesen Schlüssel verwendet, verliert sofort den Zugriff auf NARN. Ein gelöschter Schlüssel lässt sich nicht wiederherstellen."
+  },
+  "problem": {
+    "name": "Der Schlüssel braucht einen Namen, damit du ihn später wiedererkennst.",
+    "projects": "Bitte mindestens ein Projekt auswählen.",
+    "tooMany_one": "Du hast bereits {{count}} aktiven Schlüssel, mehr sind nicht möglich. Erst einen löschen, den du nicht mehr brauchst, dann erneut versuchen.",
+    "tooMany_other": "Du hast bereits {{count}} aktive Schlüssel, mehr sind nicht möglich. Erst einen löschen, den du nicht mehr brauchst, dann erneut versuchen.",
+    "projectGone": "Eines dieser Projekte gibt es nicht mehr. Bitte die Liste prüfen und erneut versuchen.",
+    "keyGone": "Dieser Schlüssel wurde inzwischen gelöscht.",
+    "create": "Der Schlüssel konnte nicht erstellt werden. Bitte erneut versuchen.",
+    "extend": "Der Schlüssel konnte nicht verlängert werden. Bitte erneut versuchen.",
+    "delete": "Der Schlüssel konnte nicht gelöscht werden und funktioniert möglicherweise noch. Bitte erneut versuchen."
+  },
+  "setup": {
+    "title": "Agent einrichten",
+    "description": "Die Schritte für jedes Programm, falls du sie noch einmal brauchst.",
+    "placeholder": "Ersetze {{placeholder}} durch deinen Schlüssel. Wenn du ihn nicht mehr hast, erstelle einen neuen.",
+    "other": "Andere",
+    "run": "In einem Terminal ausführen:",
+    "file": "In die Datei {{file}} einfügen:",
+    "endOfFile": "Am Ende der Datei {{file}} einfügen:",
+    "address": "Die Adresse:",
+    "header": "Der Header für die Anmeldung:",
+    "json": "Beides als JSON, so wie es viele Programme erwarten:",
+    "merge": "Wenn es in der Datei schon einen Abschnitt „mcpServers“ gibt, füge dort nur den Teil „narn“ ein. Steht dort schon ein älterer, ersetze ihn.",
+    "userFolder": "Das gehört in die Einstellungen in deinem Benutzerordner, niemals in einen Projektordner, denn dort könnten andere deinen Schlüssel finden.",
+    "home": "Das Zeichen ~ steht für deinen Benutzerordner, unter Windows zum Beispiel C:\\Users\\Alex. Wenn es die Datei noch nicht gibt, lege sie an.",
+    "claudeCode": "Damit werden auch die Skills von NARN zum Übersetzen von Spieltexten installiert. Wenn Claude Code den Befehl nicht kennt, aktualisiere zuerst Claude Code.",
+    "codex": "Codex verwendet diese Datei im Terminal, in deinem Editor und in der ChatGPT-Desktop-App. Wenn darin schon ein älterer Abschnitt für narn steht, ersetze ihn.",
+    "copilot": "VS Code und Copilot CLI verwenden dieselbe Einstellung. Wähle in VS Code als Sitzungsziel (Session Target) Copilot aus.",
+    "antigravity": "Die App, die CLI und die IDE verwenden dieselbe Einstellung.",
+    "opencode": "Wenn opencode diesen Befehl nicht kennt, aktualisiere zuerst opencode.",
+    "restart": "Starte das Programm danach neu, damit es sich mit NARN verbindet."
+  }
+}

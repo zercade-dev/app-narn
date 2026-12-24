@@ -65,6 +65,7 @@ export const GUIDE_GROUPS: GuideGroup[] = [
       { slug: 'usage-faq', labelKey: 'guide.topicFaq' },
       { slug: 'usage-vault', labelKey: 'guide.topicVault' },
       { slug: 'usage-config', labelKey: 'guide.topicConfig' },
+      { slug: 'usage-connect-agent', labelKey: 'guide.topicConnectAgent' },
       { slug: 'usage-docker', labelKey: 'guide.topicDocker', localOnly: true },
       { slug: 'usage-freeway', labelKey: 'guide.topicFreeway' },
       { slug: 'configure-copilot', labelKey: 'guide.topicCopilot', localOnly: true },

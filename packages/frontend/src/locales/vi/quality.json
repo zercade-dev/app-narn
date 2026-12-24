@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "Ký tự thoát phần trăm không khớp",
     "end-punctuation-mismatch": "Lệch dấu câu kết thúc",
     "mask-mismatch": "Lệch phần che",
-    "large-rewrite": "Viết lại nhiều"
+    "large-rewrite": "Viết lại nhiều",
+    "agent-note": "Ghi chú của tác tử",
+    "agent-report": "Vấn đề do tác tử báo",
+    "wrong-language": "Sai ngôn ngữ"
   },
   "byLanguage": {
     "title": "Tỷ lệ đạt theo ngôn ngữ",

@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "百分號逸出不符",
     "end-punctuation-mismatch": "結尾標點不符",
     "mask-mismatch": "遮罩不符",
-    "large-rewrite": "大幅改寫"
+    "large-rewrite": "大幅改寫",
+    "agent-note": "AI 代理備註",
+    "agent-report": "AI 代理回報的問題",
+    "wrong-language": "語言不符"
   },
   "byLanguage": {
     "title": "各語言通過率",

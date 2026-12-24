@@ -350,7 +350,7 @@
     },
     "module": {
       "title": "Sağlayıcısını seçin",
-      "what": "Modül alanında bu diller için sağlayıcıyı seçin. Aynı sağlayıcının farklı bir modelini kullanmak için aşağıdaki Aracı ayarları’nı açın.",
+      "what": "Modül alanında bu diller için sağlayıcıyı seçin. Aynı sağlayıcının farklı bir modelini kullanmak için aşağıdaki Yapay zekâ ayarları’nı açın.",
       "why": "Değişiklikleriniz kendiliğinden kaydedilir."
     },
     "done": {

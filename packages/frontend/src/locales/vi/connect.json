@@ -1,0 +1,98 @@
+{
+  "title": "Kết nối tác tử",
+  "intro": "Tác tử AI của riêng bạn, chẳng hạn Claude Code hoặc Codex, có thể làm việc trong NARN thay bạn. Nó dịch văn bản, quản lý bảng thuật ngữ và tạo dự án, còn các bản dịch của nó sẽ chờ bạn duyệt.",
+  "example": "Ví dụ, hãy nói với tác tử: “Dịch các văn bản chưa dịch sang {{language}} trong dự án {{project}} của tôi trên NARN.”",
+  "exampleAny": "Ví dụ, hãy nói với tác tử: “Cho tôi xem các dự án của tôi trên NARN và những gì còn phải dịch.”",
+  "local": "Khóa này chỉ là cách để tác tử của bạn đăng nhập ở đây. Nó không có tác dụng bảo vệ, vì mọi chương trình trên máy tính này vốn đã truy cập được NARN.",
+  "allProjects": "Mọi dự án",
+  "more": "{{names}} và {{more}} dự án khác",
+  "worksFor": "Thời hạn",
+  "copy": "Chép",
+  "copied": "Đã chép",
+  "permissions": {
+    "read": "Đọc dự án và văn bản (luôn được phép)",
+    "translate": "Dịch văn bản",
+    "context": "Sửa bảng thuật ngữ và bối cảnh",
+    "manage": "Tạo dự án và nhập văn bản",
+    "review": "Chấp thuận bản dịch"
+  },
+  "keys": {
+    "title": "Khóa API NARN của bạn",
+    "description": "Tác tử của bạn đăng nhập vào NARN bằng một trong các khóa này.",
+    "create": "Tạo khóa",
+    "failed": "Không tải được các khóa của bạn.",
+    "tryAgain": "Thử lại",
+    "empty": "Bạn chưa có khóa nào. Hãy tạo một khóa để kết nối tác tử đầu tiên của bạn.",
+    "onlyRead": "Chỉ được đọc",
+    "gone_other": "{{count}} dự án bạn không mở được nữa",
+    "neverUsed": "Chưa dùng lần nào",
+    "lastUsed": "Dùng lần cuối vào {{date}}",
+    "endsOn": "Hết hạn vào {{date}}",
+    "endedOn": "Đã hết hạn vào {{date}}",
+    "ended": "Đã hết hạn"
+  },
+  "create": {
+    "title": "Tạo khóa API NARN",
+    "description": "Hãy tạo một khóa cho mỗi chương trình để có thể xóa riêng từng khóa.",
+    "name": "Tên",
+    "namePlaceholder": "Claude Code trên laptop của tôi",
+    "may": "Những việc tác tử được phép làm",
+    "reviewHint": "Văn bản do tác tử viết luôn chờ con người duyệt, dù bạn chọn gì ở đây.",
+    "projects": "Dự án",
+    "onlyThese": "Chỉ những dự án này",
+    "noNewProjects": "Khóa chỉ dành cho một số dự án thì không tạo được dự án mới.",
+    "shared": "Đang chia sẻ với người khác: {{projects}}. Tác tử của bạn cũng đọc những gì họ viết ở đó.",
+    "submit": "Tạo khóa",
+    "busy": "Đang tạo khóa…"
+  },
+  "newKey": {
+    "title": "Khóa API NARN mới của bạn",
+    "description": "Khóa này chỉ hiện một lần duy nhất, nên hãy chép lại hoặc thiết lập tác tử ngay bây giờ. Hãy giữ kín khóa, vì bất kỳ ai có nó đều làm việc được trong các dự án của bạn.",
+    "setUp": "Thiết lập tác tử của bạn (khóa đã được điền sẵn)",
+    "waiting": "Đang chờ yêu cầu đầu tiên…",
+    "cannotCheck": "Hiện NARN không kiểm tra được tác tử của bạn đã kết nối hay chưa. NARN vẫn tiếp tục thử.",
+    "connected": "Đã kết nối",
+    "done": "Xong"
+  },
+  "extend": {
+    "action": "Gia hạn",
+    "title": "Gia hạn “{{name}}”",
+    "description": "Thời hạn được tính từ bây giờ. Tác tử của bạn vẫn dùng tiếp khóa này."
+  },
+  "delete": {
+    "action": "Xóa",
+    "title": "Xóa “{{name}}”?",
+    "body": "Tác tử dùng khóa này sẽ mất quyền truy cập ngay lập tức. Khóa đã xóa thì không khôi phục được."
+  },
+  "problem": {
+    "name": "Hãy đặt tên cho khóa để sau này bạn nhận ra nó.",
+    "projects": "Hãy chọn ít nhất một dự án.",
+    "tooMany_other": "Bạn đã có {{count}} khóa đang dùng được và không thể tạo thêm. Hãy xóa một khóa bạn không còn cần rồi thử lại.",
+    "projectGone": "Một trong các dự án này không còn nữa. Hãy kiểm tra danh sách rồi thử lại.",
+    "keyGone": "Khóa này đã bị xóa trước đó.",
+    "create": "Không tạo được khóa. Hãy thử lại.",
+    "extend": "Không gia hạn được khóa. Hãy thử lại.",
+    "delete": "Không xóa được khóa, nên có thể khóa vẫn còn dùng được. Hãy thử lại."
+  },
+  "setup": {
+    "title": "Thiết lập tác tử",
+    "description": "Các bước cho từng chương trình, phòng khi bạn cần xem lại.",
+    "placeholder": "Thay {{placeholder}} bằng khóa của bạn. Nếu không còn giữ khóa đó, hãy tạo khóa mới.",
+    "other": "Khác",
+    "run": "Chạy lệnh này trong terminal:",
+    "file": "Thêm phần này vào tệp {{file}}:",
+    "endOfFile": "Thêm phần này vào cuối tệp {{file}}:",
+    "address": "Địa chỉ:",
+    "header": "Header dùng để đăng nhập:",
+    "json": "Cả hai ở dạng JSON, theo cách nhiều chương trình yêu cầu:",
+    "merge": "Nếu tệp đã có phần “mcpServers”, hãy chỉ thêm phần “narn” vào đó, thay cho phần “narn” cũ nếu có.",
+    "userFolder": "Hãy đặt phần này vào cài đặt trong thư mục người dùng của bạn. Đừng bao giờ đặt trong thư mục dự án, nơi người khác có thể tìm thấy khóa của bạn.",
+    "home": "Dấu ~ là thư mục người dùng của bạn, ví dụ C:\\Users\\Alex trên Windows. Nếu chưa có tệp này, hãy tạo mới.",
+    "claudeCode": "Lệnh này cũng cài các kỹ năng (skill) của NARN để dịch văn bản trò chơi. Nếu Claude Code không nhận ra lệnh này, hãy cập nhật Claude Code trước.",
+    "codex": "Codex trong terminal, trong trình soạn thảo mã và trong ứng dụng ChatGPT trên máy tính đều dùng chung tệp này. Nếu trong tệp đã có phần narn cũ, hãy thay thế phần đó.",
+    "copilot": "VS Code và Copilot CLI dùng chung cài đặt này. Trong VS Code, hãy chọn Copilot làm đích của phiên (Session Target).",
+    "antigravity": "Ứng dụng, CLI và IDE dùng chung cài đặt này.",
+    "opencode": "Nếu opencode không nhận ra lệnh này, hãy cập nhật opencode trước.",
+    "restart": "Sau đó, hãy khởi động lại chương trình để nó kết nối với NARN."
+  }
+}

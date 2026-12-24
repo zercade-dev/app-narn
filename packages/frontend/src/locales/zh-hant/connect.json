@@ -1,0 +1,98 @@
+{
+  "title": "連接 AI 代理",
+  "intro": "您自己的 AI 代理（例如 Claude Code 或 Codex）可以在 NARN 中為您工作：翻譯文字、維護術語表、建立專案。它的譯文會等待您審校。",
+  "example": "例如，告訴它：「把我的 NARN 專案『{{project}}』中還沒翻譯的文字翻譯成{{language}}。」",
+  "exampleAny": "例如，告訴它：「列出我的 NARN 專案，以及還有哪些內容需要翻譯。」",
+  "local": "在這裡，金鑰只是 AI 代理的登入方式，並不具保護作用，因為這台電腦上的任何程式本來就能存取 NARN。",
+  "allProjects": "所有專案",
+  "more": "{{names}}，另有 {{more}} 個",
+  "worksFor": "有效期限",
+  "copy": "複製",
+  "copied": "已複製",
+  "permissions": {
+    "read": "讀取專案與文字（一律包含）",
+    "translate": "翻譯文字",
+    "context": "編輯術語表與情境",
+    "manage": "建立專案與匯入文字",
+    "review": "核准譯文"
+  },
+  "keys": {
+    "title": "您的 NARN API 金鑰",
+    "description": "您的 AI 代理會使用其中一個金鑰登入 NARN。",
+    "create": "建立金鑰",
+    "failed": "無法載入您的金鑰。",
+    "tryAgain": "重試",
+    "empty": "您還沒有金鑰。建立一個，就能連接您的第一個 AI 代理。",
+    "onlyRead": "只能讀取",
+    "gone_other": "{{count}} 個您已無法開啟的專案",
+    "neverUsed": "尚未使用",
+    "lastUsed": "上次使用：{{date}}",
+    "endsOn": "將於 {{date}} 到期",
+    "endedOn": "已於 {{date}} 到期",
+    "ended": "已到期"
+  },
+  "create": {
+    "title": "建立 NARN API 金鑰",
+    "description": "請為每個程式各建立一個，之後就能分別刪除。",
+    "name": "名稱",
+    "namePlaceholder": "筆電上的 Claude Code",
+    "may": "AI 代理的權限",
+    "reviewHint": "無論您在這裡如何勾選，AI 代理寫入的文字一律會等待人工審校。",
+    "projects": "專案",
+    "onlyThese": "僅限以下專案",
+    "noNewProjects": "僅限特定專案的金鑰無法建立新專案。",
+    "shared": "與他人共用的專案：{{projects}}。您的 AI 代理也會讀取其他人在其中寫下的內容。",
+    "submit": "建立金鑰",
+    "busy": "建立金鑰中…"
+  },
+  "newKey": {
+    "title": "您的新 NARN API 金鑰",
+    "description": "這個金鑰只會顯示這一次，之後將無法再次查看。請立即複製，或現在就設定您的 AI 代理。請勿告訴他人，因為任何持有這個金鑰的人都能在您的專案中工作。",
+    "setUp": "設定您的 AI 代理（金鑰已填入）",
+    "waiting": "等待第一個請求中…",
+    "cannotCheck": "NARN 目前無法檢查您的 AI 代理是否已連接，會繼續嘗試。",
+    "connected": "已連接",
+    "done": "完成"
+  },
+  "extend": {
+    "action": "延長",
+    "title": "延長「{{name}}」的有效期限",
+    "description": "新的期限從現在起算。您的 AI 代理會繼續使用同一個金鑰。"
+  },
+  "delete": {
+    "action": "刪除",
+    "title": "要刪除「{{name}}」嗎？",
+    "body": "使用這個金鑰的 AI 代理會立即失去存取權。已刪除的金鑰無法復原。"
+  },
+  "problem": {
+    "name": "請為金鑰命名，方便您日後辨認。",
+    "projects": "請至少選擇一個專案。",
+    "tooMany_other": "您已有 {{count}} 個有效金鑰，無法再建立更多。請先刪除一個不再需要的金鑰，再試一次。",
+    "projectGone": "其中一個專案已不存在。請檢查清單，再試一次。",
+    "keyGone": "這個金鑰已被刪除。",
+    "create": "無法建立金鑰。請再試一次。",
+    "extend": "無法延長金鑰的有效期限。請再試一次。",
+    "delete": "無法刪除金鑰，因此它可能仍然有效。請再試一次。"
+  },
+  "setup": {
+    "title": "設定 AI 代理",
+    "description": "各個程式的設定步驟，需要時可以再次查看。",
+    "placeholder": "請將 {{placeholder}} 替換成您的金鑰。如果已經找不到金鑰，請建立新的。",
+    "other": "其他",
+    "run": "在終端機中執行：",
+    "file": "將以下內容加入檔案 {{file}}：",
+    "endOfFile": "將以下內容加到檔案 {{file}} 的結尾：",
+    "address": "網址：",
+    "header": "登入時使用的標頭：",
+    "json": "以上兩項的 JSON 格式，許多程式都要求這種寫法：",
+    "merge": "如果檔案中已經有「mcpServers」部分，請只將「narn」部分加進去；若其中已有舊的「narn」部分，請將它取代。",
+    "userFolder": "請將這些內容放在使用者資料夾的設定中，切勿放進專案資料夾，否則其他人可能會找到您的金鑰。",
+    "home": "~ 代表您的使用者資料夾，例如在 Windows 上是 C:\\Users\\Alex。如果檔案還不存在，請建立它。",
+    "claudeCode": "這個指令也會安裝 NARN 用來翻譯遊戲文字的技能。如果 Claude Code 無法辨識這個指令，請先更新 Claude Code。",
+    "codex": "終端機、編輯器與 ChatGPT 桌面應用程式中的 Codex 都使用這個檔案。如果其中已有舊的 narn 部分，請將它取代。",
+    "copilot": "VS Code 與 Copilot CLI 共用這項設定。在 VS Code 中，請選擇 Copilot 作為工作階段目標（Session Target）。",
+    "antigravity": "應用程式、CLI 與 IDE 共用這項設定。",
+    "opencode": "如果 opencode 無法辨識這個指令，請先更新 opencode。",
+    "restart": "然後重新啟動該程式，讓它連線到 NARN。"
+  }
+}

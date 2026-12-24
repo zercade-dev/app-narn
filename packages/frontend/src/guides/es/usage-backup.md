@@ -17,8 +17,9 @@ La aplicación también toma instantáneas de seguridad por ti, listadas junto a
 
 * **Antes de una importación CSV** — un punto de restauración justo antes de la importación.
 * **Antes de una retraducción** — un punto de restauración justo antes de que se sobrescriban las entradas.
+* **Antes de los cambios de un agente** — un punto de restauración de antes de que [tu agente](guide:usage-connect-agent) importara textos o cambiara el glosario, el contexto o la configuración.
 
-Configuración global fija **Máx. copias de seguridad por proyecto** (10 por defecto); las copias más antiguas se eliminan al superar ese número.
+Configuración global fija **Máx. copias de seguridad por proyecto** (20 por defecto); las copias más antiguas se eliminan al superar ese número.
 
 ## Restaurar
 

@@ -17,8 +17,9 @@ L’application effectue aussi pour vous des instantanés de sécurité, listés
 
 * **Avant un import CSV** — un point de restauration juste avant l’import.
 * **Avant une retraduction** — un point de restauration juste avant l’écrasement des entrées.
+* **Avant les modifications d’un agent** — un point de restauration créé avant que [votre agent](guide:usage-connect-agent) n’importe des textes ou ne modifie le glossaire, le contexte ou les paramètres.
 
-Configuration globale définit le nombre de **Sauvegardes max par projet** (10 par défaut) ; au-delà, les plus anciennes sont supprimées.
+Configuration globale définit le nombre de **Sauvegardes max par projet** (20 par défaut) ; au-delà, les plus anciennes sont supprimées.
 
 ## Restaurer
 

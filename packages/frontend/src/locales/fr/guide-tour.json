@@ -350,7 +350,7 @@
     },
     "module": {
       "title": "Choisissez son fournisseur",
-      "what": "Dans Module, choisissez le fournisseur pour ces langues. Pour utiliser un autre modèle du même fournisseur, ouvrez Paramètres de l'agent plus bas.",
+      "what": "Dans Module, choisissez le fournisseur pour ces langues. Pour utiliser un autre modèle du même fournisseur, ouvrez Paramètres de l’IA plus bas.",
       "why": "Vos modifications s’enregistrent toutes seules."
     },
     "done": {

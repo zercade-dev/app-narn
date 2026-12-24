@@ -71,6 +71,7 @@ const SHELL_VIEW_PATHS: Record<ShellView, string | null> = {
   'about-narn': '/page/about-narn',
   settings: '/settings',
   'join-project': '/join',
+  connect: '/connect',
   welcome: null,
 };
 

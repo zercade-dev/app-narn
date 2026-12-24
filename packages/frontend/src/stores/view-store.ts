@@ -12,7 +12,8 @@
  * project" invite-code redemption view — this is no longer in the sidebar's
  * "Page" group (joining now happens from a tab in the New Project sheet, see
  * `Sidebar.tsx`'s `JoinProjectForm` usage) and is reachable only via the
- * `/join` deep link (`lib/url-state.ts`), `welcome` is a one-time-per-load
+ * `/join` deep link (`lib/url-state.ts`), `connect` holds the keys people make
+ * for their agents, `welcome` is a one-time-per-load
  * landing screen shown by AppShell instead of the app's default view when
  * the vault store reports `setupRequired` (cloud mode, device not yet
  * enrolled) — not reachable from the sidebar. `activeTab` tracks which
@@ -32,6 +33,7 @@ export type ShellView =
   | 'about-narn'
   | 'settings'
   | 'join-project'
+  | 'connect'
   | 'welcome';
 
 export type Tab =

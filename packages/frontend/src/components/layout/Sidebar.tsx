@@ -55,6 +55,7 @@ import {
   Archive,
   BookMarked,
   BookOpen,
+  Bot,
   Check,
   ChevronsUpDown,
   ClipboardCheck,
@@ -825,6 +826,20 @@ export function Sidebar() {
                   </SidebarMenuItem>
                 </>
               )}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  data-testid="sidebar-connect"
+                  isActive={view === 'connect'}
+                  onClick={() => {
+                    setView('connect');
+                    closeMobileNav();
+                  }}
+                  tooltip={t('connectAgent')}
+                >
+                  <Bot className="size-4 shrink-0" />
+                  <span className="truncate">{t('connectAgent')}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {showContinueSetup && (
                 <SidebarMenuItem>
                   <SidebarMenuButton

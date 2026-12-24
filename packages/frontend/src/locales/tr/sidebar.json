@@ -29,6 +29,7 @@
   "providerSetupFailed": "Proje oluşturuldu ancak sağlayıcısı ayarlanamadı. Kontrol etmek için “Sağlayıcı anahtarları”nı açın. ({{message}})",
   "changeProjectIcon": "Proje simgesini değiştir",
   "providerKeys": "Sağlayıcı anahtarları",
+  "connectAgent": "Yapay zekâ aracısı bağlama",
   "advancedOnlyTitle": "Gelişmiş modda kullanılabilir",
   "advancedOnlyBody": "{{place}} Gelişmiş modun bir parçasıdır. Açmak için Gelişmiş moda geçilsin mi?",
   "advancedOnlySwitch": "Gelişmiş moda geç",

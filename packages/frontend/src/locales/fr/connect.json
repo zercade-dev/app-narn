@@ -1,0 +1,100 @@
+{
+  "title": "Connecter un agent",
+  "intro": "Votre propre agent IA, comme Claude Code ou Codex, peut travailler pour vous dans NARN. Il traduit des textes, s’occupe du glossaire et crée des projets, et ses traductions attendent votre révision.",
+  "example": "Par exemple, dites-lui : « Traduis en {{language}} les textes qui manquent encore dans mon projet NARN {{project}}. »",
+  "exampleAny": "Par exemple, dites-lui : « Montre-moi mes projets NARN et ce qu’il reste à traduire. »",
+  "local": "Ici, la clé sert uniquement à connecter votre agent. Ce n’est pas une protection : de toute façon, n’importe quel programme de cet ordinateur peut accéder à NARN.",
+  "allProjects": "Tous les projets",
+  "more": "{{names}} et {{more}} autres",
+  "worksFor": "Durée de validité",
+  "copy": "Copier",
+  "copied": "Copié",
+  "permissions": {
+    "read": "Lire les projets et les textes (toujours inclus)",
+    "translate": "Traduire des textes",
+    "context": "Modifier le glossaire et le contexte",
+    "manage": "Créer des projets et importer des textes",
+    "review": "Approuver des traductions"
+  },
+  "keys": {
+    "title": "Vos clés API NARN",
+    "description": "Votre agent se connecte à NARN avec l’une d’elles.",
+    "create": "Créer une clé",
+    "failed": "Impossible de charger vos clés.",
+    "tryAgain": "Réessayer",
+    "empty": "Vous n’avez pas encore de clé. Créez-en une pour connecter votre premier agent.",
+    "onlyRead": "Lecture seule",
+    "gone_one": "{{count}} projet que vous ne pouvez plus ouvrir",
+    "gone_other": "{{count}} projets que vous ne pouvez plus ouvrir",
+    "neverUsed": "Pas encore utilisée",
+    "lastUsed": "Dernière utilisation le {{date}}",
+    "endsOn": "Expire le {{date}}",
+    "endedOn": "Expirée le {{date}}",
+    "ended": "Expirée"
+  },
+  "create": {
+    "title": "Créer une clé API NARN",
+    "description": "Créez-en une par programme, pour pouvoir les supprimer séparément.",
+    "name": "Nom",
+    "namePlaceholder": "Claude Code sur mon ordinateur portable",
+    "may": "Ce que l’agent peut faire",
+    "reviewHint": "Les textes écrits par un agent attendent toujours l’approbation d’une personne, quoi que vous cochiez ici.",
+    "projects": "Projets",
+    "onlyThese": "Uniquement ceux-ci",
+    "noNewProjects": "Une clé limitée à certains projets ne peut pas en créer de nouveaux.",
+    "shared": "Projets partagés avec d’autres personnes : {{projects}}. Votre agent lit aussi ce qu’elles y écrivent.",
+    "submit": "Créer la clé",
+    "busy": "Création de la clé…"
+  },
+  "newKey": {
+    "title": "Votre nouvelle clé API NARN",
+    "description": "Elle n’est affichée qu’une seule fois, alors copiez-la ou configurez votre agent maintenant. Gardez-la pour vous, car toute personne qui la possède peut travailler dans vos projets.",
+    "setUp": "Configurer votre agent (la clé est déjà insérée)",
+    "waiting": "En attente de la première requête…",
+    "cannotCheck": "Pour l’instant, NARN ne peut pas vérifier si votre agent est connecté, mais continue d’essayer.",
+    "connected": "Connecté",
+    "done": "Terminé"
+  },
+  "extend": {
+    "action": "Prolonger",
+    "title": "Prolonger « {{name}} »",
+    "description": "La durée court à partir de maintenant. Votre agent continue avec la même clé."
+  },
+  "delete": {
+    "action": "Supprimer",
+    "title": "Supprimer « {{name}} » ?",
+    "body": "L’agent qui utilise cette clé perd immédiatement l’accès. Une clé supprimée ne peut pas être récupérée."
+  },
+  "problem": {
+    "name": "Donnez un nom à la clé pour la reconnaître plus tard.",
+    "projects": "Choisissez au moins un projet.",
+    "tooMany_one": "Vous avez déjà {{count}} clé active, et c’est le maximum. Supprimez-en une dont vous n’avez plus besoin, puis réessayez.",
+    "tooMany_other": "Vous avez déjà {{count}} clés actives, et c’est le maximum. Supprimez-en une dont vous n’avez plus besoin, puis réessayez.",
+    "projectGone": "L’un de ces projets n’existe plus. Vérifiez la liste et réessayez.",
+    "keyGone": "Cette clé a été supprimée entre-temps.",
+    "create": "Impossible de créer la clé. Réessayez.",
+    "extend": "Impossible de prolonger la clé. Réessayez.",
+    "delete": "Impossible de supprimer la clé, elle fonctionne donc peut-être encore. Réessayez."
+  },
+  "setup": {
+    "title": "Configurer un agent",
+    "description": "Les étapes pour chaque programme, si vous en avez de nouveau besoin.",
+    "placeholder": "Remplacez {{placeholder}} par votre clé. Si vous ne l’avez plus, créez-en une nouvelle.",
+    "other": "Autre",
+    "run": "Exécutez ceci dans un terminal :",
+    "file": "Ajoutez ceci au fichier {{file}} :",
+    "endOfFile": "Ajoutez ceci à la fin du fichier {{file}} :",
+    "address": "L’adresse :",
+    "header": "L’en-tête avec lequel l’agent se connecte :",
+    "json": "Les deux au format JSON, comme beaucoup de programmes le demandent :",
+    "merge": "Si le fichier contient déjà une section « mcpServers », ajoutez-y seulement la section « narn », à la place de l’ancienne s’il y en a une.",
+    "userFolder": "Mettez ceci dans les paramètres de votre dossier utilisateur, jamais dans un dossier de projet, où d’autres personnes pourraient trouver votre clé.",
+    "home": "Le ~ désigne votre dossier utilisateur, par exemple C:\\Users\\Alex sous Windows. Si le fichier n’existe pas encore, créez-le.",
+    "claudeCode": "Cela installe aussi les compétences (« skills ») de NARN pour traduire des textes de jeu. Si Claude Code ne reconnaît pas la commande, mettez d’abord Claude Code à jour.",
+    "codex": "Codex utilise ce fichier dans le terminal, dans votre éditeur et dans l’application de bureau ChatGPT. S’il contient déjà une section narn plus ancienne, remplacez-la.",
+    "copilot": "VS Code et Copilot CLI partagent ce réglage. Dans VS Code, choisissez Copilot comme cible de la session (Session Target).",
+    "antigravity": "L’application, la CLI et l’IDE partagent ce réglage.",
+    "opencode": "Si opencode ne reconnaît pas cette commande, mettez d’abord opencode à jour.",
+    "restart": "Redémarrez ensuite le programme pour qu’il se connecte à NARN."
+  }
+}

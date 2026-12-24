@@ -24,9 +24,10 @@ manuali:
   dell'importazione.
 - **Prima di una ritraduzione** — un punto di ripristino da poco prima che
   le voci venissero sovrascritte.
+- **Prima delle modifiche di un agente** — un punto di ripristino da prima che [il tuo agente](guide:usage-connect-agent) importasse testi o modificasse il glossario, il contesto o le impostazioni.
 
 Configurazione globale imposta il **Numero massimo di backup per
-progetto** (predefinito 10); i backup più vecchi oltre questo limite
+progetto** (predefinito 20); i backup più vecchi oltre questo limite
 vengono eliminati.
 
 ## Ripristinare

@@ -350,7 +350,7 @@
     },
     "module": {
       "title": "Pilih penyedianya",
-      "what": "Di Modul, pilih penyedia untuk bahasa-bahasa ini. Untuk memakai model lain dari penyedia yang sama, buka Pengaturan agen di bagian bawah.",
+      "what": "Di Modul, pilih penyedia untuk bahasa-bahasa ini. Untuk memakai model lain dari penyedia yang sama, buka Pengaturan AI di bagian bawah.",
       "why": "Perubahan Anda tersimpan otomatis."
     },
     "done": {

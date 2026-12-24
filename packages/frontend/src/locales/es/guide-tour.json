@@ -350,7 +350,7 @@
     },
     "module": {
       "title": "Elige su proveedor",
-      "what": "En Módulo, elige el proveedor para estos idiomas. Para usar otro modelo del mismo proveedor, abre Ajustes del agente más abajo.",
+      "what": "En Módulo, elige el proveedor para estos idiomas. Para usar otro modelo del mismo proveedor, abre Ajustes de IA más abajo.",
       "why": "Tus cambios se guardan solos."
     },
     "done": {

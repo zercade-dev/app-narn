@@ -350,7 +350,7 @@
     },
     "module": {
       "title": "Choose its provider",
-      "what": "In Module, pick the provider for these languages. To use a different model of the same provider, open Agent settings further down.",
+      "what": "In Module, pick the provider for these languages. To use a different model of the same provider, open AI settings further down.",
       "why": "Your changes save by themselves."
     },
     "done": {

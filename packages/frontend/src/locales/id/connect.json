@@ -1,0 +1,98 @@
+{
+  "title": "Hubungkan Agen",
+  "intro": "Agen AI Anda sendiri, seperti Claude Code atau Codex, bisa bekerja di NARN untuk Anda. Agen itu menerjemahkan teks, mengurus glosarium, dan membuat proyek. Terjemahannya menunggu tinjauan Anda.",
+  "example": "Misalnya, minta agen Anda: “Terjemahkan semua teks yang belum diterjemahkan ke bahasa {{language}} di proyek NARN saya, {{project}}.”",
+  "exampleAny": "Misalnya, minta agen Anda: “Tampilkan proyek NARN saya dan apa saja yang masih harus diterjemahkan.”",
+  "local": "Kunci ini hanya dipakai agen Anda untuk masuk di sini. Kunci ini tidak melindungi apa pun, karena setiap program di komputer ini memang sudah bisa menjangkau NARN.",
+  "allProjects": "Semua proyek",
+  "more": "{{names}} dan {{more}} lainnya",
+  "worksFor": "Masa berlaku",
+  "copy": "Salin",
+  "copied": "Disalin",
+  "permissions": {
+    "read": "Membaca proyek dan teks (selalu diizinkan)",
+    "translate": "Menerjemahkan teks",
+    "context": "Menyunting glosarium dan konteks",
+    "manage": "Membuat proyek dan mengimpor teks",
+    "review": "Menyetujui terjemahan"
+  },
+  "keys": {
+    "title": "Kunci API NARN Anda",
+    "description": "Agen Anda masuk ke NARN dengan salah satu kunci ini.",
+    "create": "Buat kunci",
+    "failed": "Tidak bisa memuat kunci Anda.",
+    "tryAgain": "Coba lagi",
+    "empty": "Anda belum punya kunci. Buat satu untuk menghubungkan agen pertama Anda.",
+    "onlyRead": "Hanya bisa membaca",
+    "gone_other": "{{count}} proyek yang tidak bisa Anda buka lagi",
+    "neverUsed": "Belum pernah dipakai",
+    "lastUsed": "Terakhir dipakai pada {{date}}",
+    "endsOn": "Berakhir pada {{date}}",
+    "endedOn": "Sudah berakhir pada {{date}}",
+    "ended": "Sudah berakhir"
+  },
+  "create": {
+    "title": "Buat kunci API NARN",
+    "description": "Buat satu kunci untuk setiap program, agar masing-masing bisa dihapus secara terpisah.",
+    "name": "Nama",
+    "namePlaceholder": "Claude Code di laptop saya",
+    "may": "Yang boleh dilakukan agen",
+    "reviewHint": "Teks yang ditulis agen selalu menunggu tinjauan manusia, apa pun yang Anda centang di sini.",
+    "projects": "Proyek",
+    "onlyThese": "Hanya proyek tertentu",
+    "noNewProjects": "Kunci untuk proyek tertentu tidak bisa membuat proyek baru.",
+    "shared": "Dibagikan dengan orang lain: {{projects}}. Agen Anda juga membaca apa yang mereka tulis di sana.",
+    "submit": "Buat kunci",
+    "busy": "Membuat kunci…"
+  },
+  "newKey": {
+    "title": "Kunci API NARN baru Anda",
+    "description": "Kunci ini hanya ditampilkan sekali — Anda tidak akan bisa melihatnya lagi. Jadi, salin kuncinya atau siapkan agen Anda sekarang. Jangan berikan kepada orang lain, karena siapa pun yang memilikinya bisa bekerja di proyek Anda.",
+    "setUp": "Penyiapan agen Anda (kuncinya sudah terisi)",
+    "waiting": "Menunggu permintaan pertama…",
+    "cannotCheck": "Saat ini NARN tidak bisa memeriksa apakah agen Anda sudah terhubung. NARN terus mencoba.",
+    "connected": "Terhubung",
+    "done": "Selesai"
+  },
+  "extend": {
+    "action": "Perpanjang",
+    "title": "Perpanjang “{{name}}”",
+    "description": "Jangka waktunya dihitung mulai sekarang. Agen Anda tetap memakai kunci yang sama."
+  },
+  "delete": {
+    "action": "Hapus",
+    "title": "Hapus “{{name}}”?",
+    "body": "Agen yang memakai kunci ini langsung kehilangan akses. Kunci yang sudah dihapus tidak bisa dipulihkan."
+  },
+  "problem": {
+    "name": "Beri nama pada kuncinya, agar Anda mengenalinya nanti.",
+    "projects": "Pilih setidaknya satu proyek.",
+    "tooMany_other": "Anda sudah punya {{count}} kunci aktif, dan tidak bisa membuat lebih banyak. Hapus salah satu yang sudah tidak diperlukan, lalu coba lagi.",
+    "projectGone": "Salah satu proyek ini sudah tidak ada. Periksa daftarnya lalu coba lagi.",
+    "keyGone": "Kunci ini sudah dihapus.",
+    "create": "Tidak bisa membuat kunci. Coba lagi.",
+    "extend": "Tidak bisa memperpanjang kunci. Coba lagi.",
+    "delete": "Tidak bisa menghapus kunci, jadi kuncinya mungkin masih berfungsi. Coba lagi."
+  },
+  "setup": {
+    "title": "Penyiapan agen",
+    "description": "Langkah-langkah untuk tiap program, jika Anda memerlukannya lagi.",
+    "placeholder": "Ganti {{placeholder}} dengan kunci Anda. Jika Anda sudah tidak punya kuncinya, buat yang baru.",
+    "other": "Lainnya",
+    "run": "Jalankan ini di terminal:",
+    "file": "Tambahkan ini ke berkas {{file}}:",
+    "endOfFile": "Tambahkan ini di akhir berkas {{file}}:",
+    "address": "Alamatnya:",
+    "header": "Header HTTP untuk masuk:",
+    "json": "Keduanya dalam format JSON, seperti yang diminta banyak program:",
+    "merge": "Jika berkasnya sudah punya bagian “mcpServers”, tambahkan hanya bagian “narn” ke dalamnya, sebagai pengganti yang lama jika ada.",
+    "userFolder": "Masukkan ini ke pengaturan di folder pengguna Anda, jangan pernah ke folder proyek, karena di sana orang lain bisa menemukan kunci Anda.",
+    "home": "Tanda ~ berarti folder pengguna Anda, di Windows misalnya C:\\Users\\Alex. Jika berkasnya belum ada, buat dulu.",
+    "claudeCode": "Perintah ini juga memasang skill NARN untuk menerjemahkan teks game. Jika Claude Code tidak mengenali perintahnya, perbarui dulu Claude Code.",
+    "codex": "Berkas ini dipakai oleh Codex di terminal, di editor Anda, dan di aplikasi desktop ChatGPT. Jika di dalamnya sudah ada bagian narn yang lama, ganti bagian itu.",
+    "copilot": "Pengaturan ini dipakai bersama oleh VS Code dan Copilot CLI. Di VS Code, pilih Copilot sebagai target sesi (Session Target).",
+    "antigravity": "Pengaturan ini dipakai bersama oleh aplikasi, CLI, dan IDE-nya.",
+    "opencode": "Jika opencode tidak mengenali perintah ini, perbarui dulu opencode.",
+    "restart": "Setelah itu, mulai ulang programnya agar terhubung ke NARN."
+  }
+}

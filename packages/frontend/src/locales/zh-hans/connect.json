@@ -1,0 +1,98 @@
+{
+  "title": "连接智能体",
+  "intro": "您自己的 AI 智能体（例如 Claude Code 或 Codex）可以在 NARN 中为您工作：翻译文本、维护术语表、创建项目。它的译文会等待您来审校。",
+  "example": "例如，告诉它：“补全我的 NARN 项目 {{project}} 中缺少的{{language}}译文。”",
+  "exampleAny": "例如，告诉它：“列出我的 NARN 项目，以及还有哪些内容需要翻译。”",
+  "local": "在这里，密钥只是您的智能体的登录方式，并不起保护作用，因为这台电脑上的任何程序本来就能访问 NARN。",
+  "allProjects": "所有项目",
+  "more": "{{names}}，另有 {{more}} 个",
+  "worksFor": "有效期",
+  "copy": "复制",
+  "copied": "已复制",
+  "permissions": {
+    "read": "读取项目和文本（始终包含）",
+    "translate": "翻译文本",
+    "context": "编辑术语表和上下文",
+    "manage": "创建项目和导入文本",
+    "review": "批准译文"
+  },
+  "keys": {
+    "title": "您的 NARN API 密钥",
+    "description": "您的智能体使用其中一个密钥登录 NARN。",
+    "create": "创建密钥",
+    "failed": "无法加载您的密钥。",
+    "tryAgain": "重试",
+    "empty": "您还没有密钥。创建一个，即可连接您的第一个智能体。",
+    "onlyRead": "只能读取",
+    "gone_other": "{{count}} 个您已无法打开的项目",
+    "neverUsed": "尚未使用",
+    "lastUsed": "最近使用：{{date}}",
+    "endsOn": "有效期至 {{date}}",
+    "endedOn": "已于 {{date}} 到期",
+    "ended": "已到期"
+  },
+  "create": {
+    "title": "创建 NARN API 密钥",
+    "description": "请为每个程序分别创建一个，以便单独删除。",
+    "name": "名称",
+    "namePlaceholder": "笔记本电脑上的 Claude Code",
+    "may": "智能体的权限",
+    "reviewHint": "无论您在这里如何勾选，智能体写入的文本始终会等待人工审校。",
+    "projects": "项目",
+    "onlyThese": "仅限以下项目",
+    "noNewProjects": "仅限特定项目的密钥无法创建新项目。",
+    "shared": "与他人共享的项目：{{projects}}。您的智能体也会读取他人在其中写下的内容。",
+    "submit": "创建密钥",
+    "busy": "正在创建密钥…"
+  },
+  "newKey": {
+    "title": "您的新 NARN API 密钥",
+    "description": "此密钥只显示这一次，之后将无法再次查看。请立即复制，或现在就设置您的智能体。请勿告诉他人，因为任何持有它的人都能在您的项目中工作。",
+    "setUp": "设置您的智能体（密钥已填好）",
+    "waiting": "正在等待第一个请求…",
+    "cannotCheck": "NARN 目前无法检查您的智能体是否已连接，会继续尝试。",
+    "connected": "已连接",
+    "done": "完成"
+  },
+  "extend": {
+    "action": "延长",
+    "title": "延长“{{name}}”的有效期",
+    "description": "新的有效期从现在起计算。您的智能体会继续使用同一个密钥。"
+  },
+  "delete": {
+    "action": "删除",
+    "title": "删除“{{name}}”？",
+    "body": "使用此密钥的智能体将立即失去访问权限。已删除的密钥无法恢复。"
+  },
+  "problem": {
+    "name": "请为密钥命名，以便日后认出它。",
+    "projects": "请至少选择一个项目。",
+    "tooMany_other": "您已有 {{count}} 个有效密钥，无法再创建更多。请先删除一个不再需要的密钥，然后重试。",
+    "projectGone": "其中一个项目已不存在。请检查列表后重试。",
+    "keyGone": "此密钥已被删除。",
+    "create": "无法创建密钥。请重试。",
+    "extend": "无法延长密钥的有效期。请重试。",
+    "delete": "无法删除密钥，它可能仍然有效。请重试。"
+  },
+  "setup": {
+    "title": "设置智能体",
+    "description": "各个程序的设置步骤，需要时可再次查看。",
+    "placeholder": "请将 {{placeholder}} 替换为您的密钥。如果密钥已经找不到了，请创建一个新的。",
+    "other": "其他",
+    "run": "在终端中运行：",
+    "file": "将以下内容添加到文件 {{file}}：",
+    "endOfFile": "将以下内容添加到文件 {{file}} 的末尾：",
+    "address": "地址：",
+    "header": "用于登录的请求头：",
+    "json": "以上两项的 JSON 形式，许多程序都要求使用这种格式：",
+    "merge": "如果文件中已有“mcpServers”部分，请只在其中添加“narn”部分；如果已有旧的“narn”部分，请将其替换。",
+    "userFolder": "请将其添加到您用户文件夹中的设置里，切勿放入项目文件夹，否则其他人可能会发现您的密钥。",
+    "home": "~ 代表您的用户文件夹，例如在 Windows 上为 C:\\Users\\Alex。如果该文件尚不存在，请创建它。",
+    "claudeCode": "此命令还会安装 NARN 用于翻译游戏文本的技能。如果 Claude Code 无法识别此命令，请先更新 Claude Code。",
+    "codex": "终端、编辑器和 ChatGPT 桌面应用中的 Codex 都使用此文件。如果其中已有旧的 narn 部分，请将其替换。",
+    "copilot": "VS Code 和 Copilot CLI 共用此设置。在 VS Code 中，请选择 Copilot 作为会话目标（Session Target）。",
+    "antigravity": "应用、CLI 和 IDE 共用此设置。",
+    "opencode": "如果 opencode 无法识别此命令，请先更新 opencode。",
+    "restart": "然后重新启动该程序，使其连接到 NARN。"
+  }
+}

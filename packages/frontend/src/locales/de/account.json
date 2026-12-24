@@ -65,6 +65,8 @@
     "genericTitle": "Benachrichtigung",
     "viewInActivity": "In der Aktivität anzeigen",
     "openProject": "Projekt öffnen",
+    "openSharing": "Zusammenarbeit öffnen",
+    "openConnect": "NARN-API-Schlüssel ansehen",
     "inProject": "Projekt: {{project}}",
     "aCollaborator": "Ein Mitwirkender",
     "theProvider": "der KI-Anbieter",
@@ -105,6 +107,22 @@
       "both_one": "{{name}} hat {{edits}} bearbeitet und {{count}} Text übersetzt.",
       "both_other": "{{name}} hat {{edits}} bearbeitet und {{count}} Texte übersetzt.",
       "translatedLanguages": "Übersetzt nach {{languages}}."
+    },
+    "apiKeyCreated": {
+      "title": "Neuer NARN-API-Schlüssel: {{name}}",
+      "body": "Wenn du ihn nicht erstellt hast, lösche ihn sofort. Er gilt bis zum {{date}}."
+    },
+    "accessKeyOpened": {
+      "title": "Der Link für {{name}} wurde geöffnet",
+      "body": "Wenn das nicht {{name}} war, beende den Zugang sofort."
+    },
+    "accessKeyEnding": {
+      "title": "Der Zugang für {{name}} endet bald",
+      "body": "Er endet am {{date}}. Wenn {{name}} mehr Zeit braucht, ändere das Enddatum."
+    },
+    "accessKeyLocked": {
+      "title": "Der Zugang für {{name}} ist gesperrt",
+      "body": "Das Passwort wurde zu oft falsch eingegeben. Damit {{name}} wieder ins Projekt kommt, erstelle einen neuen Link."
     }
   },
   "signOut": "Abmelden"

@@ -1,0 +1,100 @@
+{
+  "title": "Conectar um agente",
+  "intro": "O seu próprio agente de IA, como o Claude Code ou o Codex, pode trabalhar no NARN para você. Ele traduz textos, cuida do glossário e cria projetos, e as traduções dele aguardam a sua revisão.",
+  "example": "Por exemplo, diga a ele: “Traduza para {{language}} os textos que faltam no meu projeto {{project}} do NARN”.",
+  "exampleAny": "Por exemplo, diga a ele: “Mostre os meus projetos do NARN e o que ainda falta traduzir”.",
+  "local": "A chave serve apenas para o seu agente entrar aqui. Ela não protege nada, porque qualquer programa neste computador pode acessar o NARN de qualquer forma.",
+  "allProjects": "Todos os projetos",
+  "more": "{{names}} e mais {{more}}",
+  "worksFor": "Válida por",
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "permissions": {
+    "read": "Ler projetos e textos (sempre incluído)",
+    "translate": "Traduzir textos",
+    "context": "Editar glossário e contexto",
+    "manage": "Criar projetos e importar textos",
+    "review": "Aprovar traduções"
+  },
+  "keys": {
+    "title": "Suas chaves de API do NARN",
+    "description": "O seu agente entra no NARN com uma delas.",
+    "create": "Criar chave",
+    "failed": "Não foi possível carregar as suas chaves.",
+    "tryAgain": "Tentar de novo",
+    "empty": "Você ainda não tem nenhuma chave. Crie uma para conectar o seu primeiro agente.",
+    "onlyRead": "Somente leitura",
+    "gone_one": "{{count}} projeto que você não pode mais abrir",
+    "gone_other": "{{count}} projetos que você não pode mais abrir",
+    "neverUsed": "Ainda não usada",
+    "lastUsed": "Último uso em {{date}}",
+    "endsOn": "Expira em {{date}}",
+    "endedOn": "Expirou em {{date}}",
+    "ended": "Expirada"
+  },
+  "create": {
+    "title": "Criar uma chave de API do NARN",
+    "description": "Crie uma para cada programa. Assim, você pode excluí-las separadamente.",
+    "name": "Nome",
+    "namePlaceholder": "Claude Code no meu notebook",
+    "may": "O que o agente pode fazer",
+    "reviewHint": "Os textos que um agente escreveu sempre aguardam a revisão de uma pessoa, não importa o que você marque aqui.",
+    "projects": "Projetos",
+    "onlyThese": "Só estes",
+    "noNewProjects": "Uma chave limitada a certos projetos não pode criar projetos novos.",
+    "shared": "Compartilhados com outras pessoas: {{projects}}. O seu agente também lê o que elas escrevem lá.",
+    "submit": "Criar chave",
+    "busy": "Criando a chave…"
+  },
+  "newKey": {
+    "title": "Sua nova chave de API do NARN",
+    "description": "Esta é a única vez em que a chave é exibida, então copie-a ou configure o seu agente agora. Não a passe a ninguém, porque quem a tiver pode trabalhar nos seus projetos.",
+    "setUp": "Configure o seu agente (a chave já está preenchida)",
+    "waiting": "Aguardando a primeira solicitação…",
+    "cannotCheck": "No momento, o NARN não consegue verificar se o seu agente está conectado, mas continua tentando.",
+    "connected": "Conectado",
+    "done": "Concluir"
+  },
+  "extend": {
+    "action": "Prorrogar",
+    "title": "Prorrogar o prazo de “{{name}}”",
+    "description": "O prazo conta a partir de agora. O seu agente continua com a mesma chave."
+  },
+  "delete": {
+    "action": "Excluir",
+    "title": "Excluir “{{name}}”?",
+    "body": "O agente que usa esta chave perde o acesso imediatamente. Uma chave excluída não pode ser recuperada."
+  },
+  "problem": {
+    "name": "Dê um nome à chave para reconhecê-la depois.",
+    "projects": "Escolha pelo menos um projeto.",
+    "tooMany_one": "Você já tem {{count}} chave ativa, e esse é o máximo. Exclua uma de que não precisa mais e tente de novo.",
+    "tooMany_other": "Você já tem {{count}} chaves ativas, e esse é o máximo. Exclua uma de que não precisa mais e tente de novo.",
+    "projectGone": "Um destes projetos não está mais disponível. Confira a lista e tente de novo.",
+    "keyGone": "Esta chave foi excluída nesse meio-tempo.",
+    "create": "Não foi possível criar a chave. Tente de novo.",
+    "extend": "Não foi possível prorrogar o prazo da chave. Tente de novo.",
+    "delete": "Não foi possível excluir a chave, então ela ainda pode estar funcionando. Tente de novo."
+  },
+  "setup": {
+    "title": "Configurar um agente",
+    "description": "Os passos para cada programa, caso você precise deles de novo.",
+    "placeholder": "Coloque a sua chave onde está escrito {{placeholder}}. Se você não tiver mais a chave, crie uma nova.",
+    "other": "Outro",
+    "run": "Execute isto em um terminal:",
+    "file": "Adicione isto ao arquivo {{file}}:",
+    "endOfFile": "Adicione isto ao final do arquivo {{file}}:",
+    "address": "O endereço:",
+    "header": "O cabeçalho que o agente usa para entrar:",
+    "json": "Os dois em JSON, do jeito que muitos programas pedem:",
+    "merge": "Se o arquivo já tiver uma seção “mcpServers”, adicione nela só a parte “narn”. Se já houver uma antiga, substitua-a.",
+    "userFolder": "Coloque isto nas configurações da sua pasta de usuário, nunca na pasta de um projeto, onde outras pessoas poderiam encontrar a sua chave.",
+    "home": "O sinal ~ representa a sua pasta de usuário; no Windows, por exemplo, C:\\Users\\Alex. Se o arquivo ainda não existir, crie-o.",
+    "claudeCode": "Isto também instala as skills do NARN para traduzir textos de jogos. Se o Claude Code não reconhecer o comando, atualize primeiro o Claude Code.",
+    "codex": "O Codex usa este arquivo no terminal, no seu editor e no aplicativo do ChatGPT para desktop. Se já houver nele uma parte narn antiga, substitua-a.",
+    "copilot": "O VS Code e o Copilot CLI compartilham esta configuração. No VS Code, escolha o Copilot como destino da sessão (Session Target).",
+    "antigravity": "O aplicativo, a CLI e a IDE compartilham esta configuração.",
+    "opencode": "Se o opencode não reconhecer este comando, atualize primeiro o opencode.",
+    "restart": "Depois, reinicie o programa para que ele se conecte ao NARN."
+  }
+}

@@ -29,6 +29,8 @@ import { LegalView } from '../legal/LegalView.js';
 import { ChangelogView } from '../page/ChangelogView.js';
 import { AboutNarnView } from '../page/AboutNarnView.js';
 import { SettingsView } from '../settings/SettingsView.js';
+import { ConnectView } from '../connect/ConnectView.js';
+import { CreateKeyDialog } from '../connect/CreateKeyDialog.js';
 import { JoinProjectView } from '../collab/JoinProjectView.js';
 import { VaultUnlockDialog } from '../vault/VaultUnlockDialog.js';
 import { VaultEditorDialog } from '../vault/VaultEditorDialog.js';
@@ -561,6 +563,10 @@ export function AppShell() {
                 <div className="flex-1 overflow-auto p-4">
                   <SettingsView />
                 </div>
+              ) : view === 'connect' ? (
+                <div className="flex-1 overflow-auto p-4">
+                  <ConnectView />
+                </div>
               ) : view === 'join-project' ? (
                 <div className="flex-1 overflow-auto p-4">
                   <JoinProjectView />
@@ -868,6 +874,7 @@ export function AppShell() {
             focusKey={vaultFocusKey}
           />
           <AdvancedOnlyDialog />
+          <CreateKeyDialog />
           <WebSearchDialog />
           <Toaster
             position="bottom-right"

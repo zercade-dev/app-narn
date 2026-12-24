@@ -64,6 +64,8 @@
     "genericTitle": "通知",
     "viewInActivity": "在活動中檢視",
     "openProject": "開啟專案",
+    "openSharing": "前往共用分頁",
+    "openConnect": "檢視 NARN API 金鑰",
     "inProject": "專案：{{project}}",
     "aCollaborator": "一位協作者",
     "theProvider": "AI 供應商",
@@ -98,6 +100,22 @@
       "translated_other": "{{name}} 翻譯了 {{count}} 個條目。",
       "both_other": "{{name}} 編輯了 {{edits}}，並翻譯了 {{count}} 個條目。",
       "translatedLanguages": "已翻譯為 {{languages}}。"
+    },
+    "apiKeyCreated": {
+      "title": "新的 NARN API 金鑰：{{name}}",
+      "body": "如果不是您建立的，請立即刪除。這個金鑰在 {{date}} 前都有效。"
+    },
+    "accessKeyOpened": {
+      "title": "{{name}} 的連結已被開啟",
+      "body": "如果開啟連結的人不是 {{name}}，請立即終止存取權。"
+    },
+    "accessKeyEnding": {
+      "title": "{{name}} 的存取權即將到期",
+      "body": "存取權將於 {{date}} 到期。如果 {{name}} 需要更多時間，請變更到期日。"
+    },
+    "accessKeyLocked": {
+      "title": "{{name}} 的存取權已鎖定",
+      "body": "密碼錯誤次數過多。若要讓 {{name}} 恢復存取，請建立新連結。"
     }
   },
   "signOut": "登出"

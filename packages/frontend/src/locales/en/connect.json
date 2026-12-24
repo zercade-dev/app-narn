@@ -1,0 +1,100 @@
+{
+  "title": "Connect an agent",
+  "intro": "Your own AI agent, like Claude Code or Codex, can work in NARN for you. It translates texts, looks after the glossary and creates projects, and its translations wait for your review.",
+  "example": "For example, tell it: \"Translate the missing {{language}} texts in my NARN project {{project}}.\"",
+  "exampleAny": "For example, tell it: \"Show me my NARN projects and what still has to be translated.\"",
+  "local": "The key is only how your agent signs in here. It's no protection, because every program on this computer can reach NARN anyway.",
+  "allProjects": "All projects",
+  "more": "{{names}} and {{more}} more",
+  "worksFor": "Valid for",
+  "copy": "Copy",
+  "copied": "Copied",
+  "permissions": {
+    "read": "Read projects and texts (always included)",
+    "translate": "Translate texts",
+    "context": "Edit glossary and context",
+    "manage": "Create projects and import texts",
+    "review": "Approve translations"
+  },
+  "keys": {
+    "title": "Your NARN API keys",
+    "description": "Your agent signs in to NARN with one of these.",
+    "create": "Create key",
+    "failed": "Your keys couldn't be loaded.",
+    "tryAgain": "Try again",
+    "empty": "You don't have a key yet. Create one to connect your first agent.",
+    "onlyRead": "Can only read",
+    "gone_one": "{{count}} project you can't open any more",
+    "gone_other": "{{count}} projects you can't open any more",
+    "neverUsed": "Not used yet",
+    "lastUsed": "Last used on {{date}}",
+    "endsOn": "Ends on {{date}}",
+    "endedOn": "Ended on {{date}}",
+    "ended": "Ended"
+  },
+  "create": {
+    "title": "Create a NARN API key",
+    "description": "Make one for each program, so that you can delete them separately.",
+    "name": "Name",
+    "namePlaceholder": "Claude Code on my laptop",
+    "may": "What the agent may do",
+    "reviewHint": "Texts an agent wrote always wait for a person, whatever you tick here.",
+    "projects": "Projects",
+    "onlyThese": "Only these",
+    "noNewProjects": "A key for certain projects can't create new projects.",
+    "shared": "Shared with other people: {{projects}}. Your agent also reads what they write there.",
+    "submit": "Create key",
+    "busy": "Creating the key…"
+  },
+  "newKey": {
+    "title": "Your new NARN API key",
+    "description": "It's shown only this once, so copy it or set up your agent now. Keep it to yourself, because whoever has it can work in your projects.",
+    "setUp": "Set up your agent (the key is already filled in)",
+    "waiting": "Waiting for the first request…",
+    "cannotCheck": "NARN can't check right now whether your agent is connected. It keeps trying.",
+    "connected": "Connected",
+    "done": "Done"
+  },
+  "extend": {
+    "action": "Extend",
+    "title": "Extend \"{{name}}\"",
+    "description": "The time counts from now. Your agent goes on with the same key."
+  },
+  "delete": {
+    "action": "Delete",
+    "title": "Delete \"{{name}}\"?",
+    "body": "The agent that uses this key is locked out at once. A deleted key can't be brought back."
+  },
+  "problem": {
+    "name": "Give the key a name, so that you recognize it later.",
+    "projects": "Choose at least one project.",
+    "tooMany_one": "You already have {{count}} active key, and more aren't possible. Delete one you don't need any more, then try again.",
+    "tooMany_other": "You already have {{count}} active keys, and more aren't possible. Delete one you don't need any more, then try again.",
+    "projectGone": "One of these projects isn't there any more. Check the list and try again.",
+    "keyGone": "This key was deleted in the meantime.",
+    "create": "The key couldn't be created. Try again.",
+    "extend": "The key couldn't be extended. Try again.",
+    "delete": "The key couldn't be deleted, so it may still work. Try again."
+  },
+  "setup": {
+    "title": "Set up an agent",
+    "description": "The steps for each program, if you need them again.",
+    "placeholder": "Put your key where it says {{placeholder}}. If you don't have it any more, create a new one.",
+    "other": "Other",
+    "run": "Run this in a terminal:",
+    "file": "Add this to the file {{file}}:",
+    "endOfFile": "Add this to the end of the file {{file}}:",
+    "address": "The address:",
+    "header": "The header it signs in with:",
+    "json": "Both as JSON, the way many programs want it:",
+    "merge": "If the file already has an \"mcpServers\" part, add only the \"narn\" part to it, in place of an older one.",
+    "userFolder": "Put this into the settings in your user folder, never into a project folder, where other people could find your key.",
+    "home": "The ~ stands for your user folder, on Windows for example C:\\Users\\Alex. If the file doesn't exist yet, create it.",
+    "claudeCode": "This also installs NARN's skills for translating game texts. If Claude Code doesn't know the command, update Claude Code first.",
+    "codex": "Codex in the terminal, in your editor and in the ChatGPT desktop app all use this file. If there's an older narn part in it, replace that.",
+    "copilot": "VS Code and Copilot CLI share this setting. In VS Code, choose Copilot as the session target.",
+    "antigravity": "The app, the CLI and the IDE share this setting.",
+    "opencode": "If opencode doesn't know this command, update opencode first.",
+    "restart": "Then restart the program, so that it connects to NARN."
+  }
+}

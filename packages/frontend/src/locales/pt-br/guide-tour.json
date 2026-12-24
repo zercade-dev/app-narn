@@ -350,7 +350,7 @@
     },
     "module": {
       "title": "Escolha o provedor dela",
-      "what": "Em Módulo, escolha o provedor para esses idiomas. Para usar outro modelo do mesmo provedor, abra Configurações do agente mais abaixo.",
+      "what": "Em Módulo, escolha o provedor para esses idiomas. Para usar outro modelo do mesmo provedor, abra Configurações de IA mais abaixo.",
       "why": "Suas alterações são salvas sozinhas."
     },
     "done": {
