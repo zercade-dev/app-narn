@@ -456,11 +456,6 @@
       "what": "Raccoglie il progetto in un archivio che puoi scaricare e ripristinare.",
       "why": "Torna a uno stato precedente se un’importazione o una modifica in blocco va storta."
     },
-    "sharing": {
-      "title": "Condivisione",
-      "what": "Invita collaboratori e scegli quali lingue può modificare ciascuno.",
-      "why": "I traduttori lavorano sulle proprie lingue, con i propri provider IA."
-    },
     "global-config": {
       "title": "Configurazione globale",
       "what": "Impostazioni dell’intera area di lavoro: provider, modelli e cassaforte delle credenziali.",

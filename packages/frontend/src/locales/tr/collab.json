@@ -17,7 +17,6 @@
     "membersTitle": "Üyeler",
     "membersDescription": "Bu projeye erişimi olan herkes.",
     "membersLoading": "Üyeler yükleniyor…",
-    "membersEmpty": "Henüz üye yok.",
     "columnMember": "Üye",
     "columnJoined": "Katılma tarihi",
     "columnLanguages": "Yazılabilir diller",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "Ortak çalışanların bu projede yaptığı elle metin düzenlemelerini kaydedin.",
     "auditToggleCheckboxLabel": "Elle düzenlemeleri kaydet",
     "auditToggleUnsharedHint": "Elle düzenleme kaydını etkinleştirmek için bu projeyi bir ortak çalışanla paylaşın.",
-    "auditToggleFailed": "Elle düzenleme kaydı ayarı güncellenemedi: {{message}}"
+    "auditToggleFailed": "Elle düzenleme kaydı ayarı güncellenemedi: {{message}}",
+    "loadFailed": "NARN, bu projeye erişimi olan kişileri yükleyemedi.",
+    "accessKeyBadge": "Erişim anahtarı"
+  },
+  "share": {
+    "title": "Bu projeyi paylaşın",
+    "account": "Kişinin NARN hesabı var",
+    "accountHint": "Ona bir davet kodu gönderin; projeye kendi hesabıyla katılır.",
+    "noAccount": "Kişinin NARN hesabı yok",
+    "noAccountHint": "Ona yalnızca bu projeyi açan bir bağlantı gönderin. Ne zaman sona ereceğini siz belirlersiniz."
+  },
+  "accessKeys": {
+    "title": "Erişim anahtarları",
+    "description": "Bu projeyi hesap olmadan, bir bağlantıyla açan kişiler.",
+    "columnEnds": "Erişim bitişi",
+    "state": {
+      "notOpened": "Henüz açılmadı",
+      "linkTooOld": "Bağlantının süresi doldu",
+      "inUse": "Kullanılıyor",
+      "locked": "Kilitlendi",
+      "ended": "Sonlandırıldı",
+      "expired": "Süresi doldu",
+      "removed": "Kaldırıldı"
+    },
+    "about": {
+      "notOpened": "Bağlantı {{date}} tarihine kadar geçerli.",
+      "linkTooOld": "Zamanında kimse açmadı. Yenisini oluşturun.",
+      "inUse": "Son kullanım: {{time}}",
+      "locked": "Parola çok fazla kez yanlış girildi. Kişi, yeni bir bağlantıyla tekrar girebilir."
+    },
+    "create": {
+      "action": "Erişim anahtarı oluştur",
+      "again": "Yeni anahtar",
+      "title": "Erişim anahtarı oluşturma",
+      "description": "Yalnızca bu projeyi açan bir bağlantı alırsınız ve onu kişiye kendiniz gönderirsiniz.",
+      "name": "Ad",
+      "nameHint": "Kişiyi sonradan tanıyabilmeniz için. Kendisi de bu adı görebilir.",
+      "languages": "Düzenleyebileceği diller",
+      "noLanguages": "Bu projenin henüz hedef dili yok. Önce Veri sekmesinde hedef dilleri seçin.",
+      "record": "Bu projedeki elle düzenlemeleri kaydet",
+      "recordHint": "Böylece Etkinlik sekmesinde kimin hangi metni elle değiştirdiği görünür.",
+      "recordFailed": "Erişim anahtarı hazır, ancak NARN, elle düzenleme kaydını etkinleştiremedi. Kaydı bu sayfanın sonunda etkinleştirebilirsiniz.",
+      "busy": "Oluşturuluyor…"
+    },
+    "end": {
+      "question": "Ne kadar süreyle kullanabilsin?",
+      "hours24": "24 saat",
+      "days7": "7 gün",
+      "days30": "30 gün",
+      "months3": "3 ay",
+      "day": "Seçtiğiniz bir güne kadar",
+      "lastDay": "Son gün",
+      "lastDayHint": "Erişim o günün sonunda, gece yarısı sona erer."
+    },
+    "link": {
+      "title": "Bu bağlantıyı {{name}} adlı kişiye gönderin",
+      "body": "Bağlantı yalnızca onu açan ilk tarayıcıda çalışır, bu yüzden başka kimseye göndermeyin. {{date}} tarihine kadar açılabilir.",
+      "onlyNow": "NARN bu bağlantıyı yalnızca şimdi gösterir, bir daha göremezsiniz. Kaybolursa yenisini oluşturabilirsiniz."
+    },
+    "newLink": {
+      "action": "Yeni bağlantı",
+      "title": "{{name}} için yeni bir bağlantı oluşturulsun mu?",
+      "body": "Yeni bağlantı oluşturulduğunda önceki bağlantı artık çalışmaz. Kişi onu açtıysa erişimi hemen kesilir, yazıp kaydetmediği her şey kaybolur ve yapay zekâ sağlayıcılarını yeniden kurması gerekir. Çevirileri projede kalır.",
+      "confirm": "Yeni bağlantı oluştur"
+    },
+    "changeEnd": {
+      "action": "Bitiş tarihini değiştir",
+      "title": "{{name}} için bitiş tarihini değiştirme",
+      "body": "Mevcut bitiş tarihi: {{date}}. Yeni süre şu andan itibaren işler ve kişinin bağlantısı değişmez.",
+      "done": "{{name}} için erişim artık {{date}} tarihinde sona erecek."
+    },
+    "endAccess": {
+      "action": "Erişimi sonlandır",
+      "title": "{{name}} için erişim sonlandırılsın mı?",
+      "body": "Kişinin erişimi hemen kesilir ve yazıp kaydetmediği her şey kaybolur. Çevirileri ve değişiklik geçmişi projede kalır.",
+      "busy": "Sonlandırılıyor…",
+      "done": "{{name}} artık bu projeyi açamaz."
+    },
+    "problem": {
+      "name": "Bir ad girin.",
+      "languages": "En az bir dil seçin.",
+      "day": "Yarın ile üç ay sonrası arasında bir gün seçin.",
+      "projectFull": "Bu projede başka kişiler için yer yok. Önce birini kaldırın.",
+      "languagesChanged": "Bu projenin dilleri değişmiş görünüyor. Sayfayı yeniden yükleyip tekrar deneyin.",
+      "ended": "Bu erişim siz işlem yaparken sona erdi. Yeni bir anahtar oluşturabilirsiniz.",
+      "failed": "İşlem başarısız oldu. Lütfen tekrar deneyin."
+    }
   },
   "invites": {
     "title": "Davetler",
-    "description": "Bu projede birlikte çalışmak üzere kişileri davet edin.",
-    "loading": "Davetler yükleniyor…",
     "loadErrorState": "Davetler yüklenemedi.",
-    "empty": "Henüz davet yok.",
     "generateButton": "Davet kodu üret",
     "generating": "Üretiliyor…",
     "columnCreated": "Oluşturulma tarihi",
@@ -96,7 +178,11 @@
     "joinButton": "Projeye katıl",
     "joining": "Katılınıyor…",
     "joinSuccess": "Projeye katıldınız.",
-    "refreshFailed": "Katıldınız — ancak proje listesi yenilenemedi; proje birazdan görünecek."
+    "refreshFailed": "Katıldınız — ancak proje listesi yenilenemedi; proje birazdan görünecek.",
+    "accessKeyLine": "Size davet kodu yerine bir bağlantı veya erişim anahtarı mı geldi? Bunun için hesap gerekmez.",
+    "accessKeyLink": "Paylaşılan bir projeyi açın",
+    "isAccessKey": "Bu bir davet kodu değil, erişim anahtarı. Projeyi doğrudan açar, bu yüzden katılmanız gerekmez.",
+    "openAccessKey": "Projeyi aç"
   },
   "routing": {
     "scopeNote": "Bu yönlendirme kuralları yalnızca size aittir ve sizinle paylaşılan her projede geçerlidir — kendi yapay zekâ örneklerinizde çalışır.",

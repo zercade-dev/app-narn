@@ -17,7 +17,6 @@
     "membersTitle": "구성원",
     "membersDescription": "이 프로젝트에 접근할 수 있는 모든 사람이에요.",
     "membersLoading": "구성원을 불러오는 중…",
-    "membersEmpty": "아직 구성원이 없어요.",
     "columnMember": "구성원",
     "columnJoined": "참여일",
     "columnLanguages": "편집 가능 언어",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "공동 작업자가 이 프로젝트에서 직접 고친 텍스트를 기록해요.",
     "auditToggleCheckboxLabel": "수동 편집 기록하기",
     "auditToggleUnsharedHint": "수동 편집 기록을 켜려면 이 프로젝트를 공동 작업자와 공유하세요.",
-    "auditToggleFailed": "수동 편집 기록 설정을 업데이트하지 못했어요: {{message}}"
+    "auditToggleFailed": "수동 편집 기록 설정을 업데이트하지 못했어요: {{message}}",
+    "loadFailed": "NARN이 이 프로젝트에 접근할 수 있는 사람 목록을 불러오지 못했어요.",
+    "accessKeyBadge": "액세스 키"
+  },
+  "share": {
+    "title": "이 프로젝트 공유",
+    "account": "NARN 계정이 있는 사람",
+    "accountHint": "초대 코드를 보내면 상대방이 자기 계정으로 참여해요.",
+    "noAccount": "NARN 계정이 없는 사람",
+    "noAccountHint": "이 프로젝트만 열리는 링크를 보내세요. 언제까지 쓸 수 있게 할지 직접 정할 수 있어요."
+  },
+  "accessKeys": {
+    "title": "액세스 키",
+    "description": "계정 없이 링크로 이 프로젝트를 여는 사람들이에요.",
+    "columnEnds": "접근 종료일",
+    "state": {
+      "notOpened": "아직 열지 않음",
+      "linkTooOld": "링크 만료됨",
+      "inUse": "사용 중",
+      "locked": "잠김",
+      "ended": "종료됨",
+      "expired": "만료됨",
+      "removed": "제거됨"
+    },
+    "about": {
+      "notOpened": "링크는 {{date}}까지 유효해요.",
+      "linkTooOld": "기한 안에 아무도 열지 않았어요. 새 링크를 만드세요.",
+      "inUse": "마지막 사용: {{time}}",
+      "locked": "잘못된 비밀번호가 너무 여러 번 입력됐어요. 새 링크를 보내면 다시 들어올 수 있어요."
+    },
+    "create": {
+      "action": "액세스 키 만들기",
+      "again": "새 키",
+      "title": "액세스 키 만들기",
+      "description": "이 프로젝트만 열리는 링크가 만들어져요. 링크는 상대방에게 직접 보내세요.",
+      "name": "이름",
+      "nameHint": "나중에 누구인지 알아보기 위한 이름이에요. 상대방에게도 보여요.",
+      "languages": "편집 가능 언어",
+      "noLanguages": "이 프로젝트에는 아직 대상 언어가 없어요. 먼저 데이터 탭에서 선택하세요.",
+      "record": "이 프로젝트의 수동 편집 기록하기",
+      "recordHint": "그러면 누가 어떤 텍스트를 직접 고쳤는지 활동에 표시돼요.",
+      "recordFailed": "액세스 키는 준비됐지만 NARN이 수동 편집 기록을 켜지 못했어요. 이 페이지 맨 아래에서 직접 켤 수 있어요.",
+      "busy": "만드는 중…"
+    },
+    "end": {
+      "question": "사용할 수 있는 기간",
+      "hours24": "24시간",
+      "days7": "7일",
+      "days30": "30일",
+      "months3": "3개월",
+      "day": "날짜 직접 선택",
+      "lastDay": "마지막 날",
+      "lastDayHint": "접근은 그날이 끝나는 자정에 종료돼요."
+    },
+    "link": {
+      "title": "{{name}} 님에게 이 링크를 보내세요",
+      "body": "이 링크는 처음 연 브라우저에서만 작동하니 다른 사람에게는 보내지 마세요. 상대방은 {{date}}까지 링크를 열 수 있어요.",
+      "onlyNow": "NARN은 이 링크를 지금 한 번만 보여 줘요. 잃어버리면 새 링크를 만들 수 있어요."
+    },
+    "newLink": {
+      "action": "새 링크",
+      "title": "{{name}} 님의 새 링크를 만들까요?",
+      "body": "새 링크를 만들면 이전 링크는 더 이상 작동하지 않아요. 상대방이 이미 링크를 열었다면 바로 접근이 끊기고, 입력했지만 저장하지 않은 내용은 사라지며, AI 제공업체도 다시 설정해야 해요. 상대방의 번역은 프로젝트에 그대로 남아요.",
+      "confirm": "새 링크 만들기"
+    },
+    "changeEnd": {
+      "action": "종료일 변경",
+      "title": "{{name}} 님의 접근 종료일 변경",
+      "body": "지금은 {{date}}에 종료될 예정이에요. 새 기간은 지금부터 계산되고, 상대방은 링크를 그대로 쓸 수 있어요.",
+      "done": "{{name}} 님의 접근은 이제 {{date}}에 종료돼요."
+    },
+    "endAccess": {
+      "action": "접근 종료",
+      "title": "{{name}} 님의 접근을 종료할까요?",
+      "body": "상대방은 바로 접근할 수 없게 되고, 입력했지만 저장하지 않은 내용은 사라져요. 상대방의 번역과 활동 내역은 프로젝트에 그대로 남아요.",
+      "busy": "종료하는 중…",
+      "done": "{{name}} 님은 이제 이 프로젝트를 열 수 없어요."
+    },
+    "problem": {
+      "name": "이름을 입력하세요.",
+      "languages": "언어를 하나 이상 선택하세요.",
+      "day": "내일부터 3개월 뒤까지의 날짜를 선택하세요.",
+      "projectFull": "이 프로젝트에는 더 이상 사람을 추가할 수 없어요. 먼저 구성원을 한 명 제거하세요.",
+      "languagesChanged": "이 프로젝트의 언어가 바뀐 것 같아요. 페이지를 새로고침한 뒤 다시 시도해 주세요.",
+      "ended": "그사이 이 접근이 종료됐어요. 새 키를 만들 수 있어요.",
+      "failed": "작업을 완료하지 못했어요. 다시 시도해 주세요."
+    }
   },
   "invites": {
     "title": "초대",
-    "description": "이 프로젝트에서 함께 작업할 사람을 초대해요.",
-    "loading": "초대를 불러오는 중…",
     "loadErrorState": "초대를 불러오지 못했어요.",
-    "empty": "아직 초대가 없어요.",
     "generateButton": "초대 코드 만들기",
     "generating": "만드는 중…",
     "columnCreated": "생성일",
@@ -96,7 +178,11 @@
     "joinButton": "참여하기",
     "joining": "참여하는 중…",
     "joinSuccess": "프로젝트에 참여했어요.",
-    "refreshFailed": "참여했지만 프로젝트 목록을 새로 고치지 못했어요. 곧 나타나요."
+    "refreshFailed": "참여했지만 프로젝트 목록을 새로 고치지 못했어요. 곧 나타나요.",
+    "accessKeyLine": "초대 코드 대신 링크나 액세스 키를 받으셨나요? 그렇다면 계정이 필요 없어요.",
+    "accessKeyLink": "공유받은 프로젝트 열기",
+    "isAccessKey": "초대 코드가 아니라 액세스 키예요. 프로젝트가 바로 열리므로 참여할 필요가 없어요.",
+    "openAccessKey": "프로젝트 열기"
   },
   "routing": {
     "scopeNote": "이 배정 규칙은 나만의 것이고, 공유받은 모든 프로젝트에 적용돼요. 내 AI 인스턴스에서 실행돼요.",

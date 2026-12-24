@@ -15,6 +15,7 @@ import {
   type CsvCollection,
   type OrphanReviewCounts,
   type OrphanReviewResponse,
+  type Project,
 } from '@zercade-dev/narn-shared';
 import { useProjectStore } from '../../stores/project-store.js';
 import { useStringStore } from '../../stores/string-store.js';
@@ -72,6 +73,15 @@ interface DiffSummary {
 
 type ImportMode = 'add-only' | 'full-replace';
 
+/** The target languages a person has switched on or off and not saved yet. */
+type LanguageTicks = Readonly<Record<string, boolean>>;
+const NO_TICKS: LanguageTicks = {};
+
+const withTicks = (saved: readonly string[], ticks: LanguageTicks): string[] => [
+  ...saved.filter((code) => ticks[code] !== false),
+  ...Object.keys(ticks).filter((code) => ticks[code] && !saved.includes(code)),
+];
+
 type ExportTarget = 'editor' | 'spreadsheet';
 
 /** How the import's orphans pair up, while it is worked out, or nothing to show. */
@@ -124,7 +134,7 @@ export function DataTab() {
   const [importPreviews, setImportPreviews] = useState<Partial<Record<ImportMode, ImportPreview>>>(
     {},
   );
-  const [pendingLanguages, setPendingLanguages] = useState<string[] | null>(null);
+  const [languageTicks, setLanguageTicks] = useState(NO_TICKS);
   const [includeContext, setIncludeContext] = useState(false);
   const [discardUntranslatable, setDiscardUntranslatable] = useState(false);
   // Never persisted: a spreadsheet file can't be mistaken for an editor file on
@@ -160,7 +170,7 @@ export function DataTab() {
   const [prevActiveProjectId, setPrevActiveProjectId] = useState(activeProjectId);
   if (prevActiveProjectId !== activeProjectId) {
     setPrevActiveProjectId(activeProjectId);
-    setPendingLanguages(null);
+    setLanguageTicks(NO_TICKS);
     setExportLanguages(null);
     setExportCollection(null);
     setPendingCollection('main');
@@ -192,14 +202,11 @@ export function DataTab() {
   const effectiveExportCollection: CsvCollection = !hasClientStrings
     ? 'main'
     : (exportCollection ?? (hasMainStrings ? 'main' : 'client'));
-  const currentLanguages = pendingLanguages ?? activeProject?.activeLanguages ?? [];
-  // Changed only when the ticks differ from what is saved: ticking a language
-  // and unticking it again leaves nothing to save.
   const savedLanguages = activeProject?.activeLanguages ?? [];
-  const isDirty =
-    pendingLanguages !== null &&
-    (pendingLanguages.length !== savedLanguages.length ||
-      pendingLanguages.some((code) => !savedLanguages.includes(code)));
+  const currentLanguages = withTicks(savedLanguages, languageTicks);
+  const isDirty = Object.entries(languageTicks).some(
+    ([code, checked]) => savedLanguages.includes(code) !== checked,
+  );
   // "Select all" means every real language: Pseudo-test is a QA tool, ticked
   // only on purpose (and kept when it was).
   const selectableTargetCodes = availableTargetLanguages
@@ -209,22 +216,36 @@ export function DataTab() {
     selectableTargetCodes.length > 0 &&
     selectableTargetCodes.every((code) => currentLanguages.includes(code));
 
-  const handleLanguageToggle = (code: string, checked: boolean) => {
-    const base = pendingLanguages ?? activeProject?.activeLanguages ?? [];
-    const updated = checked ? [...base, code] : base.filter((c) => c !== code);
-    setPendingLanguages(updated);
+  // Ticking a language and unticking it again leaves nothing to save.
+  const tickLanguages = (codes: readonly string[], checked: boolean) => {
+    setLanguageTicks((ticks) => {
+      const next = { ...ticks };
+      for (const code of codes) {
+        if (savedLanguages.includes(code) === checked) delete next[code];
+        else next[code] = checked;
+      }
+      return next;
+    });
   };
 
   const handleToggleAll = () => {
-    if (allChecked) {
-      setPendingLanguages([]);
-    } else {
-      const keepPseudo = currentLanguages.includes(PSEUDO_LANGUAGE_CODE);
-      setPendingLanguages(
-        keepPseudo ? [...selectableTargetCodes, PSEUDO_LANGUAGE_CODE] : selectableTargetCodes,
-      );
-    }
+    if (allChecked) tickLanguages(currentLanguages, false);
+    else tickLanguages(selectableTargetCodes, true);
   };
+
+  /**
+   * The languages to save. The server takes the complete list, and another tab
+   * or an agent may have changed it since this page was loaded.
+   */
+  const loadTickedLanguages = async (projectId: string, sourceLanguage?: string) => {
+    const project = await apiRequest<Project>(`/projects/${projectId}`);
+    const source = sourceLanguage ?? project.sourceLanguage;
+    return withTicks(project.activeLanguages, languageTicks).filter((code) => code !== source);
+  };
+
+  /** What was ticked while the save was on its way is still to be saved. */
+  const dropSavedTicks = () =>
+    setLanguageTicks((ticks) => (ticks === languageTicks ? NO_TICKS : ticks));
 
   const selectedExportLanguages = exportLanguages ?? exportableLanguages;
   const allExportChecked =
@@ -241,10 +262,10 @@ export function DataTab() {
 
   const { run: handleSaveLanguages, busy: savingLanguages } = useAsyncAction(
     async () => {
-      if (!activeProject || !pendingLanguages) return;
-      await updateLanguages(activeProject.id, pendingLanguages);
+      if (!activeProject) return;
+      await updateLanguages(activeProject.id, await loadTickedLanguages(activeProject.id));
       await fetchProjects();
-      setPendingLanguages(null);
+      dropSavedTicks();
     },
     {
       errorFallback: '',
@@ -260,12 +281,11 @@ export function DataTab() {
     // A source change also commits any staged target-language edit: a draft left
     // pending would survive into a later Save and write the new source language
     // back into activeLanguages.
-    const base = pendingLanguages ?? activeProject.activeLanguages;
-    const filteredLanguages = base.filter((l) => l !== code);
     try {
-      await updateLanguages(activeProject.id, filteredLanguages, code);
+      const languages = await loadTickedLanguages(activeProject.id, code);
+      await updateLanguages(activeProject.id, languages, code);
       await fetchProjects();
-      setPendingLanguages(null);
+      dropSavedTicks();
     } catch (err) {
       toast.error(t('sourceLanguageUpdateFailed', { message: (err as Error).message }));
     }
@@ -581,9 +601,7 @@ export function DataTab() {
                         id={`target-lang-${lang.code}`}
                         data-testid={`target-lang-${lang.code}`}
                         checked={currentLanguages.includes(lang.code)}
-                        onCheckedChange={(checked) =>
-                          handleLanguageToggle(lang.code, checked === true)
-                        }
+                        onCheckedChange={(checked) => tickLanguages([lang.code], checked === true)}
                       />
                       <span className="min-w-0 flex-1 truncate">{lang.name}</span>
                       <LangCodeChip code={lang.code} />
@@ -606,7 +624,7 @@ export function DataTab() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    onClick={() => setPendingLanguages(null)}
+                    onClick={() => setLanguageTicks(NO_TICKS)}
                     disabled={savingLanguages}
                   >
                     {t('discard')}

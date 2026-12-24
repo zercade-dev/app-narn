@@ -7,10 +7,12 @@ import { parseUrl, buildUrl, type UrlState } from '../lib/url-state.js';
 import { availableTabs } from '../lib/tab-gating.js';
 import { currentMode, firstVisibleTab, isViewVisible, visibleTabs } from '../lib/mode-gating.js';
 import { useModeGate } from '../stores/mode-gate-store.js';
+import { sharedKeyId, withBase, withoutBase } from '../lib/shared-project.js';
 import type { Tab } from '../stores/view-store.js';
 
+/** The current address, without the part that belongs to a shared project. */
 function here(): string {
-  return window.location.pathname + window.location.search;
+  return withoutBase(window.location.pathname) + window.location.search;
 }
 
 /**
@@ -38,7 +40,8 @@ export function useUrlSync(): void {
     const { view, activeTab } = useViewStore.getState();
     const { activeProjectId } = useProjectStore.getState();
     const { language } = useUiSettings.getState();
-    const projectId = pendingProjectIdRef.current ?? activeProjectId ?? undefined;
+    // A shared project is the only one on its page, so the address doesn't name it.
+    const projectId = sharedKeyId ? null : (pendingProjectIdRef.current ?? activeProjectId);
     return { view, activeTab, ...(projectId ? { projectId } : {}), lang: language };
   };
 
@@ -49,11 +52,13 @@ export function useUrlSync(): void {
   // transiently rendering the gated panel for one frame. `projectId` is the
   // link's OWN target project when present (it may not be the active project
   // yet), falling back to whatever's currently active. AppShell's reset
-  // effect stays as the backstop for access arriving/changing after mount.
+  // effect stays as the backstop for access arriving/changing after mount, and
+  // for the server's answer whether this is the cloud at all: until then its
+  // tabs count as reachable, or reloading one of them would leave it.
   const gateTab = (tab: Tab, projectId: string | null | undefined): Tab => {
     const projectState = useProjectStore.getState();
     const access = accessFor(projectState, projectId ?? projectState.activeProjectId);
-    const cloudManaged = useVaultStore.getState().cloudManaged ?? false;
+    const cloudManaged = useVaultStore.getState().cloudManaged ?? true;
     const mode = currentMode();
     if (visibleTabs(access, cloudManaged, mode).includes(tab)) return tab;
     // Reachable in Advanced but hidden in Simple: land on the first tab and
@@ -66,7 +71,7 @@ export function useUrlSync(): void {
 
   const canonicalize = (): void => {
     const target = buildUrl(readState());
-    if (target !== here()) window.history.replaceState(null, '', target);
+    if (target !== here()) window.history.replaceState(null, '', withBase(target));
   };
 
   // store -> URL. `push` for navigation (screen/project), `replace` for the
@@ -76,8 +81,8 @@ export function useUrlSync(): void {
     if (applyingRef.current) return;
     const target = buildUrl(readState());
     if (target === here()) return;
-    if (method === 'push') window.history.pushState(null, '', target);
-    else window.history.replaceState(null, '', target);
+    if (method === 'push') window.history.pushState(null, '', withBase(target));
+    else window.history.replaceState(null, '', withBase(target));
   };
 
   // Validate + apply a pending ?project once the project list is available.
@@ -98,7 +103,10 @@ export function useUrlSync(): void {
   // URL -> stores (mount + back/forward).
   useEffect(() => {
     const apply = (): void => {
-      const parsed = parseUrl(window.location.pathname, window.location.search);
+      const path = withoutBase(window.location.pathname);
+      // People come to a shared project to translate, not to set it up.
+      const screen = sharedKeyId && path === '/' ? '/translate/strings' : path;
+      const parsed = parseUrl(screen, window.location.search);
       applyingRef.current = true;
       try {
         if (parsed.view === 'project') {
@@ -108,7 +116,9 @@ export function useUrlSync(): void {
           useViewStore.getState().setView(parsed.view);
         } else {
           useViewStore.getState().setView('project');
-          useModeGate.getState().offer({ kind: 'view', view: parsed.view });
+          if (isViewVisible(parsed.view, 'advanced')) {
+            useModeGate.getState().offer({ kind: 'view', view: parsed.view });
+          }
         }
 
         if (parsed.lang && parsed.lang !== useUiSettings.getState().language) {

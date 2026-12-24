@@ -456,11 +456,6 @@
       "what": "Packt das Projekt in ein Archiv, das du herunterladen und wiederherstellen kannst.",
       "why": "Kehre zu einem früheren Stand zurück, wenn ein Import oder eine Massenänderung schiefgeht."
     },
-    "sharing": {
-      "title": "Zusammenarbeit",
-      "what": "Lade Mitwirkende ein und wähle, welche Sprachen jede Person bearbeiten darf.",
-      "why": "Übersetzer arbeiten an ihren eigenen Sprachen, mit ihren eigenen KI-Anbietern."
-    },
     "global-config": {
       "title": "Globale Konfiguration",
       "what": "Einstellungen für den ganzen Workspace: Anbieter, Modelle und der Zugangsdaten-Tresor.",

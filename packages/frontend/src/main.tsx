@@ -1,12 +1,28 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy } from 'react';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import './i18n/index.js';
-import { activateTheme, applyThemeAttribute, readStoredTheme } from './themes/theme-registry.js';
+import { useUiSettings } from './stores/ui-settings-store.js';
+import { activateTheme, applyThemeAttribute } from './themes/theme-registry.js';
 import App from './App.js';
 import { ErrorBoundary } from './components/error/ErrorBoundary.js';
+import { startForGuests } from './lib/shared-start.js';
+import {
+  installShareMarker,
+  isSharedEntry,
+  sharedKeyId,
+  takeLinkFromAddress,
+} from './lib/shared-project.js';
+
+const SharedProjectPage = lazy(() => import('./components/shared/SharedProjectPage.js'));
+const SharedEntry = lazy(() => import('./components/shared/SharedEntry.js'));
+
+// Both before anything else can send a request or log the address.
+installShareMarker();
+const firstLink = isSharedEntry ? takeLinkFromAddress() : null;
+if (sharedKeyId || isSharedEntry) await startForGuests();
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Root element not found');
@@ -17,7 +33,7 @@ if (!rootEl) throw new Error('Root element not found');
 // chunk fails to load (e.g. transient network error), fall back to the
 // default theme rather than wedging the app at the loading splash.
 try {
-  await activateTheme(readStoredTheme());
+  await activateTheme(useUiSettings.getState().theme);
 } catch {
   // Theme chunk failed to load (e.g. transient network error): fall back to
   // the default theme rather than wedging the app at the loading splash.
@@ -28,7 +44,15 @@ try {
 createRoot(rootEl).render(
   <StrictMode>
     <ErrorBoundary>
-      <App />
+      <Suspense>
+        {sharedKeyId ? (
+          <SharedProjectPage />
+        ) : isSharedEntry ? (
+          <SharedEntry firstLink={firstLink} />
+        ) : (
+          <App />
+        )}
+      </Suspense>
     </ErrorBoundary>
   </StrictMode>,
 );

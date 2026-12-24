@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { RoutingDoc } from '@/lib/routing-mode';
+import { scoped } from '../lib/shared-project.js';
 
 /**
  * Where a person is in one tour. `last` and `furthest` are 0-based indices
@@ -322,7 +323,7 @@ export const useGuideStore = create<GuideState>()(
       declineTour: (id) => set((s) => ({ declinedTours: addOnce(s.declinedTours, id) })),
     }),
     {
-      name: 'translator-guide',
+      name: scoped('translator-guide'),
       // `quickTest`, `orphanSim`, `pendingProviders`, `pendingRoutedFrom`, `switchedOffNoticed`,
       // `keyProvider` and `routingTourCopy` were added within v1: a state saved without them
       // rehydrates with the default, so no version bump is needed.

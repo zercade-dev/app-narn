@@ -17,7 +17,6 @@
     "membersTitle": "成员",
     "membersDescription": "拥有此项目访问权限的所有人。",
     "membersLoading": "正在加载成员…",
-    "membersEmpty": "暂无成员。",
     "columnMember": "成员",
     "columnJoined": "加入时间",
     "columnLanguages": "可编辑语言",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "记录协作者对此项目所做的人工文本编辑。",
     "auditToggleCheckboxLabel": "记录人工编辑",
     "auditToggleUnsharedHint": "把此项目共享给协作者之后，才能启用人工编辑记录。",
-    "auditToggleFailed": "无法更新人工编辑记录设置：{{message}}"
+    "auditToggleFailed": "无法更新人工编辑记录设置：{{message}}",
+    "loadFailed": "NARN 无法加载拥有此项目访问权限的人员列表。",
+    "accessKeyBadge": "访问密钥"
+  },
+  "share": {
+    "title": "共享此项目",
+    "account": "对方有 NARN 账户",
+    "accountHint": "把邀请码发给对方，对方用自己的账户加入。",
+    "noAccount": "对方没有 NARN 账户",
+    "noAccountHint": "给对方发送一个只能打开此项目的链接，有效期由您决定。"
+  },
+  "accessKeys": {
+    "title": "访问密钥",
+    "description": "无需账户即可通过链接打开此项目的人员。",
+    "columnEnds": "有效期至",
+    "state": {
+      "notOpened": "尚未打开",
+      "linkTooOld": "链接已过期",
+      "inUse": "使用中",
+      "locked": "已锁定",
+      "ended": "已终止",
+      "expired": "已到期",
+      "removed": "已移除"
+    },
+    "about": {
+      "notOpened": "链接有效期至 {{date}}。",
+      "linkTooOld": "链接未在有效期内打开。请新建链接。",
+      "inUse": "最近使用：{{time}}",
+      "locked": "密码错误次数过多。新建链接后，对方即可恢复访问。"
+    },
+    "create": {
+      "action": "创建访问密钥",
+      "again": "新建密钥",
+      "title": "创建访问密钥",
+      "description": "您会获得一个只能打开此项目的链接，需要由您自己发送给对方。",
+      "name": "名字",
+      "nameHint": "方便您日后认出对方。对方也能看到这个名字。",
+      "languages": "对方可编辑的语言",
+      "noLanguages": "此项目还没有目标语言。请先在数据标签页中选择。",
+      "record": "记录此项目中的人工编辑",
+      "recordHint": "启用后，活动标签页会显示谁手动修改了哪些文本。",
+      "recordFailed": "访问密钥已创建，但 NARN 未能启用人工编辑记录。您可以在本页末尾启用。",
+      "busy": "创建中…"
+    },
+    "end": {
+      "question": "对方可以使用多久？",
+      "hours24": "24 小时",
+      "days7": "7 天",
+      "days30": "30 天",
+      "months3": "3 个月",
+      "day": "到指定日期为止",
+      "lastDay": "最后一天",
+      "lastDayHint": "访问权限将于当天 24:00 到期。"
+    },
+    "link": {
+      "title": "把此链接发送给 {{name}}",
+      "body": "此链接只在第一个打开它的浏览器中有效，因此请不要发送给其他人。对方可以在 {{date}} 之前打开它。",
+      "onlyNow": "NARN 只会显示此链接一次，之后将无法再次查看。如果丢失，您可以新建链接。"
+    },
+    "newLink": {
+      "action": "新建链接",
+      "title": "为 {{name}} 新建链接？",
+      "body": "之前的链接将失效。如果对方已打开过它，将立即失去访问权限，已输入但未保存的内容会丢失，之后还需要重新设置自己的 AI 服务商。对方的译文会保留在项目中。",
+      "confirm": "新建链接"
+    },
+    "changeEnd": {
+      "action": "更改有效期",
+      "title": "更改 {{name}} 的访问有效期",
+      "body": "目前有效期至 {{date}}。新的有效期从现在起计算，对方的链接保持不变。",
+      "done": "{{name}} 的访问有效期已改至 {{date}}。"
+    },
+    "endAccess": {
+      "action": "终止访问",
+      "title": "终止 {{name}} 的访问？",
+      "body": "对方将立即失去访问权限，已输入但未保存的内容会丢失。对方的译文和历史记录会保留在项目中。",
+      "busy": "终止中…",
+      "done": "{{name}} 已无法再打开此项目。"
+    },
+    "problem": {
+      "name": "请输入名字。",
+      "languages": "请至少选择一种语言。",
+      "day": "请选择明天到三个月后之间的某一天。",
+      "projectFull": "此项目的人数已达上限。请先移除一位成员。",
+      "languagesChanged": "此项目的语言似乎已有变化。请重新加载页面后重试。",
+      "ended": "此访问权限现已失效。您可以新建密钥。",
+      "failed": "操作未成功。请重试。"
+    }
   },
   "invites": {
     "title": "邀请",
-    "description": "邀请他人协作参与此项目。",
-    "loading": "正在加载邀请…",
     "loadErrorState": "无法加载邀请。",
-    "empty": "暂无邀请。",
     "generateButton": "生成邀请码",
     "generating": "生成中…",
     "columnCreated": "创建时间",
@@ -96,7 +178,11 @@
     "joinButton": "加入项目",
     "joining": "加入中…",
     "joinSuccess": "您已加入该项目。",
-    "refreshFailed": "已加入——但项目列表未能刷新；稍后就会显示出来。"
+    "refreshFailed": "已加入——但项目列表未能刷新；稍后就会显示出来。",
+    "accessKeyLine": "如果您收到的是链接或访问密钥，则不需要账户。",
+    "accessKeyLink": "打开共享项目",
+    "isAccessKey": "这是访问密钥，不是邀请码。它可以直接打开项目，因此无需加入。",
+    "openAccessKey": "打开项目"
   },
   "routing": {
     "scopeNote": "这些分发规则仅属于您，并适用于共享给您的每一个项目——它们在您自己的 AI 实例上运行。",

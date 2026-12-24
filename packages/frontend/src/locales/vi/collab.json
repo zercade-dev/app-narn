@@ -17,7 +17,6 @@
     "membersTitle": "Thành viên",
     "membersDescription": "Mọi người có quyền truy cập dự án này.",
     "membersLoading": "Đang tải danh sách thành viên…",
-    "membersEmpty": "Chưa có thành viên nào.",
     "columnMember": "Thành viên",
     "columnJoined": "Đã tham gia",
     "columnLanguages": "Ngôn ngữ được phép sửa",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "Ghi nhận những chỉnh sửa văn bản thủ công mà cộng tác viên thực hiện trong dự án này.",
     "auditToggleCheckboxLabel": "Ghi nhận các chỉnh sửa thủ công",
     "auditToggleUnsharedHint": "Hãy chia sẻ dự án này với một cộng tác viên để bật việc ghi nhận chỉnh sửa thủ công.",
-    "auditToggleFailed": "Không cập nhật được cài đặt ghi nhận chỉnh sửa thủ công: {{message}}"
+    "auditToggleFailed": "Không cập nhật được cài đặt ghi nhận chỉnh sửa thủ công: {{message}}",
+    "loadFailed": "NARN không tải được danh sách những người có quyền truy cập dự án này.",
+    "accessKeyBadge": "Khóa truy cập"
+  },
+  "share": {
+    "title": "Chia sẻ dự án này",
+    "account": "Người có tài khoản NARN",
+    "accountHint": "Gửi mã mời để họ tham gia bằng tài khoản của mình.",
+    "noAccount": "Người không có tài khoản NARN",
+    "noAccountHint": "Gửi một liên kết chỉ mở được dự án này. Bạn chọn khi nào quyền truy cập kết thúc."
+  },
+  "accessKeys": {
+    "title": "Khóa truy cập",
+    "description": "Những người mở dự án này bằng liên kết, không cần tài khoản.",
+    "columnEnds": "Ngày kết thúc",
+    "state": {
+      "notOpened": "Chưa mở",
+      "linkTooOld": "Liên kết quá cũ",
+      "inUse": "Đang dùng",
+      "locked": "Đã khóa",
+      "ended": "Đã kết thúc",
+      "expired": "Đã hết hạn",
+      "removed": "Đã gỡ"
+    },
+    "about": {
+      "notOpened": "Liên kết dùng được cho đến {{date}}.",
+      "linkTooOld": "Không ai mở liên kết kịp thời. Hãy tạo liên kết mới.",
+      "inUse": "Dùng lần cuối: {{time}}",
+      "locked": "Mật khẩu đã bị nhập sai quá nhiều lần. Hãy tạo liên kết mới để người đó vào lại được."
+    },
+    "create": {
+      "action": "Tạo khóa truy cập",
+      "again": "Tạo khóa mới",
+      "title": "Tạo khóa truy cập",
+      "description": "Bạn sẽ nhận được một liên kết chỉ mở được dự án này, rồi tự gửi cho người cần dùng.",
+      "name": "Tên",
+      "nameHint": "Để sau này bạn nhận ra đó là ai. Người đó cũng nhìn thấy tên này.",
+      "languages": "Ngôn ngữ người đó được phép sửa",
+      "noLanguages": "Dự án này chưa có ngôn ngữ đích nào. Hãy chọn ngôn ngữ đích ở tab Dữ liệu trước.",
+      "record": "Ghi nhận các chỉnh sửa thủ công trong dự án này",
+      "recordHint": "Khi đó, tab Hoạt động sẽ cho biết ai đã sửa thủ công văn bản nào.",
+      "recordFailed": "Khóa truy cập đã sẵn sàng, nhưng NARN không bật được việc ghi nhận chỉnh sửa thủ công. Bạn có thể tự bật ở cuối trang này.",
+      "busy": "Đang tạo…"
+    },
+    "end": {
+      "question": "Người đó được dùng trong bao lâu?",
+      "hours24": "24 giờ",
+      "days7": "7 ngày",
+      "days30": "30 ngày",
+      "months3": "3 tháng",
+      "day": "Cho đến ngày bạn chọn",
+      "lastDay": "Ngày cuối cùng",
+      "lastDayHint": "Quyền truy cập kết thúc lúc nửa đêm, khi hết ngày đó."
+    },
+    "link": {
+      "title": "Gửi liên kết này cho {{name}}",
+      "body": "Liên kết chỉ dùng được trong trình duyệt đầu tiên mở nó, nên đừng gửi cho ai khác. Người đó có thể mở liên kết cho đến {{date}}.",
+      "onlyNow": "NARN chỉ hiện liên kết này một lần duy nhất, ngay bây giờ. Nếu làm mất, bạn có thể tạo liên kết mới."
+    },
+    "newLink": {
+      "action": "Tạo liên kết mới",
+      "title": "Tạo liên kết mới cho {{name}}?",
+      "body": "Liên kết cũ sẽ không dùng được nữa. Nếu người đó đã mở liên kết cũ, họ sẽ mất quyền truy cập ngay lập tức, cùng với những gì đã gõ mà chưa lưu, và phải thiết lập lại các nhà cung cấp AI của mình. Các bản dịch của họ vẫn được giữ trong dự án.",
+      "confirm": "Tạo liên kết mới"
+    },
+    "changeEnd": {
+      "action": "Đổi ngày kết thúc",
+      "title": "Đổi ngày kết thúc cho {{name}}",
+      "body": "Hiện tại, quyền truy cập kết thúc vào {{date}}. Thời hạn mới được tính từ bây giờ, và người đó vẫn dùng liên kết hiện có.",
+      "done": "Quyền truy cập của {{name}} giờ sẽ kết thúc vào {{date}}."
+    },
+    "endAccess": {
+      "action": "Kết thúc truy cập",
+      "title": "Kết thúc quyền truy cập của {{name}}?",
+      "body": "Người đó sẽ mất quyền truy cập ngay lập tức, cùng với những gì đã gõ mà chưa lưu. Các bản dịch của họ và lịch sử vẫn được giữ trong dự án.",
+      "busy": "Đang kết thúc…",
+      "done": "{{name}} không mở được dự án này nữa."
+    },
+    "problem": {
+      "name": "Hãy nhập tên.",
+      "languages": "Hãy chọn ít nhất một ngôn ngữ.",
+      "day": "Hãy chọn một ngày từ ngày mai đến tối đa ba tháng kể từ hôm nay.",
+      "projectFull": "Dự án này đã đủ người, không thêm được ai nữa. Hãy gỡ bớt một người trước.",
+      "languagesChanged": "Có vẻ các ngôn ngữ của dự án này đã thay đổi. Hãy tải lại trang rồi thử lại.",
+      "ended": "Quyền truy cập này đã kết thúc trước đó. Bạn có thể tạo khóa mới.",
+      "failed": "Không thực hiện được. Hãy thử lại."
+    }
   },
   "invites": {
     "title": "Lời mời",
-    "description": "Mời người khác cùng cộng tác trong dự án này.",
-    "loading": "Đang tải lời mời…",
     "loadErrorState": "Không tải được lời mời.",
-    "empty": "Chưa có lời mời nào.",
     "generateButton": "Sinh mã mời",
     "generating": "Đang sinh…",
     "columnCreated": "Đã tạo",
@@ -96,7 +178,11 @@
     "joinButton": "Tham gia dự án",
     "joining": "Đang tham gia…",
     "joinSuccess": "Bạn đã tham gia dự án.",
-    "refreshFailed": "Đã tham gia — nhưng danh sách dự án chưa làm mới được; nó sẽ hiện ra sau ít phút."
+    "refreshFailed": "Đã tham gia — nhưng danh sách dự án chưa làm mới được; nó sẽ hiện ra sau ít phút.",
+    "accessKeyLine": "Bạn nhận được liên kết hoặc khóa truy cập thay vì mã mời? Vậy thì bạn không cần tài khoản.",
+    "accessKeyLink": "Mở dự án được chia sẻ",
+    "isAccessKey": "Đây là khóa truy cập, không phải mã mời. Khóa này mở thẳng dự án, nên bạn không cần tham gia.",
+    "openAccessKey": "Mở dự án"
   },
   "routing": {
     "scopeNote": "Những quy tắc điều phối này là của riêng bạn và áp dụng cho mọi dự án được chia sẻ với bạn — chúng chạy trên các thực thể AI của chính bạn.",

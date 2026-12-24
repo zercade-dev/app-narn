@@ -2,8 +2,10 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Project } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../hooks/use-api.js';
+import { isSameData } from '../lib/same-data.js';
 import { runAction } from './store-helpers.js';
 import { CollabApiError, getNickname, listSharedProjects } from '../lib/collab-api.js';
+import { scoped, sharedKeyId } from '../lib/shared-project.js';
 
 /**
  * A project's collaboration access for the CURRENT user. Mirrors the
@@ -43,6 +45,26 @@ export function accessFor(
   return state.access[projectId] ?? DEFAULT_ACCESS;
 }
 
+/** What an agent can change about a project. */
+const AGENT_FIELDS = ['name', 'activeLanguages', 'categoryDescriptions', 'stageDetails'] as const;
+
+/** `project` with what an agent has changed about it, or itself when that is nothing. */
+function withAgentChanges(project: Project, answer: Project): Project {
+  const changed = AGENT_FIELDS.filter((field) => !isSameData(project[field], answer[field]));
+  if (changed.length === 0) return project;
+  return { ...project, ...Object.fromEntries(changed.map((field) => [field, answer[field]])) };
+}
+
+/** The list can know a new project before the answer to its creation is there. */
+const withNewProject = (projects: Project[], project: Project): Project[] => [
+  ...projects.filter((p) => p.id !== project.id),
+  project,
+];
+
+/** The look at the projects that is on its way, and whether one more has to follow. */
+let lookingAtProjects: Promise<void> | null = null;
+let lookAgain = false;
+
 interface ProjectListResponse {
   projects: Project[];
   activeId: string | null;
@@ -71,6 +93,14 @@ interface ProjectStore {
   selfNickname: string | null;
 
   fetchProjects: () => Promise<void>;
+  /**
+   * Looks for projects that were added, changed or deleted elsewhere, without a
+   * loading state or an error. Of a known project it takes over only what an
+   * agent can change, because some pages save the rest with a delay. The open
+   * project stays even when it is gone. `hasChanged` means that something has
+   * changed just now, which a look already on its way may miss.
+   */
+  refreshProjects: (hasChanged?: boolean) => Promise<void>;
   createProject: (
     name: string,
     sourceLanguage: string,
@@ -145,7 +175,10 @@ export const useProjectStore = create<ProjectStore>()(
               // client active id, so Back/Forward navigation (which sets the
               // active id client-side) isn't snapped back to a stale project by a
               // refetch re-imposing the server's value.
-              activeProjectId: s.activeProjectId ?? data.activeId,
+              // A shared project is the only one there is.
+              activeProjectId: sharedKeyId
+                ? (data.projects[0]?.id ?? null)
+                : (s.activeProjectId ?? data.activeId),
               access: data.access ?? {},
               selfUserId: data.selfUserId ?? null,
             }));
@@ -154,12 +187,54 @@ export const useProjectStore = create<ProjectStore>()(
         );
       },
 
+      refreshProjects: (hasChanged = false) => {
+        if (lookingAtProjects) {
+          lookAgain ||= hasChanged;
+          return lookingAtProjects;
+        }
+        const look = async (): Promise<void> => {
+          const { projects: shown, loaded, loading } = get();
+          if (!loaded || loading) return;
+          const answer = await apiRequest<ProjectListResponse>('/projects');
+          const before = new Map(shown.map((p) => [p.id, p]));
+          const incoming = new Map(answer.projects.map((p) => [p.id, p]));
+          const { projects, activeProjectId, access } = get();
+          const next = projects.flatMap((p) => {
+            const now = incoming.get(p.id);
+            incoming.delete(p.id);
+            // Created or saved here since the request: the answer may be older.
+            if (before.get(p.id) !== p) return p;
+            if (now) return withAgentChanges(p, now);
+            return p.id === activeProjectId ? p : [];
+          });
+          // One that was there before the request has been deleted here since.
+          const added = [...incoming.values()].filter((p) => !before.has(p.id));
+          next.push(...added);
+          if (next.length === projects.length && next.every((p, i) => p === projects[i])) return;
+          const theirs = added.flatMap(({ id }) => {
+            const own = answer.access?.[id];
+            return own ? [[id, own] as const] : [];
+          });
+          set({ projects: next, access: { ...access, ...Object.fromEntries(theirs) } });
+        };
+        lookingAtProjects = (async () => {
+          do {
+            lookAgain = false;
+            // Nobody has asked for this look, so nobody is told that it failed.
+            await look().catch(() => {});
+          } while (lookAgain);
+        })().finally(() => {
+          lookingAtProjects = null;
+        });
+        return lookingAtProjects;
+      },
+
       createProject: async (name, sourceLanguage, activeLanguages, icon) => {
         const project = await apiRequest<Project>('/projects', {
           method: 'POST',
           body: JSON.stringify({ name, sourceLanguage, activeLanguages, icon }),
         });
-        set((s) => ({ projects: [...s.projects, project] }));
+        set((s) => ({ projects: withNewProject(s.projects, project) }));
         return project;
       },
 
@@ -185,7 +260,7 @@ export const useProjectStore = create<ProjectStore>()(
         const project = await apiRequest<Project>(`/projects/${id}/duplicate`, {
           method: 'POST',
         });
-        set((s) => ({ projects: [...s.projects, project] }));
+        set((s) => ({ projects: withNewProject(s.projects, project) }));
         return project;
       },
 
@@ -252,7 +327,7 @@ export const useProjectStore = create<ProjectStore>()(
       },
     }),
     {
-      name: 'translator-project-store',
+      name: scoped('translator-project-store'),
       partialize: (s) => ({ activeProjectId: s.activeProjectId }),
     },
   ),

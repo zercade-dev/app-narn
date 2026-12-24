@@ -12,7 +12,7 @@ NARN'da yeni misiniz? Aşağıdaki kısa yol, sizi beş adımda sıfırdan dış
 4. **Çevirin.** **Çeviriler** sekmesinde tüm girdileri seçin ve **Çevir**'e tıklayın. NARN Freeway sizin için ücretsiz modelleri seçer; ilerlemeyi **Etkinlik** sekmesinden izleyin.
 5. **Dışa aktarın.** Çevrilmiş dosyayı projeden indirin.
 
-Yeni kullanıcılar, yalnızca Yapılandırma, Veri, Çeviriler ve Etkinlik sekmelerini (ayrıca Kılavuz, Ayarlar ve **Sağlayıcı anahtarları**) gösteren **Basit mod** ile başlar. Üst çubuktan ya da Ayarlar'dan istediğiniz zaman **Basit** ve **Gelişmiş** arasında geçiş yapabilirsiniz.
+Yeni kullanıcılar, yalnızca ilk çeviri için gerekenleri gösteren **Basit mod** ile başlar. Üst çubuktan ya da Ayarlar'dan istediğiniz zaman **Basit** ve **Gelişmiş** arasında geçiş yapabilirsiniz.
 
 ## Daha fazlasını istediğinizde
 

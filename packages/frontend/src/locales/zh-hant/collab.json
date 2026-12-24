@@ -17,7 +17,6 @@
     "membersTitle": "成員",
     "membersDescription": "所有能存取這個專案的人。",
     "membersLoading": "載入成員中…",
-    "membersEmpty": "尚無成員。",
     "columnMember": "成員",
     "columnJoined": "加入時間",
     "columnLanguages": "可編輯語言",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "記錄協作者對這個專案所做的手動文字編輯。",
     "auditToggleCheckboxLabel": "記錄手動編輯",
     "auditToggleUnsharedHint": "請先與協作者共用這個專案，才能啟用手動編輯記錄。",
-    "auditToggleFailed": "無法更新手動編輯記錄設定：{{message}}"
+    "auditToggleFailed": "無法更新手動編輯記錄設定：{{message}}",
+    "loadFailed": "NARN 無法載入可存取這個專案的人員名單。",
+    "accessKeyBadge": "存取金鑰"
+  },
+  "share": {
+    "title": "共用這個專案",
+    "account": "對方有 NARN 帳戶",
+    "accountHint": "將邀請碼傳送給對方，對方就能用自己的帳戶加入。",
+    "noAccount": "對方沒有 NARN 帳戶",
+    "noAccountHint": "傳送連結給對方。這個連結只能開啟這個專案，何時到期由您決定。"
+  },
+  "accessKeys": {
+    "title": "存取金鑰",
+    "description": "透過連結開啟這個專案、不使用帳戶的人。",
+    "columnEnds": "到期日",
+    "state": {
+      "notOpened": "尚未開啟",
+      "linkTooOld": "連結已過期",
+      "inUse": "使用中",
+      "locked": "已鎖定",
+      "ended": "已終止",
+      "expired": "已到期",
+      "removed": "已移除"
+    },
+    "about": {
+      "notOpened": "連結在 {{date}} 前有效。",
+      "linkTooOld": "沒有人在期限內開啟。請建立新連結。",
+      "inUse": "上次使用：{{time}}",
+      "locked": "密碼錯誤次數過多。建立新連結，即可讓對方恢復存取。"
+    },
+    "create": {
+      "action": "建立存取金鑰",
+      "again": "建立新金鑰",
+      "title": "建立存取金鑰",
+      "description": "您會取得一個只能開啟這個專案的連結，再由您自行傳送給對方。",
+      "name": "名字",
+      "nameHint": "方便您日後認出對方。對方也看得到這個名字。",
+      "languages": "對方可編輯的語言",
+      "noLanguages": "這個專案還沒有目標語言。請先在資料分頁中選擇。",
+      "record": "記錄這個專案中的手動編輯",
+      "recordHint": "啟用後，活動分頁會顯示誰手動變更了哪些文字。",
+      "recordFailed": "存取金鑰已建立，但 NARN 無法啟用手動編輯記錄。您可以在本頁最下方啟用。",
+      "busy": "建立中…"
+    },
+    "end": {
+      "question": "對方可以使用多久？",
+      "hours24": "24 小時",
+      "days7": "7 天",
+      "days30": "30 天",
+      "months3": "3 個月",
+      "day": "到指定日期為止",
+      "lastDay": "最後一天",
+      "lastDayHint": "存取權會在當天結束時（24:00）到期。"
+    },
+    "link": {
+      "title": "將這個連結傳送給 {{name}}",
+      "body": "這個連結只在第一個開啟它的瀏覽器中有效，因此請勿傳送給其他人。對方可以在 {{date}} 前開啟。",
+      "onlyNow": "NARN 只會顯示這個連結一次，之後將無法再次查看。如果遺失，您可以建立新連結。"
+    },
+    "newLink": {
+      "action": "建立新連結",
+      "title": "要為 {{name}} 建立新連結嗎？",
+      "body": "先前的連結會失效。如果對方已經開啟過，就會立即失去存取權，已輸入但尚未儲存的內容也會遺失，而且必須重新設定自己的 AI 供應商。對方的譯文會保留在專案中。",
+      "confirm": "建立新連結"
+    },
+    "changeEnd": {
+      "action": "變更到期日",
+      "title": "變更 {{name}} 的存取權到期日",
+      "body": "目前將於 {{date}} 到期。新的期限從現在起算，對方的連結維持不變。",
+      "done": "{{name}} 的存取權到期日已變更為 {{date}}。"
+    },
+    "endAccess": {
+      "action": "終止存取權",
+      "title": "要終止 {{name}} 的存取權嗎？",
+      "body": "對方會立即失去存取權，已輸入但尚未儲存的內容也會遺失。對方的譯文與歷程記錄會保留在專案中。",
+      "busy": "終止中…",
+      "done": "{{name}} 已無法再開啟這個專案。"
+    },
+    "problem": {
+      "name": "請輸入名字。",
+      "languages": "請至少選擇一種語言。",
+      "day": "請選擇明天到三個月後之間的日期。",
+      "projectFull": "這個專案已達人數上限。請先移除一位成員。",
+      "languagesChanged": "這個專案的語言似乎已變更。請重新整理頁面，再試一次。",
+      "ended": "這項存取權已經失效。您可以建立新金鑰。",
+      "failed": "操作失敗。請再試一次。"
+    }
   },
   "invites": {
     "title": "邀請",
-    "description": "邀請他人一起協作這個專案。",
-    "loading": "載入邀請中…",
     "loadErrorState": "無法載入邀請。",
-    "empty": "尚無邀請。",
     "generateButton": "產生邀請碼",
     "generating": "產生中…",
     "columnCreated": "建立時間",
@@ -96,7 +178,11 @@
     "joinButton": "加入專案",
     "joining": "加入中…",
     "joinSuccess": "您已加入這個專案。",
-    "refreshFailed": "已加入——但專案清單無法重新整理；稍後就會出現。"
+    "refreshFailed": "已加入——但專案清單無法重新整理；稍後就會出現。",
+    "accessKeyLine": "如果您收到的是連結或存取金鑰，就不需要帳戶。",
+    "accessKeyLink": "開啟共用專案",
+    "isAccessKey": "這是存取金鑰，不是邀請碼。它可以直接開啟專案，因此您不需要加入。",
+    "openAccessKey": "開啟專案"
   },
   "routing": {
     "scopeNote": "這些分派規則專屬於您，並套用到每個與您共用的專案——它們會在您自己的 AI 實例上執行。",

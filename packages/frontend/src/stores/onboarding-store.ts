@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { StringEntry } from '@zercade-dev/narn-shared';
+import { scoped } from '../lib/shared-project.js';
 
 /**
  * Onboarding state — deliberately its own store rather than a field on
@@ -34,7 +35,7 @@ export const useOnboardingStore = create<OnboardingState>()(
       markFirstTranslationSeen: () =>
         set((s) => (s.firstTranslationSeen ? s : { firstTranslationSeen: true })),
     }),
-    { name: 'translator-onboarding' },
+    { name: scoped('translator-onboarding') },
   ),
 );
 

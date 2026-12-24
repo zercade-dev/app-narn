@@ -17,7 +17,6 @@
     "membersTitle": "Membres",
     "membersDescription": "Toutes les personnes ayant accès à ce projet.",
     "membersLoading": "Chargement des membres…",
-    "membersEmpty": "Aucun membre pour le moment.",
     "columnMember": "Membre",
     "columnJoined": "A rejoint",
     "columnLanguages": "Langues modifiables",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "Suivez les modifications manuelles de texte apportées par les collaborateurs à ce projet.",
     "auditToggleCheckboxLabel": "Enregistrer les modifications manuelles",
     "auditToggleUnsharedHint": "Partagez ce projet avec un collaborateur pour activer l'audit des modifications manuelles.",
-    "auditToggleFailed": "Impossible de mettre à jour le paramètre d'audit des modifications manuelles : {{message}}"
+    "auditToggleFailed": "Impossible de mettre à jour le paramètre d'audit des modifications manuelles : {{message}}",
+    "loadFailed": "NARN n’a pas pu charger la liste des personnes ayant accès à ce projet.",
+    "accessKeyBadge": "Clé d’accès"
+  },
+  "share": {
+    "title": "Partager ce projet",
+    "account": "La personne a un compte NARN",
+    "accountHint": "Envoyez-lui un code d’invitation, et elle rejoindra le projet avec son propre compte.",
+    "noAccount": "La personne n’a pas de compte",
+    "noAccountHint": "Envoyez-lui un lien qui n’ouvre que ce projet. Vous choisissez quand l’accès prend fin."
+  },
+  "accessKeys": {
+    "title": "Clés d’accès",
+    "description": "Les personnes qui ouvrent ce projet avec un lien, sans avoir de compte.",
+    "columnEnds": "Accès jusqu’au",
+    "state": {
+      "notOpened": "Pas encore ouvert",
+      "linkTooOld": "Lien trop ancien",
+      "inUse": "Actif",
+      "locked": "Verrouillé",
+      "ended": "Terminé",
+      "expired": "Expiré",
+      "removed": "Retiré"
+    },
+    "about": {
+      "notOpened": "Le lien est valable jusqu’au {{date}}.",
+      "linkTooOld": "Personne ne l’a ouvert à temps. Créez-en un nouveau.",
+      "inUse": "Dernière utilisation : {{time}}",
+      "locked": "Un mot de passe incorrect a été saisi trop de fois. Un nouveau lien rétablit l’accès."
+    },
+    "create": {
+      "action": "Créer une clé d’accès",
+      "again": "Nouvelle clé",
+      "title": "Créer une clé d’accès",
+      "description": "Vous obtenez un lien qui n’ouvre que ce projet, et c’est vous qui l’envoyez à la personne.",
+      "name": "Nom",
+      "nameHint": "Pour savoir plus tard de qui il s’agit. La personne voit aussi ce nom.",
+      "languages": "Langues que la personne peut modifier",
+      "noLanguages": "Ce projet n’a pas encore de langues cibles. Choisissez-les d’abord dans l’onglet Données.",
+      "record": "Enregistrer les modifications manuelles dans ce projet",
+      "recordHint": "L’onglet Activité indique alors qui a modifié quel texte à la main.",
+      "recordFailed": "La clé d’accès est prête, mais NARN n’a pas pu activer l’enregistrement des modifications manuelles. Vous pouvez l’activer en bas de cette page.",
+      "busy": "Création…"
+    },
+    "end": {
+      "question": "Combien de temps la personne aura-t-elle accès au projet ?",
+      "hours24": "24 heures",
+      "days7": "7 jours",
+      "days30": "30 jours",
+      "months3": "3 mois",
+      "day": "Jusqu’à une date de votre choix",
+      "lastDay": "Dernier jour",
+      "lastDayHint": "L’accès prend fin à minuit, à la fin de cette journée."
+    },
+    "link": {
+      "title": "Envoyez ce lien à {{name}}",
+      "body": "Il ne fonctionne que dans le premier navigateur qui l’ouvre, donc ne l’envoyez à personne d’autre. Il peut être ouvert jusqu’au {{date}}.",
+      "onlyNow": "C’est la seule fois que NARN affiche ce lien. S’il se perd, vous pouvez en créer un nouveau."
+    },
+    "newLink": {
+      "action": "Nouveau lien",
+      "title": "Créer un nouveau lien pour {{name}} ?",
+      "body": "L’ancien lien ne fonctionnera plus. Si la personne l’a déjà ouvert, elle perdra immédiatement l’accès, ce qu’elle a saisi sans l’enregistrer sera perdu et elle devra reconfigurer ses fournisseurs d’IA. Ses traductions resteront dans le projet.",
+      "confirm": "Créer un nouveau lien"
+    },
+    "changeEnd": {
+      "action": "Modifier la date de fin",
+      "title": "Modifier la date de fin pour {{name}}",
+      "body": "Pour l’instant, l’accès prend fin le {{date}}. La nouvelle durée court à partir de maintenant, et le lien reste le même.",
+      "done": "L’accès accordé à {{name}} prend désormais fin le {{date}}."
+    },
+    "endAccess": {
+      "action": "Mettre fin à l’accès",
+      "title": "Mettre fin à l’accès accordé à {{name}} ?",
+      "body": "La personne perdra immédiatement l’accès, et ce qu’elle a saisi sans l’enregistrer sera perdu. Ses traductions et l’historique resteront dans le projet.",
+      "busy": "Fermeture de l’accès…",
+      "done": "{{name}} ne peut plus ouvrir ce projet."
+    },
+    "problem": {
+      "name": "Saisissez un nom.",
+      "languages": "Choisissez au moins une langue.",
+      "day": "Choisissez une date à partir de demain et au plus tard dans trois mois.",
+      "projectFull": "Ce projet ne peut pas accueillir d’autres personnes. Retirez d’abord quelqu’un.",
+      "languagesChanged": "Les langues de ce projet semblent avoir changé. Rechargez la page et réessayez.",
+      "ended": "Cet accès a pris fin entre-temps. Vous pouvez créer une nouvelle clé.",
+      "failed": "Cela n’a pas fonctionné. Veuillez réessayer."
+    }
   },
   "invites": {
     "title": "Invitations",
-    "description": "Invitez des personnes à collaborer sur ce projet.",
-    "loading": "Chargement des invitations…",
     "loadErrorState": "Impossible de charger les invitations.",
-    "empty": "Aucune invitation pour le moment.",
     "generateButton": "Générer un code d'invitation",
     "generating": "Génération…",
     "columnCreated": "Créée",
@@ -96,7 +178,11 @@
     "joinButton": "Rejoindre le projet",
     "joining": "Adhésion…",
     "joinSuccess": "Vous avez rejoint le projet.",
-    "refreshFailed": "Projet rejoint — mais la liste des projets n'a pas pu s'actualiser ; elle apparaîtra sous peu."
+    "refreshFailed": "Projet rejoint — mais la liste des projets n'a pas pu s'actualiser ; elle apparaîtra sous peu.",
+    "accessKeyLine": "Vous avez reçu un lien ou une clé d’accès plutôt qu’un code ? Vous n’avez alors pas besoin de compte.",
+    "accessKeyLink": "Ouvrir un projet partagé",
+    "isAccessKey": "C’est une clé d’accès, pas un code d’invitation. Elle ouvre directement le projet, vous n’avez donc pas besoin de le rejoindre.",
+    "openAccessKey": "Ouvrir le projet"
   },
   "routing": {
     "scopeNote": "Ces règles de routage vous appartiennent en propre et s'appliquent à tous les projets partagés avec vous — elles s'exécutent sur vos propres instances d'IA.",

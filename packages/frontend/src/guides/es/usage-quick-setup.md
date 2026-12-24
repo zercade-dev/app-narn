@@ -12,7 +12,7 @@
 4. **Traduce.** En **Traducciones**, selecciona todas las entradas y haz clic en **Traducir**. NARN Freeway elige modelos gratuitos por ti; sigue el progreso en **Actividad**.
 5. **Exporta.** Descarga el archivo traducido desde el proyecto.
 
-Los usuarios nuevos empiezan en el **modo Simple**, que solo muestra Configuración, Datos, Traducciones y Actividad (más Guía, Ajustes y **Claves de proveedores**). Cambia entre **Simple** y **Avanzado** desde la barra superior o en Ajustes cuando quieras.
+Los usuarios nuevos empiezan en el **modo Simple**, que muestra solo lo que hace falta para una primera traducción. Cambia entre **Simple** y **Avanzado** desde la barra superior o en Ajustes cuando quieras.
 
 ## Cuando quieras más
 

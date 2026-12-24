@@ -17,7 +17,6 @@
     "membersTitle": "Miembros",
     "membersDescription": "Todos los que tienen acceso a este proyecto.",
     "membersLoading": "Cargando miembros…",
-    "membersEmpty": "Aún no hay miembros.",
     "columnMember": "Miembro",
     "columnJoined": "Se unió",
     "columnLanguages": "Idiomas con permiso de escritura",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "Registra las ediciones manuales de texto que hacen los colaboradores en este proyecto.",
     "auditToggleCheckboxLabel": "Registrar ediciones manuales",
     "auditToggleUnsharedHint": "Comparte este proyecto con un colaborador para habilitar la auditoría de ediciones manuales.",
-    "auditToggleFailed": "No se pudo actualizar la configuración de auditoría de ediciones manuales: {{message}}"
+    "auditToggleFailed": "No se pudo actualizar la configuración de auditoría de ediciones manuales: {{message}}",
+    "loadFailed": "NARN no pudo cargar quién tiene acceso a este proyecto.",
+    "accessKeyBadge": "Clave de acceso"
+  },
+  "share": {
+    "title": "Compartir este proyecto",
+    "account": "Personas con cuenta de NARN",
+    "accountHint": "Envía un código de invitación a cada persona para que se una con su propia cuenta.",
+    "noAccount": "Personas sin cuenta",
+    "noAccountHint": "Envía a cada persona un enlace que abre solo este proyecto. Tú eliges cuándo termina el acceso."
+  },
+  "accessKeys": {
+    "title": "Claves de acceso",
+    "description": "Personas que abren este proyecto con un enlace, sin cuenta.",
+    "columnEnds": "Acceso hasta",
+    "state": {
+      "notOpened": "Aún sin abrir",
+      "linkTooOld": "Enlace expirado",
+      "inUse": "En uso",
+      "locked": "Bloqueada",
+      "ended": "Finalizada",
+      "expired": "Expirada",
+      "removed": "Quitada"
+    },
+    "about": {
+      "notOpened": "El enlace funciona hasta el {{date}}.",
+      "linkTooOld": "Nadie lo abrió a tiempo. Crea uno nuevo.",
+      "inUse": "Último uso: {{time}}",
+      "locked": "Se introdujo una contraseña incorrecta demasiadas veces. Con un enlace nuevo, la persona puede volver a entrar."
+    },
+    "create": {
+      "action": "Crear clave de acceso",
+      "again": "Nueva clave",
+      "title": "Crear una clave de acceso",
+      "description": "NARN te da un enlace que abre solo este proyecto, y tú se lo envías a la persona.",
+      "name": "Nombre",
+      "nameHint": "Para que reconozcas a la persona más adelante. Ella también puede verlo.",
+      "languages": "Idiomas que puede editar",
+      "noLanguages": "Este proyecto aún no tiene idiomas de destino. Elígelos primero en la pestaña Datos.",
+      "record": "Registrar ediciones manuales en este proyecto",
+      "recordHint": "Así, Actividad muestra quién cambió cada texto a mano.",
+      "recordFailed": "La clave de acceso está lista, pero NARN no pudo activar el registro de ediciones manuales. Puedes activarlo al final de esta página.",
+      "busy": "Creando…"
+    },
+    "end": {
+      "question": "¿Durante cuánto tiempo tendrá acceso?",
+      "hours24": "24 horas",
+      "days7": "7 días",
+      "days30": "30 días",
+      "months3": "3 meses",
+      "day": "Hasta el día que elijas",
+      "lastDay": "Último día",
+      "lastDayHint": "El acceso termina a medianoche, al final de ese día."
+    },
+    "link": {
+      "title": "Envía este enlace a {{name}}",
+      "body": "Solo funciona en el primer navegador que lo abra, así que no se lo envíes a nadie más. Se puede abrir hasta el {{date}}.",
+      "onlyNow": "NARN muestra este enlace solo ahora, y después no podrás volver a verlo. Si se pierde, puedes crear uno nuevo."
+    },
+    "newLink": {
+      "action": "Nuevo enlace",
+      "title": "¿Crear un enlace nuevo para {{name}}?",
+      "body": "El enlace anterior deja de funcionar. Si la persona ya lo abrió, se queda sin acceso al instante, pierde lo que haya escrito sin guardar y tiene que volver a configurar sus proveedores de IA. Sus traducciones se quedan en el proyecto.",
+      "confirm": "Crear enlace nuevo"
+    },
+    "changeEnd": {
+      "action": "Cambiar fecha de fin",
+      "title": "Cambiar la fecha de fin para {{name}}",
+      "body": "Por ahora, el acceso termina el {{date}}. El nuevo plazo cuenta desde este momento, y la persona conserva su enlace.",
+      "done": "Ahora el acceso de {{name}} termina el {{date}}."
+    },
+    "endAccess": {
+      "action": "Finalizar acceso",
+      "title": "¿Finalizar el acceso de {{name}}?",
+      "body": "La persona se queda sin acceso al instante y pierde lo que haya escrito sin guardar. Sus traducciones y el historial se quedan en el proyecto.",
+      "busy": "Finalizando…",
+      "done": "{{name}} ya no puede abrir este proyecto."
+    },
+    "problem": {
+      "name": "Introduce un nombre.",
+      "languages": "Elige al menos un idioma.",
+      "day": "Elige un día entre mañana y dentro de tres meses.",
+      "projectFull": "En este proyecto no caben más personas. Quita primero a alguien.",
+      "languagesChanged": "Parece que los idiomas de este proyecto cambiaron. Recarga la página e inténtalo de nuevo.",
+      "ended": "Este acceso terminó mientras tanto. Puedes crear una clave nueva.",
+      "failed": "No funcionó. Inténtalo de nuevo."
+    }
   },
   "invites": {
     "title": "Invitaciones",
-    "description": "Invita a otras personas a colaborar en este proyecto.",
-    "loading": "Cargando invitaciones…",
     "loadErrorState": "No se pudieron cargar las invitaciones.",
-    "empty": "Aún no hay invitaciones.",
     "generateButton": "Generar código de invitación",
     "generating": "Generando…",
     "columnCreated": "Creada",
@@ -96,7 +178,11 @@
     "joinButton": "Unirse al proyecto",
     "joining": "Uniéndose…",
     "joinSuccess": "Te has unido al proyecto.",
-    "refreshFailed": "Te uniste — pero la lista de proyectos no se pudo actualizar; aparecerá en breve."
+    "refreshFailed": "Te uniste — pero la lista de proyectos no se pudo actualizar; aparecerá en breve.",
+    "accessKeyLine": "¿Recibiste un enlace o una clave de acceso en lugar de un código? Para usarlos no necesitas una cuenta.",
+    "accessKeyLink": "Abrir un proyecto compartido",
+    "isAccessKey": "Esto es una clave de acceso, no un código de invitación. Abre el proyecto directamente, así que no hace falta que te unas.",
+    "openAccessKey": "Abrir el proyecto"
   },
   "routing": {
     "scopeNote": "Estas reglas de enrutamiento son solo tuyas y se aplican a todos los proyectos compartidos contigo — se ejecutan con tus propias instancias de IA.",

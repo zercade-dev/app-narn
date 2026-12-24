@@ -13,6 +13,8 @@
  * defined in exactly one place.
  */
 
+import { sharedSessionIsBack } from '../stores/shared-project-store.js';
+
 /**
  * Thrown by every `collab-api` call on a non-2xx response. `code` is the
  * server's `error` field (snake_case, e.g. `'nickname_taken'`), or
@@ -41,6 +43,32 @@ export interface InviteRecord {
   revokedAt: string | null;
 }
 
+/** An access key: how somebody without an account opens one project. Dates are ISO strings. */
+export interface AccessKey {
+  id: string;
+  /** Who this person is among the members of the project. */
+  guestId: string;
+  name: string;
+  /** What they can edit now, and once the key is over, what they could edit in the end. */
+  languages: string[];
+  createdAt: string;
+  expiresAt: string;
+  /** Until when the link can be opened. `null` once somebody has. */
+  linkEndsAt: string | null;
+  openedAt: string | null;
+  /** Stays when the key gets a new link. */
+  lastUsedAt: string | null;
+  lockedAt: string | null;
+  endedAt: string | null;
+  endReason: 'ended' | 'expired' | 'removed' | null;
+}
+
+/** `key` is the secret part of the link. The server tells it this once. */
+export interface NewAccessKey {
+  key: string;
+  accessKey: AccessKey;
+}
+
 /**
  * Runs one request against `/auth/collab<path>`, parses the JSON body, and
  * throws {@link CollabApiError} on `!ok`. A `204 No Content` response (e.g.
@@ -52,7 +80,7 @@ export interface InviteRecord {
  * endpoints always get real JSON from the routes they call, so this only
  * matters on the error path in practice.
  */
-async function collabFetch<T>(path: string, init?: RequestInit): Promise<T> {
+async function collabFetch<T>(path: string, init?: RequestInit, isRepeated = false): Promise<T> {
   const headers: Record<string, string> = {};
   if (init?.body !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -82,6 +110,10 @@ async function collabFetch<T>(path: string, init?: RequestInit): Promise<T> {
       typeof (body as { error?: unknown }).error === 'string'
         ? (body as { error: string }).error
         : 'unknown_error';
+    // The page of the shared project asks for the passphrase meanwhile.
+    if (code === 'share-session-ended' && !isRepeated && (await sharedSessionIsBack())) {
+      return collabFetch<T>(path, init, true);
+    }
     throw new CollabApiError(code, response.status);
   }
 
@@ -108,13 +140,20 @@ export async function claimNickname(nickname: string): Promise<void> {
   });
 }
 
-/** `POST /auth/collab/nicknames/resolve` — bulk userId → nickname lookup. */
+/**
+ * `POST /auth/collab/nicknames/resolve` — bulk userId → name lookup: nicknames,
+ * and for people with an access key the name the owner gave them. `personLabel`
+ * writes both the way people know them.
+ */
 export async function resolveNicknames(userIds: string[]): Promise<Record<string, string>> {
-  const data = await collabFetch<{ nicknames: Record<string, string> }>('/nicknames/resolve', {
+  const data = await collabFetch<{
+    nicknames: Record<string, string>;
+    accessKeyNames: Record<string, string>;
+  }>('/nicknames/resolve', {
     method: 'POST',
     body: JSON.stringify({ userIds }),
   });
-  return data.nicknames;
+  return { ...data.nicknames, ...data.accessKeyNames };
 }
 
 /** `GET /auth/collab/projects/:projectId/invites` — a project's full invite history (owner-only). */
@@ -143,6 +182,62 @@ export async function createInvite(
  */
 export async function revokeInvite(projectId: string, inviteId: string): Promise<void> {
   await collabFetch(`/projects/${projectId}/invites/${inviteId}/revoke`, { method: 'POST' });
+}
+
+/** `GET /auth/collab/projects/:projectId/access-keys` — newest first, with the ones that are over. */
+export async function listAccessKeys(projectId: string): Promise<AccessKey[]> {
+  const data = await collabFetch<{ accessKeys: AccessKey[] }>(`/projects/${projectId}/access-keys`);
+  return data.accessKeys;
+}
+
+/**
+ * `POST /auth/collab/projects/:projectId/access-keys` — `expiresInHours` can be a
+ * fraction, from a day to three months. Throws `CollabApiError` with code
+ * `'invalid_request'` or `'project_full'`.
+ */
+export async function createAccessKey(
+  projectId: string,
+  request: { name: string; languages: string[]; expiresInHours: number },
+): Promise<NewAccessKey> {
+  return collabFetch<NewAccessKey>(`/projects/${projectId}/access-keys`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+/**
+ * `PATCH /auth/collab/projects/:projectId/access-keys/:keyId` — moves the end to
+ * this many hours from now. Throws `CollabApiError('access_key_ended')` when it is
+ * too late for that, like {@link replaceAccessKey}.
+ */
+export async function changeAccessKeyEnd(
+  projectId: string,
+  keyId: string,
+  expiresInHours: number,
+): Promise<AccessKey> {
+  const data = await collabFetch<{ accessKey: AccessKey }>(
+    `/projects/${projectId}/access-keys/${keyId}`,
+    { method: 'PATCH', body: JSON.stringify({ expiresInHours }) },
+  );
+  return data.accessKey;
+}
+
+/**
+ * `POST /auth/collab/projects/:projectId/access-keys/:keyId/replace` — a new link
+ * for the same person. The browser that used the key so far is out at once.
+ */
+export async function replaceAccessKey(projectId: string, keyId: string): Promise<NewAccessKey> {
+  return collabFetch<NewAccessKey>(`/projects/${projectId}/access-keys/${keyId}/replace`, {
+    method: 'POST',
+  });
+}
+
+/**
+ * `POST /auth/collab/projects/:projectId/access-keys/:keyId/end` — also takes the
+ * person off the members.
+ */
+export async function endAccessKey(projectId: string, keyId: string): Promise<void> {
+  await collabFetch(`/projects/${projectId}/access-keys/${keyId}/end`, { method: 'POST' });
 }
 
 /**

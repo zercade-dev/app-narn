@@ -17,7 +17,6 @@
     "membersTitle": "Mitglieder",
     "membersDescription": "Alle, die Zugriff auf dieses Projekt haben.",
     "membersLoading": "Mitglieder werden geladen…",
-    "membersEmpty": "Noch keine Mitglieder.",
     "columnMember": "Mitglied",
     "columnJoined": "Beigetreten",
     "columnLanguages": "Bearbeitbare Sprachen",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "Manuelle Textbearbeitungen aufzeichnen, die von Mitwirkenden an diesem Projekt vorgenommen werden.",
     "auditToggleCheckboxLabel": "Manuelle Bearbeitungen aufzeichnen",
     "auditToggleUnsharedHint": "Dieses Projekt mit Mitwirkenden teilen, um das Audit manueller Bearbeitungen zu aktivieren.",
-    "auditToggleFailed": "Die Einstellung für das Audit manueller Bearbeitungen konnte nicht aktualisiert werden: {{message}}"
+    "auditToggleFailed": "Die Einstellung für das Audit manueller Bearbeitungen konnte nicht aktualisiert werden: {{message}}",
+    "loadFailed": "NARN konnte nicht laden, wer Zugriff auf dieses Projekt hat.",
+    "accessKeyBadge": "Zugangsschlüssel"
+  },
+  "share": {
+    "title": "Dieses Projekt teilen",
+    "account": "Die Person hat ein NARN-Konto",
+    "accountHint": "Schick ihr einen Einladungscode, dann tritt sie mit ihrem eigenen Konto bei.",
+    "noAccount": "Die Person hat kein NARN-Konto",
+    "noAccountHint": "Schick ihr einen Link, der nur dieses Projekt öffnet. Du bestimmst, wann der Zugang endet."
+  },
+  "accessKeys": {
+    "title": "Zugangsschlüssel",
+    "description": "Personen, die dieses Projekt ohne Konto über einen Link öffnen.",
+    "columnEnds": "Zugang bis",
+    "state": {
+      "notOpened": "Noch nicht geöffnet",
+      "linkTooOld": "Link abgelaufen",
+      "inUse": "In Verwendung",
+      "locked": "Gesperrt",
+      "ended": "Beendet",
+      "expired": "Abgelaufen",
+      "removed": "Entfernt"
+    },
+    "about": {
+      "notOpened": "Der Link funktioniert bis zum {{date}}.",
+      "linkTooOld": "Niemand hat ihn rechtzeitig geöffnet. Erstelle einen neuen.",
+      "inUse": "Zuletzt verwendet: {{time}}",
+      "locked": "Das Passwort wurde zu oft falsch eingegeben. Mit einem neuen Link kommt die Person wieder ins Projekt."
+    },
+    "create": {
+      "action": "Zugangsschlüssel erstellen",
+      "again": "Neuer Schlüssel",
+      "title": "Zugangsschlüssel erstellen",
+      "description": "Du erhältst einen Link, der nur dieses Projekt öffnet, und schickst ihn der Person selbst.",
+      "name": "Name",
+      "nameHint": "Damit du die Person später wiedererkennst. Sie kann den Namen auch sehen.",
+      "languages": "Bearbeitbare Sprachen",
+      "noLanguages": "Dieses Projekt hat noch keine Zielsprachen. Wähle zuerst welche im Tab Daten aus.",
+      "record": "Manuelle Bearbeitungen in diesem Projekt aufzeichnen",
+      "recordHint": "Im Tab Aktivität siehst du dann, wer welchen Text von Hand geändert hat.",
+      "recordFailed": "Der Zugangsschlüssel ist fertig, aber NARN konnte die Aufzeichnung manueller Bearbeitungen nicht einschalten. Das kannst du am Ende dieser Seite nachholen.",
+      "busy": "Wird erstellt…"
+    },
+    "end": {
+      "question": "Wie lange soll der Zugang gelten?",
+      "hours24": "24 Stunden",
+      "days7": "7 Tage",
+      "days30": "30 Tage",
+      "months3": "3 Monate",
+      "day": "Bis zu einem Tag deiner Wahl",
+      "lastDay": "Letzter Tag",
+      "lastDayHint": "Der Zugang endet an diesem Tag um 24 Uhr."
+    },
+    "link": {
+      "title": "Diesen Link an {{name}} schicken",
+      "body": "Der Link funktioniert nur in dem Browser, der ihn zuerst öffnet. Schick ihn also niemandem sonst. Die Person kann ihn bis zum {{date}} öffnen.",
+      "onlyNow": "NARN zeigt diesen Link nur dieses eine Mal an. Wenn er verloren geht, kannst du einen neuen erstellen."
+    },
+    "newLink": {
+      "action": "Neuer Link",
+      "title": "Neuen Link für {{name}} erstellen?",
+      "body": "Der bisherige Link funktioniert dann nicht mehr. Wenn die Person ihn schon geöffnet hat, verliert sie sofort den Zugang, nicht gespeicherte Eingaben gehen verloren, und sie muss ihre KI-Anbieter neu einrichten. Ihre Übersetzungen bleiben im Projekt.",
+      "confirm": "Neuen Link erstellen"
+    },
+    "changeEnd": {
+      "action": "Enddatum ändern",
+      "title": "Enddatum für {{name}} ändern",
+      "body": "Zurzeit endet der Zugang am {{date}}. Die neue Dauer zählt ab jetzt, und die Person behält ihren Link.",
+      "done": "Der Zugang für {{name}} endet nun am {{date}}."
+    },
+    "endAccess": {
+      "action": "Zugang beenden",
+      "title": "Zugang für {{name}} beenden?",
+      "body": "Die Person verliert sofort den Zugang, und nicht gespeicherte Eingaben gehen verloren. Ihre Übersetzungen und der Verlauf bleiben im Projekt.",
+      "busy": "Wird beendet…",
+      "done": "{{name}} kann dieses Projekt nicht mehr öffnen."
+    },
+    "problem": {
+      "name": "Bitte einen Namen eingeben.",
+      "languages": "Bitte mindestens eine Sprache auswählen.",
+      "day": "Bitte einen Tag wählen, der zwischen morgen und heute in drei Monaten liegt.",
+      "projectFull": "In diesem Projekt ist kein Platz für weitere Personen. Bitte zuerst jemanden entfernen.",
+      "languagesChanged": "Die Sprachen dieses Projekts haben sich anscheinend geändert. Bitte die Seite neu laden und erneut versuchen.",
+      "ended": "Dieser Zugang ist inzwischen beendet. Du kannst einen neuen Schlüssel erstellen.",
+      "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
+    }
   },
   "invites": {
     "title": "Einladungen",
-    "description": "Personen einladen, an diesem Projekt mitzuwirken.",
-    "loading": "Einladungen werden geladen…",
     "loadErrorState": "Einladungen konnten nicht geladen werden.",
-    "empty": "Noch keine Einladungen.",
     "generateButton": "Einladungscode generieren",
     "generating": "Wird generiert…",
     "columnCreated": "Erstellt",
@@ -96,7 +178,11 @@
     "joinButton": "Projekt beitreten",
     "joining": "Beitritt läuft…",
     "joinSuccess": "Du bist dem Projekt beigetreten.",
-    "refreshFailed": "Beigetreten — die Projektliste konnte jedoch nicht aktualisiert werden; sie erscheint in Kürze."
+    "refreshFailed": "Beigetreten — die Projektliste konnte jedoch nicht aktualisiert werden; sie erscheint in Kürze.",
+    "accessKeyLine": "Hast du stattdessen einen Link oder einen Zugangsschlüssel bekommen? Dafür brauchst du kein Konto.",
+    "accessKeyLink": "Geteiltes Projekt öffnen",
+    "isAccessKey": "Das ist ein Zugangsschlüssel, kein Einladungscode. Er öffnet das Projekt direkt, du musst also nicht beitreten.",
+    "openAccessKey": "Projekt öffnen"
   },
   "routing": {
     "scopeNote": "Diese Routing-Regeln gehören nur dir und gelten für jedes mit dir geteilte Projekt — sie laufen über deine eigenen KI-Instanzen.",

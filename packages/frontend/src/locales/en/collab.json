@@ -17,7 +17,6 @@
     "membersTitle": "Members",
     "membersDescription": "Everyone with access to this project.",
     "membersLoading": "Loading members…",
-    "membersEmpty": "No members yet.",
     "columnMember": "Member",
     "columnJoined": "Joined",
     "columnLanguages": "Writable languages",
@@ -40,14 +39,97 @@
     "auditToggleHelp": "Track manual text edits collaborators make to this project.",
     "auditToggleCheckboxLabel": "Record manual edits",
     "auditToggleUnsharedHint": "Share this project with a collaborator to enable manual-edit auditing.",
-    "auditToggleFailed": "Couldn't update the manual-edit audit setting: {{message}}"
+    "auditToggleFailed": "Couldn't update the manual-edit audit setting: {{message}}",
+    "loadFailed": "NARN couldn't load who has access to this project.",
+    "accessKeyBadge": "Access key"
+  },
+  "share": {
+    "title": "Share this project",
+    "account": "They have a NARN account",
+    "accountHint": "Send them an invite code, and they join with their own account.",
+    "noAccount": "They don't",
+    "noAccountHint": "Send them a link that opens only this project. You choose when it ends."
+  },
+  "accessKeys": {
+    "title": "Access keys",
+    "description": "People who open this project with a link, without an account.",
+    "columnEnds": "Access until",
+    "state": {
+      "notOpened": "Not opened yet",
+      "linkTooOld": "The link is too old",
+      "inUse": "In use",
+      "locked": "Locked",
+      "ended": "Ended",
+      "expired": "Expired",
+      "removed": "Removed"
+    },
+    "about": {
+      "notOpened": "The link works until {{date}}.",
+      "linkTooOld": "Nobody opened it in time. Make a new one.",
+      "inUse": "Last used: {{time}}",
+      "locked": "The passphrase was wrong too many times. A new link lets them in again."
+    },
+    "create": {
+      "action": "Create access key",
+      "again": "New key",
+      "title": "Create an access key",
+      "description": "You get a link that opens only this project, and you send it to the person yourself.",
+      "name": "Name",
+      "nameHint": "So that you recognize them later. They can see it, too.",
+      "languages": "Languages they can edit",
+      "noLanguages": "This project has no target languages yet. Choose them in the Data tab first.",
+      "record": "Record manual edits in this project",
+      "recordHint": "Activity then shows who changed which text by hand.",
+      "recordFailed": "The access key is ready, but NARN couldn't turn on the record of manual edits. You can do that at the end of this page.",
+      "busy": "Creating…"
+    },
+    "end": {
+      "question": "How long can they use it?",
+      "hours24": "24 hours",
+      "days7": "7 days",
+      "days30": "30 days",
+      "months3": "3 months",
+      "day": "Until a day you choose",
+      "lastDay": "Last day",
+      "lastDayHint": "Access ends at midnight at the end of that day."
+    },
+    "link": {
+      "title": "Send this link to {{name}}",
+      "body": "It works only in the first browser that opens it, so don't send it to anybody else. They can open it until {{date}}.",
+      "onlyNow": "NARN shows this link only now. If it gets lost, you can make a new one."
+    },
+    "newLink": {
+      "action": "New link",
+      "title": "Make a new link for {{name}}?",
+      "body": "The link from before stops working. If they've opened it, they're out at once, what they typed but didn't save is lost, and they have to set up their AI providers again. Their translations stay in the project.",
+      "confirm": "Make new link"
+    },
+    "changeEnd": {
+      "action": "Change end date",
+      "title": "Change the end date for {{name}}",
+      "body": "At the moment it ends on {{date}}. The new time counts from now, and they keep their link.",
+      "done": "Access for {{name}} now ends on {{date}}."
+    },
+    "endAccess": {
+      "action": "End access",
+      "title": "End access for {{name}}?",
+      "body": "They're out at once, and what they typed but didn't save is lost. Their translations and the history stay in the project.",
+      "busy": "Ending…",
+      "done": "{{name}} can't open this project any more."
+    },
+    "problem": {
+      "name": "Enter a name.",
+      "languages": "Choose at least one language.",
+      "day": "Choose a day between tomorrow and three months from now.",
+      "projectFull": "This project has no room for more people. Remove somebody first.",
+      "languagesChanged": "The languages of this project seem to have changed. Reload the page and try again.",
+      "ended": "This access has ended in the meantime. You can create a new key.",
+      "failed": "That didn't work. Please try again."
+    }
   },
   "invites": {
     "title": "Invites",
-    "description": "Invite people to collaborate on this project.",
-    "loading": "Loading invites…",
     "loadErrorState": "Couldn't load invites.",
-    "empty": "No invites yet.",
     "generateButton": "Generate invite code",
     "generating": "Generating…",
     "columnCreated": "Created",
@@ -96,7 +178,11 @@
     "joinButton": "Join project",
     "joining": "Joining…",
     "joinSuccess": "You've joined the project.",
-    "refreshFailed": "Joined — but the project list couldn't refresh; it will appear shortly."
+    "refreshFailed": "Joined — but the project list couldn't refresh; it will appear shortly.",
+    "accessKeyLine": "Did you get a link or an access key instead? You don't need an account for it.",
+    "accessKeyLink": "Open a shared project",
+    "isAccessKey": "This is an access key, not an invite code. It opens the project directly, so you don't need to join.",
+    "openAccessKey": "Open the project"
   },
   "routing": {
     "scopeNote": "These routing rules are yours alone and apply to every project shared with you — they run on your own AI instances.",

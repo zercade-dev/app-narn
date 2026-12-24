@@ -37,6 +37,7 @@ import { useStageDetailsStore } from '../stores/stage-details-store.js';
 import { useStageAssistantStore } from '../stores/stage-assistant-store.js';
 import { vaultLockedEvent } from '../lib/vault-events.js';
 import { toast } from '../lib/toast.js';
+import { apiStream } from './use-api.js';
 
 /** One conversation turn — mirrors the server's `ChatTurn` shape. */
 export interface ChatTurn {
@@ -102,7 +103,7 @@ export function useStageDetailsChat(): UseStageDetailsChat {
       setStreaming(true);
       setAwaitingFirstToken(true);
       try {
-        const res = await fetch(`/api/projects/${activeProjectId}/stage-details/chat`, {
+        const res = await apiStream(`/projects/${activeProjectId}/stage-details/chat`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -118,6 +119,7 @@ export function useStageDetailsChat(): UseStageDetailsChat {
           }),
           signal: controller.signal,
         });
+        if (!res) return;
 
         // 423 → drive the shared vault-unlock flow exactly as `apiRequest` does:
         // dispatch `vault:locked` with a `retry` thunk that replays THIS send

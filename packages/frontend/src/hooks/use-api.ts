@@ -4,12 +4,14 @@
  */
 
 import { redirectTo } from '../lib/auth-redirect.js';
+import { withBase } from '../lib/shared-project.js';
 import { downloadBlob, randomId } from '../lib/utils.js';
 import {
   vaultLockedEvent,
   vaultRetryFinishedEvent,
   vaultRetryStartedEvent,
 } from '../lib/vault-events.js';
+import { sharedSessionIsBack } from '../stores/shared-project-store.js';
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
@@ -126,6 +128,32 @@ async function readApiError(response: Response): Promise<{ error: ApiError; pars
 }
 
 /**
+ * The session of a shared project has ended. Its page asks for the passphrase in
+ * place, so whoever sent the request waits and repeats it, and nothing typed is lost.
+ */
+function isShareSessionEnded(err: ApiError): boolean {
+  return (
+    err.status === 401 &&
+    (err.data as { error?: string } | undefined)?.error === 'share-session-ended'
+  );
+}
+
+/**
+ * The address of a request. Ids in it can come from somebody else, for example from a
+ * backup, and a browser resolves `..` and leaves out what follows a `#`: deleting a
+ * text would then delete a project, or another text.
+ */
+function apiAddress(urlPath: string): string {
+  const address = `/api${urlPath}`;
+  const parts = (path: string) => path.split('?', 1)[0]!.split(/[\\/]/).length;
+  const { pathname } = new URL(address, 'http://localhost');
+  if (address.includes('#') || parts(pathname) !== parts(address)) {
+    throw new ApiError(400, `Not a usable address: ${address}`);
+  }
+  return address;
+}
+
+/**
  * Sets up the abort/timeout plumbing shared by the `/api` helpers: a fresh
  * controller aborted by either a `timeout` or the caller's `externalSignal`.
  * Returns the controller's signal and a `cleanup` to run in `finally` (clears
@@ -162,7 +190,9 @@ function withTimeout(
  * concurrent caller onto ONE in-flight refresh; the rest await its result.
  *
  * Uses a RAW fetch — never `apiRequest` — so its own 401 cannot recurse through
- * the interceptor below. 2xx → true (session refreshed), anything else → false.
+ * the interceptor below. 2xx → true (session refreshed), refused → false. Without
+ * an answer it rejects, and so does the request that needed it: whoever sent that one
+ * says so, while on the login page, what somebody is typing would be gone.
  * Same-origin POST so the open-core CSRF guard (origin/referer) is satisfied.
  */
 let inflightRefresh: Promise<boolean> | null = null;
@@ -171,10 +201,12 @@ export function refreshSession(): Promise<boolean> {
   if (inflightRefresh) return inflightRefresh;
   inflightRefresh = (async () => {
     try {
-      const res = await fetch('/auth/refresh', { method: 'POST' });
+      const signal = AbortSignal.timeout(DEFAULT_TIMEOUT_MS);
+      const res = await fetch('/auth/refresh', { method: 'POST', signal });
+      if (res.status === 429 || res.status >= 500) {
+        throw new ApiError(res.status, `HTTP ${res.status}`);
+      }
       return res.ok;
-    } catch {
-      return false;
     } finally {
       inflightRefresh = null;
     }
@@ -188,7 +220,7 @@ export async function apiRequest<T>(
     timeout?: number;
     onVaultLockedRetry?: (result: T) => void;
     vaultRetryKey?: string;
-    /** Internal: set on the single post-refresh replay so 401 retries once. */
+    /** Internal: set on the single replay after a 401, so it is retried once. */
     __authRetried?: boolean;
   },
 ): Promise<T> {
@@ -212,7 +244,7 @@ export async function apiRequest<T>(
       headers['Content-Type'] = 'application/json';
     }
 
-    const response = await fetch(`/api${urlPath}`, {
+    const response = await fetch(apiAddress(urlPath), {
       ...fetchOptions,
       signal,
       headers: {
@@ -240,6 +272,12 @@ export async function apiRequest<T>(
         // unlock dialog only" path, e.g. ReviewTab), fall through and throw the
         // 423 while the queued retry runs independently.
         if (retryResult) return retryResult;
+      }
+      if (isShareSessionEnded(err)) {
+        if (!__authRetried && (await sharedSessionIsBack())) {
+          return apiRequest<T>(urlPath, { ...(options ?? {}), __authRetried: true });
+        }
+        throw err;
       }
       // Cloud-mode session expiry: the server returns 401 with body
       // `{ error: 'unauthenticated' }` ONLY when there is no/expired identity.
@@ -269,7 +307,7 @@ export async function apiRequest<T>(
       // the cloud enrollment page. No auto-retry — enrollment is a user action.
       // Open-core never sends 428, so this is inert there.
       if (response.status === 428 && parsed && errorCode === 'device-not-enrolled') {
-        redirectTo('/vault');
+        redirectTo(withBase('/vault'));
         throw err;
       }
       throw err;
@@ -283,6 +321,42 @@ export async function apiRequest<T>(
   } finally {
     cleanup();
   }
+}
+
+/** Doesn't wait any longer once `signal` is aborted. */
+function orAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    work.then(resolve, reject);
+  });
+}
+
+/**
+ * Sends a request whose answer the caller reads while it comes in. If the session has
+ * ended, this gets it back like {@link apiRequest} and sends the request once more.
+ * `null` when that isn't possible. The page then says so itself, or the login page opens.
+ */
+export async function apiStream(
+  urlPath: string,
+  init: RequestInit & { signal: AbortSignal },
+  /** Internal: set when the request is sent once more. */
+  isRepeated = false,
+): Promise<Response | null> {
+  const { signal } = init;
+  const response = await fetch(apiAddress(urlPath), init);
+  if (response.status !== 401) return response;
+  // A copy, because the caller reads the answer if it is about something else.
+  const { error } = await readApiError(response.clone());
+  signal.throwIfAborted();
+  const isShared = isShareSessionEnded(error);
+  if (!isShared && error.message !== 'unauthenticated') return response;
+
+  const getSessionBack = isShared ? sharedSessionIsBack : refreshSession;
+  if (!isRepeated && (await orAborted(getSessionBack(), signal))) {
+    return apiStream(urlPath, init, true);
+  }
+  if (!isShared) redirectTo('/login');
+  return null;
 }
 
 /**
@@ -309,6 +383,8 @@ export async function apiDownload(
     signal?: AbortSignal;
     onResponse?: (res: Response) => void;
     vaultRetryKey?: string;
+    /** Internal: set on the single replay after a 401, so it is retried once. */
+    __authRetried?: boolean;
   },
 ): Promise<void> {
   const {
@@ -316,12 +392,13 @@ export async function apiDownload(
     signal: externalSignal,
     onResponse,
     vaultRetryKey,
+    __authRetried,
   } = opts ?? {};
 
   const { signal, cleanup } = withTimeout(timeout, externalSignal);
 
   try {
-    const response = await fetch(`/api${urlPath}`, { signal });
+    const response = await fetch(apiAddress(urlPath), { signal });
 
     if (!response.ok) {
       const { error: err, parsed } = await readApiError(response);
@@ -340,6 +417,9 @@ export async function apiDownload(
           err,
         );
         if (retryResult) return retryResult;
+      }
+      if (isShareSessionEnded(err) && !__authRetried && (await sharedSessionIsBack())) {
+        return apiDownload(urlPath, filename, { ...opts, __authRetried: true });
       }
       throw err;
     }

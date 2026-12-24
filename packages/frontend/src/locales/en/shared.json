@@ -1,0 +1,107 @@
+{
+  "title": "Shared projects",
+  "description": "Open a project that somebody shares with you. You don't need an account for this.",
+  "linkLabel": "Link or access key",
+  "continue": "Continue",
+  "checking": "Checking the link…",
+  "tryAgain": "Try again",
+  "allProjects": "All shared projects",
+  "signIn": "Sign in to NARN",
+  "sharedBy": "Shared by @{{owner}}",
+  "sharedByOwner": "Shared by the project owner",
+  "endsOn": "Access until {{date}}",
+  "copyLink": "Copy link",
+  "copied": "Copied",
+  "saved": {
+    "title": "In this browser",
+    "ended": "Access ended",
+    "open": "Open",
+    "remove": "Remove",
+    "removeTitle": "Remove this project?",
+    "removeBody": "This browser won't be able to open \"{{name}}\" any more. To come back, you'd need a new link from the project owner. Your translations stay in the project.",
+    "cancel": "Cancel"
+  },
+  "new": {
+    "languages": "You can edit: {{languages}}",
+    "oneBrowser": "This link works in one browser only",
+    "oneBrowserBody": "Once you open it here, the link stops working everywhere else. If you'd rather work in another browser or on another computer, open the link there.",
+    "passphrase": "Choose a passphrase",
+    "passphraseHint": "At least 8 characters. You'll need it when you come back, and nobody can look it up for you.",
+    "repeat": "Repeat the passphrase",
+    "accept": "I am 18 or older and I accept the <terms>Terms of Service</terms>, <privacy>Privacy Policy</privacy>, and <cookies>Cookie Policy</cookies>.",
+    "open": "Open project",
+    "opening": "Opening…"
+  },
+  "passphrase": {
+    "title": "Enter your passphrase",
+    "goOn": "You were away for a while. Enter your passphrase to go on. Nothing you typed is lost.",
+    "label": "Passphrase",
+    "forgot": "Forgot it? Ask the project owner for a new link."
+  },
+  "bar": {
+    "close": "Close project",
+    "toAccount": "Back to my account"
+  },
+  "problem": {
+    "tooShort": "The passphrase needs at least 8 characters.",
+    "notTheSame": "The two passphrases aren't the same.",
+    "accept": "Please accept the policies to continue.",
+    "otherPassphrase": "You've already opened this link, with another passphrase. Enter the earlier one in both fields to go on.",
+    "termsChanged": "The policies have just changed. Please read and accept them again.",
+    "wrongPassphrase_one": "Wrong passphrase. {{count}} try left.",
+    "wrongPassphrase_other": "Wrong passphrase. {{count}} tries left.",
+    "tooMany": "Too many attempts. Wait a few minutes and try again.",
+    "unreachable": "NARN can't be reached right now. Check your connection and try again."
+  },
+  "message": {
+    "used": {
+      "title": "Another browser is using this link",
+      "body": "An access key works only in the browser that opens it first. If that was you, go on there. If it wasn't, tell the project owner. They can end that access and send you a new link."
+    },
+    "no-key": {
+      "title": "This browser can't open the project",
+      "body": "Only the browser that opened the link first can do that. If it was this one, it has deleted the key since. That happens in private windows, after clearing the browser's data, and in Safari after a week without a visit. Ask the project owner for a new link. Your translations are still in the project."
+    },
+    "link-expired": {
+      "title": "This link is too old",
+      "body": "Links have to be opened within a week. Ask the project owner for a new one."
+    },
+    "ended": {
+      "title": "This project isn't shared with you any more",
+      "body": "Your access has ended. Your translations stay in the project. If you want to go on, ask the project owner for a new link."
+    },
+    "invalid": {
+      "title": "NARN doesn't know this access key",
+      "body": "Check that you copied the whole link, and open it once more. If that doesn't help, ask the project owner for a new one."
+    },
+    "invite-code": {
+      "title": "This is an invite code",
+      "body": "Invite codes are for people with a NARN account. Sign in and join the project there."
+    },
+    "member": {
+      "title": "You already have access to this project",
+      "body": "You can open it with your account. The link stays unused, so somebody else can still open it."
+    },
+    "no-storage": {
+      "title": "This browser can't keep the key",
+      "body": "You could open the project once and never again. That happens in private windows and when a browser doesn't save any data. Open the link in a normal window or in another browser."
+    },
+    "phone": {
+      "title": "Open this link on a computer",
+      "body": "On a small screen you can read in NARN, but not translate. The link works in one browser only, so save it for the computer you want to work on. If this is that computer, make the window wider."
+    },
+    "replaced": {
+      "title": "There is a new link for this project",
+      "body": "The project owner has made a new one, and this browser can't open the project without it. Open the new link here."
+    },
+    "locked": {
+      "title": "This access key is locked",
+      "body": "The passphrase was wrong too many times. Ask the project owner for a new link. Your translations are still in the project."
+    },
+    "not-here": {
+      "title": "Shared projects are part of the web version",
+      "body": "You're in the local version of NARN, which doesn't have them. Open the link in your browser just as you got it."
+    }
+  },
+  "openWithAccount": "Open with my account"
+}
