@@ -55,15 +55,19 @@ const promptOptionsSchema = z
   })
   .optional();
 
+// A run compares every text with every rule, and with everything in its lists.
+const MAX_RULES = 1_000;
+const ruleListSchema = z.array(z.string()).max(500).optional();
+
 /** Shared with the templates router (template snapshots store routing rules). */
 export const routingRuleSchema = z.object({
   id: z.string(),
   name: z.string().optional(),
-  sources: z.array(z.string()).optional(),
-  categories: z.array(z.string()).optional(),
-  tones: z.array(z.string()).optional(),
+  sources: ruleListSchema,
+  categories: ruleListSchema,
+  tones: ruleListSchema,
   achievementTypes: z.array(z.enum(['name', 'description'])).optional(),
-  targetLanguages: z.array(z.string()).optional(),
+  targetLanguages: ruleListSchema,
   targetLanguage: z.string().optional(),
   maxLength: z.number().int().nonnegative().optional(),
   moduleId: z.string(),
@@ -111,7 +115,7 @@ export const updateProjectSchema = z.object({
       reasoningEffort: z.string().min(1).optional(),
     })
     .optional(),
-  routingRules: z.array(routingRuleSchema).optional(),
+  routingRules: z.array(routingRuleSchema).max(MAX_RULES).optional(),
   moduleConfigs: z.record(z.string(), moduleConfigEntrySchema).optional(),
   forcedGlossaryIds: z.array(z.string()).optional(),
   lqaConfig: lqaConfigSchema.optional(),
@@ -361,15 +365,16 @@ projectsRouter.get('/registry/languages', (_req, res) => {
 // Also reused verbatim by routes/collab-routing.ts (per-user collab routing)
 // — exported so that route imports it rather than duplicating the schema.
 export const routingRulesBodySchema = z.object({
-  rules: z.array(routingRuleSchema),
+  rules: z.array(routingRuleSchema).max(MAX_RULES),
   groups: z
     .array(
       z.object({
         id: z.string().min(1),
         name: z.string().min(1),
-        rules: z.array(routingRuleSchema),
+        rules: z.array(routingRuleSchema).max(MAX_RULES),
       }),
     )
+    .max(1_000)
     .optional(),
   activeGroupId: z.string().min(1).optional(),
 });

@@ -42,6 +42,7 @@ import { getProjectStore } from '../storage/registry.js';
 import { validateBody } from '../middleware/validate.js';
 import { asyncHandler } from '../http/index.js';
 import { streamPlainTextResponse } from '../http/stream-chat-response.js';
+import { idSchema, targetLanguagesSchema } from './shared-schemas.js';
 import {
   streamStageChat as defaultStreamStageChat,
   type StageChatParams,
@@ -60,6 +61,7 @@ import {
   assertStageDetailsPatchAllowed,
   assertStageDetailsTranslateAllowed,
 } from '../middleware/authz.js';
+import { rateLimiter } from '../middleware/rate-limiter.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { getSessionId } from '../middleware/session.js';
 import {
@@ -86,26 +88,26 @@ export const stageDetailsPatchSchema = z.object({
 type StageDetailsPatchBody = z.infer<typeof stageDetailsPatchSchema>;
 
 export const translateBodySchema = z.object({
-  languages: z.array(z.string().min(1)).min(1).max(64).optional(),
+  languages: targetLanguagesSchema.optional(),
   fields: z
     .array(z.enum(['name', 'gameplayDetails', 'stageDescription']))
     .min(1)
     .optional(),
   staleOnly: z.boolean().optional(),
-  moduleId: z.string().min(1).optional(),
-  model: z.string().min(1).optional(),
-  reasoningEffort: z.string().min(1).optional(),
+  moduleId: idSchema.min(1).optional(),
+  model: idSchema.min(1).optional(),
+  reasoningEffort: idSchema.min(1).optional(),
 });
 type TranslateBody = z.infer<typeof translateBodySchema>;
 
 export const chatBodySchema = z.object({
-  instanceId: z.string().min(1),
-  model: z.string().min(1),
-  reasoningEffort: z.string().min(1).optional(),
+  instanceId: idSchema.min(1),
+  model: idSchema.min(1),
+  reasoningEffort: idSchema.min(1).optional(),
   focus: z
     .object({
       field: z.enum(['name', 'gameplayDetails', 'stageDescription']),
-      lang: z.string().min(1).nullable().optional(),
+      lang: idSchema.min(1).nullable().optional(),
     })
     .optional(),
   messages: z
@@ -253,6 +255,7 @@ export function createStageDetailsRouter(
 
   router.post(
     '/chat',
+    rateLimiter({ maxRequests: 30, windowMs: 60_000 }),
     requireUnlockedVault,
     validateBody(chatBodySchema),
     asyncHandler(async (req: Request, res: Response) => {

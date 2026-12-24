@@ -101,9 +101,28 @@ export function runTrivialMatchers(
   return null;
 }
 
+/** The terms of a list by their source in lower case. A run asks the same list for every text. */
+const termIndexes = new WeakMap<readonly GlossaryTerm[], Map<string, GlossaryTerm[]>>();
+
+function termsSpelled(text: string, terms: readonly GlossaryTerm[]): GlossaryTerm[] {
+  let index = termIndexes.get(terms);
+  if (!index) {
+    index = new Map();
+    for (const term of terms) {
+      const key = term.source.trim().toLowerCase();
+      const alike = index.get(key);
+      if (alike) alike.push(term);
+      else index.set(key, [term]);
+    }
+    termIndexes.set(terms, index);
+  }
+  return index.get(text.toLowerCase()) ?? [];
+}
+
 /**
  * A source that is exactly one glossary term gets the glossary's translation.
  * A constant term counts only in its exact spelling; others ignore case.
+ * `terms` must not change afterwards.
  */
 export function matchGlossaryTerm(
   sourceText: string,
@@ -111,11 +130,7 @@ export function matchGlossaryTerm(
   targetLang: string,
 ): [string, string] | null {
   const trimmed = sourceText.trim();
-  const term = terms.find((t) =>
-    t.constant
-      ? t.source.trim() === trimmed
-      : t.source.trim().toLowerCase() === trimmed.toLowerCase(),
-  );
+  const term = termsSpelled(trimmed, terms).find((t) => !t.constant || t.source.trim() === trimmed);
   const translation = term?.translations[targetLang];
   return translation ? ['trivial-glossary-exact', translation] : null;
 }

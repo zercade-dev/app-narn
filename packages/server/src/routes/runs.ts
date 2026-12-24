@@ -29,6 +29,7 @@ import {
   assertLanguagesWritable,
 } from '../middleware/authz.js';
 import { revertAgentRun, skipRevertedRuns } from '../services/agent-runs.js';
+import { idSchema } from './shared-schemas.js';
 import { requireTenant } from '../storage/pg/tenant-context.js';
 
 export const runsRouter: Router = Router();
@@ -108,13 +109,13 @@ const reorderSchema = z.object({
  */
 const judgeSchema = z
   .object({
-    moduleId: z.string().min(1).optional(),
-    model: z.string().min(1).optional(),
-    reasoningEffort: z.string().min(1).optional(),
+    moduleId: idSchema.min(1).optional(),
+    model: idSchema.min(1).optional(),
+    reasoningEffort: idSchema.min(1).optional(),
     verbose: z.boolean().optional(),
     // Language the AI writes its findings in (LANGUAGE_REGISTRY code). Affects
     // only the natural-language output; absent or 'en' = default English.
-    responseLanguage: z.string().min(1).optional(),
+    responseLanguage: idSchema.min(1).optional(),
     // Target-language subset picked in the AI-review dialog (JudgeOverride
     // .languages). validateBody replaces req.body with the parsed result, so a
     // field absent from this schema is silently stripped — it must be listed
@@ -161,11 +162,11 @@ const sourceReviewSchema = z.object({
     unsafe: z.boolean().optional(),
   }),
   batchSize: z.number().int().positive().optional(),
-  moduleId: z.string().min(1).optional(),
-  model: z.string().min(1).optional(),
-  reasoningEffort: z.string().min(1).optional(),
+  moduleId: idSchema.min(1).optional(),
+  model: idSchema.min(1).optional(),
+  reasoningEffort: idSchema.min(1).optional(),
   /** Language code the AI should write its finding `detail` text in. */
-  responseLanguage: z.string().min(1).optional(),
+  responseLanguage: idSchema.min(1).optional(),
   verbose: z.boolean().optional(),
   // Per-run related-entry grouping override (absent = project/workspace setting).
   batchGrouping: z.enum(BATCH_GROUPING_DIMENSIONS).optional(),
@@ -261,7 +262,7 @@ runsRouter.get(
  * the verdict to (re-)suggest. The entry id and run id come from the path.
  */
 const suggestVerdictSchema = z.object({
-  targetLanguage: z.string().min(1),
+  targetLanguage: idSchema.min(1),
   /** Optional reviewer guidance forwarded into the forced-suggestion prompt. */
   instructions: z.string().trim().min(1).max(2000).optional(),
 });
@@ -298,7 +299,7 @@ runsRouter.post(
 );
 
 /** Body for discarding a stored suggestion: the verdict's target language. */
-const discardSuggestionSchema = z.object({ targetLanguage: z.string().min(1) });
+const discardSuggestionSchema = z.object({ targetLanguage: idSchema.min(1) });
 
 /**
  * DELETE /api/projects/:projectId/runs/:runId/verdicts/:entryId/suggestion
@@ -719,7 +720,7 @@ runsRouter.post(
 );
 
 /** Body for resuming a quota-parked run on one explicitly chosen module. */
-const resumeWithSchema = z.object({ moduleId: z.string().min(1) });
+const resumeWithSchema = z.object({ moduleId: idSchema.min(1) });
 
 /**
  * Why a resume-with-module was refused: the status to answer with plus a

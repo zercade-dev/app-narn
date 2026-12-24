@@ -36,6 +36,7 @@ import { asyncHandler } from '../http/index.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { getSessionId } from '../middleware/session.js';
 import { projectIdParam } from '../middleware/path-params.js';
+import { idSchema } from './shared-schemas.js';
 import { getProjectStore, getStringStore } from '../storage/registry.js';
 import { assertProjectAccess } from '../middleware/authz.js';
 import { EntryNotFoundError, ValidationError } from '../types/errors.js';
@@ -102,9 +103,9 @@ export const relinkSchema = z.object({
   /** When true, kicks off a background AI retranslate pass after the merge (see M30). */
   retranslateWithAi: z.boolean().optional(),
   /** Module/model/effort for the AI pass; meaningful only with retranslateWithAi. */
-  moduleId: z.string().min(1).optional(),
-  model: z.string().min(1).optional(),
-  reasoningEffort: z.string().min(1).optional(),
+  moduleId: idSchema.min(1).optional(),
+  model: idSchema.min(1).optional(),
+  reasoningEffort: idSchema.min(1).optional(),
 });
 
 // POST /api/projects/:id/orphans/:orphanId/relink
@@ -261,15 +262,15 @@ orphansRouter.get(
 );
 
 const aiOptionsSchema = z.object({
-  moduleId: z.string().min(1).optional(),
-  model: z.string().min(1).optional(),
-  reasoningEffort: z.string().min(1).optional(),
+  moduleId: idSchema.min(1).optional(),
+  model: idSchema.min(1).optional(),
+  reasoningEffort: idSchema.min(1).optional(),
 });
 
 /** The AI draft a `text` decision accepts as it is; checked against the stored draft. */
 const provenanceSchema = z.object({
-  moduleId: z.string().min(1),
-  model: z.string().min(1).optional(),
+  moduleId: idSchema.min(1),
+  model: idSchema.min(1).optional(),
   freewayTier: z.number().int().min(1).max(4).optional(),
 });
 

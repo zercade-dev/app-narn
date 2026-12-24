@@ -202,6 +202,7 @@ import {
   type PricingProvider,
 } from './M9/usage-pricing.js';
 import { getFreewayMaxConcurrency, getTranslationConcurrency } from '../config/env.js';
+import { takeTurns } from '../utils/take-turns.js';
 
 export type { PricingProvider } from './M9/usage-pricing.js';
 
@@ -1641,11 +1642,13 @@ export class TranslationEngine {
       : null;
 
     const unroutableLanguages: string[] = [];
+    const nextTurn = takeTurns();
     for (const targetLanguage of targetLanguages) {
       if (targetLanguage === project.sourceLanguage) continue;
       let considered = 0;
       let routable = false;
       for (const entry of entries) {
+        await nextTurn();
         if (pairAllow && !pairAllow.has(`${entry.id}\0${targetLanguage}`)) continue;
         if (!needsTranslation(entry, targetLanguage, reTranslate)) continue;
         considered++;
@@ -1703,7 +1706,9 @@ export class TranslationEngine {
       string,
       { instanceId: string; baseURL: string; model: string; endpointType: EndpointType }
     >();
+    const nextTurn = takeTurns();
     for (const entry of entries) {
+      await nextTurn();
       for (const targetLanguage of targetLanguages) {
         if (targetLanguage === project.sourceLanguage) continue;
         const decision = this.router.route(entry, targetLanguage, rules, availableModules);
@@ -2114,7 +2119,9 @@ export class TranslationEngine {
     const rules = await resolveRoutingRules(project);
     const availableModules = this.deriveAvailableModuleIds(rules);
     const decisions: RoutingDecision[] = [];
+    const nextTurn = takeTurns();
     for (const entry of entries) {
+      await nextTurn();
       for (const targetLanguage of targetLanguages) {
         if (targetLanguage === project.sourceLanguage) continue;
         if (pairAllow && !pairAllow.has(`${entry.id}\0${targetLanguage}`)) continue;
