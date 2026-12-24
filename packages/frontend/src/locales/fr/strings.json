@@ -87,6 +87,7 @@
     "addContext": "+ Contexte",
     "editContext": "Modifier le contexte du traducteur",
     "contextPlaceholder": "Ajouter un contexte pour le traducteur (Entrée pour enregistrer, Maj+Entrée pour un saut de ligne, Échap pour annuler)…",
+    "contextLabel": "Contexte :",
     "addTone": "+ Ton",
     "editTone": "Modifier le ton",
     "tonePlaceholder": "Ajouter un ton (Entrée pour enregistrer, Maj+Entrée pour un saut de ligne, Échap pour annuler)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Ignorer l'entrée",
     "unignoreAction": "Ne plus ignorer",
     "new": "Nouveau",
-    "newTooltip": "Ajoutée par le dernier import CSV — à ignorer via « Effacer les marques nouveau »"
+    "newTooltip": "Ajoutée par le dernier import CSV — à ignorer via « Effacer les marques nouveau »",
+    "newTooltipShort": "Ajoutée par le dernier import CSV"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} ligne sélectionnée",
@@ -252,6 +254,7 @@
     "presortFailed": "Impossible de trier les entrées"
   },
   "contextMenu": {
+    "categories": "Catégories",
     "editCategories": "Modifier les catégories",
     "editCategoriesDescription": "Ajoutez ou supprimez des catégories pour cette entrée.",
     "noCategories": "Aucune catégorie pour l'instant.",
@@ -267,7 +270,8 @@
     "saving": "Enregistrement…",
     "clearNeedsReview": "Effacer l’indicateur « à réviser »",
     "clearReviewed": "Effacer le statut « révisé »",
-    "updateFailed": "Impossible de mettre à jour cette entrée"
+    "updateFailed": "Impossible de mettre à jour cette entrée",
+    "changedMeanwhile": "La traduction a été modifiée entre-temps et a été laissée telle quelle."
   },
   "editor": {
     "sourceReadOnly": "Texte source (lecture seule)",
@@ -497,8 +501,16 @@
     "retryFailed_other": "Réessayer {{count}} échecs",
     "retryStarted": "Nouvelle tentative des entrées en échec",
     "revert": "Annuler",
-    "revertSuccess_one": "{{count}} traduction annulée",
-    "revertSuccess_other": "{{count}} traductions annulées",
+    "revertTitle": "Rétablir les textes d’avant ?",
+    "revertBody": "Chaque texte de cette exécution revient à son état d’avant l’exécution, même si quelqu’un l’a modifié ou approuvé depuis. Seul ce qu’un agent a enregistré après l’exécution est conservé.",
+    "revertAgentBody": "Chaque texte enregistré par « {{name}} » lors de cette exécution revient à son état antérieur. Les textes que quelqu’un a modifiés ou approuvés après l’exécution restent tels quels.",
+    "revertConfirm": "Rétablir",
+    "reverting": "Rétablissement…",
+    "revertSuccess_one": "{{count}} traduction rétablie",
+    "revertSuccess_other": "{{count}} traductions rétablies",
+    "revertPartly_one": "Textes rétablis : {{reverted}} sur {{total}} ; l’autre a été modifié ou approuvé après l’exécution",
+    "revertPartly_other": "Textes rétablis : {{reverted}} sur {{total}} ; les autres ont été modifiés ou approuvés après l’exécution",
+    "revertNothing": "Rien n’a été rétabli. Tous les textes de cette exécution ont été modifiés ou approuvés entre-temps.",
     "revertedBadge": "Annulé",
     "detailsShow": "Voir les détails",
     "sourceReviewDetailsShow": "Voir la révision de la source",
@@ -521,6 +533,7 @@
     "perMillionNote": "Les coûts sont estimés à partir du prix de chaque modèle par million de tokens.",
     "detailsTitle": "Détail de l'exécution",
     "detailsDescription": "Ce que cette exécution a traduit, les nouvelles tentatives effectuées et l'utilisation de caractères (nouvelles tentatives comprises).",
+    "agentDetailsDescription": "Les textes qu’un agent a enregistrés avec la clé API NARN « {{name}} ».",
     "detailsLoading": "Chargement du détail de l'exécution…",
     "detailsEmpty": "Aucun détail enregistré pour cette exécution.",
     "detailsNoEntries": "Aucune entrée n'a été traduite dans cette exécution.",

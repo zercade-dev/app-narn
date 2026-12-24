@@ -3,6 +3,7 @@
   "subtitle": "浏览项目的类别、查看其条目并编辑描述。可在译文标签页中为条目分配类别。",
   "currentTitle": "当前类别",
   "loading": "正在加载类别…",
+  "loadFailed": "加载类别失败。",
   "empty": "暂无类别。可用 AI 生成，或在译文标签页中为条目分配类别。",
   "countLabel_other": "{{count}} 个条目",
   "emptySource": "（原文为空）",

@@ -87,6 +87,7 @@
     "addContext": "+ Kontext",
     "editContext": "Übersetzerkontext bearbeiten",
     "contextPlaceholder": "Übersetzerkontext hinzufügen (Enter zum Speichern, Umschalt+Enter für eine neue Zeile, Esc zum Abbrechen)…",
+    "contextLabel": "Kontext:",
     "addTone": "+ Tonfall",
     "editTone": "Tonfall bearbeiten",
     "tonePlaceholder": "Tonfall hinzufügen (Enter zum Speichern, Umschalt+Enter für eine neue Zeile, Esc zum Abbrechen)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Eintrag ignorieren",
     "unignoreAction": "Eintrag nicht mehr ignorieren",
     "new": "Neu",
-    "newTooltip": "Vom letzten CSV-Import hinzugefügt — über „Neu-Markierungen entfernen“ ausblenden"
+    "newTooltip": "Vom letzten CSV-Import hinzugefügt — über „Neu-Markierungen entfernen“ ausblenden",
+    "newTooltipShort": "Vom letzten CSV-Import hinzugefügt"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} Zeile ausgewählt",
@@ -252,6 +254,7 @@
     "presortFailed": "Einträge konnten nicht sortiert werden"
   },
   "contextMenu": {
+    "categories": "Kategorien",
     "editCategories": "Kategorien bearbeiten",
     "editCategoriesDescription": "Kategorien für diesen Eintrag hinzufügen oder entfernen.",
     "noCategories": "Noch keine Kategorien.",
@@ -267,7 +270,8 @@
     "saving": "Wird gespeichert…",
     "clearNeedsReview": "Markierung „zu prüfen“ entfernen",
     "clearReviewed": "Status „geprüft“ entfernen",
-    "updateFailed": "Dieser Eintrag konnte nicht aktualisiert werden"
+    "updateFailed": "Dieser Eintrag konnte nicht aktualisiert werden",
+    "changedMeanwhile": "Die Übersetzung wurde inzwischen geändert und bleibt, wie sie ist."
   },
   "editor": {
     "sourceReadOnly": "Quelltext (schreibgeschützt)",
@@ -407,8 +411,8 @@
     "resumeWithDescriptionProvider": "Wähle ein Modul, mit dem die verbleibenden Paare dieses Durchlaufs übersetzt werden sollen, statt auf den nächsten Versuch von NARN Freeway zu warten.",
     "resumeWithModulePlaceholder": "Modul auswählen",
     "resumeWithNoModules": "Kein Modul zum Fortsetzen verfügbar.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Abbrechen",
+    "resumeWithConfirm": "Fortsetzen",
     "resumeWithStarted": "Wird mit dem ausgewählten Modul fortgesetzt.",
     "startNow": "Jetzt starten",
     "moveUp": "In der Warteschlange nach oben rücken",
@@ -496,8 +500,16 @@
     "retryFailed_other": "{{count}} fehlgeschlagene Einträge wiederholen",
     "retryStarted": "Fehlgeschlagene Einträge werden wiederholt",
     "revert": "Zurücksetzen",
+    "revertTitle": "Diesen Durchlauf zurücksetzen?",
+    "revertBody": "Alle Texte dieses Durchlaufs werden auf den Stand vor dem Durchlauf zurückgesetzt, auch wenn jemand sie seitdem geändert oder freigegeben hat. Nur was ein Agent nach dem Durchlauf gespeichert hat, bleibt erhalten.",
+    "revertAgentBody": "Alle Texte, die „{{name}}“ in diesem Durchlauf gespeichert hat, werden auf ihren vorherigen Stand zurückgesetzt. Texte, die jemand nach dem Durchlauf geändert oder freigegeben hat, bleiben, wie sie sind.",
+    "revertConfirm": "Zurücksetzen",
+    "reverting": "Wird zurückgesetzt…",
     "revertSuccess_one": "{{count}} Übersetzung zurückgesetzt",
     "revertSuccess_other": "{{count}} Übersetzungen zurückgesetzt",
+    "revertPartly_one": "{{reverted}} von {{total}} Texten zurückgesetzt, der andere wurde nach dem Durchlauf geändert oder freigegeben",
+    "revertPartly_other": "{{reverted}} von {{total}} Texten zurückgesetzt, die anderen wurden nach dem Durchlauf geändert oder freigegeben",
+    "revertNothing": "Es wurde nichts zurückgesetzt. Alle Texte dieses Durchlaufs wurden inzwischen geändert oder freigegeben.",
     "revertedBadge": "Zurückgesetzt",
     "detailsShow": "Details anzeigen",
     "sourceReviewDetailsShow": "Quelltext-Review anzeigen",
@@ -520,6 +532,7 @@
     "perMillionNote": "Die Kosten werden aus dem Preis je 1 Mio. Tokens des jeweiligen Modells geschätzt.",
     "detailsTitle": "Details zum Durchlauf",
     "detailsDescription": "Was dieser Durchlauf übersetzt hat, welche Wiederholungen es gab und wie viele Zeichen verbraucht wurden (Wiederholungen eingerechnet).",
+    "agentDetailsDescription": "Die Texte, die ein Agent mit dem NARN-API-Schlüssel „{{name}}“ gespeichert hat.",
     "detailsLoading": "Details zum Durchlauf werden geladen…",
     "detailsEmpty": "Für diesen Durchlauf wurden keine Details erfasst.",
     "detailsNoEntries": "In diesem Durchlauf wurden keine Einträge übersetzt.",

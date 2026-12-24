@@ -87,6 +87,7 @@
     "addContext": "+ Context",
     "editContext": "Edit translator context",
     "contextPlaceholder": "Add translator context (Enter to save, Shift+Enter for a new line, Esc to cancel)…",
+    "contextLabel": "Context:",
     "addTone": "+ Tone",
     "editTone": "Edit tone",
     "tonePlaceholder": "Add tone (Enter to save, Shift+Enter for a new line, Esc to cancel)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Ignore entry",
     "unignoreAction": "Unignore entry",
     "new": "New",
-    "newTooltip": "Added by the most recent CSV import — dismiss via \"Clear new flags\""
+    "newTooltip": "Added by the most recent CSV import — dismiss via \"Clear new flags\"",
+    "newTooltipShort": "Added by the most recent CSV import"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} row selected",
@@ -252,6 +254,7 @@
     "presortFailed": "Could not sort entries"
   },
   "contextMenu": {
+    "categories": "Categories",
     "editCategories": "Edit categories",
     "editCategoriesDescription": "Add or remove categories for this entry.",
     "noCategories": "No categories yet.",
@@ -267,7 +270,8 @@
     "saving": "Saving…",
     "clearNeedsReview": "Clear \"needs review\" flag",
     "clearReviewed": "Clear \"reviewed\" status",
-    "updateFailed": "Couldn't update this entry"
+    "updateFailed": "Couldn't update this entry",
+    "changedMeanwhile": "The translation has changed in the meantime and was left as it is."
   },
   "editor": {
     "sourceReadOnly": "Source text (read-only)",
@@ -496,8 +500,16 @@
     "retryFailed_other": "Retry {{count}} failed",
     "retryStarted": "Retrying failed entries",
     "revert": "Revert",
+    "revertTitle": "Revert this run?",
+    "revertBody": "Every text of this run goes back to what it was before the run, even if somebody has changed or approved it since. Only what an agent saved after the run stays.",
+    "revertAgentBody": "Every text \"{{name}}\" saved in this run goes back to what it was before. Texts that somebody changed or approved after the run stay as they are.",
+    "revertConfirm": "Revert",
+    "reverting": "Reverting…",
     "revertSuccess_one": "Reverted {{count}} translation",
     "revertSuccess_other": "Reverted {{count}} translations",
+    "revertPartly_one": "{{reverted}} of {{total}} texts restored, the other one was changed or approved after the run",
+    "revertPartly_other": "{{reverted}} of {{total}} texts restored, the others were changed or approved after the run",
+    "revertNothing": "Nothing was restored. All texts of this run were changed or approved after it.",
     "revertedBadge": "Reverted",
     "detailsShow": "Show details",
     "sourceReviewDetailsShow": "Show source review",
@@ -520,6 +532,7 @@
     "perMillionNote": "Costs are estimated from each model's price per 1M tokens.",
     "detailsTitle": "Run detail",
     "detailsDescription": "What this run translated, retries made, and character usage (including retries).",
+    "agentDetailsDescription": "The texts an agent saved with the NARN API key \"{{name}}\".",
     "detailsLoading": "Loading run detail…",
     "detailsEmpty": "No detail recorded for this run.",
     "detailsNoEntries": "No entries were translated in this run.",

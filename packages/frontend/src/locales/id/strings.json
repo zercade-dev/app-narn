@@ -87,6 +87,7 @@
     "addContext": "+ Konteks",
     "editContext": "Sunting konteks penerjemah",
     "contextPlaceholder": "Tambahkan konteks penerjemah (Enter untuk menyimpan, Shift+Enter untuk baris baru, Esc untuk membatalkan)…",
+    "contextLabel": "Konteks:",
     "addTone": "+ Nada",
     "editTone": "Sunting nada",
     "tonePlaceholder": "Tambahkan nada (Enter untuk menyimpan, Shift+Enter untuk baris baru, Esc untuk membatalkan)…",
@@ -199,7 +200,8 @@
     "ignoreAction": "Abaikan entri",
     "unignoreAction": "Jangan abaikan entri",
     "new": "Baru",
-    "newTooltip": "Ditambahkan oleh impor CSV terakhir — hilangkan lewat “Hapus tanda baru”"
+    "newTooltip": "Ditambahkan oleh impor CSV terakhir — hilangkan lewat “Hapus tanda baru”",
+    "newTooltipShort": "Ditambahkan oleh impor CSV terakhir"
   },
   "bulk": {
     "rowsSelected_other": "{{count}} baris dipilih",
@@ -247,6 +249,7 @@
     "presortFailed": "Tidak bisa mengurutkan entri"
   },
   "contextMenu": {
+    "categories": "Kategori",
     "editCategories": "Sunting kategori",
     "editCategoriesDescription": "Tambah atau hapus kategori untuk entri ini.",
     "noCategories": "Belum ada kategori.",
@@ -262,7 +265,8 @@
     "saving": "Menyimpan…",
     "clearNeedsReview": "Hapus tanda “perlu ditinjau”",
     "clearReviewed": "Hapus status “ditinjau”",
-    "updateFailed": "Tidak bisa memperbarui entri ini"
+    "updateFailed": "Tidak bisa memperbarui entri ini",
+    "changedMeanwhile": "Terjemahan ini sudah berubah sementara itu dan dibiarkan apa adanya."
   },
   "editor": {
     "sourceReadOnly": "Teks sumber (hanya-baca)",
@@ -401,8 +405,8 @@
     "resumeWithDescriptionProvider": "Pilih modul untuk menerjemahkan pasangan yang tersisa pada putaran ini, alih-alih menunggu NARN Freeway mencoba lagi.",
     "resumeWithModulePlaceholder": "Pilih modul",
     "resumeWithNoModules": "Tidak ada modul yang tersedia untuk melanjutkan.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Batal",
+    "resumeWithConfirm": "Lanjutkan",
     "resumeWithStarted": "Melanjutkan dengan modul yang dipilih",
     "startNow": "Mulai sekarang",
     "moveUp": "Naikkan dalam antrean",
@@ -487,7 +491,14 @@
     "retryFailed_other": "Coba ulang {{count}} yang gagal",
     "retryStarted": "Mencoba ulang entri yang gagal",
     "revert": "Kembalikan",
+    "revertTitle": "Kembalikan putaran ini?",
+    "revertBody": "Setiap teks dari putaran ini dikembalikan ke isinya sebelum putaran dimulai, meskipun setelah putaran ini sudah diubah atau disetujui seseorang. Hanya yang disimpan agen setelah putaran ini yang tetap ada.",
+    "revertAgentBody": "Setiap teks yang disimpan “{{name}}” dalam putaran ini dikembalikan ke isinya sebelum putaran dimulai. Teks yang diubah atau disetujui seseorang setelah disimpan agen tetap seperti sekarang.",
+    "revertConfirm": "Kembalikan",
+    "reverting": "Mengembalikan…",
     "revertSuccess_other": "{{count}} terjemahan dikembalikan",
+    "revertPartly_other": "{{reverted}} dari {{total}} teks dikembalikan, sisanya sudah diubah atau disetujui setelah putaran ini",
+    "revertNothing": "Tidak ada yang dikembalikan. Semua teks dari putaran ini sudah diubah atau disetujui setelah itu.",
     "revertedBadge": "Dikembalikan",
     "detailsShow": "Tampilkan rincian",
     "sourceReviewDetailsShow": "Tampilkan tinjauan sumber",
@@ -509,6 +520,7 @@
     "perMillionNote": "Biaya diperkirakan dari harga tiap model per 1 juta token.",
     "detailsTitle": "Rincian putaran",
     "detailsDescription": "Apa yang diterjemahkan putaran ini, percobaan ulang yang dilakukan, dan pemakaian karakter (termasuk percobaan ulang).",
+    "agentDetailsDescription": "Teks yang disimpan agen dengan kunci API NARN “{{name}}”.",
     "detailsLoading": "Memuat rincian putaran…",
     "detailsEmpty": "Tidak ada rincian yang tercatat untuk putaran ini.",
     "detailsNoEntries": "Tidak ada entri yang diterjemahkan pada putaran ini.",

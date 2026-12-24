@@ -87,6 +87,7 @@
     "addContext": "+ Contexto",
     "editContext": "Editar contexto do tradutor",
     "contextPlaceholder": "Adicione contexto do tradutor (Enter para salvar, Shift+Enter para nova linha, Esc para cancelar)…",
+    "contextLabel": "Contexto:",
     "addTone": "+ Tom",
     "editTone": "Editar tom",
     "tonePlaceholder": "Adicione um tom (Enter para salvar, Shift+Enter para nova linha, Esc para cancelar)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Ignorar entrada",
     "unignoreAction": "Deixar de ignorar a entrada",
     "new": "Nova",
-    "newTooltip": "Adicionada pela importação de CSV mais recente — remova em “Limpar marcações de novas”"
+    "newTooltip": "Adicionada pela importação de CSV mais recente — remova em “Limpar marcações de novas”",
+    "newTooltipShort": "Adicionada pela importação de CSV mais recente"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} linha selecionada",
@@ -252,6 +254,7 @@
     "presortFailed": "Não foi possível ordenar as entradas"
   },
   "contextMenu": {
+    "categories": "Categorias",
     "editCategories": "Editar categorias",
     "editCategoriesDescription": "Adicione ou remova categorias desta entrada.",
     "noCategories": "Nenhuma categoria ainda.",
@@ -267,7 +270,8 @@
     "saving": "Salvando…",
     "clearNeedsReview": "Limpar a marcação “precisa de revisão”",
     "clearReviewed": "Limpar o status “revisado”",
-    "updateFailed": "Não foi possível atualizar esta entrada"
+    "updateFailed": "Não foi possível atualizar esta entrada",
+    "changedMeanwhile": "A tradução foi alterada nesse meio-tempo e ficou como está."
   },
   "editor": {
     "sourceReadOnly": "Texto de origem (somente leitura)",
@@ -408,8 +412,8 @@
     "resumeWithDescriptionProvider": "Escolha um módulo para traduzir os pares restantes desta execução, em vez de esperar o NARN Freeway tentar novamente.",
     "resumeWithModulePlaceholder": "Selecione um módulo",
     "resumeWithNoModules": "Nenhum módulo disponível para retomar.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Cancelar",
+    "resumeWithConfirm": "Retomar",
     "resumeWithStarted": "Retomando com o módulo selecionado.",
     "startNow": "Iniciar agora",
     "moveUp": "Mover para cima na fila",
@@ -497,8 +501,16 @@
     "retryFailed_other": "Repetir {{count}} com falha",
     "retryStarted": "Repetindo as entradas com falha",
     "revert": "Reverter",
+    "revertTitle": "Reverter esta execução?",
+    "revertBody": "Todos os textos desta execução voltam a ser como eram antes dela, mesmo que alguém os tenha alterado ou aprovado depois. Só permanece o que um agente salvou depois da execução.",
+    "revertAgentBody": "Todos os textos que “{{name}}” salvou nesta execução voltam a ser como eram antes. Os que alguém alterou ou aprovou depois da execução ficam como estão.",
+    "revertConfirm": "Reverter",
+    "reverting": "Revertendo…",
     "revertSuccess_one": "{{count}} tradução revertida",
     "revertSuccess_other": "{{count}} traduções revertidas",
+    "revertPartly_one": "Textos revertidos: {{reverted}} de {{total}}; o outro foi alterado ou aprovado depois da execução",
+    "revertPartly_other": "Textos revertidos: {{reverted}} de {{total}}; os outros foram alterados ou aprovados depois da execução",
+    "revertNothing": "Nada foi revertido. Todos os textos desta execução foram alterados ou aprovados mais tarde.",
     "revertedBadge": "Revertida",
     "detailsShow": "Ver detalhes",
     "sourceReviewDetailsShow": "Ver a revisão da origem",
@@ -521,6 +533,7 @@
     "perMillionNote": "Os custos são estimados a partir do preço por 1 milhão de tokens de cada modelo.",
     "detailsTitle": "Detalhe da execução",
     "detailsDescription": "O que esta execução traduziu, as tentativas feitas e o uso de caracteres (incluindo as tentativas).",
+    "agentDetailsDescription": "Os textos que um agente salvou com a chave de API do NARN “{{name}}”.",
     "detailsLoading": "Carregando o detalhe da execução…",
     "detailsEmpty": "Nenhum detalhe registrado para esta execução.",
     "detailsNoEntries": "Nenhuma entrada foi traduzida nesta execução.",

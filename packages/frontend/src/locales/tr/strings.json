@@ -87,6 +87,7 @@
     "addContext": "+ Çevirmen bağlamı",
     "editContext": "Çevirmen bağlamını düzenle",
     "contextPlaceholder": "Çevirmen bağlamı ekleyin (kaydetmek için Enter, yeni satır için Shift+Enter, iptal için Esc)…",
+    "contextLabel": "Çevirmen bağlamı:",
     "addTone": "+ Ton",
     "editTone": "Tonu düzenle",
     "tonePlaceholder": "Ton ekleyin (kaydetmek için Enter, yeni satır için Shift+Enter, iptal için Esc)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Girdiyi yok say",
     "unignoreAction": "Girdiyi yeniden dahil et",
     "new": "Yeni",
-    "newTooltip": "En son CSV içe aktarmasıyla eklendi — “Yeni işaretlerini temizle” ile kaldırın"
+    "newTooltip": "En son CSV içe aktarmasıyla eklendi — “Yeni işaretlerini temizle” ile kaldırın",
+    "newTooltipShort": "En son CSV içe aktarmasıyla eklendi"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} satır seçildi",
@@ -252,6 +254,7 @@
     "presortFailed": "Girdiler sıralanamadı"
   },
   "contextMenu": {
+    "categories": "Kategoriler",
     "editCategories": "Kategorileri düzenle",
     "editCategoriesDescription": "Bu girdi için kategori ekleyin veya kaldırın.",
     "noCategories": "Henüz kategori yok.",
@@ -267,7 +270,8 @@
     "saving": "Kaydediliyor…",
     "clearNeedsReview": "“inceleme gerekli” işaretini temizle",
     "clearReviewed": "“incelendi” durumunu temizle",
-    "updateFailed": "Bu girdi güncellenemedi"
+    "updateFailed": "Bu girdi güncellenemedi",
+    "changedMeanwhile": "Çeviri bu sırada değişti ve olduğu gibi bırakıldı."
   },
   "editor": {
     "sourceReadOnly": "Kaynak metin (salt okunur)",
@@ -407,8 +411,8 @@
     "resumeWithDescriptionProvider": "Bu çalıştırmanın kalan çiftlerini çevirmek için, NARN Freeway'in yeniden denemesini beklemek yerine bir modül seçin.",
     "resumeWithModulePlaceholder": "Bir modül seçin",
     "resumeWithNoModules": "Sürdürmek için kullanılabilir modül yok.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "İptal",
+    "resumeWithConfirm": "Sürdür",
     "resumeWithStarted": "Seçilen modülle sürdürülüyor.",
     "startNow": "Şimdi başlat",
     "moveUp": "Sırada yukarı taşı",
@@ -496,8 +500,16 @@
     "retryFailed_other": "{{count}} başarısız girdiyi yeniden dene",
     "retryStarted": "Başarısız girdiler yeniden deneniyor",
     "revert": "Geri döndür",
+    "revertTitle": "Bu çalıştırma geri döndürülsün mü?",
+    "revertBody": "Bu çalıştırmanın tüm metinleri, biri onları sonradan değiştirmiş veya onaylamış olsa bile çalıştırmadan önceki hâline döner. Yalnızca bir yapay zekâ aracısının sonradan kaydettikleri olduğu gibi kalır.",
+    "revertAgentBody": "Bu çalıştırmada “{{name}}” anahtarıyla kaydedilen tüm metinler çalıştırmadan önceki hâline döner. Birinin sonradan değiştirdiği veya onayladığı metinler olduğu gibi kalır.",
+    "revertConfirm": "Geri döndür",
+    "reverting": "Geri döndürülüyor…",
     "revertSuccess_one": "{{count}} çeviri geri döndürüldü",
     "revertSuccess_other": "{{count}} çeviri geri döndürüldü",
+    "revertPartly_one": "{{total}} metinden {{reverted}} tanesi geri döndürüldü, diğeri sonradan değiştirilmiş veya onaylanmış",
+    "revertPartly_other": "{{total}} metinden {{reverted}} tanesi geri döndürüldü, diğerleri sonradan değiştirilmiş veya onaylanmış",
+    "revertNothing": "Hiçbir metin geri döndürülmedi. Bu çalıştırmanın tüm metinleri sonradan değiştirilmiş veya onaylanmış.",
     "revertedBadge": "Geri döndürüldü",
     "detailsShow": "Ayrıntıları göster",
     "sourceReviewDetailsShow": "Kaynak incelemesini göster",
@@ -520,6 +532,7 @@
     "perMillionNote": "Maliyetler, her modelin 1 milyon token başına fiyatından tahmin edilir.",
     "detailsTitle": "Çalıştırma ayrıntısı",
     "detailsDescription": "Bu çalıştırmanın neyi çevirdiği, yapılan yeniden denemeler ve karakter kullanımı (yeniden denemeler dahil).",
+    "agentDetailsDescription": "Bir yapay zekâ aracısının “{{name}}” adlı NARN API anahtarıyla kaydettiği metinler.",
     "detailsLoading": "Çalıştırma ayrıntısı yükleniyor…",
     "detailsEmpty": "Bu çalıştırma için ayrıntı kaydedilmemiş.",
     "detailsNoEntries": "Bu çalıştırmada hiçbir girdi çevrilmedi.",

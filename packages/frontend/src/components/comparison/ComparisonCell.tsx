@@ -21,15 +21,18 @@ import {
   type VaultRetryFinishedDetail,
   type VaultRetryStartedDetail,
 } from '@/lib/vault-events';
-import type { LQAIssue, StringEntry, TagNode } from '@zercade-dev/narn-shared';
+import type { LQAIssue, StringEntry, TagNode, TranslationRecord } from '@zercade-dev/narn-shared';
 import { LqaIssueRows } from '../lqa/LqaIssueRows.js';
 import { RichRenderer } from './RichRenderer.js';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { originLabel } from '@/lib/translation-origin';
+import { giveUpTyped, isUnsent, recordToEdit, translationKey } from '@/lib/sent-texts';
+import { useEditedRow } from '../../hooks/use-page-rows.js';
 import { TEXT_ARRIVAL_CLASS, useTextArrival } from '../../hooks/use-text-arrival.js';
 
 export interface ComparisonCellProps {
+  projectId: string;
   entry: StringEntry;
   language: string;
   mode: 'raw' | 'rich';
@@ -37,6 +40,8 @@ export interface ComparisonCellProps {
   /** Returns parsed tag nodes when in rich mode (may be undefined if still fetching). */
   getNodes: (entryId: string, language: string, text: string) => TagNode[] | undefined;
   onSave: (entryId: string, language: string, text: string) => Promise<void> | void;
+  /** See `useEditedRow`. */
+  onEdit?: (entryId: string | null) => void;
   /** When true the cell is read-only: no editing affordances are shown. */
   readOnly?: boolean;
   /** Called when the user requests a re-translation of this specific cell. */
@@ -44,7 +49,7 @@ export interface ComparisonCellProps {
   /** Called when the user marks this translation as reviewed. */
   onMarkReviewed?: () => Promise<void>;
   /** Called when the user clears/deletes the translation content. */
-  onClear?: () => Promise<void>;
+  onClear?: () => Promise<unknown>;
   /** Opens the previous-versions (undo) picker for this cell. Rendered only
    *  when the record has history. */
   onOpenUndo?: () => void;
@@ -184,7 +189,7 @@ interface CellActionsProps {
   retranslating: boolean;
   onRetranslate: (() => Promise<void>) | undefined;
   onMarkReviewed: (() => Promise<void>) | undefined;
-  onClear: (() => Promise<void>) | undefined;
+  onClear: (() => Promise<unknown>) | undefined;
   onOpenUndo: (() => void) | undefined;
   onEnterEdit: () => void;
 }
@@ -353,12 +358,14 @@ function CellActions({
 }
 
 export function ComparisonCell({
+  projectId,
   entry,
   language,
   mode,
   retranslateKey = null,
   getNodes,
   onSave,
+  onEdit,
   readOnly = false,
   onRetranslate,
   onMarkReviewed,
@@ -377,9 +384,10 @@ export function ComparisonCell({
   const [retranslating, setRetranslating] = useState(false);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const vaultRetryIdRef = useRef<string | null>(null);
-  // What the open editor started from. A running translation can change `text`
-  // under it, and an untouched draft must not overwrite the new translation.
-  const openedTextRef = useRef(text);
+  const textKey = translationKey(projectId, entry.id, language);
+  // What the open editor started with. An untouched draft must not overwrite a
+  // translation that a run has stored under it.
+  const openedRef = useRef<TranslationRecord | undefined>(record);
   // Closing the editor draws the text again, which is no reason to fade it in.
   const arrival = useTextArrival(text, moduleId === 'manual', `${language} ${editing}`);
 
@@ -392,6 +400,8 @@ export function ComparisonCell({
       ta.style.height = `${ta.scrollHeight}px`;
     }
   }, [draft, editing]);
+
+  useEditedRow(editing, entry.id, onEdit);
 
   // Focus and select the textarea once when edit mode is entered.
   useEffect(() => {
@@ -456,19 +466,22 @@ export function ComparisonCell({
   }, [retranslateKey]);
 
   const enterEdit = (): void => {
-    openedTextRef.current = text;
-    setDraft(text);
+    // A double click in the open editor only selects a word.
+    if (editing) return;
+    openedRef.current = recordToEdit(textKey, record);
+    setDraft(openedRef.current?.text ?? '');
     setEditing(true);
   };
 
   const commit = async (): Promise<void> => {
     setEditing(false);
-    if (draft !== openedTextRef.current) {
+    if (isUnsent(textKey, draft, openedRef.current)) {
       await onSave(entry.id, language, draft);
     }
   };
 
   const cancel = (): void => {
+    giveUpTyped(textKey);
     setDraft(text);
     setEditing(false);
   };
@@ -507,6 +520,8 @@ export function ComparisonCell({
     // capital letter reaches these branches through toLowerCase() anyway;
     // CapsLock (shiftKey false) still works, which the tests pin.
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    // Only moving may repeat: R held too long would mark texts nobody has read.
+    if (e.repeat && !e.key.startsWith('Arrow')) return;
     if (e.key.toLowerCase() === 't' && onRetranslate) {
       e.preventDefault();
       void handleRetranslate();
@@ -514,20 +529,12 @@ export function ComparisonCell({
     }
     if (e.key.toLowerCase() === 'r' && onMarkReviewed && text && status !== 'reviewed') {
       e.preventDefault();
+      void onMarkReviewed();
+      // On to the next row at once. When the answer is there, this row can have left
+      // the list ("needs review" filter), and somebody can be typing somewhere else.
       const currentRow = (e.currentTarget as HTMLElement).closest('[data-testid="comparison-row"]');
-      // Capture the adjacent row now, before marking reviewed: approving while a
-      // "needs review" filter is active removes this row from the list and
-      // unmounts it, so we can't look up "the next row" afterward — we already
-      // have a reference to a row that isn't the one being removed.
-      const focusTargetRow = currentRow
-        ? (adjacentRow(currentRow, 1) ?? adjacentRow(currentRow, -1))
-        : null;
-      const focusTargetCell = focusTargetRow?.querySelector(
-        `[data-testid="comparison-cell-${language}"]`,
-      ) as HTMLElement | null;
-      void onMarkReviewed().then(() => {
-        focusTargetCell?.focus();
-      });
+      const nextRow = currentRow && (adjacentRow(currentRow, 1) ?? adjacentRow(currentRow, -1));
+      nextRow?.querySelector<HTMLElement>(`[data-testid="comparison-cell-${language}"]`)?.focus();
       return;
     }
     if (e.key.toLowerCase() === 'c' && onClear && text) {

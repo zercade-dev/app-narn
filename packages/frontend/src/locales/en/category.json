@@ -3,6 +3,7 @@
   "subtitle": "Browse your project's categories, view their entries, and edit descriptions. Assign categories to entries from the Translations tab.",
   "currentTitle": "Current categories",
   "loading": "Loading categories…",
+  "loadFailed": "Failed to load categories.",
   "empty": "No categories yet. Generate them with AI, or assign categories to entries from the Translations tab.",
   "countLabel_one": "{{count}} entry",
   "countLabel_other": "{{count}} entries",

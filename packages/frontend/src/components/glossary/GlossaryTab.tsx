@@ -40,17 +40,21 @@ import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { writableSubset } from '@/lib/collab-locks';
 import { useStringStore } from '../../stores/string-store.js';
 import { useViewStore } from '../../stores/view-store.js';
+import { useAsyncAction } from '../../hooks/use-async-action.js';
 import { useGlossaryGenAccept } from '../../hooks/use-glossary-gen-accept.js';
+import { useVaultRetryAction } from '../../hooks/use-vault-retry-action.js';
 import { countDistinctSourceTexts } from '../../lib/count-distinct-sources.js';
 import { entryScanText, matchesAny, termMatchers } from '../../lib/glossary-match.js';
 import { GenerateGlossaryDialog } from './GenerateGlossaryDialog.js';
 import { GenerateTermTranslationsDialog } from './GenerateTermTranslationsDialog.js';
 import {
+  editedFields,
   emptyDraft,
   type DraftTerm,
   type MatchResult,
   type ImportDryRunResponse,
   type ImportApplyResponse,
+  type TermEdit,
 } from './glossary-tab-types.js';
 import { GlossaryTermRow } from './GlossaryTermRow.js';
 import { GlossarySidebar } from './GlossarySidebar.js';
@@ -66,7 +70,15 @@ interface GlossaryTabProps {
   readonly activeLanguages: string[];
 }
 
-export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTabProps>) {
+/**
+ * Starts afresh with every project: what is being typed belongs to one of them, and a
+ * copy has the same glossaries and terms under the same ids.
+ */
+export function GlossaryTab(props: Readonly<GlossaryTabProps>) {
+  return <ProjectGlossaries key={props.projectId} {...props} />;
+}
+
+function ProjectGlossaries({ projectId, activeLanguages }: Readonly<GlossaryTabProps>) {
   const { t } = useTranslation('glossary');
   const isDeepLEnabled = useProjectStore((s) => {
     const proj = s.projects.find((p) => p.id === projectId);
@@ -119,8 +131,7 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
   // Term state
   const [glossary, setGlossary] = useState<Glossary | null>(null);
   const [draft, setDraft] = useState<DraftTerm>(() => emptyDraft(activeLanguages));
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState<DraftTerm | null>(null);
+  const [edit, setEdit] = useState<TermEdit | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [selectedTermIds, setSelectedTermIds] = useState<Set<string>>(() => new Set());
   const [selectedEntryIds, setSelectedEntryIds] = useState<Set<string>>(new Set());
@@ -175,7 +186,7 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
   }, [projectId, applyGlossaries, reportError]);
 
   const loadGlossary = useCallback(
-    async (folderId: string) => {
+    async (folderId: string, { isQuiet = false } = {}) => {
       try {
         const g = await apiRequest<Glossary>(`/projects/${projectId}/glossaries/${folderId}`);
         // Drop a late response for a glossary the user has since switched
@@ -184,7 +195,7 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
         if (folderId !== selectedGlossaryIdRef.current) return;
         setGlossary(g);
       } catch (err) {
-        if (folderId !== selectedGlossaryIdRef.current) return;
+        if (isQuiet || folderId !== selectedGlossaryIdRef.current) return;
         reportError(err, 'toastLoadError');
       }
     },
@@ -215,13 +226,6 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
   useEffect(() => {
     if (loadedProjectId !== projectId) void fetchEntries(projectId);
   }, [loadedProjectId, projectId, fetchEntries]);
-
-  // Re-derive the empty draft during render when the language set changes.
-  const [prevActiveLanguages, setPrevActiveLanguages] = useState(activeLanguages);
-  if (prevActiveLanguages !== activeLanguages) {
-    setPrevActiveLanguages(activeLanguages);
-    setDraft(emptyDraft(activeLanguages));
-  }
 
   const selectedGlossary = useMemo(
     () => glossaries.find((f) => f.id === selectedGlossaryId) ?? null,
@@ -304,97 +308,91 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
     }
   }, [pendingDeleteGlossaryId, projectId, loadGlossaries, reportError, t]);
 
-  const handleAdd = useCallback(async () => {
-    if (!draft.source.trim() || !selectedGlossaryId) return;
-    try {
-      await apiRequest<GlossaryTerm>(
-        `/projects/${projectId}/glossaries/${selectedGlossaryId}/terms`,
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            source: draft.source.trim(),
-            translations: draft.translations,
-            notes: draft.notes?.trim() || undefined,
-            constant: draft.constant ?? false,
-          }),
-        },
-      );
-      setDraft(emptyDraft(activeLanguages));
-      await loadGlossary(selectedGlossaryId);
-      toast.success(t('toastTermAdded'));
-    } catch (err) {
-      reportError(err, 'toastAddError');
-    }
-  }, [draft, projectId, selectedGlossaryId, activeLanguages, loadGlossary, reportError, t]);
+  // The server can have stored a term although its answer got lost. Nobody should
+  // think that it hasn't, and add the term twice. After a clear no, the list stays:
+  // the term may be gone, and what is typed in its row with it.
+  const reportNotSaved = (err: unknown, key: 'toastAddError' | 'toastUpdateError') => {
+    reportError(err, key);
+    if (err instanceof ApiError && err.status < 500) return;
+    const folderId = selectedGlossaryIdRef.current;
+    if (folderId) void loadGlossary(folderId, { isQuiet: true });
+  };
 
-  const startEdit = useCallback(
-    (term: GlossaryTerm) => {
-      setEditingId(term.id);
-      setEditDraft({
-        source: term.source,
-        translations: {
-          ...Object.fromEntries(activeLanguages.map((l) => [l, ''])),
-          ...term.translations,
-        },
-        notes: term.notes ?? '',
-        constant: term.constant ?? false,
-      });
-    },
-    [activeLanguages],
-  );
-
-  // Stable identity (deps: []) so it doesn't defeat GlossaryTermRow's memoization
-  // the way a recreated-every-keystroke callback would.
-  const cancelEdit = useCallback(() => {
-    setEditingId(null);
-    setEditDraft(null);
-  }, []);
-
-  const handleSaveEdit = useCallback(async () => {
-    if (!editingId || !editDraft || !selectedGlossaryId) return;
-    // Collaborators may only patch `translations`, scoped to their writable
-    // languages (server: `assertGlossaryTermEditAllowed`) — sending the full
-    // draft (source/notes/constant always defined, every activeLanguage's
-    // translation) would 403 even on an unchanged field, since the server
-    // can't tell "unchanged" from "attempted". Owners keep the full-draft
-    // patch unchanged.
-    const body = isCollaborator
-      ? {
+  // Both requests below can wait for the vault. By the time they are answered, the
+  // next term may be in the form, or another one in the editor: only what was sent
+  // is cleared.
+  const addTerm = useVaultRetryAction<{ sent: DraftTerm; folderId: string }>(
+    ({ onRetry }) => {
+      const added = { sent: draft, folderId: selectedGlossaryId! };
+      return apiRequest<GlossaryTerm>(`/projects/${projectId}/glossaries/${added.folderId}/terms`, {
+        method: 'POST',
+        body: JSON.stringify({
+          source: draft.source.trim(),
           translations: Object.fromEntries(
-            Object.entries(editDraft.translations).filter(([lang]) =>
-              writableLanguages.includes(lang),
-            ),
+            activeLanguages.map((l) => [l, draft.translations[l] ?? '']),
           ),
-        }
-      : {
-          source: editDraft.source.trim(),
-          translations: editDraft.translations,
-          notes: editDraft.notes?.trim() || undefined,
-          constant: editDraft.constant ?? false,
-        };
-    try {
-      await apiRequest<GlossaryTerm>(
-        `/projects/${projectId}/glossaries/${selectedGlossaryId}/terms/${editingId}`,
-        { method: 'PATCH', body: JSON.stringify(body) },
-      );
-      setEditingId(null);
-      setEditDraft(null);
-      await loadGlossary(selectedGlossaryId);
-      toast.success(t('toastTermUpdated'));
-    } catch (err) {
-      reportError(err, 'toastUpdateError');
-    }
-  }, [
-    editingId,
-    editDraft,
-    projectId,
-    selectedGlossaryId,
-    loadGlossary,
-    reportError,
-    t,
-    isCollaborator,
-    writableLanguages,
-  ]);
+          notes: draft.notes?.trim() || undefined,
+          constant: draft.constant ?? false,
+        }),
+        onVaultLockedRetry: () => onRetry(added),
+      }).then(() => added);
+    },
+    {
+      onResult: ({ sent, folderId }) => {
+        setDraft((now) => (now === sent ? emptyDraft(activeLanguages) : now));
+        void loadGlossary(folderId);
+        toast.success(t('toastTermAdded'));
+      },
+      onError: (err) => reportNotSaved(err, 'toastAddError'),
+    },
+  );
+  const { run: runAdd, busy: isAdding } = useAsyncAction(addTerm.invoke, {
+    errorFallback: t('toastAddError'),
+  });
+  const handleAdd = () => {
+    if (draft.source.trim() && selectedGlossaryId) runAdd();
+  };
+
+  // Stable identities (deps: []) so they don't defeat GlossaryTermRow's memoization
+  // the way a recreated-every-keystroke callback would.
+  const startEdit = useCallback((term: GlossaryTerm) => {
+    const { source, translations, notes = '', constant = false } = term;
+    setEdit({ term, draft: { source, translations, notes, constant }, sent: {} });
+  }, []);
+  const changeEdit = useCallback((draft: DraftTerm) => {
+    setEdit((open) => open && { ...open, draft });
+  }, []);
+  const cancelEdit = useCallback(() => setEdit(null), []);
+
+  const saveEdit = useVaultRetryAction<{ sent: DraftTerm; folderId: string }>(
+    ({ onRetry }) => {
+      const { term, draft } = edit!;
+      const saved = { sent: draft, folderId: selectedGlossaryId! };
+      const body = editedFields(edit!);
+      setEdit({ ...edit!, sent: body });
+      return apiRequest<GlossaryTerm>(
+        `/projects/${projectId}/glossaries/${saved.folderId}/terms/${term.id}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify(body),
+          onVaultLockedRetry: () => onRetry(saved),
+        },
+      ).then(() => saved);
+    },
+    {
+      onResult: ({ sent, folderId }) => {
+        setEdit((open) => (open?.draft === sent ? null : open));
+        void loadGlossary(folderId);
+        toast.success(t('toastTermUpdated'));
+      },
+      onError: (err) => reportNotSaved(err, 'toastUpdateError'),
+    },
+  );
+  const handleSaveEdit = () => {
+    if (!edit || !selectedGlossaryId) return;
+    if (Object.keys(editedFields(edit)).length === 0) cancelEdit();
+    else void saveEdit.invoke();
+  };
 
   const confirmDelete = useCallback(async () => {
     if (!pendingDeleteId || !selectedGlossaryId) return;
@@ -1148,13 +1146,13 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
                           isCollaborator={isCollaborator}
                           writableLanguages={writableLanguages}
                           isSelected={selectedTermIds.has(term.id)}
-                          editingId={editingId}
-                          editDraft={editDraft}
+                          editingId={edit?.term.id ?? null}
+                          editDraft={edit?.draft ?? null}
                           onToggleSelected={toggleTermSelected}
                           onStartEdit={startEdit}
                           onCancelEdit={cancelEdit}
                           onSaveEdit={handleSaveEdit}
-                          onEditDraftChange={setEditDraft}
+                          onEditDraftChange={changeEdit}
                           onRequestDelete={setPendingDeleteId}
                         />
                       ))}
@@ -1209,7 +1207,12 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
                             />
                           </TableCell>
                           <TableCell className="sticky right-0 z-10 w-32 bg-background group-hover:bg-muted/50 group-data-[state=selected]:bg-muted">
-                            <Button size="sm" onClick={handleAdd} data-testid="glossary-add-btn">
+                            <Button
+                              size="sm"
+                              onClick={handleAdd}
+                              disabled={isAdding}
+                              data-testid="glossary-add-btn"
+                            >
                               {t('add')}
                             </Button>
                           </TableCell>

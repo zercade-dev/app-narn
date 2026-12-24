@@ -87,6 +87,7 @@
     "addContext": "+ Contexto",
     "editContext": "Editar contexto del traductor",
     "contextPlaceholder": "Añadir contexto para el traductor (Intro para guardar, Mayús+Intro para nueva línea, Esc para cancelar)…",
+    "contextLabel": "Contexto:",
     "addTone": "+ Tono",
     "editTone": "Editar tono",
     "tonePlaceholder": "Añadir tono (Intro para guardar, Mayús+Intro para nueva línea, Esc para cancelar)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Ignorar entrada",
     "unignoreAction": "Dejar de ignorar",
     "new": "Nuevo",
-    "newTooltip": "Añadida por la importación CSV más reciente — descártala con «Borrar marcas de nuevo»"
+    "newTooltip": "Añadida por la importación CSV más reciente — descártala con «Borrar marcas de nuevo»",
+    "newTooltipShort": "Añadida por la importación CSV más reciente"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} fila seleccionada",
@@ -252,6 +254,7 @@
     "presortFailed": "No se pudieron ordenar las entradas"
   },
   "contextMenu": {
+    "categories": "Categorías",
     "editCategories": "Editar categorías",
     "editCategoriesDescription": "Añade o elimina categorías para esta entrada.",
     "noCategories": "Aún no hay categorías.",
@@ -267,7 +270,8 @@
     "saving": "Guardando…",
     "clearNeedsReview": "Quitar la marca «necesita revisión»",
     "clearReviewed": "Quitar el estado «revisado»",
-    "updateFailed": "No se pudo actualizar esta entrada"
+    "updateFailed": "No se pudo actualizar esta entrada",
+    "changedMeanwhile": "La traducción cambió mientras tanto y se dejó como está."
   },
   "editor": {
     "sourceReadOnly": "Texto de origen (solo lectura)",
@@ -497,8 +501,16 @@
     "retryFailed_other": "Reintentar {{count}} fallidos",
     "retryStarted": "Reintentando las entradas fallidas",
     "revert": "Revertir",
+    "revertTitle": "¿Revertir esta ejecución?",
+    "revertBody": "Todos los textos de esta ejecución vuelven a como estaban antes de ella, aunque alguien los haya cambiado o aprobado después. Solo se conserva lo que un agente haya guardado después de la ejecución.",
+    "revertAgentBody": "Todos los textos que «{{name}}» guardó en esta ejecución vuelven a como estaban antes. Los que alguien haya cambiado o aprobado después de la ejecución se quedan como están.",
+    "revertConfirm": "Revertir",
+    "reverting": "Revirtiendo…",
     "revertSuccess_one": "Se revirtió {{count}} traducción",
     "revertSuccess_other": "Se revirtieron {{count}} traducciones",
+    "revertPartly_one": "Textos restaurados: {{reverted}} de {{total}}; el otro se cambió o aprobó después de la ejecución",
+    "revertPartly_other": "Textos restaurados: {{reverted}} de {{total}}; los demás se cambiaron o aprobaron después de la ejecución",
+    "revertNothing": "No se restauró nada. Todos los textos de esta ejecución se cambiaron o aprobaron más tarde.",
     "revertedBadge": "Revertido",
     "detailsShow": "Ver detalles",
     "sourceReviewDetailsShow": "Ver revisión del original",
@@ -521,6 +533,7 @@
     "perMillionNote": "Los costes se estiman a partir del precio de cada modelo por 1 M de tokens.",
     "detailsTitle": "Detalle de la ejecución",
     "detailsDescription": "Qué tradujo esta ejecución, los reintentos realizados y el uso de caracteres (incluidos los reintentos).",
+    "agentDetailsDescription": "Los textos que un agente guardó con la clave de API de NARN «{{name}}».",
     "detailsLoading": "Cargando el detalle de la ejecución…",
     "detailsEmpty": "No se registró ningún detalle para esta ejecución.",
     "detailsNoEntries": "No se tradujo ninguna entrada en esta ejecución.",

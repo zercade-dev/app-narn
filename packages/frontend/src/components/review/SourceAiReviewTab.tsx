@@ -239,10 +239,14 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
   const [runPickerOpen, setRunPickerOpen] = useState(false);
   const [allFindingsOpen, setAllFindingsOpen] = useState(false);
 
-  // Source-review runs, newest first — the candidates for the selector.
+  // Source-review runs, newest first — the candidates for the selector. After a
+  // switch the store keeps the other project's runs until the new list is there.
   const sourceRuns = useMemo(
-    () => runs.filter((r) => r.kind === 'source-review').sort((a, b) => b.startedAt - a.startedAt),
-    [runs],
+    () =>
+      runs
+        .filter((r) => r.kind === 'source-review' && r.projectId === projectId)
+        .sort((a, b) => b.startedAt - a.startedAt),
+    [runs, projectId],
   );
 
   const activeRun = useMemo(() => sourceRuns.find((r) => isRunActive(r)), [sourceRuns]);

@@ -87,6 +87,7 @@
     "addContext": "+ Contesto",
     "editContext": "Modifica il contesto per il traduttore",
     "contextPlaceholder": "Aggiungi il contesto per il traduttore (Invio per salvare, Shift+Invio per andare a capo, Esc per annullare)…",
+    "contextLabel": "Contesto:",
     "addTone": "+ Tono",
     "editTone": "Modifica il tono",
     "tonePlaceholder": "Aggiungi un tono (Invio per salvare, Shift+Invio per andare a capo, Esc per annullare)…",
@@ -200,7 +201,8 @@
     "ignoreAction": "Ignora la voce",
     "unignoreAction": "Non ignorare più la voce",
     "new": "Nuova",
-    "newTooltip": "Aggiunta dall'ultima importazione CSV: rimuovila con “Azzera gli indicatori di novità”"
+    "newTooltip": "Aggiunta dall'ultima importazione CSV: rimuovila con “Azzera gli indicatori di novità”",
+    "newTooltipShort": "Aggiunta dall'ultima importazione CSV"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} riga selezionata",
@@ -252,6 +254,7 @@
     "presortFailed": "Impossibile ordinare le voci"
   },
   "contextMenu": {
+    "categories": "Categorie",
     "editCategories": "Modifica le categorie",
     "editCategoriesDescription": "Aggiungi o rimuovi categorie per questa voce.",
     "noCategories": "Ancora nessuna categoria.",
@@ -267,7 +270,8 @@
     "saving": "Salvataggio in corso…",
     "clearNeedsReview": "Rimuovi il contrassegno “da revisionare”",
     "clearReviewed": "Rimuovi lo stato “revisionato”",
-    "updateFailed": "Impossibile aggiornare questa voce"
+    "updateFailed": "Impossibile aggiornare questa voce",
+    "changedMeanwhile": "La traduzione è cambiata nel frattempo ed è stata lasciata così com'è."
   },
   "editor": {
     "sourceReadOnly": "Testo di origine (sola lettura)",
@@ -408,8 +412,8 @@
     "resumeWithDescriptionProvider": "Scegli un modulo con cui tradurre le coppie rimanenti di questa esecuzione, invece di aspettare il nuovo tentativo di NARN Freeway.",
     "resumeWithModulePlaceholder": "Seleziona un modulo",
     "resumeWithNoModules": "Nessun modulo disponibile per la ripresa.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Annulla",
+    "resumeWithConfirm": "Riprendi",
     "resumeWithStarted": "Ripresa avviata con il modulo selezionato.",
     "startNow": "Avvia subito",
     "moveUp": "Sposta in su nella coda",
@@ -497,8 +501,16 @@
     "retryFailed_other": "Riprova {{count}} non riuscite",
     "retryStarted": "Nuovo tentativo sulle voci non riuscite",
     "revert": "Riporta indietro",
+    "revertTitle": "Riportare indietro questa esecuzione?",
+    "revertBody": "Ogni testo di questa esecuzione torna com'era prima dell'esecuzione, anche se nel frattempo qualcuno l'ha modificato o approvato. Resta solo ciò che un agente ha salvato dopo l'esecuzione.",
+    "revertAgentBody": "Ogni testo salvato da “{{name}}” in questa esecuzione torna com'era prima. I testi che qualcuno ha modificato o approvato dopo l'esecuzione restano come sono.",
+    "revertConfirm": "Riporta indietro",
+    "reverting": "Operazione in corso…",
     "revertSuccess_one": "Riportata indietro {{count}} traduzione",
     "revertSuccess_other": "Riportate indietro {{count}} traduzioni",
+    "revertPartly_one": "Testi riportati indietro: {{reverted}} di {{total}}; l'altro è stato modificato o approvato dopo l'esecuzione",
+    "revertPartly_other": "Testi riportati indietro: {{reverted}} di {{total}}; gli altri sono stati modificati o approvati dopo l'esecuzione",
+    "revertNothing": "Nessun testo è stato riportato indietro. Nel frattempo tutti i testi di questa esecuzione sono stati modificati o approvati.",
     "revertedBadge": "Riportata indietro",
     "detailsShow": "Mostra i dettagli",
     "sourceReviewDetailsShow": "Mostra la revisione dell'origine",
@@ -521,6 +533,7 @@
     "perMillionNote": "I costi sono stimati dal prezzo per 1 milione di token di ciascun modello.",
     "detailsTitle": "Dettaglio dell'esecuzione",
     "detailsDescription": "Che cosa ha tradotto questa esecuzione, i tentativi effettuati e i caratteri usati (tentativi inclusi).",
+    "agentDetailsDescription": "I testi che un agente ha salvato con la chiave API NARN “{{name}}”.",
     "detailsLoading": "Caricamento del dettaglio dell'esecuzione…",
     "detailsEmpty": "Nessun dettaglio registrato per questa esecuzione.",
     "detailsNoEntries": "In questa esecuzione non è stata tradotta alcuna voce.",

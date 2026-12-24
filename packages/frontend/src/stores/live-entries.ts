@@ -1,10 +1,16 @@
 /**
- * Keeps the rows of the open project up to date while a run fills them.
+ * Keeps the rows of the open project up to date.
  *
- * Every update of the run store (its poll, or a progress event) that shows an
- * active run asks the string store for the rows that changed. When the last
- * active run has ended, the whole list is loaded once, so the table is exactly
- * what the server has.
+ * While a run fills them, every update of the run store (its poll, or a progress
+ * event) asks the string store for the rows that changed. When the last active
+ * run has ended, the whole list is loaded once, so the table is exactly what the
+ * server has. What others save, people and their agents, is looked for every 15
+ * seconds, and at once when the person comes back to the tab: the runs of the open
+ * project, and its rows if they are loaded. When the person opens another project,
+ * the rows leave with theirs.
+ *
+ * The list of projects is looked at when the person comes back and when an agent
+ * has saved something.
  *
  * Started once from App.tsx, not on import and not by the tables: whichever
  * view is open, there is one list to keep up to date.
@@ -12,6 +18,7 @@
 import { create } from 'zustand';
 import { RunStatusCode, type RunStatus } from '@zercade-dev/narn-shared';
 import { isChatRun, isFinishedRunStatus, isRunActive, isWaitingForQuota } from '../lib/run-kind.js';
+import { wasLeft } from './open-project.js';
 import { useProjectStore } from './project-store.js';
 import { useRunStore, type RunProgressEvent } from './run-store.js';
 import { useStringStore } from './string-store.js';
@@ -26,6 +33,8 @@ const MAX_PAUSE_MS = 10_000;
 const LATE_RESULT_MS = 1500;
 /** What failed, or was not found, is tried again after this long. */
 const RETRY_MS = 10_000;
+/** What others save shows up after this long. */
+const LOOK_EVERY_MS = 15_000;
 
 const NO_RUNS: ReadonlySet<string> = new Set();
 
@@ -60,12 +69,15 @@ function openProjectId(): string | null {
   return loadedProjectId === useProjectStore.getState().activeProjectId ? loadedProjectId : null;
 }
 
-/** Start following the runs of the open project. Returns the function that stops it. */
+/** Start keeping the rows of the open project up to date. Returns the function that stops it. */
 export function startLiveEntries(): () => void {
   let open: Following | null = null;
+  /** The looks at the open project, and whether its run list is on its way for one. */
+  let looks: { readonly projectId: string; busy: boolean } | null = null;
   let lastRuns: unknown;
   let nextTimer: ReturnType<typeof setTimeout> | undefined;
   let lateTimer: ReturnType<typeof setTimeout> | undefined;
+  let lookTimer: ReturnType<typeof setTimeout> | undefined;
 
   const updateFillingRuns = (): void => {
     const runIds = new Set(open ? [...open.going, ...open.stopped] : NO_RUNS);
@@ -112,9 +124,9 @@ export function startLiveEntries(): () => void {
     } else if (!failed) {
       // Another load was faster, and it may still be on its way.
       mine.wanted ??= 'changes';
-    } else if (mine === open) {
-      // Once the runs are over, nothing else asks for it again.
-      askLater(wanted, RETRY_MS);
+    } else if (mine === open && wanted === 'all') {
+      // The next look asks for the changes again, but nothing else for all rows.
+      askLater('all', RETRY_MS);
     }
     void next();
   };
@@ -127,6 +139,52 @@ export function startLiveEntries(): () => void {
   const askLater = (what: Wanted, ms: number): void => {
     clearTimeout(lateTimer);
     lateTimer = setTimeout(() => ask(what), ms);
+  };
+
+  const lookAtProjects = (hasChanged?: boolean): void => {
+    // A hidden tab looks once it is visible again.
+    if (document.visibilityState === 'hidden') return;
+    void useProjectStore.getState().refreshProjects(hasChanged);
+  };
+
+  /**
+   * One look at what others have saved. An edit by hand is in no run, and
+   * collaborators don't see the runs of others, so the rows are asked for
+   * whatever the run list says.
+   */
+  const look = async (): Promise<void> => {
+    clearTimeout(lookTimer);
+    const mine = looks;
+    if (!mine || mine.busy || document.visibilityState === 'hidden') return;
+    const { pollingProjectId, fetchRuns } = useRunStore.getState();
+    // The poll brings the list by itself.
+    if (pollingProjectId !== mine.projectId) {
+      mine.busy = true;
+      await fetchRuns(mine.projectId);
+      mine.busy = false;
+      if (mine !== looks) return;
+    }
+    // While a run is active, every list asks for the rows. One request is enough.
+    if (open && !open.runActive && !open.busy && !open.wanted) ask('changes');
+    lookTimer = setTimeout(() => void look(), LOOK_EVERY_MS);
+  };
+
+  const onProject = (): void => {
+    const projectId = useProjectStore.getState().activeProjectId;
+    if (projectId === (looks?.projectId ?? null)) return;
+    looks = projectId === null ? null : { projectId, busy: false };
+    clearTimeout(lookTimer);
+    lookTimer = setTimeout(() => void look(), LOOK_EVERY_MS);
+  };
+
+  /**
+   * Otherwise the next project would show the rows of this one, and save what is done
+   * to them, until its own are loaded, or for good when that fails.
+   */
+  const onLeave = (): void => {
+    const { loadedProjectId } = useStringStore.getState();
+    if (loadedProjectId === null || !wasLeft(loadedProjectId)) return;
+    useStringStore.setState({ entries: [], loadedProjectId: null });
   };
 
   const onOpen = (): void => {
@@ -168,15 +226,22 @@ export function startLiveEntries(): () => void {
     // and one that is tried again keeps its id.
     const changed = over.filter((r) => {
       const was = before?.get(r.runId);
-      return r.status !== was?.status || r.completed !== was.completed || r.failed !== was.failed;
+      return (
+        r.status !== was?.status ||
+        r.completed !== was.completed ||
+        r.failed !== was.failed ||
+        r.reverted !== was.reverted
+      );
     });
+    // An agent's run looks finished from the start and grows with every save.
+    const stopped = changed.filter((r) => r.kind !== 'agent' && !r.reverted);
     mine.ended = new Map(over.map((r) => [r.runId, r]));
     mine.runActive = over.length < writing.length;
     mine.going = writing
       .filter((r) => !isFinishedRunStatus(r.status) && !isWaitingForQuota(r))
       .map((r) => r.runId);
     if (before !== null) {
-      for (const { runId, status } of changed) {
+      for (const { runId, status } of stopped) {
         // A paused one may turn out to wait for quota: the list says so later.
         if (status === RunStatusCode.Completed || status === RunStatusCode.Paused) {
           mine.stopped.add(runId);
@@ -186,6 +251,8 @@ export function startLiveEntries(): () => void {
       }
     }
     updateFillingRuns();
+    // On the first look, it may have been at work before the rows were asked for.
+    if (changed.some((r) => r.kind === 'agent')) lookAtProjects(true);
     if (mine.runActive || before === null) {
       // The first look also catches what was stored while the rows were loading.
       if (writing.length > 0) ask('changes');
@@ -193,8 +260,9 @@ export function startLiveEntries(): () => void {
     }
     if (changed.length === 0) return;
     const paused = RunStatusCode.Paused;
-    if (changed.every((r) => r.status === paused && before.get(r.runId)?.status === paused)) {
-      // The texts that were on their way when it was paused are still stored.
+    if (stopped.every((r) => r.status === paused && before.get(r.runId)?.status === paused)) {
+      // An agent saved something, a run was undone, or the texts that were on
+      // their way when a run was paused are stored now.
       ask('changes');
     } else {
       ask('all');
@@ -205,22 +273,34 @@ export function startLiveEntries(): () => void {
   const onVisibility = (): void => {
     if (open?.runActive) ask('changes');
     else void next();
+    onFocus();
+  };
+  const onFocus = (): void => {
+    lookAtProjects();
+    void look();
   };
 
   const unsubscribe = [
+    useProjectStore.subscribe(onLeave),
+    useProjectStore.subscribe(onProject),
     useStringStore.subscribe(onOpen),
     useProjectStore.subscribe(onOpen),
     useRunStore.subscribe(onRuns),
   ];
   document.addEventListener('visibilitychange', onVisibility);
+  globalThis.addEventListener('focus', onFocus);
+  onProject();
   onOpen();
 
   return () => {
     for (const off of unsubscribe) off();
     document.removeEventListener('visibilitychange', onVisibility);
+    globalThis.removeEventListener('focus', onFocus);
     clearTimeout(nextTimer);
     clearTimeout(lateTimer);
+    clearTimeout(lookTimer);
     open = null;
+    looks = null;
     updateFillingRuns();
   };
 }
@@ -233,7 +313,7 @@ const lookedFor = new Set<string>();
  */
 export function followUnlistedRun({ runId, projectId }: RunProgressEvent): void {
   const { runs, fetchRuns } = useRunStore.getState();
-  if (projectId !== openProjectId() || lookedFor.has(runId)) return;
+  if (projectId !== useProjectStore.getState().activeProjectId || lookedFor.has(runId)) return;
   if (runs.some((r) => r.runId === runId)) return;
   lookedFor.add(runId);
   setTimeout(() => lookedFor.delete(runId), RETRY_MS);

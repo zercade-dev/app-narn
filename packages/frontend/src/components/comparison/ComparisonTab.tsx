@@ -15,10 +15,12 @@ import {
   type BatchGroupingDimension,
   type StringEntry,
   type TagNode,
+  type TranslationRecord,
 } from '@zercade-dev/narn-shared';
 import { apiRequest, ApiError } from '../../hooks/use-api.js';
 import { useNoRouteDialog } from '../../hooks/use-no-route-dialog.js';
 import { usePageRows } from '../../hooks/use-page-rows.js';
+import { noteSent, saveOnItsWay, translationKey } from '../../lib/sent-texts.js';
 import { usePersistentState } from '../../hooks/use-persistent-state.js';
 import { useStartedRun } from '../../hooks/use-started-run.js';
 import {
@@ -56,6 +58,7 @@ import {
   withParsed,
 } from './comparison-tab-types.js';
 import { errorMessage } from '@/lib/utils';
+import { scoped } from '../../lib/shared-project.js';
 
 /** Stands in for the store's rows while they still belong to another project. */
 const NO_ENTRIES: StringEntry[] = [];
@@ -79,12 +82,14 @@ export function ComparisonTab({
   // Reference columns stay choosable across every active language (read-any);
   // only the write-target select is scoped.
   const access = useProjectStore((s) => accessFor(s, projectId));
+  const isCollaborator = access.role === 'collaborator';
   const loadedProjectId = useStringStore((s) => s.loadedProjectId);
   const entries = useStringStore((s) => (s.loadedProjectId === projectId ? s.entries : NO_ENTRIES));
   const updateEntry = useStringStore((s) => s.updateEntry);
   const bulkUpdate = useStringStore((s) => s.bulkUpdate);
   const fetchEntries = useStringStore((s) => s.fetchEntries);
   const fetchEntry = useStringStore((s) => s.fetchEntry);
+  const refreshChangedEntries = useStringStore((s) => s.refreshChangedEntries);
   const fetchError = useStringStore((s) => s.error);
   // Shared with the multi-language text tab so the display sort is consistent
   // across both. 'custom' applies the Source-review similarity pre-sort.
@@ -269,7 +274,7 @@ export function ComparisonTab({
   );
 
   const [selectedLanguage, setSelectedLanguage] = useState<string>(() => {
-    const saved = localStorage.getItem(COMPARE_LANG_KEY) ?? '';
+    const saved = localStorage.getItem(scoped(COMPARE_LANG_KEY)) ?? '';
     if (saved && targetCandidates.includes(saved)) return saved;
     return targetCandidates[0] ?? '';
   });
@@ -284,7 +289,7 @@ export function ComparisonTab({
 
   // Persist the language choice.
   useEffect(() => {
-    if (selectedLanguage) localStorage.setItem(COMPARE_LANG_KEY, selectedLanguage);
+    if (selectedLanguage) localStorage.setItem(scoped(COMPARE_LANG_KEY), selectedLanguage);
   }, [selectedLanguage]);
 
   const targetLang = selectedLanguage;
@@ -297,7 +302,7 @@ export function ComparisonTab({
   );
 
   const [referenceLanguage, setReferenceLanguage] = useState<string>(() => {
-    const saved = localStorage.getItem(COMPARE_REF_LANG_KEY) ?? '';
+    const saved = localStorage.getItem(scoped(COMPARE_REF_LANG_KEY)) ?? '';
     if (
       saved &&
       saved !== sourceLanguage &&
@@ -324,7 +329,7 @@ export function ComparisonTab({
   // the reference collides with a freshly-defaulted target — does not wipe the
   // user's saved choice from storage.
   useEffect(() => {
-    if (referenceLanguage) localStorage.setItem(COMPARE_REF_LANG_KEY, referenceLanguage);
+    if (referenceLanguage) localStorage.setItem(scoped(COMPARE_REF_LANG_KEY), referenceLanguage);
   }, [referenceLanguage]);
 
   const rows = useMemo(() => {
@@ -482,9 +487,12 @@ export function ComparisonTab({
     runIdFilter,
     pageSize,
   ]);
+  // The row whose editor is open.
+  const [editedId, setEditedId] = useState<string | null>(null);
   const { pageEntries, page, totalPages, setPage } = usePageRows({
     all: entries,
     matching: rows,
+    editedId,
     orderMode,
     viewKey,
     pageSize,
@@ -626,24 +634,40 @@ export function ComparisonTab({
   });
   const findEntry = useCallback((id: string) => entriesRef.current.find((e) => e.id === id), []);
 
+  const saveRecord = useCallback(
+    (
+      entryId: string,
+      language: string,
+      content: Omit<TranslationRecord, 'timestamp'>,
+      { isTyped = false } = {},
+    ) => {
+      const record = { ...content, timestamp: Date.now() };
+      const stored = findEntry(entryId)?.translations[language];
+      const save = updateEntry(projectId, entryId, { translations: { [language]: record } });
+      noteSent(translationKey(projectId, entryId, language), { record, stored, save, isTyped });
+      return save;
+    },
+    [projectId, updateEntry, findEntry],
+  );
+
   const handleSaveTranslation = useCallback(
     async (entryId: string, language: string, text: string): Promise<void> => {
       // The text shown before this edit; restoring it is the Undo action below.
       const prior = findEntry(entryId)?.translations[language];
       const priorText = prior?.text ?? '';
       try {
-        await updateEntry(projectId, entryId, {
-          translations: {
-            [language]: {
-              text,
-              status: text ? 'translated' : 'pending',
-              moduleId: 'manual',
-              timestamp: Date.now(),
-              needsReview: Boolean(text),
-              ...(prior?.reviewSource ? { reviewSource: prior.reviewSource } : {}),
-            },
+        await saveRecord(
+          entryId,
+          language,
+          {
+            text,
+            status: text ? 'translated' : 'pending',
+            moduleId: 'manual',
+            needsReview: Boolean(text),
+            ...(prior?.reviewSource ? { reviewSource: prior.reviewSource } : {}),
           },
-        });
+          { isTyped: text !== '' },
+        );
         // Offer to undo back to the prior record. Only when text actually
         // changed and there was a non-empty prior value to restore. Restores
         // the full prior record (status/needsReview/moduleId) — not just text —
@@ -653,9 +677,7 @@ export function ComparisonTab({
             action: {
               label: t('compare.undo'),
               onClick: () => {
-                void updateEntry(projectId, entryId, {
-                  translations: { [language]: { ...prior, timestamp: Date.now() } },
-                }).catch((err: unknown) => {
+                saveRecord(entryId, language, prior).catch((err: unknown) => {
                   toast.error(errorMessage(err, 'Failed to undo'));
                 });
               },
@@ -666,7 +688,7 @@ export function ComparisonTab({
         toast.error(errorMessage(err, 'Failed to save translation'));
       }
     },
-    [projectId, updateEntry, findEntry, t],
+    [saveRecord, findEntry, t],
   );
 
   const handleRestoreVersion = useCallback(
@@ -676,17 +698,12 @@ export function ComparisonTab({
         undoTarget.language
       ];
       try {
-        await updateEntry(projectId, undoTarget.entryId, {
-          translations: {
-            [undoTarget.language]: {
-              text: version.text,
-              status: 'translated',
-              moduleId: 'manual',
-              timestamp: Date.now(),
-              needsReview: true,
-              ...(prior?.reviewSource ? { reviewSource: prior.reviewSource } : {}),
-            },
-          },
+        await saveRecord(undoTarget.entryId, undoTarget.language, {
+          text: version.text,
+          status: 'translated',
+          moduleId: 'manual',
+          needsReview: true,
+          ...(prior?.reviewSource ? { reviewSource: prior.reviewSource } : {}),
         });
         toast.success(t('compare.undoRestored'));
       } catch (err) {
@@ -694,7 +711,7 @@ export function ComparisonTab({
         throw err;
       }
     },
-    [projectId, undoTarget, updateEntry, entries, t],
+    [undoTarget, saveRecord, entries, t],
   );
 
   const handleRetranslate = useCallback(
@@ -747,27 +764,50 @@ export function ComparisonTab({
     [projectId, fetchRuns, handleNoRoute],
   );
 
+  // Marks the texts these rows show as reviewed, and says how many. The server leaves
+  // out one that was replaced since: nobody has read the new one.
+  const markReviewed = useCallback(
+    async (shown: StringEntry[], language: string): Promise<number> => {
+      const timestamps: Record<string, number> = {};
+      await Promise.all(
+        shown.map(async (entry) => {
+          const save = saveOnItsWay(translationKey(projectId, entry.id, language));
+          // A text that was just typed counts once it is saved. If that fails, the row
+          // shows the old one again, which is not what was meant.
+          const record = save ? await save : entry.translations[language];
+          if (record?.text) timestamps[entry.id] = record.timestamp;
+        }),
+      );
+      const ids = Object.keys(timestamps);
+      if (ids.length === 0) return 0;
+      const marked = await bulkUpdate(
+        projectId,
+        ids,
+        { translations: { [language]: { status: 'reviewed', needsReview: false } } },
+        { timestamps },
+      );
+      const skipped = ids.length - marked;
+      if (skipped > 0) {
+        toast.warning(t('review:approveSkipped', { count: skipped }));
+        // The new texts come by themselves, too, only later.
+        await refreshChangedEntries(projectId).catch(() => {});
+      }
+      return marked;
+    },
+    [projectId, refreshChangedEntries, bulkUpdate, t],
+  );
+
   const handleMarkReviewed = useCallback(
     async (entryId: string, language: string): Promise<void> => {
       const entry = findEntry(entryId);
-      if (!entry) return;
-      const rec = entry.translations[language];
-      if (!rec) return;
+      if (!entry?.translations[language]) return;
       try {
-        await updateEntry(projectId, entryId, {
-          translations: {
-            [language]: {
-              ...rec,
-              status: 'reviewed',
-              needsReview: false,
-            },
-          },
-        });
+        await markReviewed([entry], language);
       } catch (err) {
         toast.error(errorMessage(err, 'Failed to mark as reviewed'));
       }
     },
-    [projectId, updateEntry, findEntry],
+    [findEntry, markReviewed],
   );
 
   const handleSaveContext = useCallback(
@@ -775,10 +815,10 @@ export function ComparisonTab({
       try {
         await updateEntry(projectId, entryId, { context: value });
       } catch (err) {
-        toast.error(errorMessage(err, 'Failed to save context'));
+        toast.error(errorMessage(err, t('contextMenu.updateFailed'), t));
       }
     },
-    [projectId, updateEntry],
+    [projectId, updateEntry, t],
   );
 
   const handleSaveTone = useCallback(
@@ -787,10 +827,10 @@ export function ComparisonTab({
       try {
         await updateEntry(projectId, entryId, { metadata: { ...entry?.metadata, tone: value } });
       } catch (err) {
-        toast.error(errorMessage(err, 'Failed to save tone'));
+        toast.error(errorMessage(err, t('contextMenu.updateFailed'), t));
       }
     },
-    [projectId, updateEntry, findEntry],
+    [projectId, updateEntry, findEntry, t],
   );
 
   const handleToggleIgnored = useCallback(
@@ -799,10 +839,10 @@ export function ComparisonTab({
       try {
         await updateEntry(projectId, entryId, { ignored: !entry?.ignored });
       } catch (err) {
-        toast.error(errorMessage(err, 'Failed to update entry'));
+        toast.error(errorMessage(err, t('contextMenu.updateFailed'), t));
       }
     },
-    [projectId, updateEntry, findEntry],
+    [projectId, updateEntry, findEntry, t],
   );
 
   const openUndo = useCallback(
@@ -832,25 +872,21 @@ export function ComparisonTab({
 
   const handleMarkAllReviewed = useCallback(async (): Promise<void> => {
     if (!targetLang) return;
-    const ids = rows
-      .filter((e) => e.translations[targetLang]?.status === 'translated')
-      .map((e) => e.id);
-    if (ids.length === 0) {
+    const shown = rows.filter((e) => e.translations[targetLang]?.status === 'translated');
+    if (shown.length === 0) {
       toast.error(t('compare.markAllReviewedNone'));
       return;
     }
     setIsMarkingAllReviewed(true);
     try {
-      await bulkUpdate(projectId, ids, {
-        translations: { [targetLang]: { status: 'reviewed', needsReview: false } },
-      });
-      toast.success(t('compare.markAllReviewedDone', { count: ids.length }));
+      const count = await markReviewed(shown, targetLang);
+      if (count > 0) toast.success(t('compare.markAllReviewedDone', { count }));
     } catch (err) {
       toast.error(errorMessage(err, 'Failed to mark translations as reviewed'));
     } finally {
       setIsMarkingAllReviewed(false);
     }
-  }, [projectId, targetLang, rows, bulkUpdate, t]);
+  }, [targetLang, rows, markReviewed, t]);
 
   const openTranslateDialog = useCallback(async (): Promise<void> => {
     if (!targetLang) return;
@@ -1018,7 +1054,7 @@ export function ComparisonTab({
   return (
     <div className="flex flex-col h-full overflow-hidden" data-testid="comparison-tab">
       {noRouteDialog}
-      {access.role === 'collaborator' && (
+      {isCollaborator && (
         <div
           className="px-3 py-1.5 text-xs text-muted-foreground border-b border-border shrink-0"
           data-testid="comparison-collab-hint"
@@ -1075,6 +1111,7 @@ export function ComparisonTab({
       />
 
       <ComparisonGrid
+        isCollaborator={isCollaborator}
         colTemplate={colTemplate}
         gridMinWidth={gridMinWidth}
         sourceLanguage={sourceLanguage}
@@ -1091,6 +1128,7 @@ export function ComparisonTab({
         onToggleSelected={toggleSelected}
         getNodes={getNodes}
         onSaveTranslation={handleSaveTranslation}
+        onEdit={setEditedId}
         onRetranslate={handleRetranslate}
         onMarkReviewed={handleMarkReviewed}
         onSaveContext={handleSaveContext}

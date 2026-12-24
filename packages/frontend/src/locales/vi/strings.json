@@ -87,6 +87,7 @@
     "addContext": "+ Bối cảnh",
     "editContext": "Sửa bối cảnh cho người dịch",
     "contextPlaceholder": "Thêm bối cảnh cho người dịch (Enter để lưu, Shift+Enter để xuống dòng, Esc để hủy)…",
+    "contextLabel": "Bối cảnh:",
     "addTone": "+ Sắc thái",
     "editTone": "Sửa sắc thái",
     "tonePlaceholder": "Thêm sắc thái (Enter để lưu, Shift+Enter để xuống dòng, Esc để hủy)…",
@@ -199,7 +200,8 @@
     "ignoreAction": "Bỏ qua mục",
     "unignoreAction": "Ngừng bỏ qua mục",
     "new": "Mới",
-    "newTooltip": "Được thêm bởi lần nhập CSV gần nhất — bỏ đi bằng “Xóa cờ mới”"
+    "newTooltip": "Được thêm bởi lần nhập CSV gần nhất — bỏ đi bằng “Xóa cờ mới”",
+    "newTooltipShort": "Được thêm bởi lần nhập CSV gần nhất"
   },
   "bulk": {
     "rowsSelected_other": "Đã chọn {{count}} hàng",
@@ -247,6 +249,7 @@
     "presortFailed": "Không sắp xếp được các mục"
   },
   "contextMenu": {
+    "categories": "Danh mục",
     "editCategories": "Sửa danh mục",
     "editCategoriesDescription": "Thêm hoặc gỡ danh mục cho mục này.",
     "noCategories": "Chưa có danh mục nào.",
@@ -262,7 +265,8 @@
     "saving": "Đang lưu…",
     "clearNeedsReview": "Xóa cờ “cần duyệt”",
     "clearReviewed": "Xóa trạng thái “đã duyệt”",
-    "updateFailed": "Không cập nhật được mục này"
+    "updateFailed": "Không cập nhật được mục này",
+    "changedMeanwhile": "Bản dịch đã thay đổi trong lúc đó nên được giữ nguyên."
   },
   "editor": {
     "sourceReadOnly": "Văn bản nguồn (chỉ đọc)",
@@ -401,8 +405,8 @@
     "resumeWithDescriptionProvider": "Chọn một mô-đun để dịch các cặp còn lại của lần chạy này, thay vì chờ NARN Freeway thử lại.",
     "resumeWithModulePlaceholder": "Chọn một mô-đun",
     "resumeWithNoModules": "Không có mô-đun nào khả dụng để tiếp tục.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Hủy",
+    "resumeWithConfirm": "Tiếp tục",
     "resumeWithStarted": "Đang tiếp tục với mô-đun đã chọn.",
     "startNow": "Chạy ngay",
     "moveUp": "Đưa lên trong hàng đợi",
@@ -487,7 +491,14 @@
     "retryFailed_other": "Thử lại {{count}} mục lỗi",
     "retryStarted": "Đang thử lại các mục lỗi",
     "revert": "Hoàn nguyên",
+    "revertTitle": "Hoàn nguyên lần chạy này?",
+    "revertBody": "Mọi văn bản của lần chạy này sẽ trở lại như trước khi chạy, kể cả những văn bản sau đó đã có người sửa hoặc chấp thuận. Chỉ những gì tác tử lưu sau lần chạy này mới được giữ lại.",
+    "revertAgentBody": "Mọi văn bản mà “{{name}}” đã lưu trong lần chạy này sẽ trở lại như trước đó. Những văn bản đã có người sửa hoặc chấp thuận sau lần chạy thì vẫn giữ nguyên.",
+    "revertConfirm": "Hoàn nguyên",
+    "reverting": "Đang hoàn nguyên…",
     "revertSuccess_other": "Đã hoàn nguyên {{count}} bản dịch",
+    "revertPartly_other": "Đã hoàn nguyên {{reverted}} trên {{total}} văn bản, phần còn lại đã được sửa hoặc chấp thuận sau lần chạy",
+    "revertNothing": "Không có văn bản nào được hoàn nguyên. Mọi văn bản của lần chạy này đều đã được sửa hoặc chấp thuận sau khi chạy.",
     "revertedBadge": "Đã hoàn nguyên",
     "detailsShow": "Xem chi tiết",
     "sourceReviewDetailsShow": "Xem lượt rà soát nguồn",
@@ -509,6 +520,7 @@
     "perMillionNote": "Chi phí được ước tính từ giá mỗi 1 triệu token của từng mô hình.",
     "detailsTitle": "Chi tiết lần chạy",
     "detailsDescription": "Lần chạy này đã dịch gì, đã thử lại bao nhiêu, và dùng hết bao nhiêu ký tự (kể cả các lần thử lại).",
+    "agentDetailsDescription": "Những văn bản mà tác tử đã lưu bằng khóa API NARN “{{name}}”.",
     "detailsLoading": "Đang tải chi tiết lần chạy…",
     "detailsEmpty": "Lần chạy này không ghi lại chi tiết nào.",
     "detailsNoEntries": "Lần chạy này không dịch mục nào.",

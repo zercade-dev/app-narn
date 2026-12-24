@@ -4,6 +4,7 @@ import { useRunStore } from '../../stores/run-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
+import { canReviewRun, canWriteAll } from '../../lib/collab-locks.js';
 import { visibleTabs, firstVisibleTab, navigateOrOffer } from '../../lib/mode-gating.js';
 import { useUiMode } from '../../hooks/use-ui-mode.js';
 import { useNicknameLabels } from '../../hooks/use-nickname-labels.js';
@@ -36,6 +37,7 @@ import { RunStatusBadge } from './RunStatusBadge.js';
 import { ProviderFailureNotices } from './ProviderFailureNotices.js';
 import { ProviderSlowdownNotice, hasRunNotices } from './ProviderSlowdownNotice.js';
 import { BelowTargetNotice } from './BelowTargetNotice.js';
+import { RevertRunSheet } from './RevertRunSheet.js';
 import { RunProgressBar } from '../ui/run-progress-bar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Button } from '../ui/button';
@@ -497,12 +499,14 @@ function RunDetailsContent({
         </div>
       )}
 
-      <p
-        className="text-[10px] leading-relaxed text-muted-foreground"
-        data-testid="run-details-char-note"
-      >
-        {t('runs.detailsCharNote')}
-      </p>
+      {!!usage?.length && (
+        <p
+          className="text-[10px] leading-relaxed text-muted-foreground"
+          data-testid="run-details-char-note"
+        >
+          {t('runs.detailsCharNote')}
+        </p>
+      )}
     </div>
   );
 }
@@ -636,15 +640,16 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   }, [closeResumeWithDialog, projectId, resumeRunWith, resumeWithModuleId, resumeWithRunId, t]);
 
   // Per-run detail (translated entries, retries, character totals): lazily
-  // fetched on first open of the run's details dialog, then cached.
+  // fetched on first open of the run's details dialog, then cached. An agent's
+  // run looks finished but can still grow, so its details are fetched every time.
   const [detailsRunId, setDetailsRunId] = useState<string | null>(null);
   const [detailsByRun, setDetailsByRun] = useState<Record<string, RunDetails | null>>({});
   const [loadingDetailsRunId, setLoadingDetailsRunId] = useState<string | null>(null);
 
   const openRunDetails = useCallback(
-    (runId: string) => {
+    ({ runId, kind }: RunStatus) => {
       setDetailsRunId(runId);
-      if (runId in detailsByRun) return;
+      if (runId in detailsByRun && kind !== 'agent') return;
       setLoadingDetailsRunId(runId);
       fetchRunDetails(projectId, runId)
         .then((details) => setDetailsByRun((prev) => ({ ...prev, [runId]: details })))
@@ -655,6 +660,9 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   );
 
   const detailsRun = detailsRunId !== null ? runs.find((r) => r.runId === detailsRunId) : undefined;
+
+  const [revertRunId, setRevertRunId] = useState<string | null>(null);
+  const runToRevert = revertRunId !== null ? runs.find((r) => r.runId === revertRunId) : undefined;
 
   const reviewRun = reviewRunId !== null ? runs.find((r) => r.runId === reviewRunId) : undefined;
 
@@ -1017,18 +1025,33 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                     // both record a `request` scope the judge engine can review.
                     // Retry-failed stays translation-only — relink has no
                     // retry-failed route.
+                    //
+                    // The server refuses whatever writes a language the caller
+                    // may not write any more, so that isn't offered either.
+                    const canGoOn = canWriteAll(access, run.request?.targetLanguages ?? []);
+                    const canTryAgain =
+                      isTerminal &&
+                      run.failed > 0 &&
+                      canWriteAll(
+                        access,
+                        run.errors.flatMap((error) => error.targetLang ?? []),
+                      );
                     const canShowDetails = hasRunDetails(run) && isTerminal;
-                    const canRetry = isTranslation && isTerminal && run.failed > 0;
-                    const canRetryJudge = isJudge && isTerminal && run.failed > 0;
+                    const canRetry = isTranslation && canTryAgain;
+                    const canRetryJudge = isJudge && canTryAgain;
                     const canAiReview =
-                      hasRunDetails(run) && run.status === RunStatusCode.Completed;
+                      hasRunDetails(run) &&
+                      run.status === RunStatusCode.Completed &&
+                      canReviewRun(access, run);
                     // Revert restores this run's captured pre-run translation
                     // values. Hidden where the server would refuse it, by the
                     // same rule.
                     const canRevert =
                       hasRunDetails(run) &&
+                      canGoOn &&
                       run.status === RunStatusCode.Completed &&
                       !run.reverted &&
+                      !run.waitsForOthers &&
                       !laterRunToRevertFirst(run, runs);
 
                     return (
@@ -1192,7 +1215,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                             {canShowDetails && (
                               <button
                                 type="button"
-                                onClick={() => openRunDetails(run.runId)}
+                                onClick={() => openRunDetails(run)}
                                 className="mt-1 flex items-center gap-0.5 text-xs font-medium text-status-info hover:underline"
                                 data-testid={`run-details-toggle-${run.runId}`}
                               >
@@ -1213,6 +1236,14 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                 ? t(chatTypeKey(chatData?.chatKind))
                                 : t(RUN_TYPE_KEY[runTypeLabel(run.kind)])}
                             </Badge>
+                            {run.agentSummary && (
+                              <p
+                                className="mt-1 max-w-48 text-xs break-words whitespace-normal text-muted-foreground"
+                                data-testid={`run-agent-${run.runId}`}
+                              >
+                                {run.agentSummary.keyName}
+                              </p>
+                            )}
                           </TableCell>
                           <TableCell
                             className="text-sm"
@@ -1272,7 +1303,8 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-1">
-                              {isQueued && (
+                              {/* The server lets only the owner change the order of the queue. */}
+                              {isQueued && access.role !== 'collaborator' && (
                                 <>
                                   <Button
                                     variant="ghost"
@@ -1296,20 +1328,22 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                   >
                                     <ArrowDown className="size-4" />
                                   </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() =>
-                                      resumeRun(projectId, run.runId).catch((err: unknown) =>
-                                        toast.error((err as Error).message),
-                                      )
-                                    }
-                                    data-testid={`run-start-now-${run.runId}`}
-                                  >
-                                    <Play className="size-4 mr-1" />
-                                    {t('runs.startNow')}
-                                  </Button>
                                 </>
+                              )}
+                              {isQueued && canGoOn && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() =>
+                                    resumeRun(projectId, run.runId).catch((err: unknown) =>
+                                      toast.error((err as Error).message),
+                                    )
+                                  }
+                                  data-testid={`run-start-now-${run.runId}`}
+                                >
+                                  <Play className="size-4 mr-1" />
+                                  {t('runs.startNow')}
+                                </Button>
                               )}
                               {run.status === RunStatusCode.Running && (
                                 <Button
@@ -1326,7 +1360,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                   {t('runs.pause')}
                                 </Button>
                               )}
-                              {isPaused && !isBelowTarget && (
+                              {isPaused && canGoOn && !isBelowTarget && (
                                 <Button
                                   variant="outline"
                                   size="sm"
@@ -1347,7 +1381,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                     : t('runs.resume')}
                                 </Button>
                               )}
-                              {isWaitingForQuota && !isBelowTarget && (
+                              {isWaitingForQuota && canGoOn && !isBelowTarget && (
                                 <Button
                                   variant="outline"
                                   size="sm"
@@ -1405,13 +1439,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() =>
-                                    revertRun(projectId, run.runId).then(
-                                      ({ reverted }) =>
-                                        toast.success(t('runs.revertSuccess', { count: reverted })),
-                                      (err: unknown) => toast.error((err as Error).message),
-                                    )
-                                  }
+                                  onClick={() => setRevertRunId(run.runId)}
                                   data-testid={`run-revert-${run.runId}`}
                                 >
                                   <RotateCcw className="size-4 mr-1" />
@@ -1457,7 +1485,11 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                             >
                               <BelowTargetNotice
                                 run={run}
-                                onAccept={() => acceptBelowTarget(projectId, run.runId)}
+                                onAccept={
+                                  canGoOn
+                                    ? () => acceptBelowTarget(projectId, run.runId)
+                                    : undefined
+                                }
                               />
                             </TableCell>
                           </TableRow>
@@ -1498,7 +1530,11 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                     </span>
                   )}
                 </DialogTitle>
-                <DialogDescription>{t('runs.detailsDescription')}</DialogDescription>
+                <DialogDescription>
+                  {detailsRun?.agentSummary
+                    ? t('runs.agentDetailsDescription', { name: detailsRun.agentSummary.keyName })
+                    : t('runs.detailsDescription')}
+                </DialogDescription>
               </DialogHeader>
               <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
                 {detailsRun && (
@@ -1512,6 +1548,14 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
               </div>
             </DialogContent>
           </Dialog>
+
+          {runToRevert && (
+            <RevertRunSheet
+              run={runToRevert}
+              onRevert={() => revertRun(projectId, runToRevert.runId)}
+              onClose={() => setRevertRunId(null)}
+            />
+          )}
 
           <AiReviewDialog
             key={reviewRunId ?? 'closed'}

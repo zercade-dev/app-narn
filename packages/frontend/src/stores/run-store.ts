@@ -23,6 +23,7 @@ import {
 } from '../lib/run-kind.js';
 import { getErrorMessage } from '../lib/utils.js';
 import { wasLeft } from './open-project.js';
+import { useProjectStore } from './project-store.js';
 import { mutateThenRefresh, runAction } from './store-helpers.js';
 import { toast } from '../lib/toast.js';
 import i18n from '../i18n/index.js';
@@ -127,10 +128,11 @@ interface RunStore {
   /** Re-enqueues only the (entry, language) pairs that failed in the given run. */
   retryRun: (projectId: string, runId: string) => Promise<void>;
   /**
-   * Restores the pre-run translation values captured for a completed
-   * translation run's affected entries, then marks the run reverted. Throws on
-   * failure (already reverted, a newer completed run exists, nothing
-   * captured, …) so the caller can surface the server's message.
+   * Puts back the texts a completed run replaced, marks the run reverted and
+   * answers how many of its texts are back. What an agent run saved stays where
+   * somebody has changed or approved it since. Throws on failure (already
+   * reverted, a newer completed run exists, nothing left to put back, …) so the
+   * caller can surface the server's message.
    */
   revertRun: (projectId: string, runId: string) => Promise<{ reverted: number; total: number }>;
   /** Re-runs the judge on only the (entry, language) pairs that failed in a judge run. */
@@ -525,9 +527,12 @@ export const useRunStore = create<RunStore>((set, get) => {
         const projectSeen = lastRunsFetchProjectId === projectId;
         lastRunsFetchProjectId = projectId;
         set({ runs, loading: false, error: null });
-        notifyFailedRunTransitions(previousRuns, runs);
-        notifyNewProviderFailures(projectId, previousRuns, runs);
-        notifyNewSlowdowns(projectSeen, previousRuns, runs);
+        // An owner's list also holds the runs of others, who are told in their own tab.
+        const { selfUserId } = useProjectStore.getState();
+        const own = runs.filter((run) => !run.createdBy || run.createdBy === selfUserId);
+        notifyFailedRunTransitions(previousRuns, own);
+        notifyNewProviderFailures(projectId, previousRuns, own);
+        notifyNewSlowdowns(projectSeen, previousRuns, own);
 
         // Poll while any run is in pending or running state.
         // Queued runs count as active: they will transition to running without

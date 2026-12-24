@@ -89,7 +89,8 @@ export function AllReviewItemsDialog({
           <Button
             size="sm"
             onClick={onApproveAll}
-            disabled={approvingAll || items.length === 0}
+            // The server approves no empty text.
+            disabled={approvingAll || !items.some((it) => it.record.text)}
             data-testid="review-approve-all"
           >
             {approvingAll ? (

@@ -3,6 +3,7 @@
   "subtitle": "Explora las categorías de tu proyecto, consulta sus entradas y edita las descripciones. Asigna categorías a las entradas desde la pestaña Traducciones.",
   "currentTitle": "Categorías actuales",
   "loading": "Cargando categorías…",
+  "loadFailed": "No se pudieron cargar las categorías.",
   "empty": "Aún no hay categorías. Genéralas con IA o asigna categorías a las entradas desde la pestaña Traducciones.",
   "countLabel_one": "{{count}} entrada",
   "countLabel_other": "{{count}} entradas",

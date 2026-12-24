@@ -70,6 +70,14 @@ export function MobileRunsList({ projectId }: Readonly<{ projectId: string }>) {
                 </span>
                 <RunStatusBadge status={run.status} />
               </div>
+              {run.agentSummary && (
+                <p
+                  className="text-xs break-words text-muted-foreground"
+                  data-testid={`mobile-run-agent-${run.runId}`}
+                >
+                  {run.agentSummary.keyName}
+                </p>
+              )}
               <div className="flex items-center justify-between gap-2">
                 {isChat ? (
                   // A chat session has no progress semantics (no total to

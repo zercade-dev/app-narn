@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { StringEntry } from '@zercade-dev/narn-shared';
 import { orderByReviewSort, type EntryFilters } from '../lib/filter-entries.js';
 import { isRunResult } from '../lib/run-results.js';
@@ -8,6 +8,8 @@ interface PageRowsOptions {
   readonly all: StringEntry[];
   /** Those the filters let through, in the order they are shown. */
   readonly matching: StringEntry[];
+  /** The one with an open editor: it stays on the page, whatever is stored for it. */
+  readonly editedId?: string | null;
   readonly orderMode: EntryFilters['orderMode'];
   /** Stands for what the reader chose to see: filters, languages, page size, project. */
   readonly viewKey: string;
@@ -26,19 +28,20 @@ const NO_ROWS: StringEntry[] = [];
 
 /** The page that began at `start` and showed `shown`, with the rows of now. */
 function cutPage(
-  { all, matching, orderMode, pageSize }: Omit<PageRowsOptions, 'viewKey'>,
+  { all, matching, editedId, orderMode, pageSize }: Omit<PageRowsOptions, 'viewKey'>,
   { start, shown }: Pick<Place, 'start' | 'shown'>,
 ) {
   const last = new Map(shown.map((e) => [e.id, e]));
   const matches = new Set(matching);
-  let rows = all.filter((e) => matches.has(e) || (last.has(e.id) && isRunResult(e)));
+  const mayStay = (e: StringEntry) => isRunResult(e) || e.id === editedId;
+  let rows = all.filter((e) => matches.has(e) || (last.has(e.id) && mayStay(e)));
   if (rows.length === matching.length) rows = matching;
   else if (orderMode === 'custom') rows = orderByReviewSort(rows);
 
   let kept = rows.filter((e) => last.has(e.id));
-  // None of them is as it was, and no run did it: the list was loaded again,
-  // perhaps in another order, so the page is cut at the same place.
-  if (!kept.some((e) => isRunResult(e) || last.get(e.id) === e)) kept = [];
+  // None of them is as it was, no run did it and none has an open editor: the list was
+  // loaded again, perhaps in another order, so the page is cut at the same place.
+  if (!kept.some((e) => mayStay(e) || last.get(e.id) === e)) kept = [];
   const lastStart = Math.floor(Math.max(0, rows.length - 1) / pageSize) * pageSize;
   const from = kept.length > 0 ? rows.indexOf(kept[0]) : Math.min(start, lastStart);
   const end = kept.length > 0 ? rows.indexOf(kept[kept.length - 1]) + 1 : from;
@@ -65,15 +68,15 @@ function cutPage(
  * the finished rows.
  */
 export function usePageRows(options: PageRowsOptions) {
-  const { all, matching, orderMode, viewKey, pageSize } = options;
+  const { all, matching, editedId, orderMode, viewKey, pageSize } = options;
   const [place, setPlace] = useState<Place>({ viewKey, orderMode, start: 0, shown: NO_ROWS });
   const sameView = place.viewKey === viewKey;
   const start = sameView ? place.start : 0;
   const shown = sameView && place.orderMode === orderMode ? place.shown : NO_ROWS;
 
   const cut = useMemo(
-    () => cutPage({ all, matching, orderMode, pageSize }, { start, shown }),
-    [all, matching, orderMode, pageSize, start, shown],
+    () => cutPage({ all, matching, editedId, orderMode, pageSize }, { start, shown }),
+    [all, matching, editedId, orderMode, pageSize, start, shown],
   );
   if (
     cut.start !== place.start ||
@@ -102,4 +105,17 @@ export function usePageRows(options: PageRowsOptions) {
   };
 
   return { pageEntries: cut.shown, page, totalPages, setPage, showRow };
+}
+
+/** For the editors in a row: `onEdit` gets its id while one is open, and null when it closes. */
+export function useEditedRow(
+  isOpen: boolean,
+  id: string,
+  onEdit?: (id: string | null) => void,
+): void {
+  useEffect(() => {
+    if (!isOpen || !onEdit) return;
+    onEdit(id);
+    return () => onEdit(null);
+  }, [isOpen, id, onEdit]);
 }

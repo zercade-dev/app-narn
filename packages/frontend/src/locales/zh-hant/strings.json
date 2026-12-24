@@ -87,6 +87,7 @@
     "addContext": "+ 情境",
     "editContext": "編輯譯者情境",
     "contextPlaceholder": "新增譯者情境（Enter 儲存，Shift+Enter 換行，Esc 取消）…",
+    "contextLabel": "情境：",
     "addTone": "+ 語氣",
     "editTone": "編輯語氣",
     "tonePlaceholder": "新增語氣（Enter 儲存，Shift+Enter 換行，Esc 取消）…",
@@ -199,7 +200,8 @@
     "ignoreAction": "忽略條目",
     "unignoreAction": "取消忽略條目",
     "new": "新",
-    "newTooltip": "由最近一次 CSV 匯入新增——可透過「清除新標記」清除"
+    "newTooltip": "由最近一次 CSV 匯入新增——可透過「清除新標記」清除",
+    "newTooltipShort": "由最近一次 CSV 匯入新增"
   },
   "bulk": {
     "rowsSelected_other": "已選取 {{count}} 列",
@@ -247,6 +249,7 @@
     "presortFailed": "無法排序條目"
   },
   "contextMenu": {
+    "categories": "類別",
     "editCategories": "編輯類別",
     "editCategoriesDescription": "為這個條目新增或移除類別。",
     "noCategories": "尚無類別。",
@@ -262,7 +265,8 @@
     "saving": "儲存中…",
     "clearNeedsReview": "清除「待審校」標記",
     "clearReviewed": "清除「已審校」狀態",
-    "updateFailed": "無法更新這個條目"
+    "updateFailed": "無法更新這個條目",
+    "changedMeanwhile": "譯文在此期間已被變更，因此未作更動。"
   },
   "editor": {
     "sourceReadOnly": "原文（唯讀）",
@@ -401,8 +405,8 @@
     "resumeWithDescriptionProvider": "選擇要用來翻譯本次執行剩餘配對的模組，而不必等待 NARN Freeway 重試。",
     "resumeWithModulePlaceholder": "選擇模組",
     "resumeWithNoModules": "沒有可用於繼續的模組。",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "取消",
+    "resumeWithConfirm": "繼續",
     "resumeWithStarted": "已使用所選模組繼續。",
     "startNow": "立即開始",
     "moveUp": "在佇列中上移",
@@ -487,7 +491,14 @@
     "retryFailed_other": "重試 {{count}} 個失敗項",
     "retryStarted": "正在重試失敗的條目",
     "revert": "回溯",
+    "revertTitle": "要回溯這次執行嗎？",
+    "revertBody": "這次執行的所有譯文都會回到執行前的狀態，即使執行後有人變更或核准過也一樣。只有 AI 代理在執行後儲存的內容會保留。",
+    "revertAgentBody": "「{{name}}」在這次執行中儲存的所有譯文都會回到儲存前的狀態。儲存後有人變更或核准過的譯文則維持不變。",
+    "revertConfirm": "回溯",
+    "reverting": "回溯中…",
     "revertSuccess_other": "已回溯 {{count}} 筆譯文",
+    "revertPartly_other": "{{total}} 筆譯文中已回溯 {{reverted}} 筆，其餘在儲存後已被變更或核准",
+    "revertNothing": "沒有回溯任何譯文。這次執行的所有譯文在儲存後都已被變更或核准。",
     "revertedBadge": "已回溯",
     "detailsShow": "顯示詳情",
     "sourceReviewDetailsShow": "顯示原文審閱",
@@ -509,6 +520,7 @@
     "perMillionNote": "費用是依各模型每 100 萬 token 的價格估算。",
     "detailsTitle": "執行詳情",
     "detailsDescription": "這次執行翻譯了什麼、重試了幾次，以及字元用量（含重試）。",
+    "agentDetailsDescription": "AI 代理使用 NARN API 金鑰「{{name}}」儲存的譯文。",
     "detailsLoading": "載入執行詳情中…",
     "detailsEmpty": "這次執行沒有記錄詳情。",
     "detailsNoEntries": "這次執行沒有翻譯任何條目。",

@@ -18,7 +18,8 @@ export function BelowTargetNotice({
   onAccept,
 }: Readonly<{
   run: RunStatus;
-  onAccept: () => Promise<void>;
+  /** Absent for somebody who may not write the languages of the run. */
+  onAccept?: () => Promise<void>;
 }>) {
   const { t } = useTranslation('strings');
   const [open, setOpen] = useState(false);
@@ -37,7 +38,7 @@ export function BelowTargetNotice({
   });
 
   const submit = async () => {
-    if (submitting) return;
+    if (submitting || !onAccept) return;
     setSubmitting(true);
     try {
       await onAccept();
@@ -67,14 +68,16 @@ export function BelowTargetNotice({
             : t('runs.belowTargetResumeAt', { time: new Date(target.resumeAt).toLocaleString() })}
         </p>
       </div>
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => setOpen(true)}
-        data-testid="below-target-continue"
-      >
-        {t('runs.belowTargetContinue')}
-      </Button>
+      {onAccept && (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setOpen(true)}
+          data-testid="below-target-continue"
+        >
+          {t('runs.belowTargetContinue')}
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent data-testid="below-target-dialog">
           <DialogHeader>
