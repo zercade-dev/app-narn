@@ -23,6 +23,18 @@ nada**.
   peringatan muncul jika sebuah saran akan menghilangkan tag, placeholder,
   atau pemisah baris.
 
+## Pemeriksaan peringatan dengan AI
+
+Terjemahan yang benar pun bisa mendapat peringatan, misalnya saat angka ditulis dengan huruf. Dengan **Periksa dengan AI** di bawah peringatan sebuah terjemahan, AI memberi tahu apakah peringatannya tepat.
+
+* **Hanya teks ini** memeriksa satu teks. **Seluruh terjemahan** meninjau setiap terjemahan dan sekaligus memeriksa semua peringatannya.
+* Pilih penyedia dan model, lalu klik **Periksa**. Sebelum itu tidak ada yang dikirim. Pemeriksaan ini memakai penyedia AI Anda sendiri atau NARN Freeway dan dihitung dalam batasnya, seperti tinjauan AI lainnya.
+* Jawabannya ada di tab **Tinjauan AI Terjemahan**: **Alarm palsu** atau **Peringatan tepat**, beserta alasannya. Jika AI menemukan kesalahan, AI menyarankan perbaikan. Tanpa kesalahan pun, AI bisa menawarkan versi yang tidak memunculkan peringatan.
+* AI hanya memberi pendapat. AI tidak pernah mengabaikan peringatan atau mengubah teks dengan sendirinya. Anda yang melakukannya dengan **Abaikan** atau **Terapkan saran**.
+* Jawaban hanya berlaku untuk teks yang dilihat AI. Jika teksnya diubah, jawaban lama tetap bisa dibaca.
+
+Hanya pemilik proyek yang melihat tombol ini, dan tidak di ponsel. Tombol ini tidak ada untuk kesalahan yang memblokir terjemahan dan untuk Pseudo Test. Jika teksnya punya perubahan yang belum disimpan, simpan dulu.
+
 ## Tinjauan AI Sumber
 
 Tab **Tinjauan AI Sumber** memeriksa **teks sumber itu sendiri** — hasilnya

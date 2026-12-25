@@ -284,7 +284,21 @@
     "ignoreAll": "すべて無視",
     "unignore": "無視を解除",
     "ignored": "無視中",
-    "ignoredCount": "無視中：{{count}}"
+    "ignoredCount": "無視中：{{count}}",
+    "checkAi": "AIでチェック",
+    "saveFirst": "先にテキストを保存してください",
+    "correct": "正しい警告",
+    "falseAlarm": "誤検知",
+    "noAnswer": "回答なし",
+    "checkTitle": "AIによる警告のチェック",
+    "checkDescription": "警告が正しいかどうかをチェックするAIを選択します。",
+    "checkWhat": "チェックの対象",
+    "checkOne": "このテキストのみ",
+    "checkEverything": "翻訳全体（{{total}}）",
+    "checkStart": "チェック",
+    "checkBusy": "別のAIレビューを実行中です",
+    "checkSummary": "チェックした警告：{{checked}}・誤検知：{{falseAlarms}}",
+    "otherVersion": "または、警告の出ないこの訳を使用"
   },
   "guide": {
     "groupSetup": "セットアップ",

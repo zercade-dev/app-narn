@@ -284,7 +284,21 @@
     "ignoreAll": "ละเว้นทั้งหมด",
     "unignore": "เลิกละเว้น",
     "ignored": "ละเว้นแล้ว",
-    "ignoredCount": "ละเว้นแล้ว: {{count}}"
+    "ignoredCount": "ละเว้นแล้ว: {{count}}",
+    "checkAi": "ตรวจสอบด้วย AI",
+    "saveFirst": "บันทึกข้อความก่อน",
+    "correct": "คำเตือนถูกต้อง",
+    "falseAlarm": "เตือนผิดพลาด",
+    "noAnswer": "ไม่มีคำตอบ",
+    "checkTitle": "ตรวจสอบคำเตือนด้วย AI",
+    "checkDescription": "เลือก AI ที่จะตรวจสอบว่าคำเตือนถูกต้องหรือไม่",
+    "checkWhat": "สิ่งที่จะตรวจสอบ",
+    "checkOne": "เฉพาะข้อความนี้",
+    "checkEverything": "คำแปลทั้งหมด ({{total}})",
+    "checkStart": "ตรวจสอบ",
+    "checkBusy": "มีรีวิวด้วย AI อื่นกำลังทำงานอยู่",
+    "checkSummary": "คำเตือนที่ตรวจสอบ: {{checked}} · เตือนผิดพลาด: {{falseAlarms}}",
+    "otherVersion": "หรือใช้เวอร์ชันนี้ซึ่งไม่มีคำเตือน"
   },
   "guide": {
     "groupSetup": "เริ่มต้นใช้งาน",

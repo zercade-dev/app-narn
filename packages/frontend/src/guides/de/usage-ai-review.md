@@ -12,6 +12,18 @@ Im Tab **Übersetzungs-KI-Review** bewertet ein KI-Richter abgeschlossene Übers
 * Die markierten Ergebnisse durchgehen; jedes Urteil zeigt den Quelltext, die Übersetzung, eine **Punktzahl** und oft einen **Vorschlag**.
 * Einen Vorschlag **anwenden**, um die Übersetzung zu ersetzen, oder mit **Alle Vorschläge anwenden** alle auf einmal übernehmen. Eine Warnung erscheint, wenn ein Vorschlag Tags, Platzhalter oder Zeilenumbrüche verlieren würde.
 
+## Warnungen mit KI prüfen
+
+Auch eine richtige Übersetzung kann eine Warnung bekommen, zum Beispiel wenn sie eine Zahl als Wort schreibt. Klickst du unter den Warnungen einer Übersetzung auf **Mit KI prüfen**, sagt dir eine KI, ob sie stimmen.
+
+* **Nur dieser Text** prüft einen einzelnen Text. **Gesamte Übersetzung** bewertet jede Übersetzung und prüft dabei auch alle Warnungen.
+* Anbieter und Modell auswählen und auf **Prüfen** klicken. Vorher wird nichts gesendet. Genutzt wird dein eigener KI-Anbieter oder NARN Freeway, und die Prüfung zählt wie jedes KI-Review zu dessen Limits.
+* Die Antwort steht im Tab **Übersetzungs-KI-Review**: **Fehlalarm** oder **Berechtigte Warnung**, mit Begründung. Findet die KI einen Fehler, schlägt sie eine Korrektur vor. Auch ohne Fehler kann sie eine Version anbieten, die keine Warnung auslöst.
+* Die KI gibt nur ihre Meinung ab. Sie ignoriert nie selbst eine Warnung und ändert nie selbst einen Text, das machst du mit **Ignorieren** oder **Vorschlag anwenden**.
+* Eine Antwort gilt nur für den Text, den die KI gesehen hat. Wird der Text geändert, bleibt die alte Antwort lesbar.
+
+Nur der Projektinhaber sieht den Button, und nicht auf dem Handy. Bei Fehlern, die eine Übersetzung blockieren, und beim Pseudo Test gibt es ihn nicht. Hat der Text ungespeicherte Änderungen, zuerst speichern.
+
 ## Quelltext-KI-Review
 
 Der Tab **Quelltext-KI-Review** prüft den **Quelltext selbst** — er ist rein berichtend und ändert nie Übersetzungen.

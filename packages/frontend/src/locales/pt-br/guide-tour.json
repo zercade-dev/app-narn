@@ -421,11 +421,6 @@
       "what": "Um provedor de IA lê seu texto de origem e aponta erros de digitação e frases pouco claras.",
       "why": "Um texto de origem melhor rende uma tradução melhor em todos os idiomas."
     },
-    "review-translation-ai": {
-      "title": "Revisão da tradução por IA",
-      "what": "Um provedor de IA lê as traduções ao lado do texto de origem e dá uma nota.",
-      "why": "Ele encontra sentidos errados e frases estranhas que as verificações automáticas não pegam."
-    },
     "review-manual": {
       "title": "Revisão manual",
       "what": "Uma fila de traduções que precisam de revisão, para aprovar, editar ou sinalizar uma a uma.",

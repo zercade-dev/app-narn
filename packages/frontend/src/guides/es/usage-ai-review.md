@@ -12,6 +12,18 @@ La pestaña **Revisión IA de traducción** hace que una IA evaluadora puntúe l
 * Recorre los resultados marcados; cada veredicto muestra el original, la traducción, una **puntuación** y, a menudo, una **sugerencia**.
 * **Aplicar** una sugerencia para reemplazar la traducción, o **Aplicar todas las sugerencias** para aplicarlas todas de una vez. Aparece una advertencia si una sugerencia eliminaría etiquetas, marcadores o saltos de línea.
 
+## Comprobar advertencias con IA
+
+Una traducción correcta también puede recibir una advertencia, por ejemplo cuando escribe un número con letras. Con **Comprobar con IA**, debajo de las advertencias de una traducción, una IA te dice si son correctas.
+
+* **Solo este texto** comprueba un texto. **Toda la traducción** revisa todas las traducciones y comprueba también todas sus advertencias.
+* Elige el proveedor y el modelo y haz clic en **Comprobar**. Antes de eso no se envía nada. Usa tu propio proveedor de IA o NARN Freeway y cuenta para sus límites, como cualquier revisión IA.
+* La respuesta aparece en la pestaña **Revisión IA de traducción**: **Falsa alarma** o **Advertencia correcta**, con el motivo. Si la IA encuentra un error, sugiere una corrección. Aunque no haya ningún error, puede ofrecer una versión sin advertencia.
+* La IA solo da su opinión. Nunca ignora una advertencia ni cambia un texto por su cuenta: eso lo haces tú con **Ignorar** o **Aplicar sugerencia**.
+* Una respuesta solo vale para el texto que vio la IA. Si cambias el texto, todavía puedes leer la respuesta anterior.
+
+Solo el propietario del proyecto ve el botón, y no en el móvil. No aparece en los errores que bloquean una traducción ni en Pseudo Test. Si el texto tiene cambios sin guardar, guárdalo primero.
+
 ## Revisión IA del original
 
 La pestaña **Revisión IA del original** comprueba el **propio texto de origen** — es solo informativa y nunca cambia las traducciones.

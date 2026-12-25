@@ -22,6 +22,18 @@ completate in base ad **accuratezza, fluidità, terminologia e tono**.
   passaggio. Un avviso compare se un suggerimento eliminerebbe tag,
   segnaposto o interruzioni di riga.
 
+## Controllo degli avvisi con l'IA
+
+Anche una traduzione corretta può ricevere un avviso, per esempio quando scrive un numero in lettere. Con **Controlla con l'IA**, sotto gli avvisi di una traduzione, un'IA ti dice se sono corretti.
+
+- **Solo questo testo** controlla un solo testo. **Tutta la traduzione** revisiona tutte le traduzioni e controlla anche tutti i loro avvisi.
+- Scegli il provider e il modello, poi fai clic su **Controlla**. Prima non viene inviato nulla. Usa il tuo provider di IA o NARN Freeway e conta per i suoi limiti, come ogni revisione IA.
+- La risposta è nella scheda **Revisione IA traduzioni**: **Falso allarme** o **Avviso corretto**, con il motivo. Se l'IA trova un errore, suggerisce una correzione. Anche senza errori può proporre una versione che non ha avvisi.
+- L'IA dà solo la sua opinione. Non ignora mai un avviso e non modifica mai un testo da sola: lo fai tu con **Ignora** o **Applica il suggerimento**.
+- Una risposta vale solo per il testo che l'IA ha visto. Se modifichi il testo, puoi ancora leggere la vecchia risposta.
+
+Solo il proprietario del progetto vede il pulsante, e non da telefono. Non compare per gli errori che bloccano una traduzione né per Pseudo Test. Se il testo ha modifiche non salvate, salvalo prima.
+
 ## Revisione IA origine
 
 La scheda **Revisione IA origine** controlla **il testo di origine

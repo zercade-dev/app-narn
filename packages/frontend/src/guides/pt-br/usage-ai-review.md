@@ -21,6 +21,18 @@ traduções concluídas quanto a **precisão, fluência, terminologia e tom**.
   sugestões** para aplicá-las de uma vez. Um aviso aparece se uma sugestão
   fosse eliminar tags, placeholders ou quebras de linha.
 
+## Verificar avisos com IA
+
+Uma tradução correta também pode receber um aviso, por exemplo quando escreve um número por extenso. Com **Verificar com IA**, abaixo dos avisos de uma tradução, uma IA diz se eles estão corretos.
+
+- **Apenas este texto** verifica um texto. **Toda a tradução** revisa todas as traduções e também verifica todos os avisos delas.
+- Escolha o provedor e o modelo e clique em **Verificar**. Nada é enviado antes disso. A verificação usa seu próprio provedor de IA ou o NARN Freeway e conta nos limites dele, como qualquer revisão por IA.
+- A resposta fica na aba **Revisão da tradução por IA**: **Falso alarme** ou **Aviso correto**, com o motivo. Se a IA encontrar um erro, ela sugere uma correção. Mesmo sem erro, ela pode oferecer uma versão que não tem aviso.
+- A IA só dá a opinião dela. Ela nunca ignora um aviso nem altera um texto sozinha: quem faz isso é você, com **Ignorar** ou **Aplicar sugestão**.
+- Uma resposta só vale para o texto que a IA viu. Se você mudar o texto, ainda pode ler a resposta antiga.
+
+Só o dono do projeto vê o botão, e não no celular. Ele não aparece para erros que bloqueiam uma tradução nem para o Pseudo Test. Se o texto tiver alterações não salvas, salve-o primeiro.
+
 ## Revisão da origem por IA
 
 A aba **Revisão da origem por IA** verifica **o próprio texto de origem** —

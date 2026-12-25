@@ -289,7 +289,21 @@
     "ignoreAll": "Ignorar tudo",
     "unignore": "Deixar de ignorar",
     "ignored": "Ignorado",
-    "ignoredCount": "Ignorados: {{count}}"
+    "ignoredCount": "Ignorados: {{count}}",
+    "checkAi": "Verificar com IA",
+    "saveFirst": "Salve o texto primeiro",
+    "correct": "Aviso correto",
+    "falseAlarm": "Falso alarme",
+    "noAnswer": "Sem resposta",
+    "checkTitle": "Verificar avisos com IA",
+    "checkDescription": "Escolha qual IA verifica se os avisos estão corretos.",
+    "checkWhat": "O que verificar",
+    "checkOne": "Apenas este texto",
+    "checkEverything": "Toda a tradução ({{total}})",
+    "checkStart": "Verificar",
+    "checkBusy": "Outra revisão por IA está em andamento",
+    "checkSummary": "Avisos verificados: {{checked}} · Falsos alarmes: {{falseAlarms}}",
+    "otherVersion": "Ou use esta versão, que não tem nenhum aviso"
   },
   "guide": {
     "groupSetup": "Preparação",

@@ -12,11 +12,11 @@ NARN'da yeni misiniz? Aşağıdaki kısa yol, sizi beş adımda sıfırdan dış
 4. **Çevirin.** **Çeviriler** sekmesinde tüm girdileri seçin ve **Çevir**'e tıklayın. NARN Freeway sizin için ücretsiz modelleri seçer; ilerlemeyi **Etkinlik** sekmesinden izleyin.
 5. **Dışa aktarın.** Çevrilmiş dosyayı projeden indirin.
 
-Yeni kullanıcılar, yalnızca Yapılandırma, Veri, Çeviriler ve Etkinlik sekmelerini (ayrıca Kılavuz, Ayarlar ve **Sağlayıcı anahtarları**) gösteren **Basit mod** ile başlar. Üst çubuktan ya da Ayarlar'dan istediğiniz zaman **Basit** ve **Gelişmiş** arasında geçiş yapabilirsiniz.
+Yeni kullanıcılar, yalnızca Yapılandırma, Veri, Çeviriler, Etkinlik, Çeviri yapay zekâ incelemesi ve Yedekleme sekmelerini (ayrıca Kılavuz, Ayarlar ve **Sağlayıcı anahtarları**) gösteren **Basit mod** ile başlar. Üst çubuktan ya da Ayarlar'dan istediğiniz zaman **Basit** ve **Gelişmiş** arasında geçiş yapabilirsiniz.
 
 ## Daha fazlasını istediğinizde
 
-Bu adımlar **Gelişmiş mod**'da yer alır ve kaliteyi artırır ya da size daha ince denetim sağlar. *(Optional)* işaretli adımlar ilk çeviri için gerekli değildir — atlayın, daha sonra dönün. Gelişmiş modda Yönlendirme, Sözlükçe, Kalite, Karşılaştırma veya Çeviri yapay zekâ incelemesi sekmelerini ilk kez açtığınızda kısa bir tur önerilir; herhangi bir turu bu Kılavuz'dan yeniden başlatabilir, önerileri Ayarlar'dan kapatabilirsiniz.
+Bu adımlar kaliteyi artırır ya da size daha ince denetim sağlar. Çoğu **Gelişmiş modda** yer alır, ancak çevirilerin yapay zekâ incelemesi **Basit modda** da vardır. *(Optional)* işaretli adımlar ilk çeviri için gerekli değildir — atlayın, daha sonra dönün. Gelişmiş modda Yönlendirme, Sözlükçe, Kalite, Karşılaştırma veya Çeviri yapay zekâ incelemesi sekmelerini ilk kez açtığınızda kısa bir tur önerilir; herhangi bir turu bu Kılavuz'dan yeniden başlatabilir, önerileri Ayarlar'dan kapatabilirsiniz.
 
 ## Daha fazla sağlayıcı ve kimlik bilgisi ekleme
 

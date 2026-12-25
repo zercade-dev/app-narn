@@ -284,7 +284,21 @@
     "ignoreAll": "Bỏ qua tất cả",
     "unignore": "Ngừng bỏ qua",
     "ignored": "Đã bỏ qua",
-    "ignoredCount": "Đã bỏ qua: {{count}}"
+    "ignoredCount": "Đã bỏ qua: {{count}}",
+    "checkAi": "Kiểm tra bằng AI",
+    "saveFirst": "Hãy lưu văn bản trước",
+    "correct": "Cảnh báo đúng",
+    "falseAlarm": "Cảnh báo nhầm",
+    "noAnswer": "Không có câu trả lời",
+    "checkTitle": "Kiểm tra cảnh báo bằng AI",
+    "checkDescription": "Chọn AI sẽ kiểm tra xem các cảnh báo có đúng không.",
+    "checkWhat": "Nội dung cần kiểm tra",
+    "checkOne": "Chỉ văn bản này",
+    "checkEverything": "Toàn bộ bản dịch ({{total}})",
+    "checkStart": "Kiểm tra",
+    "checkBusy": "Một lượt rà soát AI khác đang chạy",
+    "checkSummary": "Cảnh báo đã kiểm tra: {{checked}} · Cảnh báo nhầm: {{falseAlarms}}",
+    "otherVersion": "Hoặc dùng phiên bản này, không có cảnh báo nào"
   },
   "guide": {
     "groupSetup": "Thiết lập",

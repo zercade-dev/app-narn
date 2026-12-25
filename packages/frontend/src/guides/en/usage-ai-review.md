@@ -12,6 +12,18 @@ The **Translation AI review** tab has an AI judge score completed translations f
 * Step through the flagged results; each verdict shows the source, the translation, a **score**, and often a **suggestion**.
 * **Apply** a suggestion to replace the translation, or **Apply all suggestions** to apply them in one pass. A warning appears if a suggestion would drop tags, placeholders, or line breaks.
 
+## Check warnings with AI
+
+A correct translation can still get a warning, for example when it writes a number as a word. With **Check with AI** below the warnings of a translation, an AI tells you whether they are right.
+
+* **Only this text** checks one text. **Whole translation** reviews every translation and also checks all their warnings.
+* Select the provider and model, then click **Check**. Nothing is sent before that. It uses your own AI provider or NARN Freeway and counts against its limits, like any AI review.
+* The answer is in the **Translation AI review** tab: **False alarm** or **Correct warning**, with the reason. If the AI finds a mistake, it suggests a correction. Even without a mistake it can offer a version that has no warning.
+* The AI only gives its opinion. It never ignores a warning and never changes a text by itself. That is up to you, with **Ignore** or **Apply suggestion**.
+* An answer only counts for the text the AI saw. If you change the text, you can still read the old answer.
+
+Only the project's owner sees the button, and not on phones. It isn't there for errors that block a translation or for Pseudo Test. If the text has unsaved changes, save it first.
+
 ## Source AI review
 
 The **Source AI review** tab checks the **source text itself** — it is report-only and never changes translations.

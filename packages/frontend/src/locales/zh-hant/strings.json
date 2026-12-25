@@ -284,7 +284,21 @@
     "ignoreAll": "全部忽略",
     "unignore": "取消忽略",
     "ignored": "已忽略",
-    "ignoredCount": "已忽略：{{count}}"
+    "ignoredCount": "已忽略：{{count}}",
+    "checkAi": "用 AI 檢查",
+    "saveFirst": "請先儲存文字",
+    "correct": "警告正確",
+    "falseAlarm": "誤報",
+    "noAnswer": "沒有回答",
+    "checkTitle": "用 AI 檢查警告",
+    "checkDescription": "選擇由哪個 AI 檢查警告是否正確。",
+    "checkWhat": "檢查範圍",
+    "checkOne": "僅此文字",
+    "checkEverything": "全部譯文（{{total}}）",
+    "checkStart": "檢查",
+    "checkBusy": "另一項 AI 審閱正在進行",
+    "checkSummary": "已檢查的警告：{{checked}} · 誤報：{{falseAlarms}}",
+    "otherVersion": "或使用這個沒有警告的版本"
   },
   "guide": {
     "groupSetup": "專案設定",

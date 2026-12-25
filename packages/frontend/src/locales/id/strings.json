@@ -284,7 +284,21 @@
     "ignoreAll": "Abaikan semua",
     "unignore": "Jangan abaikan",
     "ignored": "Diabaikan",
-    "ignoredCount": "Diabaikan: {{count}}"
+    "ignoredCount": "Diabaikan: {{count}}",
+    "checkAi": "Periksa dengan AI",
+    "saveFirst": "Simpan teksnya dulu",
+    "correct": "Peringatan tepat",
+    "falseAlarm": "Alarm palsu",
+    "noAnswer": "Tidak ada jawaban",
+    "checkTitle": "Periksa peringatan dengan AI",
+    "checkDescription": "Pilih AI yang memeriksa apakah peringatannya tepat.",
+    "checkWhat": "Yang diperiksa",
+    "checkOne": "Hanya teks ini",
+    "checkEverything": "Seluruh terjemahan ({{total}})",
+    "checkStart": "Periksa",
+    "checkBusy": "Tinjauan AI lain sedang berjalan",
+    "checkSummary": "Peringatan diperiksa: {{checked}} · Alarm palsu: {{falseAlarms}}",
+    "otherVersion": "Atau pakai versi ini, yang tidak memunculkan peringatan"
   },
   "guide": {
     "groupSetup": "Persiapan",
