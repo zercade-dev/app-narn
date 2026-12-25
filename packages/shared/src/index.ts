@@ -241,6 +241,8 @@ export type {
   JudgeIssueType,
   JudgeChecks,
   JudgeVerdict,
+  JudgeWarning,
+  JudgeWarningAnswer,
 } from './types/judge.js';
 export {
   JUDGE_SYSTEM_PROMPT,
