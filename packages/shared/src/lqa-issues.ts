@@ -1,4 +1,5 @@
 import type { LQAIssue, LQAResult } from './types/lqa.js';
+import type { StringEntry } from './types/string-entry.js';
 
 /** Issue types that were blocking before issues carried an explicit severity. */
 const LEGACY_BLOCKING_TYPES = new Set(['placeholder-missing', 'tag-mismatch', 'mask-mismatch']);
@@ -32,6 +33,18 @@ export function activeIssues<T extends IssueState>(issues: readonly T[] | undefi
 /** The warnings somebody chose to ignore. */
 export function ignoredIssues<T extends IssueState>(issues: readonly T[] | undefined): T[] {
   return (issues ?? []).filter(isIgnored);
+}
+
+/**
+ * One language's open issues of an entry. An overflow is left out while the
+ * entry ignores overflow, because that setting covers it.
+ */
+export function openIssues(
+  entry: Pick<StringEntry, 'lqaResults' | 'ignoreOverflow'> | undefined,
+  language: string,
+): LQAIssue[] {
+  const open = activeIssues(entry?.lqaResults[language]?.issues);
+  return entry?.ignoreOverflow ? open.filter((issue) => issue.type !== 'overflow') : open;
 }
 
 /**

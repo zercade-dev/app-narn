@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import {
-  activeIssues,
   ignoredIssues,
+  openIssues,
   type JudgeIssueType,
   type LQAIssue,
   type StringEntry,
@@ -18,11 +18,9 @@ export function splitIssues(
   entry: StringEntry | undefined,
   language: string,
 ): { open: LQAIssue[]; ignored: LQAIssue[] } {
-  const issues = entry?.lqaResults[language]?.issues;
-  const open = activeIssues(issues);
   return {
-    open: entry?.ignoreOverflow ? open.filter((issue) => issue.type !== 'overflow') : open,
-    ignored: ignoredIssues(issues),
+    open: openIssues(entry, language),
+    ignored: ignoredIssues(entry?.lqaResults[language]?.issues),
   };
 }
 

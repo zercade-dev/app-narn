@@ -20,6 +20,7 @@ import {
   type JudgeChecks,
   type JudgeVerdict,
   type JudgeVerdictRecord,
+  type JudgeWarning,
   type LQAIssue,
   type LQAResult,
   type Project,
@@ -33,6 +34,7 @@ import {
   type BatchDispatchOptions,
   type BatchGroupingDimension,
   carryIgnored,
+  openIssues,
   suggestionDropsFormatting,
   projectTargetLanguages,
   effectivePromptOptions,
@@ -110,6 +112,16 @@ function reconstructScope(project: Project, entries: StringEntry[]): RunRequest 
 }
 
 /**
+ * What the automatic checks still object to in one stored translation, as the
+ * warnings list on screen shows it, without the AI review's own findings.
+ */
+function warningsToCheck(entry: StringEntry, targetLanguage: string): JudgeWarning[] {
+  return openIssues(entry, targetLanguage)
+    .filter((issue) => issue.checkId !== LLM_JUDGE_CHECK_ID)
+    .map(({ type, detail }) => ({ type, detail }));
+}
+
+/**
  * Per-run module/model selection for an AI review, chosen in the AI-review
  * dialog. Both fields are optional; an absent field falls back to the project's
  * `judgeConfig` and then the cheapest judge-capable module.
@@ -146,7 +158,8 @@ export interface JudgeOverride {
   customBatchSize?: number;
   /**
    * When present, restricts the review to exactly these (entryId, targetLanguage)
-   * pairs instead of the source run's full scope. Used by "retry failed reviews".
+   * pairs instead of the run's full scope. Used by "retry failed reviews" and
+   * to check the warnings of one translation.
    */
   pairs?: RunEntryLanguagePair[];
   /**
@@ -165,6 +178,12 @@ export interface JudgeOverride {
    * `terminology`'s no-op status).
    */
   checks?: JudgeChecks;
+  /**
+   * When true, every item also carries the open warnings the automatic checks
+   * stored for its translation, and the AI says for each whether it is correct.
+   * Together with `pairs`, a run without any such warning is refused.
+   */
+  checkWarnings?: boolean;
 }
 
 export type JudgeGlossaryProvider = (
@@ -428,8 +447,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // flat default. A char-tight bucket can size batches below that constant,
     // so the run can end up making more calls than this estimate assumed; an
     // exact fence isn't possible this early. A run whose scope is
-    // reconstructed from the whole project has no such bound, so the flat
-    // fence stands alone.
+    // reconstructed from the whole project, without naming its pairs, has no
+    // such bound, so the flat fence stands alone.
     const scope = sourceRun?.request;
     const itemsPerCall =
       override?.customBatchSize !== undefined && override.customBatchSize > 0
@@ -444,31 +463,28 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // The languages this run will actually review, for the selector's
     // exclude-only language filter. Derived from the SAME scope the reserve is
     // sized from, so a run can never fence one set of pairs and be routed for
-    // another. A run whose scope is reconstructed after selection
-    // (`reconstructScope` below) has no languages to offer here and is scored
-    // neutral, exactly as every background run was before: reordering the run
-    // to make them available earlier would be a far larger change than the
+    // another. A run that names no pairs and whose scope is reconstructed after
+    // selection (`reconstructScope` below) has no languages to offer here and is
+    // scored neutral, exactly as every background run was before: reordering the
+    // run to make them available earlier would be a far larger change than the
     // routing improvement is worth.
-    const judgeLanguages = scope
+    const scopeLanguages = scopePairs?.map((p) => p.targetLanguage) ?? scope?.targetLanguages;
+    const judgeLanguages = scopeLanguages
       ? [
           ...new Set(
-            (scopePairs ? scopePairs.map((p) => p.targetLanguage) : scope.targetLanguages).filter(
-              (l) => (override?.languages ? override.languages.includes(l) : true),
+            scopeLanguages.filter((l) =>
+              override?.languages ? override.languages.includes(l) : true,
             ),
           ),
         ]
       : undefined;
 
-    const reserveRequests = scope
-      ? Math.max(
-          FREEWAY_BACKGROUND_RESERVE,
-          Math.ceil(
-            (scopePairs
-              ? scopePairs.length
-              : scope.entryIds.length * scope.targetLanguages.length) / itemsPerCall,
-          ),
-        )
-      : undefined;
+    const scopeSize =
+      scopePairs?.length ?? (scope && scope.entryIds.length * scope.targetLanguages.length);
+    const reserveRequests =
+      scopeSize !== undefined
+        ? Math.max(FREEWAY_BACKGROUND_RESERVE, Math.ceil(scopeSize / itemsPerCall))
+        : undefined;
 
     // Sized to the bucket the run lands on (known only after `selectModule`,
     // hence the getter), falling back to the flat constant for every
@@ -632,6 +648,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
             if (!translatedText) continue;
             const decision = this.routeEntry(entry, targetLanguage, routingRules);
             const glossary = await glossaryFor(targetLanguage, entry);
+            const warnings = override?.checkWarnings ? warningsToCheck(entry, targetLanguage) : [];
             items.push({
               entryId: entry.id,
               targetLanguage,
@@ -645,15 +662,23 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
                 ? { responseLanguage: override.responseLanguage }
                 : {}),
               ...(override?.checks ? { checks: override.checks } : {}),
+              ...(warnings.length > 0 ? { warnings } : {}),
             });
           }
+        }
+        if (override?.checkWarnings && override.pairs && !items.some((item) => item.warnings)) {
+          throw new JudgeNotPossibleError('this translation has no warnings to check');
         }
         return { items, entriesById };
       },
       summary: {
         kind: 'judge',
         ...(sourceRunId ? { sourceRunId } : {}),
-        judgeSummary: { judged: 0, flagged: 0 },
+        judgeSummary: {
+          judged: 0,
+          flagged: 0,
+          ...(override?.checkWarnings ? { warnings: { checked: 0, falseAlarms: 0 } } : {}),
+        },
       },
       batchSize: sizer.resolve,
       // A bucket-sized batch is already final: the provider must send it whole
@@ -921,6 +946,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         ...(noChange ? {} : { suggestion }),
         ...(base.judgedText !== undefined ? { judgedText: base.judgedText } : {}),
         ...(!noChange && dropsFormatting ? { suggestionDropsFormatting: true } : {}),
+        ...(base.warnings ? { warnings: base.warnings } : {}),
       };
       if (idx >= 0) records[idx] = next;
       else records.push(next);
@@ -1068,6 +1094,12 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         const summary = (status.judgeSummary ??= { judged: 0, flagged: 0 });
         summary.judged++;
         if (verdict.verdict === 'fail' || verdict.issues.length > 0) summary.flagged++;
+        for (const { correct } of verdict.warnings ?? []) {
+          if (correct === undefined) continue;
+          const counts = (summary.warnings ??= { checked: 0, falseAlarms: 0 });
+          counts.checked++;
+          if (!correct) counts.falseAlarms++;
+        }
         scores.addScore(verdict.score);
         // Teach the router what this verdict says about the model that
         // PRODUCED the translation — not the one that judged it. Skipped
@@ -1095,6 +1127,14 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
           ...(verdict.suggestion ? { suggestion: sanitizeLLMText(verdict.suggestion) } : {}),
           ...(verdict.suggestionDropsFormatting ? { suggestionDropsFormatting: true } : {}),
           ...(judgedText !== undefined ? { judgedText } : {}),
+          ...(verdict.warnings
+            ? {
+                warnings: verdict.warnings.map((w) => ({
+                  ...w,
+                  ...(w.reason !== undefined ? { reason: sanitizeLLMText(w.reason) } : {}),
+                })),
+              }
+            : {}),
         });
         this.logger.info('judge:done', {
           runId,
