@@ -11,6 +11,7 @@ import { useNicknameLabels } from '../../hooks/use-nickname-labels.js';
 import { ManualEditsView } from './ManualEditsView.js';
 import {
   RunStatusCode,
+  laterRunToRevertFirst,
   runTypeLabel,
   PSEUDO_MODULE_ID,
   FREEWAY_MODULE_ID,
@@ -36,6 +37,7 @@ import { RunStatusBadge } from './RunStatusBadge.js';
 import { ProviderFailureNotices } from './ProviderFailureNotices.js';
 import { ProviderSlowdownNotice, hasRunNotices } from './ProviderSlowdownNotice.js';
 import { BelowTargetNotice } from './BelowTargetNotice.js';
+import { RevertRunSheet } from './RevertRunSheet.js';
 import { RunProgressBar } from '../ui/run-progress-bar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Button } from '../ui/button';
@@ -497,12 +499,14 @@ function RunDetailsContent({
         </div>
       )}
 
-      <p
-        className="text-[10px] leading-relaxed text-muted-foreground"
-        data-testid="run-details-char-note"
-      >
-        {t('runs.detailsCharNote')}
-      </p>
+      {!!usage?.length && (
+        <p
+          className="text-[10px] leading-relaxed text-muted-foreground"
+          data-testid="run-details-char-note"
+        >
+          {t('runs.detailsCharNote')}
+        </p>
+      )}
     </div>
   );
 }
@@ -636,15 +640,16 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   }, [closeResumeWithDialog, projectId, resumeRunWith, resumeWithModuleId, resumeWithRunId, t]);
 
   // Per-run detail (translated entries, retries, character totals): lazily
-  // fetched on first open of the run's details dialog, then cached.
+  // fetched on first open of the run's details dialog, then cached. An agent's
+  // run looks finished but can still grow, so its details are fetched every time.
   const [detailsRunId, setDetailsRunId] = useState<string | null>(null);
   const [detailsByRun, setDetailsByRun] = useState<Record<string, RunDetails | null>>({});
   const [loadingDetailsRunId, setLoadingDetailsRunId] = useState<string | null>(null);
 
   const openRunDetails = useCallback(
-    (runId: string) => {
+    ({ runId, kind }: RunStatus) => {
       setDetailsRunId(runId);
-      if (runId in detailsByRun) return;
+      if (runId in detailsByRun && kind !== 'agent') return;
       setLoadingDetailsRunId(runId);
       fetchRunDetails(projectId, runId)
         .then((details) => setDetailsByRun((prev) => ({ ...prev, [runId]: details })))
@@ -655,6 +660,9 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   );
 
   const detailsRun = detailsRunId !== null ? runs.find((r) => r.runId === detailsRunId) : undefined;
+
+  const [revertRunId, setRevertRunId] = useState<string | null>(null);
+  const runToRevert = revertRunId !== null ? runs.find((r) => r.runId === revertRunId) : undefined;
 
   const reviewRun = reviewRunId !== null ? runs.find((r) => r.runId === reviewRunId) : undefined;
 
@@ -745,13 +753,6 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   // relabel. `tickAnchorRef` is a stable non-null sentinel (its identity
   // never changes) so the interval isn't torn down/recreated every render.
   useRelativeTimeTick(sortedRuns.length > 0 ? tickAnchor : null);
-
-  // The newest completed revertible run (translation or relink) — mirrors the
-  // server's conservative revert guard (block revert when a newer completed
-  // revertible run exists) so the button is disabled instead of erroring.
-  const newestCompletedRevertibleRunId = sortedRuns.find(
-    (r) => hasRunDetails(r) && r.status === RunStatusCode.Completed,
-  )?.runId;
 
   // Pending queue, in start order (lowest queuePosition first).
   const queuedRuns = runs
@@ -1043,17 +1044,15 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                       run.status === RunStatusCode.Completed &&
                       canReviewRun(access, run);
                     // Revert restores this run's captured pre-run translation
-                    // values. Only offered for a completed, not-yet-reverted
-                    // revertible run (translation or relink) that is still the
-                    // NEWEST completed revertible run for the project (see the
-                    // server's conservative multi-run guard above
-                    // `newestCompletedRevertibleRunId`).
+                    // values. Hidden where the server would refuse it, by the
+                    // same rule.
                     const canRevert =
                       hasRunDetails(run) &&
                       canGoOn &&
                       run.status === RunStatusCode.Completed &&
                       !run.reverted &&
-                      run.runId === newestCompletedRevertibleRunId;
+                      !run.waitsForOthers &&
+                      !laterRunToRevertFirst(run, runs);
 
                     return (
                       <Fragment key={run.runId}>
@@ -1216,7 +1215,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                             {canShowDetails && (
                               <button
                                 type="button"
-                                onClick={() => openRunDetails(run.runId)}
+                                onClick={() => openRunDetails(run)}
                                 className="mt-1 flex items-center gap-0.5 text-xs font-medium text-status-info hover:underline"
                                 data-testid={`run-details-toggle-${run.runId}`}
                               >
@@ -1237,6 +1236,14 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                 ? t(chatTypeKey(chatData?.chatKind))
                                 : t(RUN_TYPE_KEY[runTypeLabel(run.kind)])}
                             </Badge>
+                            {run.agentSummary?.name && (
+                              <p
+                                className="mt-1 max-w-48 text-xs break-words whitespace-normal text-muted-foreground"
+                                data-testid={`run-agent-${run.runId}`}
+                              >
+                                {run.agentSummary.name}
+                              </p>
+                            )}
                           </TableCell>
                           <TableCell
                             className="text-sm"
@@ -1432,13 +1439,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() =>
-                                    revertRun(projectId, run.runId).then(
-                                      ({ reverted }) =>
-                                        toast.success(t('runs.revertSuccess', { count: reverted })),
-                                      (err: unknown) => toast.error((err as Error).message),
-                                    )
-                                  }
+                                  onClick={() => setRevertRunId(run.runId)}
                                   data-testid={`run-revert-${run.runId}`}
                                 >
                                   <RotateCcw className="size-4 mr-1" />
@@ -1529,7 +1530,13 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                     </span>
                   )}
                 </DialogTitle>
-                <DialogDescription>{t('runs.detailsDescription')}</DialogDescription>
+                <DialogDescription>
+                  {t(
+                    detailsRun?.kind === 'agent'
+                      ? 'runs.agentDetailsDescription'
+                      : 'runs.detailsDescription',
+                  )}
+                </DialogDescription>
               </DialogHeader>
               <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
                 {detailsRun && (
@@ -1543,6 +1550,14 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
               </div>
             </DialogContent>
           </Dialog>
+
+          {runToRevert && (
+            <RevertRunSheet
+              run={runToRevert}
+              onRevert={() => revertRun(projectId, runToRevert.runId)}
+              onClose={() => setRevertRunId(null)}
+            />
+          )}
 
           <AiReviewDialog
             key={reviewRunId ?? 'closed'}

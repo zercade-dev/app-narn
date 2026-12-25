@@ -375,9 +375,9 @@ exclusive states of one popover, so they can never be painted together.
 - **路由 is banned for *routing rule*.** In Chinese it means network routing without
   qualification (a router is 路由器). The whole `config:routing.*` subtree ships on 分派
   instead — `config:routing.title` is 「分派規則」 and `config:routing.routesTo` is 「分派至」.
-- **代理 alone reads as *proxy*.** `config:routing.sectionAgentSettings` (*Agent settings*)
-  ships as 「AI 代理設定」: bare 代理 in Taiwanese tech copy names a proxy server, which would
-  make an AI prompt section look like a network setting. The AI qualifier reproduces the
+- **代理 alone reads as *proxy*.** `strings:runs.typeAgentTranslation` (*Agent
+  translation*) ships as 「AI 代理翻譯」: bare 代理 in Taiwanese tech copy names a proxy server, which
+  would make the work of an AI look like something the network did. The AI qualifier reproduces the
   effect the English has on its own reader rather than adding information.
 - ***Judge* takes the evaluative sense** (評分), never 法官 or 審判.
 - **Count-neutral phrasing.** `english-review-notes.md` lists keys with no plural forms where

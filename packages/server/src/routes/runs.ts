@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  AGENT_MODULE_ID,
   RunStatusCode,
   hasRunDetailsKind,
+  laterRunToRevertFirst,
   BATCH_GROUPING_DIMENSIONS,
   can,
   type RunStatus,
@@ -27,6 +29,7 @@ import {
   assertProjectAccess,
   assertLanguagesWritable,
 } from '../middleware/authz.js';
+import { revertAgentRun, skipRevertedRuns } from '../services/agent-runs.js';
 import { idSchema } from './shared-schemas.js';
 import { requireTenant } from '../storage/pg/tenant-context.js';
 
@@ -237,10 +240,16 @@ runsRouter.get(
     // `startedAt` both survive it. Filtering/sorting a few dozen now-small
     // objects here is free, and keeps the role logic out of the storage layer.
     const runs = await getRunStore().listRunSummaries(projectId);
-    const visible =
-      access.role === 'collaborator'
-        ? runs.filter((r) => r.createdBy === requireTenant().userId)
-        : runs;
+    let visible = runs;
+    if (access.role === 'collaborator') {
+      const { userId } = requireTenant();
+      const others = runs.filter((run) => run.createdBy !== userId);
+      visible = runs
+        .filter((run) => run.createdBy === userId)
+        .map((run) =>
+          laterRunToRevertFirst(run, others) ? { ...run, waitsForOthers: true } : run,
+        );
+    }
     // Sort by startedAt descending (most recent first)
     visible.sort((a, b) => b.startedAt - a.startedAt);
     res.json(visible);
@@ -837,9 +846,13 @@ runsRouter.post(
  * every captured target language is refused outright (403).
  *
  * Conservative simplification (deliberate, no multi-run diffing): revert is
- * blocked with 409 if ANY newer completed translation or relink-retranslate
+ * blocked with 409 while a newer completed translation or relink-retranslate
  * run exists for the same project, since that later run may have already
  * overwritten the same entries again — reconciling that is out of scope here.
+ *
+ * Agent runs stay out of this, because each of their texts is put back only
+ * while it is still the one from that run and nobody has approved it. And a
+ * translation run that is reverted leaves alone what an agent has saved since.
  */
 runsRouter.post(
   '/:projectId/runs/:runId/revert',
@@ -864,10 +877,17 @@ runsRouter.post(
       return;
     }
 
-    // Conservative multi-run guard: any newer completed revertible run
-    // (translation or relink-retranslate) for the project blocks the revert
-    // (it may have re-overwritten the same entries), rather than attempting
-    // to reconcile which of the two runs' values should win.
+    if (run.kind === 'agent') {
+      await assertLanguagesWritable(projectId, run.request?.targetLanguages ?? []);
+      const result = await revertAgentRun(run);
+      if (result.reverted === 0) {
+        res.status(409).json({ error: 'Could not revert any entries for this run' });
+        return;
+      }
+      res.json(result);
+      return;
+    }
+
     const allRuns = await getRunStore().listRuns(projectId);
 
     // Reject when any run for this project is still in progress. A live run
@@ -895,14 +915,8 @@ runsRouter.post(
       return;
     }
 
-    const hasNewerCompletedRevertibleRun = allRuns.some(
-      (r) =>
-        r.runId !== run.runId &&
-        hasRunDetailsKind(r.kind) &&
-        r.status === RunStatusCode.Completed &&
-        r.startedAt > run.startedAt,
-    );
-    if (hasNewerCompletedRevertibleRun) {
+    // Rather than attempting to reconcile which of two runs' values should win.
+    if (laterRunToRevertFirst(run, allRuns)) {
       res.status(409).json({
         error:
           'A newer completed run exists for this project. Revert that run first (or not at all) before reverting this one.',
@@ -911,7 +925,7 @@ runsRouter.post(
     }
 
     const details = await getRunStore().getRunDetails(projectId, runId);
-    const previousValues = details?.previousValues ?? [];
+    const previousValues = await skipRevertedRuns(projectId, runId, details?.previousValues ?? []);
     if (previousValues.length === 0) {
       res.status(409).json({ error: 'No captured previous values to revert for this run' });
       return;
@@ -931,13 +945,14 @@ runsRouter.post(
     let reverted = 0;
     for (const pv of previousValues) {
       try {
-        await stringStore.restoreTranslation(
+        const restored = await stringStore.restoreTranslation(
           projectId,
           pv.entryId,
           pv.targetLanguage,
           pv.previousValue,
+          (stored) => stored?.moduleId === AGENT_MODULE_ID,
         );
-        reverted++;
+        if (restored) reverted++;
       } catch (err) {
         // The entry may have been deleted since the run — skip it rather than
         // failing the whole revert; every other pair still restores.

@@ -183,7 +183,7 @@
     "categoriesConfiguredHint": "Categories are configured in the Translations tab.",
     "allCategories": "All categories",
     "nSelected": "{{count}} selected",
-    "sectionAgentSettings": "Agent settings",
+    "sectionAiSettings": "AI settings",
     "promptOptionsOptional": "All fields are fully optional.",
     "ruleNameOptional": "Rule name (optional)",
     "templateMeta": "· all content types · max {{maxLength}} chars · all languages",

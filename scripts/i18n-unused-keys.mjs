@@ -114,7 +114,7 @@
  *        (`ISSUE_TYPE_KEY`, consumed at line 359)
  *      - strings:runs.type{Translation,TranslationAiReview,SourceAiReview,
  *        GlossaryGeneration,CategoryGeneration,RelinkRetranslate,
- *        StageDetailsTranslation} — lib/run-kind.ts (`RUN_TYPE_KEY`),
+ *        StageDetailsTranslation,AgentTranslation} — lib/run-kind.ts (`RUN_TYPE_KEY`),
  *        consumed at components/tabs/RunsTab.tsx:930,
  *        components/tabs/MobileRunsList.tsx:67, and (via the i18n singleton,
  *        see mechanism 7) stores/run-store.ts:320

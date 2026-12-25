@@ -177,7 +177,7 @@
     "categoriesConfiguredHint": "カテゴリは翻訳タブで設定します。",
     "allCategories": "すべてのカテゴリ",
     "nSelected": "{{count}}件を選択中",
-    "sectionAgentSettings": "エージェント設定",
+    "sectionAiSettings": "AI設定",
     "promptOptionsOptional": "すべての項目は任意です。",
     "ruleNameOptional": "ルール名（任意）",
     "templateMeta": "・すべてのコンテンツ種別・最大文字数：{{maxLength}}・すべての言語",

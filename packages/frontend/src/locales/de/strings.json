@@ -410,8 +410,8 @@
     "resumeWithDescriptionProvider": "Wähle ein Modul, mit dem die verbleibenden Paare dieses Durchlaufs übersetzt werden sollen, statt auf den nächsten Versuch von NARN Freeway zu warten.",
     "resumeWithModulePlaceholder": "Modul auswählen",
     "resumeWithNoModules": "Kein Modul zum Fortsetzen verfügbar.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Abbrechen",
+    "resumeWithConfirm": "Fortsetzen",
     "resumeWithStarted": "Wird mit dem ausgewählten Modul fortgesetzt.",
     "startNow": "Jetzt starten",
     "moveUp": "In der Warteschlange nach oben rücken",
@@ -499,8 +499,16 @@
     "retryFailed_other": "{{count}} fehlgeschlagene Einträge wiederholen",
     "retryStarted": "Fehlgeschlagene Einträge werden wiederholt",
     "revert": "Zurücksetzen",
+    "revertTitle": "Diesen Durchlauf zurücksetzen?",
+    "revertBody": "Alle Texte dieses Durchlaufs werden auf den Stand vor dem Durchlauf zurückgesetzt, auch wenn jemand sie seitdem geändert oder freigegeben hat. Nur was ein Agent nach dem Durchlauf gespeichert hat, bleibt erhalten.",
+    "revertAgentBody": "Alle Texte, die der Agent in diesem Durchlauf gespeichert hat, werden auf ihren vorherigen Stand zurückgesetzt. Texte, die jemand nach dem Durchlauf geändert oder freigegeben hat, bleiben, wie sie sind.",
+    "revertConfirm": "Zurücksetzen",
+    "reverting": "Wird zurückgesetzt…",
     "revertSuccess_one": "{{count}} Übersetzung zurückgesetzt",
     "revertSuccess_other": "{{count}} Übersetzungen zurückgesetzt",
+    "revertPartly_one": "{{reverted}} von {{total}} Texten zurückgesetzt, der andere wurde nach dem Durchlauf geändert oder freigegeben",
+    "revertPartly_other": "{{reverted}} von {{total}} Texten zurückgesetzt, die anderen wurden nach dem Durchlauf geändert oder freigegeben",
+    "revertNothing": "Es wurde nichts zurückgesetzt. Alle Texte dieses Durchlaufs wurden inzwischen geändert oder freigegeben.",
     "revertedBadge": "Zurückgesetzt",
     "detailsShow": "Details anzeigen",
     "sourceReviewDetailsShow": "Quelltext-Review anzeigen",
@@ -514,6 +522,7 @@
     "typeRelinkRetranslate": "Neuverknüpfung: KI-Neuübersetzung",
     "typeOrphanAiDraft": "Waisen: KI-Entwürfe",
     "typeStageDetailsTranslation": "Übersetzung der Level-Details",
+    "typeAgentTranslation": "Agenten-Übersetzung",
     "typeChatTextStyler": "Assistenten-Chat (Text-Styler)",
     "typeChatStageDetails": "Assistenten-Chat (Level-Details)",
     "typeChatGeneric": "Assistenten-Chat",
@@ -522,6 +531,7 @@
     "perMillionNote": "Die Kosten werden aus dem Preis je 1 Mio. Tokens des jeweiligen Modells geschätzt.",
     "detailsTitle": "Details zum Durchlauf",
     "detailsDescription": "Was dieser Durchlauf übersetzt hat, welche Wiederholungen es gab und wie viele Zeichen verbraucht wurden (Wiederholungen eingerechnet).",
+    "agentDetailsDescription": "Die Texte, die ein Agent gespeichert hat.",
     "detailsLoading": "Details zum Durchlauf werden geladen…",
     "detailsEmpty": "Für diesen Durchlauf wurden keine Details erfasst.",
     "detailsNoEntries": "In diesem Durchlauf wurden keine Einträge übersetzt.",
@@ -595,6 +605,7 @@
   },
   "origin": {
     "manual": "manuell",
-    "imported": "manuell (CSV)"
+    "imported": "manuell (CSV)",
+    "agent": "Agent"
   }
 }

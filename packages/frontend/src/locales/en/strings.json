@@ -499,8 +499,16 @@
     "retryFailed_other": "Retry {{count}} failed",
     "retryStarted": "Retrying failed entries",
     "revert": "Revert",
+    "revertTitle": "Revert this run?",
+    "revertBody": "Every text of this run goes back to what it was before the run, even if somebody has changed or approved it since. Only what an agent saved after the run stays.",
+    "revertAgentBody": "Every text the agent saved in this run goes back to what it was before. Texts that somebody changed or approved after the run stay as they are.",
+    "revertConfirm": "Revert",
+    "reverting": "Reverting…",
     "revertSuccess_one": "Reverted {{count}} translation",
     "revertSuccess_other": "Reverted {{count}} translations",
+    "revertPartly_one": "{{reverted}} of {{total}} texts restored, the other one was changed or approved after the run",
+    "revertPartly_other": "{{reverted}} of {{total}} texts restored, the others were changed or approved after the run",
+    "revertNothing": "Nothing was restored. All texts of this run were changed or approved after it.",
     "revertedBadge": "Reverted",
     "detailsShow": "Show details",
     "sourceReviewDetailsShow": "Show source review",
@@ -514,6 +522,7 @@
     "typeRelinkRetranslate": "Relink AI re-translate",
     "typeOrphanAiDraft": "Orphan AI drafts",
     "typeStageDetailsTranslation": "Stage details translation",
+    "typeAgentTranslation": "Agent translation",
     "typeChatTextStyler": "Assistant chat (Text Styler)",
     "typeChatStageDetails": "Assistant chat (Stage details)",
     "typeChatGeneric": "Assistant chat",
@@ -522,6 +531,7 @@
     "perMillionNote": "Costs are estimated from each model's price per 1M tokens.",
     "detailsTitle": "Run detail",
     "detailsDescription": "What this run translated, retries made, and character usage (including retries).",
+    "agentDetailsDescription": "The texts an agent saved.",
     "detailsLoading": "Loading run detail…",
     "detailsEmpty": "No detail recorded for this run.",
     "detailsNoEntries": "No entries were translated in this run.",
@@ -595,6 +605,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (CSV)"
+    "imported": "manual (CSV)",
+    "agent": "agent"
   }
 }

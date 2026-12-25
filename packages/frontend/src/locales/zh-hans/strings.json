@@ -404,8 +404,8 @@
     "resumeWithDescriptionProvider": "选择用于翻译本次运行剩余配对的模块，而不必等待 NARN Freeway 重试。",
     "resumeWithModulePlaceholder": "选择模块",
     "resumeWithNoModules": "没有可用于继续的模块。",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "取消",
+    "resumeWithConfirm": "继续",
     "resumeWithStarted": "已使用所选模块继续。",
     "startNow": "立即开始",
     "moveUp": "在队列中上移",
@@ -490,7 +490,14 @@
     "retryFailed_other": "重试 {{count}} 个失败项",
     "retryStarted": "正在重试失败的条目",
     "revert": "回退",
+    "revertTitle": "回退本次运行？",
+    "revertBody": "本次运行的所有译文都会回到运行前的状态，即使运行后有人更改或批准过也一样。只有智能体在运行后保存的内容会保留。",
+    "revertAgentBody": "智能体在本次运行中保存的所有译文都会回到保存前的状态。保存后有人更改或批准过的译文保持不变。",
+    "revertConfirm": "回退",
+    "reverting": "回退中…",
     "revertSuccess_other": "已回退 {{count}} 条译文",
+    "revertPartly_other": "已回退 {{total}} 条译文中的 {{reverted}} 条，其余译文在保存后已被更改或批准",
+    "revertNothing": "没有回退任何译文。本次运行的所有译文在保存后都已被更改或批准。",
     "revertedBadge": "已回退",
     "detailsShow": "显示明细",
     "sourceReviewDetailsShow": "显示原文审校",
@@ -504,6 +511,7 @@
     "typeRelinkRetranslate": "重新关联后 AI 重新翻译",
     "typeOrphanAiDraft": "孤立条目 AI 草稿",
     "typeStageDetailsTranslation": "关卡详情翻译",
+    "typeAgentTranslation": "智能体翻译",
     "typeChatTextStyler": "助手对话（文本样式器）",
     "typeChatStageDetails": "助手对话（关卡详情）",
     "typeChatGeneric": "助手对话",
@@ -511,6 +519,7 @@
     "perMillionNote": "费用按各模型每 100 万 token 的价格估算。",
     "detailsTitle": "运行明细",
     "detailsDescription": "本次运行翻译了什么、进行了哪些重试，以及字符用量（含重试）。",
+    "agentDetailsDescription": "智能体保存的译文。",
     "detailsLoading": "正在加载运行明细…",
     "detailsEmpty": "本次运行未记录明细。",
     "detailsNoEntries": "本次运行未翻译任何条目。",
@@ -581,6 +590,7 @@
   },
   "origin": {
     "manual": "人工",
-    "imported": "人工（CSV）"
+    "imported": "人工（CSV）",
+    "agent": "智能体"
   }
 }

@@ -500,8 +500,16 @@
     "retryFailed_other": "Reintentar {{count}} fallidos",
     "retryStarted": "Reintentando las entradas fallidas",
     "revert": "Revertir",
+    "revertTitle": "¿Revertir esta ejecución?",
+    "revertBody": "Todos los textos de esta ejecución vuelven a como estaban antes de ella, aunque alguien los haya cambiado o aprobado después. Solo se conserva lo que un agente haya guardado después de la ejecución.",
+    "revertAgentBody": "Todos los textos que el agente guardó en esta ejecución vuelven a como estaban antes. Los que alguien haya cambiado o aprobado después de la ejecución se quedan como están.",
+    "revertConfirm": "Revertir",
+    "reverting": "Revirtiendo…",
     "revertSuccess_one": "Se revirtió {{count}} traducción",
     "revertSuccess_other": "Se revirtieron {{count}} traducciones",
+    "revertPartly_one": "Textos restaurados: {{reverted}} de {{total}}; el otro se cambió o aprobó después de la ejecución",
+    "revertPartly_other": "Textos restaurados: {{reverted}} de {{total}}; los demás se cambiaron o aprobaron después de la ejecución",
+    "revertNothing": "No se restauró nada. Todos los textos de esta ejecución se cambiaron o aprobaron más tarde.",
     "revertedBadge": "Revertido",
     "detailsShow": "Ver detalles",
     "sourceReviewDetailsShow": "Ver revisión del original",
@@ -515,6 +523,7 @@
     "typeRelinkRetranslate": "Retraducción IA de reenlace",
     "typeOrphanAiDraft": "Borradores de IA de huérfanas",
     "typeStageDetailsTranslation": "Traducción de detalles del escenario",
+    "typeAgentTranslation": "Traducción del agente",
     "typeChatTextStyler": "Chat del asistente (Estilizador de texto)",
     "typeChatStageDetails": "Chat del asistente (Detalles del escenario)",
     "typeChatGeneric": "Chat del asistente",
@@ -523,6 +532,7 @@
     "perMillionNote": "Los costes se estiman a partir del precio de cada modelo por 1 M de tokens.",
     "detailsTitle": "Detalle de la ejecución",
     "detailsDescription": "Qué tradujo esta ejecución, los reintentos realizados y el uso de caracteres (incluidos los reintentos).",
+    "agentDetailsDescription": "Los textos que guardó un agente.",
     "detailsLoading": "Cargando el detalle de la ejecución…",
     "detailsEmpty": "No se registró ningún detalle para esta ejecución.",
     "detailsNoEntries": "No se tradujo ninguna entrada en esta ejecución.",
@@ -596,6 +606,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (desde CSV)"
+    "imported": "manual (desde CSV)",
+    "agent": "agente"
   }
 }

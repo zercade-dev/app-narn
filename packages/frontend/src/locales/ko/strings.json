@@ -404,8 +404,8 @@
     "resumeWithDescriptionProvider": "NARN Freeway의 재시도를 기다리는 대신, 이 실행에 남은 쌍을 번역할 모듈을 선택하세요.",
     "resumeWithModulePlaceholder": "모듈 선택",
     "resumeWithNoModules": "재개할 수 있는 모듈이 없어요.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "취소",
+    "resumeWithConfirm": "재개",
     "resumeWithStarted": "선택한 모듈로 재개했어요.",
     "startNow": "지금 시작",
     "moveUp": "대기열에서 위로",
@@ -490,7 +490,14 @@
     "retryFailed_other": "실패한 {{count}}건 재시도",
     "retryStarted": "실패한 항목을 다시 시도하는 중",
     "revert": "롤백",
+    "revertTitle": "이 실행을 롤백할까요?",
+    "revertBody": "이 실행의 모든 텍스트가 실행 전 상태로 돌아가요. 실행 후에 누군가 변경하거나 승인한 텍스트도 마찬가지예요. 실행 후에 에이전트가 저장한 내용만 그대로 남아요.",
+    "revertAgentBody": "이 실행에서 에이전트가 저장한 모든 텍스트가 저장 전 상태로 돌아가요. 저장 후에 누군가 변경하거나 승인한 텍스트는 그대로 남아요.",
+    "revertConfirm": "롤백",
+    "reverting": "롤백하는 중…",
     "revertSuccess_other": "번역 {{count}}개를 롤백했어요",
+    "revertPartly_other": "텍스트 {{total}}개 중 {{reverted}}개를 롤백했고, 나머지는 실행 후에 변경되거나 승인돼서 그대로 뒀어요",
+    "revertNothing": "롤백한 텍스트가 없어요. 이 실행의 텍스트는 실행 후에 모두 변경되거나 승인됐어요.",
     "revertedBadge": "롤백됨",
     "detailsShow": "상세 보기",
     "sourceReviewDetailsShow": "원문 검토 보기",
@@ -504,6 +511,7 @@
     "typeRelinkRetranslate": "재연결 AI 재번역",
     "typeOrphanAiDraft": "미연결 항목 AI 초안",
     "typeStageDetailsTranslation": "스테이지 상세 번역",
+    "typeAgentTranslation": "에이전트 번역",
     "typeChatTextStyler": "어시스턴트 대화 (텍스트 스타일러)",
     "typeChatStageDetails": "어시스턴트 대화 (스테이지 상세)",
     "typeChatGeneric": "어시스턴트 대화",
@@ -511,6 +519,7 @@
     "perMillionNote": "비용은 각 모델의 100만 토큰당 가격을 기준으로 추정해요.",
     "detailsTitle": "실행 상세",
     "detailsDescription": "이 실행이 무엇을 번역했는지, 재시도는 얼마나 했는지, 문자 사용량은 얼마인지(재시도 포함) 보여 줘요.",
+    "agentDetailsDescription": "에이전트가 저장한 텍스트예요.",
     "detailsLoading": "실행 상세를 불러오는 중…",
     "detailsEmpty": "이 실행에 기록된 상세가 없어요.",
     "detailsNoEntries": "이 실행에서 번역된 항목이 없어요.",
@@ -581,6 +590,7 @@
   },
   "origin": {
     "manual": "수동",
-    "imported": "수동 (CSV)"
+    "imported": "수동 (CSV)",
+    "agent": "에이전트"
   }
 }

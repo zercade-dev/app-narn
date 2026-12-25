@@ -19,6 +19,7 @@ import type {
   ProjectTemplateConfig,
   RoutingRule,
   RoutingRuleGroup,
+  RunDetailPreviousValue,
   RunDetails,
   RunStatus,
   SourceReviewFinding,
@@ -267,6 +268,11 @@ export interface StringStore {
   load(projectId: string): Promise<StringEntry[]>;
   getById(projectId: string, id: string): Promise<StringEntry>;
   /**
+   * Entries whose id begins with one of `prefixes`, in stored order. A prefix
+   * has at least 8 characters, not counting the `client:` of client script texts.
+   */
+  findByIdPrefix(projectId: string, prefixes: readonly string[]): Promise<StringEntry[]>;
+  /**
    * The list-view read: every entry matching `filters`, in `seq` order, yielded
    * ONE AT A TIME so no caller is forced to hold the whole project in memory.
    *
@@ -380,6 +386,8 @@ export interface StringStore {
    * the run that is being reverted). Also clears `lqaResults[targetLanguage]`,
    * since that verdict was computed against the text being discarded. Atomic
    * under the same per-project write lock as every other single-entry write.
+   * With `keep`, a stored record it returns `true` for stays, and the answer is
+   * `null`.
    */
   restoreTranslation(
     projectId: string,
@@ -387,6 +395,23 @@ export interface StringStore {
     targetLanguage: string,
     record: TranslationRecord | null,
   ): Promise<StringEntry>;
+  restoreTranslation(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    record: TranslationRecord | null,
+    keep: (stored: TranslationRecord | undefined) => boolean,
+  ): Promise<StringEntry | null>;
+  /**
+   * Puts back what a run replaced, in one transaction, but only where the
+   * stored text is still the one from that run and nobody has approved it.
+   * Returns how many texts were restored.
+   */
+  undoRun(
+    projectId: string,
+    runId: string,
+    previousValues: readonly RunDetailPreviousValue[],
+  ): Promise<number>;
   /**
    * Atomic read-modify-write of a SINGLE language's LQA verdict under the
    * per-project write lock: reads the entry inside the lock, computes `next =

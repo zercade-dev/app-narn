@@ -64,6 +64,7 @@ export function typeTint(kind: RunStatus['kind']): string {
     case 'orphan-ai-draft':
       return TINT_VIOLET;
     case 'stage-details-translation':
+    case 'agent-translation':
       return TINT_SKY;
     case 'translation':
     default:

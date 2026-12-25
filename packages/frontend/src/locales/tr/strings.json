@@ -410,8 +410,8 @@
     "resumeWithDescriptionProvider": "Bu çalıştırmanın kalan çiftlerini çevirmek için, NARN Freeway'in yeniden denemesini beklemek yerine bir modül seçin.",
     "resumeWithModulePlaceholder": "Bir modül seçin",
     "resumeWithNoModules": "Sürdürmek için kullanılabilir modül yok.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "İptal",
+    "resumeWithConfirm": "Sürdür",
     "resumeWithStarted": "Seçilen modülle sürdürülüyor.",
     "startNow": "Şimdi başlat",
     "moveUp": "Sırada yukarı taşı",
@@ -499,8 +499,16 @@
     "retryFailed_other": "{{count}} başarısız girdiyi yeniden dene",
     "retryStarted": "Başarısız girdiler yeniden deneniyor",
     "revert": "Geri döndür",
+    "revertTitle": "Bu çalıştırma geri döndürülsün mü?",
+    "revertBody": "Bu çalıştırmanın tüm metinleri, biri onları sonradan değiştirmiş veya onaylamış olsa bile çalıştırmadan önceki hâline döner. Yalnızca bir yapay zekâ aracısının sonradan kaydettikleri olduğu gibi kalır.",
+    "revertAgentBody": "Aracının bu çalıştırmada kaydettiği tüm metinler çalıştırmadan önceki hâline döner. Birinin sonradan değiştirdiği veya onayladığı metinler olduğu gibi kalır.",
+    "revertConfirm": "Geri döndür",
+    "reverting": "Geri döndürülüyor…",
     "revertSuccess_one": "{{count}} çeviri geri döndürüldü",
     "revertSuccess_other": "{{count}} çeviri geri döndürüldü",
+    "revertPartly_one": "{{total}} metinden {{reverted}} tanesi geri döndürüldü, diğeri sonradan değiştirilmiş veya onaylanmış",
+    "revertPartly_other": "{{total}} metinden {{reverted}} tanesi geri döndürüldü, diğerleri sonradan değiştirilmiş veya onaylanmış",
+    "revertNothing": "Hiçbir metin geri döndürülmedi. Bu çalıştırmanın tüm metinleri sonradan değiştirilmiş veya onaylanmış.",
     "revertedBadge": "Geri döndürüldü",
     "detailsShow": "Ayrıntıları göster",
     "sourceReviewDetailsShow": "Kaynak incelemesini göster",
@@ -514,6 +522,7 @@
     "typeRelinkRetranslate": "Yeniden bağlamada yapay zekâ ile yeniden çeviri",
     "typeOrphanAiDraft": "Yetimler için yapay zekâ taslakları",
     "typeStageDetailsTranslation": "Bölüm ayrıntıları çevirisi",
+    "typeAgentTranslation": "Aracı çevirisi",
     "typeChatTextStyler": "Asistan sohbeti (Metin biçimlendirici)",
     "typeChatStageDetails": "Asistan sohbeti (Bölüm ayrıntıları)",
     "typeChatGeneric": "Asistan sohbeti",
@@ -522,6 +531,7 @@
     "perMillionNote": "Maliyetler, her modelin 1 milyon token başına fiyatından tahmin edilir.",
     "detailsTitle": "Çalıştırma ayrıntısı",
     "detailsDescription": "Bu çalıştırmanın neyi çevirdiği, yapılan yeniden denemeler ve karakter kullanımı (yeniden denemeler dahil).",
+    "agentDetailsDescription": "Bir yapay zekâ aracısının kaydettiği metinler.",
     "detailsLoading": "Çalıştırma ayrıntısı yükleniyor…",
     "detailsEmpty": "Bu çalıştırma için ayrıntı kaydedilmemiş.",
     "detailsNoEntries": "Bu çalıştırmada hiçbir girdi çevrilmedi.",
@@ -595,6 +605,7 @@
   },
   "origin": {
     "manual": "elle",
-    "imported": "elle (CSV)"
+    "imported": "elle (CSV)",
+    "agent": "aracı"
   }
 }

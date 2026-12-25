@@ -184,7 +184,7 @@
     "categoriesConfiguredHint": "Las categorías se configuran en la pestaña Traducciones.",
     "allCategories": "Todas las categorías",
     "nSelected": "{{count}} seleccionadas",
-    "sectionAgentSettings": "Ajustes del agente",
+    "sectionAiSettings": "Ajustes de IA",
     "promptOptionsOptional": "Todos los campos son totalmente opcionales.",
     "ruleNameOptional": "Nombre de la regla (opcional)",
     "templateMeta": "· todos los tipos de contenido · máx {{maxLength}} caracteres · todos los idiomas",

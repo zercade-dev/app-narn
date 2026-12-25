@@ -350,7 +350,7 @@
     },
     "module": {
       "title": "Ihren Anbieter wählen",
-      "what": "Wähle unter „Modul“ den Anbieter für diese Sprachen. Um ein anderes Modell desselben Anbieters zu nutzen, öffne weiter unten „Agent-Einstellungen“.",
+      "what": "Wähle unter „Modul“ den Anbieter für diese Sprachen. Um ein anderes Modell desselben Anbieters zu nutzen, öffne weiter unten „KI-Einstellungen“.",
       "why": "Deine Änderungen werden automatisch gespeichert."
     },
     "done": {

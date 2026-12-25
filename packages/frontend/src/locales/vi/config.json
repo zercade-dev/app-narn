@@ -177,7 +177,7 @@
     "categoriesConfiguredHint": "Danh mục được thiết lập ở tab Bản dịch.",
     "allCategories": "Mọi danh mục",
     "nSelected": "Đã chọn: {{count}}",
-    "sectionAgentSettings": "Cài đặt tác tử",
+    "sectionAiSettings": "Cài đặt AI",
     "promptOptionsOptional": "Mọi trường đều hoàn toàn tùy chọn.",
     "ruleNameOptional": "Tên quy tắc (tùy chọn)",
     "templateMeta": "· mọi loại nội dung · tối đa {{maxLength}} ký tự · mọi ngôn ngữ",
