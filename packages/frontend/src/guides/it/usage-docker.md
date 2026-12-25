@@ -80,5 +80,13 @@ Dentro Docker, `localhost` è il container e non il tuo computer. Per usare un m
 
 Su **Linux** servono altre due cose:
 
-- Il tuo `docker-compose.yml` contiene la riga `host.docker.internal:host-gateway`. Se la tua copia è più vecchia e non ce l'ha, scarica di nuovo il file.
-- Il tuo server di IA accetta connessioni da Docker, non solo da `localhost`. Per Ollama, imposta `OLLAMA_HOST=0.0.0.0`. Anche gli altri dispositivi della tua rete potranno raggiungerlo, a meno che un firewall non li blocchi.
+- Il tuo `docker-compose.yml` contiene queste due righe nel servizio `app`, tra `networks` e `environment`. Se la tua copia è più vecchia, aggiungile ed esegui `docker compose up -d`:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+- Il tuo server di IA accetta connessioni da Docker, non solo da `localhost`. Per Ollama, imposta `OLLAMA_HOST=0.0.0.0` nel suo servizio di sistema e riavvialo ([Ollama spiega come fare](https://docs.ollama.com/faq)). Per LM Studio, attiva **Serve on Local Network**.
+
+Se sul tuo computer è attivo un firewall, deve consentire le connessioni da Docker alla porta del server di IA. Senza firewall, anche gli altri dispositivi della tua rete possono raggiungere il server di IA.

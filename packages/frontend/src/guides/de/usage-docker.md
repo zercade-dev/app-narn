@@ -58,5 +58,13 @@ Innerhalb von Docker ist `localhost` der Container und nicht der eigene Rechner.
 
 Unter **Linux** ist zusätzlich zweierlei nötig:
 
-* Die `docker-compose.yml` enthält die Zeile `host.docker.internal:host-gateway`. Fehlt sie in einer älteren Kopie, die Datei neu herunterladen.
-* Der KI-Server nimmt Verbindungen von Docker an, nicht nur von `localhost`. Bei Ollama dafür `OLLAMA_HOST=0.0.0.0` setzen. Andere Geräte im Netzwerk können ihn dann ebenfalls erreichen, sofern keine Firewall sie blockiert.
+* Die `docker-compose.yml` enthält diese beiden Zeilen im Dienst `app`, zwischen `networks` und `environment`. Fehlen sie in einer älteren Kopie, die Zeilen ergänzen und `docker compose up -d` ausführen:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* Der KI-Server nimmt Verbindungen von Docker an, nicht nur von `localhost`. Bei Ollama dafür `OLLAMA_HOST=0.0.0.0` im Systemdienst setzen und ihn neu starten ([Anleitung von Ollama](https://docs.ollama.com/faq)). Bei LM Studio **Serve on Local Network** einschalten.
+
+Läuft auf dem eigenen Rechner eine Firewall, muss sie Verbindungen von Docker zum Port des KI-Servers zulassen. Ohne Firewall können auch andere Geräte im Netzwerk den KI-Server erreichen.

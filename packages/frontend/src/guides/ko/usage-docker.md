@@ -58,5 +58,13 @@ Docker 안에서 `localhost`는 사용자 컴퓨터가 아니라 컨테이너를
 
 **Linux**에서는 두 가지가 더 필요해요:
 
-- `docker-compose.yml`에 `host.docker.internal:host-gateway` 줄이 있어야 해요. 가지고 있는 파일이 오래되어 이 줄이 없다면 파일을 다시 내려받으세요.
-- AI 서버가 `localhost`뿐 아니라 Docker에서 오는 연결도 받아야 해요. Ollama라면 `OLLAMA_HOST=0.0.0.0`을 설정하세요. 그러면 방화벽으로 막지 않는 한 네트워크의 다른 기기에서도 접속할 수 있어요.
+- `docker-compose.yml`의 `app` 서비스에서 `networks`와 `environment` 사이에 다음 두 줄이 있어야 해요. 가지고 있는 파일이 오래되었다면 두 줄을 추가하고 `docker compose up -d`를 실행하세요:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+- AI 서버가 `localhost`뿐 아니라 Docker에서 오는 연결도 받아야 해요. Ollama라면 시스템 서비스에 `OLLAMA_HOST=0.0.0.0`을 설정하고 서비스를 다시 시작하세요([Ollama의 설명 보기](https://docs.ollama.com/faq)). LM Studio라면 **Serve on Local Network**를 켜세요.
+
+사용자 컴퓨터에 방화벽이 켜져 있다면 Docker에서 AI 서버의 포트로 가는 연결을 허용해야 해요. 방화벽이 없으면 네트워크의 다른 기기에서도 AI 서버에 접속할 수 있어요.

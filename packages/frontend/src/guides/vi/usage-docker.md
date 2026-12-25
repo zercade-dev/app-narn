@@ -58,5 +58,13 @@ Bên trong Docker, `localhost` là container chứ không phải máy tính củ
 
 Trên **Linux**, cần thêm hai điều nữa:
 
-* Tệp `docker-compose.yml` của bạn có dòng `host.docker.internal:host-gateway`. Nếu bản của bạn cũ hơn và chưa có dòng này, hãy tải lại tệp.
-* Máy chủ AI của bạn chấp nhận kết nối từ Docker, không chỉ từ `localhost`. Với Ollama, hãy đặt `OLLAMA_HOST=0.0.0.0`. Khi đó các thiết bị khác trong mạng của bạn cũng có thể truy cập, trừ khi tường lửa chặn.
+* Tệp `docker-compose.yml` của bạn có hai dòng này trong dịch vụ `app`, nằm giữa `networks` và `environment`. Nếu bản của bạn cũ hơn, hãy thêm hai dòng này rồi chạy `docker compose up -d`:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* Máy chủ AI của bạn chấp nhận kết nối từ Docker, không chỉ từ `localhost`. Với Ollama, hãy đặt `OLLAMA_HOST=0.0.0.0` trong dịch vụ hệ thống của nó rồi khởi động lại dịch vụ ([Ollama có hướng dẫn cách làm](https://docs.ollama.com/faq)). Với LM Studio, hãy bật **Serve on Local Network**.
+
+Nếu máy tính của bạn đang chạy tường lửa, tường lửa phải cho phép kết nối từ Docker đến cổng của máy chủ AI. Nếu không có tường lửa, các thiết bị khác trong mạng của bạn cũng có thể truy cập máy chủ AI.

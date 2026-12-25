@@ -58,5 +58,13 @@ Docker içinde `localhost` bilgisayarınız değil, kapsayıcının kendisidir. 
 
 **Linux** için iki şey daha gerekir:
 
-* `docker-compose.yml` dosyanızda `host.docker.internal:host-gateway` satırı bulunmalıdır. Kopyanız daha eskiyse ve bu satır yoksa dosyayı yeniden indirin.
-* Yapay zekâ sunucunuz yalnızca `localhost` üzerinden değil, Docker'dan gelen bağlantıları da kabul etmelidir. Ollama için `OLLAMA_HOST=0.0.0.0` ayarını yapın. Bu durumda, bir güvenlik duvarı engellemedikçe ağınızdaki diğer cihazlar da sunucuya erişebilir.
+* `docker-compose.yml` dosyanızda, `app` hizmetinde `networks` ile `environment` arasında şu iki satır bulunmalıdır. Kopyanız daha eskiyse bu satırları ekleyin ve `docker compose up -d` komutunu çalıştırın:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* Yapay zekâ sunucunuz yalnızca `localhost` üzerinden değil, Docker'dan gelen bağlantıları da kabul etmelidir. Ollama için sistem hizmetinde `OLLAMA_HOST=0.0.0.0` ayarını yapın ve hizmeti yeniden başlatın ([Ollama nasıl yapılacağını açıklıyor](https://docs.ollama.com/faq)). LM Studio için **Serve on Local Network** ayarını açın.
+
+Bilgisayarınızda bir güvenlik duvarı çalışıyorsa Docker'dan yapay zekâ sunucusunun bağlantı noktasına gelen bağlantılara izin vermelidir. Güvenlik duvarı yoksa ağınızdaki diğer cihazlar da yapay zekâ sunucusuna erişebilir.

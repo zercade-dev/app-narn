@@ -58,5 +58,13 @@ ports:
 
 在 **Linux** 上还需要满足两点：
 
-* 您的 `docker-compose.yml` 包含 `host.docker.internal:host-gateway` 这一行。如果您的副本较旧、没有这一行，请重新下载该文件。
-* 您的 AI 服务器接受来自 Docker 的连接，而不仅限于 `localhost`。对于 Ollama，请设置 `OLLAMA_HOST=0.0.0.0`。这样一来，除非防火墙阻止，您网络中的其他设备也能访问它。
+* 您的 `docker-compose.yml` 在 `app` 服务中、`networks` 与 `environment` 之间包含以下两行。如果您的副本较旧，请添加这两行，然后运行 `docker compose up -d`：
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* 您的 AI 服务器接受来自 Docker 的连接，而不仅限于 `localhost`。对于 Ollama，请在其系统服务中设置 `OLLAMA_HOST=0.0.0.0`，然后重启该服务（[Ollama 的说明](https://docs.ollama.com/faq)）。对于 LM Studio，请开启 **Serve on Local Network**。
+
+如果您的电脑上运行着防火墙，它必须允许从 Docker 到 AI 服务器端口的连接。如果没有防火墙，您网络中的其他设备也能访问 AI 服务器。

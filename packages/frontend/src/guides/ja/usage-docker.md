@@ -58,5 +58,13 @@ Dockerの中では、`localhost`はお使いのコンピューターではなく
 
 **Linux**では、さらに次の2つが必要です：
 
-* `docker-compose.yml`に`host.docker.internal:host-gateway`の行が含まれていること。お手元のファイルが古く、この行がない場合は、もう一度ダウンロードしてください。
-* AIサーバーが`localhost`からだけでなく、Dockerからの接続も受け付けること。Ollamaでは`OLLAMA_HOST=0.0.0.0`を設定します。その場合、ファイアウォールで遮断しない限り、ネットワーク内の他の機器からもアクセスできるようになります。
+* `docker-compose.yml`の`app`サービスに、`networks`と`environment`の間に次の2行が含まれていること。お手元のファイルが古い場合は、この2行を追加して`docker compose up -d`を実行してください：
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* AIサーバーが`localhost`からだけでなく、Dockerからの接続も受け付けること。Ollamaでは、システムサービスに`OLLAMA_HOST=0.0.0.0`を設定して再起動します（[Ollamaの説明](https://docs.ollama.com/faq)）。LM Studioでは、**Serve on Local Network**をオンにします。
+
+お使いのコンピューターでファイアウォールが動いている場合は、DockerからAIサーバーのポートへの接続を許可する必要があります。ファイアウォールがない場合は、ネットワーク内の他の機器からもAIサーバーにアクセスできます。

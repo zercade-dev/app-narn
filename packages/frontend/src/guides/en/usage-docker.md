@@ -58,5 +58,13 @@ Inside Docker, `localhost` is the container and not your computer. To use a mode
 
 On **Linux**, two more things are needed:
 
-* Your `docker-compose.yml` contains the line `host.docker.internal:host-gateway`. If your copy is older and does not have it, download the file again.
-* Your AI server accepts connections from Docker, not only from `localhost`. For Ollama, set `OLLAMA_HOST=0.0.0.0`. Other devices in your network can then reach it too, unless a firewall blocks them.
+* Your `docker-compose.yml` contains these two lines in the `app` service, between `networks` and `environment`. If your copy is older, add them and run `docker compose up -d`:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* Your AI server accepts connections from Docker, not only from `localhost`. For Ollama, set `OLLAMA_HOST=0.0.0.0` in its system service and restart it ([Ollama explains how](https://docs.ollama.com/faq)). For LM Studio, turn on **Serve on Local Network**.
+
+If a firewall runs on your computer, it must allow connections from Docker to the port of the AI server. Without a firewall, other devices in your network can reach the AI server too.

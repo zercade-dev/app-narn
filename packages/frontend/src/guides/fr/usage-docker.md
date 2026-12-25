@@ -58,5 +58,13 @@ Dans Docker, `localhost` désigne le conteneur et non votre ordinateur. Pour uti
 
 Sous **Linux**, deux autres conditions sont nécessaires :
 
-* Votre `docker-compose.yml` contient la ligne `host.docker.internal:host-gateway`. Si votre copie est plus ancienne et ne l’a pas, téléchargez de nouveau le fichier.
-* Votre serveur d’IA accepte les connexions depuis Docker, pas seulement depuis `localhost`. Pour Ollama, définissez `OLLAMA_HOST=0.0.0.0`. Les autres appareils de votre réseau pourront alors aussi y accéder, sauf si un pare-feu les bloque.
+* Votre `docker-compose.yml` contient ces deux lignes dans le service `app`, entre `networks` et `environment`. Si votre copie est plus ancienne, ajoutez-les et lancez `docker compose up -d` :
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* Votre serveur d’IA accepte les connexions depuis Docker, pas seulement depuis `localhost`. Pour Ollama, définissez `OLLAMA_HOST=0.0.0.0` dans son service système et redémarrez-le ([Ollama explique comment faire](https://docs.ollama.com/faq)). Pour LM Studio, activez **Serve on Local Network**.
+
+Si un pare-feu est actif sur votre ordinateur, il doit autoriser les connexions depuis Docker vers le port du serveur d’IA. Sans pare-feu, les autres appareils de votre réseau peuvent aussi accéder au serveur d’IA.
