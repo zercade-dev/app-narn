@@ -9,8 +9,6 @@ import {
   type Glossary,
   type JudgeVerdictRecord,
   type JudgeLogEntry,
-  type JudgeWarningAnswer,
-  type LQAIssue,
   type RunStatus,
   type StringEntry,
   type TranslationRecord,
@@ -43,7 +41,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { isBlockingIssue, issueName, splitIssues } from '@/lib/lqa';
+import { issueName, matchAnswers, splitIssues } from '@/lib/lqa';
 import { cn, errorMessage, technicalDetail } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { ApiError } from '../../hooks/use-api.js';
@@ -116,21 +114,23 @@ function isReviewedText(verdict: JudgeVerdictRecord, entry: StringEntry | undefi
  */
 function sortAnswers(verdict: JudgeVerdictRecord, entry: StringEntry | undefined) {
   const { open, ignored } = splitIssues(entry, verdict.targetLanguage);
-  const isReviewed = isReviewedText(verdict, entry);
-  const isAmong = (issues: LQAIssue[]) => (answer: JudgeWarningAnswer) =>
-    isReviewed &&
-    issues.some((i) => i.type === answer.type && i.detail === answer.detail && !isBlockingIssue(i));
   const answers = verdict.warnings ?? [];
+  const answerTo = matchAnswers(
+    isReviewedText(verdict, entry) ? [...open, ...ignored] : [],
+    answers,
+  );
+  const matched = new Set(answerTo.values());
   return {
-    open: answers.filter(isAmong(open)),
-    past: answers.filter((answer) => !isAmong([...open, ...ignored])(answer)),
+    open: open.flatMap((issue) => answerTo.get(issue) ?? []),
+    past: answers.filter((answer) => !matched.has(answer)),
   };
 }
 
 /**
  * The entry whose check results stand with the verdict. Where the AI answered
  * the warnings of this text, what the review itself found and stored among them
- * is left out: the card shows that already.
+ * is left out: the card shows that already. What a later review found is left
+ * out here too, and stays available in Translations and in the manual review.
  */
 function withListedIssues(
   verdict: JudgeVerdictRecord,
@@ -279,7 +279,11 @@ function JudgeVerdictCard({
       // The server returns a verdict with no suggestion when the model just
       // echoed the current translation (judged it already optimal) — tell the
       // reviewer rather than leaving the unchanged Generate button looking inert.
-      if (updated.suggestion === undefined) {
+      // An optional version that was there before stays in that case.
+      if (
+        updated.suggestion === undefined ||
+        (isOptionalVersion(updated) && updated.suggestion === v.suggestion)
+      ) {
         toast.info(t('runs.judgeGenerateSuggestionNoChange'));
       }
     },

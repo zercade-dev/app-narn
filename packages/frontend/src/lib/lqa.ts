@@ -1,8 +1,10 @@
 import type { TFunction } from 'i18next';
 import {
   ignoredIssues,
+  isBlockingIssue,
   openIssues,
   type JudgeIssueType,
+  type JudgeWarningAnswer,
   type LQAIssue,
   type StringEntry,
 } from '@zercade-dev/narn-shared';
@@ -22,6 +24,24 @@ export function splitIssues(
     open: openIssues(entry, language),
     ignored: ignoredIssues(entry?.lqaResults[language]?.issues),
   };
+}
+
+/**
+ * The answer of the AI to each warning, matched by type and detail. Equal
+ * warnings get their answers in the same order. Blocking issues never have one.
+ */
+export function matchAnswers(
+  issues: readonly LQAIssue[],
+  answers: readonly JudgeWarningAnswer[],
+): Map<LQAIssue, JudgeWarningAnswer> {
+  const left = [...answers];
+  const matched = new Map<LQAIssue, JudgeWarningAnswer>();
+  for (const issue of issues) {
+    if (isBlockingIssue(issue)) continue;
+    const at = left.findIndex((a) => a.type === issue.type && a.detail === issue.detail);
+    if (at >= 0) matched.set(issue, left.splice(at, 1)[0]);
+  }
+  return matched;
 }
 
 /** The names of what the AI review stores on a translation. No check stands behind these. */

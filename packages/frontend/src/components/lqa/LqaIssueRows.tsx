@@ -10,7 +10,7 @@ import {
 } from '@zercade-dev/narn-shared';
 import { Button } from '@/components/ui/button';
 import { canWriteLanguage } from '@/lib/collab-locks';
-import { isBlockingIssue, issueName, splitIssues } from '@/lib/lqa';
+import { isBlockingIssue, issueName, matchAnswers, splitIssues } from '@/lib/lqa';
 import { toast } from '@/lib/toast';
 import { cn, errorMessage } from '@/lib/utils';
 import { useIsMobile } from '../../hooks/use-mobile-viewport.js';
@@ -142,6 +142,7 @@ export function LqaIssueRows({
   const canEdit = !readOnly && projectId !== null && canWriteLanguage(access, language);
   const ignorable = canEdit ? open.filter(canBeIgnored) : [];
   const stored = entry.lqaResults[language].issues;
+  const answerTo = matchAnswers([...open, ...ignored], answers ?? []);
   const canCheck =
     canEdit &&
     check !== 'off' &&
@@ -176,10 +177,7 @@ export function LqaIssueRows({
     const blocking = isBlockingIssue(issue);
     const color = isIgnored ? undefined : blocking ? 'text-status-fail' : 'text-status-warn';
     const Icon = blocking ? CircleAlert : TriangleAlert;
-    // Blocking issues are never up to the AI.
-    const answer = blocking
-      ? undefined
-      : answers?.find((a) => a.type === issue.type && a.detail === issue.detail);
+    const answer = answerTo.get(issue);
     const look = answer && answerLook(answer);
     const isBox = answer !== undefined && !isIgnored;
     // The key keeps the button, and the focus on it, when ignoring turns the box into a row.

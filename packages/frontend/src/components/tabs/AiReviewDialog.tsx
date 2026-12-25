@@ -46,6 +46,7 @@ import {
   type GroupingChoice,
 } from '../config/BatchGroupingControls.js';
 import { useProjectStore } from '../../stores/project-store.js';
+import { useUiSettings } from '../../stores/ui-settings-store.js';
 import { useDialogSettings } from '../../hooks/use-dialog-settings.js';
 import type { BatchGroupingDimension } from '@zercade-dev/narn-shared';
 
@@ -81,6 +82,8 @@ const AI_REVIEW_SETTINGS_DEFAULTS = {
   reasoningEffort: '',
   verbose: false,
   responseLanguage: 'en',
+  // False while `responseLanguage` is only the default that a start wrote down.
+  responseLanguageChosen: false,
   grouping: 'default' as string,
   ignoreLimit: false,
   customBatchSize: 20,
@@ -208,10 +211,16 @@ export function AiReviewDialog({
   // Debug aid: when on, the judge module logs the full prompt/params and raw
   // response for each batch. Off by default; reset per run via the parent's `key`.
   const [verbose, setVerbose] = useState(false);
-  // Language the AI writes its findings/explanations in. Defaults to English;
-  // affects only the natural-language output, never the scoring. Reset per run
-  // via the parent's `key`.
-  const [responseLanguage, setResponseLanguage] = useState('en');
+  // Language the AI writes its findings/explanations in; affects only the
+  // natural-language output, never the scoring. `null` = the user hasn't chosen:
+  // then a check of warnings, whose answer is that text, uses the language of the
+  // app, and an ordinary review English. Reset per run via the parent's `key`.
+  const uiLanguage = useUiSettings((s) => s.language);
+  const [userResponseLanguage, setUserResponseLanguage] = useState<string | null>(null);
+  const defaultResponseLanguage = warningCheck
+    ? uiLanguage
+    : AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage;
+  const responseLanguage = userResponseLanguage ?? defaultResponseLanguage;
   // Languages unchecked by the user in the language checklist; empty = every
   // language stays checked (today's implicit "review everything" behavior).
   // Reset per run via the parent's `key`.
@@ -308,7 +317,11 @@ export function AiReviewDialog({
       setAdvanced(stored.advanced);
       setUserAdvanced(stored.advanced);
       setVerbose(stored.verbose);
-      setResponseLanguage(stored.responseLanguage || 'en');
+      // English without the flag is no choice: every start stores the default.
+      const isChosen =
+        stored.responseLanguageChosen ||
+        stored.responseLanguage !== AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage;
+      setUserResponseLanguage((isChosen && stored.responseLanguage) || null);
       setGrouping(asGroupingChoice(stored.grouping));
       setIgnoreLimit(stored.ignoreLimit);
       setCustomBatchSize(stored.customBatchSize);
@@ -407,7 +420,8 @@ export function AiReviewDialog({
       model,
       reasoningEffort,
       verbose,
-      responseLanguage,
+      responseLanguage: userResponseLanguage ?? AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage,
+      responseLanguageChosen: userResponseLanguage !== null,
       grouping,
       ignoreLimit,
       customBatchSize,
@@ -469,7 +483,7 @@ export function AiReviewDialog({
         ...(grouping === 'custom' ? { customBatchSize } : {}),
         ...(grouping !== 'default' && grouping !== 'custom' ? { ignoreLimit } : {}),
       },
-      AI_REVIEW_SETTINGS_DEFAULTS,
+      { ...AI_REVIEW_SETTINGS_DEFAULTS, responseLanguage: defaultResponseLanguage },
     );
 
   const noJudgeModules = modules.length > 0 && realJudgeModules.length === 0;
@@ -606,7 +620,7 @@ export function AiReviewDialog({
                     id="ai-review-response-language"
                     triggerTestId="ai-review-response-language-trigger"
                     value={responseLanguage}
-                    onValueChange={setResponseLanguage}
+                    onValueChange={setUserResponseLanguage}
                   />
                 </div>
 
