@@ -714,14 +714,14 @@ export class PgStringStore implements StringStore {
     projectId: string,
     entryId: string,
     targetLanguage: string,
-    fn: (current: LQAResult | undefined) => LQAResult | undefined,
+    fn: (current: LQAResult | undefined, entry: StringEntry) => LQAResult | undefined,
   ): Promise<StringEntry> {
     return this.writeLock.withLock(projectId, async () => {
       const current = await this.selectOne(projectId, entryId);
       if (!current) {
         throw new EntryNotFoundError(entryId);
       }
-      const next = fn(current.lqaResults?.[targetLanguage]);
+      const next = fn(current.lqaResults?.[targetLanguage], current);
       if (!next) return current;
       const updated: StringEntry = {
         ...current,
