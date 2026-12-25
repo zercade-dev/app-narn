@@ -25,10 +25,22 @@ function canBeIgnored(issue: LQAIssue): boolean {
 /** The second click of a double click, which would hit what has moved under the pointer. */
 const isSecondClick = (event: MouseEvent): boolean => event.detail > 1;
 
-/** What the AI said about a warning, in two words. */
-function answerKey({ correct }: JudgeWarningAnswer): string {
-  if (correct === undefined) return 'warnings.noAnswer';
-  return correct ? 'warnings.correct' : 'warnings.falseAlarm';
+/** What the AI said about a warning in two words, and the colours of that. */
+function answerLook({ correct }: JudgeWarningAnswer): { key: string; text: string; box: string } {
+  if (correct === undefined) {
+    return { key: 'warnings.noAnswer', text: '', box: 'border-border bg-muted/40' };
+  }
+  return correct
+    ? {
+        key: 'warnings.correct',
+        text: 'text-status-warn',
+        box: 'border-status-warn/50 bg-status-warn/5',
+      }
+    : {
+        key: 'warnings.falseAlarm',
+        text: 'text-status-pass',
+        box: 'border-status-pass/50 bg-status-pass/5',
+      };
 }
 
 /**
@@ -102,6 +114,7 @@ export function LqaIssueRows({
     const answer = blocking
       ? undefined
       : answers?.find((a) => a.type === issue.type && a.detail === issue.detail);
+    const look = answer && answerLook(answer);
     const isBox = answer !== undefined && !isIgnored;
     // The key keeps the button, and the focus on it, when ignoring turns the box into a row.
     const toggle = (isIgnored ? canEdit : ignorable.includes(issue)) && (
@@ -120,30 +133,22 @@ export function LqaIssueRows({
       </Button>
     );
     // The answer is what the person came for, so it leads and the warning follows.
-    if (isBox) {
-      const isFalseAlarm = answer.correct === false;
+    if (look && isBox) {
       return (
         <li
           key={key}
           className={cn(
             'flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm',
-            isFalseAlarm
-              ? 'border-status-pass/50 bg-status-pass/5'
-              : 'border-status-warn/50 bg-status-warn/5',
+            look.box,
           )}
           data-testid="lqa-issue-row"
           data-lqa-variant="warning"
         >
           <div className="min-w-0 flex-1 space-y-1 break-words">
             <div data-testid="lqa-ai-answer">
-              <h4
-                className={cn(
-                  'flex items-center gap-2 text-base font-semibold',
-                  isFalseAlarm ? 'text-status-pass' : 'text-status-warn',
-                )}
-              >
+              <h4 className={cn('flex items-center gap-2 text-base font-semibold', look.text)}>
                 <Sparkles className="size-4 shrink-0" aria-hidden />
-                {t(answerKey(answer))}
+                {t(look.key)}
               </h4>
               {answer.reason && <p data-content>{answer.reason}</p>}
             </div>
@@ -187,19 +192,11 @@ export function LqaIssueRows({
           <span className={cn('font-medium', color)}>{issueName(issue.type, t)}</span>
           {' — '}
           <span data-content>{issue.detail}</span>
-          {answer && (
+          {answer && look && (
             <span className="mt-0.5 flex items-start gap-1.5" data-testid="lqa-ai-answer">
               <Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
               <span className="min-w-0">
-                <span
-                  className={cn(
-                    'font-medium',
-                    answer.correct === true && 'text-status-warn',
-                    answer.correct === false && 'text-status-pass',
-                  )}
-                >
-                  {t(answerKey(answer))}
-                </span>
+                <span className={cn('font-medium', look.text)}>{t(look.key)}</span>
                 {answer.reason && (
                   <>
                     {': '}

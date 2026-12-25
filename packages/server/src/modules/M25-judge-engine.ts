@@ -146,8 +146,9 @@ export interface JudgeOverride {
   customBatchSize?: number;
   /**
    * When present, restricts the review to exactly these (entryId, targetLanguage)
-   * pairs instead of the run's full scope. Used by "retry failed reviews" and
-   * to check the warnings of one translation.
+   * pairs instead of the run's full scope. Used by "retry failed reviews", to
+   * check the warnings of one translation, and to review the translations that
+   * accepting orphans changed (`routes/orphans.ts`).
    */
   pairs?: RunEntryLanguagePair[];
   /**
@@ -453,7 +454,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // The languages this run will actually review, for the selector's
     // exclude-only language filter. Derived from the SAME scope the reserve is
     // sized from, so a run can never fence one set of pairs and be routed for
-    // another. A run whose scope is reconstructed after selection
+    // another. A run without `pairs` whose scope is reconstructed after selection
     // (`reconstructScope` below) has no languages to offer here and is scored
     // neutral, exactly as every background run was before: reordering the run
     // to make them available earlier would be a far larger change than the

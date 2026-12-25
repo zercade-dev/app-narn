@@ -543,6 +543,7 @@ function JudgeContextPanel({
         listClassName="text-[11px]"
         headingTag="h4"
         testId="judge-lqa-issues"
+        check="off"
       />
 
       {glossaryHints.length > 0 && (

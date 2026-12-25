@@ -1,4 +1,6 @@
+import { isExcludedFromAi } from './entry-exclusion.js';
 import type { JudgeWarning } from './types/judge.js';
+import { PSEUDO_LANGUAGE_CODE } from './types/language.js';
 import type { LQAIssue, LQAResult } from './types/lqa.js';
 import type { StringEntry } from './types/string-entry.js';
 
@@ -54,12 +56,18 @@ export function openIssues(
 /**
  * The warnings of one translation that the AI review can be asked about: the
  * open ones of the automatic checks. Blocking issues are never up to the AI,
- * and its own findings aren't warnings of a check.
+ * and its own findings aren't warnings of a check. Empty for a translation the
+ * AI review never looks at: a missing or empty one, one of an entry that is
+ * excluded from AI, and every pseudo-localized one.
  */
 export function checkableWarnings(
-  entry: Pick<StringEntry, 'lqaResults' | 'ignoreOverflow'> | undefined,
+  entry:
+    | Pick<StringEntry, 'lqaResults' | 'ignoreOverflow' | 'translations' | 'ignored' | 'orphanedAt'>
+    | undefined,
   language: string,
 ): JudgeWarning[] {
+  if (!entry || isExcludedFromAi(entry)) return [];
+  if (language === PSEUDO_LANGUAGE_CODE || !entry.translations[language]?.text) return [];
   return openIssues(entry, language)
     .filter((issue) => !isBlockingIssue(issue) && issue.checkId !== LLM_JUDGE_CHECK_ID)
     .map(({ type, detail }) => ({ type, detail }));
