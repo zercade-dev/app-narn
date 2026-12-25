@@ -399,7 +399,8 @@ export function AiReviewDialog({
   };
 
   const handleStart = () => {
-    if (!moduleId || noLanguagesChecked) return;
+    // While the dialog fades out, its button can still be pressed.
+    if (!isOpen || !moduleId || noLanguagesChecked) return;
     saveSettings({
       advanced: userAdvanced,
       moduleId,

@@ -960,7 +960,11 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
     }
   } else if (
     warningCheck &&
-    (warningCheck.projectId !== projectId || (loadedProjectId === projectId && !checkedEntry))
+    (warningCheck.projectId !== projectId ||
+      (loadedProjectId === projectId && !checkedEntry) ||
+      // Another window was opened while the check was being started: a failure
+      // is only reported then, and doesn't put the check on top of it.
+      (!checkOpen && (reviewTargetRun !== undefined || reviewingAll || allFindingsOpen)))
   ) {
     setWarningCheck(null);
   }
@@ -1053,21 +1057,32 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
       .catch(handleJudgeStartError);
   };
 
+  // The check that is being started. A second start of it would cost twice.
+  const startingCheck = useRef<PendingWarningCheck | null>(null);
+
   // A check of warnings always goes to the project; the override says which texts.
   const startWarningCheck = (override: AiReviewOverride) => {
+    const check = warningCheck;
+    if (!check || startingCheck.current === check) return;
+    startingCheck.current = check;
+    // Only this one: by now the window can be open for another text.
+    const end = () => setWarningCheck((current) => (current === check ? null : current));
     judgeRun(projectId, undefined, override, focusNewestRun)
       .then(() => {
         focusNewestRun();
-        setWarningCheck(null);
+        end();
       })
       .catch((err: unknown) => {
         // Behind a locked vault the start is only waiting. Otherwise the window
         // comes back: another AI can be chosen there, and "Cancel" still leads
         // to the text.
-        if (err instanceof ApiError && err.status === 423) setWarningCheck(null);
-        else setCheckOpen(true);
+        if (err instanceof ApiError && err.status === 423) end();
+        else if (startingCheck.current === check) setCheckOpen(true);
         const refused = err instanceof ApiError && err.status === 409;
         handleJudgeStartError(err, refused ? technicalDetail(err) : undefined);
+      })
+      .finally(() => {
+        if (startingCheck.current === check) startingCheck.current = null;
       });
   };
 
