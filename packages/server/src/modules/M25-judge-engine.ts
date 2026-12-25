@@ -714,7 +714,16 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       ...(override?.customBatchSize !== undefined
         ? { customBatchSizeOverride: override.customBatchSize }
         : {}),
-      dispatch: ({ runId, module, moduleId, entriesById, records, batches, dispatchOptions }) => {
+      dispatch: ({
+        runId,
+        project,
+        module,
+        moduleId,
+        entriesById,
+        records,
+        batches,
+        dispatchOptions,
+      }) => {
         // Mean score needs the sum; keep it engine-side and derive averageScore.
         let scoreSum = 0;
         for (const batch of batches) {
@@ -729,6 +738,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
             return this.processBatch(
               runId,
               projectId,
+              project,
               selection,
               batch,
               entriesById,
@@ -849,6 +859,13 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     const routingRules = await resolveRoutingRules(project);
     const decision = this.routeEntry(entry, targetLanguage, routingRules);
     const glossary = await this.glossaryProvider(projectId, targetLanguage, entry);
+    // Another optional version has to avoid the warnings as well, so the AI must
+    // know them. Its answers to them are not used: the stored ones stay.
+    const stored = (await this.runStore.getVerdicts(projectId, runId)).find(
+      (r) => r.entryId === entryId && r.targetLanguage === targetLanguage,
+    );
+    const isOptional = stored !== undefined && isOptionalVersion(stored);
+    const warnings = isOptional ? checkableWarnings(entry, targetLanguage) : [];
     const item: JudgeItem = {
       entryId,
       targetLanguage,
@@ -860,6 +877,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       glossary,
       forceSuggestion: true,
       ...(instructions ? { userGuidance: instructions } : {}),
+      ...(warnings.length > 0 ? { warnings } : {}),
     };
 
     // The bucket this suggestion spends against, resolved once so the success
@@ -932,21 +950,17 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // already optimal, despite being forced to return something). Persisting it
     // would inflate the pending-suggestion count and render as an already-applied
     // suggestion. Instead persist the verdict WITHOUT a suggestion and return it
-    // so the client can tell the reviewer "no change suggested".
+    // so the client can tell the reviewer "no change suggested". An optional
+    // version stored before stays: nothing speaks against it.
     const noChange = suggestion.trim() === translatedText.trim();
-    if (!noChange) {
-      const stored = (await this.runStore.getVerdicts(projectId, runId)).find(
-        (r) => r.entryId === entryId && r.targetLanguage === targetLanguage,
-      );
-      // An optional version is offered as one without a warning. Refusing a new
-      // one that has some keeps the one stored before.
-      if (
-        stored &&
-        isOptionalVersion(stored) &&
-        !(await this.passesChecks(projectId, entry, targetLanguage, suggestion))
-      ) {
-        throw new JudgeNotPossibleError('the automatic checks do not accept the new version');
-      }
+    // An optional version is offered as one without a warning. Refusing a new
+    // one that has some keeps the one stored before.
+    if (
+      !noChange &&
+      isOptional &&
+      !(await this.passesChecks(project, entry, targetLanguage, suggestion, glossary))
+    ) {
+      throw new JudgeNotPossibleError('the automatic checks do not accept the new version');
     }
     let result!: JudgeVerdictRecord;
     await this.runStore.updateVerdicts(projectId, runId, (records) => {
@@ -967,6 +981,9 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
               })),
               judgedText: translatedText,
             };
+      const kept = noChange && isOptionalVersion(base) ? base : undefined;
+      const nextSuggestion = noChange ? kept?.suggestion : suggestion;
+      const nextDropsFormatting = noChange ? kept?.suggestionDropsFormatting : dropsFormatting;
       // Rebuild the record so a regenerated clean suggestion clears a stale
       // formatting flag left by a prior one (rather than carrying it forward).
       const next: JudgeVerdictRecord = {
@@ -975,9 +992,9 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         verdict: base.verdict,
         score: base.score,
         issues: base.issues,
-        ...(noChange ? {} : { suggestion }),
+        ...(nextSuggestion !== undefined ? { suggestion: nextSuggestion } : {}),
         ...(base.judgedText !== undefined ? { judgedText: base.judgedText } : {}),
-        ...(!noChange && dropsFormatting ? { suggestionDropsFormatting: true } : {}),
+        ...(nextDropsFormatting ? { suggestionDropsFormatting: true } : {}),
         ...(base.warnings ? { warnings: base.warnings } : {}),
       };
       if (idx >= 0) records[idx] = next;
@@ -1025,16 +1042,18 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
 
   /**
    * True when the automatic checks would leave no open issue on `text` if it
-   * were stored as this entry's translation. False when they can't run.
+   * were stored as this entry's translation. False when they can't run. The
+   * project and the glossary are the ones the caller has loaded for the review.
    */
   private async passesChecks(
-    projectId: string,
+    project: Project,
     entry: StringEntry,
     language: string,
     text: string,
+    glossaryTerms: GlossaryTerm[] = [],
   ): Promise<boolean> {
     try {
-      const fresh = await this.lqaGate.check(entry, text, language, { projectId });
+      const fresh = await this.lqaGate.check(entry, text, language, { project, glossaryTerms });
       // Storing a text keeps its ignored warnings ignored, so they don't count here.
       const result = carryIgnored(entry.lqaResults[language], fresh);
       return openIssues({ ...entry, lqaResults: { [language]: result } }, language).length === 0;
@@ -1054,14 +1073,17 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
    * else about the verdict stays, and a correction is never dropped.
    */
   private async withCheckedVersion(
-    projectId: string,
+    project: Project,
     entry: StringEntry,
     verdict: JudgeVerdict,
+    glossary?: GlossaryTerm[],
   ): Promise<JudgeVerdict> {
     if (!verdict.suggestion || !isOptionalVersion(verdict)) return verdict;
     // Checked as it is stored and applied later.
     const text = sanitizeLLMText(verdict.suggestion);
-    if (await this.passesChecks(projectId, entry, verdict.targetLanguage, text)) return verdict;
+    if (await this.passesChecks(project, entry, verdict.targetLanguage, text, glossary)) {
+      return verdict;
+    }
     const { suggestion: _suggestion, suggestionDropsFormatting: _flag, ...rest } = verdict;
     return rest;
   }
@@ -1069,6 +1091,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
   private async processBatch(
     runId: string,
     projectId: string,
+    project: Project,
     /** Held by reference: a mid-run re-route replaces the module in place. */
     selection: { module: TranslationModule; moduleId: string },
     batch: JudgeItem[],
@@ -1079,11 +1102,11 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     freeway?: FreewayBatchBinding,
     freewayReroute?: () => Promise<FreewayBatchBinding | undefined>,
   ): Promise<void> {
-    // The exact (restored) text each item was judged against, so the verdict
-    // record can carry it forward — the live translation may change or vanish
-    // before the AI-review detail is opened.
-    const judgedTextByPair = new Map(
-      batch.map((item) => [`${item.entryId}::${item.targetLanguage}`, item.translatedText]),
+    // What was sent for each pair. The verdict record carries the exact (restored)
+    // text it was judged against forward — the live translation may change or
+    // vanish before the AI-review detail is opened.
+    const itemByPair = new Map(
+      batch.map((item) => [`${item.entryId}::${item.targetLanguage}`, item]),
     );
 
     // Judge outcomes for THIS batch, grouped by the bucket that produced each
@@ -1154,7 +1177,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
           this.recordFailure(status, answer, 'entry not found', 'unknown');
           return;
         }
-        const verdict = await this.withCheckedVersion(projectId, entry, answer);
+        const item = itemByPair.get(`${answer.entryId}::${answer.targetLanguage}`);
+        const verdict = await this.withCheckedVersion(project, entry, answer, item?.glossary);
         try {
           await this.persistVerdict(projectId, entry, verdict);
         } catch (err) {
@@ -1193,7 +1217,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
           judgeOutcomes.set(producedBy, list);
         }
         summary.averageScore = Math.round(scores.scoreTotal() / summary.judged);
-        const judgedText = judgedTextByPair.get(`${verdict.entryId}::${verdict.targetLanguage}`);
+        const judgedText = item?.translatedText;
         verdictRecords.push({
           entryId: verdict.entryId,
           targetLanguage: verdict.targetLanguage,

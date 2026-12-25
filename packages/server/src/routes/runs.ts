@@ -145,9 +145,9 @@ const judgeFields = {
 const judgeSchema = z.object(judgeFields).default({});
 
 /**
- * Body of the project's AI review. It can also be limited to one translation
- * and asked to check the warnings of the automatic checks. Only ids are
- * accepted: texts and warnings always come from the project's stored entries.
+ * Body of the project's AI review. It can also be asked to check the warnings
+ * of the automatic checks, and only then be limited to one translation. Only ids
+ * are accepted: texts and warnings always come from the project's stored entries.
  */
 const projectJudgeSchema = z
   .object({
@@ -157,6 +157,10 @@ const projectJudgeSchema = z
       .length(1)
       .optional(),
     checkWarnings: z.boolean().optional(),
+  })
+  .refine(({ pairs, checkWarnings }) => !pairs || checkWarnings === true, {
+    path: ['checkWarnings'],
+    message: 'pairs requires checkWarnings',
   })
   .default({});
 
