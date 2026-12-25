@@ -518,6 +518,15 @@ export function StringTable() {
     setRevealedKey(revealKey);
     if (revealId !== null) showRow(revealId);
   }
+  // One that is asked for once ends here, also when a filter hides it. The
+  // filters this table sets itself as it opens would start at page 1 again, so
+  // it stays until they have been drawn.
+  const revealOnce = useStringStore((s) => s.revealOnce);
+  const revealEntry = useStringStore((s) => s.revealEntry);
+  useEffect(() => {
+    if (!revealOnce || loadedProjectId !== activeProjectId) return;
+    if (useStringStore.getState().filters === storedFilters) revealEntry(null);
+  }, [revealOnce, revealEntry, loadedProjectId, activeProjectId, storedFilters]);
 
   // Poll while a batch run is in flight. No cleanup on purpose: the poll is
   // shared, it keeps the rows of every other view up to date as well, and

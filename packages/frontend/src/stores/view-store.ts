@@ -108,7 +108,8 @@ interface ViewStore {
   /**
    * Text whose warnings should be checked, set by `openWarningCheck` ("Check
    * with AI" beside the warnings). The AI review of translations asks which AI
-   * to use before it sends anything, then clears it.
+   * to use before it sends anything, then clears it. Opening another tab or view
+   * clears it as well.
    */
   pendingWarningCheck: PendingWarningCheck | null;
   /**
@@ -172,6 +173,19 @@ interface ViewStore {
   openGuide: (slug: string) => void;
 }
 
+/**
+ * Where a navigation leads. A pending warning check ends with it, unless the AI
+ * review of translations stays open: that tab takes the check out of the store
+ * once it is loaded, and would otherwise find it on a later visit.
+ */
+function goTo(
+  s: ViewStore,
+  { view, activeTab = s.activeTab }: { view: ShellView; activeTab?: Tab },
+): Pick<ViewStore, 'view' | 'activeTab' | 'pendingWarningCheck'> {
+  const staysOpen = view === 'project' && activeTab === REVIEW_TAB['translation-ai'];
+  return { view, activeTab, pendingWarningCheck: staysOpen ? s.pendingWarningCheck : null };
+}
+
 export const useViewStore = create<ViewStore>()((set) => ({
   view: 'project',
   activeTab: 'config',
@@ -181,17 +195,25 @@ export const useViewStore = create<ViewStore>()((set) => ({
   pendingCategoryGenScope: null,
   pendingWarningCheck: null,
   pendingGuideSlug: null,
-  setView: (view) => set({ view, pendingGuideSlug: null }),
-  setActiveTab: (activeTab) => set({ activeTab, view: 'project' }),
+  setView: (view) => set((s) => ({ ...goTo(s, { view }), pendingGuideSlug: null })),
+  setActiveTab: (activeTab) => set((s) => goTo(s, { view: 'project', activeTab })),
   openReview: (sub, runId) =>
-    set({ activeTab: REVIEW_TAB[sub], view: 'project', reviewRunId: runId ?? null }),
+    set((s) => ({
+      ...goTo(s, { view: 'project', activeTab: REVIEW_TAB[sub] }),
+      reviewRunId: runId ?? null,
+    })),
   clearReviewRunId: () => set({ reviewRunId: null }),
-  openRun: (runId) => set({ activeTab: 'runs', view: 'project', pendingRunId: runId }),
+  openRun: (runId) =>
+    set((s) => ({ ...goTo(s, { view: 'project', activeTab: 'runs' }), pendingRunId: runId })),
   clearPendingRunId: () => set({ pendingRunId: null }),
-  openSuggestions: (tab, runId) => set({ activeTab: tab, view: 'project', suggestionRunId: runId }),
+  openSuggestions: (tab, runId) =>
+    set((s) => ({ ...goTo(s, { view: 'project', activeTab: tab }), suggestionRunId: runId })),
   clearSuggestionRunId: () => set({ suggestionRunId: null }),
   openCategoryGenScope: (entryIds) =>
-    set({ activeTab: 'category', view: 'project', pendingCategoryGenScope: { entryIds } }),
+    set((s) => ({
+      ...goTo(s, { view: 'project', activeTab: 'category' }),
+      pendingCategoryGenScope: { entryIds },
+    })),
   clearPendingCategoryGenScope: () => set({ pendingCategoryGenScope: null }),
   openWarningCheck: (projectId, entryId, language) =>
     set((s) => ({
@@ -201,5 +223,5 @@ export const useViewStore = create<ViewStore>()((set) => ({
       pendingWarningCheck: { projectId, entryId, language, from: s.activeTab },
     })),
   clearPendingWarningCheck: () => set({ pendingWarningCheck: null }),
-  openGuide: (slug) => set({ view: 'guide', pendingGuideSlug: slug }),
+  openGuide: (slug) => set((s) => ({ ...goTo(s, { view: 'guide' }), pendingGuideSlug: slug })),
 }));

@@ -1136,11 +1136,15 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                   className="mt-1 text-[10px] text-muted-foreground"
                                   data-testid={`run-judge-summary-${run.runId}`}
                                 >
-                                  {t('runs.judgeSummary', {
-                                    flagged: run.judgeSummary.flagged,
-                                    judged: run.judgeSummary.judged,
-                                    score: run.judgeSummary.averageScore ?? '—',
-                                  })}
+                                  {/* One text whose warnings were checked is summed up by
+                                      them: an average of a single score says nothing. */}
+                                  {run.judgeSummary.warnings && run.total === 1
+                                    ? t('warnings.checkSummary', run.judgeSummary.warnings)
+                                    : t('runs.judgeSummary', {
+                                        flagged: run.judgeSummary.flagged,
+                                        judged: run.judgeSummary.judged,
+                                        score: run.judgeSummary.averageScore ?? '—',
+                                      })}
                                 </div>
                                 <button
                                   type="button"

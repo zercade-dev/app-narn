@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CircleAlert, Eye, EyeOff, Sparkles, TriangleAlert } from 'lucide-react';
 import {
   checkableWarnings,
+  projectTargetLanguages,
   type JudgeWarningAnswer,
   type LQAIssue,
   type StringEntry,
@@ -68,6 +69,7 @@ export function LqaIssueRows({
 }>): React.JSX.Element | null {
   const { t } = useTranslation('strings');
   const projectId = useProjectStore((s) => s.activeProjectId);
+  const project = useProjectStore((s) => s.projects.find((p) => p.id === projectId));
   const access = useProjectStore((s) => accessFor(s, projectId));
   const setWarningsIgnored = useStringStore((s) => s.setWarningsIgnored);
   const openWarningCheck = useViewStore((s) => s.openWarningCheck);
@@ -86,7 +88,12 @@ export function LqaIssueRows({
     check !== 'off' &&
     access.role === 'owner' &&
     !isMobile &&
-    checkableWarnings(entry, language).length > 0;
+    checkableWarnings(entry, language).length > 0 &&
+    // A language the project no longer has keeps its translations, but no AI reviews them.
+    project !== undefined &&
+    projectTargetLanguages(project).includes(language);
+  const isWaiting = check === 'unsaved';
+  const waitingId = `${textId}-waiting`;
 
   const setIgnored = async (warnings: LQAIssue[], value: boolean) => {
     if (!projectId) return;
@@ -217,16 +224,23 @@ export function LqaIssueRows({
   const rows = open.map((issue) => renderRow(issue, false));
   if (canCheck || ignorable.length > 1) {
     rows.push(
-      <li key="actions" className="mt-1 flex gap-1">
+      <li key="actions" className={cn('flex flex-wrap gap-1', canCheck && 'mt-1')}>
         {canCheck && (
           <Button
             type="button"
             variant="outline"
             size="xs"
-            // Without pointer events a disabled button never shows its title.
-            className="disabled:pointer-events-auto disabled:cursor-not-allowed"
-            disabled={check === 'unsaved'}
-            title={check === 'unsaved' ? t('warnings.saveFirst') : undefined}
+            // It stays in the tab order while it waits, so that the keyboard finds out why.
+            // It is no `:disabled` element then, and has to look like one by itself.
+            focusableWhenDisabled
+            className={cn(
+              'peer',
+              isWaiting &&
+                'cursor-not-allowed opacity-50 hover:bg-background hover:text-inherit active:not-aria-[haspopup]:translate-y-0 dark:hover:bg-input/30',
+            )}
+            disabled={isWaiting}
+            title={isWaiting ? t('warnings.saveFirst') : undefined}
+            aria-describedby={isWaiting ? waitingId : undefined}
             data-testid="lqa-check-ai"
             onClick={(event) => {
               if (!isSecondClick(event)) openWarningCheck(projectId, entry.id, language);
@@ -235,6 +249,15 @@ export function LqaIssueRows({
             <Sparkles aria-hidden />
             {t('warnings.checkAi')}
           </Button>
+        )}
+        {canCheck && isWaiting && (
+          // The title is for the pointer; this shows while the keyboard is on the button.
+          <span
+            id={waitingId}
+            className="sr-only self-center text-muted-foreground peer-focus-visible:not-sr-only"
+          >
+            {t('warnings.saveFirst')}
+          </span>
         )}
         {ignorable.length > 1 && (
           <Button
