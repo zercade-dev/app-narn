@@ -12,7 +12,7 @@ New to NARN? The short path below takes you from nothing to an exported translat
 4. **Translate.** In **Translations**, select all entries and click **Translate**. NARN Freeway picks free models for you; follow progress in **Activity**.
 5. **Export.** Download your translated file from the project.
 
-New users start in **Simple mode**, which shows only Config, Data, Translations and Activity (plus Guide, Settings and **Provider keys**). Switch between **Simple** and **Advanced** from the top bar or in Settings whenever you like.
+New users start in **Simple mode**, which shows only Config, Data, Translations, Activity, Translation AI review and Backup (plus Guide, Settings and **Provider keys**). Switch between **Simple** and **Advanced** from the top bar or in Settings whenever you like.
 
 ## When you want more
 

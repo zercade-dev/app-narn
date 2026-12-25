@@ -576,7 +576,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
     [access, cloudManaged, uiMode, openSuggestions, setActiveTab],
   );
 
-  // Review shortcuts on a run row: Simple hides the review tabs, so offer Advanced first.
+  // Review shortcuts on a run row: Simple hides the source review tab, so offer Advanced for it.
   const openReviewGated = useCallback(
     (sub: 'translation-ai' | 'source-ai', runId: string) =>
       navigateOrOffer({ kind: 'tab', tab: `review-${sub}` }, () => openReview(sub, runId)),
