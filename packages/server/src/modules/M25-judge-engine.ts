@@ -13,6 +13,7 @@
  */
 import {
   FREEWAY_MODULE_ID,
+  LLM_JUDGE_CHECK_ID,
   PSEUDO_LANGUAGE_CODE,
   type GlobalConfig,
   type GlossaryTerm,
@@ -20,7 +21,6 @@ import {
   type JudgeChecks,
   type JudgeVerdict,
   type JudgeVerdictRecord,
-  type JudgeWarning,
   type LQAIssue,
   type LQAResult,
   type Project,
@@ -34,7 +34,7 @@ import {
   type BatchDispatchOptions,
   type BatchGroupingDimension,
   carryIgnored,
-  openIssues,
+  checkableWarnings,
   suggestionDropsFormatting,
   projectTargetLanguages,
   effectivePromptOptions,
@@ -77,8 +77,6 @@ import {
 import { assertRunCapacity } from './M9/run-capacity.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
 
-export const LLM_JUDGE_CHECK_ID = 'llm-judge';
-
 /** Items judged per provider call — the default for a non-Freeway module, and
  *  the resolver's own fallback when a Freeway run has no bucket yet. */
 const JUDGE_BATCH_SIZE = 10;
@@ -109,16 +107,6 @@ export class JudgeNotPossibleError extends Error {
 function reconstructScope(project: Project, entries: StringEntry[]): RunRequest {
   const targetLanguages = projectTargetLanguages(project);
   return { entryIds: entries.map((e) => e.id), targetLanguages, reTranslate: false };
-}
-
-/**
- * What the automatic checks still object to in one stored translation, as the
- * warnings list on screen shows it, without the AI review's own findings.
- */
-function warningsToCheck(entry: StringEntry, targetLanguage: string): JudgeWarning[] {
-  return openIssues(entry, targetLanguage)
-    .filter((issue) => issue.checkId !== LLM_JUDGE_CHECK_ID)
-    .map(({ type, detail }) => ({ type, detail }));
 }
 
 /**
@@ -447,8 +435,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // flat default. A char-tight bucket can size batches below that constant,
     // so the run can end up making more calls than this estimate assumed; an
     // exact fence isn't possible this early. A run whose scope is
-    // reconstructed from the whole project, without naming its pairs, has no
-    // such bound, so the flat fence stands alone.
+    // reconstructed from the whole project has no such bound, so the flat
+    // fence stands alone.
     const scope = sourceRun?.request;
     const itemsPerCall =
       override?.customBatchSize !== undefined && override.customBatchSize > 0
@@ -457,16 +445,18 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // A pair-restricted run (the retranslate-below-tier action, "retry failed")
     // translated far fewer pairs than its entryIds × targetLanguages product,
     // and `buildItems` reviews exactly those pairs — so size the fence on the
-    // same number, or the run fences capacity it can never spend.
-    const scopePairs = override?.pairs ?? scope?.pairs;
+    // same number, or the run fences capacity it can never spend. Without a
+    // source run, the requested pairs are the only scope known this early.
+    // A source run without a stored request is sized like the whole project.
+    const scopePairs = sourceRun && !scope ? undefined : (override?.pairs ?? scope?.pairs);
 
     // The languages this run will actually review, for the selector's
     // exclude-only language filter. Derived from the SAME scope the reserve is
     // sized from, so a run can never fence one set of pairs and be routed for
-    // another. A run that names no pairs and whose scope is reconstructed after
-    // selection (`reconstructScope` below) has no languages to offer here and is
-    // scored neutral, exactly as every background run was before: reordering the
-    // run to make them available earlier would be a far larger change than the
+    // another. A run whose scope is reconstructed after selection
+    // (`reconstructScope` below) has no languages to offer here and is scored
+    // neutral, exactly as every background run was before: reordering the run
+    // to make them available earlier would be a far larger change than the
     // routing improvement is worth.
     const scopeLanguages = scopePairs?.map((p) => p.targetLanguage) ?? scope?.targetLanguages;
     const judgeLanguages = scopeLanguages
@@ -648,7 +638,9 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
             if (!translatedText) continue;
             const decision = this.routeEntry(entry, targetLanguage, routingRules);
             const glossary = await glossaryFor(targetLanguage, entry);
-            const warnings = override?.checkWarnings ? warningsToCheck(entry, targetLanguage) : [];
+            const warnings = override?.checkWarnings
+              ? checkableWarnings(entry, targetLanguage)
+              : [];
             items.push({
               entryId: entry.id,
               targetLanguage,

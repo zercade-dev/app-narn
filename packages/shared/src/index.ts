@@ -142,8 +142,10 @@ export type {
   ProjectLQAConfig,
 } from './types/lqa.js';
 export {
+  LLM_JUDGE_CHECK_ID,
   activeIssues,
   carryIgnored,
+  checkableWarnings,
   ignoredIssues,
   isBlockingIssue,
   openIssues,

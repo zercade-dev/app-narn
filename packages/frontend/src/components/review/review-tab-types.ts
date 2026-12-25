@@ -4,7 +4,12 @@
  * "View all" dialog and its rows) can share them without a circular import.
  * Pure — no React, no state, no side effects.
  */
-import { activeIssues, type StringEntry, type TranslationRecord } from '@zercade-dev/narn-shared';
+import {
+  LLM_JUDGE_CHECK_ID,
+  activeIssues,
+  type StringEntry,
+  type TranslationRecord,
+} from '@zercade-dev/narn-shared';
 
 export interface ReviewItem {
   entry: StringEntry;
@@ -30,12 +35,6 @@ export function withoutKeys(set: Set<string>, keys: readonly string[]): Set<stri
   for (const k of keys) next.delete(k);
   return next;
 }
-
-// checkId stamped on every LQA issue the LLM judge (M25) persists onto an
-// entry's lqaResults. Mirrors the server's `LLM_JUDGE_CHECK_ID`
-// (packages/server/src/modules/M25-judge-engine.ts) — the value is the
-// persisted on-disk contract, so we read it here without importing server code.
-const LLM_JUDGE_CHECK_ID = 'llm-judge';
 
 // Issue type the judge persists for the corrected text it suggests on a FAIL
 // verdict; its `detail` carries the suggested translation.

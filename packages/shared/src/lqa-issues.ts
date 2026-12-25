@@ -1,5 +1,9 @@
+import type { JudgeWarning } from './types/judge.js';
 import type { LQAIssue, LQAResult } from './types/lqa.js';
 import type { StringEntry } from './types/string-entry.js';
+
+/** `checkId` of the issues the AI review stores on a translation. Part of the stored data. */
+export const LLM_JUDGE_CHECK_ID = 'llm-judge';
 
 /** Issue types that were blocking before issues carried an explicit severity. */
 const LEGACY_BLOCKING_TYPES = new Set(['placeholder-missing', 'tag-mismatch', 'mask-mismatch']);
@@ -45,6 +49,20 @@ export function openIssues(
 ): LQAIssue[] {
   const open = activeIssues(entry?.lqaResults[language]?.issues);
   return entry?.ignoreOverflow ? open.filter((issue) => issue.type !== 'overflow') : open;
+}
+
+/**
+ * The warnings of one translation that the AI review can be asked about: the
+ * open ones of the automatic checks. Blocking issues are never up to the AI,
+ * and its own findings aren't warnings of a check.
+ */
+export function checkableWarnings(
+  entry: Pick<StringEntry, 'lqaResults' | 'ignoreOverflow'> | undefined,
+  language: string,
+): JudgeWarning[] {
+  return openIssues(entry, language)
+    .filter((issue) => !isBlockingIssue(issue) && issue.checkId !== LLM_JUDGE_CHECK_ID)
+    .map(({ type, detail }) => ({ type, detail }));
 }
 
 /**
