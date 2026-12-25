@@ -71,3 +71,23 @@ mengatur alamat di komputer Anda.
 Awalan `127.0.0.1:` menjaga aplikasi tetap terikat ke loopback, mempertahankan
 sifat lokal-saja dan satu-pengguna. Biarkan tetap seperti itu kecuali Anda
 punya alasan yang disengaja untuk mengekspos aplikasinya.
+
+## Memakai model AI di komputer Anda
+
+Di dalam Docker, `localhost` adalah kontainernya, bukan komputer Anda. Untuk memakai model yang berjalan di komputer Anda (misalnya dengan Ollama), ubah dua pengaturan modul **Generic AI**:
+
+* Isi **Base URL** dengan `http://host.docker.internal:11434/v1` (LM Studio biasanya memakai port 1234, bukan 11434).
+* Aktifkan **Allow insecure HTTP**.
+
+Di **Linux**, ada dua hal lagi yang diperlukan:
+
+* `docker-compose.yml` Anda memuat dua baris ini di layanan `app`, di antara `networks` dan `environment`. Jika salinan Anda lebih lama, tambahkan kedua baris itu lalu jalankan `docker compose up -d`:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* Server AI Anda menerima koneksi dari Docker, tidak hanya dari `localhost`. Untuk Ollama, atur `OLLAMA_HOST=0.0.0.0` di layanan sistemnya, lalu mulai ulang layanan itu ([Ollama menjelaskan caranya](https://docs.ollama.com/faq)). Untuk LM Studio, aktifkan **Serve on Local Network**.
+
+Jika ada firewall yang berjalan di komputer Anda, firewall itu harus mengizinkan koneksi dari Docker ke port server AI. Tanpa firewall, perangkat lain di jaringan Anda juga bisa mengakses server AI.

@@ -48,3 +48,23 @@ Ardından uygulamaya `http://localhost:8000` adresinden erişilebilir.
 `HOST` veya `PORT` ortam değişkenlerini **değiştirmeyin** — bunlar kapsayıcı içi değişkenlerdir (sunucu, Docker'ın ona yönlendirme yapabilmesi için kapsayıcı içinde `0.0.0.0:3001` adresine bağlanır). Yalnızca `ports` eşlemesinin ana makine tarafı, makinenizdeki adresi denetler.
 
 `127.0.0.1:` öneki, uygulamayı loopback'e bağlı tutarak tek kullanıcılı, yalnızca yerel duruşu korur. Uygulamayı dışa açmak için kasıtlı bir nedeniniz olmadıkça bunu olduğu gibi bırakın.
+
+## Bilgisayarınızdaki bir yapay zekâ modelini kullanma
+
+Docker içinde `localhost` bilgisayarınız değil, kapsayıcının kendisidir. Bilgisayarınızda çalışan bir modeli (örneğin Ollama ile) kullanmak için **Generic AI** modülünün iki ayarını değiştirin:
+
+* **Base URL** alanına `http://host.docker.internal:11434/v1` yazın (LM Studio normalde 11434 yerine 1234 numaralı bağlantı noktasını kullanır).
+* **Allow insecure HTTP** ayarını açın.
+
+**Linux** için iki şey daha gerekir:
+
+* `docker-compose.yml` dosyanızda, `app` hizmetinde `networks` ile `environment` arasında şu iki satır bulunmalıdır. Kopyanız daha eskiyse bu satırları ekleyin ve `docker compose up -d` komutunu çalıştırın:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* Yapay zekâ sunucunuz yalnızca `localhost` üzerinden değil, Docker'dan gelen bağlantıları da kabul etmelidir. Ollama için sistem hizmetinde `OLLAMA_HOST=0.0.0.0` ayarını yapın ve hizmeti yeniden başlatın ([Ollama nasıl yapılacağını açıklıyor](https://docs.ollama.com/faq)). LM Studio için **Serve on Local Network** ayarını açın.
+
+Bilgisayarınızda bir güvenlik duvarı çalışıyorsa Docker'dan yapay zekâ sunucusunun bağlantı noktasına gelen bağlantılara izin vermelidir. Güvenlik duvarı yoksa ağınızdaki diğer cihazlar da yapay zekâ sunucusuna erişebilir.

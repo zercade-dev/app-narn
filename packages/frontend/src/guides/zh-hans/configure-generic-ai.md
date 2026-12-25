@@ -27,4 +27,6 @@ Generic AI 支持**命名实例**，因此您可以并排注册多个端点（�
 
 对于**本地服务器**（Ollama、LM Studio、vLLM），不需要账户或密钥——只需要基础 URL（例如 `http://localhost:11434/v1`）以及 `GENERIC_API_KEY` 字段中的一个占位值。
 
+如果 NARN 在 **Docker** 中运行，`localhost` 指的是容器，而不是您的电脑。请改用 `http://host.docker.internal:11434/v1`，并开启 **Allow insecure HTTP**。详细说明（包括 Linux）请参阅 [Docker 使用说明](guide:usage-docker)。
+
 对于**付费服务商**，具体步骤因服务商而异：创建账户，获取 API 基础 URL 和密钥，并在将密钥填入保险库之前确认该端点支持 OpenAI 的对话补全（chat-completions）格式。
