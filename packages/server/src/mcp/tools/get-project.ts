@@ -16,6 +16,7 @@ import { languageConfig } from '../../modules/M4-language-config.js';
 import { isExcludedFromTranslation } from '../../modules/M9/engine-helpers.js';
 import { resolveRoutingRules } from '../../modules/M9/resolve-routing.js';
 import { getGlossaryStore, getStringStore } from '../../storage/registry.js';
+import { linkTo } from '../../sync/local/connection.js';
 import { takeTurns } from '../../utils/take-turns.js';
 import { usableTerms } from '../glossaries.js';
 import { CATEGORY, STAGE, stagePart } from '../knowledge.js';
@@ -244,7 +245,7 @@ export const getProject = defineProjectTool({
       ),
   },
   async run({ languages: wanted, stage_field: stageField }, scope) {
-    const { project, access, agent, known } = scope;
+    const { project, access, agent, copy, known } = scope;
     const targets = projectTargetLanguages(project);
     const languages = wanted ? pickLanguages(project, wanted) : targets;
     if (stageField) {
@@ -267,9 +268,10 @@ export const getProject = defineProjectTool({
     // The order decides what gets the room. Guidance is needed for every text,
     // and stage texts that don't fit can be asked for one by one.
     const hasRoomFor = room(MAX_TOKENS - tokensOf(JSON.stringify(perLanguage)));
-    // A collaborator has rules of their own. Those of the owner are private.
+    // A collaborator has rules of their own. Those of the owner are private. A copy
+    // comes with the ones the person has in the web version.
     const rules = guidance(
-      await resolveRoutingRules(project),
+      copy ? project.routingRules : await resolveRoutingRules(project),
       languages,
       (text) => hasRoomFor(text) || wanted !== undefined,
     );
@@ -290,6 +292,7 @@ export const getProject = defineProjectTool({
       name: project.name,
       source_language: project.sourceLanguage,
       role: access.role,
+      ...(copy && { copy_of: copy.address }),
       strings: live.length,
       ...(client > 0 && { client_strings: client }),
       ...(removed > 0 && { removed_with_translations: removed }),
@@ -300,7 +303,9 @@ export const getProject = defineProjectTool({
       }),
       ...lists,
       ...(hasStageTexts && { stage_details: stageTexts }),
-      review_link: `${agent.origin}/review/manual?project=${project.id}`,
+      review_link: copy
+        ? linkTo(copy, 'review/manual')
+        : `${agent.origin}/review/manual?project=${project.id}`,
     };
   },
 });

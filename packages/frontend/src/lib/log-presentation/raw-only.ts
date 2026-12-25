@@ -95,6 +95,7 @@ export const RAW_ONLY_KEYS: ReadonlySet<string> = new Set<string>([
   'notifications:read-informational',
   'notifications:run-write-failed',
   'spa:not-mounted',
+  'sync:failed',
   'vault:freeway-mark-clear-failed',
   'vault:quota-resume-nudge-failed',
 ]);

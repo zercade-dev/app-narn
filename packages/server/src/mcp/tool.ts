@@ -8,10 +8,14 @@ import {
 import { z } from 'zod';
 import { assertProjectAccess } from '../middleware/authz.js';
 import { logger } from '../modules/M15-console-logger.js';
+import type { WebCopy } from '../storage/types.js';
+import { WebError } from '../sync/local/client.js';
+import { runToolOnWeb } from '../sync/local/web-tools.js';
 import { ForbiddenError } from '../types/errors.js';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import type { AgentContext } from './agent.js';
 import { backUpBeforeChange } from './backup.js';
+import { copyOf, newestVersion, noteAbout } from './copies.js';
 import { knowledgeOf, type Knowledge } from './knowledge.js';
 import { findProject } from './projects.js';
 import { ToolError } from './tool-error.js';
@@ -93,7 +97,7 @@ export function assertMayUse({ permissions, allProjectsOnly }: McpTool, agent: A
 
 /** What an agent is told about a failure. Anything unexpected only goes to the log. */
 export function explain(tool: string, err: unknown): string {
-  if (err instanceof ToolError) return err.message;
+  if (err instanceof ToolError || err instanceof WebError) return err.message;
   if (err instanceof ForbiddenError) {
     const language = /^(?:write-language|review-manual):(.+)$/.exec(err.capability)?.[1];
     return language === undefined
@@ -106,11 +110,20 @@ export function explain(tool: string, err: unknown): string {
   return 'Something went wrong in NARN and nothing more is known. Try once more, then tell the person.';
 }
 
-async function answer(tool: string, work: () => Promise<unknown>): Promise<CallToolResult> {
+interface Answer {
+  result: unknown;
+  /** Something the agent has to know besides. */
+  note?: string;
+}
+
+async function answer(tool: string, work: () => Promise<Answer>): Promise<CallToolResult> {
   try {
-    const result = await work();
-    const text = typeof result === 'string' ? result : JSON.stringify(result);
-    return { content: [{ type: 'text', text }] };
+    const { result, note } = await work();
+    const texts = [
+      typeof result === 'string' ? result : JSON.stringify(result),
+      ...(note ? [note] : []),
+    ];
+    return { content: texts.map((text) => ({ type: 'text', text })) };
   } catch (err) {
     return { isError: true, content: [{ type: 'text', text: explain(tool, err) }] };
   }
@@ -131,7 +144,9 @@ export function defineTool<S extends Shape>(
   },
 ): PlainTool {
   const { allProjectsOnly = false } = def;
-  const run = (args: Args<S>, agent: AgentContext) => def.run(args, agent);
+  const run = async (args: Args<S>, agent: AgentContext) => ({
+    result: await def.run(args, agent),
+  });
   return {
     ...register(def, { projectNeed: 'none', allProjectsOnly }, run),
     runFor: async (args, agent) => def.run(readArgs(def.input, args), agent),
@@ -142,6 +157,8 @@ export interface ProjectScope {
   agent: AgentContext;
   project: Project;
   access: ProjectAccess;
+  /** Set if the project is a copy of one in the web version. */
+  copy?: WebCopy;
   /** What the agent has read and written in this project. */
   known: Knowledge;
   /**
@@ -180,6 +197,13 @@ export function defineProjectTool<S extends Shape>(
      * the web version carries it out.
      */
     onWeb?: boolean;
+    /** For a copy: it syncs by itself and tells how that went. */
+    syncs?: boolean;
+    /**
+     * For a copy: what only this computer can do, such as taking a file from it. The
+     * web version carries out whatever this answers nothing to.
+     */
+    runHere?(args: Args<S>, scope: ProjectScope): object | undefined;
     run(args: Args<S>, scope: ProjectScope): Promise<unknown>;
   },
 ): ProjectTool {
@@ -187,15 +211,31 @@ export function defineProjectTool<S extends Shape>(
     project: z.string().min(1).max(200).describe('Project id or exact name'),
     ...def.input,
   };
-  const { needs, onWeb = false } = def;
+  const { name, needs, onWeb = false, syncs = false } = def;
   const heavy = def.heavy as ToolText<typeof input>['heavy'];
   const capability = { type: needs === 'manage' ? 'manage' : 'read' } as const;
   const traits = { projectNeed: needs, allProjectsOnly: false };
+  /** Runs the tool in a copy: here with the newest version there is, or in the web version. */
+  const runForCopy = async (args: Args<S>, agent: AgentContext, id: string): Promise<Answer> => {
+    const { project, copy } = await newestVersion(id, { refresh: !onWeb && !syncs });
+    const { role, writable: writableLanguages, permissions } = copy.access;
+    const limited = { ...agent, permissions: new Set(permissions) };
+    const scope = { ...projectScope(limited, project, { role, writableLanguages }), copy };
+    if (onWeb) {
+      const result = def.runHere?.(args, scope) ?? (await runToolOnWeb(id, name, args, agent.id));
+      return { result, note: await noteAbout(id) };
+    }
+    assertMayUse(tool, limited);
+    if (!can(scope.access, capability)) throw new ForbiddenError(capability.type);
+    const result = await def.run(args, scope);
+    return syncs ? { result } : { result, note: await noteAbout(id) };
+  };
   const tool = register({ ...def, input, heavy }, traits, async (args, agent) => {
     const { project: wanted, ...others } = args as { project: string };
     const project = await findProject(wanted);
+    if (await copyOf(project.id)) return runForCopy(others as Args<S>, agent, project.id);
     const access = await assertProjectAccess(project.id, capability);
-    return def.run(others as Args<S>, projectScope(agent, project, access));
+    return { result: await def.run(others as Args<S>, projectScope(agent, project, access)) };
   });
   return {
     ...tool,
@@ -210,7 +250,7 @@ export function defineProjectTool<S extends Shape>(
 function register<S extends Shape>(
   def: ToolText<S>,
   traits: Pick<McpTool, 'projectNeed' | 'allProjectsOnly'>,
-  run: (args: Args<S>, agent: AgentContext) => Promise<unknown>,
+  run: (args: Args<S>, agent: AgentContext) => Promise<Answer>,
 ): McpTool {
   const { name, title, description, permission, heavy = false } = def;
   return {

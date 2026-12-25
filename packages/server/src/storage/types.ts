@@ -17,6 +17,7 @@ import type {
   Project,
   ProjectTemplate,
   ProjectTemplateConfig,
+  RefusalReason,
   RoutingRule,
   RoutingRuleGroup,
   RunDetailPreviousValue,
@@ -24,6 +25,7 @@ import type {
   RunStatus,
   SourceReviewFinding,
   StringEntry,
+  TextAuthor,
   TmFingerprint,
   TmSegment,
   TranslationRecord,
@@ -32,6 +34,8 @@ import type {
 } from '@zercade-dev/narn-shared';
 import type { TmLookupQuery, TmLookupResult } from '../modules/M23-translation-memory.js';
 import type { BackupTrigger } from '../modules/backup-trigger.js';
+import type { CopyAccess, KeyInfo } from '../sync/protocol.js';
+import type { Queryable } from './pg/pool.js';
 
 /**
  * Port: project config persistence. Local default = PgProjectStore (single
@@ -329,6 +333,13 @@ export interface StringStore {
    * returns must come from ONE consistent read. See `PgStringStore.queryEach`.
    */
   queryEach(projectId: string, filters: StringQueryFilters): AsyncIterable<StringEntry>;
+  /**
+   * Runs `work` in one transaction while nobody else writes entries of the project, for
+   * writing entries together with rows of other tables. `work` must not call this store.
+   */
+  writeTogether<T>(projectId: string, work: (tx: Queryable) => Promise<T>): Promise<T>;
+  /** Hears the project each time somebody may have written entries of it. */
+  onWritten: ((projectId: string) => void) | undefined;
   /**
    * Count of every entry the CURRENT TENANT can see, across all their projects
    * (RLS-scoped — no projectId arg). Used by the per-tenant stored-entry quota,
@@ -923,6 +934,120 @@ export interface MemberStore {
    * > 1 on an owned project means "currently shared".
    */
   countMembersByProject(): Promise<Record<string, number>>;
+}
+
+/** The web version that this NARN is connected to. */
+export interface WebConnection {
+  /** Such as `https://narn.example`. */
+  address: string;
+  /** The whole NARN API key. */
+  key: string;
+  /** What the web version said last about the key and its projects. */
+  info: KeyInfo;
+}
+
+/** A project of the web version that this NARN keeps a copy of. */
+export interface WebCopy {
+  projectId: string;
+  /** The id of the project in the web version. */
+  webId: string;
+  /** The {@link WebConnection.address} it came from. */
+  address: string;
+  /** Where the last answer ended. The next request goes on from there. */
+  cursor: string;
+  /** The digests of what the copy has besides its strings. */
+  have: { project: string; glossaries: string };
+  /** `false` while the copy has other strings than the web version and needs all of them. */
+  isComplete: boolean;
+  access: CopyAccess;
+  /** When the copy last got everything from the web version. */
+  syncedAt: number;
+}
+
+/** A text of a copy that the web version didn't take. The copy has the one from there instead. */
+export interface SetAside {
+  record: TranslationRecord;
+  /** What the checks had found in it. */
+  check?: LQAResult;
+  reason: RefusalReason;
+  /** Who changed the text in the web version. */
+  author?: TextAuthor;
+  /** The source text, once the string is gone. */
+  source?: string;
+}
+
+/** A text in which a copy differs from the web version. */
+export interface CopyText {
+  entryId: string;
+  language: string;
+  /** What the web version had when the text was changed here. */
+  base: TranslationRecord | null;
+  /** Whether the text the copy has now still has to be sent. */
+  isUnsent: boolean;
+  /** The `valueOf` of what was sent and not answered. It may have arrived all the same. */
+  sent: string[];
+  /** Another text of this side, which the web version didn't take. */
+  setAside: SetAside | null;
+}
+
+/** A text that still has to be sent, as it is now. */
+export interface UnsentText extends Pick<CopyText, 'entryId' | 'language' | 'base'> {
+  mine: TranslationRecord | null;
+  check: LQAResult | null;
+}
+
+/** What {@link WebCopyStore.change} can do in its transaction. */
+export interface CopyWriter {
+  readCopy(): Promise<WebCopy | null>;
+  /** Without `ids` all entries of the project, in stored order. */
+  readEntries(ids?: readonly string[]): Promise<StringEntry[]>;
+  /** Without `entryIds` all that is noted, the oldest first. */
+  readTexts(entryIds?: readonly string[]): Promise<CopyText[]>;
+  /** Tells whether the copy has the strings of the web version, see `STRINGS_DIGEST`. */
+  readStrings(): Promise<string>;
+  /** Overwrites the project or makes a new one. */
+  writeProject(project: Project): Promise<void>;
+  /** Makes the person a collaborator who may write these languages. */
+  writeLanguages(languages: readonly string[]): Promise<void>;
+  writeCopy(copy: WebCopy): Promise<void>;
+  /** Overwrites entries and adds new ones at the end. */
+  writeEntries(entries: readonly StringEntry[]): Promise<void>;
+  removeAllEntries(): Promise<void>;
+  writeGlossaries(
+    glossaries: readonly Glossary[],
+    overrides: Readonly<Record<string, boolean>>,
+  ): Promise<void>;
+  writeTexts(texts: readonly CopyText[]): Promise<void>;
+  removeTexts(texts: readonly Pick<CopyText, 'entryId' | 'language'>[]): Promise<void>;
+  /** Turns the copy into a project of the person's own. */
+  release(): Promise<void>;
+}
+
+/** Port: what a NARN on somebody's computer keeps about the web version. */
+export interface WebCopyStore {
+  getConnection(): Promise<WebConnection | null>;
+  saveConnection(connection: WebConnection): Promise<void>;
+  /** Keeps what the web version said about a key, unless there is another one by now. */
+  updateInfo(key: string, info: KeyInfo): Promise<void>;
+  removeConnection(): Promise<void>;
+  listCopies(): Promise<WebCopy[]>;
+  getCopy(projectId: string): Promise<WebCopy | null>;
+  /** The texts that have to be sent, the oldest first. */
+  listUnsent(projectId: string, limit: number): Promise<UnsentText[]>;
+  /** The texts that the web version didn't take, the oldest first. */
+  /** Notes what is about to be sent, in case the answer gets lost. */
+  noteSent(
+    projectId: string,
+    texts: readonly (Pick<CopyText, 'entryId' | 'language'> & { value: string })[],
+  ): Promise<void>;
+  listSetAside(projectId: string): Promise<(CopyText & { setAside: SetAside })[]>;
+  /** How many texts of each copy have to be sent and how many were set aside, by project. */
+  countTexts(): Promise<ReadonlyMap<string, { unsent: number; setAside: number }>>;
+  /**
+   * Changes a copy in one transaction while nobody else writes its strings. What this
+   * writes counts as coming from the web version, so it isn't sent.
+   */
+  change<T>(projectId: string, work: (writer: CopyWriter) => Promise<T>): Promise<T>;
 }
 
 /**

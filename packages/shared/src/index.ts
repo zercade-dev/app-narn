@@ -71,7 +71,17 @@ export {
   API_KEY_PERMISSIONS,
   MAX_ACTIVE_API_KEYS,
 } from './types/api-keys.js';
-export type { RefusalReason, TextAuthor } from './types/web-copies.js';
+export type {
+  ConflictDecision,
+  RefusalReason,
+  SettleConflictsRequest,
+  TextAuthor,
+  WebConflict,
+  WebConnectionInfo,
+  WebCopyState,
+  WebProblem,
+  WebState,
+} from './types/web-copies.js';
 export type { NarnKey, NarnKeyKind, ParseNarnKeyResult } from './narn-key.js';
 export {
   KEY_NAME_PATTERN,

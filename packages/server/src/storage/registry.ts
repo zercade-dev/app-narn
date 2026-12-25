@@ -13,6 +13,7 @@ import { PgRunStore } from './pg-run-store.js';
 import { PgStringStore } from './pg-string-store.js';
 import { PgTemplateStore } from './pg-template-store.js';
 import { PgTranslationMemory } from './pg-translation-memory.js';
+import { PgWebCopyStore } from './pg-web-copy-store.js';
 // Referenced only inside the default deepLModuleProvider closure below — i.e. at
 // call-time, not module-eval time — so the M6↔registry import cycle (M6 imports
 // getGlobalConfigStore from here) resolves via live bindings without an order trap.
@@ -33,6 +34,7 @@ import type {
   StringStore,
   TemplateStore,
   TranslationMemory,
+  WebCopyStore,
 } from './types.js';
 
 let projectStore: ProjectStore | undefined;
@@ -49,6 +51,7 @@ let notificationStore: NotificationStore | undefined;
 let deviceVaultStore: DeviceVaultStore | undefined;
 let collabRoutingStore: CollabRoutingStore | undefined;
 let freewayLedgerStore: FreewayLedgerStore | undefined;
+let webCopyStore: WebCopyStore | undefined;
 
 export function getProjectStore(): ProjectStore {
   if (!projectStore) projectStore = new PgProjectStore(new TenantDb(getPool()));
@@ -169,6 +172,11 @@ export function setFreewayLedgerStore(store: FreewayLedgerStore): void {
   freewayLedgerStore = store;
 }
 
+export function getWebCopyStore(): WebCopyStore {
+  if (!webCopyStore) webCopyStore = new PgWebCopyStore(new TenantDb(getPool()));
+  return webCopyStore;
+}
+
 /**
  * Ambient-tenant convenience wrappers — the cloud composition root's
  * `/auth/devices` routes import surface (via the `storage/index.ts` barrel).
@@ -205,4 +213,5 @@ export function __resetStorageForTests(): void {
   deviceVaultStore = undefined;
   collabRoutingStore = undefined;
   freewayLedgerStore = undefined;
+  webCopyStore = undefined;
 }
