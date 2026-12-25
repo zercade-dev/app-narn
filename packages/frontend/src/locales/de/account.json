@@ -66,6 +66,7 @@
     "viewInActivity": "In der Aktivität anzeigen",
     "openProject": "Projekt öffnen",
     "openSharing": "Zusammenarbeit öffnen",
+    "openConnect": "NARN-API-Schlüssel ansehen",
     "inProject": "Projekt: {{project}}",
     "aCollaborator": "Ein Mitwirkender",
     "theProvider": "der KI-Anbieter",
@@ -106,6 +107,10 @@
       "both_one": "{{name}} hat {{edits}} bearbeitet und {{count}} Text übersetzt.",
       "both_other": "{{name}} hat {{edits}} bearbeitet und {{count}} Texte übersetzt.",
       "translatedLanguages": "Übersetzt nach {{languages}}."
+    },
+    "apiKeyCreated": {
+      "title": "Neuer NARN-API-Schlüssel: {{name}}",
+      "body": "Wenn du ihn nicht erstellt hast, lösche ihn sofort. Er gilt bis zum {{date}}."
     },
     "accessKeyOpened": {
       "title": "Der Link für {{name}} wurde geöffnet",

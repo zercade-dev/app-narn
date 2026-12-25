@@ -29,6 +29,7 @@
   "providerSetupFailed": "Projeto criado, mas não foi possível configurar o provedor. Abra “Chaves dos provedores” para conferir. ({{message}})",
   "changeProjectIcon": "Alterar o ícone do projeto",
   "providerKeys": "Chaves dos provedores",
+  "connectAgent": "Conectar um agente",
   "advancedOnlyTitle": "Disponível no modo Avançado",
   "advancedOnlyBody": "{{place}} faz parte do modo Avançado. Mudar para Avançado para abrir?",
   "advancedOnlySwitch": "Mudar para Avançado",

@@ -312,6 +312,7 @@
     "topicFreeway": "NARN Freeway",
     "topicVault": "認証情報の保管庫",
     "topicShareProject": "プロジェクトの共有",
+    "topicConnectAgent": "エージェントの接続",
     "topicDocker": "Docker",
     "topicRouting": "振り分けタブ",
     "topicMultiLanguage": "翻訳タブ",

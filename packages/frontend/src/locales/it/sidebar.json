@@ -29,6 +29,7 @@
   "providerSetupFailed": "Progetto creato, ma non è stato possibile configurare il provider. Apri «Chiavi dei provider» per controllarlo. ({{message}})",
   "changeProjectIcon": "Cambia l'icona del progetto",
   "providerKeys": "Chiavi dei provider",
+  "connectAgent": "Connessione di un agente",
   "advancedOnlyTitle": "Disponibile in modalità Avanzata",
   "advancedOnlyBody": "{{place}} fa parte della modalità Avanzata. Passare ad Avanzata per aprirlo?",
   "advancedOnlySwitch": "Passa ad Avanzata",

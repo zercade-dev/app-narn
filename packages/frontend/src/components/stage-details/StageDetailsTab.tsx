@@ -22,7 +22,7 @@ import {
 } from '@zercade-dev/narn-shared';
 import { Languages, MessageSquare, XCircle } from 'lucide-react';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
-import { writableSubset } from '@/lib/collab-locks';
+import { beyondTranslations, writableSubset } from '@/lib/collab-locks';
 import {
   useStageDetailsStore,
   type StageDetailsPatchBody,
@@ -288,7 +288,7 @@ export function StageDetailsTab(): React.JSX.Element | null {
   // Owners: every target language. Collaborators: only their granted subset —
   // and the translate request MUST always carry an explicit `languages` list
   // for them (an omitted list requires `manage`, which they lack).
-  const writableLanguages = writableSubset(access, languages);
+  const writableLanguages = writableSubset(beyondTranslations(access), languages);
   const translatableLanguages = isCollaborator ? writableLanguages : languages;
   // Hide the Translate affordance entirely for a collaborator with no writable
   // languages (there's nothing they could legally translate).

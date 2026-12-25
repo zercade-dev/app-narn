@@ -29,6 +29,8 @@ export const SHELL_VIEW_GATES: Record<ShellView, MobileGate> = {
   // claim form is suppressed, so no write affordance reaches mobile.
   account: 'mobile',
   'join-project': 'desktop',
+  // Agents run on a computer, and the setup is made of commands to copy there.
+  connect: 'desktop',
 };
 
 export const TAB_GATES: Record<Tab, MobileGate> = {

@@ -317,6 +317,7 @@
     "topicFreeway": "NARN Freeway",
     "topicVault": "Kimlik bilgisi kasası",
     "topicShareProject": "Proje paylaşma",
+    "topicConnectAgent": "Yapay zekâ aracısı bağlama",
     "topicDocker": "Docker",
     "topicRouting": "Yönlendirme sekmesi",
     "topicMultiLanguage": "Çeviriler sekmesi",

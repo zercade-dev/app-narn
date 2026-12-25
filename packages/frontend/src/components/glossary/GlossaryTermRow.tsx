@@ -129,15 +129,17 @@ export const GlossaryTermRow = memo(function GlossaryTermRow({
       {!isReadOnly && (
         <TableCell className="sticky right-0 z-10 w-32 bg-background group-hover:bg-muted/50 group-data-[state=selected]:bg-muted">
           <div className="flex gap-1">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => onStartEdit(term)}
-              data-testid="glossary-term-edit-btn"
-              data-row-action
-            >
-              {t('edit')}
-            </Button>
+            {(!isCollaborator || writableLanguages.length > 0) && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onStartEdit(term)}
+                data-testid="glossary-term-edit-btn"
+                data-row-action
+              >
+                {t('edit')}
+              </Button>
+            )}
             {/* Deleting a term is a 'manage' capability — collaborators never
                 hold it server-side, so hidden here (rather than only at the
                 confirm dialog) so a collaborator never sees a delete

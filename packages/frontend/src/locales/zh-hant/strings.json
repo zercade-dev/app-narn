@@ -312,6 +312,7 @@
     "topicFreeway": "NARN Freeway",
     "topicVault": "憑證保險庫",
     "topicShareProject": "共用專案",
+    "topicConnectAgent": "連接 AI 代理",
     "topicDocker": "Docker",
     "topicRouting": "分派分頁",
     "topicMultiLanguage": "譯文分頁",
