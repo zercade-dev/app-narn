@@ -44,6 +44,65 @@ function answerLook({ correct }: JudgeWarningAnswer): { key: string; text: strin
       };
 }
 
+/** The box around an answered warning. */
+const answerBoxClass = (answer: JudgeWarningAnswer): string =>
+  cn(
+    'flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm',
+    answerLook(answer).box,
+  );
+
+/** The answer is what the person came for, so it leads and the warning follows. */
+function AnsweredWarning({
+  answer,
+  warningId,
+}: Readonly<{ answer: JudgeWarningAnswer; warningId?: string }>): React.JSX.Element {
+  const { t } = useTranslation('strings');
+  const look = answerLook(answer);
+  return (
+    <div className="min-w-0 flex-1 space-y-1 break-words">
+      <div data-testid="lqa-ai-answer">
+        <h4 className={cn('flex items-center gap-2 text-base font-semibold', look.text)}>
+          <Sparkles className="size-4 shrink-0" aria-hidden />
+          {t(look.key)}
+        </h4>
+        {answer.reason && <p data-content>{answer.reason}</p>}
+      </div>
+      <p id={warningId} className="flex items-start gap-1.5 text-xs text-muted-foreground">
+        <TriangleAlert
+          className="mt-0.5 size-3.5 shrink-0 text-status-warn"
+          role="img"
+          aria-label={t('config:lqa.severityWarning')}
+        />
+        <span className="min-w-0">
+          {issueName(answer.type, t)}
+          {' — '}
+          <span data-content>{answer.detail}</span>
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Answers of the AI to warnings that the translation no longer has, or that it
+ * had with another text: only to read, because there is nothing left to ignore.
+ */
+export function PastWarningAnswers({
+  answers,
+  className,
+}: Readonly<{ answers: JudgeWarningAnswer[]; className?: string }>): React.JSX.Element {
+  return (
+    <ul className={className}>
+      {answers.map((answer, i) => (
+        // Two warnings can be the same, and the answers never change their order.
+        <li key={`${answer.type}-${i}`} className={answerBoxClass(answer)}>
+          <AnsweredWarning answer={answer} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * The check results of one translation: a row per open issue, then the ignored
  * warnings. Somebody who may edit the language can ignore a warning here and
@@ -139,42 +198,15 @@ export function LqaIssueRows({
         {isIgnored ? t('warnings.unignore') : t('warnings.ignore')}
       </Button>
     );
-    // The answer is what the person came for, so it leads and the warning follows.
-    if (look && isBox) {
+    if (isBox) {
       return (
         <li
           key={key}
-          className={cn(
-            'flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm',
-            look.box,
-          )}
+          className={answerBoxClass(answer)}
           data-testid="lqa-issue-row"
           data-lqa-variant="warning"
         >
-          <div className="min-w-0 flex-1 space-y-1 break-words">
-            <div data-testid="lqa-ai-answer">
-              <h4 className={cn('flex items-center gap-2 text-base font-semibold', look.text)}>
-                <Sparkles className="size-4 shrink-0" aria-hidden />
-                {t(look.key)}
-              </h4>
-              {answer.reason && <p data-content>{answer.reason}</p>}
-            </div>
-            <p
-              id={`${textId}-${key}`}
-              className="flex items-start gap-1.5 text-xs text-muted-foreground"
-            >
-              <TriangleAlert
-                className="mt-0.5 size-3.5 shrink-0 text-status-warn"
-                role="img"
-                aria-label={t('config:lqa.severityWarning')}
-              />
-              <span className="min-w-0">
-                {issueName(issue.type, t)}
-                {' — '}
-                <span data-content>{issue.detail}</span>
-              </span>
-            </p>
-          </div>
+          <AnsweredWarning answer={answer} warningId={`${textId}-${key}`} />
           {toggle}
         </li>
       );

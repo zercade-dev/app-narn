@@ -474,7 +474,12 @@ export function AiReviewDialog({
   const noJudgeModules = modules.length > 0 && realJudgeModules.length === 0;
 
   return (
-    <Dialog open={isOpen} onOpenChange={(next) => (next ? onOpenChange(true) : cancel())}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(next) => (next ? onOpenChange(true) : cancel())}
+      // The second click of a double click on "Check with AI" lands beside the dialog.
+      disablePointerDismissal={warningCheck !== undefined}
+    >
       <DialogContent data-testid="ai-review-dialog" finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
