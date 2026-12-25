@@ -294,7 +294,16 @@
     "saveFirst": "Save the text first",
     "correct": "Correct warning",
     "falseAlarm": "False alarm",
-    "noAnswer": "No answer"
+    "noAnswer": "No answer",
+    "checkTitle": "Check warnings with AI",
+    "checkDescription": "Select which AI checks whether the warnings are right.",
+    "checkWhat": "What to check",
+    "checkOne": "Only this text",
+    "checkEverything": "Whole translation ({{total}})",
+    "checkStart": "Check",
+    "checkBusy": "Another AI review is running",
+    "checkSummary": "Warnings checked: {{checked}} · False alarms: {{falseAlarms}}",
+    "otherVersion": "Or use this version, which has no warning"
   },
   "guide": {
     "groupSetup": "Setup",

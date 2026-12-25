@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  isExcludedFromAi,
+  projectTargetLanguages,
   RunStatusCode,
   type Glossary,
   type JudgeVerdictRecord,
@@ -37,16 +39,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { issueName } from '@/lib/lqa';
-import { cn, errorMessage } from '@/lib/utils';
+import { issueName, splitIssues } from '@/lib/lqa';
+import { cn, errorMessage, technicalDetail } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { ApiError } from '../../hooks/use-api.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
 import { AiReviewDialog, type AiReviewOverride } from '../tabs/AiReviewDialog.js';
 import { scoreTint, TINT_RED } from '../tabs/run-status-ui.js';
+import { LqaIssueRows } from '../lqa/LqaIssueRows.js';
+import { useProjectStore } from '../../stores/project-store.js';
 import { useRunStore } from '../../stores/run-store.js';
 import { useStringStore } from '../../stores/string-store.js';
-import { useViewStore } from '../../stores/view-store.js';
+import { useViewStore, type PendingWarningCheck } from '../../stores/view-store.js';
 import {
   DiffLegend,
   DiffText,
@@ -86,6 +90,27 @@ function isApplied(verdict: JudgeVerdictRecord, entry: StringEntry | undefined):
   return (
     verdict.suggestion !== undefined &&
     verdict.suggestion === entry?.translations[verdict.targetLanguage]?.text
+  );
+}
+
+/**
+ * True when the AI found nothing wrong, so its suggestion is only a second way
+ * to write the text that the automatic checks accept. Nobody has to use it.
+ */
+function isOptionalVersion({ issues, warnings }: JudgeVerdictRecord): boolean {
+  return issues.length === 0 && !!warnings?.length && !warnings.some((w) => w.correct);
+}
+
+/**
+ * True while the verdict's suggestion is offered. An optional version is of no
+ * use once none of the warnings it avoids is open, unless it is already stored.
+ */
+function offersSuggestion(verdict: JudgeVerdictRecord, entry: StringEntry | undefined): boolean {
+  if (verdict.suggestion === undefined) return false;
+  if (!isOptionalVersion(verdict) || isApplied(verdict, entry)) return true;
+  const { open } = splitIssues(entry, verdict.targetLanguage);
+  return open.some((issue) =>
+    verdict.warnings?.some((w) => w.type === issue.type && w.detail === issue.detail),
   );
 }
 
@@ -372,6 +397,19 @@ function JudgeVerdictCard({
         </div>
       )}
 
+      {/* The checked warnings with their answers. */}
+      {entry && !!v.warnings?.length && (
+        <div data-testid="judge-lqa-issues">
+          <LqaIssueRows
+            entry={entry}
+            language={v.targetLanguage}
+            className="w-full space-y-2"
+            check="off"
+            answers={v.warnings}
+          />
+        </div>
+      )}
+
       {/* A finding with issues but no suggestion can have one generated on
           demand — re-runs the judge with the forced-suggestion prompt. */}
       {v.issues.length > 0 && v.suggestion === undefined && (
@@ -395,10 +433,12 @@ function JudgeVerdictCard({
         </div>
       )}
 
-      {v.suggestion !== undefined && (
+      {v.suggestion !== undefined && offersSuggestion(v, entry) && (
         <div className="space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className={sectionHeaderClass}>{t('runs.judgeSuggestionLabel')}</h4>
+            <h4 className={sectionHeaderClass}>
+              {t(isOptionalVersion(v) ? 'warnings.otherVersion' : 'runs.judgeSuggestionLabel')}
+            </h4>
             <div className="flex items-center gap-1">
               <Button
                 variant={effectiveView === 'raw' ? 'secondary' : 'ghost'}
@@ -515,36 +555,41 @@ function JudgeVerdictCard({
 /**
  * Reviewer-reference context for the focused verdict, mirroring the manual
  * review tab's LQA and glossary panels: the automated LQA issues recorded for
- * this (entry, language) and the glossary terms that occur in the source.
+ * this (entry, language) and the glossary terms that occur in the source. The
+ * LQA issues are left out when the card above lists them with the AI's answers.
  * Renders nothing when there is no context to show.
  */
 function JudgeContextPanel({
   entry,
   targetLanguage,
   glossaryHints,
+  answers,
 }: Readonly<{
   entry: StringEntry | undefined;
   targetLanguage: string;
   glossaryHints: GlossaryHint[];
+  answers: JudgeVerdictRecord['warnings'];
 }>) {
   const { t: tr } = useTranslation('review');
 
   const { issues, ignored, showOverflow } = deriveLqaState(entry, targetLanguage);
-  const hasLqa = issues.length > 0 || ignored.length > 0 || showOverflow;
+  const hasLqa = !answers?.length && (issues.length > 0 || ignored.length > 0 || showOverflow);
 
   if (!hasLqa && glossaryHints.length === 0) return null;
 
   return (
     <div className="space-y-3" data-testid="judge-context">
-      <LqaIssueList
-        entry={entry}
-        language={targetLanguage}
-        headingClassName="text-[10px]"
-        listClassName="text-[11px]"
-        headingTag="h4"
-        testId="judge-lqa-issues"
-        check="off"
-      />
+      {hasLqa && (
+        <LqaIssueList
+          entry={entry}
+          language={targetLanguage}
+          headingClassName="text-[10px]"
+          listClassName="text-[11px]"
+          headingTag="h4"
+          testId="judge-lqa-issues"
+          check="off"
+        />
+      )}
 
       {glossaryHints.length > 0 && (
         <section data-testid="judge-glossary">
@@ -618,7 +663,7 @@ function JudgeVerdictDetail({
   // the 'a' keyboard shortcut). Guarded against already-applied / no-suggestion.
   const applied = current !== undefined && isApplied(current, currentEntry);
   const applyCurrent = useCallback(async () => {
-    if (!current || current.suggestion === undefined) return;
+    if (!current || !offersSuggestion(current, currentEntry)) return;
     try {
       const did = await applyJudgeSuggestion(current, currentEntry, projectId, updateEntry);
       if (did) {
@@ -726,6 +771,7 @@ function JudgeVerdictDetail({
           entry={currentEntry}
           targetLanguage={current.targetLanguage}
           glossaryHints={glossaryHints}
+          answers={current.warnings}
         />
       </ReviewCardShell>
     </div>
@@ -815,6 +861,13 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
 
   const selectedRun = judgeRuns.find((r) => r.runId === effectiveRunId);
 
+  // One text whose warnings were checked is summed up by them: an average of a
+  // single score says nothing.
+  const warningSummary = ({ judgeSummary, total }: RunStatus): string | undefined =>
+    judgeSummary?.warnings && total === 1
+      ? t('warnings.checkSummary', judgeSummary.warnings)
+      : undefined;
+
   // Friendly label for a judge run in the selector — date plus the run's
   // pass/fail summary when it has one. Used both for the dropdown options and
   // for the selected value shown in the (full-width) trigger, so the user reads
@@ -822,11 +875,14 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
   const judgeRunLabel = (run: RunStatus): string => {
     const date = new Date(run.startedAt).toLocaleString();
     if (run.judgeSummary && run.judgeSummary.judged > 0) {
-      return `${date} · ${t('runs.judgeSummary', {
-        flagged: run.judgeSummary.flagged,
-        judged: run.judgeSummary.judged,
-        score: run.judgeSummary.averageScore ?? '—',
-      })}`;
+      const summary =
+        warningSummary(run) ??
+        t('runs.judgeSummary', {
+          flagged: run.judgeSummary.flagged,
+          judged: run.judgeSummary.judged,
+          score: run.judgeSummary.averageScore ?? '—',
+        });
+      return `${date} · ${summary}`;
     }
     return date;
   };
@@ -839,6 +895,43 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
   // True while the "Review all translations" action is open/in-flight — this
   // action has no single run to target, unlike reviewTargetRun.
   const [reviewingAll, setReviewingAll] = useState(false);
+
+  // "Check with AI" beside a text's warnings opens this tab with a window over
+  // it. The request is taken out of the store at once, so it ends with this
+  // visit of the tab, and with its project or its text.
+  const requestedCheck = useViewStore((s) => s.pendingWarningCheck);
+  const clearRequestedCheck = useViewStore((s) => s.clearPendingWarningCheck);
+  const setActiveTab = useViewStore((s) => s.setActiveTab);
+  const revealEntry = useStringStore((s) => s.revealEntry);
+  const [prevRequestedCheck, setPrevRequestedCheck] = useState<PendingWarningCheck | null>(null);
+  const [warningCheck, setWarningCheck] = useState<PendingWarningCheck | null>(null);
+  const checkedEntry =
+    warningCheck?.projectId === projectId ? entriesById.get(warningCheck.entryId) : undefined;
+  if (requestedCheck !== prevRequestedCheck) {
+    setPrevRequestedCheck(requestedCheck);
+    if (requestedCheck) setWarningCheck(requestedCheck);
+  } else if (
+    warningCheck &&
+    (warningCheck.projectId !== projectId || (loadedProjectId === projectId && !checkedEntry))
+  ) {
+    setWarningCheck(null);
+  }
+  useEffect(() => {
+    if (requestedCheck) clearRequestedCheck();
+  }, [requestedCheck, clearRequestedCheck]);
+  // Where the focus goes after the check: the button that asked for it is gone.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // How many stored translations a review of the whole translation covers.
+  const project = useProjectStore((s) => s.projects.find((p) => p.id === projectId));
+  const reviewableTotal = useMemo(() => {
+    if (!project) return 0;
+    const languages = projectTargetLanguages(project);
+    return entries
+      .filter((e) => !isExcludedFromAi(e))
+      .reduce((sum, e) => sum + languages.filter((l) => e.translations[l]?.text).length, 0);
+  }, [entries, project]);
+
   const latestTranslationRun = useMemo(
     () =>
       runs
@@ -881,14 +974,18 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
   // 423 (vault locked) is surfaced by the global unlock dialog; the store
   // refetches + polls on the post-unlock replay so the started run shows up
   // (disabling Start). Swallowing it here avoids a misleading "failed" toast.
-  const handleJudgeStartError = (err: unknown): void => {
+  // `reason` is the server's explanation, for a start that it can refuse on purpose.
+  const handleJudgeStartError = (err: unknown, reason?: string): void => {
     if (err instanceof ApiError && err.status === 423) return;
-    toast.error(errorMessage(err, t('runs.aiReviewStartFailed')));
+    const message = errorMessage(err, t('runs.aiReviewStartFailed'));
+    if (reason) toast.error(message, { description: reason });
+    else toast.error(message);
   };
 
   // Kick off a judge run: against the chosen translation run, or (when
-  // reviewingAll) across every currently-translated entry in the project. The
-  // new run shows up in the selector once polling observes it.
+  // reviewingAll) across every currently-translated entry in the project. A
+  // check of warnings goes to the project, too, and the override says which texts.
+  // The new run shows up in the selector once polling observes it.
   const startReview = (override: AiReviewOverride) => {
     // Drop any pick/deep-link once the run has started, so the focus falls back
     // to the newest run instead of leaving an older run's details on screen. A
@@ -898,11 +995,19 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
       setPickedRunId(null);
       if (reviewRunId !== null) clearReviewRunId();
     };
-    const sourceRunId = reviewingAll ? undefined : reviewTargetRun?.runId;
-    if (!reviewingAll && sourceRunId === undefined) return;
+    const check = checkedEntry ? warningCheck : null;
+    const sourceRunId = reviewingAll || check ? undefined : reviewTargetRun?.runId;
+    if (!reviewingAll && !check && sourceRunId === undefined) return;
     judgeRun(projectId, sourceRunId, override, focusNewestRun)
       .then(focusNewestRun)
-      .catch(handleJudgeStartError);
+      .catch((err: unknown) => {
+        // Nothing was started, so the window comes back: another AI can be
+        // chosen there, and "Cancel" still leads to the text. Behind a locked
+        // vault the start is only waiting.
+        if (check && !(err instanceof ApiError && err.status === 423)) setWarningCheck(check);
+        const refused = check && err instanceof ApiError && err.status === 409;
+        handleJudgeStartError(err, refused ? technicalDetail(err) : undefined);
+      });
   };
 
   // One-verdict-at-a-time navigation index for the focused run's detail. Reset
@@ -960,15 +1065,22 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
     return [...list].sort((a, b) => a.score - b.score);
   }, [effectiveRunId, detailLoading, verdictsByRun]);
   // The review queue shows only "interesting" verdicts — those with a finding or
-  // an applicable suggestion. Clean passes (no issues, no suggestion) are
+  // an applicable suggestion, and those whose warnings were checked, because the
+  // user asked about them. Clean passes (no issues, no suggestion) are
   // omitted from the detail nav, the counts, and the all-findings list; the
   // worst-score-first order is inherited from `focusedVerdicts`.
   const reviewableVerdicts = useMemo(
-    () => focusedVerdicts.filter((v) => v.issues.length > 0 || v.suggestion !== undefined),
+    () =>
+      focusedVerdicts.filter(
+        (v) => v.issues.length > 0 || v.suggestion !== undefined || !!v.warnings?.length,
+      ),
     [focusedVerdicts],
   );
   const pendingSuggestions = reviewableVerdicts.filter(
-    (v) => v.suggestion !== undefined && !isApplied(v, entriesById.get(v.entryId)),
+    (v) =>
+      v.suggestion !== undefined &&
+      !isOptionalVersion(v) &&
+      !isApplied(v, entriesById.get(v.entryId)),
   );
 
   // Splice a freshly generated suggestion into the cached verdicts so the card
@@ -1035,7 +1147,9 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
       <div className="space-y-1" data-tour="ai-review-intro">
         <div className="flex items-center gap-2">
           <Sparkles className="size-4" />
-          <h3 className="text-sm font-semibold">{tr('translationAi.title')}</h3>
+          <h3 ref={headingRef} tabIndex={-1} className="text-sm font-semibold outline-none">
+            {tr('translationAi.title')}
+          </h3>
         </div>
         <p className="text-xs text-muted-foreground">{tr('translationAi.description')}</p>
       </div>
@@ -1179,11 +1293,12 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
           </div>
           {selectedRun.judgeSummary && selectedRun.judgeSummary.judged > 0 && (
             <p className="mt-1 text-xs text-muted-foreground">
-              {t('runs.judgeSummary', {
-                flagged: selectedRun.judgeSummary.flagged,
-                judged: selectedRun.judgeSummary.judged,
-                score: selectedRun.judgeSummary.averageScore ?? '—',
-              })}
+              {warningSummary(selectedRun) ??
+                t('runs.judgeSummary', {
+                  flagged: selectedRun.judgeSummary.flagged,
+                  judged: selectedRun.judgeSummary.judged,
+                  score: selectedRun.judgeSummary.averageScore ?? '—',
+                })}
             </p>
           )}
           <div className="mt-3">
@@ -1198,7 +1313,7 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
               index={verdictIndex}
               onPrev={goPrev}
               onNext={goNext}
-              keyboardEnabled={!allFindingsOpen}
+              keyboardEnabled={!allFindingsOpen && !checkedEntry}
             />
             <RunLogsPanel logs={logsByRun[selectedRun.runId]} loading={detailLoading} />
           </div>
@@ -1263,13 +1378,35 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
       </Dialog>
 
       {/* Config popup for starting a new review. Keyed on the target run (or
-          'all') so the dialog's module/model overrides reset between opens. */}
+          'all', or the text whose warnings are checked) so the dialog's
+          module/model overrides reset between opens. */}
       <AiReviewDialog
-        key={reviewTargetRun?.runId ?? (reviewingAll ? 'all' : 'closed')}
-        run={reviewTargetRun}
-        open={reviewTargetRun !== undefined || reviewingAll}
+        key={
+          checkedEntry
+            ? `check:${checkedEntry.id}:${warningCheck?.language}`
+            : (reviewTargetRun?.runId ?? (reviewingAll ? 'all' : 'closed'))
+        }
+        run={checkedEntry ? undefined : reviewTargetRun}
+        open={checkedEntry !== undefined || reviewTargetRun !== undefined || reviewingAll}
+        warningCheck={
+          checkedEntry && warningCheck
+            ? {
+                entry: checkedEntry,
+                language: warningCheck.language,
+                total: reviewableTotal,
+                busy: judgeInFlight,
+              }
+            : undefined
+        }
+        onCancelCheck={() => {
+          if (!warningCheck) return;
+          setActiveTab(warningCheck.from);
+          if (warningCheck.from === 'strings') revealEntry(warningCheck.entryId);
+        }}
+        finalFocus={checkedEntry ? headingRef : undefined}
         onOpenChange={(open) => {
           if (!open) {
+            setWarningCheck(null);
             setReviewTargetRun(undefined);
             setReviewingAll(false);
           }
