@@ -37,6 +37,8 @@ cadangan yang lebih lama dari itu dipangkas.
    saat ini — tindakan ini tidak dapat diurungkan, jadi buat cadangan baru
    dulu jika ragu.
 
+Ini juga bisa dilakukan saat tidak ada proyek yang terbuka. Jika proyeknya belum ada, NARN akan membuatnya. Dengan cara ini, Anda bisa memindahkan proyek ke NARN lain.
+
 ## Menghapus
 
 Gunakan **Hapus** pada cadangan tersimpan mana pun untuk menghapus arsip

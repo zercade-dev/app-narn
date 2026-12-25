@@ -26,6 +26,8 @@ Genel yapılandırma, **Proje başına en fazla yedek** sayısını belirler (va
 2. Uygulama sağlama toplamlarını doğrular ve bir önizleme gösterir (proje, dosyalar, oluşturulma zamanı).
 3. Onaylayın. Geri yükleme, projenin mevcut yapılandırmasının, girdilerinin ve sözlükçesinin üzerine yazar — bu geri alınamaz, bu yüzden emin değilseniz önce yeni bir yedek oluşturun.
 
+Bunu, açık bir proje yokken de yapabilirsiniz. Proje henüz yoksa NARN onu oluşturur; böylece bir projeyi başka bir NARN'a taşıyabilirsiniz.
+
 ## Silme
 
 Bir arşivi sunucudan kalıcı olarak kaldırmak için kayıtlı herhangi bir yedekte **Sil** düğmesini kullanın.

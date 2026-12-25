@@ -26,6 +26,8 @@ Configuration globale définit le nombre de **Sauvegardes max par projet** (20 p
 2. L’application vérifie les sommes de contrôle et affiche un aperçu (projet, fichiers, date de création).
 3. Confirmez. La restauration écrase la configuration, les entrées et le glossaire actuels du projet — cette action est irréversible, créez donc une sauvegarde fraîche au préalable en cas de doute.
 
+Cela fonctionne aussi quand aucun projet n’est ouvert. Si le projet n’existe pas encore, NARN le crée. Vous pouvez ainsi transférer un projet vers un autre NARN.
+
 ## Supprimer
 
 Utilisez **Supprimer** sur n’importe quelle sauvegarde enregistrée pour retirer définitivement cette archive du serveur.
