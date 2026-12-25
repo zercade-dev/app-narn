@@ -56,6 +56,8 @@ export {
   isAchievementSource,
 } from './achievement-sources.js';
 export { isExcludedFromAi } from './entry-exclusion.js';
+export type { ApiKeyPermission } from './types/api-keys.js';
+export { API_KEY_PERMISSIONS } from './types/api-keys.js';
 export type { NarnKey, NarnKeyKind, ParseNarnKeyResult } from './narn-key.js';
 export {
   KEY_NAME_PATTERN,
