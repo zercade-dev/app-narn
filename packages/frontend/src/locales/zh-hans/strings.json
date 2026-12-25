@@ -443,7 +443,7 @@
     "aiReviewCheckTerminology": "术语",
     "aiReviewCheckClarity": "清晰度",
     "aiReviewCheckUnsafe": "不安全表述",
-    "aiReviewNoModules": "没有已启用的模块可以运行 AI 审校。请先在全局配置中启用一个 LLM 模块。",
+    "aiReviewNoModules": "请先设置一个能够审校的 AI 服务商",
     "aiReviewStart": "开始审校",
     "aiReviewStartFailed": "启动 AI 审校失败",
     "aiReviewCancel": "取消",

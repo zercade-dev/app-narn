@@ -443,7 +443,7 @@
     "aiReviewCheckTerminology": "Terminologi",
     "aiReviewCheckClarity": "Kejelasan",
     "aiReviewCheckUnsafe": "Tidak aman",
-    "aiReviewNoModules": "Tidak ada modul aktif yang bisa menjalankan tinjauan AI. Aktifkan dulu sebuah modul LLM di Konfigurasi Global.",
+    "aiReviewNoModules": "Siapkan dulu penyedia AI yang bisa meninjau",
     "aiReviewStart": "Mulai tinjauan",
     "aiReviewStartFailed": "Gagal memulai tinjauan AI",
     "aiReviewCancel": "Batal",

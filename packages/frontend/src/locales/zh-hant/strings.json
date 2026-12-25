@@ -443,7 +443,7 @@
     "aiReviewCheckTerminology": "術語",
     "aiReviewCheckClarity": "清晰度",
     "aiReviewCheckUnsafe": "不當內容",
-    "aiReviewNoModules": "沒有任何已啟用的模組能執行 AI 審閱。請先在全域設定中啟用一個 LLM 模組。",
+    "aiReviewNoModules": "請先設定一個能夠審閱的 AI 供應商",
     "aiReviewStart": "開始審閱",
     "aiReviewStartFailed": "無法開始 AI 審閱",
     "aiReviewCancel": "取消",

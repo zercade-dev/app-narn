@@ -451,7 +451,7 @@
     "aiReviewCheckTerminology": "Terminologie",
     "aiReviewCheckClarity": "Klarheit",
     "aiReviewCheckUnsafe": "Bedenklich",
-    "aiReviewNoModules": "Mit keinem aktivierten Modul lässt sich ein KI-Review ausführen. Zuerst in der Globalen Konfiguration ein LLM-Modul aktivieren.",
+    "aiReviewNoModules": "Zuerst einen KI-Anbieter einrichten, der Reviews durchführen kann",
     "aiReviewStart": "Review starten",
     "aiReviewStartFailed": "Das KI-Review konnte nicht gestartet werden",
     "aiReviewCancel": "Abbrechen",

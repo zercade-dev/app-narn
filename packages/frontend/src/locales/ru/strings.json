@@ -467,7 +467,7 @@
     "aiReviewCheckTerminology": "Терминология",
     "aiReviewCheckClarity": "Ясность",
     "aiReviewCheckUnsafe": "Небезопасная формулировка",
-    "aiReviewNoModules": "Ни один включенный модуль не может выполнить ИИ-рецензию. Сначала включите модуль LLM в глобальной конфигурации.",
+    "aiReviewNoModules": "Сначала настройте поставщика ИИ, который умеет рецензировать",
     "aiReviewStart": "Запустить рецензию",
     "aiReviewStartFailed": "Не удалось запустить ИИ-рецензию",
     "aiReviewCancel": "Отмена",

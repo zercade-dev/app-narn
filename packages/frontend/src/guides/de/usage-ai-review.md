@@ -2,7 +2,7 @@
 
 ## Übersicht
 
-Über die automatischen LQA-Prüfungen hinaus kann die App ein KI-Modell zum Prüfen der Inhalte einsetzen. Es gibt zwei KI-Review-Tabs und eine manuelle Prüfwarteschlange. Jedes KI-Review braucht ein in der **Globalen Konfiguration** aktiviertes LLM-Modul und einen entsperrten Zugangsdaten-Tresor.
+Über die automatischen LQA-Prüfungen hinaus kann die App ein KI-Modell zum Prüfen der Inhalte einsetzen. Es gibt zwei KI-Review-Tabs und eine manuelle Prüfwarteschlange. Jedes KI-Review braucht einen entsperrten Zugangsdaten-Tresor und einen KI-Anbieter, der Reviews durchführen kann (DeepL kann das nicht). Im **einfachen Modus** wird er beim Einrichten des Anbieters aktiviert, im **erweiterten Modus** in der **Globalen Konfiguration**.
 
 ## Übersetzungs-KI-Review
 
@@ -17,7 +17,7 @@ Im Tab **Übersetzungs-KI-Review** bewertet ein KI-Richter abgeschlossene Übers
 Auch eine richtige Übersetzung kann eine Warnung bekommen, zum Beispiel wenn sie eine Zahl als Wort schreibt. Klickst du unter den Warnungen einer Übersetzung auf **Mit KI prüfen**, sagt dir eine KI, ob sie stimmen.
 
 * **Nur dieser Text** prüft einen einzelnen Text. **Gesamte Übersetzung** bewertet jede Übersetzung und prüft dabei auch alle Warnungen.
-* Anbieter und Modell auswählen und auf **Prüfen** klicken. Vorher wird nichts gesendet. Genutzt wird dein eigener KI-Anbieter oder NARN Freeway, und die Prüfung zählt wie jedes KI-Review zu dessen Limits.
+* Das Modul auswählen, und bei einem eigenen KI-Anbieter auch das Modell. Dann auf **Prüfen** klicken. Vorher wird nichts gesendet. Genutzt wird dein eigener KI-Anbieter oder NARN Freeway, und die Prüfung zählt wie jedes KI-Review zu dessen Limits.
 * Die Antwort steht im Tab **Übersetzungs-KI-Review**: **Fehlalarm** oder **Berechtigte Warnung**, mit Begründung. Findet die KI einen Fehler, schlägt sie eine Korrektur vor. Auch ohne Fehler kann sie eine Version anbieten, die keine Warnung auslöst.
 * Die KI gibt nur ihre Meinung ab. Sie ignoriert nie selbst eine Warnung und ändert nie selbst einen Text, das machst du mit **Ignorieren** oder **Vorschlag anwenden**.
 * Eine Antwort gilt nur für den Text, den die KI gesehen hat. Wird der Text geändert, bleibt die alte Antwort lesbar.

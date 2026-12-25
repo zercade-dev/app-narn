@@ -2,7 +2,7 @@
 
 ## Aperçu
 
-Au-delà des contrôles LQA automatiques, l’application peut faire appel à un modèle d’IA pour réviser votre contenu. Il existe deux onglets de révision par IA plus une file de révision manuelle. Toute révision par IA nécessite un module LLM activé dans **Configuration globale** et le coffre de credentials déverrouillé.
+Au-delà des contrôles LQA automatiques, l’application peut faire appel à un modèle d’IA pour réviser votre contenu. Il existe deux onglets de révision par IA plus une file de révision manuelle. Toute révision par IA nécessite le coffre de credentials déverrouillé et un fournisseur d’IA capable de réviser (DeepL ne l’est pas). En **mode Simple**, il est activé quand vous configurez le fournisseur ; en **mode Avancé**, il s’active dans **Configuration globale**.
 
 ## Révision IA de traduction
 
@@ -17,7 +17,7 @@ L’onglet **Révision IA de traduction** fait noter les traductions terminées 
 Une traduction correcte peut quand même recevoir un avertissement, par exemple quand elle écrit un nombre en toutes lettres. Avec **Vérifier avec l’IA**, sous les avertissements d’une traduction, une IA vous dit s’ils sont justifiés.
 
 * **Ce texte uniquement** vérifie un seul texte. **Toute la traduction** révise toutes les traductions et vérifie aussi tous leurs avertissements.
-* Choisissez le fournisseur et le modèle, puis cliquez sur **Vérifier**. Rien n’est envoyé avant. La vérification utilise votre propre fournisseur d’IA ou NARN Freeway et compte dans ses limites, comme toute révision par IA.
+* Choisissez le module, et aussi le modèle si vous utilisez votre propre fournisseur d’IA. Cliquez ensuite sur **Vérifier**. Rien n’est envoyé avant. La vérification utilise votre propre fournisseur d’IA ou NARN Freeway et compte dans ses limites, comme toute révision par IA.
 * La réponse s’affiche dans l’onglet **Révision IA de traduction** : **Fausse alerte** ou **Avertissement justifié**, avec la raison. Si l’IA trouve une erreur, elle suggère une correction. Même sans erreur, elle peut proposer une version sans avertissement.
 * L’IA donne seulement son avis. Elle n’ignore jamais un avertissement et ne modifie jamais un texte d’elle-même : c’est vous qui le faites avec **Ignorer** ou **Appliquer la suggestion**.
 * Une réponse ne vaut que pour le texte que l’IA a vu. Si vous modifiez le texte, l’ancienne réponse reste lisible.

@@ -443,7 +443,7 @@
     "aiReviewCheckTerminology": "ศัพท์เฉพาะ",
     "aiReviewCheckClarity": "ความชัดเจน",
     "aiReviewCheckUnsafe": "ไม่ปลอดภัย",
-    "aiReviewNoModules": "ไม่มีโมดูลที่เปิดใช้งานซึ่งรันรีวิวด้วย AI ได้ เปิดใช้งานโมดูล LLM ในการตั้งค่าส่วนกลางก่อน",
+    "aiReviewNoModules": "ตั้งค่าผู้ให้บริการ AI ที่รีวิวได้ก่อน",
     "aiReviewStart": "เริ่มรีวิว",
     "aiReviewStartFailed": "เริ่มรีวิวด้วย AI ไม่สำเร็จ",
     "aiReviewCancel": "ยกเลิก",

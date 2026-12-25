@@ -452,7 +452,7 @@
     "aiReviewCheckTerminology": "Terminología",
     "aiReviewCheckClarity": "Claridad",
     "aiReviewCheckUnsafe": "Inseguro",
-    "aiReviewNoModules": "Ningún módulo habilitado puede ejecutar una revisión IA. Habilita primero un módulo LLM en la configuración global.",
+    "aiReviewNoModules": "Configura primero un proveedor de IA que pueda revisar",
     "aiReviewStart": "Iniciar revisión",
     "aiReviewStartFailed": "No se pudo iniciar la revisión IA",
     "aiReviewCancel": "Cancelar",

@@ -443,7 +443,7 @@
     "aiReviewCheckTerminology": "용어",
     "aiReviewCheckClarity": "명확성",
     "aiReviewCheckUnsafe": "부적절한 표현",
-    "aiReviewNoModules": "AI 검토를 실행할 수 있는 활성 모듈이 없어요. 먼저 글로벌 설정에서 LLM 모듈을 활성화하세요.",
+    "aiReviewNoModules": "먼저 검토할 수 있는 AI 제공업체를 설정하세요",
     "aiReviewStart": "검토 시작",
     "aiReviewStartFailed": "AI 검토를 시작하지 못했어요",
     "aiReviewCancel": "취소",

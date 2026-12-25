@@ -451,7 +451,7 @@
     "aiReviewCheckTerminology": "Terminology",
     "aiReviewCheckClarity": "Clarity",
     "aiReviewCheckUnsafe": "Unsafe",
-    "aiReviewNoModules": "No enabled module can run an AI review. Enable an LLM module in Global Config first.",
+    "aiReviewNoModules": "Set up an AI provider that can review first",
     "aiReviewStart": "Start review",
     "aiReviewStartFailed": "Failed to start the AI review",
     "aiReviewCancel": "Cancel",

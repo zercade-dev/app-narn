@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-Ngoài các kiểm tra LQA tự động, ứng dụng có thể dùng một mô hình AI để rà soát nội dung của bạn. Có hai tab rà soát AI cộng với một hàng chờ duyệt thủ công. Mọi lượt rà soát AI đều cần một mô-đun LLM được bật ở **Cấu hình chung** và kho bảo mật đã mở khóa.
+Ngoài các kiểm tra LQA tự động, ứng dụng có thể dùng một mô hình AI để rà soát nội dung của bạn. Có hai tab rà soát AI cộng với một hàng chờ duyệt thủ công. Mọi lượt rà soát AI đều cần kho bảo mật đã mở khóa và một nhà cung cấp AI có thể rà soát (DeepL thì không). Ở **chế độ Đơn giản**, nhà cung cấp được bật khi bạn thiết lập nó; ở **chế độ Nâng cao**, bạn bật ở **Cấu hình chung**.
 
 ## Rà soát bản dịch bằng AI
 
@@ -17,7 +17,7 @@ Tab **Rà soát bản dịch bằng AI** cho AI **đánh giá** các bản dịc
 Bản dịch đúng vẫn có thể bị cảnh báo, ví dụ khi viết một con số bằng chữ. Với **Kiểm tra bằng AI** bên dưới các cảnh báo của một bản dịch, AI cho bạn biết các cảnh báo đó có đúng không.
 
 * **Chỉ văn bản này** kiểm tra một văn bản. **Toàn bộ bản dịch** rà soát mọi bản dịch và kiểm tra luôn tất cả cảnh báo của chúng.
-* Chọn nhà cung cấp và mô hình rồi bấm **Kiểm tra**. Trước đó không có gì được gửi đi. Lượt kiểm tra dùng nhà cung cấp AI của chính bạn hoặc NARN Freeway và được tính vào giới hạn của nhà cung cấp đó, như mọi lượt rà soát AI.
+* Chọn mô-đun, và chọn cả mô hình nếu bạn dùng nhà cung cấp AI của riêng mình. Sau đó bấm **Kiểm tra**. Trước đó không có gì được gửi đi. Lượt kiểm tra dùng nhà cung cấp AI của chính bạn hoặc NARN Freeway và được tính vào giới hạn của nhà cung cấp đó, như mọi lượt rà soát AI.
 * Câu trả lời nằm ở tab **Rà soát bản dịch bằng AI**: **Cảnh báo nhầm** hoặc **Cảnh báo đúng**, kèm lý do. Nếu AI tìm thấy lỗi, AI sẽ đề xuất cách sửa. Ngay cả khi không có lỗi, AI vẫn có thể đưa ra một phiên bản không có cảnh báo.
 * AI chỉ đưa ra ý kiến. AI không bao giờ tự bỏ qua cảnh báo hay tự sửa văn bản, chính bạn làm việc đó bằng **Bỏ qua** hoặc **Áp dụng đề xuất**.
 * Câu trả lời chỉ áp dụng cho văn bản mà AI đã xem. Nếu bạn sửa văn bản, bạn vẫn đọc được câu trả lời cũ.

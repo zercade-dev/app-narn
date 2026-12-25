@@ -3,9 +3,11 @@
 ## Panoramica
 
 Oltre ai controlli LQA automatici, l'app può usare un modello IA per
-revisionare i tuoi contenuti. Ci sono due schede di revisione IA più una
-coda di revisione manuale. Ogni revisione IA richiede un modulo LLM attivo
-in **Configurazione globale** e la cassaforte delle credenziali sbloccata.
+revisionare i tuoi contenuti. Ci sono due schede di revisione IA più una coda
+di revisione manuale. Ogni revisione IA richiede la cassaforte delle
+credenziali sbloccata e un provider di IA in grado di revisionare (DeepL non
+lo è). In **modalità Semplice** si attiva quando configuri il provider,
+in **modalità Avanzata** si attiva in **Configurazione globale**.
 
 ## Revisione IA traduzioni
 
@@ -24,11 +26,11 @@ completate in base ad **accuratezza, fluidità, terminologia e tono**.
 
 ## Controllo degli avvisi con l'IA
 
-Anche una traduzione corretta può ricevere un avviso, per esempio quando scrive un numero in lettere. Con **Controlla con l'IA**, sotto gli avvisi di una traduzione, un'IA ti dice se sono corretti.
+Anche una traduzione corretta può ricevere un avviso, per esempio quando scrive un numero in lettere. Con **Controlla con l'IA**, sotto gli avvisi di una traduzione, un'IA ti dice se sono fondati.
 
 - **Solo questo testo** controlla un solo testo. **Tutta la traduzione** revisiona tutte le traduzioni e controlla anche tutti i loro avvisi.
-- Scegli il provider e il modello, poi fai clic su **Controlla**. Prima non viene inviato nulla. Usa il tuo provider di IA o NARN Freeway e conta per i suoi limiti, come ogni revisione IA.
-- La risposta è nella scheda **Revisione IA traduzioni**: **Falso allarme** o **Avviso corretto**, con il motivo. Se l'IA trova un errore, suggerisce una correzione. Anche senza errori può proporre una versione che non ha avvisi.
+- Scegli il modulo e, se usi il tuo provider di IA, anche il modello. Poi fai clic su **Controlla**. Prima non viene inviato nulla. Il controllo usa il tuo provider di IA o NARN Freeway e rientra nei suoi limiti, come ogni revisione IA.
+- La risposta è nella scheda **Revisione IA traduzioni**: **Falso allarme** o **Avviso fondato**, con il motivo. Se l'IA trova un errore, suggerisce una correzione. Anche senza errori può proporre una versione che non ha avvisi.
 - L'IA dà solo la sua opinione. Non ignora mai un avviso e non modifica mai un testo da sola: lo fai tu con **Ignora** o **Applica il suggerimento**.
 - Una risposta vale solo per il testo che l'IA ha visto. Se modifichi il testo, puoi ancora leggere la vecchia risposta.
 

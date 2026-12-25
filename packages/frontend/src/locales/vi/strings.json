@@ -443,7 +443,7 @@
     "aiReviewCheckTerminology": "Thuật ngữ",
     "aiReviewCheckClarity": "Độ rõ ràng",
     "aiReviewCheckUnsafe": "Nội dung không an toàn",
-    "aiReviewNoModules": "Không có mô-đun nào đang bật có thể chạy rà soát AI. Hãy bật một mô-đun LLM ở Cấu hình chung trước.",
+    "aiReviewNoModules": "Hãy thiết lập trước một nhà cung cấp AI có thể rà soát",
     "aiReviewStart": "Bắt đầu rà soát",
     "aiReviewStartFailed": "Không bắt đầu được lượt rà soát AI",
     "aiReviewCancel": "Hủy",

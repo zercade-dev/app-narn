@@ -443,7 +443,7 @@
     "aiReviewCheckTerminology": "用語",
     "aiReviewCheckClarity": "明確さ",
     "aiReviewCheckUnsafe": "不適切な表現",
-    "aiReviewNoModules": "AIレビューを実行できる有効なモジュールがありません。先にグローバル設定でLLMモジュールを有効にしてください。",
+    "aiReviewNoModules": "先に、レビューに対応したAIプロバイダーを設定してください",
     "aiReviewStart": "レビューを開始",
     "aiReviewStartFailed": "AIレビューの開始に失敗しました",
     "aiReviewCancel": "キャンセル",

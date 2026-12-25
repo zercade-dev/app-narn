@@ -451,7 +451,7 @@
     "aiReviewCheckTerminology": "Terminoloji",
     "aiReviewCheckClarity": "Anlaşılırlık",
     "aiReviewCheckUnsafe": "Sakıncalı",
-    "aiReviewNoModules": "Etkin modüllerin hiçbiri yapay zekâ incelemesi yapamıyor. Önce Genel yapılandırmada bir LLM modülü etkinleştirin.",
+    "aiReviewNoModules": "Önce inceleme yapabilen bir yapay zekâ sağlayıcısı kurun",
     "aiReviewStart": "İncelemeyi başlat",
     "aiReviewStartFailed": "Yapay zekâ incelemesi başlatılamadı",
     "aiReviewCancel": "İptal",
