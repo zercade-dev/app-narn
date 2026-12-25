@@ -22,6 +22,15 @@ export interface Knowledge {
   since(id: string, part: string, value: string): number;
 }
 
+/**
+ * All that an agent knows about a project, for its calls that the web version carries
+ * out. The digests are the same there. `own` are the values it has written itself.
+ */
+export interface Digests {
+  own: string[];
+  read: string[];
+}
+
 /** By agent and project: digests of what it knows, the newest last, and since when. Lost on a restart. */
 const known = new Map<string, Map<string, number>>();
 let count = 0;
@@ -51,8 +60,20 @@ const keyOf = (agentId: string, projectId: string) => `${agentId}:${projectId}`;
 const digestOf = (...value: string[]) =>
   createHash('sha256').update(value.join('\0')).digest('base64url').slice(0, 16);
 
-/** What an agent knows about a project. */
-export function knowledgeOf(agentId: string, projectId: string): Knowledge {
+/** Takes over what an agent knows from the other version. */
+export function learn(agentId: string, projectId: string, { own, read }: Digests): void {
+  const key = keyOf(agentId, projectId);
+  const now = Date.now();
+  for (const digest of read) remember(key, digest, now);
+  for (const digest of own) remember(key, digest, 0);
+}
+
+/** What an agent knows about a project. `onWrote` hears the digest of all it writes from now on. */
+export function knowledgeOf(
+  agentId: string,
+  projectId: string,
+  onWrote?: (digest: string) => void,
+): Knowledge {
   const key = keyOf(agentId, projectId);
   // Where there is nothing, there is nothing to know or to lose.
   const since = (id: string, part: string, value: string) =>
@@ -62,7 +83,10 @@ export function knowledgeOf(agentId: string, projectId: string): Knowledge {
       if (value !== '') remember(key, digestOf(id, part, value), Date.now());
     },
     wrote(id, part, value) {
-      if (value !== '') remember(key, digestOf(id, part, value), 0);
+      if (value === '') return;
+      const digest = digestOf(id, part, value);
+      remember(key, digest, 0);
+      onWrote?.(digest);
     },
     since,
     has: (...value) => since(...value) < Infinity,

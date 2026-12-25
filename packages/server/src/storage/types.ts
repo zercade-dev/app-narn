@@ -336,6 +336,11 @@ export interface StringStore {
    */
   countAllEntries(): Promise<number>;
   save(projectId: string, entries: StringEntry[]): Promise<void>;
+  /**
+   * Hands all entries to `fn` under the project's write lock, to change them in place
+   * or to return another list. Only entries that differ afterwards are written, each
+   * with a new `updatedAt`.
+   */
   mutateAll(
     projectId: string,
     fn: (entries: StringEntry[]) => StringEntry[] | void | Promise<StringEntry[] | void>,
@@ -393,6 +398,7 @@ export interface StringStore {
     projectId: string,
     ids: readonly string[],
     decide: (current: StringEntry) => EntryPatch | undefined,
+    opts?: { recordManualEdits?: boolean },
   ): Promise<StringEntry[]>;
   /**
    * Merges a single translation record into an entry's translations map,

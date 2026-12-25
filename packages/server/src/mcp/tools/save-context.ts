@@ -196,6 +196,7 @@ export const saveContext = defineProjectTool({
   effect: 'write',
   heavy: true,
   needs: 'manage',
+  onWeb: true,
   input: {
     fields: z
       .array(z.enum(FIELDS))

@@ -31,6 +31,7 @@ async function localAgent(req: Request, res: Response): Promise<Caller> {
     userId: identity!.userId,
     id: 'local',
     permissions: new Set(API_KEY_PERMISSIONS),
+    projectIds: null,
   };
 }
 

@@ -1,5 +1,10 @@
 import type { CallToolResult, McpServer, ToolAnnotations } from '@modelcontextprotocol/server';
-import type { ApiKeyPermission, Project, ProjectAccess } from '@zercade-dev/narn-shared';
+import {
+  can,
+  type ApiKeyPermission,
+  type Project,
+  type ProjectAccess,
+} from '@zercade-dev/narn-shared';
 import { z } from 'zod';
 import { assertProjectAccess } from '../middleware/authz.js';
 import { logger } from '../modules/M15-console-logger.js';
@@ -42,7 +47,23 @@ export interface McpTool {
   permissions: readonly ToolPermission[];
   /** `none` for tools that work on no particular project. */
   projectNeed: ProjectNeed | 'none';
+  /** Not for agents that are limited to chosen projects. */
+  allProjectsOnly: boolean;
   addTo(server: McpServer, agent: AgentContext): void;
+}
+
+/** A tool without a project that the web version also runs for a NARN on somebody's computer. */
+export interface PlainTool extends McpTool {
+  /** Runs it for `agent`, which must be allowed to use it. `args` aren't checked yet. */
+  runFor(args: unknown, agent: AgentContext): Promise<unknown>;
+}
+
+/** The same for a tool that works on one project. */
+export interface ProjectTool extends McpTool {
+  /** Whether the web version runs it for a copy, because it changes more than translations. */
+  onWeb: boolean;
+  /** Runs it in `scope`. `args` come without the project and aren't checked yet. */
+  runIn(args: unknown, scope: ProjectScope): Promise<unknown>;
 }
 
 const ANNOTATIONS: Record<ToolText<Shape>['effect'], ToolAnnotations> = {
@@ -56,6 +77,19 @@ const heavyWork = new KeyedAsyncLock();
 /** Heavy work of one person, one piece after another. */
 export const runHeavy = <T>(userId: string, work: () => Promise<T>): Promise<T> =>
   heavyWork.withLock(userId, work);
+
+/** Tells an agent what its NARN API key is missing for a tool of the web version. */
+export function assertMayUse({ permissions, allProjectsOnly }: McpTool, agent: AgentContext): void {
+  const isLimited = allProjectsOnly && agent.projectIds !== null;
+  const isAllowed = permissions.some((one) => one === 'read' || agent.permissions.has(one));
+  if (isAllowed && !isLimited) return;
+  const problem = isLimited
+    ? 'only opens chosen projects'
+    : `lacks the permission "${permissions.join('" or "')}"`;
+  throw new ToolError(
+    `The NARN API key ${problem}. The person can create another one in the web version.`,
+  );
+}
 
 /** What an agent is told about a failure. Anything unexpected only goes to the log. */
 export function explain(tool: string, err: unknown): string {
@@ -82,12 +116,26 @@ async function answer(tool: string, work: () => Promise<unknown>): Promise<CallT
   }
 }
 
+/** Checks arguments that didn't come through the MCP server, which does it by itself. */
+function readArgs<S extends Shape>(input: S, args: unknown): Args<S> {
+  const { data, error } = z.strictObject(input).safeParse(args);
+  if (error) throw new ToolError(z.prettifyError(error));
+  return data as Args<S>;
+}
+
 /** A tool that works on no particular project. */
 export function defineTool<S extends Shape>(
-  def: ToolText<S> & { run(args: Args<S>, agent: AgentContext): Promise<unknown> },
-): McpTool {
+  def: ToolText<S> & {
+    allProjectsOnly?: boolean;
+    run(args: Args<S>, agent: AgentContext): Promise<unknown>;
+  },
+): PlainTool {
+  const { allProjectsOnly = false } = def;
   const run = (args: Args<S>, agent: AgentContext) => def.run(args, agent);
-  return register(def, 'none', run);
+  return {
+    ...register(def, { projectNeed: 'none', allProjectsOnly }, run),
+    runFor: async (args, agent) => def.run(readArgs(def.input, args), agent),
+  };
 }
 
 export interface ProjectScope {
@@ -127,34 +175,48 @@ export function projectScope(
 export function defineProjectTool<S extends Shape>(
   def: ToolText<S> & {
     needs: ProjectNeed;
+    /**
+     * It changes more than translations, which is all that a copy sends. So for a copy
+     * the web version carries it out.
+     */
+    onWeb?: boolean;
     run(args: Args<S>, scope: ProjectScope): Promise<unknown>;
   },
-): McpTool {
+): ProjectTool {
   const input = {
     project: z.string().min(1).max(200).describe('Project id or exact name'),
     ...def.input,
   };
-  const { needs } = def;
+  const { needs, onWeb = false } = def;
   const heavy = def.heavy as ToolText<typeof input>['heavy'];
   const capability = { type: needs === 'manage' ? 'manage' : 'read' } as const;
-  return register({ ...def, input, heavy }, needs, async (args, agent) => {
+  const traits = { projectNeed: needs, allProjectsOnly: false };
+  const tool = register({ ...def, input, heavy }, traits, async (args, agent) => {
     const { project: wanted, ...others } = args as { project: string };
     const project = await findProject(wanted);
     const access = await assertProjectAccess(project.id, capability);
     return def.run(others as Args<S>, projectScope(agent, project, access));
   });
+  return {
+    ...tool,
+    onWeb,
+    async runIn(args, scope) {
+      if (!can(scope.access, capability)) throw new ForbiddenError(capability.type);
+      return def.run(readArgs(def.input, args), scope);
+    },
+  };
 }
 
 function register<S extends Shape>(
   def: ToolText<S>,
-  projectNeed: McpTool['projectNeed'],
+  traits: Pick<McpTool, 'projectNeed' | 'allProjectsOnly'>,
   run: (args: Args<S>, agent: AgentContext) => Promise<unknown>,
 ): McpTool {
   const { name, title, description, permission, heavy = false } = def;
   return {
     name,
     permissions: typeof permission === 'string' ? [permission] : permission,
-    projectNeed,
+    ...traits,
     addTo(server, agent) {
       server.registerTool(
         name,

@@ -25,12 +25,21 @@ export {
 export { clientIp } from '../middleware/client-ip.js';
 // The shared package isn't resolvable from a cloud composition root.
 export {
+  API_KEY_MAX_HOURS,
+  API_KEY_MIN_HOURS,
+  API_KEY_NAME_MAX_LENGTH,
+  API_KEY_PERMISSIONS,
   KEY_NAME_PATTERN,
+  MAX_ACTIVE_API_KEYS,
   NARN_KEY_ID_LENGTH,
   NARN_KEY_SECRET_BYTES,
   formatNarnKey,
   isNarnKeyId,
   parseNarnKey,
+  type ApiKeyCreatedData,
+  type ApiKeyPermission,
+  type ApiKeySummary,
+  type CreateApiKeyResponse,
   type NarnKey,
   type NarnKeyKind,
 } from '@zercade-dev/narn-shared';

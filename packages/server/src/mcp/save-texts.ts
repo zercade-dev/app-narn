@@ -57,7 +57,8 @@ export interface TextToStore {
   language: string;
   text: string;
   moduleId: string;
-  verdict: LQAResult;
+  /** There is nothing to check where a text goes away. */
+  verdict?: LQAResult;
   /** Whether a person has to look at it. */
   needsReview: boolean;
 }
@@ -94,6 +95,7 @@ export async function storeTexts<T extends TextToStore>(
   project: Project,
   agent: AgentContext,
   texts: readonly T[],
+  opts?: { recordManualEdits?: boolean },
 ): Promise<Map<T, StringEntry>> {
   const byEntry = new Map<string, T[]>();
   for (const one of texts) {
@@ -116,28 +118,29 @@ export async function storeTexts<T extends TextToStore>(
         stored.add(one);
         translations[language] = {
           text,
-          status: 'translated',
+          status: text === '' ? 'pending' : 'translated',
           moduleId,
           timestamp: Date.now(),
           needsReview,
           runId,
         };
-        lqaResults[language] = verdict;
+        if (verdict) lqaResults[language] = verdict;
         saved.push({
           entryId: entry.id,
           targetLanguage: language,
           sourceChars: entry.sourceText.length,
           translatedChars: text.length,
           previousValue: before ?? null,
+          isTyped: moduleId === 'manual',
         });
       }
       return Object.keys(translations).length > 0 ? { translations, lqaResults } : undefined;
     };
-    const written = await getStringStore().updateMany(project.id, ids, decide);
+    const written = await getStringStore().updateMany(project.id, ids, decide, opts);
     for (const entry of written) now.set(entry.id, entry);
     return saved;
   };
-  await recordAgentWork(project.id, agent, save);
+  await recordAgentWork(project.id, agent, save, { areManualEdits: opts?.recordManualEdits });
   return new Map([...stored].map((one) => [one, now.get(one.entry.id)!]));
 }
 

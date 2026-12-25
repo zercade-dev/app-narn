@@ -148,6 +148,7 @@ export const saveStageDetails = defineProjectTool({
   permission: ['translate', 'context'],
   effect: 'write',
   needs: 'by-language',
+  onWeb: true,
   input: {
     languages: z
       .array(z.string())
