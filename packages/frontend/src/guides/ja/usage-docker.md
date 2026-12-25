@@ -58,7 +58,7 @@ Dockerの中では、`localhost`はお使いのコンピューターではなく
 
 **Linux**では、さらに次の2つが必要です：
 
-* `docker-compose.yml`の`app`サービスに、`networks`と`environment`の間に次の2行が含まれていること。お手元のファイルが古い場合は、この2行を追加して`docker compose up -d`を実行してください：
+* `docker-compose.yml`の`app`サービス内の、`networks`と`environment`の間に次の2行が含まれていること。お手元のファイルが古い場合は、この2行を追加して`docker compose up -d`を実行してください：
 
 ```
     extra_hosts:

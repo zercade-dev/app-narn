@@ -55,7 +55,7 @@ To use a different host port, change only the left-hand side of the mapping
 (`-p 127.0.0.1:8000:3001`). The container always listens on 3001 internally.
 
 `--add-host` lets the app reach an AI server on the same computer (such as Ollama), and is only
-needed on Linux.
+needed on Linux. The Docker Usage page of the guide in the app says what else the AI server needs.
 
 ## After it starts
 
