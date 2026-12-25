@@ -388,15 +388,27 @@ function parseIssues(value: unknown, checks?: JudgeChecks): JudgeIssue[] {
   return issues.slice(0, MAX_ISSUES_PER_ITEM);
 }
 
+/** The number of an answer, which some models write as a string. */
+function answerNumber({ n }: Record<string, unknown>): number | undefined {
+  const value = typeof n === 'string' && /^\s*-?\d+\s*$/.test(n) ? Number(n) : n;
+  return typeof value === 'number' && Number.isInteger(value) ? value : undefined;
+}
+
 /**
  * Matches the model's answers to the item's warnings by number. A warning
  * without a usable answer comes back without `correct`; when the model answers
- * the same warning twice, the first answer counts.
+ * the same warning twice, the first answer counts. A number that no warning has
+ * means that the model counted in another way (from 1, for example), so none of
+ * its answers can be matched.
  */
 function parseWarningAnswers(value: unknown, warnings: JudgeWarning[]): JudgeWarningAnswer[] {
   const answers = Array.isArray(value) ? value.filter(isRecord) : [];
+  const numbers = answers.map(answerNumber);
+  if (numbers.some((n) => n !== undefined && (n < 0 || n >= warnings.length))) {
+    return warnings.map((warning) => ({ ...warning }));
+  }
   return warnings.map((warning, n) => {
-    const answer = answers.find((candidate) => candidate.n === n);
+    const answer = answers[numbers.indexOf(n)];
     if (typeof answer?.correct !== 'boolean') return { ...warning };
     const reason = typeof answer.reason === 'string' ? answer.reason.trim() : '';
     return { ...warning, correct: answer.correct, ...(reason ? { reason } : {}) };
@@ -424,9 +436,11 @@ export function parseJudgeResponse(text: string, items: JudgeItem[]): JudgeVerdi
       const verdict = raw.verdict === 'pass' ? 'pass' : 'fail';
       const issues = parseIssues(raw.issues, item.checks);
       // On a clean pass of an item with warnings, a suggestion is offered as the
-      // version without the warning, which an echo of the translation is not.
+      // version without the warning, which an echo of the translation is not. A
+      // forced one is kept: there the echo says that the AI has no other version.
       const echoesTranslation =
         Boolean(item.warnings?.length) &&
+        !item.forceSuggestion &&
         verdict === 'pass' &&
         issues.length === 0 &&
         trimmedSuggestion === item.translatedText.trim();

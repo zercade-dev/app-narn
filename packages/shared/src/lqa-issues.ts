@@ -76,13 +76,20 @@ export function checkableWarnings(
 /**
  * True when the AI was asked about warnings and found nothing wrong, so its
  * suggestion is only a second way to write the text that the automatic checks
- * accept. Nobody has to use it.
+ * accept. Nobody has to use it. A failed verdict always asks for a correction,
+ * even when the AI names no issue.
  */
 export function isOptionalVersion({
+  verdict,
   issues,
   warnings,
-}: Pick<JudgeVerdict, 'issues' | 'warnings'>): boolean {
-  return issues.length === 0 && !!warnings?.length && !warnings.some((w) => w.correct);
+}: Pick<JudgeVerdict, 'verdict' | 'issues' | 'warnings'>): boolean {
+  return (
+    verdict === 'pass' &&
+    issues.length === 0 &&
+    !!warnings?.length &&
+    !warnings.some((w) => w.correct)
+  );
 }
 
 /**
