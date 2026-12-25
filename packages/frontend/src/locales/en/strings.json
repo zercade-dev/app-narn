@@ -289,7 +289,12 @@
     "ignoreAll": "Ignore all",
     "unignore": "Unignore",
     "ignored": "Ignored",
-    "ignoredCount": "Ignored: {{count}}"
+    "ignoredCount": "Ignored: {{count}}",
+    "checkAi": "Check with AI",
+    "saveFirst": "Save the text first",
+    "correct": "Correct warning",
+    "falseAlarm": "False alarm",
+    "noAnswer": "No answer"
   },
   "guide": {
     "groupSetup": "Setup",

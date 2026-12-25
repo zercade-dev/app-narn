@@ -322,6 +322,8 @@ export function LqaIssueList({
   listClassName = 'text-xs',
   headingTag: HeadingTag = 'h3',
   testId,
+  check,
+  answers,
 }: Readonly<{
   entry: StringEntry | undefined;
   language: string;
@@ -331,7 +333,8 @@ export function LqaIssueList({
   listClassName?: string;
   headingTag?: 'h3' | 'h4';
   testId: string;
-}>) {
+}> &
+  Pick<ComponentProps<typeof LqaIssueRows>, 'check' | 'answers'>) {
   const { t } = useTranslation('review');
   const { issues, ignored, showOverflow, overflowRatio } = deriveLqaState(entry, language);
   if (!entry || (issues.length === 0 && ignored.length === 0 && !showOverflow)) return null;
@@ -345,7 +348,13 @@ export function LqaIssueList({
       >
         {t('lqaTitle')}
       </HeadingTag>
-      <LqaIssueRows entry={entry} language={language} className={listClassName} />
+      <LqaIssueRows
+        entry={entry}
+        language={language}
+        className={listClassName}
+        check={check}
+        answers={answers}
+      />
       {showOverflow && (
         <p className={cn('text-status-warn', listClassName)}>
           {t('overflowIssue', { ratio: overflowRatio?.toFixed(2) })}
