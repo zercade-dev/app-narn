@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "narn": {
+      "type": "http",
+      "url": "${user_config.api_url}/mcp",
+      "timeout": 300000
+    }
+  }
+}
