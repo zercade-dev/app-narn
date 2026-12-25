@@ -6,7 +6,7 @@ Além das verificações automáticas de LQA, o app pode usar um modelo de IA pa
 revisar seu conteúdo. Há duas abas de revisão por IA, além de uma fila de
 revisão manual. Toda revisão por IA exige o cofre de credenciais desbloqueado
 e um provedor de IA que possa revisar (o DeepL não pode). No **modo Simples**,
-ele é ativado quando você configura o provedor; no **modo Avançado**,
+o provedor é ativado quando você o configura; no **modo Avançado**,
 na **Configuração global**.
 
 ## Revisão da tradução por IA

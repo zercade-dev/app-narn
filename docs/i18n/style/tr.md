@@ -1123,7 +1123,7 @@ re-render them.
 
 | Surface | Turkish | Owning key | Also named at |
 | --- | --- | --- | --- |
-| Global Config | Genel yapılandırma | `sidebar:globalConfig` — **the owning key shipped in batch 4** | `config:globalConfigTitle` — **word-for-word identical in English, and must stay so**; also `strings:runs.aiReviewNoModules`, `review:sourceAi.noModules`, and in batch 6 `orphans:relink.aiNoModules` (whose English says *the global settings* — a surface that does not exist; see `english-review-notes.md`) plus `stage-details:chatOpenConfig` / `colorText:assistant.openConfig`, both “Genel yapılandırmayı aç” |
+| Global Config | Genel yapılandırma | `sidebar:globalConfig` — **the owning key shipped in batch 4** | `config:globalConfigTitle` — **word-for-word identical in English, and must stay so**; also `review:sourceAi.noModules`, `guide-tour:providerChoice.switchedOff`, and in batch 6 `orphans:relink.aiNoModules` (whose English says *the global settings* — a surface that does not exist; see `english-review-notes.md`) plus `stage-details:chatOpenConfig` / `colorText:assistant.openConfig`, both “Genel yapılandırmayı aç” |
 | Credential Vault | Kimlik bilgisi kasası | `strings:guide.topicVault` | `vault:statusLabel` — **shipped in batch 4**, the full form, cold; also `vault:unlockTitle` / `createTitle` / `editorTitle` and `account:devicesDescription` / `devicesEmpty`, all of whose English writes it out in full. The bare clip "kasa" is licensed only where English clips it too |
 | AI Review | Yapay zekâ incelemesi | `strings:guide.topicAiReview` | `strings:runs.aiReview` / `aiReviewConfigTitle` / `judgeBadge` |
 | Translation Memory | Çeviri belleği | `sidebar:translationMemory` — **the owning key shipped in batch 4** | `config:tm.*`, `strings:guide.groupTranslationMemory`, `strings:guide.topicTranslationMemory` |
@@ -1204,7 +1204,7 @@ pressed into service as a name, so the proper-noun apostrophe rule (`NARN'ı`, `
 - **No apostrophe where the sentence already disambiguates** — because it appends "sekmesi"
   ("Yedekleme sekmesinden", "Çeviriler sekmesinden", "Etkinlik sekmesinden"), or because the
   name is two words and cannot be read as the bare common noun ("Genel yapılandırmada", at
-  `review:sourceAi.noModules` and `strings:runs.aiReviewNoModules`). This is the normal case
+  `review:sourceAi.noModules` and `guide-tour:providerChoice.switchedOff`). This is the normal case
   and covers every in-prose surface name shipped through batch 3 but one.
 - **Apostrophe only where the bare stem would otherwise read as the common noun.**
   `category:noModules` ("…Configure one in Config.") ships "Yapılandırma'da birini

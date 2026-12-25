@@ -6,7 +6,7 @@ Oltre ai controlli LQA automatici, l'app può usare un modello IA per
 revisionare i tuoi contenuti. Ci sono due schede di revisione IA più una coda
 di revisione manuale. Ogni revisione IA richiede la cassaforte delle
 credenziali sbloccata e un provider di IA in grado di revisionare (DeepL non
-lo è). In **modalità Semplice** si attiva quando configuri il provider,
+lo è). In **modalità Semplice** il provider si attiva quando lo configuri,
 in **modalità Avanzata** si attiva in **Configurazione globale**.
 
 ## Revisione IA traduzioni

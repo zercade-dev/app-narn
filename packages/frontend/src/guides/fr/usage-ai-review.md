@@ -2,7 +2,7 @@
 
 ## Aperçu
 
-Au-delà des contrôles LQA automatiques, l’application peut faire appel à un modèle d’IA pour réviser votre contenu. Il existe deux onglets de révision par IA plus une file de révision manuelle. Toute révision par IA nécessite le coffre de credentials déverrouillé et un fournisseur d’IA capable de réviser (DeepL ne l’est pas). En **mode Simple**, il est activé quand vous configurez le fournisseur ; en **mode Avancé**, il s’active dans **Configuration globale**.
+Au-delà des contrôles LQA automatiques, l’application peut faire appel à un modèle d’IA pour réviser votre contenu. Il existe deux onglets de révision par IA plus une file de révision manuelle. Toute révision par IA nécessite le coffre de credentials déverrouillé et un fournisseur d’IA capable de réviser (DeepL ne l’est pas). En **mode Simple**, le fournisseur est activé quand vous le configurez ; en **mode Avancé**, il s’active dans **Configuration globale**.
 
 ## Révision IA de traduction
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Beyond the automatic LQA checks, the app can use an AI model to review your content. There are two AI review tabs plus a manual review queue. All AI review needs the credential vault unlocked and an AI provider that can review (DeepL can't). In **Simple mode** it is switched on when you set up the provider, in **Advanced mode** in **Global Config**.
+Beyond the automatic LQA checks, the app can use an AI model to review your content. There are two AI review tabs plus a manual review queue. All AI review needs the credential vault unlocked and an AI provider that can review (DeepL can't). In **Simple mode** the provider is switched on when you set it up, in **Advanced mode** in **Global Config**.
 
 ## Translation AI review
 

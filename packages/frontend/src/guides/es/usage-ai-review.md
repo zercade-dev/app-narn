@@ -2,7 +2,7 @@
 
 ## Descripción general
 
-Además de las comprobaciones automáticas de LQA, la aplicación puede usar un modelo de IA para revisar tu contenido. Hay dos pestañas de revisión IA más una cola de revisión manual. Toda revisión IA necesita la bóveda de credenciales desbloqueada y un proveedor de IA que pueda revisar (DeepL no puede). En el **modo Simple** se habilita al configurar el proveedor; en el **modo Avanzado**, en **Configuración global**.
+Además de las comprobaciones automáticas de LQA, la aplicación puede usar un modelo de IA para revisar tu contenido. Hay dos pestañas de revisión IA más una cola de revisión manual. Toda revisión IA necesita la bóveda de credenciales desbloqueada y un proveedor de IA que pueda revisar (DeepL no puede). En el **modo Simple**, el proveedor se habilita al configurarlo; en el **modo Avanzado**, en **Configuración global**.
 
 ## Revisión IA de traducción
 

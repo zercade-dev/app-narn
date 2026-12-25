@@ -2,7 +2,7 @@
 
 ## Übersicht
 
-Über die automatischen LQA-Prüfungen hinaus kann die App ein KI-Modell zum Prüfen der Inhalte einsetzen. Es gibt zwei KI-Review-Tabs und eine manuelle Prüfwarteschlange. Jedes KI-Review braucht einen entsperrten Zugangsdaten-Tresor und einen KI-Anbieter, der Reviews durchführen kann (DeepL kann das nicht). Im **einfachen Modus** wird er beim Einrichten des Anbieters aktiviert, im **erweiterten Modus** in der **Globalen Konfiguration**.
+Über die automatischen LQA-Prüfungen hinaus kann die App ein KI-Modell zum Prüfen der Inhalte einsetzen. Es gibt zwei KI-Review-Tabs und eine manuelle Prüfwarteschlange. Jedes KI-Review braucht einen entsperrten Zugangsdaten-Tresor und einen KI-Anbieter, der Reviews durchführen kann (DeepL kann das nicht). Im **einfachen Modus** wird der Anbieter beim Einrichten aktiviert, im **erweiterten Modus** in der **Globalen Konfiguration**.
 
 ## Übersetzungs-KI-Review
 
