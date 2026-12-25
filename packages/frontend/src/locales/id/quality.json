@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "Escape persen tidak cocok",
     "end-punctuation-mismatch": "Tanda baca akhir tidak cocok",
     "mask-mismatch": "Penyamaran tidak cocok",
-    "large-rewrite": "Banyak ditulis ulang"
+    "large-rewrite": "Banyak ditulis ulang",
+    "agent-note": "Catatan dari agen",
+    "agent-report": "Dilaporkan oleh agen",
+    "wrong-language": "Salah bahasa"
   },
   "byLanguage": {
     "title": "Tingkat lulus per bahasa",

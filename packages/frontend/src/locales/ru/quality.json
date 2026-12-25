@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "Несовпадение экранирования процента",
     "end-punctuation-mismatch": "Несовпадение конечной пунктуации",
     "mask-mismatch": "Несовпадение масок",
-    "large-rewrite": "Сильно переписан"
+    "large-rewrite": "Сильно переписан",
+    "agent-note": "Примечание агента",
+    "agent-report": "Проблема, найденная агентом",
+    "wrong-language": "Неверный язык"
   },
   "byLanguage": {
     "title": "Доля прохождения по языкам",

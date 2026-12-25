@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "Prozent-Escape-Abweichung",
     "end-punctuation-mismatch": "Schlusszeichen-Abweichung",
     "mask-mismatch": "Masken-Abweichung",
-    "large-rewrite": "Stark umgeschrieben"
+    "large-rewrite": "Stark umgeschrieben",
+    "agent-note": "Anmerkung des Agenten",
+    "agent-report": "Vom Agenten gemeldet",
+    "wrong-language": "Falsche Sprache"
   },
   "byLanguage": {
     "title": "Bestehensquote nach Sprache",

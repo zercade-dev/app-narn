@@ -60,7 +60,10 @@
     "printf-escape-mismatch": "Percent escape mismatch",
     "end-punctuation-mismatch": "End punctuation mismatch",
     "mask-mismatch": "Mask mismatch",
-    "large-rewrite": "Large rewrite"
+    "large-rewrite": "Large rewrite",
+    "agent-note": "Note from the agent",
+    "agent-report": "Reported by the agent",
+    "wrong-language": "Wrong language"
   },
   "byLanguage": {
     "title": "Pass rate by language",
