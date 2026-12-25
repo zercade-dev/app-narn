@@ -48,3 +48,23 @@ L’application est alors joignable sur `http://localhost:8000`.
 Ne changez **pas** les variables d’environnement `HOST` ou `PORT` — elles sont internes au conteneur (le serveur se lie à `0.0.0.0:3001` à l’intérieur du conteneur pour que Docker puisse rediriger vers lui). Seul le côté hôte de la correspondance `ports` contrôle l’adresse sur votre machine.
 
 Le préfixe `127.0.0.1:` maintient l’application liée à la boucle locale, préservant sa posture mono-utilisateur et locale uniquement. Laissez-le en place, sauf si vous avez une raison délibérée d’exposer l’application.
+
+## Utiliser un modèle d’IA sur votre ordinateur
+
+Dans Docker, `localhost` désigne le conteneur et non votre ordinateur. Pour utiliser un modèle qui tourne sur votre ordinateur (par exemple avec Ollama), modifiez deux réglages du module **Generic AI** :
+
+* Indiquez `http://host.docker.internal:11434/v1` dans **Base URL** (LM Studio utilise normalement le port 1234 au lieu de 11434).
+* Activez **Allow insecure HTTP**.
+
+Sous **Linux**, deux autres conditions sont nécessaires :
+
+* Votre `docker-compose.yml` contient ces deux lignes dans le service `app`, entre `networks` et `environment`. Si votre copie est plus ancienne, ajoutez-les et lancez `docker compose up -d` :
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* Votre serveur d’IA accepte les connexions depuis Docker, pas seulement depuis `localhost`. Pour Ollama, définissez `OLLAMA_HOST=0.0.0.0` dans son service système et redémarrez-le ([Ollama explique comment faire](https://docs.ollama.com/faq)). Pour LM Studio, activez **Serve on Local Network**.
+
+Si un pare-feu est actif sur votre ordinateur, il doit autoriser les connexions depuis Docker vers le port du serveur d’IA. Sans pare-feu, les autres appareils de votre réseau peuvent aussi accéder au serveur d’IA.

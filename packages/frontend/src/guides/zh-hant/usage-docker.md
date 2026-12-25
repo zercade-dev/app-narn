@@ -48,3 +48,23 @@ ports:
 **請勿**變更 `HOST` 或 `PORT` 環境變數——這兩者是容器內部使用的（伺服器在容器內綁定 `0.0.0.0:3001`，以便 Docker 能轉發連線）。只有 `ports` 對應設定的主機端，才會控制您機器上的存取位址。
 
 `127.0.0.1:` 這個前綴會讓應用程式維持只綁定於本機（loopback），以保持單一使用者、僅限本機的定位。除非您有刻意要對外公開這個應用程式的理由，否則請保留這個設定。
+
+## 使用您電腦上的 AI 模型
+
+在 Docker 內部，`localhost` 指的是容器，而不是您的電腦。若要使用在您電腦上執行的模型（例如透過 Ollama），請變更 **Generic AI** 模組的兩項設定：
+
+* 將 **Base URL** 設為 `http://host.docker.internal:11434/v1`（LM Studio 通常使用連接埠 1234，而不是 11434）。
+* 開啟 **Allow insecure HTTP**。
+
+在 **Linux** 上還需要符合兩點：
+
+* 您的 `docker-compose.yml` 在 `app` 服務中、`networks` 與 `environment` 之間包含以下兩行。如果您的副本較舊，請加入這兩行，然後執行 `docker compose up -d`：
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* 您的 AI 伺服器接受來自 Docker 的連線，而不僅限於 `localhost`。若使用 Ollama，請在其系統服務中設定 `OLLAMA_HOST=0.0.0.0`，然後重新啟動該服務（[Ollama 的說明](https://docs.ollama.com/faq)）。若使用 LM Studio，請開啟 **Serve on Local Network**。
+
+如果您的電腦上有防火牆在執行，它必須允許從 Docker 到 AI 伺服器連接埠的連線。如果沒有防火牆，您網路中的其他裝置也能存取 AI 伺服器。

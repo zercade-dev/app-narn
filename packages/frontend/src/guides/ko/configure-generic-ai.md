@@ -27,4 +27,6 @@ Generic AI는 **이름 붙은 인스턴스**를 지원하므로, 여러 엔드�
 
 **로컬 서버**(Ollama, LM Studio, vLLM)라면 계정이나 키가 필요 없어요 — 기본 URL(예: `http://localhost:11434/v1`)과 `GENERIC_API_KEY` 필드에 넣을 아무 값만 있으면 돼요.
 
+NARN을 **Docker**에서 실행 중이라면 `localhost`는 사용자 컴퓨터가 아니라 컨테이너를 가리켜요. 대신 `http://host.docker.internal:11434/v1`을 쓰고 **Allow insecure HTTP**를 켜세요. Linux를 포함한 자세한 내용은 [Docker 사용법](guide:usage-docker)에서 확인하세요.
+
 **유료 제공업체**라면 절차는 업체마다 달라요: 계정을 만들고, API 기본 URL과 키를 발급받은 다음, 엔드포인트가 OpenAI의 chat-completions 형식을 지원하는지 확인하고 보관함에 키를 입력하세요.

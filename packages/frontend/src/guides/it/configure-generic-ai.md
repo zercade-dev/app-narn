@@ -59,6 +59,8 @@ Per un **server locale** (Ollama, LM Studio, vLLM), non serve alcun account
 o chiave — solo l'URL di base (ad es. `http://localhost:11434/v1`) e un
 segnaposto nel campo `GENERIC_API_KEY`.
 
+Se NARN gira in **Docker**, `localhost` è il container e non il tuo computer. Usa invece `http://host.docker.internal:11434/v1` e attiva **Allow insecure HTTP**. Consulta [Uso di Docker](guide:usage-docker) per i dettagli, anche per Linux.
+
 Per un **provider a pagamento**, i passaggi dipendono dal provider: crea un
 account, ottieni l'URL di base dell'API e la chiave, e verifica che
 l'endpoint parli il formato chat-completions di OpenAI prima di inserire la

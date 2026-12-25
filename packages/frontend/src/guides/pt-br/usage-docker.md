@@ -70,3 +70,23 @@ que o Docker consiga encaminhar até ele). Só o lado do host no mapeamento de
 O prefixo `127.0.0.1:` mantém o app vinculado ao loopback, preservando a
 postura de uso único e local. Deixe-o no lugar, a menos que você tenha um
 motivo deliberado para expor o app.
+
+## Usando um modelo de IA no seu computador
+
+Dentro do Docker, `localhost` é o contêiner, e não o seu computador. Para usar um modelo que roda no seu computador (por exemplo, com o Ollama), mude duas configurações do módulo **Generic AI**:
+
+- Defina **Base URL** como `http://host.docker.internal:11434/v1` (o LM Studio normalmente usa a porta 1234 em vez da 11434).
+- Ative **Allow insecure HTTP**.
+
+No **Linux**, mais duas coisas são necessárias:
+
+- O seu `docker-compose.yml` contém estas duas linhas no serviço `app`, entre `networks` e `environment`. Se a sua cópia for mais antiga, adicione as linhas e execute `docker compose up -d`:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+- O seu servidor de IA aceita conexões do Docker, e não só de `localhost`. No Ollama, defina `OLLAMA_HOST=0.0.0.0` no serviço do sistema e reinicie-o ([o Ollama explica como](https://docs.ollama.com/faq)). No LM Studio, ative **Serve on Local Network**.
+
+Se houver um firewall ativo no seu computador, ele precisa permitir conexões do Docker com a porta do servidor de IA. Sem um firewall, outros dispositivos da sua rede também podem acessar o servidor de IA.
