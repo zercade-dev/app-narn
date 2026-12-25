@@ -29,12 +29,12 @@ catalog:
   deepl-node: 2.1.0
 
   # AI SDK dependencies
-  ai: 7.1.18
-  '@ai-sdk/google': 4.0.148
-  '@ai-sdk/deepseek': 3.0.104
-  '@ai-sdk/openai': 4.0.143
-  '@ai-sdk/anthropic': 4.0.127
-  '@ai-sdk/openai-compatible': 3.0.111
+  ai: 7.1.20
+  '@ai-sdk/google': 4.0.149
+  '@ai-sdk/deepseek': 3.0.105
+  '@ai-sdk/openai': 4.0.144
+  '@ai-sdk/anthropic': 4.0.128
+  '@ai-sdk/openai-compatible': 3.0.112
 
   # Server runtime
   cors: 2.8.6
