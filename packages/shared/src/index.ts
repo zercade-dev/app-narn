@@ -148,6 +148,7 @@ export {
   checkableWarnings,
   ignoredIssues,
   isBlockingIssue,
+  isOptionalVersion,
   openIssues,
 } from './lqa-issues.js';
 export type { Glossary, GlossaryTerm, GlossarySummary } from './types/glossary.js';

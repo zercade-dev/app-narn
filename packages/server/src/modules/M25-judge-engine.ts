@@ -35,6 +35,8 @@ import {
   type BatchGroupingDimension,
   carryIgnored,
   checkableWarnings,
+  isOptionalVersion,
+  openIssues,
   suggestionDropsFormatting,
   projectTargetLanguages,
   effectivePromptOptions,
@@ -54,6 +56,7 @@ import {
   getProjectStore,
   getStringStore,
 } from '../storage/registry.js';
+import { LQAGate } from './M10-lqa-gate.js';
 import { logger as defaultLogger } from './M15-console-logger.js';
 import { getCurrentTenant, runWithTenant } from '../storage/pg/tenant-context.js';
 import { defaultPricingProvider, type PricingProvider } from './M9/usage-pricing.js';
@@ -76,6 +79,20 @@ import {
 } from './M9/run-engine.js';
 import { assertRunCapacity } from './M9/run-capacity.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
+
+/**
+ * The automatic checks for a version the AI offers, which nobody has stored.
+ * The results go to the debug log only: "Quality check failed" would read as if
+ * it were about the stored translation.
+ */
+function createVersionGate(): LQAGate {
+  return new LQAGate({
+    logger: {
+      info: (message, metadata) => defaultLogger.debug(message, metadata),
+      warn: (message, metadata) => defaultLogger.debug(message, metadata),
+    },
+  });
+}
 
 /** Items judged per provider call — the default for a non-Freeway module, and
  *  the resolver's own fallback when a Freeway run has no bucket yet. */
@@ -192,6 +209,8 @@ export interface JudgeEngineDeps {
   glossaryProvider?: JudgeGlossaryProvider;
   logger?: LoggerLike;
   pricing?: PricingProvider;
+  /** The automatic checks an optional version has to pass. */
+  lqaGate?: Pick<LQAGate, 'check'>;
   /** Bucket-source overrides used when a run selects the free-tier target. */
   freeway?: BucketSourceDeps;
 }
@@ -238,6 +257,11 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     return this._globalConfigStore ?? getGlobalConfigStore();
   }
   private readonly glossaryProvider: JudgeGlossaryProvider;
+  // Built on first use: most reviews never offer a version to check.
+  private _lqaGate?: Pick<LQAGate, 'check'>;
+  private get lqaGate(): Pick<LQAGate, 'check'> {
+    return (this._lqaGate ??= createVersionGate());
+  }
   /** Injected Freeway bucket-source overrides (ledger / status / cloud mode). */
   private readonly freewayOverrides: BucketSourceDeps;
 
@@ -256,6 +280,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     this._projectStore = deps.projectStore;
     this._globalConfigStore = deps.globalConfigStore;
     this.glossaryProvider = deps.glossaryProvider ?? defaultGlossaryProvider;
+    this._lqaGate = deps.lqaGate;
     this.freewayOverrides = deps.freeway ?? {};
   }
 
@@ -909,6 +934,20 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // suggestion. Instead persist the verdict WITHOUT a suggestion and return it
     // so the client can tell the reviewer "no change suggested".
     const noChange = suggestion.trim() === translatedText.trim();
+    if (!noChange) {
+      const stored = (await this.runStore.getVerdicts(projectId, runId)).find(
+        (r) => r.entryId === entryId && r.targetLanguage === targetLanguage,
+      );
+      // An optional version is offered as one without a warning. Refusing a new
+      // one that has some keeps the one stored before.
+      if (
+        stored &&
+        isOptionalVersion(stored) &&
+        !(await this.passesChecks(projectId, entry, targetLanguage, suggestion))
+      ) {
+        throw new JudgeNotPossibleError('the automatic checks do not accept the new version');
+      }
+    }
     let result!: JudgeVerdictRecord;
     await this.runStore.updateVerdicts(projectId, runId, (records) => {
       const idx = records.findIndex(
@@ -982,6 +1021,49 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     });
     this.logger.info('judge:suggestion-discarded', { runId, entryId, targetLanguage });
     return updated;
+  }
+
+  /**
+   * True when the automatic checks would leave no open issue on `text` if it
+   * were stored as this entry's translation. False when they can't run.
+   */
+  private async passesChecks(
+    projectId: string,
+    entry: StringEntry,
+    language: string,
+    text: string,
+  ): Promise<boolean> {
+    try {
+      const fresh = await this.lqaGate.check(entry, text, language, { projectId });
+      // Storing a text keeps its ignored warnings ignored, so they don't count here.
+      const result = carryIgnored(entry.lqaResults[language], fresh);
+      return openIssues({ ...entry, lqaResults: { [language]: result } }, language).length === 0;
+    } catch (err) {
+      this.logger.warn('judge:version-check-failed', {
+        entryId: entry.id,
+        targetLanguage: language,
+        error: toErrorMessage(err),
+      });
+      return false;
+    }
+  }
+
+  /**
+   * Drops an optional version that the automatic checks don't accept. The AI is
+   * asked for one without a warning, but doesn't always return one. Everything
+   * else about the verdict stays, and a correction is never dropped.
+   */
+  private async withCheckedVersion(
+    projectId: string,
+    entry: StringEntry,
+    verdict: JudgeVerdict,
+  ): Promise<JudgeVerdict> {
+    if (!verdict.suggestion || !isOptionalVersion(verdict)) return verdict;
+    // Checked as it is stored and applied later.
+    const text = sanitizeLLMText(verdict.suggestion);
+    if (await this.passesChecks(projectId, entry, verdict.targetLanguage, text)) return verdict;
+    const { suggestion: _suggestion, suggestionDropsFormatting: _flag, ...rest } = verdict;
+    return rest;
   }
 
   private async processBatch(
@@ -1062,16 +1144,17 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
           );
         }
       },
-      onResult: async (verdict, status) => {
-        if (verdict.error) {
-          this.recordFailure(status, verdict, verdict.error, classifyFailure(verdict.error));
+      onResult: async (answer, status) => {
+        if (answer.error) {
+          this.recordFailure(status, answer, answer.error, classifyFailure(answer.error));
           return;
         }
-        const entry = entriesById.get(verdict.entryId);
+        const entry = entriesById.get(answer.entryId);
         if (!entry) {
-          this.recordFailure(status, verdict, 'entry not found', 'unknown');
+          this.recordFailure(status, answer, 'entry not found', 'unknown');
           return;
         }
+        const verdict = await this.withCheckedVersion(projectId, entry, answer);
         try {
           await this.persistVerdict(projectId, entry, verdict);
         } catch (err) {

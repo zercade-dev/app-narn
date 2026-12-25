@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   isExcludedFromAi,
   LLM_JUDGE_CHECK_ID,
+  isOptionalVersion,
   projectTargetLanguages,
   RunStatusCode,
   type Glossary,
@@ -94,14 +95,6 @@ function isApplied(verdict: JudgeVerdictRecord, entry: StringEntry | undefined):
     verdict.suggestion !== undefined &&
     verdict.suggestion === entry?.translations[verdict.targetLanguage]?.text
   );
-}
-
-/**
- * True when the AI found nothing wrong, so its suggestion is only a second way
- * to write the text that the automatic checks accept. Nobody has to use it.
- */
-function isOptionalVersion({ issues, warnings }: JudgeVerdictRecord): boolean {
-  return issues.length === 0 && !!warnings?.length && !warnings.some((w) => w.correct);
 }
 
 /**

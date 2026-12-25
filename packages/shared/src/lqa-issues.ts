@@ -1,5 +1,5 @@
 import { isExcludedFromAi } from './entry-exclusion.js';
-import type { JudgeWarning } from './types/judge.js';
+import type { JudgeVerdict, JudgeWarning } from './types/judge.js';
 import { PSEUDO_LANGUAGE_CODE } from './types/language.js';
 import type { LQAIssue, LQAResult } from './types/lqa.js';
 import type { StringEntry } from './types/string-entry.js';
@@ -71,6 +71,18 @@ export function checkableWarnings(
   return openIssues(entry, language)
     .filter((issue) => !isBlockingIssue(issue) && issue.checkId !== LLM_JUDGE_CHECK_ID)
     .map(({ type, detail }) => ({ type, detail }));
+}
+
+/**
+ * True when the AI was asked about warnings and found nothing wrong, so its
+ * suggestion is only a second way to write the text that the automatic checks
+ * accept. Nobody has to use it.
+ */
+export function isOptionalVersion({
+  issues,
+  warnings,
+}: Pick<JudgeVerdict, 'issues' | 'warnings'>): boolean {
+  return issues.length === 0 && !!warnings?.length && !warnings.some((w) => w.correct);
 }
 
 /**
