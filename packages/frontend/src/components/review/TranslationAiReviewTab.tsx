@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   isExcludedFromAi,
+  LLM_JUDGE_CHECK_ID,
   projectTargetLanguages,
   RunStatusCode,
   type Glossary,
@@ -134,6 +135,22 @@ function sortAnswers(verdict: JudgeVerdictRecord, entry: StringEntry | undefined
 }
 
 /**
+ * The entry whose check results stand with the verdict. Where the AI answered
+ * the warnings of this text, what the review itself found and stored among them
+ * is left out: the card shows that already.
+ */
+function withListedIssues(
+  verdict: JudgeVerdictRecord,
+  entry: StringEntry | undefined,
+): StringEntry | undefined {
+  const { warnings, targetLanguage } = verdict;
+  const result = entry?.lqaResults[targetLanguage];
+  if (!entry || !result || !warnings?.length || !isReviewedText(verdict, entry)) return entry;
+  const issues = result.issues.filter((issue) => issue.checkId !== LLM_JUDGE_CHECK_ID);
+  return { ...entry, lqaResults: { ...entry.lqaResults, [targetLanguage]: { ...result, issues } } };
+}
+
+/**
  * True when the card lists the check results itself, with the answers of the AI
  * beside them. They are then left out of the context below it.
  */
@@ -142,7 +159,7 @@ function listsCheckedWarnings(
   entry: StringEntry | undefined,
 ): boolean {
   if (!verdict.warnings?.length || !isReviewedText(verdict, entry)) return false;
-  const { open, ignored } = splitIssues(entry, verdict.targetLanguage);
+  const { open, ignored } = splitIssues(withListedIssues(verdict, entry), verdict.targetLanguage);
   return open.length > 0 || ignored.length > 0;
 }
 
@@ -293,7 +310,7 @@ function JudgeVerdictCard({
 
   const applied = isApplied(v, entry);
   const pastAnswers = sortAnswers(v, entry).past;
-  const hasCheckedRows = listsCheckedWarnings(v, entry);
+  const checkedRows = listsCheckedWarnings(v, entry) ? withListedIssues(v, entry) : undefined;
 
   const { run: applySuggestion, busy: applying } = useAsyncAction(
     async () => {
@@ -448,10 +465,10 @@ function JudgeVerdictCard({
           <PastWarningAnswers answers={pastAnswers} className="w-full space-y-2" />
         </div>
       )}
-      {entry && hasCheckedRows && (
+      {checkedRows && (
         <div data-testid="judge-lqa-issues">
           <LqaIssueRows
-            entry={entry}
+            entry={checkedRows}
             language={v.targetLanguage}
             className="w-full space-y-2"
             check="off"
@@ -824,7 +841,7 @@ function JudgeVerdictDetail({
         />
 
         <JudgeContextPanel
-          entry={currentEntry}
+          entry={withListedIssues(current, currentEntry)}
           targetLanguage={current.targetLanguage}
           glossaryHints={glossaryHints}
           issuesAbove={listsCheckedWarnings(current, currentEntry)}
@@ -1267,12 +1284,16 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
               }}
             >
               <SelectTrigger
-                className="w-full sm:w-[340px] sm:max-w-md"
+                className="w-full sm:w-fit sm:max-w-2xl sm:min-w-[min(340px,100%)]"
                 data-testid="translation-ai-review-run-select"
               >
                 {/* Show a human-readable label for the selected run (date +
                     summary) rather than the raw run id base-ui would echo. */}
-                <SelectValue>{selectedRun ? judgeRunLabel(selectedRun) : null}</SelectValue>
+                <SelectValue>
+                  {selectedRun ? (
+                    <span className="truncate">{judgeRunLabel(selectedRun)}</span>
+                  ) : null}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent className="w-max min-w-(--anchor-width) max-w-(--available-width)">
                 {judgeRuns.map((run) => (
