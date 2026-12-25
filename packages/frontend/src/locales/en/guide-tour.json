@@ -421,11 +421,6 @@
       "what": "An AI provider reads your source text and points out typos and unclear wording.",
       "why": "Better source text gives every language a better translation."
     },
-    "review-translation-ai": {
-      "title": "Translation AI review",
-      "what": "An AI provider reads translations next to the source and scores them.",
-      "why": "It finds wrong meanings and awkward wording that automatic checks miss."
-    },
     "review-manual": {
       "title": "Manual review",
       "what": "A queue of translations that need review, to approve, edit or flag one by one.",

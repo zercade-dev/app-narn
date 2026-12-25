@@ -198,6 +198,7 @@ export function StringTableEditor({
         <LqaIssueRows
           entry={entry}
           language={selection.language}
+          check={canSave ? 'unsaved' : 'offer'}
           className="-m-1 max-h-40 overflow-y-auto p-1"
         />
       )}

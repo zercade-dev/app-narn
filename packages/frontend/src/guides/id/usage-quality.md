@@ -37,3 +37,5 @@ mana yang berjalan, dan tingkat keparahannya, di Konfigurasi. Jika sebuah
 peringatan tidak penting untuk satu terjemahan, buka terjemahan itu di tab
 **Terjemahan** dan klik **Abaikan** di samping peringatannya; peringatan itu
 lalu tidak lagi dihitung di sini, dan **Jangan abaikan** mengembalikannya.
+Ragu apakah sebuah peringatan tepat? Tanyakan kepada AI
+dengan **Periksa dengan AI**, lihat [Tinjauan AI](guide:usage-ai-review).

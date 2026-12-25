@@ -11,13 +11,19 @@
  */
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { JudgeChecks, RunStatus } from '@zercade-dev/narn-shared';
-import { FREEWAY_MODULE_ID, projectTargetLanguages } from '@zercade-dev/narn-shared';
+import type { JudgeChecks, RunStatus, StringEntry } from '@zercade-dev/narn-shared';
+import {
+  checkableWarnings,
+  FREEWAY_MODULE_ID,
+  openIssues,
+  projectTargetLanguages,
+} from '@zercade-dev/narn-shared';
 import { Sparkles } from 'lucide-react';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
 import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
 import { isOfferableModule, basesWithInstances, isEnabledModule } from '@/lib/module-options';
 import { hasNonDefaultValues } from '../../lib/advanced-modified.js';
+import { cn } from '@/lib/utils';
 import type { ModuleSelectOption } from '../ui/module-select';
 import {
   Dialog,
@@ -31,6 +37,7 @@ import { Button } from '../ui/button';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { LanguageSelect } from '../ui/language-select';
+import { LqaIssueRows } from '../lqa/LqaIssueRows.js';
 import { AdvancedToggle } from '../common/AdvancedToggle.js';
 import { AiRunOptionsFields } from '../config/AiRunOptionsFields.js';
 import {
@@ -39,6 +46,7 @@ import {
   type GroupingChoice,
 } from '../config/BatchGroupingControls.js';
 import { useProjectStore } from '../../stores/project-store.js';
+import { useUiSettings } from '../../stores/ui-settings-store.js';
 import { useDialogSettings } from '../../hooks/use-dialog-settings.js';
 import type { BatchGroupingDimension } from '@zercade-dev/narn-shared';
 
@@ -74,6 +82,8 @@ const AI_REVIEW_SETTINGS_DEFAULTS = {
   reasoningEffort: '',
   verbose: false,
   responseLanguage: 'en',
+  // False while `responseLanguage` is only the default that a start wrote down.
+  responseLanguageChosen: false,
   grouping: 'default' as string,
   ignoreLimit: false,
   customBatchSize: 20,
@@ -98,6 +108,10 @@ export interface AiReviewOverride {
   ignoreBatchSizeLimit?: boolean;
   customBatchSize?: number;
   checks?: JudgeChecks;
+  /** Only this one translation; absent when the whole translation is reviewed. */
+  pairs?: { entryId: string; targetLanguage: string }[];
+  /** Also ask whether the open warnings of the automatic checks are right. */
+  checkWarnings?: boolean;
 }
 
 export interface AiReviewDialogProps {
@@ -114,6 +128,27 @@ export interface AiReviewDialogProps {
   open?: boolean;
   onOpenChange: (open: boolean) => void;
   onStart: (override: AiReviewOverride) => void;
+  /**
+   * Set when the dialog confirms "Check with AI" on the warnings of one
+   * translation. `total` is how many translations the whole review covers, and
+   * `busy` keeps the check waiting while another review runs.
+   */
+  warningCheck?: { entry: StringEntry; language: string; total: number; busy: boolean };
+  /** Called before `onOpenChange` when a warning check is closed without starting. */
+  onCancelCheck?: () => void;
+  /** Takes the focus once the dialog is closed. Defaults to what had it before. */
+  finalFocus?: React.RefObject<HTMLElement | null>;
+}
+
+/** The translation's check result with only the warnings the AI is asked about. */
+function withCheckedWarnings(entry: StringEntry, language: string): StringEntry {
+  const result = entry.lqaResults[language];
+  if (!result) return entry;
+  const asked = checkableWarnings(entry, language);
+  const issues = openIssues(entry, language).filter((issue) =>
+    asked.some((w) => w.type === issue.type && w.detail === issue.detail),
+  );
+  return { ...entry, lqaResults: { [language]: { ...result, issues } } };
 }
 
 export function AiReviewDialog({
@@ -121,6 +156,9 @@ export function AiReviewDialog({
   open,
   onOpenChange,
   onStart,
+  warningCheck,
+  onCancelCheck,
+  finalFocus,
 }: Readonly<AiReviewDialogProps>): React.JSX.Element {
   const { t } = useTranslation('strings');
   // Only for the synthetic Freeway option's label below (`config:routing.freewayLabel`,
@@ -147,6 +185,9 @@ export function AiReviewDialog({
   // visibility is gated; the values it wraps are never reset by hiding it (see
   // the run-open reset block below).
   const [advanced, setAdvanced] = useState(false);
+  // What a warning check covers: the one text it was opened for, or everything.
+  const [everything, setEverything] = useState(false);
+  const checkedText = everything ? undefined : warningCheck;
   // Mirrors `advanced`, EXCEPT the noLanguagesChecked force-open below never
   // touches it — only the open-transition seed and the user's own checkbox
   // click do. `handleStart` persists THIS, not `advanced`: a transient
@@ -170,10 +211,16 @@ export function AiReviewDialog({
   // Debug aid: when on, the judge module logs the full prompt/params and raw
   // response for each batch. Off by default; reset per run via the parent's `key`.
   const [verbose, setVerbose] = useState(false);
-  // Language the AI writes its findings/explanations in. Defaults to English;
-  // affects only the natural-language output, never the scoring. Reset per run
-  // via the parent's `key`.
-  const [responseLanguage, setResponseLanguage] = useState('en');
+  // Language the AI writes its findings/explanations in; affects only the
+  // natural-language output, never the scoring. `null` = the user hasn't chosen:
+  // then a check of warnings, whose answer is that text, uses the language of the
+  // app, and an ordinary review English. Reset per run via the parent's `key`.
+  const uiLanguage = useUiSettings((s) => s.language);
+  const [userResponseLanguage, setUserResponseLanguage] = useState<string | null>(null);
+  const defaultResponseLanguage = warningCheck
+    ? uiLanguage
+    : AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage;
+  const responseLanguage = userResponseLanguage ?? defaultResponseLanguage;
   // Languages unchecked by the user in the language checklist; empty = every
   // language stays checked (today's implicit "review everything" behavior).
   // Reset per run via the parent's `key`.
@@ -235,11 +282,17 @@ export function AiReviewDialog({
     ].filter((m) => m.supportsJudge && isOfferableModule(m, withInstances) && isEnabledModule(m));
   }, [modules, realJudgeModules, tConfig]);
 
-  // Apply last-used settings when the dialog opens for a run. Stored module/
-  // model/effort are applied only while that module is still an offerable
+  const isOpen = open ?? run !== undefined;
+  // Apply last-used settings when the dialog opens for a run or a warning check.
+  // Stored module/model/effort are applied only while that module is still an offerable
   // judge module — otherwise the saved-config/Freeway/first-capable default chain below
   // stays in charge. (Render-time "prev prop" pattern, as in TranslateRunDialog.)
-  const [prevRunId, setPrevRunId] = useState<string | undefined>(undefined);
+  const openedFor =
+    run?.runId ??
+    (isOpen && warningCheck
+      ? `check:${warningCheck.entry.id}:${warningCheck.language}`
+      : undefined);
+  const [prevOpenedFor, setPrevOpenedFor] = useState<string | undefined>(undefined);
   // Stashes a stored module/model/effort triple from the open transition below
   // until `realJudgeModules` (async, [] on mount) has actually loaded — see
   // the adjustment block right after this one.
@@ -248,9 +301,9 @@ export function AiReviewDialog({
     model: string;
     reasoningEffort: string;
   } | null>(null);
-  if (run?.runId !== prevRunId) {
-    setPrevRunId(run?.runId);
-    if (run) {
+  if (openedFor !== prevOpenedFor) {
+    setPrevOpenedFor(openedFor);
+    if (openedFor !== undefined) {
       const stored = readSettings();
       setPendingStored(
         stored.moduleId
@@ -264,7 +317,11 @@ export function AiReviewDialog({
       setAdvanced(stored.advanced);
       setUserAdvanced(stored.advanced);
       setVerbose(stored.verbose);
-      setResponseLanguage(stored.responseLanguage || 'en');
+      // English without the flag is no choice: every start stores the default.
+      const isChosen =
+        stored.responseLanguageChosen ||
+        stored.responseLanguage !== AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage;
+      setUserResponseLanguage((isChosen && stored.responseLanguage) || null);
       setGrouping(asGroupingChoice(stored.grouping));
       setIgnoreLimit(stored.ignoreLimit);
       setCustomBatchSize(stored.customBatchSize);
@@ -328,12 +385,15 @@ export function AiReviewDialog({
   const qualityLanguages =
     activeProjectId === null
       ? undefined
-      : checkedLanguages.length > 0
-        ? checkedLanguages
-        : targetLanguages;
+      : checkedText
+        ? [checkedText.language]
+        : checkedLanguages.length > 0
+          ? checkedLanguages
+          : targetLanguages;
   // Unchecking every language leaves nothing to review — the server rejects an
   // empty `languages` array, so keep Start disabled instead of sending one.
-  const noLanguagesChecked = targetLanguages.length > 0 && checkedLanguages.length === 0;
+  const noLanguagesChecked =
+    !checkedText && targetLanguages.length > 0 && checkedLanguages.length === 0;
 
   // Invariant: Start is never disabled without a visible cause. `noLanguagesChecked`
   // is the only cause that lives behind Advanced (the language checklist and its
@@ -346,15 +406,22 @@ export function AiReviewDialog({
     setAdvanced(true);
   }
 
+  const cancel = () => {
+    if (warningCheck) onCancelCheck?.();
+    onOpenChange(false);
+  };
+
   const handleStart = () => {
-    if (!moduleId || noLanguagesChecked) return;
+    // While the dialog fades out, its button can still be pressed.
+    if (!isOpen || !moduleId || noLanguagesChecked) return;
     saveSettings({
       advanced: userAdvanced,
       moduleId,
       model,
       reasoningEffort,
       verbose,
-      responseLanguage,
+      responseLanguage: userResponseLanguage ?? AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage,
+      responseLanguageChosen: userResponseLanguage !== null,
       grouping,
       ignoreLimit,
       customBatchSize,
@@ -370,16 +437,20 @@ export function AiReviewDialog({
       ...(responseLanguage && responseLanguage !== 'en' ? { responseLanguage } : {}),
       // Every language still checked ⇒ no restriction, matches today's
       // implicit "review everything" behavior; omit the field entirely.
-      ...(uncheckedLanguages.size > 0 ? { languages: checkedLanguages } : {}),
+      ...(uncheckedLanguages.size > 0 && !checkedText ? { languages: checkedLanguages } : {}),
       // 'default' = inherit project/workspace; omit the per-run override.
-      ...(grouping === 'custom'
-        ? { customBatchSize }
-        : grouping !== 'default'
-          ? { batchGrouping: grouping, ignoreBatchSizeLimit: ignoreLimit }
-          : {}),
+      ...(checkedText || grouping === 'default'
+        ? {}
+        : grouping === 'custom'
+          ? { customBatchSize }
+          : { batchGrouping: grouping, ignoreBatchSizeLimit: ignoreLimit }),
       // No box checked (today's default) ⇒ omit entirely, matching every
       // other optional-override field's convention.
-      ...(anyCheckEnabled ? { checks } : {}),
+      ...(anyCheckEnabled && !checkedText ? { checks } : {}),
+      ...(warningCheck ? { checkWarnings: true } : {}),
+      ...(checkedText
+        ? { pairs: [{ entryId: checkedText.entry.id, targetLanguage: checkedText.language }] }
+        : {}),
     });
     onOpenChange(false);
   };
@@ -412,20 +483,27 @@ export function AiReviewDialog({
         ...(grouping === 'custom' ? { customBatchSize } : {}),
         ...(grouping !== 'default' && grouping !== 'custom' ? { ignoreLimit } : {}),
       },
-      AI_REVIEW_SETTINGS_DEFAULTS,
+      { ...AI_REVIEW_SETTINGS_DEFAULTS, responseLanguage: defaultResponseLanguage },
     );
 
   const noJudgeModules = modules.length > 0 && realJudgeModules.length === 0;
 
   return (
-    <Dialog open={open ?? run !== undefined} onOpenChange={onOpenChange}>
-      <DialogContent data-testid="ai-review-dialog">
+    <Dialog
+      open={isOpen}
+      onOpenChange={(next) => (next ? onOpenChange(true) : cancel())}
+      // The second click of a double click on "Check with AI" lands beside the dialog.
+      disablePointerDismissal={warningCheck !== undefined}
+    >
+      <DialogContent data-testid="ai-review-dialog" finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="size-4" />
-            {t('runs.aiReviewConfigTitle')}
+            {t(warningCheck ? 'warnings.checkTitle' : 'runs.aiReviewConfigTitle')}
           </DialogTitle>
-          <DialogDescription>{t('runs.aiReviewConfigDescription')}</DialogDescription>
+          <DialogDescription>
+            {t(warningCheck ? 'warnings.checkDescription' : 'runs.aiReviewConfigDescription')}
+          </DialogDescription>
         </DialogHeader>
 
         {noJudgeModules ? (
@@ -433,7 +511,57 @@ export function AiReviewDialog({
             {t('runs.aiReviewNoModules')}
           </p>
         ) : (
-          <div className="space-y-4">
+          // The text comes on top of the options, so a check can be too high for the window.
+          <div className={cn('space-y-4', warningCheck && '-mx-1 min-h-0 overflow-y-auto px-1')}>
+            {warningCheck && (
+              <>
+                <div
+                  className="space-y-1.5 rounded-md border p-3 text-sm whitespace-pre-wrap break-words"
+                  data-testid="warning-check-text"
+                >
+                  <p className="text-muted-foreground" data-content>
+                    {warningCheck.entry.sourceText}
+                  </p>
+                  <p data-content>{warningCheck.entry.translations[warningCheck.language]?.text}</p>
+                  <LqaIssueRows
+                    entry={withCheckedWarnings(warningCheck.entry, warningCheck.language)}
+                    language={warningCheck.language}
+                    readOnly
+                    check="off"
+                  />
+                </div>
+                <div
+                  className="flex flex-col gap-2 text-sm"
+                  role="radiogroup"
+                  aria-label={t('warnings.checkWhat')}
+                >
+                  <label className="flex w-fit cursor-pointer items-center gap-2">
+                    <input
+                      type="radio"
+                      name="warning-check-scope"
+                      className="size-4 accent-primary"
+                      checked={!everything}
+                      onChange={() => setEverything(false)}
+                      data-testid="warning-check-one"
+                    />
+                    {t('warnings.checkOne')}
+                  </label>
+                  <label
+                    className="flex w-fit cursor-pointer items-center gap-2"
+                    data-testid="warning-check-all"
+                  >
+                    <input
+                      type="radio"
+                      name="warning-check-scope"
+                      className="size-4 accent-primary"
+                      checked={everything}
+                      onChange={() => setEverything(true)}
+                    />
+                    {t('warnings.checkEverything', { total: warningCheck.total })}
+                  </label>
+                </div>
+              </>
+            )}
             <AiRunOptionsFields
               idPrefix="ai-review"
               modules={judgeModules}
@@ -466,21 +594,23 @@ export function AiReviewDialog({
               </p>
             )}
 
-            <div className="border-t pt-3">
-              <AdvancedToggle
-                id="ai-review-advanced"
-                testId="ai-review-advanced"
-                checked={advanced}
-                modified={advancedModified}
-                onCheckedChange={(next) => {
-                  setAdvanced(next);
-                  setUserAdvanced(next);
-                }}
-                label={t('runs.aiReviewAdvancedOptions')}
-              />
-            </div>
+            {!checkedText && (
+              <div className="border-t pt-3">
+                <AdvancedToggle
+                  id="ai-review-advanced"
+                  testId="ai-review-advanced"
+                  checked={advanced}
+                  modified={advancedModified}
+                  onCheckedChange={(next) => {
+                    setAdvanced(next);
+                    setUserAdvanced(next);
+                  }}
+                  label={t('runs.aiReviewAdvancedOptions')}
+                />
+              </div>
+            )}
 
-            {advanced && (
+            {advanced && !checkedText && (
               <>
                 <div className="space-y-1.5">
                   <Label htmlFor="ai-review-response-language">
@@ -490,7 +620,7 @@ export function AiReviewDialog({
                     id="ai-review-response-language"
                     triggerTestId="ai-review-response-language-trigger"
                     value={responseLanguage}
-                    onValueChange={setResponseLanguage}
+                    onValueChange={setUserResponseLanguage}
                   />
                 </div>
 
@@ -584,17 +714,23 @@ export function AiReviewDialog({
           </div>
         )}
 
+        {warningCheck?.busy && (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t('warnings.checkBusy')}
+          </p>
+        )}
+
         <DialogFooter className="pt-4">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={cancel}>
             {t('runs.aiReviewCancel')}
           </Button>
           <Button
             onClick={handleStart}
-            disabled={!moduleId || noLanguagesChecked}
-            data-testid="ai-review-start"
+            disabled={!moduleId || noLanguagesChecked || warningCheck?.busy}
+            data-testid={checkedText ? 'warning-check-start' : 'ai-review-start'}
           >
             <Sparkles className="size-4 mr-1" />
-            {t('runs.aiReviewStart')}
+            {t(warningCheck ? 'warnings.checkStart' : 'runs.aiReviewStart')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -421,11 +421,6 @@
       "what": "Ein KI-Anbieter liest deinen Quelltext und weist auf Tippfehler und unklare Formulierungen hin.",
       "why": "Ein besserer Quelltext ergibt in jeder Sprache eine bessere Übersetzung."
     },
-    "review-translation-ai": {
-      "title": "Übersetzungs-KI-Review",
-      "what": "Ein KI-Anbieter liest Übersetzungen neben dem Quelltext und bewertet sie.",
-      "why": "Er findet falsche Bedeutungen und holprige Formulierungen, die automatische Prüfungen übersehen."
-    },
     "review-manual": {
       "title": "Manuelles Review",
       "what": "Eine Warteschlange von Übersetzungen, die ein Review brauchen, zum Freigeben, Bearbeiten oder Zurückstellen.",

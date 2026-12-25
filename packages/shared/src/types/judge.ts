@@ -46,6 +46,25 @@ export interface JudgeItem {
    * consistency regardless of this flag.
    */
   checks?: JudgeChecks;
+  /**
+   * Warnings the automatic checks raised for this translation. When present and
+   * non-empty, the judge also says for each one whether it is correct or a
+   * false alarm (see {@link JudgeVerdict.warnings}).
+   */
+  warnings?: JudgeWarning[];
+}
+
+/** One warning of the automatic checks, as sent to the judge. */
+export interface JudgeWarning {
+  type: string;
+  detail: string;
+}
+
+/** `correct` is absent when the AI gave no usable answer for this warning. */
+export interface JudgeWarningAnswer extends JudgeWarning {
+  correct?: boolean;
+  /** One short sentence that explains the answer. */
+  reason?: string;
 }
 
 /** See {@link JudgeItem.checks}. */
@@ -88,6 +107,11 @@ export interface JudgeVerdict {
    * flagged suggestions out.
    */
   suggestionDropsFormatting?: boolean;
+  /**
+   * The answer to each of the item's `warnings`, in the same order. Absent when
+   * the item had none.
+   */
+  warnings?: JudgeWarningAnswer[];
   /** Set instead of a verdict when the judge call failed for this item. */
   error?: string;
   /** Per-call usage attached to the first verdict of each provider call. */

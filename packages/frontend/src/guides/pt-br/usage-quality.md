@@ -37,3 +37,5 @@ e sua severidade, na Configuração. Se um aviso não importar em uma tradução
 específica, abra essa tradução na aba **Traduções** e clique em **Ignorar** ao
 lado do aviso; ele então deixa de contar aqui, e **Deixar de ignorar** o traz
 de volta.
+Não sabe se um aviso está correto? Pergunte a uma IA com **Verificar com IA**,
+veja [Revisão por IA](guide:usage-ai-review).

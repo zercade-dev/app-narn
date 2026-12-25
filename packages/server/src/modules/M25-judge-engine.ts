@@ -13,6 +13,7 @@
  */
 import {
   FREEWAY_MODULE_ID,
+  LLM_JUDGE_CHECK_ID,
   PSEUDO_LANGUAGE_CODE,
   type GlobalConfig,
   type GlossaryTerm,
@@ -33,6 +34,9 @@ import {
   type BatchDispatchOptions,
   type BatchGroupingDimension,
   carryIgnored,
+  checkableWarnings,
+  isOptionalVersion,
+  openIssues,
   suggestionDropsFormatting,
   projectTargetLanguages,
   effectivePromptOptions,
@@ -52,6 +56,7 @@ import {
   getProjectStore,
   getStringStore,
 } from '../storage/registry.js';
+import { LQAGate } from './M10-lqa-gate.js';
 import { logger as defaultLogger } from './M15-console-logger.js';
 import { getCurrentTenant, runWithTenant } from '../storage/pg/tenant-context.js';
 import { defaultPricingProvider, type PricingProvider } from './M9/usage-pricing.js';
@@ -75,7 +80,19 @@ import {
 import { assertRunCapacity } from './M9/run-capacity.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
 
-export const LLM_JUDGE_CHECK_ID = 'llm-judge';
+/**
+ * The automatic checks for a version the AI offers, which nobody has stored.
+ * The results go to the debug log only: "Quality check failed" would read as if
+ * it were about the stored translation.
+ */
+function createVersionGate(): LQAGate {
+  return new LQAGate({
+    logger: {
+      info: (message, metadata) => defaultLogger.debug(message, metadata),
+      warn: (message, metadata) => defaultLogger.debug(message, metadata),
+    },
+  });
+}
 
 /** Items judged per provider call — the default for a non-Freeway module, and
  *  the resolver's own fallback when a Freeway run has no bucket yet. */
@@ -146,7 +163,9 @@ export interface JudgeOverride {
   customBatchSize?: number;
   /**
    * When present, restricts the review to exactly these (entryId, targetLanguage)
-   * pairs instead of the source run's full scope. Used by "retry failed reviews".
+   * pairs instead of the run's full scope. Used by "retry failed reviews", to
+   * check the warnings of one translation, and to review the translations that
+   * accepting orphans changed (`routes/orphans.ts`).
    */
   pairs?: RunEntryLanguagePair[];
   /**
@@ -165,6 +184,12 @@ export interface JudgeOverride {
    * `terminology`'s no-op status).
    */
   checks?: JudgeChecks;
+  /**
+   * When true, every item also carries the open warnings the automatic checks
+   * stored for its translation, and the AI says for each whether it is correct.
+   * Together with `pairs`, a run without any such warning is refused.
+   */
+  checkWarnings?: boolean;
 }
 
 export type JudgeGlossaryProvider = (
@@ -184,6 +209,8 @@ export interface JudgeEngineDeps {
   glossaryProvider?: JudgeGlossaryProvider;
   logger?: LoggerLike;
   pricing?: PricingProvider;
+  /** The automatic checks an optional version has to pass. */
+  lqaGate?: Pick<LQAGate, 'check'>;
   /** Bucket-source overrides used when a run selects the free-tier target. */
   freeway?: BucketSourceDeps;
 }
@@ -230,6 +257,11 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     return this._globalConfigStore ?? getGlobalConfigStore();
   }
   private readonly glossaryProvider: JudgeGlossaryProvider;
+  // Built on first use: most reviews never offer a version to check.
+  private _lqaGate?: Pick<LQAGate, 'check'>;
+  private get lqaGate(): Pick<LQAGate, 'check'> {
+    return (this._lqaGate ??= createVersionGate());
+  }
   /** Injected Freeway bucket-source overrides (ledger / status / cloud mode). */
   private readonly freewayOverrides: BucketSourceDeps;
 
@@ -248,6 +280,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     this._projectStore = deps.projectStore;
     this._globalConfigStore = deps.globalConfigStore;
     this.glossaryProvider = deps.glossaryProvider ?? defaultGlossaryProvider;
+    this._lqaGate = deps.lqaGate;
     this.freewayOverrides = deps.freeway ?? {};
   }
 
@@ -438,37 +471,36 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // A pair-restricted run (the retranslate-below-tier action, "retry failed")
     // translated far fewer pairs than its entryIds × targetLanguages product,
     // and `buildItems` reviews exactly those pairs — so size the fence on the
-    // same number, or the run fences capacity it can never spend.
-    const scopePairs = override?.pairs ?? scope?.pairs;
+    // same number, or the run fences capacity it can never spend. Without a
+    // source run, the requested pairs are the only scope known this early.
+    // A source run without a stored request is sized like the whole project.
+    const scopePairs = sourceRun && !scope ? undefined : (override?.pairs ?? scope?.pairs);
 
     // The languages this run will actually review, for the selector's
     // exclude-only language filter. Derived from the SAME scope the reserve is
     // sized from, so a run can never fence one set of pairs and be routed for
-    // another. A run whose scope is reconstructed after selection
+    // another. A run without `pairs` whose scope is reconstructed after selection
     // (`reconstructScope` below) has no languages to offer here and is scored
     // neutral, exactly as every background run was before: reordering the run
     // to make them available earlier would be a far larger change than the
     // routing improvement is worth.
-    const judgeLanguages = scope
+    const scopeLanguages = scopePairs?.map((p) => p.targetLanguage) ?? scope?.targetLanguages;
+    const judgeLanguages = scopeLanguages
       ? [
           ...new Set(
-            (scopePairs ? scopePairs.map((p) => p.targetLanguage) : scope.targetLanguages).filter(
-              (l) => (override?.languages ? override.languages.includes(l) : true),
+            scopeLanguages.filter((l) =>
+              override?.languages ? override.languages.includes(l) : true,
             ),
           ),
         ]
       : undefined;
 
-    const reserveRequests = scope
-      ? Math.max(
-          FREEWAY_BACKGROUND_RESERVE,
-          Math.ceil(
-            (scopePairs
-              ? scopePairs.length
-              : scope.entryIds.length * scope.targetLanguages.length) / itemsPerCall,
-          ),
-        )
-      : undefined;
+    const scopeSize =
+      scopePairs?.length ?? (scope && scope.entryIds.length * scope.targetLanguages.length);
+    const reserveRequests =
+      scopeSize !== undefined
+        ? Math.max(FREEWAY_BACKGROUND_RESERVE, Math.ceil(scopeSize / itemsPerCall))
+        : undefined;
 
     // Sized to the bucket the run lands on (known only after `selectModule`,
     // hence the getter), falling back to the flat constant for every
@@ -632,6 +664,9 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
             if (!translatedText) continue;
             const decision = this.routeEntry(entry, targetLanguage, routingRules);
             const glossary = await glossaryFor(targetLanguage, entry);
+            const warnings = override?.checkWarnings
+              ? checkableWarnings(entry, targetLanguage)
+              : [];
             items.push({
               entryId: entry.id,
               targetLanguage,
@@ -645,15 +680,23 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
                 ? { responseLanguage: override.responseLanguage }
                 : {}),
               ...(override?.checks ? { checks: override.checks } : {}),
+              ...(warnings.length > 0 ? { warnings } : {}),
             });
           }
+        }
+        if (override?.checkWarnings && override.pairs && !items.some((item) => item.warnings)) {
+          throw new JudgeNotPossibleError('this translation has no warnings to check');
         }
         return { items, entriesById };
       },
       summary: {
         kind: 'judge',
         ...(sourceRunId ? { sourceRunId } : {}),
-        judgeSummary: { judged: 0, flagged: 0 },
+        judgeSummary: {
+          judged: 0,
+          flagged: 0,
+          ...(override?.checkWarnings ? { warnings: { checked: 0, falseAlarms: 0 } } : {}),
+        },
       },
       batchSize: sizer.resolve,
       // A bucket-sized batch is already final: the provider must send it whole
@@ -671,7 +714,16 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       ...(override?.customBatchSize !== undefined
         ? { customBatchSizeOverride: override.customBatchSize }
         : {}),
-      dispatch: ({ runId, module, moduleId, entriesById, records, batches, dispatchOptions }) => {
+      dispatch: ({
+        runId,
+        project,
+        module,
+        moduleId,
+        entriesById,
+        records,
+        batches,
+        dispatchOptions,
+      }) => {
         // Mean score needs the sum; keep it engine-side and derive averageScore.
         let scoreSum = 0;
         for (const batch of batches) {
@@ -686,6 +738,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
             return this.processBatch(
               runId,
               projectId,
+              project,
               selection,
               batch,
               entriesById,
@@ -806,6 +859,13 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     const routingRules = await resolveRoutingRules(project);
     const decision = this.routeEntry(entry, targetLanguage, routingRules);
     const glossary = await this.glossaryProvider(projectId, targetLanguage, entry);
+    // Another optional version has to avoid the warnings as well, so the AI must
+    // know them. Its answers to them are not used: the stored ones stay.
+    const stored = (await this.runStore.getVerdicts(projectId, runId)).find(
+      (r) => r.entryId === entryId && r.targetLanguage === targetLanguage,
+    );
+    const isOptional = stored !== undefined && isOptionalVersion(stored);
+    const warnings = isOptional ? checkableWarnings(entry, targetLanguage) : [];
     const item: JudgeItem = {
       entryId,
       targetLanguage,
@@ -817,6 +877,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       glossary,
       forceSuggestion: true,
       ...(instructions ? { userGuidance: instructions } : {}),
+      ...(warnings.length > 0 ? { warnings } : {}),
     };
 
     // The bucket this suggestion spends against, resolved once so the success
@@ -889,8 +950,18 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // already optimal, despite being forced to return something). Persisting it
     // would inflate the pending-suggestion count and render as an already-applied
     // suggestion. Instead persist the verdict WITHOUT a suggestion and return it
-    // so the client can tell the reviewer "no change suggested".
+    // so the client can tell the reviewer "no change suggested". An optional
+    // version stored before stays: nothing speaks against it.
     const noChange = suggestion.trim() === translatedText.trim();
+    // An optional version is offered as one without a warning. Refusing a new
+    // one that has some keeps the one stored before.
+    if (
+      !noChange &&
+      isOptional &&
+      !(await this.passesChecks(project, entry, targetLanguage, suggestion, glossary))
+    ) {
+      throw new JudgeNotPossibleError('the automatic checks do not accept the new version');
+    }
     let result!: JudgeVerdictRecord;
     await this.runStore.updateVerdicts(projectId, runId, (records) => {
       const idx = records.findIndex(
@@ -910,6 +981,9 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
               })),
               judgedText: translatedText,
             };
+      const kept = noChange && isOptionalVersion(base) ? base : undefined;
+      const nextSuggestion = noChange ? kept?.suggestion : suggestion;
+      const nextDropsFormatting = noChange ? kept?.suggestionDropsFormatting : dropsFormatting;
       // Rebuild the record so a regenerated clean suggestion clears a stale
       // formatting flag left by a prior one (rather than carrying it forward).
       const next: JudgeVerdictRecord = {
@@ -918,9 +992,10 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         verdict: base.verdict,
         score: base.score,
         issues: base.issues,
-        ...(noChange ? {} : { suggestion }),
+        ...(nextSuggestion !== undefined ? { suggestion: nextSuggestion } : {}),
         ...(base.judgedText !== undefined ? { judgedText: base.judgedText } : {}),
-        ...(!noChange && dropsFormatting ? { suggestionDropsFormatting: true } : {}),
+        ...(nextDropsFormatting ? { suggestionDropsFormatting: true } : {}),
+        ...(base.warnings ? { warnings: base.warnings } : {}),
       };
       if (idx >= 0) records[idx] = next;
       else records.push(next);
@@ -965,9 +1040,58 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     return updated;
   }
 
+  /**
+   * True when the automatic checks would leave no open issue on `text` if it
+   * were stored as this entry's translation. False when they can't run. The
+   * project and the glossary are the ones the caller has loaded for the review.
+   */
+  private async passesChecks(
+    project: Project,
+    entry: StringEntry,
+    language: string,
+    text: string,
+    glossaryTerms: GlossaryTerm[] = [],
+  ): Promise<boolean> {
+    try {
+      const fresh = await this.lqaGate.check(entry, text, language, { project, glossaryTerms });
+      // Storing a text keeps its ignored warnings ignored, so they don't count here.
+      const result = carryIgnored(entry.lqaResults[language], fresh);
+      return openIssues({ ...entry, lqaResults: { [language]: result } }, language).length === 0;
+    } catch (err) {
+      this.logger.warn('judge:version-check-failed', {
+        entryId: entry.id,
+        targetLanguage: language,
+        error: toErrorMessage(err),
+      });
+      return false;
+    }
+  }
+
+  /**
+   * Drops an optional version that the automatic checks don't accept. The AI is
+   * asked for one without a warning, but doesn't always return one. Everything
+   * else about the verdict stays, and a correction is never dropped.
+   */
+  private async withCheckedVersion(
+    project: Project,
+    entry: StringEntry,
+    verdict: JudgeVerdict,
+    glossary?: GlossaryTerm[],
+  ): Promise<JudgeVerdict> {
+    if (!verdict.suggestion || !isOptionalVersion(verdict)) return verdict;
+    // Checked as it is stored and applied later.
+    const text = sanitizeLLMText(verdict.suggestion);
+    if (await this.passesChecks(project, entry, verdict.targetLanguage, text, glossary)) {
+      return verdict;
+    }
+    const { suggestion: _suggestion, suggestionDropsFormatting: _flag, ...rest } = verdict;
+    return rest;
+  }
+
   private async processBatch(
     runId: string,
     projectId: string,
+    project: Project,
     /** Held by reference: a mid-run re-route replaces the module in place. */
     selection: { module: TranslationModule; moduleId: string },
     batch: JudgeItem[],
@@ -978,11 +1102,11 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     freeway?: FreewayBatchBinding,
     freewayReroute?: () => Promise<FreewayBatchBinding | undefined>,
   ): Promise<void> {
-    // The exact (restored) text each item was judged against, so the verdict
-    // record can carry it forward — the live translation may change or vanish
-    // before the AI-review detail is opened.
-    const judgedTextByPair = new Map(
-      batch.map((item) => [`${item.entryId}::${item.targetLanguage}`, item.translatedText]),
+    // What was sent for each pair. The verdict record carries the exact (restored)
+    // text it was judged against forward — the live translation may change or
+    // vanish before the AI-review detail is opened.
+    const itemByPair = new Map(
+      batch.map((item) => [`${item.entryId}::${item.targetLanguage}`, item]),
     );
 
     // Judge outcomes for THIS batch, grouped by the bucket that produced each
@@ -1043,16 +1167,18 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
           );
         }
       },
-      onResult: async (verdict, status) => {
-        if (verdict.error) {
-          this.recordFailure(status, verdict, verdict.error, classifyFailure(verdict.error));
+      onResult: async (answer, status) => {
+        if (answer.error) {
+          this.recordFailure(status, answer, answer.error, classifyFailure(answer.error));
           return;
         }
-        const entry = entriesById.get(verdict.entryId);
+        const entry = entriesById.get(answer.entryId);
         if (!entry) {
-          this.recordFailure(status, verdict, 'entry not found', 'unknown');
+          this.recordFailure(status, answer, 'entry not found', 'unknown');
           return;
         }
+        const item = itemByPair.get(`${answer.entryId}::${answer.targetLanguage}`);
+        const verdict = await this.withCheckedVersion(project, entry, answer, item?.glossary);
         try {
           await this.persistVerdict(projectId, entry, verdict);
         } catch (err) {
@@ -1068,6 +1194,12 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         const summary = (status.judgeSummary ??= { judged: 0, flagged: 0 });
         summary.judged++;
         if (verdict.verdict === 'fail' || verdict.issues.length > 0) summary.flagged++;
+        for (const { correct } of verdict.warnings ?? []) {
+          if (correct === undefined) continue;
+          const counts = (summary.warnings ??= { checked: 0, falseAlarms: 0 });
+          counts.checked++;
+          if (!correct) counts.falseAlarms++;
+        }
         scores.addScore(verdict.score);
         // Teach the router what this verdict says about the model that
         // PRODUCED the translation — not the one that judged it. Skipped
@@ -1085,7 +1217,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
           judgeOutcomes.set(producedBy, list);
         }
         summary.averageScore = Math.round(scores.scoreTotal() / summary.judged);
-        const judgedText = judgedTextByPair.get(`${verdict.entryId}::${verdict.targetLanguage}`);
+        const judgedText = item?.translatedText;
         verdictRecords.push({
           entryId: verdict.entryId,
           targetLanguage: verdict.targetLanguage,
@@ -1095,6 +1227,14 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
           ...(verdict.suggestion ? { suggestion: sanitizeLLMText(verdict.suggestion) } : {}),
           ...(verdict.suggestionDropsFormatting ? { suggestionDropsFormatting: true } : {}),
           ...(judgedText !== undefined ? { judgedText } : {}),
+          ...(verdict.warnings
+            ? {
+                warnings: verdict.warnings.map((w) => ({
+                  ...w,
+                  ...(w.reason !== undefined ? { reason: sanitizeLLMText(w.reason) } : {}),
+                })),
+              }
+            : {}),
         });
         this.logger.info('judge:done', {
           runId,

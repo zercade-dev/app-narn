@@ -31,6 +31,7 @@ export function AllReviewItemsDialog({
   unchangedPassingCount,
   onApproveUnchangedPassing,
   onOpenDetails,
+  warningCheck,
 }: Readonly<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -44,6 +45,8 @@ export function AllReviewItemsDialog({
   onApproveUnchangedPassing: () => void;
   /** Focus this item in the main reviewer (closes the dialog). */
   onOpenDetails: (item: ReviewItem) => void;
+  /** "Check with AI" beside warnings: `unsaved` while the reviewer behind has an unsaved edit. */
+  warningCheck: 'offer' | 'unsaved';
 }>) {
   const { t } = useTranslation('review');
   return (
@@ -109,6 +112,7 @@ export function AllReviewItemsDialog({
                 key={itemKey(item.entry.id, item.language)}
                 item={item}
                 onOpenDetails={() => onOpenDetails(item)}
+                warningCheck={warningCheck}
               />
             )}
             showMoreTestId="review-all-items-show-more"

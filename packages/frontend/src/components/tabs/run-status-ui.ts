@@ -127,6 +127,26 @@ export function sumUsage(entries: RunUsageEntry[] | undefined, key: keyof RunUsa
 }
 
 /**
+ * One-line outcome of an AI review of translations, once it has a verdict. One
+ * text whose warnings were checked is summed up by them: an average of a single
+ * score says nothing.
+ */
+export function judgeSummaryText(
+  { judgeSummary, total }: Pick<RunStatus, 'judgeSummary' | 'total'>,
+  t: TFn,
+): string | undefined {
+  if (!judgeSummary || judgeSummary.judged === 0) return undefined;
+  if (judgeSummary.warnings && total === 1) {
+    return t('warnings.checkSummary', judgeSummary.warnings);
+  }
+  return t('runs.judgeSummary', {
+    flagged: judgeSummary.flagged,
+    judged: judgeSummary.judged,
+    score: judgeSummary.averageScore ?? '—',
+  });
+}
+
+/**
  * One-line "X in / Y out tokens · incl. Z reasoning · N chars · ≈ $cost" summary
  * for a single (module, model) usage entry. Shared by the Activity-row Cost
  * cell and the run-detail Tokens section so both read identically.

@@ -12,11 +12,11 @@ Nouveau sur NARN ? Le parcours court ci-dessous vous mène de zéro à une tradu
 4. **Traduisez.** Dans **Traductions**, sélectionnez toutes les entrées et cliquez sur **Traduire**. NARN Freeway choisit des modèles gratuits pour vous ; suivez la progression dans **Activité**.
 5. **Exportez.** Téléchargez le fichier traduit depuis le projet.
 
-Les nouveaux utilisateurs démarrent en **mode Simple**, qui n’affiche que Configuration, Données, Traductions et Activité (plus Guide, Paramètres et **Clés des fournisseurs**). Basculez entre **Simple** et **Avancé** depuis la barre supérieure ou dans les Paramètres quand vous voulez.
+Les nouveaux utilisateurs démarrent en **mode Simple**, qui n’affiche que Configuration, Données, Traductions, Activité, Révision IA de traduction et Sauvegarde (plus Guide, Paramètres et **Clés des fournisseurs**). Basculez entre **Simple** et **Avancé** depuis la barre supérieure ou dans les Paramètres quand vous voulez.
 
 ## Pour aller plus loin
 
-Ces étapes se trouvent en **mode Avancé** et améliorent la qualité ou vous donnent un contrôle plus fin. Les étapes marquées *(Optional)* ne sont pas nécessaires pour une première traduction — ignorez-les et revenez-y plus tard. La première fois que vous ouvrez Routage, Glossaire, Qualité, Comparer ou Révision IA de traduction en mode Avancé, une courte visite guidée est proposée ; vous pouvez relancer chaque visite depuis ce guide, ou désactiver ces propositions dans les Paramètres.
+Ces étapes améliorent la qualité ou vous donnent un contrôle plus fin. La plupart se trouvent en **mode Avancé**, mais la révision IA des traductions est aussi disponible en **mode Simple**. Les étapes marquées *(Optional)* ne sont pas nécessaires pour une première traduction — ignorez-les et revenez-y plus tard. La première fois que vous ouvrez Routage, Glossaire, Qualité, Comparer ou Révision IA de traduction en mode Avancé, une courte visite guidée est proposée ; vous pouvez relancer chaque visite depuis ce guide, ou désactiver ces propositions dans les Paramètres.
 
 ## Ajouter d’autres fournisseurs et identifiants
 

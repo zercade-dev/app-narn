@@ -141,7 +141,16 @@ export type {
   LQACheckConfig,
   ProjectLQAConfig,
 } from './types/lqa.js';
-export { activeIssues, carryIgnored, ignoredIssues, isBlockingIssue } from './lqa-issues.js';
+export {
+  LLM_JUDGE_CHECK_ID,
+  activeIssues,
+  carryIgnored,
+  checkableWarnings,
+  ignoredIssues,
+  isBlockingIssue,
+  isOptionalVersion,
+  openIssues,
+} from './lqa-issues.js';
 export type { Glossary, GlossaryTerm, GlossarySummary } from './types/glossary.js';
 export type {
   RoutingRule,
@@ -241,6 +250,8 @@ export type {
   JudgeIssueType,
   JudgeChecks,
   JudgeVerdict,
+  JudgeWarning,
+  JudgeWarningAnswer,
 } from './types/judge.js';
 export {
   JUDGE_SYSTEM_PROMPT,

@@ -1,4 +1,11 @@
+import { isExcludedFromAi } from './entry-exclusion.js';
+import type { JudgeVerdict, JudgeWarning } from './types/judge.js';
+import { PSEUDO_LANGUAGE_CODE } from './types/language.js';
 import type { LQAIssue, LQAResult } from './types/lqa.js';
+import type { StringEntry } from './types/string-entry.js';
+
+/** `checkId` of the issues the AI review stores on a translation. Part of the stored data. */
+export const LLM_JUDGE_CHECK_ID = 'llm-judge';
 
 /** Issue types that were blocking before issues carried an explicit severity. */
 const LEGACY_BLOCKING_TYPES = new Set(['placeholder-missing', 'tag-mismatch', 'mask-mismatch']);
@@ -32,6 +39,57 @@ export function activeIssues<T extends IssueState>(issues: readonly T[] | undefi
 /** The warnings somebody chose to ignore. */
 export function ignoredIssues<T extends IssueState>(issues: readonly T[] | undefined): T[] {
   return (issues ?? []).filter(isIgnored);
+}
+
+/**
+ * One language's open issues of an entry. An overflow is left out while the
+ * entry ignores overflow, because that setting covers it.
+ */
+export function openIssues(
+  entry: Pick<StringEntry, 'lqaResults' | 'ignoreOverflow'> | undefined,
+  language: string,
+): LQAIssue[] {
+  const open = activeIssues(entry?.lqaResults[language]?.issues);
+  return entry?.ignoreOverflow ? open.filter((issue) => issue.type !== 'overflow') : open;
+}
+
+/**
+ * The warnings of one translation that the AI review can be asked about: the
+ * open ones of the automatic checks. Blocking issues are never up to the AI,
+ * and its own findings aren't warnings of a check. Empty for a translation the
+ * AI review never looks at: a missing or empty one, one of an entry that is
+ * excluded from AI, and every pseudo-localized one.
+ */
+export function checkableWarnings(
+  entry:
+    | Pick<StringEntry, 'lqaResults' | 'ignoreOverflow' | 'translations' | 'ignored' | 'orphanedAt'>
+    | undefined,
+  language: string,
+): JudgeWarning[] {
+  if (!entry || isExcludedFromAi(entry)) return [];
+  if (language === PSEUDO_LANGUAGE_CODE || !entry.translations[language]?.text) return [];
+  return openIssues(entry, language)
+    .filter((issue) => !isBlockingIssue(issue) && issue.checkId !== LLM_JUDGE_CHECK_ID)
+    .map(({ type, detail }) => ({ type, detail }));
+}
+
+/**
+ * True when the AI was asked about warnings and found nothing wrong, so its
+ * suggestion is only a second way to write the text that the automatic checks
+ * accept. Nobody has to use it. A failed verdict always asks for a correction,
+ * even when the AI names no issue.
+ */
+export function isOptionalVersion({
+  verdict,
+  issues,
+  warnings,
+}: Pick<JudgeVerdict, 'verdict' | 'issues' | 'warnings'>): boolean {
+  return (
+    verdict === 'pass' &&
+    issues.length === 0 &&
+    !!warnings?.length &&
+    !warnings.some((w) => w.correct)
+  );
 }
 
 /**

@@ -421,11 +421,6 @@
       "what": "Un proveedor de IA lee tu texto original y señala erratas y frases poco claras.",
       "why": "Un texto original mejor da una traducción mejor en cada idioma."
     },
-    "review-translation-ai": {
-      "title": "Revisión IA de traducción",
-      "what": "Un proveedor de IA lee las traducciones junto al original y las puntúa.",
-      "why": "Encuentra significados erróneos y frases torpes que las comprobaciones automáticas no ven."
-    },
     "review-manual": {
       "title": "Revisión manual",
       "what": "Una cola de traducciones pendientes de revisión, para aprobar, editar o marcar una a una.",

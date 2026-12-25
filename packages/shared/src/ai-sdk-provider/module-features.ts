@@ -156,7 +156,12 @@ export function createFeatureMethods(
     // singletons before giving up; a single item that still won't parse becomes
     // an error verdict.
     return runJudgeFeature(items, {
-      generate: makeFeatureTransport(judgeResponseSchema(items[0]?.checks)),
+      generate: makeFeatureTransport(
+        judgeResponseSchema(
+          items[0]?.checks,
+          items.some((item) => item.warnings?.length),
+        ),
+      ),
       mapUsage: (usage) => toTranslationUsage(usage as TokenUsageInput, modelId),
       log,
       maxBatch: resolveBatchSize(

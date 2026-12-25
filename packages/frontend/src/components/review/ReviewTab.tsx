@@ -350,6 +350,8 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
 
   const [draft, setDraft] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // "Check with AI" opens another tab, and the typed text would go with this one.
+  const warningCheck = editing && draft !== current?.record.text ? 'unsaved' : 'offer';
 
   // Display-only back-translation of the current target text into the source
   // language. Never persisted — shown purely as a reviewer reference.
@@ -918,6 +920,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
         unchangedPassingCount={unchangedPassingItems.length}
         onApproveUnchangedPassing={() => void handleApproveUnchangedPassing()}
         onOpenDetails={handleOpenDetails}
+        warningCheck={warningCheck}
       />
 
       {items.length === 0 && (
@@ -1109,6 +1112,7 @@ export function ReviewTab({ projectId }: Readonly<ReviewTabProps>) {
             language={current.language}
             headingClassName="text-xs"
             testId="review-lqa-issues"
+            check={warningCheck}
           />
 
           {/* Glossaries for this entry: the assigned glossaries (whole-glossary

@@ -37,3 +37,5 @@ vengono eseguiti, e la loro gravità, in Configurazione. Se un avviso non ha
 importanza per una singola traduzione, apri quella traduzione nella scheda
 **Traduzioni** e fai clic su **Ignora** accanto all'avviso; da quel momento
 non viene più conteggiato qui, e **Non ignorare più** lo ripristina.
+Non sai se un avviso è fondato? Chiedi a un'IA con **Controlla con l'IA**,
+vedi [Revisione IA](guide:usage-ai-review).

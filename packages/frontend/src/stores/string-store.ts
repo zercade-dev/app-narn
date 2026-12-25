@@ -45,6 +45,8 @@ interface StringStoreState {
    * it to its first pick; `null` leaves paging alone. Not persisted.
    */
   revealEntryId: string | null;
+  /** The table forgets `revealEntryId` once it has opened that page. Not persisted. */
+  revealOnce: boolean;
 
   /**
    * Loads the whole list. Resolves to whether the rows hold the answer now: not
@@ -76,7 +78,8 @@ interface StringStoreState {
     options?: RowOptions,
   ) => Promise<void>;
   setFilter: (patch: Partial<StringFilters>) => void;
-  revealEntry: (entryId: string | null) => void;
+  /** `once`: only for the next look at the table, instead of until `null` is set. */
+  revealEntry: (entryId: string | null, options?: { once?: boolean }) => void;
   getFilteredEntries: () => StringEntry[];
 }
 
@@ -152,6 +155,7 @@ export const useStringStore = create<StringStoreState>()(
       entries: [],
       filters: { ...DEFAULT_STRING_FILTERS },
       revealEntryId: null,
+      revealOnce: false,
       loading: false,
       error: null,
       loadedProjectId: null,
@@ -313,7 +317,8 @@ export const useStringStore = create<StringStoreState>()(
         }
       },
 
-      revealEntry: (revealEntryId) => set({ revealEntryId }),
+      revealEntry: (revealEntryId, { once = false } = {}) =>
+        set({ revealEntryId, revealOnce: once }),
       setFilter: (patch) => {
         set((s) => ({ filters: { ...s.filters, ...patch } }));
       },

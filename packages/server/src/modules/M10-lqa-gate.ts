@@ -55,6 +55,8 @@ export interface LQAGateContext {
   projectId?: string;
   /** Pre-loaded project (skips the `projectId` lookup). */
   project?: Project;
+  /** Pre-loaded glossary terms of the entry and language (skips their lookup). */
+  glossaryTerms?: GlossaryTerm[];
   /** Issues produced outside the pipeline (M17 mask diagnostics from M9). */
   extraIssues?: LQAIssue[];
   /**
@@ -118,8 +120,8 @@ export class LQAGate {
     const needsGlossary = this.checks.some(
       (c) => c.needsGlossary === true && isEnabled(c.id, c.defaultEnabled),
     );
-    let glossaryTerms: GlossaryTerm[] = [];
-    if (needsGlossary) {
+    let glossaryTerms: GlossaryTerm[] = ctx.glossaryTerms ?? [];
+    if (needsGlossary && !ctx.glossaryTerms) {
       try {
         glossaryTerms = await this.glossaryTermsProvider(
           ctx.projectId ?? project?.id,

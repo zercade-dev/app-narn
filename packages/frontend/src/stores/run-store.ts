@@ -77,6 +77,10 @@ export interface JudgeRunOverride {
    * text; terminology is a no-op, kept for parity with source review's
    * checks shape). Absent = every check off. */
   checks?: JudgeChecks;
+  /** Only this one translation. Needs the project's review, not that of a run. */
+  pairs?: { entryId: string; targetLanguage: string }[];
+  /** Also ask whether the open warnings of the automatic checks are right. Same condition. */
+  checkWarnings?: boolean;
 }
 
 /**

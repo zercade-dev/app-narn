@@ -421,11 +421,6 @@
       "what": "Un provider IA legge il testo di origine e segnala refusi e frasi poco chiare.",
       "why": "Un testo di origine migliore dà una traduzione migliore in ogni lingua."
     },
-    "review-translation-ai": {
-      "title": "Revisione IA traduzioni",
-      "what": "Un provider IA legge le traduzioni accanto al testo di origine e assegna un punteggio.",
-      "why": "Trova significati sbagliati e frasi goffe che i controlli automatici non vedono."
-    },
     "review-manual": {
       "title": "Revisione manuale",
       "what": "Una coda di traduzioni da rivedere, da approvare, modificare o contrassegnare una per una.",

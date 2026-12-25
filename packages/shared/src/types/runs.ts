@@ -165,6 +165,11 @@ export interface JudgeRunSummary {
   flagged: number;
   /** Mean of per-item scores (0–100); absent until at least one verdict. */
   averageScore?: number;
+  /**
+   * Only on a run that was asked to check warnings: how many of them got a
+   * usable answer, and how many of those are false alarms.
+   */
+  warnings?: { checked: number; falseAlarms: number };
 }
 
 /** Aggregated findings of a source-language AI review run. */

@@ -20,6 +20,7 @@ import {
 import {
   typeTint,
   TINT_EMERALD,
+  judgeSummaryText,
   scoreTint,
   rowAccentClass,
   formatUsd,
@@ -576,7 +577,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
     [access, cloudManaged, uiMode, openSuggestions, setActiveTab],
   );
 
-  // Review shortcuts on a run row: Simple hides the review tabs, so offer Advanced first.
+  // Review shortcuts on a run row: Simple hides the source review tab, so offer Advanced for it.
   const openReviewGated = useCallback(
     (sub: 'translation-ai' | 'source-ai', runId: string) =>
       navigateOrOffer({ kind: 'tab', tab: `review-${sub}` }, () => openReview(sub, runId)),
@@ -1136,11 +1137,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                   className="mt-1 text-[10px] text-muted-foreground"
                                   data-testid={`run-judge-summary-${run.runId}`}
                                 >
-                                  {t('runs.judgeSummary', {
-                                    flagged: run.judgeSummary.flagged,
-                                    judged: run.judgeSummary.judged,
-                                    score: run.judgeSummary.averageScore ?? '—',
-                                  })}
+                                  {judgeSummaryText(run, t)}
                                 </div>
                                 <button
                                   type="button"
