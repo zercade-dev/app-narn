@@ -18,8 +18,8 @@ const TIMES = String.raw`(?: \((?<times>\d+) times\))?`;
  * The sentences of the checks (server: `M10/`, and `maskDiagnosticsToIssues`),
  * by issue type. The stored sentence stays in English, because an ignored
  * warning and the answer of an AI review are matched by it: only what the
- * screen shows is translated. A new or changed sentence needs its pattern here
- * and a case in `lqa-detail.test.ts`; without them it is shown in English.
+ * screen shows is translated. A new or changed sentence needs its pattern here;
+ * without one it is shown in English.
  */
 const PATTERNS: Partial<Record<string, readonly DetailPattern[]>> = {
   'tag-mismatch': [
