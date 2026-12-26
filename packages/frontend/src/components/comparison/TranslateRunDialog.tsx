@@ -8,8 +8,8 @@
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { languageLabel } from '@/lib/language-name';
-import { type BatchGroupingDimension } from '@zercade-dev/narn-shared';
+import { languageLabel, languageName } from '@/lib/language-name';
+import { PSEUDO_LANGUAGE_CODE, type BatchGroupingDimension } from '@zercade-dev/narn-shared';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -102,6 +102,10 @@ interface TranslateRunDialogProps {
   exampleCandidates?: ReadonlyArray<ExampleCandidate>;
 }
 
+/** The pseudo language has a name in the other lists of this tab, so also here. */
+const nameInSentence = (code: string): string =>
+  code === PSEUDO_LANGUAGE_CODE ? languageLabel(code) : languageName(code);
+
 export function TranslateRunDialog({
   open,
   onOpenChange,
@@ -173,7 +177,7 @@ export function TranslateRunDialog({
   }
 
   const referenceLabel = referenceLanguage
-    ? `${languageLabel(referenceLanguage)} (${referenceLanguage})`
+    ? `${nameInSentence(referenceLanguage)} (${referenceLanguage})`
     : '';
 
   // disableMemory is excluded: it renders under the memory-warning block
