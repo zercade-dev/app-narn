@@ -5,7 +5,7 @@
  * workspace-wide Global Config view, `translation-memory` shows the global
  * TM browser, `guide` shows the user guide, `account` (cloud only) holds
  * data export + account deletion, `legal` lists the public policy pages,
- * `changelog` shows recent release notes, `about-narn` shows the About Narn
+ * `changelog` shows recent release notes, `about-narn` shows the About NARN
  * page (these three live in the sidebar's "Page" group), `settings` shows
  * the Settings view (appearance/UI-language preferences, relocated from the
  * old sidebar footer), `join-project` (cloud only) shows the "Join a

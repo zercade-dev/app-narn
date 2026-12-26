@@ -83,7 +83,7 @@
     "immutableHint": "Depois de reivindicado, o apelido não pode ser alterado.",
     "placeholder": "por exemplo, jamie-escreve",
     "formatHint": "Letras minúsculas, números e hifens, de 3 a 30 caracteres.",
-    "claimOnDesktop": "Abra o narn em uma tela maior para reivindicar o seu apelido.",
+    "claimOnDesktop": "Abra o NARN em uma tela maior para reivindicar o seu apelido.",
     "claimButton": "Reivindicar apelido",
     "claiming": "Reivindicando…",
     "claimSuccess": "Apelido reivindicado."

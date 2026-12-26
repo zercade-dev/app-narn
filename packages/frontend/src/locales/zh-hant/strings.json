@@ -337,7 +337,7 @@
   },
   "mobile": {
     "desktopOnlyTitle": "這個檢視是為桌面裝置設計的",
-    "desktopOnlyBody": "請在較大的螢幕上開啟 narn 以使用這個檢視。在手機上，您可以追蹤執行進度，並以唯讀方式瀏覽條目。",
+    "desktopOnlyBody": "請在較大的螢幕上開啟 NARN 以使用這個檢視。在手機上，您可以追蹤執行進度，並以唯讀方式瀏覽條目。",
     "searchPlaceholder": "搜尋文字…",
     "untranslatedOnly": "僅未翻譯",
     "untranslated": "尚未翻譯"

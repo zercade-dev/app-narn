@@ -337,7 +337,7 @@
   },
   "mobile": {
     "desktopOnlyTitle": "この画面はデスクトップ向けです",
-    "desktopOnlyBody": "この画面を使うには、より大きな画面でnarnを開いてください。スマートフォンでは、実行の進捗を確認したり、エントリを読み取り専用で閲覧したりできます。",
+    "desktopOnlyBody": "この画面を使うには、より大きな画面でNARNを開いてください。スマートフォンでは、実行の進捗を確認したり、エントリを読み取り専用で閲覧したりできます。",
     "searchPlaceholder": "テキストを検索…",
     "untranslatedOnly": "未翻訳のみ",
     "untranslated": "まだ翻訳されていません"

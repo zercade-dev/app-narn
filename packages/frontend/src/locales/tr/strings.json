@@ -342,7 +342,7 @@
   },
   "mobile": {
     "desktopOnlyTitle": "Bu görünüm masaüstü için tasarlandı",
-    "desktopOnlyBody": "Bu görünümü kullanmak için narn'ı daha büyük bir ekranda açın. Telefonda çalıştırma ilerlemesini izleyebilir ve girdilerinize salt okunur göz atabilirsiniz.",
+    "desktopOnlyBody": "Bu görünümü kullanmak için NARN'ı daha büyük bir ekranda açın. Telefonda çalıştırma ilerlemesini izleyebilir ve girdilerinize salt okunur göz atabilirsiniz.",
     "searchPlaceholder": "Metin arayın…",
     "untranslatedOnly": "Yalnızca çevrilmemiş",
     "untranslated": "Henüz çevrilmedi"

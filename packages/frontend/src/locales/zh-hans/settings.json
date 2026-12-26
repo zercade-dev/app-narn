@@ -1,7 +1,7 @@
 {
   "title": "设置",
   "appearance": "外观",
-  "appearanceDescription": "选择 narn 在此设备上的外观。",
+  "appearanceDescription": "选择 NARN 在此设备上的外观。",
   "theme": "主题",
   "mode": "模式",
   "switchToLight": "切换到浅色模式",
@@ -40,7 +40,7 @@
     "iconsLabel": "图标"
   },
   "themes": {
-    "default": { "name": "经典", "description": "经典的 narn 外观。" },
+    "default": { "name": "经典", "description": "经典的 NARN 外观。" },
     "pixel": { "name": "像素", "description": "厚重的 8 位游戏机风格。" },
     "techno": { "name": "科技", "description": "霓虹赛博朋克终端。" },
     "minimal": { "name": "极简", "description": "扁平、安静、单色。" }

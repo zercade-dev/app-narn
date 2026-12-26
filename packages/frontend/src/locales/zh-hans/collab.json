@@ -83,7 +83,7 @@
     "immutableHint": "昵称一经认领便无法更改。",
     "placeholder": "例如 jamie-writes",
     "formatHint": "小写字母、数字和连字符，3–30 个字符。",
-    "claimOnDesktop": "请在更大的屏幕上打开 narn 来认领您的昵称。",
+    "claimOnDesktop": "请在更大的屏幕上打开 NARN 来认领您的昵称。",
     "claimButton": "认领昵称",
     "claiming": "认领中…",
     "claimSuccess": "昵称已认领。"

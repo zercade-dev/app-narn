@@ -83,7 +83,7 @@
     "immutableHint": "Takma adlar bir kez edinildikten sonra değiştirilemez.",
     "placeholder": "örn. ayse-yazar",
     "formatHint": "Küçük harfler, rakamlar ve kısa çizgi; 3–30 karakter.",
-    "claimOnDesktop": "Takma adınızı edinmek için narn'ı daha büyük bir ekranda açın.",
+    "claimOnDesktop": "Takma adınızı edinmek için NARN'ı daha büyük bir ekranda açın.",
     "claimButton": "Takma ad edin",
     "claiming": "Ediniliyor…",
     "claimSuccess": "Takma ad edinildi."

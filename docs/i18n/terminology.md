@@ -61,9 +61,7 @@ anything inside `{{…}}`.
 **Keyboard key names are not on that list — they are per-locale.** See the next section;
 they are the one term class where "copy the English" is the wrong default.
 
-The product name appears in English as `narn`, `Narn` and `NARN`. That inconsistency is
-known and unresolved; copy whatever spelling the source string contains, and never
-translate or re-case it.
+The product name is `NARN`, in capitals, in every language. Never translate or re-case it.
 
 `LQA` is an industry acronym; keep it as `LQA` unless the target language has an
 established localized form, and record that decision in the `LQA` row of your locale file.

@@ -83,7 +83,7 @@
     "immutableHint": "暱稱一旦認領便無法變更。",
     "placeholder": "例如 jamie-writes",
     "formatHint": "小寫英文字母、數字與連字號，3–30 個字元。",
-    "claimOnDesktop": "請在較大的螢幕上開啟 narn 以認領您的暱稱。",
+    "claimOnDesktop": "請在較大的螢幕上開啟 NARN 以認領您的暱稱。",
     "claimButton": "認領暱稱",
     "claiming": "認領中…",
     "claimSuccess": "已認領暱稱。"

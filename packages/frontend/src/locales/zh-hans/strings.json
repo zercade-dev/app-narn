@@ -337,7 +337,7 @@
   },
   "mobile": {
     "desktopOnlyTitle": "此视图为桌面端设计",
-    "desktopOnlyBody": "请在更大的屏幕上打开 narn 以使用此视图。在手机上，您可以跟踪运行进度并以只读方式浏览条目。",
+    "desktopOnlyBody": "请在更大的屏幕上打开 NARN 以使用此视图。在手机上，您可以跟踪运行进度并以只读方式浏览条目。",
     "searchPlaceholder": "搜索文本…",
     "untranslatedOnly": "仅未翻译",
     "untranslated": "尚未翻译"

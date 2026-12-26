@@ -1,7 +1,7 @@
 {
   "title": "Настройки",
   "appearance": "Внешний вид",
-  "appearanceDescription": "Выберите, как narn выглядит на этом устройстве.",
+  "appearanceDescription": "Выберите, как NARN выглядит на этом устройстве.",
   "theme": "Тема",
   "mode": "Режим",
   "switchToLight": "Переключить на светлый режим",
@@ -40,7 +40,7 @@
     "iconsLabel": "Значки"
   },
   "themes": {
-    "default": { "name": "Классика", "description": "Классический вид narn." },
+    "default": { "name": "Классика", "description": "Классический вид NARN." },
     "pixel": { "name": "Пиксель", "description": "Крупные пиксели 8-битной консоли." },
     "techno": { "name": "Техно", "description": "Неоновый киберпанк-терминал." },
     "minimal": { "name": "Минимализм", "description": "Плоский, спокойный, монохромный." }
