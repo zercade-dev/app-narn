@@ -114,7 +114,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | invite |  |  |
 | revoke |  |  |
 | recording |  |  |
-| stage |  |  |
+| stage | nivel | m. A playable game level, in lowercase inside a sentence: `stage-details:title` "Detalles del nivel". Shipped as "escenario" at first; the owner chose "nivel", the word the landing page uses too. Freeway's model tiers are also called "nivel", but always with a number or a comparison next to them ("Por debajo del nivel"), so the two never meet in one screen. |
 | Text Styler |  |  |
 | element |  |  |
 | assistant |  |  |

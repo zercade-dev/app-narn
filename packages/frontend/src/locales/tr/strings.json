@@ -77,6 +77,8 @@
     "noTargetLanguages": "Hedef dil yok",
     "reference": "Referans",
     "noReference": "Yok",
+    "context": "Bağlam",
+    "displayMode": "Görünüm modu",
     "untranslatedOnly": "Yalnızca çevrilmemiş",
     "lqaFilter": "LQA",
     "needsReviewFilter": "İnceleme gerekli",

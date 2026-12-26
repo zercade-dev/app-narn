@@ -76,7 +76,7 @@ export function StringTableGrid({
   fillingRuns,
   glossarySummaries,
 }: Readonly<StringTableGridProps>): React.JSX.Element {
-  const { t } = useTranslation('strings');
+  const { t, i18n } = useTranslation('strings');
 
   // Only these runs: the log goes back to some that are long over, and it holds
   // those of other projects too.
@@ -141,7 +141,7 @@ export function StringTableGrid({
           }}
         >
           <span className="font-semibold text-xs text-muted-foreground">
-            {getLangName(sourceLanguage).toUpperCase()}
+            {getLangName(sourceLanguage).toLocaleUpperCase(i18n.resolvedLanguage)}
           </span>
           {sourceLanguage in LANG_NAMES && (
             <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground/70">
@@ -156,7 +156,7 @@ export function StringTableGrid({
             style={{ flex: `1 1 ${colWidth}px`, minWidth: colWidth }}
           >
             <span className="font-semibold text-xs text-muted-foreground">
-              {getLangName(lang).toUpperCase()}
+              {getLangName(lang).toLocaleUpperCase(i18n.resolvedLanguage)}
             </span>
             {lang in LANG_NAMES && (
               <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground/70">

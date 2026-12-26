@@ -8,6 +8,7 @@
   "confirmPushReplaceDescription": "Tindakan ini lebih dulu menghapus setiap glosarium DeepL yang dikelola aplikasi ini — di seluruh proyek pada server ini, bukan hanya proyek ini — lalu mengirim glosarium ini dari awal. Istilah dan pasangan bahasa yang Anda hapus secara lokal ikut lenyap dari DeepL, dan istilah yang sudah dikirim oleh setiap proyek lain akan musnah sampai proyek itu dikirim ulang.",
   "confirmPushReplaceConfirm": "Musnahkan & kirim",
   "colSource": "Sumber",
+  "newSourceTerm": "Istilah sumber baru",
   "colNotes": "Catatan",
   "colConstant": "Konstan",
   "colActions": "Tindakan",

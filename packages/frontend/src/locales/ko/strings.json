@@ -77,6 +77,8 @@
     "noTargetLanguages": "대상 언어 없음",
     "reference": "참조",
     "noReference": "없음",
+    "context": "참고 정보",
+    "displayMode": "표시 모드",
     "untranslatedOnly": "미번역만",
     "lqaFilter": "LQA",
     "needsReviewFilter": "검토 필요",

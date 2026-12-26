@@ -77,6 +77,8 @@
     "noTargetLanguages": "沒有目標語言",
     "reference": "參考",
     "noReference": "無",
+    "context": "情境",
+    "displayMode": "顯示模式",
     "untranslatedOnly": "僅未翻譯",
     "lqaFilter": "LQA",
     "needsReviewFilter": "待審校",

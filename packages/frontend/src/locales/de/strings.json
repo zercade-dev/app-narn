@@ -77,6 +77,8 @@
     "noTargetLanguages": "Keine Zielsprachen",
     "reference": "Referenz",
     "noReference": "Keine",
+    "context": "Kontext",
+    "displayMode": "Anzeigemodus",
     "untranslatedOnly": "Nur unübersetzte Einträge",
     "lqaFilter": "LQA",
     "needsReviewFilter": "Zu prüfen",

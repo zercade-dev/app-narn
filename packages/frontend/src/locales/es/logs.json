@@ -114,9 +114,9 @@
     "failed": "La generación de categorías falló."
   },
   "stageDetails": {
-    "queued": "Detalles del escenario en cola.",
-    "done": "Detalles del escenario terminados — {{completed}} hechos, {{failed}} fallidos.",
-    "failed": "Los detalles del escenario fallaron."
+    "queued": "Detalles del nivel en cola.",
+    "done": "Detalles del nivel terminados — {{completed}} hechos, {{failed}} fallidos.",
+    "failed": "Los detalles del nivel fallaron."
   },
   "relinkRetranslate": {
     "done": "Se retradujo a {{language}} un texto reasignado.",

@@ -4,9 +4,9 @@
 
 Además de las comprobaciones automáticas de LQA, la aplicación puede usar un modelo de IA para revisar tu contenido. Hay dos pestañas de revisión IA más una cola de revisión manual. Toda revisión IA necesita la bóveda de credenciales desbloqueada y un proveedor de IA que pueda revisar (DeepL no puede). En el **modo Simple**, el proveedor se habilita al configurarlo; en el **modo Avanzado**, en **Configuración global**.
 
-## Revisión IA de traducción
+## Revisión IA de la traducción
 
-La pestaña **Revisión IA de traducción** hace que una IA evaluadora puntúe las traducciones completadas por **precisión, fluidez, terminología y tono**.
+La pestaña **Revisión IA de la traducción** hace que una IA evaluadora puntúe las traducciones completadas por **precisión, fluidez, terminología y tono**.
 
 * Haz clic en **Revisar la última ejecución** para evaluar la última ejecución de traducción completada (o inicia una revisión desde una ejecución concreta en la pestaña **Actividad**).
 * Recorre los resultados marcados; cada veredicto muestra el original, la traducción, una **puntuación** y, a menudo, una **sugerencia**.
@@ -18,7 +18,7 @@ Una traducción correcta también puede recibir una advertencia, por ejemplo cua
 
 * **Solo este texto** comprueba un texto. **Toda la traducción** revisa todas las traducciones y comprueba también todas sus advertencias.
 * Elige el módulo y, si usas tu propio proveedor de IA, también el modelo. Después haz clic en **Comprobar**. Antes de eso no se envía nada. La comprobación usa tu propio proveedor de IA o NARN Freeway y cuenta para sus límites, como cualquier revisión IA.
-* La respuesta aparece en la pestaña **Revisión IA de traducción**: **Falsa alarma** o **Advertencia correcta**, con el motivo. Si la IA encuentra un error, sugiere una corrección. Aunque no haya ningún error, puede ofrecer una versión sin advertencia.
+* La respuesta aparece en la pestaña **Revisión IA de la traducción**: **Falsa alarma** o **Advertencia correcta**, con el motivo. Si la IA encuentra un error, sugiere una corrección. Aunque no haya ningún error, puede ofrecer una versión sin advertencia.
 * La IA solo da su opinión. Nunca ignora una advertencia ni cambia un texto por su cuenta: eso lo haces tú con **Ignorar** o **Aplicar sugerencia**.
 * Una respuesta solo vale para el texto que vio la IA. Si cambias el texto, todavía puedes leer la respuesta anterior.
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { languageLabel, languageName } from '@/lib/language-name';
 import { toast } from '@/lib/toast';
 import {
   Lock,
@@ -34,7 +35,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '../ui/sheet';
-import { LANG_NAMES, isComplete, projectTargetLanguages } from '@zercade-dev/narn-shared';
+import { isComplete, projectTargetLanguages } from '@zercade-dev/narn-shared';
 import type { Glossary, GlossarySummary, GlossaryTerm } from '@zercade-dev/narn-shared';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { writableSubset } from '@/lib/collab-locks';
@@ -1125,7 +1126,7 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
                         )}
                         <TableHead>{t('colSource')}</TableHead>
                         {activeLanguages.map((lang) => (
-                          <TableHead key={lang}>{LANG_NAMES[lang] ?? lang}</TableHead>
+                          <TableHead key={lang}>{languageLabel(lang)}</TableHead>
                         ))}
                         <TableHead className="w-24" data-tour="glossary-col-constant">
                           {t('colConstant')}
@@ -1167,7 +1168,7 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
                           <TableCell />
                           <TableCell>
                             <Input
-                              placeholder="New source term"
+                              placeholder={t('newSourceTerm')}
                               value={draft.source}
                               onChange={(e) => setDraft({ ...draft, source: e.target.value })}
                               data-testid="glossary-new-source"
@@ -1263,7 +1264,7 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
                               <span className="truncate font-medium">{term.source}</span>
                               <span className="shrink-0 text-[11px] text-status-warn/80">
                                 {t('flaggedMissingLanguages', {
-                                  languages: missing.map((l) => LANG_NAMES[l] ?? l).join(', '),
+                                  languages: missing.map(languageName).join(', '),
                                 })}
                               </span>
                             </li>

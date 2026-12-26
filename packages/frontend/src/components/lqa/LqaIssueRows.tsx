@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { canWriteLanguage } from '@/lib/collab-locks';
 import { isBlockingIssue, issueName, matchAnswers, splitIssues } from '@/lib/lqa';
+import { issueDetail } from '@/lib/lqa-detail';
 import { toast } from '@/lib/toast';
 import { cn, errorMessage } from '@/lib/utils';
 import { useIsMobile } from '../../hooks/use-mobile-viewport.js';
@@ -76,7 +77,7 @@ function AnsweredWarning({
         <span className="min-w-0">
           {issueName(answer.type, t)}
           {' — '}
-          <span data-content>{answer.detail}</span>
+          <span data-content>{issueDetail(answer, t)}</span>
         </span>
       </p>
     </div>
@@ -228,7 +229,7 @@ export function LqaIssueRows({
         <span id={`${textId}-${key}`} className="min-w-0 flex-1 py-1 break-words">
           <span className={cn('font-medium', color)}>{issueName(issue.type, t)}</span>
           {' — '}
-          <span data-content>{issue.detail}</span>
+          <span data-content>{issueDetail(issue, t)}</span>
           {answer && look && (
             <span className="mt-0.5 flex items-start gap-1.5" data-testid="lqa-ai-answer">
               <Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />

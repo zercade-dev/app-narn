@@ -8,6 +8,7 @@
   "confirmPushReplaceDescription": "Bu işlem önce bu uygulamanın yönettiği tüm DeepL sözlükçelerini siler — yalnızca bu projedekileri değil, bu sunucudaki tüm projelerdekileri — sonra bu sözlükçeyi sıfırdan gönderir. Yerelde kaldırdığınız terimler ve dil çiftleri DeepL'den de kaybolur; diğer her projenin gönderilmiş terimleri de o proje yeniden gönderilene kadar silinmiş olur.",
   "confirmPushReplaceConfirm": "Sil ve gönder",
   "colSource": "Kaynak",
+  "newSourceTerm": "Yeni kaynak terim",
   "colNotes": "Notlar",
   "colConstant": "Sabit",
   "colActions": "Eylemler",

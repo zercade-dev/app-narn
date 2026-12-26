@@ -77,6 +77,8 @@
     "noTargetLanguages": "Không có ngôn ngữ đích",
     "reference": "Tham chiếu",
     "noReference": "Không có",
+    "context": "Bối cảnh",
+    "displayMode": "Chế độ hiển thị",
     "untranslatedOnly": "Chỉ mục chưa dịch",
     "lqaFilter": "LQA",
     "needsReviewFilter": "Cần duyệt",

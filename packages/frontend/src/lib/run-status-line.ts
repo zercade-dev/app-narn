@@ -1,6 +1,6 @@
 import { RunStatusCode, runTypeLabel, type RunStatus } from '@zercade-dev/narn-shared';
 import { RUN_TYPE_KEY, isTranslationRun } from './run-kind.js';
-import { languageName } from './log-presentation/registry.js';
+import { languageName } from './language-name.js';
 import type { Translate } from './log-presentation/types.js';
 
 /**

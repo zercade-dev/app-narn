@@ -8,6 +8,7 @@
   "confirmPushReplaceDescription": "まず、このアプリが管理しているDeepLの用語集をすべて削除します。対象はこのサーバー上のすべてのプロジェクトで、このプロジェクトだけではありません。その後、この用語集を新しく送信します。ローカルで削除した用語や言語ペアはDeepLからも消え、他のプロジェクトが送信した用語も、そのプロジェクトを再度送信するまで消去されたままになります。",
   "confirmPushReplaceConfirm": "消去して送信",
   "colSource": "原文",
+  "newSourceTerm": "新しい原文の用語",
   "colNotes": "メモ",
   "colConstant": "定数",
   "colActions": "操作",

@@ -8,6 +8,7 @@
   "confirmPushReplaceDescription": "Dadurch werden zuerst alle von dieser App verwalteten DeepL-Glossare gelöscht — auf diesem Server projektübergreifend, nicht nur in diesem Projekt — und anschließend wird dieses Glossar neu übertragen. Begriffe und Sprachpaare, die du lokal entfernt hast, verschwinden damit auch aus DeepL, und die übertragenen Begriffe jedes anderen Projekts bleiben gelöscht, bis das jeweilige Projekt erneut übertragen wird.",
   "confirmPushReplaceConfirm": "Löschen & übertragen",
   "colSource": "Quellbegriff",
+  "newSourceTerm": "Neuer Quellbegriff",
   "colNotes": "Notizen",
   "colConstant": "Konstant",
   "colActions": "Aktionen",

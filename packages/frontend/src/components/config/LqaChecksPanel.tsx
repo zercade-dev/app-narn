@@ -11,7 +11,7 @@ import { apiRequest } from '../../hooks/use-api.js';
 import { useAutoSave } from '../../hooks/use-auto-save.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
 import { useProjectStore } from '../../stores/project-store.js';
-import { languageName } from '../../lib/log-presentation/registry.js';
+import { languageLabel } from '../../lib/language-name.js';
 import { AutoSaveStatus } from './AutoSaveStatus.js';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -168,7 +168,7 @@ export function LqaChecksPanel({ project }: { project: Project }) {
         {project.activeLanguages.map((lang) => (
           <div key={lang} className="grid grid-cols-[8rem_1fr] items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              {languageName(lang)} ({lang})
+              {languageLabel(lang)} ({lang})
             </span>
             <Input
               defaultValue={termListToString(byLanguage[lang])}
@@ -278,7 +278,7 @@ export function LqaChecksPanel({ project }: { project: Project }) {
         return (
           <div key={lang} className="grid grid-cols-[8rem_1fr] items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              {languageName(lang)} ({lang})
+              {languageLabel(lang)} ({lang})
             </span>
             <span className="font-mono text-xs" data-testid={`lqa-length-limit-${lang}`}>
               {isSource

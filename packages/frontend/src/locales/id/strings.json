@@ -77,6 +77,8 @@
     "noTargetLanguages": "Tidak ada bahasa target",
     "reference": "Rujukan",
     "noReference": "Tidak ada",
+    "context": "Konteks",
+    "displayMode": "Mode tampilan",
     "untranslatedOnly": "Hanya yang belum diterjemahkan",
     "lqaFilter": "LQA",
     "needsReviewFilter": "Perlu ditinjau",

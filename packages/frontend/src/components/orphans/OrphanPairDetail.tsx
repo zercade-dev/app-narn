@@ -42,7 +42,7 @@ import { ConfirmSheet } from '../ui/confirm-sheet';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Textarea } from '../ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
-import { languageName } from '../../lib/log-presentation/registry.js';
+import { languageName } from '../../lib/language-name.js';
 import { useUiSettings, type OrphanDiffLayout } from '../../stores/ui-settings-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { percentFormatter } from './OrphanQueue.js';

@@ -8,6 +8,7 @@
   "confirmPushReplaceDescription": "這會先刪除本應用程式管理的每一個 DeepL 術語表——涵蓋這台伺服器上的所有專案，不只這一個——然後重新推送這個術語表。您在本機移除的術語與語言配對也會從 DeepL 消失，其他專案已推送的術語同樣會被抹除，直到該專案再次推送為止。",
   "confirmPushReplaceConfirm": "抹除並推送",
   "colSource": "原文",
+  "newSourceTerm": "新的原文術語",
   "colNotes": "備註",
   "colConstant": "常數",
   "colActions": "動作",
