@@ -8,6 +8,7 @@
   "confirmPushReplaceDescription": "This first deletes every DeepL glossary this app manages — across every project on this server, not just this one — then pushes this glossary fresh. Terms and language pairs you removed locally disappear from DeepL too, and every other project's pushed terms are erased until that project is pushed again.",
   "confirmPushReplaceConfirm": "Erase & push",
   "colSource": "Source",
+  "newSourceTerm": "New source term",
   "colNotes": "Notes",
   "colConstant": "Constant",
   "colActions": "Actions",

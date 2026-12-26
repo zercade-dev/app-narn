@@ -8,6 +8,7 @@
   "confirmPushReplaceDescription": "Tous les glossaires DeepL gérés par cette application sont d'abord supprimés — dans tous les projets de ce serveur, pas seulement celui-ci — puis ce glossaire est renvoyé. Les termes et paires de langues supprimés localement disparaissent donc aussi de DeepL, et les termes envoyés par tout autre projet sont perdus jusqu'au prochain envoi de ce projet.",
   "confirmPushReplaceConfirm": "Purger et envoyer",
   "colSource": "Source",
+  "newSourceTerm": "Nouveau terme source",
   "colNotes": "Notes",
   "colConstant": "Constante",
   "colActions": "Actions",

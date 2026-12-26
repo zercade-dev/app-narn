@@ -8,7 +8,8 @@ import {
 import { useProjectStore } from '../stores/project-store.js';
 import { useViewStore } from '../stores/view-store.js';
 import { RUN_TYPE_KEY } from './run-kind.js';
-import { failureAction, languageName } from './log-presentation/registry.js';
+import { languageName } from './language-name.js';
+import { failureAction } from './log-presentation/registry.js';
 import type { Translate } from './log-presentation/types.js';
 
 /**

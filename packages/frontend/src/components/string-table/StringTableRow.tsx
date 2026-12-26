@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { TriangleAlert, Check, CircleAlert, EyeOff, Loader2, Sparkles, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isBlockingIssue, issueName, splitIssues } from '@/lib/lqa';
+import { issueDetail } from '@/lib/lqa-detail';
 import { PixelIcon } from '@/components/ui/pixel-icon';
 import type { LQAIssue, StringEntry, GlossarySummary } from '@zercade-dev/narn-shared';
 import {
@@ -259,7 +260,7 @@ export const Cell = memo(function Cell({
                       {issueName(issue.type, t)}:
                     </span>
                     <span data-content data-testid="lqa-issue-detail">
-                      {issue.detail}
+                      {issueDetail(issue, t)}
                     </span>
                   </li>
                 ))}

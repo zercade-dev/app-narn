@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LANG_NAMES } from '@zercade-dev/narn-shared';
+import { languageLabel } from '../../lib/language-name.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -78,7 +78,7 @@ export function ReviewProgressCard() {
       </CardHeader>
       <CardContent className="space-y-3">
         {reviewStats.map(({ lang, reviewed, total, pct, active }) => {
-          const langName = LANG_NAMES[lang] ?? lang;
+          const langName = languageLabel(lang);
           const complete = total > 0 && reviewed === total;
           return (
             <div key={lang} className="space-y-1" data-testid={`review-progress-${lang}`}>
@@ -110,7 +110,7 @@ export function ReviewProgressCard() {
                     ? '[&::-webkit-progress-value]:bg-status-pass [&::-moz-progress-bar]:bg-status-pass'
                     : '[&::-webkit-progress-value]:bg-status-info [&::-moz-progress-bar]:bg-status-info'
                 }`}
-                aria-label={`${langName} review progress`}
+                aria-label={`${t('reviewProgress')}: ${langName}`}
                 data-testid={`review-progress-bar-${lang}`}
               />
             </div>

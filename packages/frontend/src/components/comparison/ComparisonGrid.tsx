@@ -8,7 +8,8 @@
  * run-tracking keep their original wiring and timing.
  */
 import { useTranslation } from 'react-i18next';
-import { LANG_NAMES, type StringEntry } from '@zercade-dev/narn-shared';
+import { languageLabel } from '@/lib/language-name';
+import { type StringEntry } from '@zercade-dev/narn-shared';
 import { Checkbox } from '../ui/checkbox';
 import { ComparisonRow, type ComparisonRowProps } from './ComparisonRow.js';
 import { HEADER_HEIGHT, type ReviewStats } from './comparison-tab-types.js';
@@ -66,8 +67,8 @@ export function ComparisonGrid({
           className="sticky left-9 z-30 bg-muted flex items-center px-3 text-xs font-semibold border-r border-border min-w-0 overflow-hidden"
           data-testid="comparison-header-source"
         >
-          Source (<span className="font-mono uppercase tracking-wide">{sourceLanguage || '—'}</span>
-          )
+          {t('runs.detailsSourceColumn')} (
+          <span className="font-mono uppercase tracking-wide">{sourceLanguage || '—'}</span>)
         </div>
         {targetLang && (
           <div
@@ -75,17 +76,21 @@ export function ComparisonGrid({
             data-testid={`comparison-header-${targetLang}`}
           >
             <span>
-              {LANG_NAMES[targetLang] ?? targetLang} (
+              {languageLabel(targetLang)} (
               <span className="font-mono uppercase tracking-wide">{targetLang}</span>)
             </span>
             {(reviewStats.translatedCount > 0 || reviewStats.reviewedCount > 0) && (
               <span className="font-normal text-muted-foreground text-[10px]">
                 {reviewStats.translatedCount > 0 && (
-                  <span className="text-status-info">{reviewStats.translatedCount} translated</span>
+                  <span className="text-status-info">
+                    {t('compare.translatedCount', { number: reviewStats.translatedCount })}
+                  </span>
                 )}
                 {reviewStats.translatedCount > 0 && reviewStats.reviewedCount > 0 && ' · '}
                 {reviewStats.reviewedCount > 0 && (
-                  <span className="text-status-pass">{reviewStats.reviewedCount} reviewed</span>
+                  <span className="text-status-pass">
+                    {t('compare.reviewedCount', { number: reviewStats.reviewedCount })}
+                  </span>
                 )}
               </span>
             )}
@@ -96,7 +101,7 @@ export function ComparisonGrid({
             className="flex items-center px-3 text-xs font-semibold border-r border-border min-w-0 overflow-hidden h-full"
             data-testid={`comparison-header-ref-${referenceLanguage}`}
           >
-            Reference (
+            {t('compare.reference')} (
             <span className="font-mono uppercase tracking-wide">{referenceLanguage}</span>)
           </div>
         )}
@@ -104,7 +109,7 @@ export function ComparisonGrid({
           className="flex items-center px-3 text-xs font-semibold border-r border-border min-w-0 overflow-hidden"
           data-testid="comparison-header-context"
         >
-          Context
+          {t('compare.context')}
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import type { LqaGroupSummary } from '../QualityTab.js';
 import { formatPercent, passRateBarClass, sequentialCellStyle } from './chart-utils.js';
@@ -47,6 +48,7 @@ export function IssueHeatmap({
   passRateColumn,
   passRateColumnLabel,
 }: IssueHeatmapProps) {
+  const { t } = useTranslation('quality');
   // Worst-first (lowest pass rate first) when the merged pass-rate column is
   // shown — preserves the old dedicated pass-rate bar list's ordering value.
   // Alphabetical otherwise (e.g. byModule, which has no pass-rate column).
@@ -146,13 +148,13 @@ export function IssueHeatmap({
         </tbody>
       </table>
       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span>less</span>
+        <span>{t('legend.less')}</span>
         <div className="flex gap-0.5">
           {RAMP_STEPS.map((step) => (
             <span key={step} className="h-3 w-4 rounded-sm" style={sequentialCellStyle(step, 1)} />
           ))}
         </div>
-        <span>more</span>
+        <span>{t('legend.more')}</span>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 import { LANGUAGE_REGISTRY, LANG_NAMES, type StringEntry } from '@zercade-dev/narn-shared';
+import { languageLabel } from '../../lib/language-name.js';
 import type { EntryFilters } from '../../lib/filter-entries.js';
 
 /**
@@ -11,7 +12,7 @@ const REGISTRY_ORDER = new Map(LANGUAGE_REGISTRY.map((l, i) => [l.code, i]));
 
 /** Human-readable name for a language code, falling back to the upper-cased code. */
 export function getLangName(code: string): string {
-  return LANG_NAMES[code] ?? code.toUpperCase();
+  return code in LANG_NAMES ? languageLabel(code) : code.toUpperCase();
 }
 
 /** Sort language codes by their registry order (unknown codes sort last). */

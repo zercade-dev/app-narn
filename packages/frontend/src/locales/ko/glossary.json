@@ -8,6 +8,7 @@
   "confirmPushReplaceDescription": "이 작업은 먼저 이 앱이 관리하는 DeepL 용어집을 이 서버의 모든 프로젝트에서 전부 삭제한 뒤, 이 용어집을 새로 보내요. 여기에서 지운 용어와 언어 쌍은 DeepL에서도 사라지고, 다른 프로젝트가 보낸 용어도 그 프로젝트를 다시 보낼 때까지 모두 지워져요.",
   "confirmPushReplaceConfirm": "지우고 보내기",
   "colSource": "원문",
+  "newSourceTerm": "새 원문 용어",
   "colNotes": "메모",
   "colConstant": "불변",
   "colActions": "작업",

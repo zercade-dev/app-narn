@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { formatPercent } from './chart-utils.js';
 
 export interface PassRateDonutProps {
@@ -22,6 +23,7 @@ const GAP = 2;
  * passed/failed counts on hover.
  */
 export function PassRateDonut({ passRate, passed, failed, size = 120 }: PassRateDonutProps) {
+  const { t } = useTranslation('quality');
   const cx = size / 2;
   const cy = size / 2;
   const radius = size / 2 - STROKE_WIDTH / 2 - 2;
@@ -66,9 +68,9 @@ export function PassRateDonut({ passRate, passed, failed, size = 120 }: PassRate
       height={size}
       viewBox={`0 0 ${size} ${size}`}
       role="img"
-      aria-label={`${pctLabel} passed`}
+      aria-label={`${t('legend.passed')}: ${pctLabel}`}
     >
-      <title>{`${passed.toLocaleString()} passed / ${failed.toLocaleString()} failed`}</title>
+      <title>{`${t('legend.passed')}: ${passed.toLocaleString()} / ${t('legend.failed')}: ${failed.toLocaleString()}`}</title>
       <circle
         cx={cx}
         cy={cy}

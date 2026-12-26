@@ -8,6 +8,7 @@
   "confirmPushReplaceDescription": "Thao tác này trước hết xóa MỌI bảng thuật ngữ do ứng dụng này quản lý trên DeepL — ở mọi dự án trên máy chủ này, không riêng dự án hiện tại — rồi mới đẩy bảng thuật ngữ này lên lại từ đầu. Những thuật ngữ và cặp ngôn ngữ bạn đã gỡ ở máy cũng biến mất khỏi DeepL, và phần đã đẩy lên của mọi dự án khác bị xóa sạch cho tới khi dự án đó được đẩy lên lần nữa.",
   "confirmPushReplaceConfirm": "Xóa sạch & đẩy lên",
   "colSource": "Nguồn",
+  "newSourceTerm": "Thuật ngữ nguồn mới",
   "colNotes": "Ghi chú",
   "colConstant": "Cố định",
   "colActions": "Thao tác",

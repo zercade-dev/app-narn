@@ -12,7 +12,7 @@ import { useCallback, useState, type JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmSheet } from '@/components/ui/confirm-sheet';
 import { ApiError } from './use-api.js';
-import { languageName } from '../lib/log-presentation/registry.js';
+import { languageName } from '../lib/language-name.js';
 import { navigateOrOffer } from '../lib/mode-gating.js';
 
 /**

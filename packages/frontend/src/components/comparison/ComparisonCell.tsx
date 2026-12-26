@@ -12,7 +12,8 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isBlockingIssue, splitIssues } from '@/lib/lqa';
+import { isBlockingIssue, issueName, splitIssues } from '@/lib/lqa';
+import { issueDetail } from '@/lib/lqa-detail';
 import {
   VAULT_LOCKED_EVENT,
   VAULT_RETRY_FINISHED_EVENT,
@@ -80,14 +81,6 @@ function issueChipClass(issue: LQAIssue): string {
   return 'bg-status-warn/10 text-status-warn';
 }
 
-function issueLabel(issue: LQAIssue): string {
-  if (issue.type === 'placeholder-missing') return `missing ${issue.detail.split(' ')[0]}`;
-  if (issue.type === 'tag-mismatch') return 'tag mismatch';
-  if (issue.type === 'mask-mismatch') return `mask: ${issue.detail}`;
-  if (issue.type === 'overflow') return 'overflow';
-  return issue.type;
-}
-
 // For React the chips and their popover sit inside the cell, so without this a
 // click or key meant for them would act on the cell too ("c" clears its text),
 // and a long touch would open the menu of the row.
@@ -132,7 +125,7 @@ function CellIssues({
           <Tooltip key={i}>
             <TooltipTrigger
               render={<span />}
-              aria-label={issueLabel(issue)}
+              aria-label={issueName(issue.type, t)}
               className={cn(
                 'inline-flex items-center justify-center rounded p-0.5',
                 issueChipClass(issue),
@@ -141,10 +134,10 @@ function CellIssues({
               {issueIcon(issue)}
             </TooltipTrigger>
             <TooltipContent side="right" className="max-w-xs text-xs">
-              <span className="font-semibold">{issueLabel(issue)}</span>
+              <span className="font-semibold">{issueName(issue.type, t)}</span>
               {issue.detail && (
                 <span className="ml-1 opacity-80" data-content>
-                  {issue.detail}
+                  {issueDetail(issue, t)}
                 </span>
               )}
             </TooltipContent>
