@@ -65,7 +65,7 @@
     "large-rewrite": "Kapsamlı yeniden yazım"
   },
   "checkDetails": {
-    "times": "(×{{times}})",
+    "times": " (×{{times}})",
     "tagMismatch": "çevirideki etiketler kaynaktakilerle uyuşmuyor",
     "tooLong": "çeviri {{chars}} karakter / {{bytes}} UTF-8 bayt; {{language}} için sınır {{maxChars}} karakter ve {{maxBytes}} bayt",
     "achievementName": "başarım adının çevirisi {{bytes}} UTF-8 bayt; sınır {{maxBytes}} bayt",
@@ -75,12 +75,12 @@
     "numberAdded": "“{{value}}” sayısı çeviride var ama kaynakta yok",
     "whitespaceLeading": "baştaki boşluk kaynaktan farklı",
     "whitespaceTrailing": "sondaki boşluk kaynaktan farklı",
-    "lineBreakEscapes": "\\n dizilerinin sayısı farklı: kaynak {{source}}, çeviri {{translation}}",
+    "lineBreakEscapes": "\\n kaçış dizilerinin sayısı farklı: kaynak {{source}}, çeviri {{translation}}",
     "lineBreaks": "satır sonlarının sayısı farklı: kaynak {{source}}, çeviri {{translation}}",
     "placeholderMissing": "kaynaktaki “{{token}}” yer tutucusu çeviride eksik",
     "placeholderExtra": "“{{token}}” yer tutucusu çeviride var ama kaynakta yok",
     "placeholderOrder": "printf yer tutucularının sırası farklı: kaynak {{source}}, çeviri {{translation}}",
-    "percentEscapes": "%% dizilerinin sayısı farklı: kaynak {{source}}, çeviri {{translation}}",
+    "percentEscapes": "%% kaçışlarının sayısı farklı: kaynak {{source}}, çeviri {{translation}}",
     "endPunctuation": "bitiş noktalaması farklı: kaynak “{{source}}” ile, çeviri “{{translation}}” ile bitiyor",
     "endPunctuationMissing": "bitiş noktalaması farklı: kaynak “{{source}}” ile bitiyor, çeviri noktalamasız bitiyor",
     "endPunctuationAdded": "bitiş noktalaması farklı: kaynak noktalamasız bitiyor, çeviri “{{translation}}” ile bitiyor",

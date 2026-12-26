@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { languageLabel, languageName } from '@/lib/language-name';
+import { languageLabel } from '@/lib/language-name';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import {
@@ -81,6 +81,9 @@ type OrphanBreakdown = 'loading' | OrphanReviewCounts | null;
 
 /** A dry run's counts for one import mode, or its in-flight marker. */
 type ImportPreview = 'loading' | { orphans: number; changed: number; formulaGuardCells: number };
+
+/** The title of a language's column in a CSV file, for notices about the file: always in English. */
+const csvColumnName = (code: string): string => LANG_NAMES[code] ?? code;
 
 /**
  * Data tab — how strings get in and out of the project: source/target
@@ -730,7 +733,7 @@ export function DataTab() {
                     <div className="mt-2 text-xs" data-testid="import-activated-languages">
                       {t('activatedLanguages', {
                         languages: (diffNotice.activatedLanguages ?? [])
-                          .map(languageName)
+                          .map(languageLabel)
                           .join(', '),
                       })}
                     </div>
@@ -752,7 +755,7 @@ export function DataTab() {
                     >
                       {t('rawNewlineLanguagesNotice', {
                         languages: (diffNotice.rawNewlineLanguages ?? [])
-                          .map(languageName)
+                          .map(csvColumnName)
                           .join(', '),
                       })}
                     </div>
@@ -1078,7 +1081,7 @@ export function DataTab() {
               {/* The list stays one click away for whoever fixes the file. */}
               <details className="mt-1 text-muted-foreground">
                 <summary className="cursor-pointer text-xs">{t('rawNewlineShowLanguages')}</summary>
-                <p className="mt-1 text-xs">{rawNewlineLanguages.map(languageName).join(', ')}</p>
+                <p className="mt-1 text-xs">{rawNewlineLanguages.map(csvColumnName).join(', ')}</p>
               </details>
             </div>
           )}

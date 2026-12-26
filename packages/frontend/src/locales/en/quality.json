@@ -65,7 +65,7 @@
     "large-rewrite": "Large rewrite"
   },
   "checkDetails": {
-    "times": "({{times}} times)",
+    "times": " ({{times}} times)",
     "tagMismatch": "inline tags differ between source and translation",
     "tooLong": "translation is {{chars}} characters / {{bytes}} UTF-8 bytes; {{language}} allows at most {{maxChars}} characters and {{maxBytes}} bytes",
     "achievementName": "achievement name translation is {{bytes}} UTF-8 bytes; at most {{maxBytes}} bytes allowed",

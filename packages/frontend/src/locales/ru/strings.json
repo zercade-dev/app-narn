@@ -79,6 +79,8 @@
     "noReference": "Нет",
     "context": "Контекст",
     "displayMode": "Режим отображения",
+    "translatedCount": "переведено: {{number}}",
+    "reviewedCount": "вычитано: {{number}}",
     "untranslatedOnly": "Только без перевода",
     "lqaFilter": "LQA",
     "needsReviewFilter": "На вычитку",

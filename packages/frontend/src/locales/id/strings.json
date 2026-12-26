@@ -79,6 +79,8 @@
     "noReference": "Tidak ada",
     "context": "Konteks",
     "displayMode": "Mode tampilan",
+    "translatedCount": "{{number}} diterjemahkan",
+    "reviewedCount": "{{number}} ditinjau",
     "untranslatedOnly": "Hanya yang belum diterjemahkan",
     "lqaFilter": "LQA",
     "needsReviewFilter": "Perlu ditinjau",

@@ -79,6 +79,8 @@
     "noReference": "なし",
     "context": "コンテキスト",
     "displayMode": "表示モード",
+    "translatedCount": "翻訳済み：{{number}}",
+    "reviewedCount": "レビュー済み：{{number}}",
     "untranslatedOnly": "未翻訳のみ",
     "lqaFilter": "LQA",
     "needsReviewFilter": "要レビュー",

@@ -110,7 +110,7 @@ export function ReviewProgressCard() {
                     ? '[&::-webkit-progress-value]:bg-status-pass [&::-moz-progress-bar]:bg-status-pass'
                     : '[&::-webkit-progress-value]:bg-status-info [&::-moz-progress-bar]:bg-status-info'
                 }`}
-                aria-label={`${langName} review progress`}
+                aria-label={`${t('reviewProgress')}: ${langName}`}
                 data-testid={`review-progress-bar-${lang}`}
               />
             </div>

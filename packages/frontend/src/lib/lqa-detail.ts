@@ -18,8 +18,8 @@ const TIMES = String.raw`(?: \((?<times>\d+) times\))?`;
  * The sentences of the checks (server: `M10/`, and `maskDiagnosticsToIssues`),
  * by issue type. The stored sentence stays in English, because an ignored
  * warning and the answer of an AI review are matched by it: only what the
- * screen shows is translated. `lqa-detail.test.ts` runs the checks and fails
- * when a sentence has no pattern here.
+ * screen shows is translated. A new or changed sentence needs its pattern here
+ * and a case in `lqa-detail.test.ts`; without them it is shown in English.
  */
 const PATTERNS: Partial<Record<string, readonly DetailPattern[]>> = {
   'tag-mismatch': [
@@ -192,7 +192,7 @@ export function issueDetail(issue: Pick<LQAIssue, 'type' | 'detail'>, t: TFuncti
       ...(language && { language: languageName(CODE_BY_NAME.get(language) ?? language) }),
       defaultValue: issue.detail,
     });
-    return times ? `${text} ${t('quality:checkDetails.times', { times })}` : text;
+    return times ? text + t('quality:checkDetails.times', { times }) : text;
   }
   return issue.detail;
 }

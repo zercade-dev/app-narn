@@ -79,6 +79,8 @@
     "noReference": "Yok",
     "context": "Bağlam",
     "displayMode": "Görünüm modu",
+    "translatedCount": "{{number}} çevrildi",
+    "reviewedCount": "{{number}} incelendi",
     "untranslatedOnly": "Yalnızca çevrilmemiş",
     "lqaFilter": "LQA",
     "needsReviewFilter": "İnceleme gerekli",

@@ -79,6 +79,8 @@
     "noReference": "Keine",
     "context": "Kontext",
     "displayMode": "Anzeigemodus",
+    "translatedCount": "{{number}} übersetzt",
+    "reviewedCount": "{{number}} geprüft",
     "untranslatedOnly": "Nur unübersetzte Einträge",
     "lqaFilter": "LQA",
     "needsReviewFilter": "Zu prüfen",

@@ -65,7 +65,7 @@
     "large-rewrite": "Riscrittura estesa"
   },
   "checkDetails": {
-    "times": "(×{{times}})",
+    "times": " (×{{times}})",
     "tagMismatch": "i tag della traduzione non corrispondono a quelli dell'origine",
     "tooLong": "la traduzione ha {{chars}} caratteri / {{bytes}} byte UTF-8; il massimo per la lingua “{{language}}” è di {{maxChars}} caratteri e {{maxBytes}} byte",
     "achievementName": "la traduzione del nome dell'obiettivo ha {{bytes}} byte UTF-8; il massimo è di {{maxBytes}} byte",
@@ -80,7 +80,7 @@
     "placeholderMissing": "il segnaposto “{{token}}” dell'origine manca nella traduzione",
     "placeholderExtra": "il segnaposto “{{token}}” compare nella traduzione ma non nell'origine",
     "placeholderOrder": "i segnaposto printf sono in un ordine diverso: origine {{source}}, traduzione {{translation}}",
-    "percentEscapes": "il numero di sequenze %% non corrisponde: origine {{source}}, traduzione {{translation}}",
+    "percentEscapes": "il numero di escape %% non corrisponde: origine {{source}}, traduzione {{translation}}",
     "endPunctuation": "la punteggiatura finale non corrisponde: l'origine termina con “{{source}}”, la traduzione con “{{translation}}”",
     "endPunctuationMissing": "la punteggiatura finale non corrisponde: l'origine termina con “{{source}}”, la traduzione senza segno",
     "endPunctuationAdded": "la punteggiatura finale non corrisponde: l'origine termina senza segno, la traduzione con “{{translation}}”",
@@ -89,7 +89,7 @@
     "untranslated": "la traduzione è identica al testo di origine",
     "glossaryTermMissing": "il termine del glossario “{{term}}” dovrebbe comparire come “{{expected}}” nella traduzione",
     "forbiddenTerm": "la traduzione contiene il termine vietato “{{term}}”",
-    "regexConfigError": "l'asserzione regex /{{pattern}}/ non è valida, è troppo lunga o è scaduta",
+    "regexConfigError": "l'asserzione regex /{{pattern}}/ non è valida, è troppo lunga o ha superato il tempo limite",
     "regexMustMatch": "la traduzione non corrisponde a /{{pattern}}/",
     "regexMustNotMatch": "la traduzione non deve corrispondere a /{{pattern}}/",
     "htmlEntity": "la traduzione contiene l'entità HTML {{entity}}, che non è nell'origine",

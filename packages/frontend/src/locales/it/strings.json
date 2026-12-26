@@ -79,6 +79,8 @@
     "noReference": "Nessuna",
     "context": "Contesto",
     "displayMode": "Modalità di visualizzazione",
+    "translatedCount": "traduzioni: {{number}}",
+    "reviewedCount": "revisionate: {{number}}",
     "untranslatedOnly": "Solo non tradotte",
     "lqaFilter": "LQA",
     "needsReviewFilter": "Da revisionare",

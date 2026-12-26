@@ -79,6 +79,8 @@
     "noReference": "Không có",
     "context": "Bối cảnh",
     "displayMode": "Chế độ hiển thị",
+    "translatedCount": "{{number}} đã dịch",
+    "reviewedCount": "{{number}} đã duyệt",
     "untranslatedOnly": "Chỉ mục chưa dịch",
     "lqaFilter": "LQA",
     "needsReviewFilter": "Cần duyệt",

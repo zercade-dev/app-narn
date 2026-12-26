@@ -79,6 +79,8 @@
     "noReference": "无",
     "context": "上下文",
     "displayMode": "显示模式",
+    "translatedCount": "已翻译 {{number}}",
+    "reviewedCount": "已审校 {{number}}",
     "untranslatedOnly": "仅未翻译",
     "lqaFilter": "LQA",
     "needsReviewFilter": "待审校",

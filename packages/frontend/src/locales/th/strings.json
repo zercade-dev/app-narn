@@ -79,6 +79,8 @@
     "noReference": "ไม่มี",
     "context": "บริบท",
     "displayMode": "โหมดการแสดงผล",
+    "translatedCount": "แปลแล้ว {{number}}",
+    "reviewedCount": "ตรวจทานแล้ว {{number}}",
     "untranslatedOnly": "เฉพาะที่ยังไม่ได้แปล",
     "lqaFilter": "LQA",
     "needsReviewFilter": "ต้องตรวจทาน",

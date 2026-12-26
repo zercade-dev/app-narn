@@ -83,13 +83,13 @@ export function ComparisonGrid({
               <span className="font-normal text-muted-foreground text-[10px]">
                 {reviewStats.translatedCount > 0 && (
                   <span className="text-status-info">
-                    {reviewStats.translatedCount} {t('compare.cellTranslatedBadge')}
+                    {t('compare.translatedCount', { number: reviewStats.translatedCount })}
                   </span>
                 )}
                 {reviewStats.translatedCount > 0 && reviewStats.reviewedCount > 0 && ' · '}
                 {reviewStats.reviewedCount > 0 && (
                   <span className="text-status-pass">
-                    {reviewStats.reviewedCount} {t('compare.cellReviewedBadge')}
+                    {t('compare.reviewedCount', { number: reviewStats.reviewedCount })}
                   </span>
                 )}
               </span>

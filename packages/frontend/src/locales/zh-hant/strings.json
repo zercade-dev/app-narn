@@ -79,6 +79,8 @@
     "noReference": "無",
     "context": "情境",
     "displayMode": "顯示模式",
+    "translatedCount": "已翻譯 {{number}}",
+    "reviewedCount": "已審校 {{number}}",
     "untranslatedOnly": "僅未翻譯",
     "lqaFilter": "LQA",
     "needsReviewFilter": "待審校",

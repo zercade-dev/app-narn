@@ -8,7 +8,7 @@
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { languageName } from '@/lib/language-name';
+import { languageLabel } from '@/lib/language-name';
 import { type BatchGroupingDimension } from '@zercade-dev/narn-shared';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -173,7 +173,7 @@ export function TranslateRunDialog({
   }
 
   const referenceLabel = referenceLanguage
-    ? `${languageName(referenceLanguage)} (${referenceLanguage})`
+    ? `${languageLabel(referenceLanguage)} (${referenceLanguage})`
     : '';
 
   // disableMemory is excluded: it renders under the memory-warning block
