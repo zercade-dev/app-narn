@@ -83,7 +83,7 @@
     "immutableHint": "Ein einmal beanspruchter Nickname lässt sich nicht mehr ändern.",
     "placeholder": "z. B. jamie-writes",
     "formatHint": "Kleinbuchstaben, Ziffern und Bindestriche, 3–30 Zeichen.",
-    "claimOnDesktop": "Öffne narn auf einem größeren Bildschirm, um deinen Nickname zu beanspruchen.",
+    "claimOnDesktop": "Öffne NARN auf einem größeren Bildschirm, um deinen Nickname zu beanspruchen.",
     "claimButton": "Nickname beanspruchen",
     "claiming": "Wird beansprucht…",
     "claimSuccess": "Nickname beansprucht."

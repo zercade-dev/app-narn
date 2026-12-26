@@ -83,7 +83,7 @@
     "immutableHint": "一度取得したニックネームは変更できません。",
     "placeholder": "例：jamie-writes",
     "formatHint": "英小文字・数字・ハイフンが使えます。3〜30文字にしてください。",
-    "claimOnDesktop": "ニックネームを取得するには、大きい画面でnarnを開いてください。",
+    "claimOnDesktop": "ニックネームを取得するには、大きい画面でNARNを開いてください。",
     "claimButton": "ニックネームを取得",
     "claiming": "取得中…",
     "claimSuccess": "ニックネームを取得しました。"

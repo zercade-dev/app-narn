@@ -342,7 +342,7 @@
   },
   "mobile": {
     "desktopOnlyTitle": "Diese Ansicht ist für den Desktop gemacht",
-    "desktopOnlyBody": "Öffne narn auf einem größeren Bildschirm, um diese Ansicht zu nutzen. Auf dem Handy kannst du den Fortschritt von Durchläufen verfolgen und deine Einträge schreibgeschützt durchsehen.",
+    "desktopOnlyBody": "Öffne NARN auf einem größeren Bildschirm, um diese Ansicht zu nutzen. Auf dem Handy kannst du den Fortschritt von Durchläufen verfolgen und deine Einträge schreibgeschützt durchsehen.",
     "searchPlaceholder": "Text durchsuchen…",
     "untranslatedOnly": "Nur unübersetzte Einträge",
     "untranslated": "Noch nicht übersetzt"

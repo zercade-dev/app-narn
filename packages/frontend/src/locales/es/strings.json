@@ -342,7 +342,7 @@
   },
   "mobile": {
     "desktopOnlyTitle": "Esta vista está diseñada para escritorio",
-    "desktopOnlyBody": "Abre narn en una pantalla más grande para usar esta vista. En el móvil puedes seguir el progreso de las ejecuciones y explorar tus entradas en modo de solo lectura.",
+    "desktopOnlyBody": "Abre NARN en una pantalla más grande para usar esta vista. En el móvil puedes seguir el progreso de las ejecuciones y explorar tus entradas en modo de solo lectura.",
     "searchPlaceholder": "Buscar texto…",
     "untranslatedOnly": "Solo sin traducir",
     "untranslated": "Sin traducir todavía"

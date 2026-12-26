@@ -1,7 +1,7 @@
 {
   "title": "Cài đặt",
   "appearance": "Giao diện",
-  "appearanceDescription": "Chọn cách narn hiển thị trên thiết bị này.",
+  "appearanceDescription": "Chọn cách NARN hiển thị trên thiết bị này.",
   "theme": "Chủ đề",
   "mode": "Chế độ",
   "switchToLight": "Chuyển sang chế độ sáng",
@@ -40,7 +40,7 @@
     "iconsLabel": "Biểu tượng"
   },
   "themes": {
-    "default": { "name": "Cổ điển", "description": "Vẻ ngoài cổ điển của narn." },
+    "default": { "name": "Cổ điển", "description": "Vẻ ngoài cổ điển của NARN." },
     "pixel": { "name": "Pixel", "description": "Chất máy chơi game 8-bit thô mộc." },
     "techno": { "name": "Techno", "description": "Cửa sổ dòng lệnh cyberpunk rực đèn neon." },
     "minimal": { "name": "Tối giản", "description": "Phẳng, tĩnh, đơn sắc." }

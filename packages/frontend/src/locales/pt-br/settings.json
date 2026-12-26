@@ -1,7 +1,7 @@
 {
   "title": "Preferências",
   "appearance": "Aparência",
-  "appearanceDescription": "Escolha como o narn aparece neste dispositivo.",
+  "appearanceDescription": "Escolha como o NARN aparece neste dispositivo.",
   "theme": "Tema",
   "mode": "Modo",
   "switchToLight": "Mudar para o modo claro",
@@ -40,7 +40,7 @@
     "iconsLabel": "Ícones"
   },
   "themes": {
-    "default": { "name": "Clássico", "description": "O visual clássico do narn." },
+    "default": { "name": "Clássico", "description": "O visual clássico do NARN." },
     "pixel": { "name": "Pixel", "description": "Clima de console 8-bit encorpado." },
     "techno": { "name": "Techno", "description": "Terminal cyberpunk neon." },
     "minimal": { "name": "Minimalista", "description": "Plano, discreto, monocromático." }

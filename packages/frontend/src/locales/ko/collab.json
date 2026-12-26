@@ -83,7 +83,7 @@
     "immutableHint": "한 번 확보한 닉네임은 바꿀 수 없어요.",
     "placeholder": "예: jamie-writes",
     "formatHint": "소문자, 숫자, 하이픈으로 3–30자예요.",
-    "claimOnDesktop": "닉네임을 확보하려면 더 큰 화면에서 narn을 열어 주세요.",
+    "claimOnDesktop": "닉네임을 확보하려면 더 큰 화면에서 NARN을 열어 주세요.",
     "claimButton": "닉네임 확보",
     "claiming": "확보하는 중…",
     "claimSuccess": "닉네임을 확보했어요."

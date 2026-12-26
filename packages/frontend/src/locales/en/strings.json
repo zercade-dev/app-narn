@@ -342,7 +342,7 @@
   },
   "mobile": {
     "desktopOnlyTitle": "This view is designed for desktop",
-    "desktopOnlyBody": "Open narn on a larger screen to use this view. On a phone you can follow run progress and browse your entries read-only.",
+    "desktopOnlyBody": "Open NARN on a larger screen to use this view. On a phone you can follow run progress and browse your entries read-only.",
     "searchPlaceholder": "Search text…",
     "untranslatedOnly": "Untranslated only",
     "untranslated": "Not translated yet"

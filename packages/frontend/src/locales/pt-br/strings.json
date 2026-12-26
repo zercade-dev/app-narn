@@ -342,7 +342,7 @@
   },
   "mobile": {
     "desktopOnlyTitle": "Esta visualização foi feita para computador",
-    "desktopOnlyBody": "Abra o narn em uma tela maior para usar esta visualização. No celular, você pode acompanhar o progresso das execuções e navegar pelas suas entradas em modo somente leitura.",
+    "desktopOnlyBody": "Abra o NARN em uma tela maior para usar esta visualização. No celular, você pode acompanhar o progresso das execuções e navegar pelas suas entradas em modo somente leitura.",
     "searchPlaceholder": "Pesquisar texto…",
     "untranslatedOnly": "Apenas as não traduzidas",
     "untranslated": "Ainda não traduzida"
