@@ -1560,7 +1560,7 @@ budget row above — so every one of them is also subject to the 13-glyph trunca
 | **Settings** (the app-wide page) | **「環境設定」** | `sidebar:settings` and `settings:title`, both shipped batch 4 | English is byte-identical in both, so Japanese is too — the `sidebar:globalConfig` case exactly. **Not 「設定」** — see the three-way 設定 hazard below |
 | **Changelog** | 「変更履歴」 | `sidebar:changelog` (shipped batch 4) | `common:changelogEntryError` 「このリリースの変更履歴を読み込めませんでした。」 (shipped batch 6). `common:changelogShowOlder` names the *release*, not the page: 「過去のリリースを表示（{{count}}）」 |
 | **Legal** | 「法的情報」 | `sidebar:legal` (shipped batch 4) | `legal:title` is a **different English string** ("Legal & policies") and expands deliberately, like Activity's page title. **Batch 6 shipped 「法的情報とポリシー」** — the root kept, the bare rail value not copied onto it, and English's `&` rendered と rather than ・ (中黒 separates list items; this is a two-member conjunction in a title). The seven document names under it are surface names of external pages and take the established Japanese legal-document titles: 「利用規約」「プライバシーポリシー」「クッキーポリシー」「適正利用ポリシー」「サブプロセッサー」「セキュリティと責任ある開示」. 再委託先 was rejected for *Subprocessors* — it is the contract-law term for the relationship, not the name of a page a reader is looking for |
-| **About Narn** | 「Narnについて」 | `sidebar:aboutNarn` (shipped batch 4) | the brand is copied **verbatim, in the spelling that key uses** (`Narn`, not `narn` or `NARN`), half-width, with no space before について |
+| **About NARN** | 「NARNについて」 | `sidebar:aboutNarn` (shipped batch 4) | the brand is copied **verbatim** (`NARN`), half-width, with no space before について |
 | **Account** | 「アカウント」 | `sidebar:account` (shipped batch 4) | the Account page has **no** title key — `AccountView.tsx` renders no `<h1>`, so the rail item is the surface's only name |
 | **Guide** | 「ガイド」 | `sidebar:guide` (shipped batch 4) | the *guide* term itself |
 | Translations (tab) | 「翻訳」 | `strings:tabs.strings`; named in prose by `config:routing.categoriesConfiguredHint` 「カテゴリは翻訳タブで設定します。」 | `strings:guide.topicMultiLanguage` 「翻訳タブ」 (shipped batch 2) |
@@ -1603,7 +1603,7 @@ Five headings are shared; each side has one the other lacks.
 | Terminology | Terminology | 「用語」 | `sidebar:groups.content` |
 | Maintenance | Maintenance | 「メンテナンス」 | `sidebar:groups.maintenance` |
 | Translation Memory | Translation Memory | 「翻訳メモリ」 | **no sidebar group** — Translation Memory is the sidebar *item* `sidebar:translationMemory`, covered by its own surface row above. It is not unswept, though: in the **guide** rail it sits directly above its only child `strings:guide.topicTranslationMemory` 「翻訳メモリ」, an exact equality collision that is **licensed** because English writes the identical pair. See sweep 1 below |
-| Page | Page | 「ページ」 | `sidebar:groups.page` had **no** `strings:guide` counterpart, so batch 4 decided it alone. Faithful to a heading English itself makes little of; its four children (環境設定・変更履歴・法的情報・Narnについて) are the workspace's static content pages. It does not collide with `strings:pagination.pageOfTotal` 「ページ：{{page}}/{{total}}」, which is a label:value row in the string table and differs as a string even though the two are painted at once |
+| Page | Page | 「ページ」 | `sidebar:groups.page` had **no** `strings:guide` counterpart, so batch 4 decided it alone. Faithful to a heading English itself makes little of; its four children (環境設定・変更履歴・法的情報・NARNについて) are the workspace's static content pages. It does not collide with `strings:pagination.pageOfTotal` 「ページ：{{page}}/{{total}}」, which is a label:value row in the string table and differs as a string even though the two are painted at once |
 
 See the *Review (the sidebar group)* row in `terminology/ja.md` for why the umbrella is レビュー
 and not one of its four members' words.
@@ -1706,7 +1706,7 @@ the project tabs are on screen together even while a workspace page is open. The
 | 「レビュー」 | 「原文AIレビュー」「翻訳AIレビュー」「手動レビュー」「品質」 |
 | 「用語」 | 「用語集」「カテゴリ」「テキスト装飾」 |
 | 「メンテナンス」 | 「孤立エントリ」「バックアップ」 |
-| 「ページ」 | 「環境設定」「変更履歴」「法的情報」「Narnについて」 |
+| 「ページ」 | 「環境設定」「変更履歴」「法的情報」「NARNについて」 |
 
 **No two are equal** — 31 labels, 31 distinct values, verified by set comparison over the shipped
 files rather than by eye.

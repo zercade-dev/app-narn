@@ -1029,7 +1029,7 @@ a reason to shorten it.
 spare.** The sidebar items it owns run: `colorText` "Metin biçimlendirici" **20**,
 `globalConfig` "Genel yapılandırma" **18**, `changelog` "Değişiklik günlüğü" **18**,
 `legal` "Yasal bilgiler" 14, `translationMemory` "Çeviri belleği" 14, `aboutNarn`
-"Narn hakkında" 13, down to `guide` "Kılavuz" 7 and `account` "Hesap" 5; the six group
+"NARN hakkında" 13, down to `guide` "Kılavuz" 7 and `account` "Hesap" 5; the six group
 headings run 5–11 ("Terminoloji" is the longest). The budget is 28 characters / 199px, so
 the longest is 20 characters ≈ 135–146px across this class's density range — a margin so wide
 that the mean-advance proxy cannot be wrong enough to matter, which is why this batch did not
@@ -1149,7 +1149,7 @@ copied, not invented.
 | `groups.review` (Review) | İnceleme | copied from `strings:guide.groupReview` |
 | `groups.content` (Terminology) | Terminoloji | copied from `strings:guide.groupContent` |
 | `groups.maintenance` (Maintenance) | Bakım | copied from `strings:guide.groupMaintenance` |
-| `groups.page` (Page) | Sayfa | **batch 4's own** — no guide twin; the workspace pages group (Ayarlar, Değişiklik günlüğü, Yasal bilgiler, Narn hakkında) |
+| `groups.page` (Page) | Sayfa | **batch 4's own** — no guide twin; the workspace pages group (Ayarlar, Değişiklik günlüğü, Yasal bilgiler, NARN hakkında) |
 
 **The nesting the runbook warns about is clean in this locale, and it is worth stating why
 rather than only that.** `Sidebar.tsx:773` paints each heading directly over its own tab
