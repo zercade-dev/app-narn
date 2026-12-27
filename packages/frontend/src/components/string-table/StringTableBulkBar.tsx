@@ -33,10 +33,6 @@ import { BELOW_TIER_OPTIONS, belowTierLabel } from './string-table-helpers.js';
 
 type BulkOpMode = 'menu' | 'add-category' | 'remove-category';
 
-/** Threshold options for the "Retranslate below tier N" select — mirrors the
- * "Served below tier N" filter's off/2/3/4 idiom (a tier-1 floor matches
- * nothing; 1 is the lowest tier). */
-
 interface StringTableBulkBarProps {
   /**
    * Every action in the "Bulk Operation" popover (approve/ignore/
