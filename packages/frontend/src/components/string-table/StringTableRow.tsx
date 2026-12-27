@@ -18,6 +18,7 @@ import { useStringStore } from '../../stores/string-store.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { StringTableContextMenu } from './StringTableContextMenu.js';
+import { BEST_FREEWAY_TIER } from './string-table-helpers.js';
 import { AchievementLinkDialog } from './AchievementLinkDialog.js';
 
 export type CellSelection =
@@ -39,6 +40,8 @@ interface StringTableRowProps {
   /** The languages whose cell shows a circle, separated by commas. */
   translatingLanguages?: string;
   glossarySummaries?: GlossarySummary[];
+  /** Only while the table is filtered by tier: otherwise the tier is a number without a meaning. */
+  showFreewayTier?: boolean;
 }
 
 function getCellColorClass(empty: boolean | undefined, isSticky: boolean): string {
@@ -65,7 +68,7 @@ interface CellProps {
   isTranslating?: boolean;
   /** True when the translation was auto-applied from the translation memory. */
   isTmHit?: boolean;
-  /** Quality tier (1-4) of the Freeway model that served this translation; absent for non-Freeway records. */
+  /** Quality tier (1-4, 4 is the best) of the free model behind this translation, when it is to be shown. */
   freewayTier?: number;
   /**
    * When true, the cell uses `width` as a flex basis/min and grows to claim the
@@ -123,6 +126,8 @@ export const Cell = memo(function Cell({
         'relative py-1 px-3 text-sm leading-relaxed overflow-hidden text-ellipsis whitespace-nowrap shrink-0 select-none text-left',
         'focus:outline-none focus-visible:ring-1 focus-visible:ring-ring',
         getCellColorClass(empty, !!sticky),
+        // The tier badge sits in the top-left corner: keep the first letters clear of it.
+        typeof freewayTier === 'number' && !empty && 'pl-8',
         sticky && 'self-stretch',
         selected && 'ring-1 ring-ring ring-inset',
         translationStatus === 'reviewed' && !empty && 'border-l-2 border-status-pass/60',
@@ -162,13 +167,13 @@ export const Cell = memo(function Cell({
             <Badge
               variant="secondary"
               className="h-3.5 px-1 text-[9px] font-bold pointer-events-none"
-              aria-label={t('row.freewayTier', { tier: freewayTier })}
+              aria-label={t('row.freewayTier', { tier: freewayTier, best: BEST_FREEWAY_TIER })}
             >
-              {freewayTier}
+              {`${freewayTier}/${BEST_FREEWAY_TIER}`}
             </Badge>
           </TooltipTrigger>
           <TooltipContent side="top" className="text-xs">
-            {t('row.freewayTier', { tier: freewayTier })}
+            {t('row.freewayTier', { tier: freewayTier, best: BEST_FREEWAY_TIER })}
           </TooltipContent>
         </Tooltip>
       )}
@@ -294,6 +299,7 @@ export const StringTableRow = memo(function StringTableRow({
   onToggleSelect,
   translatingLanguages = '',
   glossarySummaries = [],
+  showFreewayTier = false,
 }: StringTableRowProps) {
   const isSourceSelected = selection?.entryId === entry.id && selection.column === 'source';
   const { t, i18n } = useTranslation('strings');
@@ -673,7 +679,7 @@ export const StringTableRow = memo(function StringTableRow({
               }
               isTranslating={translatingLanguages.split(',').includes(lang)}
               isTmHit={rec?.moduleId === TM_MODULE_ID}
-              freewayTier={rec?.freewayTier}
+              freewayTier={showFreewayTier ? rec?.freewayTier : undefined}
               grow
             />
           );

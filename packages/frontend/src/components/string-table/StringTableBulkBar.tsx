@@ -29,13 +29,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { BELOW_TIER_OPTIONS, belowTierLabel } from './string-table-helpers.js';
 
 type BulkOpMode = 'menu' | 'add-category' | 'remove-category';
 
 /** Threshold options for the "Retranslate below tier N" select — mirrors the
  * "Served below tier N" filter's off/2/3/4 idiom (a tier-1 floor matches
  * nothing; 1 is the lowest tier). */
-const RETRANSLATE_BELOW_TIER_OPTIONS = [2, 3, 4] as const;
 
 interface StringTableBulkBarProps {
   /**
@@ -457,13 +457,15 @@ export function StringTableBulkBar({
               >
                 <SelectTrigger
                   size="sm"
-                  className="w-16 h-7 text-xs"
+                  className="min-w-16 h-7 text-xs"
                   data-testid="bulk-retranslate-tier-select"
                 >
                   {/* base-ui shows the raw value without a render-function. */}
                   <SelectValue>
                     {(value: string | null) =>
-                      value === 'off' || value === null ? t('filters.freewayTierBelowOff') : value
+                      value === 'off' || value === null
+                        ? t('filters.freewayTierBelowOff')
+                        : belowTierLabel(Number(value), t)
                     }
                   </SelectValue>
                 </SelectTrigger>
@@ -475,14 +477,14 @@ export function StringTableBulkBar({
                   >
                     {t('filters.freewayTierBelowOff')}
                   </SelectItem>
-                  {RETRANSLATE_BELOW_TIER_OPTIONS.map((n) => (
+                  {BELOW_TIER_OPTIONS.map((n) => (
                     <SelectItem
                       key={n}
                       value={String(n)}
                       className="text-xs"
                       data-testid={`bulk-retranslate-tier-${n}`}
                     >
-                      {n}
+                      {belowTierLabel(n, t)}
                     </SelectItem>
                   ))}
                 </SelectContent>

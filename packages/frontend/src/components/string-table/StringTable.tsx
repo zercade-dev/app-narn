@@ -922,6 +922,7 @@ export function StringTable() {
         translatingCells={translatingCells}
         fillingRuns={fillingRuns}
         glossarySummaries={glossarySummaries}
+        showFreewayTier={filters.freewayTierBelow !== null}
       />
 
       {/* Bulk action bar. Kept while its run is going: the rows it fills can all
