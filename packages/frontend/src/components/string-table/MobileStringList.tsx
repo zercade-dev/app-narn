@@ -32,8 +32,17 @@ export function MobileStringList() {
   const storedFilters = useStringStore((s) => s.filters);
   const filters = useEffectiveFilters(storedFilters);
   const setFilter = useStringStore((s) => s.setFilter);
-  const loading = useStringStore((s) => s.loading);
+  // Only the first load of a project shows the placeholder; a reload keeps the
+  // cards on screen, and a failed first load falls through.
+  const awaitingFirstLoad = useStringStore(
+    (s) => activeProjectId !== null && s.loadedProjectId !== activeProjectId && !s.error,
+  );
   const [page, setPage] = useState(1);
+  const [pagedProjectId, setPagedProjectId] = useState(activeProjectId);
+  if (pagedProjectId !== activeProjectId) {
+    setPagedProjectId(activeProjectId);
+    setPage(1);
+  }
 
   useEffect(() => {
     if (activeProjectId) fetchEntries(activeProjectId);
@@ -71,7 +80,7 @@ export function MobileStringList() {
         {t('mobile.untranslatedOnly')}
       </label>
 
-      {loading ? (
+      {awaitingFirstLoad ? (
         <Skeleton className="h-24 w-full" />
       ) : (
         pageEntries.map((entry) => (
@@ -103,7 +112,7 @@ export function MobileStringList() {
           variant="outline"
           size="sm"
           disabled={safePage <= 1}
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          onClick={() => setPage(Math.max(1, safePage - 1))}
           data-testid="mobile-string-prev"
         >
           ‹
@@ -115,7 +124,7 @@ export function MobileStringList() {
           variant="outline"
           size="sm"
           disabled={safePage >= totalPages}
-          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          onClick={() => setPage(Math.min(totalPages, safePage + 1))}
           data-testid="mobile-string-next"
         >
           ›

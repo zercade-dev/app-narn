@@ -141,6 +141,16 @@ export type {
   LQACheckConfig,
   ProjectLQAConfig,
 } from './types/lqa.js';
+export {
+  LLM_JUDGE_CHECK_ID,
+  activeIssues,
+  carryIgnored,
+  checkableWarnings,
+  ignoredIssues,
+  isBlockingIssue,
+  isOptionalVersion,
+  openIssues,
+} from './lqa-issues.js';
 export type { Glossary, GlossaryTerm, GlossarySummary } from './types/glossary.js';
 export type {
   RoutingRule,
@@ -240,6 +250,8 @@ export type {
   JudgeIssueType,
   JudgeChecks,
   JudgeVerdict,
+  JudgeWarning,
+  JudgeWarningAnswer,
 } from './types/judge.js';
 export {
   JUDGE_SYSTEM_PROMPT,
@@ -449,35 +461,6 @@ export {
 } from './ai-sdk-provider/prompt-builder.js';
 
 export type {
-  AiTask,
-  ModelConfidenceProfile,
-  ConfidenceTier,
-  ConfidenceReason,
-  ConfidenceReasonCode,
-  ConfidenceResult,
-  ModelConfidenceContext,
-} from './model-confidence/types.js';
-export {
-  MODEL_CONFIDENCE_PROFILES,
-  MODEL_CONFIDENCE_SCHEMA_VERSION,
-  MODEL_CONFIDENCE_GENERATED_AT,
-  findConfidenceProfile,
-} from './model-confidence/profiles.js';
-export {
-  scoreModelConfidence,
-  PROMPT_OVERHEAD_TOKENS,
-  BATCH_FALLOFF_EXPONENT,
-} from './model-confidence/score.js';
-export type { ScoreModelConfidenceInput } from './model-confidence/score.js';
-
-export {
-  RECOMMENDED_MODELS,
-  isRecommendedModel,
-  recommendedModelsFor,
-} from './recommended-models.js';
-export type { RecommendedProvider } from './recommended-models.js';
-
-export type {
   FreewayWindowKind,
   FreeTierLimit,
   FreeTierModel,
@@ -490,6 +473,18 @@ export {
   freeTierModel,
   hasSharedPool,
 } from './freeway/free-tier-snapshot.js';
+export type {
+  QualityCell,
+  QualityModelRecord,
+  QualitySnapshot,
+  ModelQualityLanguage,
+  ModelQuality,
+} from './freeway/model-quality-snapshot.js';
+export {
+  getModelQualitySnapshot,
+  qualityFor,
+  getModelQuality,
+} from './freeway/model-quality-snapshot.js';
 export { windowStart, nextReset } from './freeway/windows.js';
 
 export type { PoolableEntry, LogPoolOptions, LogPoolDropCounts } from './logging/entry-pools.js';

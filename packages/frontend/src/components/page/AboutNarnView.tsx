@@ -8,7 +8,7 @@ import { AboutVersion } from '../guide/AboutVersion.js';
 import { Button } from '@/components/ui/button';
 
 /**
- * About Narn page (sidebar Page group). Was previously nested inside the
+ * About NARN page (sidebar Page group). Was previously nested inside the
  * Guide sidebar as the "About" group's `about-narn` topic; pulled out into its
  * own top-level entry. Reuses the guide markdown-loading pattern for its
  * content and renders the running build version as a footer (moved out of

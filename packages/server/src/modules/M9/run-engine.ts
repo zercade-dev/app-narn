@@ -135,6 +135,8 @@ export function sanitizeLLMText(text: string, maxLen?: number): string {
 export interface BatchDispatchContext<TItem, TRecord> {
   runId: string;
   projectId: string;
+  /** The project as it was loaded for this run. */
+  project: Project;
   module: TranslationModule;
   moduleId: string;
   entriesById: Map<string, StringEntry>;
@@ -921,6 +923,7 @@ export abstract class BackgroundRunEngine<TRecord> {
     opts.dispatch({
       runId,
       projectId,
+      project,
       module,
       moduleId,
       entriesById,

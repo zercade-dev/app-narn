@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { languageLabel } from '@/lib/language-name';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import {
   LANGUAGE_REGISTRY,
+  LANG_NAMES,
   PSEUDO_LANGUAGE_CODE,
   buildKnownHeadersSet,
   parseGameCSV,
@@ -79,6 +81,9 @@ type OrphanBreakdown = 'loading' | OrphanReviewCounts | null;
 
 /** A dry run's counts for one import mode, or its in-flight marker. */
 type ImportPreview = 'loading' | { orphans: number; changed: number; formulaGuardCells: number };
+
+/** The title of a language's column in a CSV file, for notices about the file: always in English. */
+const csvColumnName = (code: string): string => LANG_NAMES[code] ?? code;
 
 /**
  * Data tab — how strings get in and out of the project: source/target
@@ -536,16 +541,15 @@ export function DataTab() {
                   data-tour="source-language-select"
                 >
                   <SelectValue>
-                    {(v: string | null) => {
-                      const lang = LANGUAGE_REGISTRY.find((l) => l.code === v);
-                      return lang ? `${lang.name} (${lang.code})` : v;
-                    }}
+                    {(v: string | null) =>
+                      v && v in LANG_NAMES ? `${languageLabel(v)} (${v})` : v
+                    }
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {LANGUAGE_REGISTRY.map((lang) => (
                     <SelectItem key={lang.code} value={lang.code}>
-                      {lang.name} ({lang.code})
+                      {languageLabel(lang.code)} ({lang.code})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -585,7 +589,7 @@ export function DataTab() {
                           handleLanguageToggle(lang.code, checked === true)
                         }
                       />
-                      <span className="min-w-0 flex-1 truncate">{lang.name}</span>
+                      <span className="min-w-0 flex-1 truncate">{languageLabel(lang.code)}</span>
                       <LangCodeChip code={lang.code} />
                     </label>
                     {lang.code === PSEUDO_LANGUAGE_CODE && <PseudoTestHelp />}
@@ -729,9 +733,7 @@ export function DataTab() {
                     <div className="mt-2 text-xs" data-testid="import-activated-languages">
                       {t('activatedLanguages', {
                         languages: (diffNotice.activatedLanguages ?? [])
-                          .map(
-                            (code) => LANGUAGE_REGISTRY.find((l) => l.code === code)?.name ?? code,
-                          )
+                          .map(languageLabel)
                           .join(', '),
                       })}
                     </div>
@@ -753,9 +755,7 @@ export function DataTab() {
                     >
                       {t('rawNewlineLanguagesNotice', {
                         languages: (diffNotice.rawNewlineLanguages ?? [])
-                          .map(
-                            (code) => LANGUAGE_REGISTRY.find((l) => l.code === code)?.name ?? code,
-                          )
+                          .map(csvColumnName)
                           .join(', '),
                       })}
                     </div>
@@ -796,24 +796,21 @@ export function DataTab() {
                   </div>
                   <p className="text-xs text-muted-foreground mb-1.5">{t('exportLanguagesHint')}</p>
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-4 gap-y-2">
-                    {exportableLanguages.map((code) => {
-                      const lang = LANGUAGE_REGISTRY.find((l) => l.code === code);
-                      return (
-                        <label key={code} className="flex items-center gap-2 text-sm">
-                          <Checkbox
-                            checked={selectedExportLanguages.includes(code)}
-                            onCheckedChange={(checked) => {
-                              const base = exportLanguages ?? exportableLanguages;
-                              setExportLanguages(
-                                checked === true ? [...base, code] : base.filter((c) => c !== code),
-                              );
-                            }}
-                          />
-                          <span className="min-w-0 flex-1 truncate">{lang?.name ?? code}</span>
-                          <LangCodeChip code={code} />
-                        </label>
-                      );
-                    })}
+                    {exportableLanguages.map((code) => (
+                      <label key={code} className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                          checked={selectedExportLanguages.includes(code)}
+                          onCheckedChange={(checked) => {
+                            const base = exportLanguages ?? exportableLanguages;
+                            setExportLanguages(
+                              checked === true ? [...base, code] : base.filter((c) => c !== code),
+                            );
+                          }}
+                        />
+                        <span className="min-w-0 flex-1 truncate">{languageLabel(code)}</span>
+                        <LangCodeChip code={code} />
+                      </label>
+                    ))}
                   </div>
                 </div>
               )}
@@ -909,9 +906,7 @@ export function DataTab() {
                     <SelectTrigger data-testid="pseudo-export-as-select" className="max-w-xs">
                       <SelectValue>
                         {(v: string | null) =>
-                          !v || v === 'none'
-                            ? t('pseudoExportNone')
-                            : (LANGUAGE_REGISTRY.find((l) => l.code === v)?.name ?? v)
+                          !v || v === 'none' ? t('pseudoExportNone') : languageLabel(v)
                         }
                       </SelectValue>
                     </SelectTrigger>
@@ -922,14 +917,11 @@ export function DataTab() {
                           (code) =>
                             code !== activeProject.sourceLanguage && code !== PSEUDO_LANGUAGE_CODE,
                         )
-                        .map((code) => {
-                          const lang = LANGUAGE_REGISTRY.find((l) => l.code === code);
-                          return (
-                            <SelectItem key={code} value={code}>
-                              {lang?.name ?? code}
-                            </SelectItem>
-                          );
-                        })}
+                        .map((code) => (
+                          <SelectItem key={code} value={code}>
+                            {languageLabel(code)}
+                          </SelectItem>
+                        ))}
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-muted-foreground mt-1">{t('pseudoExportHint')}</p>
@@ -1034,13 +1026,21 @@ export function DataTab() {
                   )}
                   {currentPreview === 'loading' && <p>{t('fullReplacePreviewLoading')}</p>}
                   {currentPreview && currentPreview !== 'loading' && (
-                    <p data-testid="client-import-preview-counts">
-                      {t(
-                        importMode === 'add-only'
-                          ? 'clientImportPreviewCountsAddOnly'
-                          : 'clientImportPreviewCounts',
-                        { changed: currentPreview.changed, orphans: currentPreview.orphans },
-                      )}
+                    // Plain text; only the counts keep the warning colour.
+                    <p className="text-foreground" data-testid="client-import-preview-counts">
+                      <Trans
+                        t={t}
+                        i18nKey={
+                          importMode === 'add-only'
+                            ? 'clientImportPreviewCountsAddOnly'
+                            : 'clientImportPreviewCounts'
+                        }
+                        values={{
+                          changed: currentPreview.changed,
+                          orphans: currentPreview.orphans,
+                        }}
+                        components={{ n: <span className="text-status-warn" /> }}
+                      />
                     </p>
                   )}
                 </div>
@@ -1081,11 +1081,7 @@ export function DataTab() {
               {/* The list stays one click away for whoever fixes the file. */}
               <details className="mt-1 text-muted-foreground">
                 <summary className="cursor-pointer text-xs">{t('rawNewlineShowLanguages')}</summary>
-                <p className="mt-1 text-xs">
-                  {rawNewlineLanguages
-                    .map((code) => LANGUAGE_REGISTRY.find((l) => l.code === code)?.name ?? code)
-                    .join(', ')}
-                </p>
+                <p className="mt-1 text-xs">{rawNewlineLanguages.map(csvColumnName).join(', ')}</p>
               </details>
             </div>
           )}

@@ -563,7 +563,15 @@ export function TourOverlay({
         />
       )}
       {anchor ? (
-        <Popover.Root open>
+        // The callout never closes itself. Cancelling an Escape close keeps the
+        // popover from marking the key handled (it would call preventDefault),
+        // so the tour's own Escape handler above still decides what it means.
+        <Popover.Root
+          open
+          onOpenChange={(_open, details) => {
+            if (details.reason === 'escape-key') details.cancel();
+          }}
+        >
           <Popover.Portal>
             <Popover.Positioner
               anchor={anchor}

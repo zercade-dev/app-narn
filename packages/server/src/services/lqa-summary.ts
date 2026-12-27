@@ -15,6 +15,7 @@
  * — there is no file to stat — so the cache was removed.)
  */
 import type { StringEntry } from '@zercade-dev/narn-shared';
+import { activeIssues } from '@zercade-dev/narn-shared';
 import type { ProjectStore, StringStore } from '../storage/types.js';
 import { getProjectStore, getStringStore } from '../storage/registry.js';
 
@@ -25,7 +26,7 @@ export interface LqaGroupSummary {
   failed: number;
   /** passed / total, in [0, 1]. 0 when the group is empty. */
   passRate: number;
-  /** Issue counts keyed by the opaque `issue.type` string. */
+  /** Counts of open issues keyed by the opaque `issue.type` string; ignored warnings are left out. */
   issues: Record<string, number>;
 }
 
@@ -87,7 +88,7 @@ export function computeLqaSummary(entries: StringEntry[]): LqaSummary {
         if (failed) g.failed++;
         else g.passed++;
       }
-      for (const issue of result.issues ?? []) {
+      for (const issue of activeIssues(result.issues)) {
         // Skip overflow issues the user explicitly suppressed for this entry.
         if (entry.ignoreOverflow && issue.type === 'overflow') continue;
         for (const g of groups) {

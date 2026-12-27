@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Anomalie più comuni",
-    "description": "Conteggi per tipo di anomalia in tutte le lingue."
+    "description": "Conteggi per tipo di anomalia in tutte le lingue.",
+    "none": "Nessuna anomalia aperta."
   },
   "other": "Altro",
   "columns": {
@@ -23,7 +24,9 @@
     "tierMid": "Tasso di superamento medio (70–89%)",
     "tierLow": "Tasso di superamento basso (< 70%)",
     "passed": "Superati",
-    "failed": "Non superati"
+    "failed": "Non superati",
+    "less": "meno",
+    "more": "più"
   },
   "checkLabels": {
     "tag-equality": "Uguaglianza dei tag",
@@ -58,7 +61,43 @@
     "placeholder-order": "Ordine dei segnaposto",
     "printf-escape-mismatch": "Escape di percentuale non corrispondente",
     "end-punctuation-mismatch": "Punteggiatura finale non corrispondente",
-    "mask-mismatch": "Maschere non corrispondenti"
+    "mask-mismatch": "Maschere non corrispondenti",
+    "large-rewrite": "Riscrittura estesa"
+  },
+  "checkDetails": {
+    "times": " (×{{times}})",
+    "tagMismatch": "i tag della traduzione non corrispondono a quelli dell'origine",
+    "tooLong": "la traduzione ha {{chars}} caratteri / {{bytes}} byte UTF-8; il massimo per la lingua “{{language}}” è di {{maxChars}} caratteri e {{maxBytes}} byte",
+    "achievementName": "la traduzione del nome dell'obiettivo ha {{bytes}} byte UTF-8; il massimo è di {{maxBytes}} byte",
+    "achievementDescription": "la traduzione della descrizione dell'obiettivo ha {{bytes}} byte UTF-8; il massimo è di {{maxBytes}} byte",
+    "overflow": "il rapporto di lunghezza della traduzione ({{ratio}}) supera il limite ({{limit}})",
+    "numberMissing": "il numero “{{value}}” dell'origine manca nella traduzione",
+    "numberAdded": "il numero “{{value}}” compare nella traduzione ma non nell'origine",
+    "whitespaceLeading": "gli spazi iniziali non corrispondono a quelli dell'origine",
+    "whitespaceTrailing": "gli spazi finali non corrispondono a quelli dell'origine",
+    "lineBreakEscapes": "il numero di sequenze \\n non corrisponde: origine {{source}}, traduzione {{translation}}",
+    "lineBreaks": "il numero di interruzioni di riga non corrisponde: origine {{source}}, traduzione {{translation}}",
+    "placeholderMissing": "il segnaposto “{{token}}” dell'origine manca nella traduzione",
+    "placeholderExtra": "il segnaposto “{{token}}” compare nella traduzione ma non nell'origine",
+    "placeholderOrder": "i segnaposto printf sono in un ordine diverso: origine {{source}}, traduzione {{translation}}",
+    "percentEscapes": "il numero di escape %% non corrisponde: origine {{source}}, traduzione {{translation}}",
+    "endPunctuation": "la punteggiatura finale non corrisponde: l'origine termina con “{{source}}”, la traduzione con “{{translation}}”",
+    "endPunctuationMissing": "la punteggiatura finale non corrisponde: l'origine termina con “{{source}}”, la traduzione senza segno",
+    "endPunctuationAdded": "la punteggiatura finale non corrisponde: l'origine termina senza segno, la traduzione con “{{translation}}”",
+    "doubleSpacing": "la traduzione contiene spazi ripetuti che non sono nell'origine",
+    "doubleWords": "la parola “{{word}}” è ripetuta nella traduzione",
+    "untranslated": "la traduzione è identica al testo di origine",
+    "glossaryTermMissing": "il termine del glossario “{{term}}” dovrebbe comparire come “{{expected}}” nella traduzione",
+    "forbiddenTerm": "la traduzione contiene il termine vietato “{{term}}”",
+    "regexConfigError": "l'asserzione regex /{{pattern}}/ non è valida, è troppo lunga o ha superato il tempo limite",
+    "regexMustMatch": "la traduzione non corrisponde a /{{pattern}}/",
+    "regexMustNotMatch": "la traduzione non deve corrispondere a /{{pattern}}/",
+    "htmlEntity": "la traduzione contiene l'entità HTML {{entity}}, che non è nell'origine",
+    "maskMissing": "{{token}} mancante",
+    "maskUnknown": "{{token}} sconosciuto",
+    "maskDuplicate": "{{token}} duplicato",
+    "maskPairMoved": "la coppia di tag {{token}} racchiude segnaposto diversi da quelli dell'origine",
+    "maskPairEmptied": "la coppia di tag {{token}} ha perso il suo testo"
   },
   "byLanguage": {
     "title": "Tasso di superamento per lingua",

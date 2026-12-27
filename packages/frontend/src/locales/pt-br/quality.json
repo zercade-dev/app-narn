@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Problemas mais comuns",
-    "description": "Contagem por tipo de problema em todos os idiomas."
+    "description": "Contagem por tipo de problema em todos os idiomas.",
+    "none": "Nenhum problema em aberto."
   },
   "other": "Outros",
   "columns": {
@@ -23,7 +24,9 @@
     "tierMid": "Taxa de aprovação média (70–89%)",
     "tierLow": "Taxa de aprovação baixa (< 70%)",
     "passed": "Aprovadas",
-    "failed": "Reprovadas"
+    "failed": "Reprovadas",
+    "less": "menos",
+    "more": "mais"
   },
   "checkLabels": {
     "tag-equality": "Igualdade de tags",
@@ -58,7 +61,43 @@
     "placeholder-order": "Ordem dos placeholders",
     "printf-escape-mismatch": "Escape de porcentagem divergente",
     "end-punctuation-mismatch": "Pontuação final divergente",
-    "mask-mismatch": "Máscaras divergentes"
+    "mask-mismatch": "Máscaras divergentes",
+    "large-rewrite": "Reescrita extensa"
+  },
+  "checkDetails": {
+    "times": " (×{{times}})",
+    "tagMismatch": "as tags da tradução não coincidem com as da origem",
+    "tooLong": "a tradução tem {{chars}} caracteres / {{bytes}} bytes UTF-8; o máximo para {{language}} é de {{maxChars}} caracteres e {{maxBytes}} bytes",
+    "achievementName": "a tradução do nome da conquista tem {{bytes}} bytes UTF-8; o máximo é de {{maxBytes}} bytes",
+    "achievementDescription": "a tradução da descrição da conquista tem {{bytes}} bytes UTF-8; o máximo é de {{maxBytes}} bytes",
+    "overflow": "a proporção de comprimento da tradução ({{ratio}}) ultrapassa o limite ({{limit}})",
+    "numberMissing": "o número “{{value}}” da origem está ausente na tradução",
+    "numberAdded": "o número “{{value}}” aparece na tradução, mas não na origem",
+    "whitespaceLeading": "o espaço em branco no início difere da origem",
+    "whitespaceTrailing": "o espaço em branco no fim difere da origem",
+    "lineBreakEscapes": "o número de escapes \\n não coincide: origem {{source}}, tradução {{translation}}",
+    "lineBreaks": "o número de quebras de linha não coincide: origem {{source}}, tradução {{translation}}",
+    "placeholderMissing": "o placeholder “{{token}}” da origem está ausente na tradução",
+    "placeholderExtra": "o placeholder “{{token}}” aparece na tradução, mas não na origem",
+    "placeholderOrder": "os placeholders printf estão em outra ordem: origem {{source}}, tradução {{translation}}",
+    "percentEscapes": "o número de escapes %% não coincide: origem {{source}}, tradução {{translation}}",
+    "endPunctuation": "a pontuação final difere: a origem termina com “{{source}}” e a tradução, com “{{translation}}”",
+    "endPunctuationMissing": "a pontuação final difere: a origem termina com “{{source}}” e a tradução, sem pontuação",
+    "endPunctuationAdded": "a pontuação final difere: a origem termina sem pontuação e a tradução, com “{{translation}}”",
+    "doubleSpacing": "a tradução tem espaços repetidos que não estão na origem",
+    "doubleWords": "a palavra “{{word}}” está repetida na tradução",
+    "untranslated": "a tradução é idêntica ao texto de origem",
+    "glossaryTermMissing": "o termo de glossário “{{term}}” deveria aparecer como “{{expected}}” na tradução",
+    "forbiddenTerm": "a tradução contém o termo proibido “{{term}}”",
+    "regexConfigError": "a asserção de regex /{{pattern}}/ é inválida, é longa demais ou excedeu o tempo limite",
+    "regexMustMatch": "a tradução não corresponde a /{{pattern}}/",
+    "regexMustNotMatch": "a tradução não deve corresponder a /{{pattern}}/",
+    "htmlEntity": "a tradução contém a entidade HTML {{entity}}, que não está na origem",
+    "maskMissing": "{{token}} ausente",
+    "maskUnknown": "{{token}} desconhecido",
+    "maskDuplicate": "{{token}} duplicado",
+    "maskPairMoved": "o par de tags {{token}} envolve placeholders diferentes dos da origem",
+    "maskPairEmptied": "o par de tags {{token}} perdeu o texto"
   },
   "byLanguage": {
     "title": "Taxa de aprovação por idioma",

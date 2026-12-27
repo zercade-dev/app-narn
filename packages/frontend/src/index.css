@@ -900,6 +900,18 @@
   }
 }
 
+/* A color from a game's text, made for a dark background. The light themes show
+   the same hue darker: with 0.47 every opaque color reaches a contrast of 4.5 to
+   1 on all their backgrounds, also in the marked rows of Compare. */
+.tag-color {
+  color: var(--tag-color);
+}
+@supports (color: oklch(from red l c h)) {
+  .tag-color:not(.dark *) {
+    color: oklch(from var(--tag-color) min(l, 0.47) c h);
+  }
+}
+
 /* Restart-banner marquee: a two-copy track translated from 0 to -50% drifts the
    text right→left and loops seamlessly. ALWAYS animates (even when the text fits).
    The second copy is a CSS ::after pseudo-element (fed by data-marquee) so the DOM

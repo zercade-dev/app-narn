@@ -59,7 +59,6 @@ import { Textarea } from '../ui/textarea';
 import { ModuleSelect, type ModuleSelectOption } from '../ui/module-select';
 import { AdvancedToggle } from '../common/AdvancedToggle.js';
 import { ModuleModelSelector } from '../config/ModuleModelSelector.js';
-import { useConfidenceContext } from '../../hooks/use-confidence-context.js';
 import { ModuleReasoningEffortSelect } from '../config/ModuleReasoningEffortSelect.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import {
@@ -164,7 +163,6 @@ export function GenerateGlossaryDialog({
   // visibility is gated; the values it wraps are never reset by hiding it (see
   // the open-reset block below).
   const [advanced, setAdvanced] = useState(false);
-  const confidenceContext = useConfidenceContext('glossary-gen', reasoningEffort);
   const [genContext, setGenContext] = useState<GenerationContextValue>({
     contextFields: [],
     contextLanguages: [],
@@ -745,7 +743,8 @@ export function GenerateGlossaryDialog({
               moduleId={effectiveModuleId}
               value={model}
               onValueChange={setModel}
-              confidenceContext={confidenceContext}
+              projectId={projectId}
+              promptTask="glossary-gen"
             />
             <ModuleReasoningEffortSelect
               moduleId={effectiveModuleId}

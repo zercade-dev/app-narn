@@ -98,48 +98,69 @@ const reorderSchema = z.object({
   runIds: z.array(z.string()).min(1),
 });
 
+/** What both ways to start an AI review accept: optional per-run settings. */
+const judgeFields = {
+  moduleId: z.string().min(1).optional(),
+  model: z.string().min(1).optional(),
+  reasoningEffort: z.string().min(1).optional(),
+  verbose: z.boolean().optional(),
+  // Language the AI writes its findings in (LANGUAGE_REGISTRY code). Affects
+  // only the natural-language output; absent or 'en' = default English.
+  responseLanguage: z.string().min(1).optional(),
+  // Target-language subset picked in the AI-review dialog (JudgeOverride
+  // .languages). validateBody replaces req.body with the parsed result, so a
+  // field absent from this schema is silently stripped — it must be listed
+  // here to reach the engine. Non-empty when present; absent = review every
+  // language the source run covered.
+  languages: z.array(z.string().min(1)).min(1).optional(),
+  // Per-run related-entry grouping override (absent = project/workspace setting).
+  batchGrouping: z.enum(BATCH_GROUPING_DIMENSIONS).optional(),
+  ignoreBatchSizeLimit: z.boolean().optional(),
+  /**
+   * Per-run override of how many items each provider call holds. `0` means
+   * unlimited. Mutually exclusive with `batchGrouping`/`ignoreBatchSizeLimit`.
+   */
+  customBatchSize: z.number().int().min(0).optional(),
+  /**
+   * Opt-in quality checks (typo/grammar/clarity/unsafe on the translated
+   * text; terminology is a no-op, kept for parity with the source-review
+   * checks shape). Absent = every check off (today's default behavior).
+   */
+  checks: z
+    .object({
+      typo: z.boolean().optional(),
+      grammar: z.boolean().optional(),
+      terminology: z.boolean().optional(),
+      clarity: z.boolean().optional(),
+      unsafe: z.boolean().optional(),
+    })
+    .optional(),
+};
+
 /**
  * Optional per-run module/model selection for an AI review. Defaults to `{}`
  * so a body-less POST (legacy callers) still validates and falls back to the
  * project's judge config.
  */
-const judgeSchema = z
+const judgeSchema = z.object(judgeFields).default({});
+
+/**
+ * Body of the project's AI review. It can also be asked to check the warnings
+ * of the automatic checks, and only then be limited to one translation. Only ids
+ * are accepted: texts and warnings always come from the project's stored entries.
+ */
+const projectJudgeSchema = z
   .object({
-    moduleId: z.string().min(1).optional(),
-    model: z.string().min(1).optional(),
-    reasoningEffort: z.string().min(1).optional(),
-    verbose: z.boolean().optional(),
-    // Language the AI writes its findings in (LANGUAGE_REGISTRY code). Affects
-    // only the natural-language output; absent or 'en' = default English.
-    responseLanguage: z.string().min(1).optional(),
-    // Target-language subset picked in the AI-review dialog (JudgeOverride
-    // .languages). validateBody replaces req.body with the parsed result, so a
-    // field absent from this schema is silently stripped — it must be listed
-    // here to reach the engine. Non-empty when present; absent = review every
-    // language the source run covered.
-    languages: z.array(z.string().min(1)).min(1).optional(),
-    // Per-run related-entry grouping override (absent = project/workspace setting).
-    batchGrouping: z.enum(BATCH_GROUPING_DIMENSIONS).optional(),
-    ignoreBatchSizeLimit: z.boolean().optional(),
-    /**
-     * Per-run override of how many items each provider call holds. `0` means
-     * unlimited. Mutually exclusive with `batchGrouping`/`ignoreBatchSizeLimit`.
-     */
-    customBatchSize: z.number().int().min(0).optional(),
-    /**
-     * Opt-in quality checks (typo/grammar/clarity/unsafe on the translated
-     * text; terminology is a no-op, kept for parity with the source-review
-     * checks shape). Absent = every check off (today's default behavior).
-     */
-    checks: z
-      .object({
-        typo: z.boolean().optional(),
-        grammar: z.boolean().optional(),
-        terminology: z.boolean().optional(),
-        clarity: z.boolean().optional(),
-        unsafe: z.boolean().optional(),
-      })
+    ...judgeFields,
+    pairs: z
+      .array(z.object({ entryId: z.string().min(1), targetLanguage: z.string().min(1) }))
+      .length(1)
       .optional(),
+    checkWarnings: z.boolean().optional(),
+  })
+  .refine(({ pairs, checkWarnings }) => !pairs || checkWarnings === true, {
+    path: ['checkWarnings'],
+    message: 'pairs requires checkWarnings',
   })
   .default({});
 
@@ -582,18 +603,20 @@ runsRouter.post(
  * Starts a report-only AI review (LLM-as-judge) of every currently-translated
  * entry in the project — independent of any translation run, so imported
  * translations that never went through M9 TranslationEngine are reviewable.
- * 423 when the vault is locked, 409 when there's nothing to review or no
- * judge-capable module is available.
+ * `pairs` limits it to one translation, `checkWarnings` also asks the AI about
+ * the stored warnings. 423 when the vault is locked, 409 when there's nothing
+ * to review, no warning to check in that one translation or no judge-capable
+ * module is available.
  */
 runsRouter.post(
   '/:projectId/judge',
   requireUnlockedVault,
-  validateBody(judgeSchema),
+  validateBody(projectJudgeSchema),
   asyncHandler(async (req, res) => {
     const { projectId } = req.params;
     await assertProjectAccess(projectId, { type: 'manage' });
     const sessionId = getSessionId(res);
-    const override = req.body as z.infer<typeof judgeSchema>;
+    const override = req.body as z.infer<typeof projectJudgeSchema>;
     // JudgeNotPossibleError (404/409) propagates to the central error handler.
     await enqueueRun(res, async () => {
       const result = await judgeEngine.enqueue(projectId, undefined, sessionId, override);

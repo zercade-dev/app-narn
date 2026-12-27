@@ -1,7 +1,7 @@
 {
   "title": "Einstellungen",
   "appearance": "Darstellung",
-  "appearanceDescription": "Festlegen, wie narn auf diesem Gerät aussieht.",
+  "appearanceDescription": "Festlegen, wie NARN auf diesem Gerät aussieht.",
   "theme": "Theme",
   "mode": "Modus",
   "switchToLight": "Zum hellen Modus wechseln",
@@ -40,7 +40,7 @@
     "iconsLabel": "Symbole"
   },
   "themes": {
-    "default": { "name": "Klassisch", "description": "Der klassische narn-Look." },
+    "default": { "name": "Klassisch", "description": "Der klassische NARN-Look." },
     "pixel": { "name": "Pixel", "description": "Klobige 8-Bit-Konsolen-Vibes." },
     "techno": { "name": "Techno", "description": "Neon-Cyberpunk-Terminal." },
     "minimal": { "name": "Minimal", "description": "Flach, ruhig, monochrom." }

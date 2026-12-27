@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Maximize2 } from 'lucide-react';
 import { Button } from '../ui/button';
-import { DiffLegend, DiffText, LqaIssueList, deriveLqaState } from './review-shared.js';
+import { DiffLegend, DiffText, LqaIssueList } from './review-shared.js';
 import type { ReviewItem } from './review-tab-types.js';
 import { originLabel } from '@/lib/translation-origin';
 
@@ -13,11 +13,15 @@ import { originLabel } from '@/lib/translation-origin';
 export function AllReviewItemRow({
   item,
   onOpenDetails,
-}: Readonly<{ item: ReviewItem; onOpenDetails: () => void }>) {
+  warningCheck,
+}: Readonly<{
+  item: ReviewItem;
+  onOpenDetails: () => void;
+  warningCheck: 'offer' | 'unsaved';
+}>) {
   const { t } = useTranslation('review');
   const { entry, language, record } = item;
   const previousVersion = record.previousVersions?.at(-1);
-  const { issues: lqaIssues, showOverflow, overflowRatio } = deriveLqaState(entry, language);
 
   return (
     <div
@@ -76,12 +80,12 @@ export function AllReviewItemRow({
 
       {/* LQA issues for this language (only when there are any). */}
       <LqaIssueList
-        issues={lqaIssues}
-        showOverflow={showOverflow}
-        overflowRatio={overflowRatio}
+        entry={entry}
+        language={language}
         headingClassName="text-[11px]"
         headingTag="h4"
         testId={`review-all-lqa-${entry.id}`}
+        check={warningCheck}
       />
     </div>
   );

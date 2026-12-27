@@ -147,15 +147,28 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
   // call here would re-parse on each re-render even though only the mount
   // value is ever used to seed state).
   const [initial] = useState(() => loadLocalCache(moduleId));
+  const [stateModuleId, setStateModuleId] = useState(moduleId);
   const [models, setModels] = useState<ModelInfo[]>(initial.models);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const [cachedAt, setCachedAt] = useState<Date | null>(initial.updatedAt);
   const [tick, setTick] = useState(0);
-  const forceRefreshRef = useRef(false);
+  const forceRefreshRef = useRef<string | null>(null);
   // Render-safe mirror of forceRefreshRef: true while a manual refresh is pending.
   const [manualRefreshPending, setManualRefreshPending] = useState(false);
+  // Reset during render, so no committed render can expose another module's
+  // models, errors, or cache timestamp, even before its new request finishes.
+  if (stateModuleId !== moduleId) {
+    const next = loadLocalCache(moduleId);
+    setStateModuleId(moduleId);
+    setModels(next.models);
+    setCachedAt(next.updatedAt);
+    setLoading(false);
+    setError(null);
+    setErrorDetail(null);
+    setManualRefreshPending(false);
+  }
   const vaultUnlocked = useVaultStore((s) => s.unlocked);
   const hasVault = useVaultStore((s) => s.hasVault);
   // Unprefixed binding: errorMessage() resolves its HTTP-status keys with an
@@ -169,7 +182,7 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
 
   useEffect(() => {
     let cancelled = false;
-    const isManualRefresh = forceRefreshRef.current;
+    const isManualRefresh = forceRefreshRef.current === moduleId;
 
     // Disabled (e.g. module not globally enabled, or vault still locked): skip
     // the request entirely and present a clean empty state. This avoids the
@@ -179,7 +192,7 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
     // to await) and only runs when `enabled` flips, so it does not cascade on
     // every render — the dependency array gates re-runs.
     if (!enabled) {
-      forceRefreshRef.current = false;
+      forceRefreshRef.current = null;
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
       setError(null);
@@ -202,7 +215,7 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
     const url = isManualRefresh
       ? `/modules/${moduleId}/models?refresh=true`
       : `/modules/${moduleId}/models`;
-    forceRefreshRef.current = false;
+    forceRefreshRef.current = null;
 
     let fetchPromise = activeFetches[moduleId];
     if (isManualRefresh || !fetchPromise) {
@@ -238,7 +251,7 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
           if (err.status === 401 && isManualRefresh && hasVault && !vaultUnlocked) {
             const retryId = randomId();
             const retry = async () => {
-              forceRefreshRef.current = true;
+              forceRefreshRef.current = moduleId;
               setManualRefreshPending(true);
               setTick((prev) => prev + 1);
             };
@@ -323,7 +336,7 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
   }, [cachedAt]);
 
   const refetch = useCallback(() => {
-    forceRefreshRef.current = true;
+    forceRefreshRef.current = moduleId;
     setManualRefreshPending(true);
     retryCounters[moduleId] = 0; // Reset retry count on manual refresh
     delete lastErrorAt[moduleId];

@@ -43,6 +43,8 @@ interface UnlockResponse {
 }
 
 interface VaultStore extends VaultStatus {
+  /** Increments after every successful credential write, including replacements. */
+  credentialVersion: number;
   loading: boolean;
   error: string | null;
   /** Password-policy requirement messages from a rejected unlock, if any. */
@@ -80,6 +82,7 @@ interface VaultStore extends VaultStatus {
 
 export const useVaultStore = create<VaultStore>()((set, get) => ({
   unlocked: false,
+  credentialVersion: 0,
   hasVault: false,
   keys: [],
   setupRequired: false,
@@ -197,7 +200,7 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
           headers: { 'x-vault-password': password },
           body: JSON.stringify({ updates }),
         });
-        set({ keys: res.keys });
+        set((state) => ({ keys: res.keys, credentialVersion: state.credentialVersion + 1 }));
         return res;
       },
       { loading: true, rethrow: true },

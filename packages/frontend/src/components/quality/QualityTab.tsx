@@ -4,6 +4,7 @@ import { getSourceLabel } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../../hooks/use-api.js';
 import { DEFAULT_STRING_FILTERS, useStringStore } from '../../stores/string-store.js';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { issueName } from '@/lib/lqa';
 import { cn } from '@/lib/utils';
 import {
   formatPercent,
@@ -97,7 +98,7 @@ export function QualityTab({ projectId, onNavigateToStrings }: QualityTabProps) 
     onNavigateToStrings();
   };
 
-  const checkLabel = (type: string) => t(`checkLabels.${type}`, { defaultValue: type });
+  const checkLabel = (type: string) => issueName(type, t);
 
   return (
     <div className="space-y-4">
@@ -200,7 +201,7 @@ export function QualityTab({ projectId, onNavigateToStrings }: QualityTabProps) 
                 if (entries.length === 0) {
                   return (
                     <p className="text-sm text-muted-foreground" data-testid="quality-empty-issues">
-                      {t('empty')}
+                      {summary.totalResults > 0 ? t('mostCommonIssues.none') : t('empty')}
                     </p>
                   );
                 }

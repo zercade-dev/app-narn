@@ -1,7 +1,7 @@
 {
   "title": "การตั้งค่า",
   "appearance": "รูปลักษณ์",
-  "appearanceDescription": "เลือกว่า narn จะมีหน้าตาอย่างไรบนอุปกรณ์นี้",
+  "appearanceDescription": "เลือกว่า NARN จะมีหน้าตาอย่างไรบนอุปกรณ์นี้",
   "theme": "ธีม",
   "mode": "โหมด",
   "switchToLight": "สลับไปโหมดสว่าง",
@@ -40,7 +40,7 @@
     "iconsLabel": "ไอคอน"
   },
   "themes": {
-    "default": { "name": "คลาสสิก", "description": "หน้าตาคลาสสิกของ narn" },
+    "default": { "name": "คลาสสิก", "description": "หน้าตาคลาสสิกของ NARN" },
     "pixel": { "name": "พิกเซล", "description": "อารมณ์เครื่องเกม 8 บิตแบบหนา" },
     "techno": { "name": "เทคโน", "description": "เทอร์มินัลไซเบอร์พังก์นีออน" },
     "minimal": { "name": "มินิมอล", "description": "แบน เรียบ ขาวดำ" }

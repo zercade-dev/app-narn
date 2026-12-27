@@ -22,6 +22,7 @@ import type { ModuleInstance } from '@zercade-dev/narn-shared';
 import { apiRequest, ApiError } from '../../hooks/use-api.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
 import { useVaultStore } from '../../stores/vault-store.js';
+import { useViewStore } from '../../stores/view-store.js';
 import { relativeTime } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
@@ -161,7 +162,8 @@ interface ProviderSummary {
   moduleId: string;
   /** The module/instance id actually serving this provider, when it differs from `moduleId`. */
   dispatchModuleId?: string;
-  keyPresent: boolean;
+  /** Undefined when Freeway is disabled and the server does not report credentials. */
+  keyPresent: boolean | undefined;
   /** True only for the 'module-disabled' reason — a credentialed module the user toggled off. */
   moduleDisabled: boolean;
   /**
@@ -191,13 +193,16 @@ function summarizeProviders(buckets: readonly FreewayStatusBucket[]): ProviderSu
       summary = {
         providerKey: bucket.providerKey,
         moduleId: bucket.moduleId,
-        keyPresent: false,
+        keyPresent: undefined,
         moduleDisabled: false,
       };
       byKey.set(bucket.providerKey, summary);
       order.push(bucket.providerKey);
     }
-    if (bucket.state !== 'uncredentialed') summary.keyPresent = true;
+    if (bucket.disabledReason !== FREEWAY_DISABLED_REASON) {
+      if (bucket.state !== 'uncredentialed') summary.keyPresent = true;
+      else if (summary.keyPresent === undefined) summary.keyPresent = false;
+    }
     if (bucket.state === 'disabled') {
       if (bucket.disabledReason === MODULE_DISABLED_REASON) {
         summary.moduleDisabled = true;
@@ -398,11 +403,23 @@ function BucketRow({
   );
 }
 
-export function FreewayPanel(): React.JSX.Element {
+export function FreewayPanel({
+  refreshTrigger = 0,
+  instanceableProviders = [],
+  onAddInstance,
+  toggleRef,
+}: Readonly<{
+  refreshTrigger?: number;
+  instanceableProviders?: readonly string[];
+  onAddInstance?: (providerId: string, trigger: HTMLButtonElement) => void;
+  toggleRef?: React.Ref<HTMLButtonElement>;
+}> = {}): React.JSX.Element {
   const { t } = useTranslation('config');
   const [open, setOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const vaultUnlocked = useVaultStore((s) => s.unlocked);
+  const credentialVersion = useVaultStore((s) => s.credentialVersion);
+  const openGuide = useViewStore((s) => s.openGuide);
 
   const {
     data: status,
@@ -416,7 +433,7 @@ export function FreewayPanel(): React.JSX.Element {
             generatedAt: res.generatedAt ?? 0,
           }))
         : Promise.resolve(EMPTY_STATUS),
-    [hasOpened],
+    [hasOpened, refreshTrigger, credentialVersion, vaultUnlocked],
     {
       initial: EMPTY_STATUS,
       onError: (err) => toast.error(t('freeway.loadFailed', { message: (err as Error).message })),
@@ -427,8 +444,9 @@ export function FreewayPanel(): React.JSX.Element {
   const statusRows = groupStatusRows(status.buckets);
 
   // Module instances (for the per-provider "which instance serves this"
-  // picker) and the persisted overrides map — both loaded once, alongside the
-  // status fetch above, the first time the panel is opened.
+  // picker) and the persisted overrides map are loaded when the panel opens.
+  // Reload the instances when Config reports a module-list change so a newly
+  // added instance is immediately available in the picker.
   const { data: instances } = useAsyncData<ModuleInstance[]>(
     (signal) =>
       hasOpened
@@ -436,7 +454,7 @@ export function FreewayPanel(): React.JSX.Element {
             signal,
           }).then((res) => res.instances ?? [])
         : Promise.resolve([]),
-    [hasOpened],
+    [hasOpened, refreshTrigger],
     {
       initial: [],
       // Without this, a failure here silently empties the instance list —
@@ -580,7 +598,7 @@ export function FreewayPanel(): React.JSX.Element {
           body: JSON.stringify(body),
         }),
       )
-      .then(() => undefined)
+      .then(() => reload())
       .catch((err) => {
         toast.error(t('freeway.instanceOverrideSaveFailed', { message: (err as Error).message }));
         reloadSettingsAfterWrites();
@@ -636,6 +654,7 @@ export function FreewayPanel(): React.JSX.Element {
       <Card data-testid="freeway-panel">
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
           <CollapsibleTrigger
+            ref={toggleRef}
             className="group flex min-w-0 flex-1 cursor-pointer items-start gap-2 text-left"
             data-testid="freeway-toggle"
             aria-label={t('freeway.toggleAria')}
@@ -779,14 +798,16 @@ export function FreewayPanel(): React.JSX.Element {
                               <span className="text-sm font-medium">
                                 {providerDisplayName(provider.providerKey)}
                               </span>
-                              <Badge
-                                variant={provider.keyPresent ? 'default' : 'outline'}
-                                data-testid={`freeway-key-status-${provider.providerKey}`}
-                              >
-                                {provider.keyPresent
-                                  ? t('freeway.keyPresent')
-                                  : t('freeway.keyMissing')}
-                              </Badge>
+                              {provider.keyPresent !== undefined && (
+                                <Badge
+                                  variant={provider.keyPresent ? 'default' : 'outline'}
+                                  data-testid={`freeway-key-status-${provider.providerKey}`}
+                                >
+                                  {provider.keyPresent
+                                    ? t('freeway.keyPresent')
+                                    : t('freeway.keyMissing')}
+                                </Badge>
+                              )}
                               {provider.dispatchModuleId &&
                                 provider.dispatchModuleId !== `${provider.moduleId}:default` && (
                                   <span
@@ -937,6 +958,54 @@ export function FreewayPanel(): React.JSX.Element {
                                 </Button>
                               )}
                             </div>
+                            {(provider.providerKey === 'google' ||
+                              provider.providerKey === 'groq') && (
+                              <p
+                                className="basis-full text-xs text-muted-foreground"
+                                data-testid={`freeway-paid-key-hint-${provider.providerKey}`}
+                              >
+                                {provider.providerKey === 'google'
+                                  ? t('freeway.paidKeyHintGoogle')
+                                  : t('freeway.paidKeyHintGroq')}{' '}
+                                {onAddInstance &&
+                                instanceableProviders.includes(provider.moduleId) ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="underline underline-offset-2 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                                      aria-label={`${t('instances.addButton')} — ${providerDisplayName(provider.providerKey)}`}
+                                      aria-describedby={
+                                        vaultUnlocked
+                                          ? undefined
+                                          : `freeway-add-locked-${provider.providerKey}`
+                                      }
+                                      disabled={!vaultUnlocked}
+                                      onClick={(event) =>
+                                        onAddInstance(provider.moduleId, event.currentTarget)
+                                      }
+                                    >
+                                      {t('instances.addButton')}
+                                    </button>
+                                    {!vaultUnlocked && (
+                                      <>
+                                        {' '}
+                                        <span id={`freeway-add-locked-${provider.providerKey}`}>
+                                          {t('freeway.unlockVaultFirst')}
+                                        </span>
+                                      </>
+                                    )}
+                                  </>
+                                ) : null}{' '}
+                                <button
+                                  type="button"
+                                  className="underline underline-offset-2 hover:text-foreground"
+                                  aria-label={`${t('freeway.paidKeyLearnMore')} — ${providerDisplayName(provider.providerKey)}`}
+                                  onClick={() => openGuide('usage-freeway')}
+                                >
+                                  {t('freeway.paidKeyLearnMore')}
+                                </button>
+                              </p>
+                            )}
                           </li>
                         );
                       })}

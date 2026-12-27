@@ -192,7 +192,7 @@ export function GlossarySidebar({
             <div
               key={summary.id}
               className={cn(
-                'group flex items-center gap-1 rounded-md px-2 py-1.5 text-sm',
+                'group flex items-start gap-1 rounded-md px-2 py-1.5 text-sm',
                 isSelected ? 'bg-primary/10 text-primary font-medium' : 'hover:bg-accent',
                 summary.enabled === false && 'opacity-60',
               )}
@@ -228,28 +228,29 @@ export function GlossarySidebar({
                 <>
                   <button
                     type="button"
-                    className="flex flex-1 min-w-0 items-center gap-1 text-left cursor-pointer bg-transparent border-0 p-0"
+                    className="flex flex-1 min-w-0 flex-wrap gap-x-1 text-left cursor-pointer bg-transparent border-0 p-0"
                     onClick={selectGlossary}
                     aria-pressed={isSelected}
                   >
-                    <span className="flex-1 truncate" title={summary.name}>
-                      {summary.name}
-                    </span>
-                    {summary.readOnly && (
-                      <span title={t('readOnly')}>
-                        <Lock className="w-3 h-3 text-muted-foreground shrink-0" />
+                    <span className="min-w-0 flex-auto break-words">{summary.name}</span>
+                    {/* On a line of their own when the name leaves no room for them. */}
+                    <span className="ml-auto flex h-5 shrink-0 items-center gap-1">
+                      {summary.readOnly && (
+                        <span title={t('readOnly')}>
+                          <Lock className="w-3 h-3 text-muted-foreground shrink-0" />
+                        </span>
+                      )}
+                      {summary.enabled === false && (
+                        <span
+                          className="shrink-0 rounded border border-border px-1 text-[10px] uppercase tracking-wide text-muted-foreground"
+                          title={t('disabled')}
+                        >
+                          {t('disabled')}
+                        </span>
+                      )}
+                      <span className="ml-auto text-right font-mono text-[11px] text-muted-foreground shrink-0">
+                        {summary.termCount}
                       </span>
-                    )}
-                    {summary.enabled === false && (
-                      <span
-                        className="shrink-0 rounded border border-border px-1 text-[10px] uppercase tracking-wide text-muted-foreground"
-                        title={t('disabled')}
-                      >
-                        {t('disabled')}
-                      </span>
-                    )}
-                    <span className="ml-auto text-right font-mono text-[11px] text-muted-foreground shrink-0">
-                      {summary.termCount}
                     </span>
                   </button>
                   {!summary.readOnly && !isCollaborator && isSelected && (

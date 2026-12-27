@@ -145,7 +145,7 @@ authority for which surfaces are on it.
 | Backup | “Backup” | `strings:tabs`, `strings:guide.topicBackup`, and prose in `config:importSnapshotNote` |
 | Sharing | “Condivisione” | `strings:tabs`, `collab:sharing.pageTitle` |
 | Text Styler | “Stile testo” | `strings:tabs`, `colorText:title`, `sidebar:colorText` |
-| Global Config | “Configurazione globale” | `sidebar:globalConfig`, `config:globalConfigTitle`, and prose in `strings:runs.aiReviewNoModules`, `review:sourceAi.noModules`, `orphans:relink.aiNoModules`, `colorText:assistant.openConfig`, `stage-details:chatOpenConfig` |
+| Global Config | “Configurazione globale” | `sidebar:globalConfig`, `config:globalConfigTitle`, and prose in `review:sourceAi.noModules`, `guide-tour:providerChoice.switchedOff`, `orphans:relink.aiNoModules`, `colorText:assistant.openConfig`, `stage-details:chatOpenConfig` |
 | Translation Memory | “Memoria di traduzione” | `sidebar:translationMemory`, `config:tm.policyTitle`, `config:tm.browserTitle`, `strings:guide.groupTranslationMemory`, `strings:guide.topicTranslationMemory` |
 | Credential Vault | “Cassaforte delle credenziali” | `strings:guide.topicVault`, `vault:statusLabel` |
 

@@ -61,6 +61,12 @@ function countByValue(values: string[]): Map<string, number> {
   return counts;
 }
 
+/**
+ * Closes the sentence of a number issue. Only the sentence tells two issues of
+ * the same number apart, so an ignored one would otherwise hide the next.
+ */
+const howOften = (count: number): string => (count > 1 ? ` (${count} times)` : '');
+
 const LEADING_WS_RE = /^\s*/u;
 const TRAILING_WS_RE = /\s*$/u;
 const leadingWhitespace = (s: string): string => s.match(LEADING_WS_RE)?.[0] ?? '';
@@ -84,18 +90,20 @@ export const numberParityCheck: LQACheck = {
     const source = countByValue([...extractNumbers(sourceRest), ...times]);
     const translated = countByValue([...extractNumbers(translatedRest), ...found]);
     for (const [value, count] of source) {
-      if ((translated.get(value) ?? 0) < count) {
+      const missing = count - (translated.get(value) ?? 0);
+      if (missing > 0) {
         issues.push({
           type: 'number-missing',
-          detail: `number "${value}" from the source is missing in the translation`,
+          detail: `number "${value}" from the source is missing in the translation${howOften(missing)}`,
         });
       }
     }
     for (const [value, count] of translated) {
-      if ((source.get(value) ?? 0) < count) {
+      const added = count - (source.get(value) ?? 0);
+      if (added > 0) {
         issues.push({
           type: 'number-added',
-          detail: `number "${value}" appears in the translation but not in the source`,
+          detail: `number "${value}" appears in the translation but not in the source${howOften(added)}`,
         });
       }
     }

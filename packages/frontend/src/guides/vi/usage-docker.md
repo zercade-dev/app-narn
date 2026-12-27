@@ -48,3 +48,23 @@ Khi đó ứng dụng có thể truy cập tại `http://localhost:8000`.
 **Không** đổi các biến môi trường `HOST` hay `PORT` — những biến đó là nội bộ container (máy chủ gắn vào `0.0.0.0:3001` bên trong container để Docker có thể chuyển tiếp tới nó). Chỉ vế máy chủ của ánh xạ `ports` mới quyết định địa chỉ trên máy của bạn.
 
 Tiền tố `127.0.0.1:` giữ cho ứng dụng chỉ gắn vào loopback, đúng với định hướng chỉ dành cho một người dùng, chỉ chạy cục bộ của ứng dụng. Hãy giữ nguyên tiền tố này trừ khi bạn có lý do cụ thể để mở ứng dụng ra bên ngoài.
+
+## Dùng mô hình AI trên máy tính của bạn
+
+Bên trong Docker, `localhost` là container chứ không phải máy tính của bạn. Để dùng một mô hình chạy trên máy tính của bạn (ví dụ với Ollama), hãy đổi hai thiết lập của mô-đun **Generic AI**:
+
+* Đặt **Base URL** thành `http://host.docker.internal:11434/v1` (LM Studio thường dùng cổng 1234 thay vì 11434).
+* Bật **Allow insecure HTTP**.
+
+Trên **Linux**, cần thêm hai điều nữa:
+
+* Tệp `docker-compose.yml` của bạn có hai dòng này trong dịch vụ `app`, nằm giữa `networks` và `environment`. Nếu bản của bạn cũ hơn, hãy thêm hai dòng này rồi chạy `docker compose up -d`:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* Máy chủ AI của bạn chấp nhận kết nối từ Docker, không chỉ từ `localhost`. Với Ollama, hãy đặt `OLLAMA_HOST=0.0.0.0` trong dịch vụ hệ thống của nó rồi khởi động lại dịch vụ ([Ollama có hướng dẫn cách làm](https://docs.ollama.com/faq)). Với LM Studio, hãy bật **Serve on Local Network**.
+
+Nếu máy tính của bạn đang chạy tường lửa, tường lửa phải cho phép kết nối từ Docker đến cổng của máy chủ AI. Nếu không có tường lửa, các thiết bị khác trong mạng của bạn cũng có thể truy cập máy chủ AI.

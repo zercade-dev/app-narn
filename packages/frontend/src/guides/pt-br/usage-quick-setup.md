@@ -12,11 +12,11 @@ Novo no NARN? O caminho curto abaixo leva você do zero a uma tradução exporta
 4. **Traduza.** Em **Traduções**, selecione todas as entradas e clique em **Traduzir**. O NARN Freeway escolhe modelos gratuitos para você; acompanhe o progresso em **Atividade**.
 5. **Exporte.** Baixe o arquivo traduzido a partir do projeto.
 
-Novos usuários começam no **modo Simples**, que mostra só Configuração, Dados, Traduções e Atividade (mais Guia, Preferências e **Chaves dos provedores**). Alterne entre **Simples** e **Avançado** pela barra superior ou nas Preferências quando quiser.
+Novos usuários começam no **modo Simples**, que mostra só Configuração, Dados, Traduções, Atividade, Revisão da tradução por IA e Backup (mais Guia, Preferências e **Chaves dos provedores**). Alterne entre **Simples** e **Avançado** pela barra superior ou nas Preferências quando quiser.
 
 ## Quando você quiser mais
 
-Estes passos ficam no **modo Avançado** e melhoram a qualidade ou dão um controle mais fino. Os passos marcados *(Optional)* não são necessários para uma primeira tradução — pule-os e volte depois. Na primeira vez que você abrir Roteamento, Glossário, Qualidade, Comparação ou Revisão da tradução por IA no modo Avançado, um tour curto é oferecido; você pode iniciar qualquer tour de novo a partir deste Guia, ou desativar as ofertas nas Preferências.
+Estes passos melhoram a qualidade ou dão um controle mais fino. A maioria fica no **modo Avançado**, mas a revisão das traduções por IA também está no **modo Simples**. Os passos marcados *(Optional)* não são necessários para uma primeira tradução — pule-os e volte depois. Na primeira vez que você abrir Roteamento, Glossário, Qualidade, Comparação ou Revisão da tradução por IA no modo Avançado, um tour curto é oferecido; você pode iniciar qualquer tour de novo a partir deste Guia, ou desativar as ofertas nas Preferências.
 
 ## Adicione mais provedores e credenciais
 

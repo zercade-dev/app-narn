@@ -45,6 +45,10 @@ services:
     networks:
       - egress # outbound to LLM APIs; the host-published loopback port lives here too
       - backend # private app<->postgres link (the internal network defined below)
+    # Lets the app reach an AI server on this computer (Ollama, LM Studio) at
+    # http://host.docker.internal:<port>/v1. Docker Desktop knows this name by itself, Linux needs this line.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     environment:
       HOST: '0.0.0.0' # bind all interfaces INSIDE the container so Docker can forward to it
       PORT: '3001'

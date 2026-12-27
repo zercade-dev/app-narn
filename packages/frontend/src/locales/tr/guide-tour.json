@@ -421,11 +421,6 @@
       "what": "Bir yapay zekâ sağlayıcısı kaynak metninizi okur, yazım hatalarını ve belirsiz ifadeleri gösterir.",
       "why": "Daha iyi bir kaynak metin her dilde daha iyi bir çeviri sağlar."
     },
-    "review-translation-ai": {
-      "title": "Çeviri yapay zekâ incelemesi",
-      "what": "Bir yapay zekâ sağlayıcısı çevirileri kaynağın yanında okur ve puanlar.",
-      "why": "Otomatik denetimlerin kaçırdığı yanlış anlamları ve kötü ifadeleri bulur."
-    },
     "review-manual": {
       "title": "Elle inceleme",
       "what": "İnceleme bekleyen çevirilerin sırası; her birini onaylayın, düzenleyin veya ayırın.",

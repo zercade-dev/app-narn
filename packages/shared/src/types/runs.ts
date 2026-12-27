@@ -1,5 +1,5 @@
 import type { JudgeVerdict } from './judge.js';
-import type { LQAIssue } from './lqa.js';
+import type { LQAIssue, LQAResult } from './lqa.js';
 import type { ProviderUsageBilling, PromptOptions } from './module.js';
 import type { ReasoningEffort } from './models.js';
 import type { BatchGroupingDimension } from './project.js';
@@ -165,6 +165,11 @@ export interface JudgeRunSummary {
   flagged: number;
   /** Mean of per-item scores (0–100); absent until at least one verdict. */
   averageScore?: number;
+  /**
+   * Only on a run that was asked to check warnings: how many of them got a
+   * usable answer, and how many of those are false alarms.
+   */
+  warnings?: { checked: number; falseAlarms: number };
 }
 
 /** Aggregated findings of a source-language AI review run. */
@@ -474,6 +479,12 @@ export interface PendingCorrectionRecord {
   previousText: string;
   /** The restored text this run stored for the pair; the correction applies only while it is still current. */
   writtenText: string;
+  /**
+   * The text the first pass replaced and its check result, kept only when
+   * warnings on it were ignored: they stay ignored if the correction returns
+   * that text.
+   */
+  replaced?: { text: string; lqaResult: LQAResult };
   issues: LQAIssue[];
   moduleId: string;
   modelOverride?: string;

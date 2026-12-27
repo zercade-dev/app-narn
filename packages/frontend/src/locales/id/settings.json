@@ -1,7 +1,7 @@
 {
   "title": "Pengaturan",
   "appearance": "Tampilan",
-  "appearanceDescription": "Pilih tampilan narn di perangkat ini.",
+  "appearanceDescription": "Pilih tampilan NARN di perangkat ini.",
   "theme": "Tema",
   "mode": "Mode",
   "switchToLight": "Beralih ke mode terang",
@@ -40,7 +40,7 @@
     "iconsLabel": "Ikon"
   },
   "themes": {
-    "default": { "name": "Klasik", "description": "Tampilan klasik narn." },
+    "default": { "name": "Klasik", "description": "Tampilan klasik NARN." },
     "pixel": { "name": "Piksel", "description": "Nuansa konsol 8-bit yang kokoh." },
     "techno": { "name": "Tekno", "description": "Terminal cyberpunk neon." },
     "minimal": { "name": "Minimal", "description": "Datar, tenang, monokrom." }

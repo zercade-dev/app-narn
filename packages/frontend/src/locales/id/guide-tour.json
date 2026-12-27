@@ -421,11 +421,6 @@
       "what": "Penyedia AI membaca teks sumber Anda dan menunjukkan salah ketik serta kalimat yang kurang jelas.",
       "why": "Teks sumber yang lebih baik menghasilkan terjemahan yang lebih baik di setiap bahasa."
     },
-    "review-translation-ai": {
-      "title": "Tinjauan AI Terjemahan",
-      "what": "Penyedia AI membaca terjemahan di samping teks sumber dan memberinya nilai.",
-      "why": "Ia menemukan makna yang salah dan kalimat janggal yang terlewat oleh pemeriksaan otomatis."
-    },
     "review-manual": {
       "title": "Tinjauan Manual",
       "what": "Antrean terjemahan yang perlu ditinjau, untuk disetujui, disunting, atau disisihkan satu per satu.",

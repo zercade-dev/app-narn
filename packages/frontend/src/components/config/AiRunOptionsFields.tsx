@@ -6,7 +6,7 @@
  * effort) — this component only renders the three fields. Ids and testids
  * derive from `idPrefix` so existing per-dialog test hooks are preserved.
  */
-import type { ModelConfidenceContext } from '@zercade-dev/narn-shared';
+import type { PickerPromptTask } from '@/hooks/use-model-picker-context';
 import { Label } from '../ui/label';
 import { ModuleSelect, type ModuleSelectOption } from '../ui/module-select';
 import { ModuleModelSelector } from './ModuleModelSelector.js';
@@ -30,8 +30,10 @@ export interface AiRunOptionsFieldsProps {
   modelLabel: string;
   reasoningEffortLabel: string;
   modulePlaceholder?: string;
-  /** Forwarded to the model picker: enables the Confidence column for this run context. */
-  confidenceContext?: ModelConfidenceContext;
+  /** Scope and task forwarded to the model picker. */
+  projectId?: string | null;
+  targetLanguages?: readonly string[];
+  promptTask?: PickerPromptTask;
   /**
    * Suppress the model + reasoning-effort fields even though a module is
    * selected — for a module that picks its own model (e.g. NARN Freeway),
@@ -58,7 +60,9 @@ export function AiRunOptionsFields({
   modelLabel,
   reasoningEffortLabel,
   modulePlaceholder,
-  confidenceContext,
+  projectId,
+  targetLanguages,
+  promptTask,
   hideModelFields,
 }: Readonly<AiRunOptionsFieldsProps>): React.JSX.Element {
   return (
@@ -85,7 +89,9 @@ export function AiRunOptionsFields({
             value={model}
             onValueChange={onModelChange}
             preferredModel={configuredModels[moduleId]}
-            confidenceContext={confidenceContext}
+            projectId={projectId}
+            targetLanguages={targetLanguages}
+            promptTask={promptTask}
           />
         </div>
       )}

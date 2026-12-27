@@ -1,7 +1,7 @@
 {
   "title": "偏好設定",
   "appearance": "外觀",
-  "appearanceDescription": "選擇 narn 在這台裝置上的外觀。",
+  "appearanceDescription": "選擇 NARN 在這台裝置上的外觀。",
   "theme": "主題",
   "mode": "模式",
   "switchToLight": "切換至淺色模式",
@@ -40,7 +40,7 @@
     "iconsLabel": "圖示"
   },
   "themes": {
-    "default": { "name": "經典", "description": "narn 的經典外觀。" },
+    "default": { "name": "經典", "description": "NARN 的經典外觀。" },
     "pixel": { "name": "像素", "description": "厚實的 8 位元主機風格。" },
     "techno": { "name": "科技", "description": "霓虹賽博龐克終端機。" },
     "minimal": { "name": "簡約", "description": "扁平、安靜、單色。" }

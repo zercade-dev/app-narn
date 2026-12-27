@@ -421,11 +421,6 @@
       "what": "Một nhà cung cấp AI đọc văn bản nguồn và chỉ ra lỗi chính tả, câu chữ khó hiểu.",
       "why": "Văn bản nguồn tốt hơn cho bản dịch tốt hơn ở mọi ngôn ngữ."
     },
-    "review-translation-ai": {
-      "title": "Rà soát bản dịch bằng AI",
-      "what": "Một nhà cung cấp AI đọc bản dịch bên cạnh văn bản nguồn và chấm điểm.",
-      "why": "Nó tìm ra nghĩa sai và câu chữ gượng mà kiểm tra tự động bỏ sót."
-    },
     "review-manual": {
       "title": "Duyệt thủ công",
       "what": "Hàng đợi các bản dịch cần duyệt, để chấp thuận, sửa hoặc gắn cờ từng bản.",

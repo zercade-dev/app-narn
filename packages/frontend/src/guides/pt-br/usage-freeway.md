@@ -31,13 +31,21 @@ O Freeway se apoia nos planos gratuitos dos provedores que você já configurou 
 
 Um provedor sem chave é simplesmente ignorado. Cada chave a mais amplia o conjunto e reduz a chance de uma execução ter que esperar.
 
+## Como evitar cobranças
+
+O Freeway usa os planos gratuitos dos provedores, mas a chave usada determina se as solicitações são cobradas. Uma chave do Gemini de um projeto do Google Cloud com faturamento ativado, ou uma chave do Groq de uma conta com plano pago, gera cobrança pelas solicitações do Freeway.
+
+Para usar uma chave do plano gratuito no Freeway, abra o provedor em **Configuração global** e escolha **Adicionar instância**. Adicione a chave gratuita a essa segunda instância e selecione-a no menu suspenso do provedor no painel **NARN Freeway**. Uma instância sem chave própria também pode herdar a chave base do provedor, que pode gerar cobranças.
+
+Se a instância escolhida não puder ser usada, por exemplo, porque está desativada no projeto ou porque sua chave está ausente ou foi rejeitada, o Freeway pode usar outra instância do mesmo provedor, que pode gerar cobranças. O painel mostra o status do espaço de trabalho, mas, ao usar outra instância, o menu pode continuar exibindo a seleção habitual sem informar qual instância foi usada. As configurações do projeto também podem mudar a instância usada, então confira se a escolhida está ativa no projeto. Para garantir que o Freeway não use uma chave cobrada para esse provedor, não adicione chaves cobradas à configuração base do provedor nem a qualquer uma de suas instâncias.
+
 ## Acompanhando o conjunto
 
 O painel **NARN Freeway** na tela de configuração mostra o conjunto inteiro de relance: o status da chave de cada provedor e, por modelo, seu **Estado**, a cota **Restante**, o **Próximo reset** e três notas de 0 a 100 — qualidade da **Tradução**, **Velocidade** e **Geral** —, seguidas da **Taxa de aprovação** recente por idioma. Um modelo lento demais para trabalho em lote mostra **Muito lento** no lugar da nota de velocidade, e **Não medido** significa que o NARN ainda não tem dados dele.
 
 Duas configurações ficam acima da lista de provedores. **Priorizar** escolhe como o conjunto equilibra qualidade e velocidade: **Qualidade** favorece a qualidade da tradução e usa a velocidade só para desempatar, **Equilibrado** (o padrão) evita modelos lentos quando há um bom e mais rápido disponível, e **Velocidade** favorece modelos mais rápidos sem deixar de proteger a qualidade da tradução. **Sempre continuar com modelos de qualidade inferior** controla o que acontece quando só restam modelos mais fracos — veja abaixo.
 
-Cada provedor também tem um menu suspenso ao lado que controla como o Freeway o usa: **Automático** deixa o conjunto escolher como de costume, uma instância nomeada fixa o Freeway naquela conta específica, e **Desativado** tira o provedor do conjunto por completo — sem desligar o módulo em nenhum outro lugar. O menu suspenso só orienta as escolhas automáticas do conjunto e é uma configuração da sua própria conta: uma regra de roteamento que aponta diretamente para o provedor continua usando-o, e qualquer outra pessoa que trabalhe nos seus projetos com o roteamento dela segue as próprias configurações do Freeway. Uma tradução em andamento deixa de usar um provedor recém-desativado a partir do lote seguinte; outras execuções já iniciadas podem terminar no modelo com que começaram. Voltar um provedor desativado para Automático (ou para uma instância nomeada) retoma exatamente de onde parou.
+Cada provedor também tem um menu suspenso ao lado que controla como o Freeway o usa: **Automático** deixa o conjunto escolher como de costume, uma instância nomeada dá prioridade àquela conta, e **Desativado** tira o provedor do conjunto por completo — sem desligar o módulo em nenhum outro lugar. O menu suspenso só orienta as escolhas automáticas do conjunto e é uma configuração da sua própria conta: uma regra de roteamento que aponta diretamente para o provedor continua usando-o, e qualquer outra pessoa que trabalhe nos seus projetos com o roteamento dela segue as próprias configurações do Freeway. Uma tradução em andamento deixa de usar um provedor recém-desativado a partir do lote seguinte; outras execuções já iniciadas podem terminar no modelo com que começaram. Voltar um provedor desativado para Automático (ou para uma instância nomeada) retoma exatamente de onde parou.
 
 O estado de um modelo é um destes:
 
@@ -63,11 +71,11 @@ Alguns textos precisam de um modelo mais forte do que os que ainda são gratuito
 
 Modelos gratuitos não são todos iguais, então cada um carrega um **nível de qualidade** de 1 a 4, sendo 4 o mais forte. Toda tradução registra o nível do modelo que a produziu, o que transforma o “traduzir tudo de graça” numa primeira passada aproveitável:
 
-1. Traduza o projeto inteiro pelo Freeway, sem custo.
+1. Inicie uma tradução no Freeway com chaves do plano gratuito selecionadas.
 2. Na aba **Traduções**, filtre por **Abaixo do nível** para ver o que um modelo mais fraco resolveu.
 3. Selecione essas entradas e use **Retraduzir abaixo do nível** para refazer só elas com um provedor melhor.
 
-No fim você paga apenas pelas entradas que realmente precisavam.
+Assim, a retradução paga fica limitada às entradas que precisam dela.
 
 ## Onde mais o Freeway funciona
 

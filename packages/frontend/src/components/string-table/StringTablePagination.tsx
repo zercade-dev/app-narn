@@ -7,7 +7,6 @@
  * state; page/pageSize/order values and every handler are prop-drilled from the
  * parent so the pagination and pre-sort wiring keep their original behavior.
  */
-import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownWideNarrow, Loader2 } from 'lucide-react';
 import { useControlVisible } from '../../lib/mode-gating.js';
@@ -36,7 +35,7 @@ interface StringTablePaginationProps {
   readonly onPageSizeChange: (n: number) => void;
   readonly safePage: number;
   readonly totalPages: number;
-  readonly setPage: Dispatch<SetStateAction<number>>;
+  readonly setPage: (page: number) => void;
 }
 
 export function StringTablePagination({
@@ -177,7 +176,7 @@ export function StringTablePagination({
             variant="outline"
             size="sm"
             disabled={safePage <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            onClick={() => setPage(Math.max(1, safePage - 1))}
             data-testid="string-pagination-prev"
           >
             ‹
@@ -189,7 +188,7 @@ export function StringTablePagination({
             variant="outline"
             size="sm"
             disabled={safePage >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            onClick={() => setPage(Math.min(totalPages, safePage + 1))}
             data-testid="string-pagination-next"
           >
             ›

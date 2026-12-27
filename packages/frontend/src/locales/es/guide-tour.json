@@ -202,7 +202,7 @@
       "summary": "Un vistazo rápido a cómo revisar traducciones lado a lado."
     },
     "review-translation-ai": {
-      "name": "Revisión IA de traducción",
+      "name": "Revisión IA de la traducción",
       "summary": "Un vistazo rápido a cómo una IA revisa tus traducciones."
     },
     "orphans": {
@@ -407,8 +407,8 @@
       "why": "Envía cada tipo de texto al proveedor que mejor lo maneja."
     },
     "stage-details": {
-      "title": "Detalles del escenario",
-      "what": "El nombre, los detalles de juego y la descripción de un escenario, con sus traducciones.",
+      "title": "Detalles del nivel",
+      "what": "El nombre, los detalles de juego y la descripción de un nivel, con sus traducciones.",
       "why": "Traduce el texto que describe un nivel, fuera de tu archivo de textos."
     },
     "quality": {
@@ -420,11 +420,6 @@
       "title": "Revisión IA del original",
       "what": "Un proveedor de IA lee tu texto original y señala erratas y frases poco claras.",
       "why": "Un texto original mejor da una traducción mejor en cada idioma."
-    },
-    "review-translation-ai": {
-      "title": "Revisión IA de traducción",
-      "what": "Un proveedor de IA lee las traducciones junto al original y las puntúa.",
-      "why": "Encuentra significados erróneos y frases torpes que las comprobaciones automáticas no ven."
     },
     "review-manual": {
       "title": "Revisión manual",

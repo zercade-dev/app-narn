@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-19T02:32:32.095Z",
+  "generatedAt": "2026-12-27T00:12:04.044Z",
   "providers": {
     "deepseek": {
       "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
-      "scrapedAt": "2026-12-19T02:32:32.095Z",
+      "scrapedAt": "2026-12-27T00:12:04.044Z",
       "models": [
         {
           "id": "deepseek-flash",
@@ -41,7 +41,7 @@
     },
     "google": {
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "scrapedAt": "2026-12-19T02:32:32.095Z",
+      "scrapedAt": "2026-12-27T00:12:04.044Z",
       "models": [
         {
           "id": "gemini-4-carbon",
@@ -327,7 +327,7 @@
     },
     "openai": {
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "scrapedAt": "2026-12-19T02:32:32.095Z",
+      "scrapedAt": "2026-12-27T00:12:04.044Z",
       "models": [
         {
           "id": "gpt-6.3-astra",
@@ -482,6 +482,14 @@
           "contextLength": 400000
         },
         {
+          "id": "gpt-6.2-cyber",
+          "inputCostPerMillion": 40,
+          "outputCostPerMillion": 200,
+          "cachedInputCostPerMillion": 2,
+          "cacheWriteCostPerMillion": 50,
+          "contextLength": 1050000
+        },
+        {
           "id": "gpt-6-cyber",
           "inputCostPerMillion": 20,
           "outputCostPerMillion": 100,
@@ -517,6 +525,13 @@
           "inputCostPerMillion": 5,
           "outputCostPerMillion": 25,
           "cachedInputCostPerMillion": 0.5
+        },
+        {
+          "id": "gpt-6.3-astra-law",
+          "inputCostPerMillion": 8,
+          "outputCostPerMillion": 40,
+          "cachedInputCostPerMillion": 0.4,
+          "cacheWriteCostPerMillion": 10
         },
         {
           "id": "gpt-6.2-astra-law",
@@ -604,7 +619,7 @@
     },
     "anthropic": {
       "sourceUrl": "https://claude.com/pricing",
-      "scrapedAt": "2026-12-19T02:32:32.095Z",
+      "scrapedAt": "2026-12-27T00:12:04.044Z",
       "models": [
         {
           "id": "claude-fable-5-2",
@@ -612,6 +627,27 @@
           "cacheWriteCostPerMillion": 10,
           "inputCostPerMillion": 8,
           "outputCostPerMillion": 40
+        },
+        {
+          "id": "claude-opus-5-6",
+          "cachedInputCostPerMillion": 0.2,
+          "cacheWriteCostPerMillion": 5,
+          "inputCostPerMillion": 4,
+          "outputCostPerMillion": 20
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "cachedInputCostPerMillion": 0.1,
+          "cacheWriteCostPerMillion": 2.5,
+          "inputCostPerMillion": 2,
+          "outputCostPerMillion": 10
+        },
+        {
+          "id": "claude-haiku-5-5",
+          "cachedInputCostPerMillion": 0.01,
+          "cacheWriteCostPerMillion": 0.125,
+          "inputCostPerMillion": 0.1,
+          "outputCostPerMillion": 0.5
         },
         {
           "id": "claude-opus-5-5",
@@ -626,13 +662,6 @@
           "cacheWriteCostPerMillion": 2.5,
           "inputCostPerMillion": 2,
           "outputCostPerMillion": 10
-        },
-        {
-          "id": "claude-haiku-5-5",
-          "cachedInputCostPerMillion": 0.01,
-          "cacheWriteCostPerMillion": 0.125,
-          "inputCostPerMillion": 0.1,
-          "outputCostPerMillion": 0.5
         },
         {
           "id": "claude-fable-5-1",

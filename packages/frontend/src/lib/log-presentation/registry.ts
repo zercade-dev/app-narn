@@ -3,40 +3,7 @@ import i18n from '../../i18n/index.js';
 import type { LogAction, LogMeta, LogPresenter } from './types.js';
 import { openTab, openGlobalConfig, switchToRaw, unlockVault } from './actions.js';
 import { RUN_TYPE_KEY } from '../run-kind.js';
-
-/**
- * Expand a language code to a display name ("fr" -> "French" in an English UI,
- * "francés" in a Spanish one). Falls back to the raw code, which is what the
- * synthetic `pseudo-test` language and any non-standard tag resolve to.
- *
- * `Intl.DisplayNames` parses any syntactically valid BCP-47 tag, even one
- * whose primary subtag it doesn't recognise — `"pseudo-test"` gets read as
- * language `pseudo` + 4-letter script subtag `Test`, producing the
- * misleading `"pseudo (Test)"` instead of throwing or echoing the code. So
- * the primary subtag is checked in isolation first: an unrecognised primary
- * (resolves to itself) means the whole tag is untrustworthy, regardless of
- * what the full multi-subtag lookup returns.
- */
-export function languageName(code: unknown): string {
-  if (typeof code !== 'string' || code === '') return '?';
-  try {
-    // `Intl.DisplayNames` resolves this locale LIST to a single best-fit locale
-    // up front (standard locale negotiation) — it does not retry per lookup.
-    // The trailing 'en' is only reached if `resolvedLanguage` itself isn't a
-    // locale ICU supports; once a locale is picked, every `.of()` call below
-    // (including the fallback `.of(code)` a few lines down) is answered from
-    // that same one locale — there is no per-code English fallback.
-    const displayNames = new Intl.DisplayNames([i18n.resolvedLanguage ?? 'en', 'en'], {
-      type: 'language',
-    });
-    const primarySubtag = code.split('-')[0];
-    if (displayNames.of(primarySubtag) === primarySubtag) return code;
-    const display = displayNames.of(code);
-    return display && display !== code ? display : code;
-  } catch {
-    return code;
-  }
-}
+import { languageName } from '../language-name.js';
 
 const str = (v: unknown, fallback = '?'): string =>
   typeof v === 'string' && v !== '' ? v : fallback;

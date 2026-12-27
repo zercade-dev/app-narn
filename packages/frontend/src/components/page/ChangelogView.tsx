@@ -9,7 +9,7 @@ const PAGE_SIZE = 5;
 
 const INTRO_MD = `# Changelog
 
-Release history, newest first, grouped by day. See the About Narn tab for the exact build version.`;
+Release history, newest first, grouped by day. See the About NARN tab for the exact build version.`;
 
 type Row =
   | { kind: 'pending'; version: string }

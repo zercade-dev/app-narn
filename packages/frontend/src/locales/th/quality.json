@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "ปัญหาที่พบบ่อยที่สุด",
-    "description": "จำนวนตามชนิดของปัญหาในทุกภาษา"
+    "description": "จำนวนตามชนิดของปัญหาในทุกภาษา",
+    "none": "ไม่มีปัญหาที่ค้างอยู่"
   },
   "other": "อื่น ๆ",
   "columns": {
@@ -23,7 +24,9 @@
     "tierMid": "อัตราผ่านปานกลาง (70–89%)",
     "tierLow": "อัตราผ่านต่ำ (< 70%)",
     "passed": "ผ่าน",
-    "failed": "ไม่ผ่าน"
+    "failed": "ไม่ผ่าน",
+    "less": "น้อย",
+    "more": "มาก"
   },
   "checkLabels": {
     "tag-equality": "ความเท่ากันของแท็ก",
@@ -58,7 +61,43 @@
     "placeholder-order": "ลำดับตัวแทนค่า",
     "printf-escape-mismatch": "escape เปอร์เซ็นต์ไม่ตรงกัน",
     "end-punctuation-mismatch": "เครื่องหมายวรรคตอนท้ายไม่ตรงกัน",
-    "mask-mismatch": "มาสก์ไม่ตรงกัน"
+    "mask-mismatch": "มาสก์ไม่ตรงกัน",
+    "large-rewrite": "มีการเขียนใหม่จำนวนมาก"
+  },
+  "checkDetails": {
+    "times": " (×{{times}})",
+    "tagMismatch": "แท็กในคำแปลไม่ตรงกับต้นฉบับ",
+    "tooLong": "คำแปลมี {{chars}} อักขระ / {{bytes}} ไบต์ UTF-8 ขีดจำกัดของภาษา{{language}}คือ {{maxChars}} อักขระและ {{maxBytes}} ไบต์",
+    "achievementName": "คำแปลชื่อความสำเร็จมี {{bytes}} ไบต์ UTF-8 ขีดจำกัดคือ {{maxBytes}} ไบต์",
+    "achievementDescription": "คำแปลคำอธิบายความสำเร็จมี {{bytes}} ไบต์ UTF-8 ขีดจำกัดคือ {{maxBytes}} ไบต์",
+    "overflow": "อัตราส่วนความยาวของคำแปล ({{ratio}}) เกินขีดจำกัด ({{limit}})",
+    "numberMissing": "ตัวเลข \"{{value}}\" ในต้นฉบับหายไปจากคำแปล",
+    "numberAdded": "ตัวเลข \"{{value}}\" อยู่ในคำแปลแต่ไม่มีในต้นฉบับ",
+    "whitespaceLeading": "ช่องว่างนำหน้าไม่ตรงกับต้นฉบับ",
+    "whitespaceTrailing": "ช่องว่างต่อท้ายไม่ตรงกับต้นฉบับ",
+    "lineBreakEscapes": "จำนวนอักขระหลีก \\n ไม่ตรงกัน: ต้นฉบับ {{source}}, คำแปล {{translation}}",
+    "lineBreaks": "จำนวนการขึ้นบรรทัดใหม่ไม่ตรงกัน: ต้นฉบับ {{source}}, คำแปล {{translation}}",
+    "placeholderMissing": "ตัวแทนค่า \"{{token}}\" ในต้นฉบับหายไปจากคำแปล",
+    "placeholderExtra": "ตัวแทนค่า \"{{token}}\" อยู่ในคำแปลแต่ไม่มีในต้นฉบับ",
+    "placeholderOrder": "ลำดับตัวแทนค่า printf ไม่ตรงกัน: ต้นฉบับ {{source}}, คำแปล {{translation}}",
+    "percentEscapes": "จำนวน escape %% ไม่ตรงกัน: ต้นฉบับ {{source}}, คำแปล {{translation}}",
+    "endPunctuation": "เครื่องหมายวรรคตอนท้ายไม่ตรงกัน: ต้นฉบับลงท้ายด้วย \"{{source}}\", คำแปลลงท้ายด้วย \"{{translation}}\"",
+    "endPunctuationMissing": "เครื่องหมายวรรคตอนท้ายไม่ตรงกัน: ต้นฉบับลงท้ายด้วย \"{{source}}\", คำแปลไม่มีเครื่องหมายท้ายข้อความ",
+    "endPunctuationAdded": "เครื่องหมายวรรคตอนท้ายไม่ตรงกัน: ต้นฉบับไม่มีเครื่องหมายท้ายข้อความ, คำแปลลงท้ายด้วย \"{{translation}}\"",
+    "doubleSpacing": "คำแปลมีช่องว่างซ้ำที่ไม่มีในต้นฉบับ",
+    "doubleWords": "คำว่า \"{{word}}\" ซ้ำกันในคำแปล",
+    "untranslated": "คำแปลเหมือนกับข้อความต้นฉบับทุกประการ",
+    "glossaryTermMissing": "คำศัพท์ \"{{term}}\" ควรปรากฏเป็น \"{{expected}}\" ในคำแปล",
+    "forbiddenTerm": "พบคำต้องห้าม \"{{term}}\" ในคำแปล",
+    "regexConfigError": "ข้อยืนยัน Regex /{{pattern}}/ ไม่ถูกต้อง ยาวเกินไป หรือหมดเวลา",
+    "regexMustMatch": "คำแปลไม่ตรงกับ /{{pattern}}/",
+    "regexMustNotMatch": "คำแปลต้องไม่ตรงกับ /{{pattern}}/",
+    "htmlEntity": "คำแปลมี HTML เอนทิตี {{entity}} ที่ไม่มีในต้นฉบับ",
+    "maskMissing": "ขาด {{token}}",
+    "maskUnknown": "ไม่รู้จัก {{token}}",
+    "maskDuplicate": "{{token}} ซ้ำ",
+    "maskPairMoved": "คู่แท็ก {{token}} ครอบตัวแทนค่าที่ต่างจากต้นฉบับ",
+    "maskPairEmptied": "คู่แท็ก {{token}} ไม่มีข้อความเหลืออยู่"
   },
   "byLanguage": {
     "title": "อัตราผ่านตามภาษา",

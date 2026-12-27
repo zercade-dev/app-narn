@@ -153,7 +153,8 @@ export function ContextEditor({
       {preview ? (
         <>
           <Pencil className="size-3 shrink-0" aria-hidden="true" />
-          <span className="truncate italic">{truncated}</span>
+          {/* pr-1: the last slanted letter leans over the end of the text. */}
+          <span className="truncate italic pr-1">{truncated}</span>
         </>
       ) : (
         <span>{t('compare.addContext')}</span>

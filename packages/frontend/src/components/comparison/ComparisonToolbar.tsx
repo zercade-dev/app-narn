@@ -8,8 +8,9 @@
  * timing and persisted-state writes stay exactly where they were.
  */
 import { useTranslation } from 'react-i18next';
+import { languageLabel } from '@/lib/language-name';
 import { Flag, Languages, Loader2, CheckCircle2, X } from 'lucide-react';
-import { LANG_NAMES, RunStatusCode } from '@zercade-dev/narn-shared';
+import { RunStatusCode } from '@zercade-dev/narn-shared';
 import { Input } from '@/components/ui/input';
 import { Button } from '../ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
@@ -60,6 +61,8 @@ interface ComparisonToolbarProps {
   readonly bulkTranslateProgress: BulkTranslateProgress | null;
   readonly onBulkTranslateCancel: () => void;
   readonly onOpenTranslateDialog: () => void;
+  /** Whether any row is ticked, also one that is not among the rows any more. */
+  readonly hasSelection: boolean;
   readonly effectiveSelectionSize: number;
   readonly onSelectAllRows: () => void;
   readonly onClearSelection: () => void;
@@ -107,6 +110,7 @@ export function ComparisonToolbar({
   bulkTranslateProgress,
   onBulkTranslateCancel,
   onOpenTranslateDialog,
+  hasSelection,
   effectiveSelectionSize,
   onSelectAllRows,
   onClearSelection,
@@ -148,7 +152,7 @@ export function ComparisonToolbar({
           // too, but it takes unconditional precedence over `placeholder`
           // (see SelectValue.js), which is why this isn't used here.
           items={Object.fromEntries(
-            targetCandidates.map((lang) => [lang, `${LANG_NAMES[lang] ?? lang} (${lang})`]),
+            targetCandidates.map((lang) => [lang, `${languageLabel(lang)} (${lang})`]),
           )}
         >
           <SelectTrigger
@@ -162,7 +166,7 @@ export function ComparisonToolbar({
           <SelectContent>
             {targetCandidates.map((lang) => (
               <SelectItem key={lang} value={lang}>
-                {LANG_NAMES[lang] ?? lang} ({lang})
+                {languageLabel(lang)} ({lang})
               </SelectItem>
             ))}
           </SelectContent>
@@ -180,7 +184,7 @@ export function ComparisonToolbar({
           items={{
             [NO_REFERENCE]: t('compare.noReference'),
             ...Object.fromEntries(
-              referenceCandidates.map((lang) => [lang, `${LANG_NAMES[lang] ?? lang} (${lang})`]),
+              referenceCandidates.map((lang) => [lang, `${languageLabel(lang)} (${lang})`]),
             ),
           }}
         >
@@ -196,7 +200,7 @@ export function ComparisonToolbar({
             <SelectItem value={NO_REFERENCE}>{t('compare.noReference')}</SelectItem>
             {referenceCandidates.map((lang) => (
               <SelectItem key={lang} value={lang}>
-                {LANG_NAMES[lang] ?? lang} ({lang})
+                {languageLabel(lang)} ({lang})
               </SelectItem>
             ))}
           </SelectContent>
@@ -231,7 +235,7 @@ export function ComparisonToolbar({
 
       <div
         className="flex items-center gap-1 ml-2"
-        aria-label="Display mode"
+        aria-label={t('compare.displayMode')}
         data-testid="comparison-mode-group"
       >
         <Button
@@ -241,7 +245,7 @@ export function ComparisonToolbar({
           data-testid="comparison-mode-raw"
           aria-pressed={mode === 'raw'}
         >
-          Raw
+          {t('colorText:modeRaw')}
         </Button>
         <Button
           size="sm"
@@ -250,7 +254,7 @@ export function ComparisonToolbar({
           data-testid="comparison-mode-rich"
           aria-pressed={mode === 'rich'}
         >
-          Rich
+          {t('colorText:modeRich')}
         </Button>
       </div>
 
@@ -335,7 +339,7 @@ export function ComparisonToolbar({
         </Button>
       )}
 
-      {effectiveSelectionSize > 0 && (
+      {hasSelection && (
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <span data-testid="comparison-selection-count">
             {t('compare.selectedCount', { count: effectiveSelectionSize })}

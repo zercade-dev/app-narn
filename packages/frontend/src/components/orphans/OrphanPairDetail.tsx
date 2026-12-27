@@ -42,7 +42,7 @@ import { ConfirmSheet } from '../ui/confirm-sheet';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Textarea } from '../ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
-import { languageName } from '../../lib/log-presentation/registry.js';
+import { languageName } from '../../lib/language-name.js';
 import { useUiSettings, type OrphanDiffLayout } from '../../stores/ui-settings-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { percentFormatter } from './OrphanQueue.js';
@@ -117,6 +117,9 @@ const VERDICT_TONE: Record<RowVerdict, string> = {
   'already-updated': 'border-dashed border-border bg-transparent text-muted-foreground',
   edited: 'border-primary/40 bg-primary/15 text-primary',
 };
+
+/** Generate with AI while it is the next step: a fixed blue, apart from any theme's primary. */
+const AI_LEAD = 'bg-blue-600 text-white hover:bg-blue-600/85';
 
 /** The legend's dot for each verdict. */
 const VERDICT_DOT: Record<RowVerdict, string> = {
@@ -743,6 +746,11 @@ export function OrphanPairDetail({
   const percent = useMemo(() => percentFormatter(i18n.language), [i18n.language]);
   const { orphan, target } = pair;
   const id = orphan.id;
+  // The detail scrolls on its own: another orphan opens at its top.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollTo?.({ top: 0 });
+  }, [id]);
 
   // The confirmation belongs to the pair it was asked for: another pair never inherits it.
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
@@ -849,6 +857,18 @@ export function OrphanPairDetail({
   const canGenerate =
     target !== undefined && !held && !changing && aiAvailable && pickable.length > 0;
   const canConfirm = canGenerate && picked !== null && picked.length > 0;
+  // While a row still needs AI, Generate is the next step and leads; once
+  // drafted, Accept takes the lead back.
+  const needsAi = pair.proposals.some(
+    (proposal) =>
+      rowView(
+        proposal,
+        decisions[proposal.language],
+        chosenFor(proposal.language),
+        discarded?.has(proposal.language) ?? false,
+      ).verdict === 'ai',
+  );
+  const generateLeads = needsAi && aiAvailable;
   // Why generating is off, when the pair itself is the reason.
   let generateOff: string | undefined;
   if (!aiAvailable) generateOff = t('detail.generateOff.noAi');
@@ -1003,99 +1023,106 @@ export function OrphanPairDetail({
   }
 
   return (
-    <div className="space-y-5" data-testid="orphan-pair-detail">
-      <section>
-        <h3 className={HEADING}>{t('detail.sourceChange')}</h3>
-        <OrphanSourceDiff
-          oldText={orphan.sourceText}
-          newText={target?.sourceText}
-          numberChanges={pair.numberChanges}
-        />
-      </section>
+    <div className="flex min-h-0 flex-1 flex-col gap-3" data-testid="orphan-pair-detail">
+      {/* The text scrolls; the actions below it stay in view. */}
+      <div
+        ref={scrollRef}
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-2"
+        data-testid="orphan-detail-scroll"
+      >
+        <section>
+          <h3 className={HEADING}>{t('detail.sourceChange')}</h3>
+          <OrphanSourceDiff
+            oldText={orphan.sourceText}
+            newText={target?.sourceText}
+            numberChanges={pair.numberChanges}
+          />
+        </section>
 
-      <section>
-        <h3 className={HEADING}>{t('detail.became')}</h3>
-        {/* The controls follow the text, so the eye finds them where it stops reading. */}
-        <div className="flex items-start gap-3">
-          {target === undefined ? (
-            <p className="min-w-0 text-sm text-muted-foreground">
-              {pair.group === 'not-paired'
-                ? t('queue.groups.notPaired')
-                : t('queue.groups.noMatch')}
-            </p>
-          ) : (
-            <div className="min-w-0" data-testid="orphan-target">
-              {target.textKey !== undefined && target.textKey !== '' && (
-                <span className="block truncate font-mono text-[11px] text-muted-foreground">
-                  {target.textKey}
+        <section>
+          <h3 className={HEADING}>{t('detail.became')}</h3>
+          {/* The controls follow the text, so the eye finds them where it stops reading. */}
+          <div className="flex items-start gap-3">
+            {target === undefined ? (
+              <p className="min-w-0 text-sm text-muted-foreground">
+                {pair.group === 'not-paired'
+                  ? t('queue.groups.notPaired')
+                  : t('queue.groups.noMatch')}
+              </p>
+            ) : (
+              <div className="min-w-0" data-testid="orphan-target">
+                {target.textKey !== undefined && target.textKey !== '' && (
+                  <span className="block truncate font-mono text-[11px] text-muted-foreground">
+                    {target.textKey}
+                  </span>
+                )}
+                <p className="whitespace-pre-wrap break-words text-sm">{target.sourceText}</p>
+              </div>
+            )}
+            <div className="flex shrink-0 items-center gap-2">
+              {target !== undefined && pair.matchReason === 'same-key' && (
+                <Badge variant="outline">{t('queue.sameKey')}</Badge>
+              )}
+              {typeof target?.similarity === 'number' && (
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {percent(target.similarity)}
                 </span>
               )}
-              <p className="whitespace-pre-wrap break-words text-sm">{target.sourceText}</p>
-            </div>
-          )}
-          <div className="flex shrink-0 items-center gap-2">
-            {target !== undefined && pair.matchReason === 'same-key' && (
-              <Badge variant="outline">{t('queue.sameKey')}</Badge>
-            )}
-            {typeof target?.similarity === 'number' && (
-              <span className="text-xs tabular-nums text-muted-foreground">
-                {percent(target.similarity)}
-              </span>
-            )}
-            <OrphanTargetPicker
-              key={id}
-              projectId={projectId}
-              orphanId={id}
-              currentTargetId={target?.id}
-              primary={target === undefined}
-              disabled={held}
-              onPick={(targetId) => void pickTarget(targetId)}
-            />
-          </div>
-        </div>
-      </section>
-
-      {target !== undefined && !aiAvailable && (
-        <p
-          role="note"
-          className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground"
-          data-testid="orphan-no-ai-notice"
-        >
-          <Info className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>{t('detail.noAiNotice')}</span>
-          <button
-            type="button"
-            className="text-primary underline-offset-4 hover:underline"
-            onClick={() => setView('global-config')}
-            data-testid="orphan-no-ai-config-link"
-          >
-            {t('detail.noAiNoticeLink')}
-          </button>
-        </p>
-      )}
-
-      <section>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            {picking !== null && picked !== null && pickable.length > 0 && (
-              <Checkbox
-                className="mb-1"
-                checked={picked.length === pickable.length}
-                indeterminate={picked.length > 0 && picked.length < pickable.length}
-                onCheckedChange={(on) => setChecked(pickable, on)}
-                aria-label={t('detail.pick.all')}
-                data-testid="orphan-pick-all"
+              <OrphanTargetPicker
+                key={id}
+                projectId={projectId}
+                orphanId={id}
+                currentTargetId={target?.id}
+                primary={target === undefined}
+                disabled={held}
+                onPick={(targetId) => void pickTarget(targetId)}
               />
-            )}
-            <h3 className={HEADING}>{t('detail.translations')}</h3>
+            </div>
           </div>
-          {target !== undefined && pair.proposals.length > 0 && <DiffLayoutToggle />}
-        </div>
-        {translations}
-      </section>
+        </section>
+
+        {target !== undefined && !aiAvailable && (
+          <p
+            role="note"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground"
+            data-testid="orphan-no-ai-notice"
+          >
+            <Info className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{t('detail.noAiNotice')}</span>
+            <button
+              type="button"
+              className="text-primary underline-offset-4 hover:underline"
+              onClick={() => setView('global-config')}
+              data-testid="orphan-no-ai-config-link"
+            >
+              {t('detail.noAiNoticeLink')}
+            </button>
+          </p>
+        )}
+
+        <section>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {picking !== null && picked !== null && pickable.length > 0 && (
+                <Checkbox
+                  className="mb-1"
+                  checked={picked.length === pickable.length}
+                  indeterminate={picked.length > 0 && picked.length < pickable.length}
+                  onCheckedChange={(on) => setChecked(pickable, on)}
+                  aria-label={t('detail.pick.all')}
+                  data-testid="orphan-pick-all"
+                />
+              )}
+              <h3 className={HEADING}>{t('detail.translations')}</h3>
+            </div>
+            {target !== undefined && pair.proposals.length > 0 && <DiffLayoutToggle />}
+          </div>
+          {translations}
+        </section>
+      </div>
 
       <div
-        className="flex flex-wrap items-center gap-2 border-t border-border pt-3"
+        className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border pt-3"
         data-tour={held ? 'orphan-practice-actions' : undefined}
       >
         {/* Without a target there is nothing to accept: the pair offers Skip and Delete. */}
@@ -1107,6 +1134,7 @@ export function OrphanPairDetail({
             >
               <Button
                 size="sm"
+                variant={generateLeads ? 'outline' : 'default'}
                 onClick={actions.accept}
                 disabled={!canAccept}
                 aria-keyshortcuts="Enter"
@@ -1120,7 +1148,8 @@ export function OrphanPairDetail({
               <DisabledReason reason={canGenerate ? undefined : generateOff}>
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant={generateLeads ? 'default' : 'outline'}
+                  className={generateLeads ? AI_LEAD : undefined}
                   onClick={actions.generate}
                   disabled={!canGenerate}
                   aria-keyshortcuts="R"

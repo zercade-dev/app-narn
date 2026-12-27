@@ -12,11 +12,11 @@ Neu bei NARN? Der kurze Weg unten führt in fünf Schritten von null zu einer ex
 4. **Übersetzen.** Unter **Übersetzungen** alle Einträge auswählen und **Übersetzen** klicken. NARN Freeway wählt kostenlose Modelle für dich aus; den Fortschritt im Tab **Aktivität** verfolgen.
 5. **Exportieren.** Die übersetzte Datei aus dem Projekt herunterladen.
 
-Neue Nutzer starten im **einfachen Modus**, der nur Konfiguration, Daten, Übersetzungen und Aktivität zeigt (dazu Guide, Einstellungen und **Anbieter-Schlüssel**). Über die obere Leiste oder die Einstellungen lässt sich jederzeit zwischen **Einfach** und **Erweitert** wechseln.
+Neue Nutzer starten im **einfachen Modus**, der nur Konfiguration, Daten, Übersetzungen, Aktivität, Übersetzungs-KI-Review und Backup zeigt (dazu Guide, Einstellungen und **Anbieter-Schlüssel**). Über die obere Leiste oder die Einstellungen lässt sich jederzeit zwischen **Einfach** und **Erweitert** wechseln.
 
 ## Wenn du mehr willst
 
-Diese Schritte gehören zum **erweiterten Modus** und verbessern die Qualität oder geben dir feinere Kontrolle. Mit *(Optional)* markierte Schritte sind für eine erste Übersetzung nicht nötig — überspringen und später nachholen. Beim ersten Öffnen von Routing, Glossar, Qualität, Vergleich oder Übersetzungs-KI-Review im erweiterten Modus wird eine kurze Tour angeboten; jede Tour lässt sich aus diesem Guide erneut starten, die Angebote lassen sich in den Einstellungen abschalten.
+Diese Schritte verbessern die Qualität oder geben dir feinere Kontrolle. Die meisten gehören zum **erweiterten Modus**, das KI-Review von Übersetzungen gibt es aber auch im **einfachen Modus**. Mit *(Optional)* markierte Schritte sind für eine erste Übersetzung nicht nötig — überspringen und später nachholen. Beim ersten Öffnen von Routing, Glossar, Qualität, Vergleich oder Übersetzungs-KI-Review im erweiterten Modus wird eine kurze Tour angeboten; jede Tour lässt sich aus diesem Guide erneut starten, die Angebote lassen sich in den Einstellungen abschalten.
 
 ## Weitere Anbieter und Zugangsdaten
 

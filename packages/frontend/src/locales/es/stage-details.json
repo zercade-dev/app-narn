@@ -1,20 +1,20 @@
 {
-  "title": "Detalles del escenario",
-  "placeholder": "Selecciona un proyecto para editar los detalles de su escenario.",
+  "title": "Detalles del nivel",
+  "placeholder": "Selecciona un proyecto para editar los detalles de su nivel.",
   "sourceHeading": "Original",
   "translationsHeading": "Traducciones",
   "fields": {
     "name": {
       "label": "Nombre",
-      "placeholder": "El nombre del escenario"
+      "placeholder": "El nombre del nivel"
     },
     "gameplayDetails": {
       "label": "Detalles de la jugabilidad",
-      "placeholder": "Cómo se juega el escenario"
+      "placeholder": "Cómo se juega el nivel"
     },
     "stageDescription": {
-      "label": "Descripción del escenario",
-      "placeholder": "Una descripción del escenario"
+      "label": "Descripción del nivel",
+      "placeholder": "Una descripción del nivel"
     }
   },
   "maxLengthLabel": "Longitud máxima",
@@ -28,13 +28,13 @@
   "copyFailed": "No se pudo copiar al portapapeles",
   "stale": "Desactualizada",
   "noTranslation": "Sin traducción todavía",
-  "noLanguages": "Añade un idioma de destino para traducir los detalles del escenario.",
+  "noLanguages": "Añade un idioma de destino para traducir los detalles del nivel.",
   "languagesLabel": "Idiomas de destino",
   "chat": "Chat",
-  "chatToggle": "Abrir o cerrar el chat de detalles del escenario",
+  "chatToggle": "Abrir o cerrar el chat de detalles del nivel",
   "translate": "Traducir",
   "translateConfirm": "Iniciar traducción",
-  "translateQueued": "Traducción de detalles del escenario en cola",
+  "translateQueued": "Traducción de detalles del nivel en cola",
   "translateFailed": "No se pudo iniciar la traducción: {{message}}",
   "scope": "Alcance",
   "scopeCurrentOnly": "Solo el idioma actual ({{lang}})",
@@ -47,7 +47,7 @@
   "saveFailed": "No se pudo guardar: {{message}}",
   "runProgress": "Traduciendo {{completed}}/{{total}}",
   "cancel": "Cancelar",
-  "chatEmpty": "Pregunta sobre la redacción, el tono o las traducciones de los campos de detalles del escenario.",
+  "chatEmpty": "Pregunta sobre la redacción, el tono o las traducciones de los campos de detalles del nivel.",
   "chatConfigMissing": "Elige un proveedor y un modelo en los ajustes del asistente, o ejecuta primero una traducción de detalles de fase.",
   "chatAssistant": "Asistente",
   "chatSettings": "Ajustes del asistente",

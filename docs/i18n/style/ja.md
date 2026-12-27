@@ -102,7 +102,7 @@ Japanese does not. Resolve the control **before** writing the string.
 | Button | 〈object〉を〈verb-stem〉 — an action phrase that still ends on the verb stem, never ～します | `config:duplicateProject` 「プロジェクトを複製」, `config:instances.createButton` 「インスタンスを作成」 |
 | Button whose action has no サ変 noun | 〈object〉を〈state〉にする — the 「既読にする」 shape, dictionary form, still never ～します | `strings:shortcuts.markReviewed` 「レビュー済みにする」, `strings:compare.flagAllNeedsReview` 「すべてを要レビューにする」 |
 | Confirm-dialog title | **same as the button it confirms** | `config:deleteProject` and `config:confirmDeleteTitle` are both 「プロジェクトを削除」, because their English is identical too. Where English differs, follow English. |
-| Table column header | bare noun, shortest defensible form | `config:models.colConfidence` 「信頼度」, `config:models.colContext` 「コンテキスト」 |
+| Table column header | bare noun, shortest defensible form | `config:models.colQuality` 「品質」, `config:models.colContext` 「コンテキスト」 |
 | Select option / value label | bare noun or 〈noun〉ごと, never a sentence | `config:module.batchByLanguage` 「言語ごと」, `config:lqa.severityBlocking` 「ブロッキング」 |
 | Checkbox / radio label **whose English is a verb phrase** | dictionary-form verb phrase (～する／～しない), **not** 体言止め: the user is choosing what the app will do, not naming a thing | `strings:compare.translateModeRetranslate` 「既存の翻訳を再翻訳する」, `strings:compare.translateDisableMemory` 「この実行では翻訳メモリを使用しない」, `strings:compare.translateUseReferenceNone` 「参照言語をコンテキストとして使用する」 |
 | Checkbox label whose English is a **noun phrase** naming a mode | follow English — 体言止め | `strings:runs.aiReviewVerbose` 「詳細ログ（プロンプト・パラメーター・生の応答）」 |
@@ -956,8 +956,8 @@ axis** — every single one sits behind a skiplisted token. Batch 1's examples:
 - **Number behind an invariant noun phrase and a colon or bracket.** `config:lqa.lengthLimitValue`
   is 「文字数：{{chars}}／バイト数：{{bytes}}」, and not the counter-after-token draft it replaced;
   `config:routing.templateMeta` carries 「最大文字数：{{maxLength}}」;
-  `config:models.confidenceReason.prompt-near-context` opens
-  「プロンプトのトークン数（約{{tokens}}）」.
+  `config:models.promptExceedsContext` contains
+  「推定テキスト量（約{{tokens}}トークン）」.
 - **A bare ratio with no noun.** `config:reviewProgressCount` is 「レビュー済み：{{reviewed}}/{{total}}」.
 - **A textual token in brackets rather than in front of a particle.** `config:instances.formTitle`
   is 「新規インスタンス（{{base}}）」 rather than putting the token in front of a particle.
@@ -1271,9 +1271,7 @@ row above is the shape for a verb with neither a サ変 noun nor a state to set.
   was not); AIレビュー over *AI Review* / *AI review*;
   カテゴリ over *Category* / *Categories*; トーン over *Tone* / *Tones*; ターゲット言語 over
   *Target language(s)*; 完了 over *Done* / *Completed*; フィルター over *Filtering* / *Filters*;
-  言語 over *Language* / *Languages*; LQA合格 over *Passed LQA* / *LQA passed*; and
-  「スコア：{{score}}/100」 over `config:models.confidenceScore` and `strings:runs.judgeScoreLabel`,
-  whose English differs only in spelling one fraction two ways.
+  言語 over *Language* / *Languages*; and LQA合格 over *Passed LQA* / *LQA passed*.
   **One reported collision was a real find and was fixed rather than licensed:** *Start* and
   *Started* both landed on 「開始」, so `strings:runs.startedColumn` became 「開始日時」 — it is a
   timestamp column, and the more accurate rendering is also the one that separates it from
@@ -1562,7 +1560,7 @@ budget row above — so every one of them is also subject to the 13-glyph trunca
 | **Settings** (the app-wide page) | **「環境設定」** | `sidebar:settings` and `settings:title`, both shipped batch 4 | English is byte-identical in both, so Japanese is too — the `sidebar:globalConfig` case exactly. **Not 「設定」** — see the three-way 設定 hazard below |
 | **Changelog** | 「変更履歴」 | `sidebar:changelog` (shipped batch 4) | `common:changelogEntryError` 「このリリースの変更履歴を読み込めませんでした。」 (shipped batch 6). `common:changelogShowOlder` names the *release*, not the page: 「過去のリリースを表示（{{count}}）」 |
 | **Legal** | 「法的情報」 | `sidebar:legal` (shipped batch 4) | `legal:title` is a **different English string** ("Legal & policies") and expands deliberately, like Activity's page title. **Batch 6 shipped 「法的情報とポリシー」** — the root kept, the bare rail value not copied onto it, and English's `&` rendered と rather than ・ (中黒 separates list items; this is a two-member conjunction in a title). The seven document names under it are surface names of external pages and take the established Japanese legal-document titles: 「利用規約」「プライバシーポリシー」「クッキーポリシー」「適正利用ポリシー」「サブプロセッサー」「セキュリティと責任ある開示」. 再委託先 was rejected for *Subprocessors* — it is the contract-law term for the relationship, not the name of a page a reader is looking for |
-| **About Narn** | 「Narnについて」 | `sidebar:aboutNarn` (shipped batch 4) | the brand is copied **verbatim, in the spelling that key uses** (`Narn`, not `narn` or `NARN`), half-width, with no space before について |
+| **About NARN** | 「NARNについて」 | `sidebar:aboutNarn` (shipped batch 4) | the brand is copied **verbatim** (`NARN`), half-width, with no space before について |
 | **Account** | 「アカウント」 | `sidebar:account` (shipped batch 4) | the Account page has **no** title key — `AccountView.tsx` renders no `<h1>`, so the rail item is the surface's only name |
 | **Guide** | 「ガイド」 | `sidebar:guide` (shipped batch 4) | the *guide* term itself |
 | Translations (tab) | 「翻訳」 | `strings:tabs.strings`; named in prose by `config:routing.categoriesConfiguredHint` 「カテゴリは翻訳タブで設定します。」 | `strings:guide.topicMultiLanguage` 「翻訳タブ」 (shipped batch 2) |
@@ -1605,7 +1603,7 @@ Five headings are shared; each side has one the other lacks.
 | Terminology | Terminology | 「用語」 | `sidebar:groups.content` |
 | Maintenance | Maintenance | 「メンテナンス」 | `sidebar:groups.maintenance` |
 | Translation Memory | Translation Memory | 「翻訳メモリ」 | **no sidebar group** — Translation Memory is the sidebar *item* `sidebar:translationMemory`, covered by its own surface row above. It is not unswept, though: in the **guide** rail it sits directly above its only child `strings:guide.topicTranslationMemory` 「翻訳メモリ」, an exact equality collision that is **licensed** because English writes the identical pair. See sweep 1 below |
-| Page | Page | 「ページ」 | `sidebar:groups.page` had **no** `strings:guide` counterpart, so batch 4 decided it alone. Faithful to a heading English itself makes little of; its four children (環境設定・変更履歴・法的情報・Narnについて) are the workspace's static content pages. It does not collide with `strings:pagination.pageOfTotal` 「ページ：{{page}}/{{total}}」, which is a label:value row in the string table and differs as a string even though the two are painted at once |
+| Page | Page | 「ページ」 | `sidebar:groups.page` had **no** `strings:guide` counterpart, so batch 4 decided it alone. Faithful to a heading English itself makes little of; its four children (環境設定・変更履歴・法的情報・NARNについて) are the workspace's static content pages. It does not collide with `strings:pagination.pageOfTotal` 「ページ：{{page}}/{{total}}」, which is a label:value row in the string table and differs as a string even though the two are painted at once |
 
 See the *Review (the sidebar group)* row in `terminology/ja.md` for why the umbrella is レビュー
 and not one of its four members' words.
@@ -1708,7 +1706,7 @@ the project tabs are on screen together even while a workspace page is open. The
 | 「レビュー」 | 「原文AIレビュー」「翻訳AIレビュー」「手動レビュー」「品質」 |
 | 「用語」 | 「用語集」「カテゴリ」「テキスト装飾」 |
 | 「メンテナンス」 | 「孤立エントリ」「バックアップ」 |
-| 「ページ」 | 「環境設定」「変更履歴」「法的情報」「Narnについて」 |
+| 「ページ」 | 「環境設定」「変更履歴」「法的情報」「NARNについて」 |
 
 **No two are equal** — 31 labels, 31 distinct values, verified by set comparison over the shipped
 files rather than by eye.

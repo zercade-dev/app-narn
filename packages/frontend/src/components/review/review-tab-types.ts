@@ -4,7 +4,12 @@
  * "View all" dialog and its rows) can share them without a circular import.
  * Pure — no React, no state, no side effects.
  */
-import type { StringEntry, TranslationRecord } from '@zercade-dev/narn-shared';
+import {
+  LLM_JUDGE_CHECK_ID,
+  activeIssues,
+  type StringEntry,
+  type TranslationRecord,
+} from '@zercade-dev/narn-shared';
 
 export interface ReviewItem {
   entry: StringEntry;
@@ -30,12 +35,6 @@ export function withoutKeys(set: Set<string>, keys: readonly string[]): Set<stri
   for (const k of keys) next.delete(k);
   return next;
 }
-
-// checkId stamped on every LQA issue the LLM judge (M25) persists onto an
-// entry's lqaResults. Mirrors the server's `LLM_JUDGE_CHECK_ID`
-// (packages/server/src/modules/M25-judge-engine.ts) — the value is the
-// persisted on-disk contract, so we read it here without importing server code.
-const LLM_JUDGE_CHECK_ID = 'llm-judge';
 
 // Issue type the judge persists for the corrected text it suggests on a FAIL
 // verdict; its `detail` carries the suggested translation.
@@ -75,7 +74,8 @@ function runLeftTextUnchanged(record: TranslationRecord): boolean {
 /**
  * True when the LLM judge has NOT flagged this (entry, language) translation —
  * i.e. it is safe to approve as-is. Inspects the persisted judge issues (those
- * with `checkId === LLM_JUDGE_CHECK_ID` on `entry.lqaResults[language]`):
+ * with `checkId === LLM_JUDGE_CHECK_ID` on `entry.lqaResults[language]`) that
+ * nobody ignored:
  *   (b) no judge finding — `persistVerdict` (M25) records a `judge-<type>` issue
  *       for every finding the judge raises; the presence of any such issue means
  *       the judge flagged a problem, so the item is not a clean pass, and
@@ -96,7 +96,7 @@ function judgeVerdictPassedClean(
   language: string,
   currentText: string,
 ): boolean {
-  const issues = entry.lqaResults?.[language]?.issues ?? [];
+  const issues = activeIssues(entry.lqaResults?.[language]?.issues);
   // The stored suggestion detail is whitespace-normalized by the server, so
   // compare against the normalized current text (computed once, only if needed).
   let normalizedCurrent: string | undefined;

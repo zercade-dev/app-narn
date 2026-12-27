@@ -21,13 +21,12 @@ import {
   Loader2,
   AlertTriangle,
 } from 'lucide-react';
-import { findConfidenceProfile, scoreModelConfidence } from '@zercade-dev/narn-shared';
+import { getModelQuality } from '@zercade-dev/narn-shared';
 import type {
   ModelInfo,
   ModelBilling,
-  ModelConfidenceContext,
-  ConfidenceResult,
-  ConfidenceTier,
+  ModelQuality,
+  ModelQualityLanguage,
 } from '@zercade-dev/narn-shared';
 import type { FootprintMap, FootprintEntry } from '@/hooks/use-model-footprints';
 import { cn } from '@/lib/utils';
@@ -52,8 +51,8 @@ import {
 } from '@/components/ui/table';
 import { buildModelLabel } from './CopilotModelSelector.js';
 
-/** Columns the table can be sorted by. `name` sorts alphabetically; the rest by cost. */
-type SortKey = 'name' | 'confidence' | 'input' | 'output' | 'cache';
+/** Columns the table can be sorted by: model name, measured quality, or cost. */
+type SortKey = 'name' | 'quality' | 'input' | 'output' | 'cache';
 type SortDir = 'asc' | 'desc';
 
 /** A row offered before the model list — used for the "Default" choice in overrides. */
@@ -107,14 +106,14 @@ export interface ModelPickerProps {
    * inferred from whether models report a disk size.
    */
   local?: boolean;
-  /**
-   * When set, a sortable Confidence column scores each profiled model for
-   * this run context (task + entry count + prompt estimate + effort).
-   * Models without a bundled profile show an em dash — never a guess.
-   */
-  confidenceContext?: ModelConfidenceContext;
-  /** Lowercased ids to mark as "Recommended" — badged and floated to the top. */
-  recommendedModelIds?: ReadonlySet<string>;
+  /** Provider identity used to look up bundled benchmark measurements. */
+  providerId?: string;
+  /** Project target languages; undefined means all benchmark languages. */
+  targetLanguages?: readonly string[];
+  /** Estimated prompt size before batching, independent of quality. */
+  promptTokensEstimate?: number;
+  /** Disable custom entries for model fields constrained by an enum. */
+  allowCustom?: boolean;
 }
 
 /** USD-per-million formatter, e.g. `$2.50`. Returns null for missing/non-finite input. */
@@ -326,48 +325,383 @@ function CapabilitiesCell({ capabilities }: Readonly<{ capabilities: unknown }>)
   );
 }
 
-const CONFIDENCE_TIER_CLASSES: Record<ConfidenceTier, string> = {
-  high: 'bg-status-pass text-white',
-  medium: 'bg-status-warn text-white',
-  low: 'bg-status-warn text-white',
-  'very-low': 'bg-status-fail text-white',
-};
+/** Localize language names while keeping the code visible and usable as a fallback. */
+function displayLanguage(language: string, names: Intl.DisplayNames | null): string {
+  try {
+    const name = names?.of(language);
+    return name && name.toLowerCase() !== language.toLowerCase()
+      ? `${name} (${language})`
+      : language;
+  } catch {
+    return language;
+  }
+}
+
+/** Keys a focused row handles itself; anything else is left to the browser. */
+const ROW_NAV_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
+
+/** Keep tooltip interactions from selecting or navigating the containing row. */
+function stopRowSelection(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.key === 'Enter' || event.key === ' ' || ROW_NAV_KEYS.has(event.key)) {
+    event.stopPropagation();
+  }
+}
 
 /**
- * Confidence badge + explanatory tooltip for one model row. `result` is
- * null/undefined when the model has no profile or no rating for the task —
- * an em dash renders instead (unknown models are never scored).
+ * Measured quality and its explanatory tooltip for one model row. An em dash
+ * renders for unmeasured models or selections; missing scores are never guessed.
  */
-function ConfidenceCell({
-  result,
-  notes,
-}: Readonly<{ result: ConfidenceResult | null | undefined; notes?: string }>) {
-  const { t } = useTranslation('config');
-  if (!result) return <span className="text-muted-foreground">—</span>;
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Badge
-            className={CONFIDENCE_TIER_CLASSES[result.tier]}
-            data-testid="model-confidence-badge"
-          />
-        }
-      >
-        {t(`models.confidenceTier.${result.tier}`)}
-      </TooltipTrigger>
-      <TooltipContent className="max-w-xs">
-        <span className="flex flex-col gap-1">
-          <span>{t('models.confidenceScore', { score: result.score })}</span>
-          {result.reasons.map((reason) => (
-            <span key={reason.code}>
-              {t(`models.confidenceReason.${reason.code}`, reason.params)}
-            </span>
-          ))}
-          {notes && <span className="opacity-80">{notes}</span>}
+function QualityCell({
+  quality,
+  allLanguages,
+  targetLanguages,
+  providerId,
+  contextLength,
+  promptTokensEstimate,
+  languageNames,
+  dateFormatter,
+  descriptionId,
+}: Readonly<{
+  quality: ModelQuality;
+  allLanguages: ModelQuality;
+  targetLanguages?: readonly string[];
+  providerId?: string;
+  contextLength?: number;
+  promptTokensEstimate?: number;
+  languageNames: Intl.DisplayNames | null;
+  dateFormatter: Intl.DateTimeFormat;
+  descriptionId: string;
+}>) {
+  const { t, i18n } = useTranslation('config');
+  const touchInteraction = React.useRef(false);
+  const [qualityOpen, setQualityOpen] = React.useState(false);
+  const [warningOpen, setWarningOpen] = React.useState(false);
+  const qualityTooltipId = React.useId();
+  const warningTooltipId = React.useId();
+  const locale = i18n.resolvedLanguage ?? i18n.language ?? 'en';
+  const languageLabel = (language: string) => displayLanguage(language, languageNames);
+  // Match qualityFor's normalization while retaining the user's language order.
+  const selectedLanguages =
+    targetLanguages === undefined
+      ? undefined
+      : [...new Set(targetLanguages.map((language) => language.trim().toLowerCase()))];
+  const missing = quality.languages.filter((entry) => entry.score === null);
+  const breakdown = new Map<string, ModelQualityLanguage>();
+  for (const entry of allLanguages.languages) {
+    if (entry.score !== null) breakdown.set(entry.language, entry);
+  }
+  for (const entry of quality.languages) {
+    if (
+      !breakdown.has(entry.language) &&
+      (entry.score !== null || targetLanguages !== undefined || quality.sourceProvider !== null)
+    ) {
+      breakdown.set(entry.language, entry);
+    }
+  }
+  const orderedLanguages = [...breakdown.values()].sort((a, b) => {
+    if (a.score === null && b.score !== null) return 1;
+    if (a.score !== null && b.score === null) return -1;
+    return (
+      (a.score !== null && b.score !== null ? a.score - b.score : 0) ||
+      a.language.localeCompare(b.language)
+    );
+  });
+  const selectedSet = new Set(selectedLanguages);
+  const averageLanguages =
+    selectedLanguages === undefined
+      ? quality.languages.filter((entry) => entry.score !== null)
+      : quality.languages;
+  const otherLanguages = allLanguages.languages.filter(
+    (entry) => entry.score !== null && !selectedSet.has(entry.language),
+  );
+  const selectedProvider = providerId?.split(':')[0];
+  const sourceProvider = quality.sourceProvider;
+  const providerNames: Record<string, string> = {
+    anthropic: 'Anthropic',
+    openai: 'OpenAI',
+    google: 'Google',
+    deepseek: 'DeepSeek',
+  };
+  const qualityLabel =
+    quality.score === null
+      ? t(quality.premiumExcluded ? 'models.qualityPremium' : 'models.qualityNotMeasured')
+      : t('models.qualityScore', { score: quality.score });
+  const promptWarning =
+    typeof promptTokensEstimate === 'number' &&
+    Number.isFinite(promptTokensEstimate) &&
+    promptTokensEstimate > 0 &&
+    typeof contextLength === 'number' &&
+    Number.isFinite(contextLength) &&
+    contextLength > 0 &&
+    promptTokensEstimate > contextLength;
+  const warningLabel = promptWarning
+    ? t('models.promptExceedsContext', {
+        tokens: promptTokensEstimate.toLocaleString(locale),
+        context: contextLength.toLocaleString(locale),
+      })
+    : '';
+  const reportedDate = quality.reportedAt ? new Date(quality.reportedAt) : null;
+  const measuredDate =
+    reportedDate && Number.isFinite(reportedDate.getTime())
+      ? dateFormatter.format(reportedDate)
+      : null;
+  // Keep the row description as readable text when the visual tooltip is closed.
+  const qualityDetails = (
+    <span className="flex flex-col gap-1">
+      <span>{qualityLabel}</span>
+      {quality.provisional && <span>{t('models.qualityProvisional')}</span>}
+      <span>
+        {t('models.qualityBenchmark')} · {t('models.qualityReasoning')}
+      </span>
+      {selectedLanguages === undefined ? (
+        <span>{t('models.qualityAverageAll')}</span>
+      ) : selectedLanguages.length === 0 ? (
+        <span>{t('models.qualityNoLanguages')}</span>
+      ) : (
+        <span>
+          {t('models.qualityAverageLanguages', {
+            languages: selectedLanguages.map(languageLabel).join(', '),
+          })}
         </span>
-      </TooltipContent>
-    </Tooltip>
+      )}
+      {missing.length > 0 && (quality.sourceProvider !== null || targetLanguages !== undefined) && (
+        <span>
+          {t('models.qualityMissingLanguage', {
+            languages: missing.map((entry) => languageLabel(entry.language)).join(', '),
+          })}
+        </span>
+      )}
+      {orderedLanguages.map((entry) => (
+        <span key={entry.language}>
+          {languageLabel(entry.language)}: {entry.score ?? '—'}
+          {entry.provisional && ` — ${t('models.qualityProvisional')}`}
+        </span>
+      ))}
+      {measuredDate !== null && <span>{t('models.qualityMeasured', { date: measuredDate })}</span>}
+      {quality.judgingVersion !== null && (
+        <span>{t('models.qualityJudge', { version: quality.judgingVersion })}</span>
+      )}
+      {sourceProvider && sourceProvider !== selectedProvider && (
+        <span>
+          {t('models.qualityVia', {
+            provider: providerNames[sourceProvider] ?? sourceProvider,
+          })}
+        </span>
+      )}
+    </span>
+  );
+  const languageRows = (entries: ModelQualityLanguage[], muted = false) => (
+    <ul className={cn('flex flex-col gap-2', muted && 'text-background/70')}>
+      {entries.map((entry) => (
+        <li key={entry.language} className="flex flex-col gap-1">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="min-w-0 break-words">
+              {languageLabel(entry.language)}
+              {entry.provisional && (
+                <span className="ml-1 text-[0.625rem] text-background/70">
+                  {t('models.qualityCellProvisional')}
+                </span>
+              )}
+            </span>
+            <span className="shrink-0 tabular-nums">{entry.score ?? '—'}</span>
+          </span>
+          {entry.score !== null && (
+            <span aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-background/20">
+              <span
+                data-testid="model-quality-bar"
+                className={cn('block h-full rounded-full bg-background', muted && 'opacity-60')}
+                style={{ width: `${Math.min(100, Math.max(0, entry.score))}%` }}
+              />
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+  const averageTitle = t(
+    selectedLanguages === undefined ? 'models.qualityAllSection' : 'models.qualitySelectedSection',
+  );
+  const otherTitle = t('models.qualityOtherSection');
+  const qualityCard = (
+    <div className="flex w-full flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          {quality.score === null ? (
+            <span className="text-sm font-semibold">{qualityLabel}</span>
+          ) : (
+            <span className="text-2xl leading-none font-semibold tabular-nums">
+              {quality.score}
+              <span className="text-xs font-normal text-background/70">/100</span>
+            </span>
+          )}
+          <span className="text-background/70">{t('models.qualityDescription')}</span>
+        </div>
+        {quality.provisional && (
+          <span className="rounded border border-background/30 px-1.5 py-0.5 text-[0.625rem] font-medium">
+            {t('models.qualityProvisional')}
+          </span>
+        )}
+      </div>
+      <section
+        aria-label={averageTitle}
+        className="flex flex-col gap-2 border-t border-background/20 pt-3"
+      >
+        <h3 className="font-medium">
+          {averageTitle}
+          {selectedLanguages !== undefined &&
+            selectedLanguages.length > 1 &&
+            ` (${selectedLanguages.length})`}
+        </h3>
+        {selectedLanguages?.length === 0 ? (
+          <span className="text-background/70">{t('models.qualityNoLanguages')}</span>
+        ) : (
+          languageRows(averageLanguages)
+        )}
+      </section>
+      {selectedLanguages !== undefined &&
+        selectedLanguages.length > 0 &&
+        otherLanguages.length > 0 && (
+          <section
+            aria-label={otherTitle}
+            className="flex flex-col gap-2 border-t border-background/20 pt-3 text-[0.6875rem]"
+          >
+            <h3 className="font-medium text-background/70">{otherTitle}</h3>
+            {languageRows(otherLanguages, true)}
+          </section>
+        )}
+      <div className="border-t border-background/20 pt-2 text-[0.625rem] text-background/70">
+        <span>
+          {t('models.qualityBenchmark')} · {t('models.qualityReasoning')}
+        </span>
+        {measuredDate !== null && (
+          <span> · {t('models.qualityMeasured', { date: measuredDate })}</span>
+        )}
+        {sourceProvider && sourceProvider !== selectedProvider && (
+          <span>
+            {' · '}
+            {t('models.qualityVia', { provider: providerNames[sourceProvider] ?? sourceProvider })}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span id={descriptionId} className="sr-only">
+        {qualityDetails}
+        {warningLabel && <span>{warningLabel}</span>}
+      </span>
+      <Tooltip
+        open={qualityOpen}
+        onOpenChange={(open, details) => {
+          if (
+            touchInteraction.current &&
+            (details.reason === 'trigger-focus' || details.reason === 'trigger-press')
+          )
+            return;
+          setQualityOpen(open);
+        }}
+      >
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              tabIndex={-1}
+              className="rounded text-left tabular-nums underline decoration-dotted underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+              aria-label={
+                quality.provisional
+                  ? `${qualityLabel} — ${t('models.qualityProvisional')}`
+                  : qualityLabel
+              }
+              aria-describedby={qualityTooltipId}
+              data-testid="model-quality-trigger"
+              onPointerDown={(event) => {
+                touchInteraction.current = event.pointerType === 'touch';
+              }}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== 'touch') touchInteraction.current = false;
+              }}
+              onPointerUp={(event) => {
+                if (event.pointerType === 'touch') {
+                  event.stopPropagation();
+                  setWarningOpen(false);
+                  setQualityOpen((open) => !open);
+                }
+              }}
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={stopRowSelection}
+            />
+          }
+        >
+          {quality.score ?? '—'}
+          {quality.provisional && (
+            <span className="ml-1 text-xs text-status-warn">{t('models.qualityProvisional')}</span>
+          )}
+        </TooltipTrigger>
+        <TooltipContent
+          id={qualityTooltipId}
+          role="tooltip"
+          className="max-h-[min(60vh,var(--available-height))] w-72 max-w-[calc(100vw_-_2rem)] flex-col items-start overflow-y-auto p-3"
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={stopRowSelection}
+        >
+          {qualityCard}
+        </TooltipContent>
+      </Tooltip>
+      {promptWarning && (
+        <Tooltip
+          open={warningOpen}
+          onOpenChange={(open, details) => {
+            if (
+              touchInteraction.current &&
+              (details.reason === 'trigger-focus' || details.reason === 'trigger-press')
+            )
+              return;
+            setWarningOpen(open);
+          }}
+        >
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                tabIndex={-1}
+                className="inline-flex rounded text-status-warn focus-visible:outline-2 focus-visible:outline-ring"
+                aria-label={warningLabel}
+                aria-describedby={warningTooltipId}
+                data-testid="model-prompt-warning"
+                onPointerDown={(event) => {
+                  touchInteraction.current = event.pointerType === 'touch';
+                }}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== 'touch') touchInteraction.current = false;
+                }}
+                onPointerUp={(event) => {
+                  if (event.pointerType === 'touch') {
+                    event.stopPropagation();
+                    setQualityOpen(false);
+                    setWarningOpen((open) => !open);
+                  }
+                }}
+                onClick={(event) => event.stopPropagation()}
+                onKeyDown={stopRowSelection}
+              />
+            }
+          >
+            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+          </TooltipTrigger>
+          <TooltipContent
+            id={warningTooltipId}
+            role="tooltip"
+            className="max-h-[min(60vh,var(--available-height))] max-w-xs overflow-y-auto"
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={stopRowSelection}
+          >
+            {warningLabel}
+          </TooltipContent>
+        </Tooltip>
+      )}
+    </span>
   );
 }
 
@@ -411,9 +745,6 @@ function SortableHead({
   );
 }
 
-/** Keys a focused row handles itself; anything else is left to the browser. */
-const ROW_NAV_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
-
 /** Inset outline, which a `<tr>` paints reliably where a ring does not. */
 const ROW_FOCUS_CLASS =
   'focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]';
@@ -432,6 +763,11 @@ function navTargetRow(key: string, row: HTMLTableRowElement): HTMLElement | null
   return rows[index + (key === 'ArrowDown' ? 1 : -1)] ?? null;
 }
 
+/** Preserve row identity across refreshed model records. */
+function modelRowKey(model: ModelInfo): string {
+  return `model:${model.id}`;
+}
+
 export function ModelPicker({
   id,
   value,
@@ -448,10 +784,25 @@ export function ModelPicker({
   inspecting,
   inspectProgress,
   local,
-  confidenceContext,
-  recommendedModelIds,
+  providerId,
+  targetLanguages,
+  promptTokensEstimate,
+  allowCustom = true,
 }: Readonly<ModelPickerProps>): React.JSX.Element {
-  const { t } = useTranslation('config');
+  const { t, i18n } = useTranslation('config');
+  const descriptionPrefix = React.useId();
+  const locale = i18n.resolvedLanguage ?? i18n.language ?? 'en';
+  const languageNames = React.useMemo(() => {
+    try {
+      return new Intl.DisplayNames([locale], { type: 'language', fallback: 'none' });
+    } catch {
+      return null;
+    }
+  }, [locale]);
+  const dateFormatter = React.useMemo(
+    () => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }),
+    [locale],
+  );
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState('');
   const [sort, setSort] = React.useState<{ key: SortKey; dir: SortDir }>({
@@ -459,6 +810,11 @@ export function ModelPicker({
     dir: 'asc',
   });
   const bodyRef = React.useRef<HTMLTableSectionElement>(null);
+  // Discovery caches may contain partial records; an id-less model cannot be selected.
+  const selectableModels = React.useMemo(
+    () => models.filter((model) => typeof model?.id === 'string' && model.id.trim().length > 0),
+    [models],
+  );
 
   // Reset the search box whenever the dialog toggles so it never reopens stale.
   const handleOpenChange = React.useCallback((next: boolean) => {
@@ -509,49 +865,49 @@ export function ModelPicker({
     anchor.focus();
   }, []);
 
-  const isRec = React.useCallback(
-    // Guard against a missing/non-string id (partial ModelInfo occurs in
-    // discovery edge cases and test fixtures) — mirror findConfidenceProfile's
-    // tolerance so an id-less row is simply "not recommended" rather than a throw.
-    (m: ModelInfo) =>
-      typeof m.id === 'string' ? (recommendedModelIds?.has(m.id.toLowerCase()) ?? false) : false,
-    [recommendedModelIds],
-  );
-
   // Does the list have any priced model? When so, unpriced models are
   // de-emphasized (muted row) and sunk to the bottom rather than hidden. A
   // fully unpriced list (local Ollama models are free) keeps its normal order.
-  const anyPriced = React.useMemo(() => models.some((m) => hasPricing(m.billing)), [models]);
+  const anyPriced = React.useMemo(
+    () => selectableModels.some((m) => hasPricing(m.billing)),
+    [selectableModels],
+  );
 
   // Does any model expose cache pricing? The cache column is hidden otherwise.
   const showCacheColumn = React.useMemo(
-    () => models.some((m) => m.billing?.cachedInputCostPerMillion !== undefined),
-    [models],
+    () => selectableModels.some((m) => m.billing?.cachedInputCostPerMillion !== undefined),
+    [selectableModels],
   );
 
   // Does any model report notable capabilities (anything beyond the ubiquitous
   // `completion` tag)? The capabilities column is hidden otherwise — cloud
   // providers that report none never show an empty column.
   const showCapsColumn = React.useMemo(
-    () => models.some((m) => capabilityTags(m.capabilityTags).length > 0),
-    [models],
+    () => selectableModels.some((m) => capabilityTags(m.capabilityTags).length > 0),
+    [selectableModels],
   );
 
   // Does any model report a native context window? The context column is
   // hidden otherwise — discovery only surfaces it for local models and for
   // cloud models the bundled pricing snapshot has a context length for.
   const showContextColumn = React.useMemo(
-    () => models.some((m) => formatContextLength(m.contextLength) !== null),
-    [models],
+    () => selectableModels.some((m) => formatContextLength(m.contextLength) !== null),
+    [selectableModels],
   );
 
   // Local-only size details, each its own muted trailing column. Shown only
   // when at least one model reports the field, so cloud providers never see them.
-  const showParamsColumn = React.useMemo(() => models.some((m) => !!m.parameterSize), [models]);
-  const showQuantColumn = React.useMemo(() => models.some((m) => !!m.quantizationLevel), [models]);
+  const showParamsColumn = React.useMemo(
+    () => selectableModels.some((m) => !!m.parameterSize),
+    [selectableModels],
+  );
+  const showQuantColumn = React.useMemo(
+    () => selectableModels.some((m) => !!m.quantizationLevel),
+    [selectableModels],
+  );
   const showDiskColumn = React.useMemo(
-    () => models.some((m) => m.sizeBytes !== undefined),
-    [models],
+    () => selectableModels.some((m) => m.sizeBytes !== undefined),
+    [selectableModels],
   );
 
   // Local-LLM (free) mode: explicit `local` prop wins; otherwise inferred from
@@ -566,67 +922,54 @@ export function ModelPicker({
   // Whether any model has a measured VRAM footprint — switches the local sort
   // from "disk size asc" to "GPU placement desc, then VRAM asc".
   const hasFootprintData = React.useMemo(
-    () => models.some((m) => footprints?.[m.id]?.sizeVramBytes !== undefined),
-    [models, footprints],
+    () => selectableModels.some((m) => footprints?.[m.id]?.sizeVramBytes !== undefined),
+    [selectableModels, footprints],
   );
 
-  // Confidence scores per model id, computed only when the caller supplies a
-  // run context. `null` = known-unknown (no profile / no rating for the task).
-  const confidenceByModelId = React.useMemo(() => {
-    if (!confidenceContext) return undefined;
-    const map = new Map<string, ConfidenceResult | null>();
-    for (const m of models) {
-      const profile = findConfidenceProfile(m.id);
-      map.set(
-        m.id,
-        profile
-          ? scoreModelConfidence({
-              profile,
-              task: confidenceContext.task,
-              entryCount: confidenceContext.entryCount,
-              promptTokensEstimate: confidenceContext.promptTokensEstimate,
-              effort: confidenceContext.effort ?? m.defaultReasoningEffort,
-              contextLength: m.contextLength,
-            })
-          : null,
-      );
+  // Keep the selected average and full benchmark breakdown together per model.
+  // An absent provider is passed as empty, which never matches a provider record.
+  const qualityByModelId = React.useMemo(() => {
+    const map = new Map<string, { selected: ModelQuality; all: ModelQuality }>();
+    for (const m of selectableModels) {
+      const selected = getModelQuality(providerId ?? '', m.id, targetLanguages);
+      const all =
+        targetLanguages === undefined ? selected : getModelQuality(providerId ?? '', m.id);
+      map.set(m.id, { selected, all });
     }
     return map;
-  }, [models, confidenceContext]);
-  const showConfidenceColumn = confidenceByModelId !== undefined;
+  }, [selectableModels, providerId, targetLanguages]);
 
   const trimmedQuery = query.trim();
   const filtered = React.useMemo(() => {
     const needle = trimmedQuery.toLowerCase();
     const matched = needle
-      ? models.filter((m) => `${m.name ?? ''} ${m.id}`.toLowerCase().includes(needle))
-      : models.slice();
-    if (localMode) {
-      // Local models carry no pricing, so order by footprint instead: once
-      // anything is measured, best GPU placement first (VRAM asc on ties);
-      // before measuring, smallest disk size first.
-      matched.sort((a, b) => compareLocalModels(a, b, footprints, hasFootprintData));
-      return matched;
-    }
+      ? selectableModels.filter((m) => `${m.name ?? ''} ${m.id}`.toLowerCase().includes(needle))
+      : selectableModels.slice();
     matched.sort((a, b) => {
-      // Recommended models float to the top regardless of the active sort.
-      const ar = isRec(a) ? 0 : 1;
-      const br = isRec(b) ? 0 : 1;
-      if (ar !== br) return ar - br;
+      // Quality takes precedence over pricing and local layout.
+      if (sort.key === 'quality') {
+        const sa = qualityByModelId.get(a.id)?.selected.score ?? null;
+        const sb = qualityByModelId.get(b.id)?.selected.score ?? null;
+        if (sa === null && sb !== null) return 1;
+        if (sa !== null && sb === null) return -1;
+        const cmp = sa !== null && sb !== null ? sa - sb : 0;
+        return (
+          (sort.dir === 'asc' ? cmp : -cmp) ||
+          (a.name ?? a.id ?? '').localeCompare(b.name ?? b.id ?? '')
+        );
+      }
+      if (localMode) {
+        // Local models carry no pricing, so order by footprint instead: once
+        // anything is measured, best GPU placement first (VRAM asc on ties);
+        // before measuring, smallest disk size first.
+        return compareLocalModels(a, b, footprints, hasFootprintData);
+      }
       // Unpriced models sink to the bottom when the list has priced ones,
-      // regardless of the active column/direction.
+      // for the other columns and both directions.
       if (anyPriced) {
         const aUnpriced = hasPricing(a.billing) ? 0 : 1;
         const bUnpriced = hasPricing(b.billing) ? 0 : 1;
         if (aUnpriced !== bUnpriced) return aUnpriced - bUnpriced;
-      }
-      if (sort.key === 'confidence') {
-        const sa = confidenceByModelId?.get(a.id)?.score;
-        const sb = confidenceByModelId?.get(b.id)?.score;
-        // Unscored models sink to the bottom regardless of direction.
-        if ((sa === undefined) !== (sb === undefined)) return sa === undefined ? 1 : -1;
-        const cmp = (sa ?? 0) - (sb ?? 0);
-        return sort.dir === 'asc' ? cmp : -cmp;
       }
       let cmp: number;
       if (sort.key === 'name') {
@@ -638,20 +981,19 @@ export function ModelPicker({
     });
     return matched;
   }, [
-    models,
+    selectableModels,
     trimmedQuery,
     sort,
     anyPriced,
     localMode,
     footprints,
     hasFootprintData,
-    confidenceByModelId,
-    isRec,
+    qualityByModelId,
   ]);
 
   // A custom-entry action is offered whenever the typed text isn't an exact id match.
-  const exactMatch = models.some((m) => m.id === trimmedQuery);
-  const canUseCustom = trimmedQuery !== '' && !exactMatch;
+  const exactMatch = selectableModels.some((m) => m.id === trimmedQuery);
+  const canUseCustom = allowCustom && trimmedQuery !== '' && !exactMatch;
 
   // Ids of the selectable rows, in render order. Exactly one of them sits in
   // the tab order — the selected row when it survives the filter, else the
@@ -666,7 +1008,7 @@ export function ModelPicker({
 
   // Trigger label: the discovered model's label, else the raw value (custom id),
   // else the special option's label, else the placeholder.
-  const selectedModel = models.find((m) => m.id === value);
+  const selectedModel = selectableModels.find((m) => m.id === value);
   let triggerLabel: string;
   if (selectedModel) {
     triggerLabel = buildModelLabel(selectedModel);
@@ -680,7 +1022,7 @@ export function ModelPicker({
 
   const colSpan =
     1 + // Model column
-    (showConfidenceColumn ? 1 : 0) +
+    1 + // Quality column
     (localMode ? 0 : 2) + // Input + Output (hidden for local models)
     (showCacheColumn ? 1 : 0) +
     (showCapsColumn ? 1 : 0) +
@@ -773,6 +1115,7 @@ export function ModelPicker({
             </div>
           )}
 
+          <p className="text-xs text-muted-foreground">{t('models.qualityDescription')}</p>
           <div className="max-h-[70vh] overflow-y-auto rounded-md border">
             <Table role="grid" aria-label={t('models.pickTitle')}>
               <TableHeader className="sticky top-0 z-10 bg-popover">
@@ -784,15 +1127,13 @@ export function ModelPicker({
                     dir={sort.dir}
                     onSort={handleSort}
                   />
-                  {showConfidenceColumn && (
-                    <SortableHead
-                      label={t('models.colConfidence')}
-                      sortKey="confidence"
-                      active={sort.key === 'confidence'}
-                      dir={sort.dir}
-                      onSort={handleSort}
-                    />
-                  )}
+                  <SortableHead
+                    label={t('models.colQuality')}
+                    sortKey="quality"
+                    active={sort.key === 'quality'}
+                    dir={sort.dir}
+                    onSort={handleSort}
+                  />
                   {showCapsColumn && <TableHead>{t('models.colCapabilities')}</TableHead>}
                   {showContextColumn && (
                     <TableHead className="text-right">{t('models.colContext')}</TableHead>
@@ -872,9 +1213,7 @@ export function ModelPicker({
                         {specialOption.label}
                       </span>
                     </TableCell>
-                    {showConfidenceColumn && (
-                      <TableCell className="text-muted-foreground">—</TableCell>
-                    )}
+                    <TableCell className="text-muted-foreground">—</TableCell>
                     {showCapsColumn && <TableCell className="text-muted-foreground">—</TableCell>}
                     {showContextColumn && (
                       <TableCell className="text-right text-muted-foreground">—</TableCell>
@@ -905,9 +1244,9 @@ export function ModelPicker({
                     )}
                   </TableRow>
                 )}
-                {filtered.map((m) => (
+                {filtered.map((m, index) => (
                   <TableRow
-                    key={m.id}
+                    key={modelRowKey(m)}
                     className={cn(
                       'cursor-pointer',
                       ROW_FOCUS_CLASS,
@@ -915,11 +1254,12 @@ export function ModelPicker({
                       anyPriced && !hasPricing(m.billing) && 'opacity-60',
                     )}
                     aria-selected={m.id === value}
+                    aria-describedby={`${descriptionPrefix}-${index}`}
                     tabIndex={m.id === anchorRowId ? 0 : -1}
                     data-state={m.id === value ? 'selected' : undefined}
                     data-testid="model-picker-row"
                     onClick={() => commit(m.id)}
-                    onKeyDown={(e) => handleRowKeyDown(e, m.id)}
+                    onKeyDown={(event) => handleRowKeyDown(event, m.id)}
                   >
                     <TableCell>
                       <span className="flex items-center gap-1.5">
@@ -932,21 +1272,21 @@ export function ModelPicker({
                             </span>
                           )}
                         </span>
-                        {isRec(m) && (
-                          <Badge variant="default" data-testid="model-recommended-badge">
-                            {t('models.recommendedBadge')}
-                          </Badge>
-                        )}
                       </span>
                     </TableCell>
-                    {showConfidenceColumn && (
-                      <TableCell>
-                        <ConfidenceCell
-                          result={confidenceByModelId?.get(m.id)}
-                          notes={findConfidenceProfile(m.id)?.notes}
-                        />
-                      </TableCell>
-                    )}
+                    <TableCell>
+                      <QualityCell
+                        quality={qualityByModelId.get(m.id)!.selected}
+                        allLanguages={qualityByModelId.get(m.id)!.all}
+                        providerId={providerId}
+                        targetLanguages={targetLanguages}
+                        contextLength={m.contextLength}
+                        promptTokensEstimate={promptTokensEstimate}
+                        languageNames={languageNames}
+                        dateFormatter={dateFormatter}
+                        descriptionId={`${descriptionPrefix}-${index}`}
+                      />
+                    </TableCell>
                     {showCapsColumn && (
                       <TableCell>
                         <CapabilitiesCell capabilities={m.capabilityTags} />
@@ -1018,7 +1358,7 @@ export function ModelPicker({
                       className="py-6 text-center text-muted-foreground"
                       data-testid="model-picker-empty"
                     >
-                      {models.length === 0 ? t('models.noModels') : t('models.noMatches')}
+                      {selectableModels.length === 0 ? t('models.noModels') : t('models.noMatches')}
                     </TableCell>
                   </TableRow>
                 )}

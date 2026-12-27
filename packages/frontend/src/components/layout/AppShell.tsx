@@ -141,7 +141,7 @@ interface RoutingTabContentProps {
   routingRules: RoutingRule[];
   routingRuleGroups?: RoutingRuleGroup[];
   activeRoutingRuleGroupId?: string | null;
-  onSaved: () => void;
+  onSaved: () => void | Promise<void>;
 }
 
 /** Stable empty reference so the moduleConfigs store selector never re-renders. */
@@ -311,6 +311,8 @@ export function RoutingTabContent({
       )}
       {showRoutingEditor && (
         <RoutingRulesConfig
+          // A document per project, or one per collaborator: each gets its own editor.
+          key={isCollaborator ? 'collab' : projectId}
           projectId={projectId}
           rules={effectiveRules}
           routingRuleGroups={effectiveGroups}
@@ -709,7 +711,15 @@ export function AppShell() {
                     </div>
                   )}
                   {activeTab === 'orphans' && (
-                    <div className="flex-1 overflow-auto p-4">
+                    // Desktop: a full-height column, so the queue and the detail
+                    // scroll on their own and the page itself stays put.
+                    <div
+                      className={
+                        isMobile
+                          ? 'flex-1 overflow-auto p-4'
+                          : 'flex min-h-0 flex-1 flex-col overflow-hidden p-4'
+                      }
+                    >
                       {activeProject ? (
                         <Suspense fallback={<TabFallback />}>
                           <OrphansTab projectId={activeProject.id} />
@@ -741,9 +751,7 @@ export function AppShell() {
                             routingRules={activeProject.routingRules ?? []}
                             routingRuleGroups={activeProject.routingRuleGroups}
                             activeRoutingRuleGroupId={activeProject.activeRoutingRuleGroupId}
-                            onSaved={() => {
-                              void useProjectStore.getState().fetchProjects();
-                            }}
+                            onSaved={() => useProjectStore.getState().fetchProjects()}
                           />
                         </Suspense>
                       ) : (

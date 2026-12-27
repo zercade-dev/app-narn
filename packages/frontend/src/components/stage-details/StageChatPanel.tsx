@@ -268,6 +268,7 @@ export function StageChatPanel({
                   <span className="text-xs text-muted-foreground">{t('chatModelLabel')}</span>
                   <ModuleModelSelector
                     moduleId={overrideInstanceId}
+                    projectId={projectId}
                     id="stage-details-chat-model"
                     value={overrideModel ?? ''}
                     onValueChange={(v) => setOverrideModel(v || null)}

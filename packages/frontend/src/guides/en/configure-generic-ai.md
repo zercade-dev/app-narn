@@ -27,4 +27,6 @@ Set the base URL and model for the module (or each instance) in its Global Confi
 
 For a **local server** (Ollama, LM Studio, vLLM), no account or key is needed — just the base URL (e.g. `http://localhost:11434/v1`) and a placeholder in the `GENERIC_API_KEY` field.
 
+If NARN runs in **Docker**, `localhost` is the container and not your computer. Use `http://host.docker.internal:11434/v1` instead and turn on **Allow insecure HTTP**. See [Docker Usage](guide:usage-docker) for the details, also for Linux.
+
 For a **paid provider**, steps depend on the provider: create an account, obtain the API base URL and key, and confirm the endpoint speaks the OpenAI chat-completions format before entering the key into the vault.

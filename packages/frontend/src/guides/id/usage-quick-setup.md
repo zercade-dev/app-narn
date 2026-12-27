@@ -12,11 +12,11 @@ Baru di NARN? Jalur singkat di bawah membawa Anda dari nol hingga terjemahan yan
 4. **Terjemahkan.** Di **Terjemahan**, pilih semua entri lalu klik **Terjemahkan**. NARN Freeway memilihkan model gratis untuk Anda; pantau kemajuan di **Aktivitas**.
 5. **Ekspor.** Unduh berkas terjemahan Anda dari proyek.
 
-Pengguna baru memulai dalam **mode Sederhana**, yang hanya menampilkan Konfigurasi, Data, Terjemahan, dan Aktivitas (plus Panduan, Pengaturan, dan **Kunci penyedia**). Beralihlah antara **Sederhana** dan **Lanjutan** dari bilah atas atau di Pengaturan kapan saja.
+Pengguna baru memulai dalam **mode Sederhana**, yang hanya menampilkan Konfigurasi, Data, Terjemahan, Aktivitas, Tinjauan AI Terjemahan, dan Cadangan (plus Panduan, Pengaturan, dan **Kunci penyedia**). Beralihlah antara **Sederhana** dan **Lanjutan** dari bilah atas atau di Pengaturan kapan saja.
 
 ## Jika Anda ingin lebih
 
-Langkah-langkah ini ada di **mode Lanjutan** dan meningkatkan kualitas atau memberi kontrol yang lebih halus. Langkah bertanda *(Optional)* tidak diperlukan untuk terjemahan pertama — lewati dan kembali nanti. Saat pertama kali Anda membuka Penyaluran, Glosarium, Kualitas, Bandingkan, atau Tinjauan AI Terjemahan di mode Lanjutan, tur singkat ditawarkan; Anda bisa memulai tur mana pun lagi dari Panduan ini, atau mematikan tawarannya di Pengaturan.
+Langkah-langkah ini meningkatkan kualitas atau memberi kontrol yang lebih halus. Sebagian besar ada di **mode Lanjutan**, tetapi tinjauan AI terjemahan juga ada di **mode Sederhana**. Langkah bertanda *(Optional)* tidak diperlukan untuk terjemahan pertama — lewati dan kembali nanti. Saat pertama kali Anda membuka Penyaluran, Glosarium, Kualitas, Bandingkan, atau Tinjauan AI Terjemahan di mode Lanjutan, tur singkat ditawarkan; Anda bisa memulai tur mana pun lagi dari Panduan ini, atau mematikan tawarannya di Pengaturan.
 
 ## Tambahkan penyedia dan kredensial lain
 

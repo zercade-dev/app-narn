@@ -7,11 +7,12 @@ import { validateBody, validateQuery } from '../middleware/validate.js';
 import { lqaGate } from '../modules/M10-lqa-gate.js';
 import { parse as parseTags } from '../modules/M14-tag-parser.js';
 import { runImportPipeline } from '../services/import-pipeline.js';
-import type { Project, ProjectAccess, StringEntry } from '@zercade-dev/narn-shared';
+import type { LQAResult, Project, ProjectAccess, StringEntry } from '@zercade-dev/narn-shared';
 import {
   LANGUAGE_REGISTRY,
   PSEUDO_LANGUAGE_CODE,
   isAchievementSource,
+  isBlockingIssue,
 } from '@zercade-dev/narn-shared';
 import { ValidationError } from '../types/errors.js';
 import { assertProjectAccess, assertEntryPatchAllowed } from '../middleware/authz.js';
@@ -125,6 +126,11 @@ const listStringsQuerySchema = z.object({
   lqaFailed: booleanFlag,
   freewayBelowTarget: booleanFlag,
   runId: z.string().optional(),
+  // Milliseconds. Fifteen digits always fit the integer the store compares with.
+  changedSince: z
+    .string()
+    .regex(/^\d{1,15}$/)
+    .optional(),
 });
 
 // GET /api/projects/:id/strings
@@ -144,6 +150,7 @@ stringsRouter.get(
       lqaFailed,
       runId,
       freewayBelowTarget,
+      changedSince,
     } = req.query as z.infer<typeof listStringsQuerySchema>;
     const filters: StringQueryFilters = {
       category,
@@ -154,6 +161,7 @@ stringsRouter.get(
       lqaFailed: lqaFailed === 'true',
       freewayBelowTarget: freewayBelowTarget === 'true',
       runId,
+      changedSince: changedSince === undefined ? undefined : Number(changedSince),
     };
     const orphanIdSet = new Set(getOrphanIds(projectId));
     const store = getStringStore();
@@ -385,6 +393,56 @@ stringsRouter.put(
           })
         : await getStringStore().updateEntry(projectId, entryId, partial);
     }
+    res.json(updated);
+  }),
+);
+
+const ignoredWarningsSchema = z.object({
+  language: z.string().min(1),
+  // Issues have no id of their own: type and detail together name one.
+  warnings: z
+    .array(z.object({ type: z.string().min(1), detail: z.string() }))
+    .min(1)
+    .max(50),
+  ignored: z.boolean(),
+});
+
+/**
+ * Ignores the named warnings of a stored result, or brings them back. A warning
+ * that is no longer there is skipped; `undefined` means nothing changes.
+ */
+function withWarningsIgnored(
+  result: LQAResult,
+  { warnings, ignored }: z.infer<typeof ignoredWarningsSchema>,
+): LQAResult | undefined {
+  let changed = false;
+  const issues = (result.issues ?? []).map((issue) => {
+    if (!warnings.some((w) => w.type === issue.type && w.detail === issue.detail)) return issue;
+    if (isBlockingIssue(issue)) {
+      throw new ValidationError('Only warnings can be ignored, not issues that block');
+    }
+    const { ignored: wasIgnored = false, ...open } = issue;
+    if (wasIgnored === ignored) return issue;
+    changed = true;
+    return ignored ? { ...open, ignored } : open;
+  });
+  return changed ? { ...result, issues } : undefined;
+}
+
+// PUT /api/projects/:id/strings/:entryId/ignored-warnings
+stringsRouter.put(
+  '/:id/strings/:entryId/ignored-warnings',
+  validateBody(ignoredWarningsSchema),
+  asyncHandler(async (req, res) => {
+    const body = req.body as z.infer<typeof ignoredWarningsSchema>;
+    const projectId = req.params.id as string;
+    await assertProjectAccess(projectId, { type: 'write-language', language: body.language });
+    const updated = await getStringStore().mutateLqaResult(
+      projectId,
+      req.params.entryId as string,
+      body.language,
+      (current) => current && withWarningsIgnored(current, body),
+    );
     res.json(updated);
   }),
 );

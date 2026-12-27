@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Häufigste Beanstandungen",
-    "description": "Anzahl je Beanstandungstyp über alle Sprachen hinweg."
+    "description": "Anzahl je Beanstandungstyp über alle Sprachen hinweg.",
+    "none": "Keine offenen Beanstandungen."
   },
   "other": "Sonstige",
   "columns": {
@@ -23,7 +24,9 @@
     "tierMid": "Mittlere Bestehensquote (70–89 %)",
     "tierLow": "Niedrige Bestehensquote (< 70 %)",
     "passed": "Bestanden",
-    "failed": "Nicht bestanden"
+    "failed": "Nicht bestanden",
+    "less": "weniger",
+    "more": "mehr"
   },
   "checkLabels": {
     "tag-equality": "Tag-Gleichheit",
@@ -58,7 +61,43 @@
     "placeholder-order": "Platzhalter-Reihenfolge",
     "printf-escape-mismatch": "Prozent-Escape-Abweichung",
     "end-punctuation-mismatch": "Schlusszeichen-Abweichung",
-    "mask-mismatch": "Masken-Abweichung"
+    "mask-mismatch": "Masken-Abweichung",
+    "large-rewrite": "Stark umgeschrieben"
+  },
+  "checkDetails": {
+    "times": " (×{{times}})",
+    "tagMismatch": "die Tags der Übersetzung weichen vom Quelltext ab",
+    "tooLong": "Zeichen der Übersetzung: {{chars}}, UTF-8-Bytes: {{bytes}}; Limit für {{language}}: {{maxChars}} Zeichen und {{maxBytes}} Bytes",
+    "achievementName": "UTF-8-Bytes im übersetzten Namen der Errungenschaft: {{bytes}}; Limit: {{maxBytes}}",
+    "achievementDescription": "UTF-8-Bytes in der übersetzten Beschreibung der Errungenschaft: {{bytes}}; Limit: {{maxBytes}}",
+    "overflow": "das Längenverhältnis der Übersetzung ({{ratio}}) überschreitet den Grenzwert ({{limit}})",
+    "numberMissing": "die Zahl „{{value}}“ aus dem Quelltext fehlt in der Übersetzung",
+    "numberAdded": "die Zahl „{{value}}“ steht in der Übersetzung, aber nicht im Quelltext",
+    "whitespaceLeading": "der führende Leerraum weicht vom Quelltext ab",
+    "whitespaceTrailing": "der nachgestellte Leerraum weicht vom Quelltext ab",
+    "lineBreakEscapes": "die Anzahl der \\n-Escapes weicht ab: Quelltext {{source}}, Übersetzung {{translation}}",
+    "lineBreaks": "die Anzahl der Zeilenumbrüche weicht ab: Quelltext {{source}}, Übersetzung {{translation}}",
+    "placeholderMissing": "der Platzhalter „{{token}}“ aus dem Quelltext fehlt in der Übersetzung",
+    "placeholderExtra": "der Platzhalter „{{token}}“ steht in der Übersetzung, aber nicht im Quelltext",
+    "placeholderOrder": "die printf-Platzhalter stehen in anderer Reihenfolge: Quelltext {{source}}, Übersetzung {{translation}}",
+    "percentEscapes": "die Anzahl der %%-Escapes weicht ab: Quelltext {{source}}, Übersetzung {{translation}}",
+    "endPunctuation": "das Schlusszeichen weicht ab: Der Quelltext endet mit „{{source}}“, die Übersetzung mit „{{translation}}“",
+    "endPunctuationMissing": "das Schlusszeichen weicht ab: Der Quelltext endet mit „{{source}}“, die Übersetzung ohne Satzzeichen",
+    "endPunctuationAdded": "das Schlusszeichen weicht ab: Der Quelltext endet ohne Satzzeichen, die Übersetzung mit „{{translation}}“",
+    "doubleSpacing": "die Übersetzung enthält mehrfache Leerzeichen, die im Quelltext nicht vorkommen",
+    "doubleWords": "das Wort „{{word}}“ steht in der Übersetzung doppelt",
+    "untranslated": "die Übersetzung ist mit dem Quelltext identisch",
+    "glossaryTermMissing": "der Glossarbegriff „{{term}}“ sollte in der Übersetzung als „{{expected}}“ erscheinen",
+    "forbiddenTerm": "die Übersetzung enthält den verbotenen Begriff „{{term}}“",
+    "regexConfigError": "die Regex-Zusicherung /{{pattern}}/ ist ungültig, zu lang oder hat das Zeitlimit überschritten",
+    "regexMustMatch": "die Übersetzung stimmt nicht mit /{{pattern}}/ überein",
+    "regexMustNotMatch": "die Übersetzung darf nicht mit /{{pattern}}/ übereinstimmen",
+    "htmlEntity": "die Übersetzung enthält die HTML-Entität {{entity}}, die im Quelltext nicht vorkommt",
+    "maskMissing": "{{token}} fehlt",
+    "maskUnknown": "{{token}} ist unbekannt",
+    "maskDuplicate": "{{token}} ist doppelt",
+    "maskPairMoved": "das Tag-Paar {{token}} umschließt andere Platzhalter als im Quelltext",
+    "maskPairEmptied": "das Tag-Paar {{token}} hat seinen Text verloren"
   },
   "byLanguage": {
     "title": "Bestehensquote nach Sprache",

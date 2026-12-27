@@ -1,7 +1,7 @@
 import { APP_VERSION } from '../../version.js';
 
 /**
- * Footer shown on the "About Narn" page (sidebar Page group) — shows the
+ * Footer shown on the "About NARN" page (sidebar Page group) — shows the
  * running NARN build version (from the workspace-root package.json, injected at
  * build time). Bumped once per release.
  */

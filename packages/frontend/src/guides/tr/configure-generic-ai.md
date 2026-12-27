@@ -27,4 +27,6 @@ Modülün (veya her örneğin) temel URL'sini ve modelini kendi Genel yapıland�
 
 **Yerel bir sunucu** (Ollama, LM Studio, vLLM) için hesap veya anahtar gerekmez — yalnızca temel URL (ör. `http://localhost:11434/v1`) ve `GENERIC_API_KEY` alanında bir yer tutucu yeterlidir.
 
+NARN **Docker** içinde çalışıyorsa `localhost` bilgisayarınız değil, kapsayıcının kendisidir. Bunun yerine `http://host.docker.internal:11434/v1` adresini kullanın ve **Allow insecure HTTP** ayarını açın. Linux dahil ayrıntılar için [Docker](guide:usage-docker) sayfasına bakın.
+
 **Ücretli bir sağlayıcı** için adımlar sağlayıcıya göre değişir: bir hesap oluşturun, API temel URL'sini ve anahtarını edinin, ardından anahtarı kasaya girmeden önce uç noktanın OpenAI sohbet tamamlama (chat-completions) biçimini konuştuğunu doğrulayın.

@@ -31,13 +31,21 @@ Freeway puise dans les offres gratuites des fournisseurs que vous avez déjà co
 
 Un fournisseur auquel vous n'avez pas donné de clé est simplement ignoré. Ajouter une clé de plus élargit le pool et réduit le risque qu'une exécution doive attendre.
 
+## Éviter les frais
+
+Freeway utilise les offres gratuites des fournisseurs, mais la clé utilisée détermine si les requêtes sont facturées. Une clé Gemini issue d'un projet Google Cloud dont la facturation est activée, ou une clé Groq liée à un compte avec un forfait payant, entraîne la facturation des requêtes Freeway.
+
+Pour utiliser une clé de l'offre gratuite avec Freeway, ouvrez le fournisseur dans **Configuration globale** et choisissez **Ajouter une instance**. Ajoutez cette clé à la seconde instance, puis sélectionnez celle-ci dans le menu déroulant du fournisseur du panneau **NARN Freeway**. Une instance sans clé propre peut aussi hériter de la clé de base du fournisseur, qui peut être facturée.
+
+Si l'instance choisie ne peut pas être utilisée, par exemple si elle est désactivée dans le projet ou si sa clé manque ou est refusée, Freeway peut utiliser une autre instance du même fournisseur, qui peut être facturée. Le panneau affiche l'état de l'espace de travail, mais en cas de recours à une autre instance, son menu peut continuer à afficher la sélection habituelle sans nommer l'instance utilisée. Les paramètres du projet peuvent aussi changer l'instance utilisée : vérifiez donc que l'instance choisie est active dans votre projet. Pour garantir que Freeway n'utilise aucune clé payante pour ce fournisseur, n'en ajoutez ni à sa configuration de base ni à ses instances.
+
 ## Surveiller le pool
 
 Le panneau **NARN Freeway** de l'écran de configuration montre tout le pool d'un coup d'œil : l'état de la clé de chaque fournisseur et, par modèle, son **État**, le quota **Restant**, la **Prochaine réinitialisation** et trois scores de 0 à 100 — qualité de **Traduction**, **Vitesse** et **Global** —, suivis du **Taux de réussite** récent par langue. Un modèle trop lent pour le travail par lots affiche **Trop lent** au lieu d'un score de vitesse, et **Non mesuré** signifie que NARN n'a pas encore de données sur lui.
 
 Deux réglages se trouvent au-dessus de la liste des fournisseurs. **Prioriser** choisit comment le pool arbitre entre qualité et vitesse : **Qualité** favorise la qualité de traduction et n'utilise la vitesse que pour départager, **Équilibré** (par défaut) évite les modèles lents lorsqu'un bon modèle plus rapide est disponible, et **Vitesse** favorise les modèles plus rapides tout en protégeant la qualité de traduction. **Toujours continuer avec des modèles de moindre qualité** détermine ce qui se passe lorsqu'il ne reste que des modèles plus faibles — voir ci-dessous.
 
-Chaque fournisseur a aussi, juste à côté, un menu déroulant qui contrôle comment Freeway l'utilise : **Automatique** laisse le pool choisir comme d'habitude, une instance nommée épingle Freeway à ce compte précis, et **Désactivé** retire complètement le fournisseur du pool — sans éteindre le module ailleurs. Le menu déroulant n'oriente que les choix automatiques du pool, et c'est un réglage propre à votre compte : une règle de routage qui désigne directement le fournisseur continue de l'utiliser, et toute autre personne qui travaille sur vos projets avec son propre routage suit ses propres réglages Freeway. Une traduction déjà en cours cesse, dès son lot suivant, d'utiliser un fournisseur que vous venez de désactiver ; les autres exécutions déjà démarrées peuvent se terminer sur le modèle avec lequel elles ont commencé. Repasser un fournisseur désactivé en Automatique (ou sur une instance nommée) reprend exactement là où il s'était arrêté.
+Chaque fournisseur a aussi, juste à côté, un menu déroulant qui contrôle comment Freeway l'utilise : **Automatique** laisse le pool choisir comme d'habitude, une instance nommée donne la priorité à ce compte, et **Désactivé** retire complètement le fournisseur du pool — sans éteindre le module ailleurs. Le menu déroulant n'oriente que les choix automatiques du pool, et c'est un réglage propre à votre compte : une règle de routage qui désigne directement le fournisseur continue de l'utiliser, et toute autre personne qui travaille sur vos projets avec son propre routage suit ses propres réglages Freeway. Une traduction déjà en cours cesse, dès son lot suivant, d'utiliser un fournisseur que vous venez de désactiver ; les autres exécutions déjà démarrées peuvent se terminer sur le modèle avec lequel elles ont commencé. Repasser un fournisseur désactivé en Automatique (ou sur une instance nommée) reprend exactement là où il s'était arrêté.
 
 L'état d'un modèle est l'un des suivants :
 
@@ -63,11 +71,11 @@ Certains textes demandent un modèle plus solide que ceux qui restent gratuits. 
 
 Les modèles gratuits ne se valent pas, aussi chacun porte-t-il un **niveau de qualité** de 1 à 4, le 4 étant le plus solide. Chaque traduction enregistre le niveau du modèle qui l'a produite, ce qui fait du « tout traduire gratuitement » une première passe exploitable :
 
-1. Traduisez tout le projet via Freeway, sans frais.
+1. Lancez une traduction Freeway avec des clés de l'offre gratuite sélectionnées.
 2. Dans l'onglet **Traductions**, filtrez sur **Sous le niveau** pour voir ce qu'un modèle plus faible a traité.
 3. Sélectionnez ces entrées et utilisez **Retraduire sous le niveau** pour refaire uniquement celles-là avec un meilleur fournisseur.
 
-Vous ne payez finalement que pour les entrées qui en avaient réellement besoin.
+La retraduction payante se limite ainsi aux entrées qui en ont besoin.
 
 ## Où Freeway fonctionne aussi
 

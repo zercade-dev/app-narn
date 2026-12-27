@@ -9,6 +9,7 @@
  * pre-sized latch) has to stay identical on both paths — a divergence there is
  * a silent throughput or quota-accounting bug on one engine and not the other.
  */
+import type { JudgeItem } from '@zercade-dev/narn-shared';
 import { DEFAULT_BACKGROUND_BAND } from './background-select.js';
 import { batchSizeFor, effectivePassRate, estimateOutputRatio } from './scoring.js';
 import type { BucketView, JobGroup } from './types.js';
@@ -26,7 +27,9 @@ const NEUTRAL_SIZING_LANGUAGE = 'en';
 
 /**
  * The judge's length proxy: the judge sends BOTH halves of the pair, so
- * measuring the bare source undercounts the payload by roughly half.
+ * measuring the bare source undercounts the payload by roughly half. Warnings
+ * that are checked are sent with their text, so they count too. What a request
+ * holds once, the instructions, belongs to no item and is left out here.
  *
  * Exported rather than written inline at M25's sizer because the minute-token
  * projection at dispatch ({@link batchPayloadChars} feeding
@@ -35,8 +38,11 @@ const NEUTRAL_SIZING_LANGUAGE = 'en';
  * the pre-dispatch gate would be wrong in a way nothing surfaces — it would
  * pause, or decline to pause, against a payload the run never sends.
  */
-export function judgeLengthProxy(item: { sourceText: string; translatedText: string }): string {
-  return item.sourceText + item.translatedText;
+export function judgeLengthProxy(
+  item: Pick<JudgeItem, 'sourceText' | 'translatedText' | 'warnings'>,
+): string {
+  const warnings = (item.warnings ?? []).map(({ type, detail }) => type + detail).join('');
+  return item.sourceText + item.translatedText + warnings;
 }
 
 /**

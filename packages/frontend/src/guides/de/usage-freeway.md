@@ -31,13 +31,21 @@ Freeway greift auf die kostenlosen Kontingente der Anbieter zu, die Sie bereits 
 
 Ein Anbieter ohne hinterlegten Schlüssel wird schlicht übersprungen. Jeder zusätzliche Schlüssel verbreitert den Pool und macht es unwahrscheinlicher, dass ein Lauf warten muss.
 
+## Kosten vermeiden
+
+Freeway nutzt die kostenlosen Tarife der Anbieter. Ob Anfragen berechnet werden, hängt aber vom verwendeten Schlüssel ab. Mit einem Gemini-Schlüssel aus einem Google-Cloud-Projekt mit aktivierter Abrechnung oder einem Groq-Schlüssel aus einem Konto mit kostenpflichtigem Tarif werden die Anfragen von Freeway berechnet.
+
+Um für Freeway einen Schlüssel für den kostenlosen Tarif zu verwenden, öffnen Sie den Anbieter in **Globale Konfiguration** und wählen Sie **Instanz hinzufügen**. Hinterlegen Sie diesen Schlüssel in der zweiten Instanz und wählen Sie diese anschließend in der Auswahlliste des Anbieters im Panel **NARN Freeway** aus. Eine Instanz ohne eigenen Schlüssel kann auch den Basisschlüssel des Anbieters übernehmen, für den Kosten anfallen können.
+
+Wenn die gewählte Instanz nicht verwendet werden kann, etwa weil sie im Projekt ausgeschaltet ist oder ihr Schlüssel fehlt oder abgelehnt wird, kann Freeway eine andere Instanz desselben Anbieters verwenden, für die Kosten anfallen können. Das Panel zeigt den Status des Arbeitsbereichs; bei einem solchen Wechsel kann die Auswahlliste aber weiterhin die übliche Auswahl zeigen, ohne die tatsächlich verwendete Instanz zu nennen. Auch die Projekteinstellungen können die verwendete Instanz ändern. Prüfen Sie daher, ob die gewählte Instanz in Ihrem Projekt aktiv ist. Wenn Sie sicherstellen möchten, dass Freeway für diesen Anbieter keinen kostenpflichtigen Schlüssel verwendet, hinterlegen Sie weder beim Basisanbieter noch bei einer seiner Instanzen einen solchen Schlüssel.
+
 ## Den Pool im Blick behalten
 
 Das Panel **NARN Freeway** auf dem Konfigurationsbildschirm zeigt den ganzen Pool auf einen Blick: den Schlüsselstatus jedes Anbieters und pro Modell dessen **Zustand**, das **Verbleibend**e Kontingent, den **Nächsten Reset** und drei Bewertungen von 0 bis 100 — **Übersetzung** (Qualität), **Geschwindigkeit** und **Gesamt** —, gefolgt von der jüngsten **Bestehensquote** je Sprache. Ein Modell, das für Batch-Arbeit zu langsam ist, zeigt statt einer Geschwindigkeitsbewertung **Zu langsam**, und **Nicht gemessen** bedeutet, dass NARN dazu noch keine Daten hat.
 
 Über der Anbieterliste stehen zwei Einstellungen. **Priorisieren** legt fest, wie der Pool Qualität und Geschwindigkeit gegeneinander abwägt: **Qualität** bevorzugt die Übersetzungsqualität und zieht die Geschwindigkeit nur bei Gleichstand heran, **Ausgewogen** (Standard) meidet langsame Modelle, solange ein gutes schnelleres verfügbar ist, und **Geschwindigkeit** bevorzugt schnellere Modelle, schützt dabei aber weiterhin die Übersetzungsqualität. **Immer mit Modellen geringerer Qualität fortfahren** steuert, was passiert, wenn nur noch schwächere Modelle übrig sind — siehe unten.
 
-Jeder Anbieter hat daneben außerdem eine Auswahlliste, die steuert, wie Freeway ihn nutzt: **Automatisch** lässt den Pool wie gewohnt wählen, eine benannte Instanz bindet Freeway an genau dieses Konto, und **Deaktiviert** nimmt den Anbieter ganz aus dem Pool — ohne das Modul selbst anderswo abzuschalten. Die Auswahlliste beeinflusst nur die automatische Auswahl des Pools und ist eine Einstellung des eigenen Kontos: Eine Routing-Regel, die den Anbieter direkt benennt, nutzt ihn weiterhin, und wer sonst noch mit eigenem Routing an denselben Projekten arbeitet, folgt den eigenen Freeway-Einstellungen. Ein bereits laufender Übersetzungsdurchlauf nutzt einen neu deaktivierten Anbieter ab dem nächsten Batch nicht mehr; andere schon gestartete Durchläufe beenden ihre Arbeit möglicherweise noch mit dem Modell, mit dem sie begonnen haben. Schalten Sie einen deaktivierten Anbieter wieder auf Automatisch (oder eine benannte Instanz), macht er genau dort weiter, wo er aufgehört hat.
+Jeder Anbieter hat daneben außerdem eine Auswahlliste, die steuert, wie Freeway ihn nutzt: **Automatisch** lässt den Pool wie gewohnt wählen, eine benannte Instanz bevorzugt das zugehörige Konto, und **Deaktiviert** nimmt den Anbieter ganz aus dem Pool — ohne das Modul selbst anderswo abzuschalten. Die Auswahlliste beeinflusst nur die automatische Auswahl des Pools und ist eine Einstellung des eigenen Kontos: Eine Routing-Regel, die den Anbieter direkt benennt, nutzt ihn weiterhin, und wer sonst noch mit eigenem Routing an denselben Projekten arbeitet, folgt den eigenen Freeway-Einstellungen. Ein bereits laufender Übersetzungsdurchlauf nutzt einen neu deaktivierten Anbieter ab dem nächsten Batch nicht mehr; andere schon gestartete Durchläufe beenden ihre Arbeit möglicherweise noch mit dem Modell, mit dem sie begonnen haben. Schalten Sie einen deaktivierten Anbieter wieder auf Automatisch (oder eine benannte Instanz), macht er genau dort weiter, wo er aufgehört hat.
 
 Der Zustand eines Modells ist einer von:
 
@@ -63,11 +71,11 @@ Manche Texte brauchen ein stärkeres Modell, als noch kostenlos verfügbar ist. 
 
 Kostenlose Modelle sind nicht gleich gut, deshalb trägt jedes eine **Qualitätsstufe** von 1 bis 4, wobei 4 das stärkste ist. Jede Übersetzung merkt sich die Stufe des Modells, das sie erzeugt hat. Damit wird aus „erst mal alles kostenlos übersetzen“ ein brauchbarer erster Durchgang:
 
-1. Übersetzen Sie das ganze Projekt kostenfrei über Freeway.
+1. Starten Sie eine Freeway-Übersetzung mit ausgewählten Schlüsseln für den kostenlosen Tarif.
 2. Filtern Sie im Tab **Übersetzungen** nach **Unter Stufe**, um zu sehen, was ein schwächeres Modell erledigt hat.
 3. Wählen Sie diese Einträge aus und nutzen Sie **Unter Stufe neu übersetzen**, um genau sie mit einem besseren Anbieter zu wiederholen.
 
-So zahlen Sie am Ende nur für die Einträge, bei denen es wirklich nötig war.
+Eine kostenpflichtige Neuübersetzung beschränkt sich so auf die Einträge, bei denen sie nötig ist.
 
 ## Wo Freeway sonst noch wirkt
 

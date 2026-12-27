@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "En sık görülen sorunlar",
-    "description": "Tüm dillerdeki sorun türü sayıları."
+    "description": "Tüm dillerdeki sorun türü sayıları.",
+    "none": "Açık sorun yok."
   },
   "other": "Diğer",
   "columns": {
@@ -23,7 +24,9 @@
     "tierMid": "Orta geçme oranı (%70–89)",
     "tierLow": "Düşük geçme oranı (< %70)",
     "passed": "Geçen",
-    "failed": "Geçmeyen"
+    "failed": "Geçmeyen",
+    "less": "az",
+    "more": "çok"
   },
   "checkLabels": {
     "tag-equality": "Etiket eşitliği",
@@ -58,7 +61,43 @@
     "placeholder-order": "Yer tutucu sırası",
     "printf-escape-mismatch": "Yüzde kaçışı uyuşmazlığı",
     "end-punctuation-mismatch": "Bitiş noktalaması uyuşmazlığı",
-    "mask-mismatch": "Maske uyuşmazlığı"
+    "mask-mismatch": "Maske uyuşmazlığı",
+    "large-rewrite": "Kapsamlı yeniden yazım"
+  },
+  "checkDetails": {
+    "times": " (×{{times}})",
+    "tagMismatch": "çevirideki etiketler kaynaktakilerle uyuşmuyor",
+    "tooLong": "çeviri {{chars}} karakter / {{bytes}} UTF-8 bayt; {{language}} için sınır {{maxChars}} karakter ve {{maxBytes}} bayt",
+    "achievementName": "başarım adının çevirisi {{bytes}} UTF-8 bayt; sınır {{maxBytes}} bayt",
+    "achievementDescription": "başarım açıklamasının çevirisi {{bytes}} UTF-8 bayt; sınır {{maxBytes}} bayt",
+    "overflow": "çevirinin uzunluk oranı ({{ratio}}) sınırı ({{limit}}) aşıyor",
+    "numberMissing": "kaynaktaki “{{value}}” sayısı çeviride eksik",
+    "numberAdded": "“{{value}}” sayısı çeviride var ama kaynakta yok",
+    "whitespaceLeading": "baştaki boşluk kaynaktan farklı",
+    "whitespaceTrailing": "sondaki boşluk kaynaktan farklı",
+    "lineBreakEscapes": "\\n kaçış dizilerinin sayısı farklı: kaynak {{source}}, çeviri {{translation}}",
+    "lineBreaks": "satır sonlarının sayısı farklı: kaynak {{source}}, çeviri {{translation}}",
+    "placeholderMissing": "kaynaktaki “{{token}}” yer tutucusu çeviride eksik",
+    "placeholderExtra": "“{{token}}” yer tutucusu çeviride var ama kaynakta yok",
+    "placeholderOrder": "printf yer tutucularının sırası farklı: kaynak {{source}}, çeviri {{translation}}",
+    "percentEscapes": "%% kaçışlarının sayısı farklı: kaynak {{source}}, çeviri {{translation}}",
+    "endPunctuation": "bitiş noktalaması farklı: kaynak “{{source}}” ile, çeviri “{{translation}}” ile bitiyor",
+    "endPunctuationMissing": "bitiş noktalaması farklı: kaynak “{{source}}” ile bitiyor, çeviri noktalamasız bitiyor",
+    "endPunctuationAdded": "bitiş noktalaması farklı: kaynak noktalamasız bitiyor, çeviri “{{translation}}” ile bitiyor",
+    "doubleSpacing": "çeviride kaynakta olmayan yinelenen boşluklar var",
+    "doubleWords": "“{{word}}” sözcüğü çeviride yineleniyor",
+    "untranslated": "çeviri kaynak metinle aynı",
+    "glossaryTermMissing": "sözlükçe terimi “{{term}}” çeviride “{{expected}}” olarak geçmeli",
+    "forbiddenTerm": "çeviride yasaklı terim var: “{{term}}”",
+    "regexConfigError": "/{{pattern}}/ regex doğrulaması geçersiz, çok uzun veya zaman aşımına uğradı",
+    "regexMustMatch": "çeviri /{{pattern}}/ ile eşleşmiyor",
+    "regexMustNotMatch": "çeviri /{{pattern}}/ ile eşleşmemeli",
+    "htmlEntity": "çeviride kaynakta olmayan bir HTML varlığı var: {{entity}}",
+    "maskMissing": "{{token}} eksik",
+    "maskUnknown": "{{token}} bilinmiyor",
+    "maskDuplicate": "{{token}} yinelenmiş",
+    "maskPairMoved": "{{token}} etiket çifti kaynaktakinden farklı yer tutucular içeriyor",
+    "maskPairEmptied": "{{token}} etiket çiftinin metni kaybolmuş"
   },
   "byLanguage": {
     "title": "Dile göre geçme oranı",

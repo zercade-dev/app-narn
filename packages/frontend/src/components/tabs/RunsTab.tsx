@@ -20,6 +20,7 @@ import {
 import {
   typeTint,
   TINT_EMERALD,
+  judgeSummaryText,
   scoreTint,
   rowAccentClass,
   formatUsd,
@@ -514,6 +515,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   const [tickAnchor] = useState(() => new Date());
   const {
     runs,
+    loading,
     fetchRuns,
     cancelRun,
     judgeRun,
@@ -575,7 +577,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
     [access, cloudManaged, uiMode, openSuggestions, setActiveTab],
   );
 
-  // Review shortcuts on a run row: Simple hides the review tabs, so offer Advanced first.
+  // Review shortcuts on a run row: Simple hides the source review tab, so offer Advanced for it.
   const openReviewGated = useCallback(
     (sub: 'translation-ai' | 'source-ai', runId: string) =>
       navigateOrOffer({ kind: 'tab', tab: `review-${sub}` }, () => openReview(sub, runId)),
@@ -703,8 +705,9 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   if (pendingRunId && showManualView) setActivityView('engines');
   useEffect(() => {
     if (!pendingRunId || showManualView) return;
-    // Rows left over from the previous project: this project's list is on its way.
-    if (runs.length > 0 && !runs.some((r) => r.projectId === projectId)) return;
+    // This project's list is on its way, with or without rows left over from
+    // the previous one.
+    if (loading || (runs.length > 0 && !runs.some((r) => r.projectId === projectId))) return;
     const row = rowRefs.current.get(pendingRunId);
     if (!row && refetchedFor.current !== pendingRunId) {
       refetchedFor.current = pendingRunId;
@@ -720,7 +723,16 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
     row.dataset.highlighted = 'true';
     clearTimeout(highlightTimer.current);
     highlightTimer.current = setTimeout(() => delete row.dataset.highlighted, 2000);
-  }, [pendingRunId, clearPendingRunId, fetchRuns, runs, refetchDone, projectId, showManualView]);
+  }, [
+    pendingRunId,
+    clearPendingRunId,
+    fetchRuns,
+    runs,
+    loading,
+    refetchDone,
+    projectId,
+    showManualView,
+  ]);
 
   const activeRuns = runs.filter(
     (r) => r.status === RunStatusCode.Pending || r.status === RunStatusCode.Running,
@@ -1125,11 +1137,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                   className="mt-1 text-[10px] text-muted-foreground"
                                   data-testid={`run-judge-summary-${run.runId}`}
                                 >
-                                  {t('runs.judgeSummary', {
-                                    flagged: run.judgeSummary.flagged,
-                                    judged: run.judgeSummary.judged,
-                                    score: run.judgeSummary.averageScore ?? '—',
-                                  })}
+                                  {judgeSummaryText(run, t)}
                                 </div>
                                 <button
                                   type="button"

@@ -5,6 +5,7 @@ import {
   type SourceReviewFindingType,
   type StringEntry,
   FREEWAY_MODULE_ID,
+  activeIssues,
 } from '@zercade-dev/narn-shared';
 import {
   Loader2,
@@ -44,7 +45,6 @@ import { RunProgressCard } from '@/components/common/RunProgressCard';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
 import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
 import { ModuleModelSelector } from '../config/ModuleModelSelector.js';
-import { useConfidenceContext } from '../../hooks/use-confidence-context.js';
 import { ModuleReasoningEffortSelect } from '../config/ModuleReasoningEffortSelect.js';
 import {
   asGroupingChoice,
@@ -373,7 +373,6 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
       ? (sourceReviewConfig.reasoningEffort ?? '')
       : '';
   const reasoningEffort = userReasoningEffort ?? defaultReasoningEffort;
-  const confidenceContext = useConfidenceContext('source-review', reasoningEffort);
   const noReviewModules = modules.length > 0 && realReviewModules.length === 0;
 
   // Ensure runs and entries load when opening the tab directly.
@@ -687,7 +686,8 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
                       onValueChange={setUserModel}
                       preferredModel={preferredModel}
                       triggerClassName="min-w-0 flex-1 shrink"
-                      confidenceContext={confidenceContext}
+                      projectId={projectId}
+                      promptTask="source-review"
                     />
                   </div>
                 )}
@@ -947,13 +947,13 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
   );
 }
 
-/** Map of entryId → count of LQA issues across all target languages. */
+/** Map of entryId → count of open LQA issues across all target languages. */
 function lqaCountByEntry(entries: StringEntry[] | undefined): Record<string, number> {
   const map: Record<string, number> = {};
   for (const entry of entries ?? []) {
     let count = 0;
     for (const result of Object.values(entry.lqaResults ?? {})) {
-      count += result?.issues?.length ?? 0;
+      count += activeIssues(result?.issues).length;
     }
     if (count > 0) map[entry.id] = count;
   }

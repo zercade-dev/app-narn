@@ -203,13 +203,50 @@ export function GlobalConfigView({
   const [panelRefreshKey, setPanelRefreshKey] = useState(0);
   const [enablingModule, setEnablingModule] = useState(false);
   const [enabledIds, setEnabledIds] = useState<Set<string>>(new Set());
-  /** Base module the inline "add another instance" form is open for. */
-  const [addInstanceBase, setAddInstanceBase] = useState<ModuleOption | null>(null);
+  const [freewayRefreshKey, setFreewayRefreshKey] = useState(0);
+  /** Each new form has its own identity, even when reopening a provider after closing it. */
+  const [addInstanceForm, setAddInstanceForm] = useState<{ base: ModuleOption } | null>(null);
+  const activeAddInstanceForm = useRef<{ base: ModuleOption } | null>(null);
+  const addInstanceBase = addInstanceForm?.base ?? null;
+  const [addInstanceFromFreeway, setAddInstanceFromFreeway] = useState(false);
+  const addInstanceFormRef = useRef<HTMLDivElement>(null);
+  const enableModuleTriggerRef = useRef<HTMLButtonElement>(null);
+  const freewayToggleRef = useRef<HTMLButtonElement>(null);
+  const focusAddInstanceForm = useRef(false);
+  const addInstanceReturnFocus = useRef<HTMLElement | null>(null);
   const templates = useTemplateStore((s) => s.templates);
   const fetchTemplates = useTemplateStore((s) => s.fetchTemplates);
   const deleteTemplate = useTemplateStore((s) => s.deleteTemplate);
   const importTemplate = useTemplateStore((s) => s.importTemplate);
   const importInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!addInstanceBase || !focusAddInstanceForm.current) return;
+    focusAddInstanceForm.current = false;
+    addInstanceFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    addInstanceFormRef.current?.querySelector('input')?.focus();
+  }, [addInstanceBase]);
+
+  const openAddInstanceForm = (base: ModuleOption) => {
+    if (activeAddInstanceForm.current?.base.id === base.id) return;
+    const form = { base };
+    activeAddInstanceForm.current = form;
+    setAddInstanceForm(form);
+  };
+
+  const openFreewayInstanceForm = (providerId: string, trigger: HTMLButtonElement) => {
+    const base = availableModules.find((module) => module.id === providerId);
+    if (!base) return;
+    addInstanceReturnFocus.current = trigger;
+    setAddInstanceFromFreeway(true);
+    if (addInstanceBase?.id === base.id) {
+      addInstanceFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      addInstanceFormRef.current?.querySelector('input')?.focus();
+    } else {
+      focusAddInstanceForm.current = true;
+      openAddInstanceForm(base);
+    }
+  };
 
   useEffect(() => {
     void fetchTemplates();
@@ -458,7 +495,11 @@ export function GlobalConfigView({
             if (moduleId.startsWith(ADD_INSTANCE_VALUE_PREFIX)) {
               const baseId = moduleId.slice(ADD_INSTANCE_VALUE_PREFIX.length);
               const base = availableModules.find((m) => m.id === baseId);
-              if (base) setAddInstanceBase(base);
+              if (base) {
+                addInstanceReturnFocus.current = enableModuleTriggerRef.current;
+                setAddInstanceFromFreeway(false);
+                openAddInstanceForm(base);
+              }
               return;
             }
             setEnablingModule(true);
@@ -500,7 +541,11 @@ export function GlobalConfigView({
           }}
           disabled={enablingModule}
         >
-          <SelectTrigger className="w-full max-w-md" data-testid="enable-module-trigger">
+          <SelectTrigger
+            ref={enableModuleTriggerRef}
+            className="w-full max-w-md"
+            data-testid="enable-module-trigger"
+          >
             <SelectValue placeholder={t('enableModulePlaceholder')} />
           </SelectTrigger>
           <SelectContent>
@@ -524,23 +569,42 @@ export function GlobalConfigView({
           </SelectContent>
         </Select>
         {addInstanceBase && (
-          <AddInstanceForm
-            // Key by base id so switching the form to a different base remounts
-            // it, resetting the (blank) mount-time slug field — without the key it
-            // would keep the previous base's typed value.
-            key={addInstanceBase.id}
-            baseModule={addInstanceBase}
-            reservedSlugs={availableModules.filter((m) => !m.baseModuleId).map((m) => m.id)}
-            takenSlugs={instanceSlugsOf(availableModules, addInstanceBase.id)}
-            unlocked={unlocked}
-            existingKeys={keys}
-            onEditVaultKey={onEditVaultKey}
-            onCreated={() => {
-              setAddInstanceBase(null);
-              setPanelRefreshKey((k) => k + 1);
-            }}
-            onCancel={() => setAddInstanceBase(null)}
-          />
+          <div ref={addInstanceFormRef}>
+            <AddInstanceForm
+              // Key by base id so switching the form to a different base remounts
+              // it, resetting the (blank) mount-time slug field — without the key it
+              // would keep the previous base's typed value.
+              key={addInstanceBase.id}
+              baseModule={addInstanceBase}
+              reservedSlugs={availableModules.filter((m) => !m.baseModuleId).map((m) => m.id)}
+              takenSlugs={instanceSlugsOf(availableModules, addInstanceBase.id)}
+              unlocked={unlocked}
+              existingKeys={keys}
+              onEditVaultKey={onEditVaultKey}
+              onCreated={() => {
+                if (activeAddInstanceForm.current === addInstanceForm) {
+                  activeAddInstanceForm.current = null;
+                  addInstanceReturnFocus.current = null;
+                  setAddInstanceForm(null);
+                }
+                setPanelRefreshKey((k) => k + 1);
+              }}
+              onCancel={() => {
+                if (activeAddInstanceForm.current !== addInstanceForm) return;
+                activeAddInstanceForm.current = null;
+                setAddInstanceForm(null);
+                const trigger = addInstanceReturnFocus.current;
+                if (
+                  trigger?.isConnected &&
+                  !(trigger instanceof HTMLButtonElement && trigger.disabled)
+                ) {
+                  trigger.focus();
+                } else if (addInstanceFromFreeway) freewayToggleRef.current?.focus();
+                else enableModuleTriggerRef.current?.focus();
+                addInstanceReturnFocus.current = null;
+              }}
+            />
+          </div>
         )}
       </section>
 
@@ -548,18 +612,27 @@ export function GlobalConfigView({
         mode="global"
         refreshTrigger={panelRefreshKey}
         onModulesChanged={() => setPanelRefreshKey((k) => k + 1)}
-        onModuleDisabled={(moduleId) =>
+        onModuleSaved={() => setFreewayRefreshKey((k) => k + 1)}
+        onModuleDisabled={(moduleId) => {
+          setFreewayRefreshKey((k) => k + 1);
           setEnabledIds((prev) => {
             const next = new Set(prev);
             next.delete(moduleId);
             return next;
-          })
-        }
+          });
+        }}
         onUnlockVault={onUnlockVault}
         onEditVaultKey={onEditVaultKey}
       />
 
-      <FreewayPanel />
+      <FreewayPanel
+        refreshTrigger={panelRefreshKey + freewayRefreshKey}
+        instanceableProviders={availableModules
+          .filter((module) => !module.baseModuleId && module.instanceable !== false)
+          .map((module) => module.id)}
+        onAddInstance={openFreewayInstanceForm}
+        toggleRef={freewayToggleRef}
+      />
 
       <Card>
         <CardHeader>

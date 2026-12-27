@@ -48,3 +48,23 @@ Then the app is reachable at `http://localhost:8000`.
 Do **not** change the `HOST` or `PORT` environment variables — those are container-internal (the server binds `0.0.0.0:3001` inside the container so Docker can forward to it). Only the host side of the `ports` mapping controls the address on your machine.
 
 The `127.0.0.1:` prefix keeps the app bound to loopback, preserving the single-user, local-only posture. Leave it in place unless you have a deliberate reason to expose the app.
+
+## Using an AI model on your computer
+
+Inside Docker, `localhost` is the container and not your computer. To use a model that runs on your computer (for example with Ollama), change two settings of the **Generic AI** module:
+
+* Set **Base URL** to `http://host.docker.internal:11434/v1` (LM Studio normally uses port 1234 instead of 11434).
+* Turn on **Allow insecure HTTP**.
+
+On **Linux**, two more things are needed:
+
+* Your `docker-compose.yml` contains these two lines in the `app` service, between `networks` and `environment`. If your copy is older, add them and run `docker compose up -d`:
+
+```
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+```
+
+* Your AI server accepts connections from Docker, not only from `localhost`. For Ollama, set `OLLAMA_HOST=0.0.0.0` in its system service and restart it ([Ollama explains how](https://docs.ollama.com/faq)). For LM Studio, turn on **Serve on Local Network**.
+
+If a firewall runs on your computer, it must allow connections from Docker to the port of the AI server. Without a firewall, other devices in your network can reach the AI server too.

@@ -521,7 +521,10 @@ export function Sidebar() {
           <span className="flex size-4 shrink-0 items-center justify-center text-sm leading-none">
             {icon}
           </span>
-          <span className="flex-1 truncate" data-testid={`project-item-chip-${project.id}`}>
+          <span
+            className="min-w-0 flex-1 break-words"
+            data-testid={`project-item-chip-${project.id}`}
+          >
             {label}
           </span>
           {project.id === activeProjectId && (
@@ -666,7 +669,7 @@ export function Sidebar() {
             data-testid="project-selector-trigger"
             data-tour="project-selector-trigger"
             aria-label={activeProject?.name ?? t('selectProject')}
-            title={activeProject?.name ?? t('selectProject')}
+            title={activeDisplayName ?? t('selectProject')}
             className={`flex h-8 w-full items-center gap-2 overflow-hidden rounded-md border border-sidebar-border p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,padding] focus-visible:ring-2 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:p-2 ${
               activeProject && cloudManaged
                 ? rowTintClass(activeRole)

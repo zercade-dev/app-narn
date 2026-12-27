@@ -1,7 +1,7 @@
 {
   "title": "環境設定",
   "appearance": "外観",
-  "appearanceDescription": "このデバイスでのnarnの見た目を選びます。",
+  "appearanceDescription": "このデバイスでのNARNの見た目を選びます。",
   "theme": "テーマ",
   "mode": "モード",
   "switchToLight": "ライトモードに切り替える",
@@ -40,7 +40,7 @@
     "iconsLabel": "アイコン"
   },
   "themes": {
-    "default": { "name": "クラシック", "description": "narnの定番の見た目です。" },
+    "default": { "name": "クラシック", "description": "NARNの定番の見た目です。" },
     "pixel": { "name": "ピクセル", "description": "ごつごつした8ビットゲーム機の雰囲気です。" },
     "techno": { "name": "テクノ", "description": "ネオンが光るサイバーパンクなターミナルです。" },
     "minimal": { "name": "ミニマル", "description": "フラットで静かなモノクロです。" }

@@ -27,4 +27,6 @@ Basis-URL und Modell für das Modul (oder jede Instanz) in dessen Einstellungen 
 
 Für einen **lokalen Server** (Ollama, LM Studio, vLLM) ist kein Konto und kein Schlüssel nötig — nur die Basis-URL (z. B. `http://localhost:11434/v1`) und ein Platzhalter im Feld `GENERIC_API_KEY`.
 
+Läuft NARN in **Docker**, ist `localhost` der Container und nicht der eigene Rechner. Stattdessen `http://host.docker.internal:11434/v1` verwenden und **Allow insecure HTTP** einschalten. Einzelheiten, auch für Linux, stehen unter [Docker-Nutzung](guide:usage-docker).
+
 Für einen **kostenpflichtigen Anbieter** hängen die Schritte vom jeweiligen Anbieter ab: ein Konto anlegen, die API-Basis-URL und den Schlüssel beschaffen, und bestätigen, dass der Endpunkt das OpenAI-Chat-Completions-Format spricht, bevor der Schlüssel im Tresor eingetragen wird.

@@ -12,11 +12,11 @@ Lần đầu dùng NARN? Lộ trình ngắn dưới đây đưa bạn từ con s
 4. **Dịch.** Trong **Bản dịch**, chọn tất cả các mục rồi bấm **Dịch**. NARN Freeway chọn các mô hình miễn phí cho bạn; theo dõi tiến độ ở **Hoạt động**.
 5. **Xuất.** Tải tệp đã dịch xuống từ dự án.
 
-Người dùng mới bắt đầu ở **chế độ Đơn giản**, chỉ hiện Cấu hình, Dữ liệu, Bản dịch và Hoạt động (cùng Hướng dẫn, Cài đặt và **Khóa nhà cung cấp**). Bạn có thể chuyển giữa **Đơn giản** và **Nâng cao** bất cứ lúc nào từ thanh trên cùng hoặc trong Cài đặt.
+Người dùng mới bắt đầu ở **chế độ Đơn giản**, chỉ hiện Cấu hình, Dữ liệu, Bản dịch, Hoạt động, Rà soát bản dịch bằng AI và Sao lưu (cùng Hướng dẫn, Cài đặt và **Khóa nhà cung cấp**). Bạn có thể chuyển giữa **Đơn giản** và **Nâng cao** bất cứ lúc nào từ thanh trên cùng hoặc trong Cài đặt.
 
 ## Khi bạn muốn nhiều hơn
 
-Các bước này nằm trong **chế độ Nâng cao** và giúp nâng chất lượng hoặc cho bạn kiểm soát chi tiết hơn. Các bước đánh dấu *(Optional)* không cần cho bản dịch đầu tiên — hãy bỏ qua và quay lại sau. Lần đầu bạn mở Điều phối, Bảng thuật ngữ, Chất lượng, So sánh hoặc Rà soát bản dịch bằng AI ở chế độ Nâng cao, một chuyến tham quan ngắn sẽ được đề nghị; bạn có thể bắt đầu lại bất kỳ chuyến nào từ Hướng dẫn này, hoặc tắt các đề nghị trong Cài đặt.
+Các bước này giúp nâng chất lượng hoặc cho bạn kiểm soát chi tiết hơn. Phần lớn nằm trong **chế độ Nâng cao**, nhưng tính năng rà soát bản dịch bằng AI cũng có trong **chế độ Đơn giản**. Các bước đánh dấu *(Optional)* không cần cho bản dịch đầu tiên — hãy bỏ qua và quay lại sau. Lần đầu bạn mở Điều phối, Bảng thuật ngữ, Chất lượng, So sánh hoặc Rà soát bản dịch bằng AI ở chế độ Nâng cao, một chuyến tham quan ngắn sẽ được đề nghị; bạn có thể bắt đầu lại bất kỳ chuyến nào từ Hướng dẫn này, hoặc tắt các đề nghị trong Cài đặt.
 
 ## Thêm nhà cung cấp và thông tin xác thực
 

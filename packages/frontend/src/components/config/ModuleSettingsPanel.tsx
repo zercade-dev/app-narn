@@ -1,11 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type {
-  ModuleCapability,
-  CostTier,
-  ModelInfo,
-  ModelConfidenceContext,
-} from '@zercade-dev/narn-shared';
+import type { ModuleCapability, CostTier, ModelInfo } from '@zercade-dev/narn-shared';
 import { isDefaultInstanceId } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../../hooks/use-api.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
@@ -22,7 +17,7 @@ import { relativeTime } from '@/lib/utils';
 import { ComboboxInput } from '@/components/ui/combobox-input';
 import { ModuleModelSelector } from './ModuleModelSelector.js';
 import { ModelPicker } from './ModelPicker.js';
-import { useConfidenceContext } from '../../hooks/use-confidence-context.js';
+import { useModelPickerContext } from '../../hooks/use-model-picker-context.js';
 import {
   CopilotModelsContext,
   type UseCopilotModelsResult,
@@ -102,6 +97,8 @@ export interface ModuleSettingsPanelProps {
   onModulesChanged?: () => void;
   /** Called when a module's global `enabled` gate is toggled off (global mode). */
   onModuleDisabled?: (moduleId: string) => void;
+  /** Called after global module settings are saved. */
+  onModuleSaved?: () => void;
   /** Opens the vault unlock flow (shown when a module's credentials are vault-locked). */
   onUnlockVault?: () => void;
   /** Opens the vault editor focused on the given key (used to prompt for a new instance's credentials). */
@@ -217,7 +214,7 @@ function ModuleModelSelectorWithFallback({
   suggestions,
   local,
   enabled = true,
-  confidenceContext,
+  projectId,
 }: Readonly<{
   moduleId: string;
   id: string;
@@ -229,12 +226,16 @@ function ModuleModelSelectorWithFallback({
   local?: boolean;
   /** Forwarded to `useModuleModels`: when `false`, no `/models` request is made. */
   enabled?: boolean;
-  /** Forwarded to the model picker: enables the Confidence column for this run context. */
-  confidenceContext?: ModelConfidenceContext;
+  /** Project scope, or null for global settings. */
+  projectId: string | null;
 }>) {
   const { t } = useTranslation('config');
-  const { error } = useModuleModels(moduleId, enabled);
-  if (!error || !/does not support listmodels/i.test(error)) {
+  const { error, errorDetail } = useModuleModels(moduleId, enabled);
+  // Resolve the translation run context unconditionally (Rules of Hooks).
+  // Global settings have no current project or honest prompt-size total.
+  const promptTask = projectId === null ? undefined : 'translate';
+  const context = useModelPickerContext(projectId, promptTask);
+  if (!/does not support listmodels/i.test(errorDetail ?? error ?? '')) {
     return (
       <ModuleModelSelector
         moduleId={moduleId}
@@ -244,7 +245,8 @@ function ModuleModelSelectorWithFallback({
         disabled={disabled}
         local={local}
         enabled={enabled}
-        confidenceContext={confidenceContext}
+        projectId={projectId}
+        promptTask={promptTask}
       />
     );
   }
@@ -263,7 +265,46 @@ function ModuleModelSelectorWithFallback({
       placeholder={t('models.enterName')}
       triggerTestId="module-model-picker-trigger"
       local={local}
-      confidenceContext={confidenceContext}
+      providerId={moduleId}
+      targetLanguages={context.targetLanguages}
+      promptTokensEstimate={context.promptTokensEstimate}
+    />
+  );
+}
+
+/** A model enum is a closed set, but still benefits from measured quality. */
+function EnumModelPicker({
+  moduleId,
+  id,
+  value,
+  onValueChange,
+  disabled,
+  choices,
+  projectId,
+}: Readonly<{
+  moduleId: string;
+  id: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  disabled?: boolean;
+  choices: string[];
+  projectId: string | null;
+}>) {
+  const { t } = useTranslation('config');
+  const context = useModelPickerContext(projectId, projectId === null ? undefined : 'translate');
+  return (
+    <ModelPicker
+      id={id}
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      models={choices.map((choice) => ({ id: choice }))}
+      providerId={moduleId}
+      targetLanguages={context.targetLanguages}
+      promptTokensEstimate={context.promptTokensEstimate}
+      placeholder={t('models.select')}
+      triggerTestId="module-model-picker-trigger"
+      allowCustom={false}
     />
   );
 }
@@ -327,6 +368,7 @@ export function ModuleSettingsPanel({
   refreshTrigger,
   onModulesChanged,
   onModuleDisabled,
+  onModuleSaved,
   onUnlockVault,
   onEditVaultKey,
 }: Readonly<ModuleSettingsPanelProps>): React.JSX.Element {
@@ -339,11 +381,6 @@ export function ModuleSettingsPanel({
   // warnings. Using the joined string keeps the dependency stable across
   // renders (the array reference itself changes identity each render).
   const vaultKeysSignature = vaultKeys.join(',');
-  // Confidence run context for the translate hot path. Called unconditionally
-  // (Rules of Hooks); its use is gated to project mode — in global mode there is
-  // no current project, so no honest entry-count/prompt-size totals to score.
-  const translateConfidenceContext = useConfidenceContext('translate');
-  const confidenceContext = mode === 'project' ? translateConfidenceContext : undefined;
   const [modules, setModules] = useState<ModuleMetadata[]>([]);
   const [values, setValues] = useState<Record<string, Record<string, ConfigValue>>>({});
   const [inheritFlags, setInheritFlags] = useState<Record<string, boolean>>({});
@@ -377,6 +414,7 @@ export function ModuleSettingsPanel({
   const loadScopeKeyRef = useRef<string | null>(null);
   // Module-instance UI state (global mode only).
   const [instanceFormFor, setInstanceFormFor] = useState<string | null>(null);
+  const instanceFormReturnFocus = useRef<HTMLButtonElement | null>(null);
   const [pendingInstanceDelete, setPendingInstanceDelete] = useState<string | null>(null);
   const [localRefresh, setLocalRefresh] = useState(0);
   const [serverCacheStatus, setServerCacheStatus] = useState<{
@@ -668,6 +706,7 @@ export function ModuleSettingsPanel({
           method: 'PUT',
           body: JSON.stringify(body),
         });
+        onModuleSaved?.();
       }
       // Persisted successfully. Reflect the normalized values back into state so
       // the in-memory `values` match what the server now holds (e.g. copilot's
@@ -924,6 +963,7 @@ export function ModuleSettingsPanel({
                                 aria-label={t('instances.addButton')}
                                 onClick={(e) => {
                                   e.stopPropagation();
+                                  instanceFormReturnFocus.current = e.currentTarget;
                                   setInstanceFormFor((cur) => (cur === mod.id ? null : mod.id));
                                 }}
                                 data-testid={`module-add-instance-${mod.id}`}
@@ -1001,10 +1041,15 @@ export function ModuleSettingsPanel({
                     existingKeys={vaultKeys}
                     onEditVaultKey={onEditVaultKey}
                     onCreated={() => {
+                      instanceFormReturnFocus.current = null;
                       setInstanceFormFor(null);
                       requestModulesRefresh();
                     }}
-                    onCancel={() => setInstanceFormFor(null)}
+                    onCancel={() => {
+                      setInstanceFormFor(null);
+                      instanceFormReturnFocus.current?.focus();
+                      instanceFormReturnFocus.current = null;
+                    }}
                   />
                 )}
               </CardHeader>
@@ -1212,6 +1257,27 @@ export function ModuleSettingsPanel({
                           }
 
                           if (Array.isArray(schema.enum) && schema.enum.length > 0) {
+                            if (key === 'model') {
+                              return (
+                                <div key={key} className="space-y-1">
+                                  <Label htmlFor={fieldId}>{fieldKeyToLabel(key)}</Label>
+                                  <EnumModelPicker
+                                    moduleId={mod.id}
+                                    id={fieldId}
+                                    value={typeof current === 'string' ? current : ''}
+                                    onValueChange={(v) => handleChange(mod.id, key, v)}
+                                    disabled={disabled}
+                                    choices={schema.enum}
+                                    projectId={mode === 'project' ? (projectId ?? '') : null}
+                                  />
+                                  {schema.description && (
+                                    <p className="text-xs text-muted-foreground">
+                                      {schema.description}
+                                    </p>
+                                  )}
+                                </div>
+                              );
+                            }
                             return (
                               <div key={key} className="space-y-1">
                                 <Label htmlFor={fieldId}>{fieldKeyToLabel(key)}</Label>
@@ -1263,19 +1329,9 @@ export function ModuleSettingsPanel({
                                       ? resolveFieldValue('free') !== false
                                       : undefined
                                   }
-                                  // Score against this module's own configured
-                                  // reasoning effort (per-card — different modules
-                                  // can be set to different efforts), keeping the
-                                  // project-mode gating from the shared context.
-                                  confidenceContext={
-                                    confidenceContext && {
-                                      ...confidenceContext,
-                                      effort:
-                                        (resolveFieldValue(
-                                          'reasoningEffort',
-                                        ) as ModelConfidenceContext['effort']) || undefined,
-                                    }
-                                  }
+                                  // Project settings use their own scope; global settings
+                                  // have no project-specific language or prompt estimate.
+                                  projectId={mode === 'project' ? (projectId ?? '') : null}
                                 />
                               ) : (
                                 <ComboboxInput

@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "最も多い問題",
-    "description": "すべての言語における問題の種類別の件数です。"
+    "description": "すべての言語における問題の種類別の件数です。",
+    "none": "未解決の問題はありません。"
   },
   "other": "その他",
   "columns": {
@@ -23,7 +24,9 @@
     "tierMid": "合格率が中程度（70〜89%）",
     "tierLow": "合格率が低い（70%未満）",
     "passed": "合格",
-    "failed": "不合格"
+    "failed": "不合格",
+    "less": "少",
+    "more": "多"
   },
   "checkLabels": {
     "tag-equality": "タグの一致",
@@ -58,7 +61,43 @@
     "placeholder-order": "プレースホルダーの順序",
     "printf-escape-mismatch": "パーセントエスケープの不一致",
     "end-punctuation-mismatch": "文末の句読点の不一致",
-    "mask-mismatch": "マスクの不一致"
+    "mask-mismatch": "マスクの不一致",
+    "large-rewrite": "大幅な書き換え"
+  },
+  "checkDetails": {
+    "times": "（×{{times}}）",
+    "tagMismatch": "原文と翻訳でタグが一致していません",
+    "tooLong": "翻訳は{{chars}}文字／UTF-8で{{bytes}}バイトです。{{language}}の上限は{{maxChars}}文字、{{maxBytes}}バイトです",
+    "achievementName": "実績の名前の翻訳はUTF-8で{{bytes}}バイトです。上限は{{maxBytes}}バイトです",
+    "achievementDescription": "実績の説明の翻訳はUTF-8で{{bytes}}バイトです。上限は{{maxBytes}}バイトです",
+    "overflow": "翻訳の長さの比率（{{ratio}}）が上限（{{limit}}）を超えています",
+    "numberMissing": "原文の数字「{{value}}」が翻訳にありません",
+    "numberAdded": "数字「{{value}}」が翻訳にありますが、原文にはありません",
+    "whitespaceLeading": "先頭の空白が原文と異なります",
+    "whitespaceTrailing": "末尾の空白が原文と異なります",
+    "lineBreakEscapes": "\\nの数が一致していません：原文{{source}}、翻訳{{translation}}",
+    "lineBreaks": "改行の数が一致していません：原文{{source}}、翻訳{{translation}}",
+    "placeholderMissing": "原文のプレースホルダー「{{token}}」が翻訳にありません",
+    "placeholderExtra": "プレースホルダー「{{token}}」が翻訳にありますが、原文にはありません",
+    "placeholderOrder": "printfプレースホルダーの順序が異なります：原文{{source}}、翻訳{{translation}}",
+    "percentEscapes": "%%の数が一致していません：原文{{source}}、翻訳{{translation}}",
+    "endPunctuation": "文末の句読点が一致していません：原文は「{{source}}」、翻訳は「{{translation}}」で終わっています",
+    "endPunctuationMissing": "文末の句読点が一致していません：原文は「{{source}}」で終わっていますが、翻訳の文末には句読点がありません",
+    "endPunctuationAdded": "文末の句読点が一致していません：原文の文末には句読点がありませんが、翻訳は「{{translation}}」で終わっています",
+    "doubleSpacing": "原文にない連続する空白が翻訳にあります",
+    "doubleWords": "単語「{{word}}」が翻訳で重複しています",
+    "untranslated": "翻訳が原文と同じです",
+    "glossaryTermMissing": "用語集の用語「{{term}}」は、翻訳では「{{expected}}」にする必要があります",
+    "forbiddenTerm": "翻訳に禁止用語「{{term}}」があります",
+    "regexConfigError": "正規表現アサーション/{{pattern}}/は無効か、長すぎるか、タイムアウトしました",
+    "regexMustMatch": "翻訳が/{{pattern}}/に一致しません",
+    "regexMustNotMatch": "翻訳は/{{pattern}}/に一致してはいけません",
+    "htmlEntity": "原文にないHTMLエンティティ{{entity}}が翻訳にあります",
+    "maskMissing": "{{token}}がありません",
+    "maskUnknown": "{{token}}は不明です",
+    "maskDuplicate": "{{token}}が重複しています",
+    "maskPairMoved": "タグのペア{{token}}が囲むプレースホルダーが原文と異なります",
+    "maskPairEmptied": "タグのペア{{token}}の中のテキストが失われました"
   },
   "byLanguage": {
     "title": "言語別の合格率",

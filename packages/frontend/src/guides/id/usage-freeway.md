@@ -31,13 +31,21 @@ Freeway memanfaatkan tingkat gratis penyedia yang sudah Anda konfigurasikan seba
 
 Penyedia yang belum Anda beri kunci cukup dilewati. Menambah satu kunci lagi memperluas kumpulan dan memperkecil kemungkinan sebuah proses harus menunggu.
 
+## Menghindari biaya
+
+Freeway menggunakan paket gratis dari penyedia, tetapi kunci yang dipakai menentukan apakah permintaan dikenai biaya. Kunci Gemini dari proyek Google Cloud dengan penagihan aktif, atau kunci Groq dari akun dengan paket berbayar, dikenai biaya untuk permintaan Freeway.
+
+Untuk menggunakan kunci paket gratis dengan Freeway, buka penyedia di **Konfigurasi Global** dan pilih **Tambah instans**. Tambahkan kunci paket gratis ke instans kedua itu, lalu pilih instans tersebut di menu tarik-turun penyedia pada panel **NARN Freeway**. Instans tanpa kunci sendiri juga dapat mewarisi kunci dasar penyedia, yang bisa dikenai biaya.
+
+Jika instans yang dipilih tidak dapat digunakan, misalnya karena dinonaktifkan di proyek atau kuncinya tidak ada atau ditolak, Freeway dapat menggunakan instans lain dari penyedia yang sama dan instans itu bisa dikenai biaya. Panel menampilkan status ruang kerja, tetapi saat beralih ke instans lain, menu dapat tetap menampilkan pilihan seperti biasa tanpa menyebutkan instans yang digunakan. Pengaturan proyek juga dapat mengubah instans yang digunakan, jadi periksa apakah instans pilihan aktif di proyek Anda. Agar Freeway dipastikan tidak menggunakan kunci berbayar untuk penyedia ini, jangan tambahkan kunci berbayar ke penyedia dasar maupun instansnya.
+
 ## Memantau kumpulan
 
 Panel **NARN Freeway** di layar konfigurasi menampilkan seluruh kumpulan sekilas: status kunci tiap penyedia, dan untuk tiap model **Status**-nya, **Sisa** kuota, **Reset berikutnya**, serta tiga skor 0–100 — kualitas **Terjemahan**, **Kecepatan**, dan **Keseluruhan** — diikuti **Tingkat lulus** terkini per bahasa. Model yang terlalu lambat untuk pekerjaan batch menampilkan **Terlalu lambat** sebagai ganti skor kecepatan, dan **Belum diukur** berarti NARN belum punya data untuknya.
 
 Dua pengaturan berada di atas daftar penyedia. **Prioritaskan** memilih bagaimana kumpulan menyeimbangkan kualitas dan kecepatan: **Kualitas** mengutamakan kualitas terjemahan dan memakai kecepatan hanya sebagai penentu saat seri, **Seimbang** (bawaan) menghindari model lambat bila ada model lebih cepat yang bagus, dan **Kecepatan** mengutamakan model yang lebih cepat sambil tetap menjaga kualitas terjemahan. **Selalu lanjutkan dengan model berkualitas lebih rendah** mengatur apa yang terjadi saat hanya tersisa model yang lebih lemah — lihat di bawah.
 
-Tiap penyedia juga punya menu tarik-turun di sampingnya yang mengatur cara Freeway memakainya: **Otomatis** membiarkan kumpulan itu memilih seperti biasa, memilih instans bernama akan mengunci Freeway ke akun spesifik itu, dan **Dinonaktifkan** mengeluarkan penyedia itu sepenuhnya dari kumpulan — tanpa mematikan modulnya di tempat lain mana pun. Menu tarik-turun itu hanya mengarahkan pilihan otomatis kumpulan itu dan merupakan setelan akun Anda sendiri: aturan penyaluran yang menyebut penyedia itu secara langsung tetap memakainya, dan orang lain yang mengerjakan proyek Anda dengan penyalurannya sendiri akan mengikuti setelan Freeway miliknya sendiri. Terjemahan yang sedang berjalan akan berpindah dari penyedia yang baru dinonaktifkan pada batch berikutnya; putaran lain yang sudah dimulai mungkin akan selesai dengan model yang dipakainya sejak awal. Mengembalikan penyedia yang dinonaktifkan ke Otomatis (atau ke instans bernama) akan melanjutkan persis dari titik ia berhenti.
+Tiap penyedia juga punya menu tarik-turun di sampingnya yang mengatur cara Freeway memakainya: **Otomatis** membiarkan kumpulan itu memilih seperti biasa, memilih instans bernama akan memprioritaskan akun tersebut, dan **Dinonaktifkan** mengeluarkan penyedia itu sepenuhnya dari kumpulan — tanpa mematikan modulnya di tempat lain mana pun. Menu tarik-turun itu hanya mengarahkan pilihan otomatis kumpulan itu dan merupakan setelan akun Anda sendiri: aturan penyaluran yang menyebut penyedia itu secara langsung tetap memakainya, dan orang lain yang mengerjakan proyek Anda dengan penyalurannya sendiri akan mengikuti setelan Freeway miliknya sendiri. Terjemahan yang sedang berjalan akan berpindah dari penyedia yang baru dinonaktifkan pada batch berikutnya; putaran lain yang sudah dimulai mungkin akan selesai dengan model yang dipakainya sejak awal. Mengembalikan penyedia yang dinonaktifkan ke Otomatis (atau ke instans bernama) akan melanjutkan persis dari titik ia berhenti.
 
 Status sebuah model adalah salah satu dari:
 
@@ -63,11 +71,11 @@ Sebagian teks membutuhkan model yang lebih kuat daripada yang masih gratis. Keti
 
 Model gratis tidak sama baiknya, jadi masing-masing membawa **tingkat kualitas** dari 1 sampai 4 — 4 yang terkuat. Setiap terjemahan mencatat tingkat model yang menghasilkannya, sehingga “terjemahkan semuanya gratis” menjadi langkah pertama yang berguna:
 
-1. Terjemahkan seluruh proyek lewat Freeway tanpa biaya.
+1. Mulai terjemahan Freeway dengan kunci paket gratis yang dipilih.
 2. Di tab **Terjemahan**, saring dengan **Di bawah tingkat** untuk melihat apa yang ditangani model yang lebih lemah.
 3. Pilih entri-entri itu lalu gunakan **Terjemahkan ulang di bawah tingkat** untuk mengulang hanya bagian itu dengan penyedia yang lebih baik.
 
-Pada akhirnya Anda hanya membayar entri yang memang membutuhkannya.
+Dengan begitu, terjemahan ulang berbayar terbatas pada entri yang membutuhkannya.
 
 ## Di mana lagi Freeway bekerja
 

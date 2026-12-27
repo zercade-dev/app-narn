@@ -47,15 +47,18 @@ function renderNode(node: TagNode, key: string): ReactNode {
 
   if (node.type === 'tag') {
     const attr = node.attributes?.[node.content] ?? '';
-    const style: CSSProperties = {};
+    const style: CSSProperties & { '--tag-color'?: string } = {};
+    let className: string | undefined;
     if (node.content === 'b') {
       // Attribute-less styler tags — M14 parses <b>/<i> into tag nodes, so they
       // render as real emphasis here instead of an unstyled wrapper.
       style.fontWeight = 'bold';
     } else if (node.content === 'i') {
       style.fontStyle = 'italic';
-    } else if (node.content === 'color') {
-      style.color = isValidColor(attr) ? attr : 'currentColor';
+    } else if (node.content === 'color' && isValidColor(attr)) {
+      // Not `style.color`: index.css shows it darker in the light themes.
+      className = 'tag-color';
+      style['--tag-color'] = attr;
     } else if (node.content === 'size') {
       // `isValidSize` only accepts a bare number or a number with a px/em/rem/%
       // unit, so appending `px` exactly when no unit is present is sufficient.
@@ -66,7 +69,7 @@ function renderNode(node: TagNode, key: string): ReactNode {
         : undefined;
     }
     return (
-      <span key={key} style={style} data-testid={`rich-tag-${node.content}`}>
+      <span key={key} className={className} style={style} data-testid={`rich-tag-${node.content}`}>
         {renderNodes(node.children ?? [], `${key}-`)}
       </span>
     );

@@ -37,6 +37,7 @@ export const RAW_ONLY_KEYS: ReadonlySet<string> = new Set<string>([
   'judge:freeway-reroute-select-failed',
   'judge:source-run-stamp-failed',
   'judge:suggest-save-logs-failed',
+  'judge:version-check-failed',
   'source-review:freeway-reroute-select-failed',
   'category-gen:freeway-reroute-select-failed',
   'glossary-gen:freeway-reroute-select-failed',

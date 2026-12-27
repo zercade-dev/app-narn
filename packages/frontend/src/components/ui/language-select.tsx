@@ -1,6 +1,7 @@
 import { LANGUAGE_REGISTRY, PSEUDO_LANGUAGE_CODE } from '@zercade-dev/narn-shared';
 import type { Language } from '@zercade-dev/narn-shared';
 
+import { languageLabel } from '../../lib/language-name.js';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
 
 /** Every user-facing language (the synthetic pseudo-test language excluded). */
@@ -51,15 +52,13 @@ export function LanguageSelect({
     >
       <SelectTrigger id={id} className={className} data-testid={triggerTestId}>
         <SelectValue placeholder={placeholder}>
-          {(code: string | null) =>
-            languages.find((l) => l.code === code)?.name ?? code ?? placeholder ?? ''
-          }
+          {(code: string | null) => (code ? languageLabel(code) : (placeholder ?? ''))}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {languages.map((lang) => (
           <SelectItem key={lang.code} value={lang.code}>
-            {lang.name}
+            {languageLabel(lang.code)}
           </SelectItem>
         ))}
       </SelectContent>

@@ -12,7 +12,8 @@
   },
   "mostCommonIssues": {
     "title": "Most common issues",
-    "description": "Issue-type counts across all languages."
+    "description": "Issue-type counts across all languages.",
+    "none": "No open issues."
   },
   "other": "Other",
   "columns": {
@@ -23,7 +24,9 @@
     "tierMid": "Mid pass rate (70–89%)",
     "tierLow": "Low pass rate (< 70%)",
     "passed": "Passed",
-    "failed": "Failed"
+    "failed": "Failed",
+    "less": "less",
+    "more": "more"
   },
   "checkLabels": {
     "tag-equality": "Tag equality",
@@ -58,7 +61,43 @@
     "placeholder-order": "Placeholder order",
     "printf-escape-mismatch": "Percent escape mismatch",
     "end-punctuation-mismatch": "End punctuation mismatch",
-    "mask-mismatch": "Mask mismatch"
+    "mask-mismatch": "Mask mismatch",
+    "large-rewrite": "Large rewrite"
+  },
+  "checkDetails": {
+    "times": " ({{times}} times)",
+    "tagMismatch": "inline tags differ between source and translation",
+    "tooLong": "translation is {{chars}} characters / {{bytes}} UTF-8 bytes; {{language}} allows at most {{maxChars}} characters and {{maxBytes}} bytes",
+    "achievementName": "achievement name translation is {{bytes}} UTF-8 bytes; at most {{maxBytes}} bytes allowed",
+    "achievementDescription": "achievement description translation is {{bytes}} UTF-8 bytes; at most {{maxBytes}} bytes allowed",
+    "overflow": "translation length ratio {{ratio}} exceeds {{limit}}",
+    "numberMissing": "number \"{{value}}\" from the source is missing in the translation",
+    "numberAdded": "number \"{{value}}\" appears in the translation but not in the source",
+    "whitespaceLeading": "leading whitespace differs from the source",
+    "whitespaceTrailing": "trailing whitespace differs from the source",
+    "lineBreakEscapes": "source has {{source}} literal \\n escape(s), translation has {{translation}}",
+    "lineBreaks": "source has {{source}} line break(s), translation has {{translation}}",
+    "placeholderMissing": "placeholder \"{{token}}\" from the source is missing in the translation",
+    "placeholderExtra": "placeholder \"{{token}}\" appears in the translation but not in the source",
+    "placeholderOrder": "printf placeholders are in a different order: source {{source}}, translation {{translation}}",
+    "percentEscapes": "source has {{source}} literal %% escape(s), translation has {{translation}}",
+    "endPunctuation": "terminal punctuation differs: source ends with \"{{source}}\", translation ends with \"{{translation}}\"",
+    "endPunctuationMissing": "terminal punctuation differs: source ends with \"{{source}}\", translation ends with no mark",
+    "endPunctuationAdded": "terminal punctuation differs: source ends with no mark, translation ends with \"{{translation}}\"",
+    "doubleSpacing": "translation contains repeated spaces not present in the source",
+    "doubleWords": "word \"{{word}}\" is repeated in the translation",
+    "untranslated": "translation is identical to the source text",
+    "glossaryTermMissing": "glossary term \"{{term}}\" should appear as \"{{expected}}\" in the translation",
+    "forbiddenTerm": "forbidden term \"{{term}}\" found in translation",
+    "regexConfigError": "regex assertion /{{pattern}}/ is invalid, too long, or timed out",
+    "regexMustMatch": "translation does not match /{{pattern}}/",
+    "regexMustNotMatch": "translation must not match /{{pattern}}/",
+    "htmlEntity": "translation contains HTML entity {{entity}} not present in the source",
+    "maskMissing": "missing {{token}}",
+    "maskUnknown": "unknown {{token}}",
+    "maskDuplicate": "duplicate {{token}}",
+    "maskPairMoved": "tag pair {{token}} encloses different placeholders than in the source",
+    "maskPairEmptied": "tag pair {{token}} lost its text content"
   },
   "byLanguage": {
     "title": "Pass rate by language",

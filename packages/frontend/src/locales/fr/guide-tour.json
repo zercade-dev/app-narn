@@ -421,11 +421,6 @@
       "what": "Un fournisseur d’IA lit votre texte source et signale les fautes de frappe et les formulations floues.",
       "why": "Un meilleur texte source donne une meilleure traduction dans chaque langue."
     },
-    "review-translation-ai": {
-      "title": "Révision IA de traduction",
-      "what": "Un fournisseur d’IA lit les traductions à côté du texte source et leur donne une note.",
-      "why": "Il repère les contresens et les tournures maladroites que les contrôles automatiques ne voient pas."
-    },
     "review-manual": {
       "title": "Révision manuelle",
       "what": "Une file de traductions à réviser, à approuver, modifier ou signaler une par une.",

@@ -188,6 +188,8 @@ export function BackupTab({ projectId }: Readonly<BackupTabProps>) {
       // must not turn an already-successful restore into a reported failure.
       void useProjectStore.getState().fetchProjects();
       void useStringStore.getState().fetchEntries(result.projectId);
+      // The restore brings back the project's runs as they were too.
+      void useRunStore.getState().fetchRuns(result.projectId);
     } catch (err) {
       toast.error(t('toastRestoreFailed', { message: getErrorMessage(err) }));
     } finally {
@@ -240,7 +242,6 @@ export function BackupTab({ projectId }: Readonly<BackupTabProps>) {
       // that comment. This restore is always scoped to the current `projectId`.
       void useProjectStore.getState().fetchProjects();
       void useStringStore.getState().fetchEntries(projectId);
-      // The restore brings back the project's runs as they were too.
       void useRunStore.getState().fetchRuns(projectId);
     } catch (err) {
       toast.error(t('toastRestoreFailed', { message: getErrorMessage(err) }));
