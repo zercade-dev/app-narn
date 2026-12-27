@@ -15,6 +15,9 @@ import {
   getLangName,
   sortByRegistry,
   useOutsideClick,
+  BELOW_TIER_OPTIONS,
+  BEST_FREEWAY_TIER,
+  belowTierLabel,
 } from './string-table-helpers.js';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -26,10 +29,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-
-/** Options for the "served below tier N" threshold select — a tier-1 floor would match nothing (1 is the lowest tier). */
-const FREEWAY_TIER_BELOW_OPTIONS = [2, 3, 4] as const;
-const HIGHEST_TIER_BELOW = Math.max(...FREEWAY_TIER_BELOW_OPTIONS);
 
 export function StringTableFilters() {
   const { t, i18n } = useTranslation(['strings', 'review']);
@@ -105,7 +104,7 @@ export function StringTableFilters() {
   // With nothing below the top tier, no threshold could match an entry.
   const hasLowerTier = useMemo(
     () =>
-      entries.some((e) => e.needsTranslation !== false && servedBelowTier(e, HIGHEST_TIER_BELOW)),
+      entries.some((e) => e.needsTranslation !== false && servedBelowTier(e, BEST_FREEWAY_TIER)),
     [entries],
   );
 
@@ -589,7 +588,7 @@ export function StringTableFilters() {
               <SelectTrigger
                 size="sm"
                 className={cn(
-                  'w-20 h-7 text-xs',
+                  'min-w-20 h-7 text-xs',
                   filters.freewayTierBelow !== null && 'border-primary bg-primary/10 text-primary',
                 )}
                 data-testid="filter-freeway-tier-below"
@@ -597,7 +596,9 @@ export function StringTableFilters() {
                 {/* base-ui shows the raw value without a render-function. */}
                 <SelectValue>
                   {(value: string | null) =>
-                    value === 'off' || value === null ? t('filters.freewayTierBelowOff') : value
+                    value === 'off' || value === null
+                      ? t('filters.freewayTierBelowOff')
+                      : belowTierLabel(Number(value), t)
                   }
                 </SelectValue>
               </SelectTrigger>
@@ -609,14 +610,14 @@ export function StringTableFilters() {
                 >
                   {t('filters.freewayTierBelowOff')}
                 </SelectItem>
-                {FREEWAY_TIER_BELOW_OPTIONS.map((n) => (
+                {BELOW_TIER_OPTIONS.map((n) => (
                   <SelectItem
                     key={n}
                     value={String(n)}
                     className="text-xs"
                     data-testid={`filter-freeway-tier-below-${n}`}
                   >
-                    {n}
+                    {belowTierLabel(n, t)}
                   </SelectItem>
                 ))}
               </SelectContent>

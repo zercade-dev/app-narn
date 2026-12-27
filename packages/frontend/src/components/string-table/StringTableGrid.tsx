@@ -36,6 +36,7 @@ interface StringTableGridProps {
   readonly translatingCells: TranslatingCells;
   readonly fillingRuns: ReadonlySet<string>;
   readonly glossarySummaries: GlossarySummary[];
+  readonly showFreewayTier: boolean;
 }
 
 /** Whether a cell still waits for the text a run has begun with. */
@@ -75,6 +76,7 @@ export function StringTableGrid({
   translatingCells,
   fillingRuns,
   glossarySummaries,
+  showFreewayTier,
 }: Readonly<StringTableGridProps>): React.JSX.Element {
   const { t, i18n } = useTranslation('strings');
 
@@ -195,6 +197,7 @@ export function StringTableGrid({
               onToggleSelect={onToggleRow}
               translatingLanguages={translatingLanguages(entry)}
               glossarySummaries={glossarySummaries}
+              showFreewayTier={showFreewayTier}
             />
           ))}
         </div>

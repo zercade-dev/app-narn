@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react';
+import type { TFunction } from 'i18next';
 import { LANGUAGE_REGISTRY, LANG_NAMES, type StringEntry } from '@zercade-dev/narn-shared';
 import { languageLabel } from '../../lib/language-name.js';
 import type { EntryFilters } from '../../lib/filter-entries.js';
@@ -49,6 +50,17 @@ export const DEFAULT_FILTERS: Omit<EntryFilters, 'activeLanguages' | 'orderMode'
   freewayTierBelow: null,
   freewayBelowTarget: false,
 };
+
+/** The strongest quality tier of the free models. Tier 1 is the weakest. */
+export const BEST_FREEWAY_TIER = 4;
+
+/** The tiers to choose from in "below tier N". Nothing is below tier 1. */
+export const BELOW_TIER_OPTIONS = [2, 3, BEST_FREEWAY_TIER] as const;
+
+/** A tier in those lists. The best one says so, because the numbers alone don't tell the direction. */
+export function belowTierLabel(tier: number, t: TFunction<['strings', ...string[]]>): string {
+  return tier === BEST_FREEWAY_TIER ? t('strings:filters.freewayTierBest', { tier }) : String(tier);
+}
 
 /**
  * Collect the exact (entryId, targetLanguage) pairs among `selectedIds` whose
