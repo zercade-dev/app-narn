@@ -46,8 +46,8 @@ catalogs:
       specifier: 5.3.1
       version: 5.3.1
     '@fontsource/silkscreen':
-      specifier: 5.3.1
-      version: 5.3.1
+      specifier: 6.0.0
+      version: 6.0.0
     '@github/copilot-sdk':
       specifier: 1.0.34
       version: 1.0.34
@@ -437,7 +437,7 @@ importers:
         version: 5.3.1
       '@fontsource/silkscreen':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@tanstack/react-virtual':
         specifier: 'catalog:'
         version: 3.15.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1017,8 +1017,8 @@ packages:
   '@fontsource/press-start-2p@5.3.1':
     resolution: {integrity: sha512-dyMnUtvCuQsIDrPk77UkTeqzw2YO+7wsmOJcxaGlf3s1WQ6WDXqVO3SBpkBfZZLvUtegLAKkbRoMyUZK7g+OSA==}
 
-  '@fontsource/silkscreen@5.3.1':
-    resolution: {integrity: sha512-NsQhXTDd00V2kmK4QdQs5SQBg6zM2aUM67yp5V2fBAiE95yYO5yR7WMJj7rC/N5tyCesZdzJBzWvcQcgvxFGXw==}
+  '@fontsource/silkscreen@6.0.0':
+    resolution: {integrity: sha512-fws7yriA99hSPJNU//biJsMDw0gWwgkQnJeVJYA1fXYydbANMpDV6sEPtTeOKkxIYHLmGGC9xxyYN2eBARZDoA==}
 
   '@github/copilot-sdk-darwin-arm64@1.0.34':
     resolution: {integrity: sha512-zJDSa0Psmtvv2Sn394wqel1AMuzaM/Bm+8rFOw9mLO/bXzPmUIKUutNcn4RkRz3FTxnbeB/914VwL7KB4IFRZQ==}
@@ -3467,7 +3467,7 @@ snapshots:
 
   '@fontsource/press-start-2p@5.3.1': {}
 
-  '@fontsource/silkscreen@5.3.1': {}
+  '@fontsource/silkscreen@6.0.0': {}
 
   '@github/copilot-sdk-darwin-arm64@1.0.34':
     optional: true
