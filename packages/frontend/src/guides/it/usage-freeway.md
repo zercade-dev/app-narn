@@ -33,11 +33,13 @@ Un provider a cui non hai dato una chiave viene semplicemente saltato. Ogni chia
 
 ## Evitare addebiti
 
-Freeway usa i piani gratuiti dei provider, ma è la chiave a determinare se le richieste vengono addebitate. Una chiave Gemini di un progetto Google Cloud con fatturazione attiva, o una chiave Groq di un account con piano a pagamento, comporta addebiti per le richieste di Freeway.
+Freeway usa i piani gratuiti dei provider, ma è la tua chiave a decidere se paghi. Una chiave Gemini di un progetto Google Cloud con la fatturazione attiva comporta addebiti, e lo stesso vale per una chiave Groq di un account con un piano a pagamento.
 
-Per usare una chiave del piano gratuito con Freeway, apri il provider in **Configurazione globale** e scegli **Aggiungi un'istanza**. Aggiungi la chiave gratuita alla seconda istanza, poi selezionala nel menu a tendina del provider nel pannello **NARN Freeway**. Un’istanza senza una propria chiave può anche ereditare la chiave di base del provider, che potrebbe essere a pagamento.
+1. Apri il provider in **Configurazione globale** e fai clic su **Aggiungi un'istanza**.
+2. Aggiungi la chiave del piano gratuito alla nuova istanza.
+3. Nel pannello **NARN Freeway**, seleziona quell'istanza nel menu a tendina del provider.
 
-Se l'istanza scelta non può essere usata, per esempio perché è disattivata nel progetto o la sua chiave manca o viene rifiutata, Freeway può usare un'altra istanza dello stesso provider, che potrebbe essere a pagamento. Il pannello mostra lo stato dell'area di lavoro, ma quando viene usata un'altra istanza il menu può continuare a mostrare la selezione abituale senza indicare quale istanza è stata usata. Anche le impostazioni del progetto possono cambiare l'istanza utilizzata, quindi verifica che quella scelta sia attiva nel progetto. Per avere la certezza che Freeway non usi una chiave a pagamento per questo provider, non aggiungere chiavi a pagamento al provider di base né alle sue istanze.
+Attenzione, Freeway può passare a un'altra istanza dello stesso provider, per esempio quando la chiave manca o viene rifiutata, e quest'altra istanza potrebbe essere a pagamento. Se non vuoi mai pagare, non aggiungere nessuna chiave a pagamento a quel provider.
 
 ## Tenere d'occhio il pool
 

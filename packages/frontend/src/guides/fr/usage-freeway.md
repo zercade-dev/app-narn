@@ -33,11 +33,13 @@ Un fournisseur auquel vous n'avez pas donné de clé est simplement ignoré. Ajo
 
 ## Éviter les frais
 
-Freeway utilise les offres gratuites des fournisseurs, mais la clé utilisée détermine si les requêtes sont facturées. Une clé Gemini issue d'un projet Google Cloud dont la facturation est activée, ou une clé Groq liée à un compte avec un forfait payant, entraîne la facturation des requêtes Freeway.
+Freeway utilise les offres gratuites des fournisseurs, mais c’est votre clé qui détermine si vous payez. Une clé Gemini d’un projet Google Cloud dont la facturation est activée entraîne des frais, tout comme une clé Groq d’un compte avec un forfait payant.
 
-Pour utiliser une clé de l'offre gratuite avec Freeway, ouvrez le fournisseur dans **Configuration globale** et choisissez **Ajouter une instance**. Ajoutez cette clé à la seconde instance, puis sélectionnez celle-ci dans le menu déroulant du fournisseur du panneau **NARN Freeway**. Une instance sans clé propre peut aussi hériter de la clé de base du fournisseur, qui peut être facturée.
+1. Ouvrez le fournisseur dans **Configuration globale** et cliquez sur **Ajouter une instance**.
+2. Ajoutez la clé de l’offre gratuite à la nouvelle instance.
+3. Dans le panneau **NARN Freeway**, sélectionnez cette instance dans le menu déroulant du fournisseur.
 
-Si l'instance choisie ne peut pas être utilisée, par exemple si elle est désactivée dans le projet ou si sa clé manque ou est refusée, Freeway peut utiliser une autre instance du même fournisseur, qui peut être facturée. Le panneau affiche l'état de l'espace de travail, mais en cas de recours à une autre instance, son menu peut continuer à afficher la sélection habituelle sans nommer l'instance utilisée. Les paramètres du projet peuvent aussi changer l'instance utilisée : vérifiez donc que l'instance choisie est active dans votre projet. Pour garantir que Freeway n'utilise aucune clé payante pour ce fournisseur, n'en ajoutez ni à sa configuration de base ni à ses instances.
+Attention, Freeway peut passer à une autre instance du même fournisseur, par exemple si la clé manque ou est refusée, et cette autre instance peut entraîner des frais. Si vous ne voulez jamais payer, n’ajoutez aucune clé payante à ce fournisseur.
 
 ## Surveiller le pool
 

@@ -33,11 +33,13 @@ Penyedia yang belum Anda beri kunci cukup dilewati. Menambah satu kunci lagi mem
 
 ## Menghindari biaya
 
-Freeway menggunakan paket gratis dari penyedia, tetapi kunci yang dipakai menentukan apakah permintaan dikenai biaya. Kunci Gemini dari proyek Google Cloud dengan penagihan aktif, atau kunci Groq dari akun dengan paket berbayar, dikenai biaya untuk permintaan Freeway.
+Freeway memakai paket gratis dari penyedia, tetapi kunci Anda yang menentukan apakah Anda membayar. Kunci Gemini dari proyek Google Cloud dengan penagihan aktif dikenai biaya, begitu juga kunci Groq dari akun dengan paket berbayar.
 
-Untuk menggunakan kunci paket gratis dengan Freeway, buka penyedia di **Konfigurasi Global** dan pilih **Tambah instans**. Tambahkan kunci paket gratis ke instans kedua itu, lalu pilih instans tersebut di menu tarik-turun penyedia pada panel **NARN Freeway**. Instans tanpa kunci sendiri juga dapat mewarisi kunci dasar penyedia, yang bisa dikenai biaya.
+1. Buka penyedia di **Konfigurasi Global** lalu klik **Tambah instans**.
+2. Tambahkan kunci paket gratis ke instans baru itu.
+3. Di panel **NARN Freeway**, pilih instans tersebut di menu tarik-turun penyedia.
 
-Jika instans yang dipilih tidak dapat digunakan, misalnya karena dinonaktifkan di proyek atau kuncinya tidak ada atau ditolak, Freeway dapat menggunakan instans lain dari penyedia yang sama dan instans itu bisa dikenai biaya. Panel menampilkan status ruang kerja, tetapi saat beralih ke instans lain, menu dapat tetap menampilkan pilihan seperti biasa tanpa menyebutkan instans yang digunakan. Pengaturan proyek juga dapat mengubah instans yang digunakan, jadi periksa apakah instans pilihan aktif di proyek Anda. Agar Freeway dipastikan tidak menggunakan kunci berbayar untuk penyedia ini, jangan tambahkan kunci berbayar ke penyedia dasar maupun instansnya.
+Hati-hati, Freeway bisa beralih ke instans lain dari penyedia yang sama, misalnya ketika kuncinya tidak ada atau ditolak, dan instans itu bisa dikenai biaya. Jika Anda tidak ingin membayar sama sekali, jangan tambahkan kunci berbayar apa pun ke penyedia itu.
 
 ## Memantau kumpulan
 

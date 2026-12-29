@@ -33,11 +33,13 @@ Un proveedor al que no le hayas dado clave simplemente se omite. Añadir una cla
 
 ## Cómo evitar cargos
 
-Freeway usa los planes gratuitos de los proveedores, pero la clave determina si se cobran las solicitudes. Una clave de Gemini de un proyecto de Google Cloud con la facturación activada, o una clave de Groq de una cuenta con un plan de pago, genera cargos por las solicitudes de Freeway.
+Freeway usa los planes gratuitos de los proveedores, pero es tu clave la que decide si pagas. Una clave de Gemini de un proyecto de Google Cloud con la facturación activada genera cargos, igual que una clave de Groq de una cuenta con un plan de pago.
 
-Para usar una clave del plan gratuito con Freeway, abre el proveedor en **Configuración global** y elige **Añadir instancia**. Añade la clave gratuita a esa segunda instancia y selecciónala en el desplegable del proveedor del panel **NARN Freeway**. Una instancia sin clave propia también puede heredar la clave base del proveedor, que podría generar cargos.
+1. Abre el proveedor en **Configuración global** y haz clic en **Añadir instancia**.
+2. Añade la clave del plan gratuito a la nueva instancia.
+3. En el panel **NARN Freeway**, selecciona esa instancia en el desplegable del proveedor.
 
-Si la instancia elegida no se puede usar, por ejemplo, porque está desactivada en el proyecto o porque su clave falta o se rechaza, Freeway puede usar otra instancia del mismo proveedor que podría generar cargos. El panel muestra el estado del espacio de trabajo, pero, si se usa otra instancia, el desplegable puede seguir mostrando la selección habitual sin indicar cuál se ha usado. La configuración del proyecto también puede cambiar la instancia utilizada, así que comprueba que la elegida esté activa en tu proyecto. Para asegurarte de que Freeway no use una clave de pago para este proveedor, no añadas claves de pago a su configuración base ni a ninguna de sus instancias.
+Ten cuidado: Freeway puede cambiar a otra instancia del mismo proveedor, por ejemplo, si la clave falta o se rechaza, y esa otra instancia podría generar cargos. Si no quieres pagar nunca, no añadas ninguna clave de pago a ese proveedor.
 
 ## Cómo vigilar el conjunto
 

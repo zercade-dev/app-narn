@@ -33,11 +33,13 @@ A provider you haven't given a key to is simply skipped. Adding one more key wid
 
 ## Avoiding charges
 
-Freeway uses providers' free tiers, but the key determines whether requests are billed. A Gemini key from a Google Cloud project with billing enabled, or a Groq key from an account on a paid plan, is charged for Freeway's requests.
+Freeway uses the free tiers of the providers, but your key decides whether you pay. A Gemini key from a Google Cloud project with billing enabled is charged, and so is a Groq key from an account on a paid plan.
 
-To use a free-tier key for Freeway, open the provider in **Global Config** and choose **Add instance**. Add the free-tier key to that second instance, then select it in the provider's dropdown in the **NARN Freeway** panel. An instance without its own key can also inherit the provider's base key, which may be billed.
+1. Open the provider in **Global Config** and click **Add instance**.
+2. Add the free-tier key to the new instance.
+3. In the **NARN Freeway** panel, select that instance in the provider's dropdown.
 
-If the chosen instance cannot be used—for example, it is switched off in the project or its key is missing or rejected—Freeway may use another instance of the same provider, which could be billed. The panel shows workspace-wide status, but during fallback its dropdown may still show the usual selection without naming the instance used. Project settings can also change the instance, so check that the chosen instance is active in your project. To ensure Freeway never uses a billed key for this provider, do not add billed keys to the provider's base or any of its instances.
+Be careful, Freeway can switch to another instance of the same provider, for example when the key is missing or rejected, and that one may be billed. If you never want to pay, don't add a billed key to that provider at all.
 
 ## Watching the pool
 
