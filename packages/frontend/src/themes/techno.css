@@ -47,8 +47,9 @@
   --sidebar-border: oklch(0.8 0.14 195 / 18%);
   --sidebar-ring: oklch(0.8 0.14 195);
   --shadow-card: 0 0 0 1px oklch(0.55 0.15 215 / 0.14), 0 4px 16px -4px oklch(0.55 0.15 215 / 0.25);
-  --theme-font-heading: 'Chakra Petch', 'Geist Variable', sans-serif;
-  --theme-font-display: 'Orbitron', 'Chakra Petch', sans-serif;
+  --theme-font-heading:
+    'Chakra Petch', 'Geist Variable', 'NARN Symbols', 'Geist Mono Variable', sans-serif;
+  --theme-font-display: 'Orbitron', 'Chakra Petch', 'NARN Symbols', sans-serif;
 }
 
 :root[data-theme='techno'].dark {
