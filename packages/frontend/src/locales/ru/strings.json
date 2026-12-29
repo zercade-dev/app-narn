@@ -187,7 +187,8 @@
     "matchAll": "И",
     "matchAny": "ИЛИ",
     "allColumns": "Все столбцы",
-    "allRuns": "Все прогоны"
+    "allRuns": "Все прогоны",
+    "selectedCount": "Выбрано {{count}}"
   },
   "table": {
     "selectAllAria": "Выбрать все записи на этой странице",

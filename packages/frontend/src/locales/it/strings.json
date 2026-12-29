@@ -187,7 +187,8 @@
     "matchAll": "E",
     "matchAny": "O",
     "allColumns": "Tutte le colonne",
-    "allRuns": "Tutte le esecuzioni"
+    "allRuns": "Tutte le esecuzioni",
+    "selectedCount": "Selezione ({{count}})"
   },
   "table": {
     "selectAllAria": "Seleziona tutte le righe di questa pagina",

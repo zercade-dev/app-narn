@@ -187,7 +187,8 @@
     "matchAll": "VÀ",
     "matchAny": "HOẶC",
     "allColumns": "Mọi cột",
-    "allRuns": "Mọi lần chạy"
+    "allRuns": "Mọi lần chạy",
+    "selectedCount": "Đã chọn {{count}}"
   },
   "table": {
     "selectAllAria": "Chọn mọi hàng trên trang này",

@@ -75,7 +75,9 @@ export function ComparisonStatusFilter({
           >
             {t('compare.filtersTrigger')}{' '}
             <span className="text-muted-foreground">
-              {activeCount === 0 ? t('compare.allStatuses') : `${activeCount} selected`}
+              {activeCount === 0
+                ? t('compare.allStatuses')
+                : t('filters.selectedCount', { count: activeCount })}
             </span>
             <span className="ml-0.5 text-muted-foreground">▾</span>
           </button>
