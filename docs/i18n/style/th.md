@@ -212,17 +212,18 @@ Two concrete findings, both read off the code:
   and line 2's upper marks occupy the same pixels. **Keep Label strings short enough to sit
   on one line**, which for a form label in this app is the practical rule this constraint
   reduces to.
-- **The bundled fonts have no Thai at all.** `--font-sans` is
+- **The body fonts have no Thai at all.** `--font-sans` is
   `'Geist Variable', 'NARN Symbols', 'Geist Mono Variable', sans-serif`
   (`packages/frontend/src/index.css:647`), and `@fontsource-variable/geist` ships only the
   `latin`, `latin-ext`, `cyrillic`, `cyrillic-ext` and `vietnamese` subsets — check
   `metadata.json` in that package. The symbol font has no Thai either, and neither has
-  Geist Mono. Every Thai glyph therefore comes from the reader's own
-  fallback face, so Thai line height, mark placement and advance width are all set by a
-  font this app does not ship, does not pin and cannot measure. That is also why the 0.55em
-  advance above is an estimate: there is no Thai font in this container to measure
-  (`fc-list :lang=th` returns nothing), so a real pixel measurement needs the running app
-  on a machine that has one. **A measurement beats this table**; if you can take one, do.
+  Geist Mono. Thai body text therefore comes from the reader's own fallback face, so its line
+  height, mark placement and advance width are all set by a font this app does not ship, does
+  not pin and cannot measure. Only the headings of the techno theme have Thai of their own,
+  from Chakra Petch. That is also why the 0.55em advance above is an estimate: there is no
+  Thai font in this container to measure (`fc-list :lang=th` returns nothing), so a real
+  pixel measurement needs the running app on a machine that has one. **A measurement beats
+  this table**; if you can take one, do.
 
 ## Placeholders
 
