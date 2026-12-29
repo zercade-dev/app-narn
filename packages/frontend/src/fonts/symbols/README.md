@@ -15,6 +15,10 @@ downloads the ones a text needs.
 | `noto-sans-symbols.woff2`   | Noto Sans Symbols   | 2.003   | `caa8c83707`             |
 | `noto-sans-math.woff2`      | Noto Sans Math      | 3.000   | `dbd1ab6e65`             |
 
+Where two of the fonts have a symbol, the one further up in this table draws it. There are two
+exceptions: all circled letters come from Noto Sans Symbols, so they match, and the small
+triangles such as U+25BE come from Noto Sans Math, which draws them bigger.
+
 All four are under the SIL Open Font License 1.1, see `LICENSE.txt`.
 
 ## What is left out on purpose
