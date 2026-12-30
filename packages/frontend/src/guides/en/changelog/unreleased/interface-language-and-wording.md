@@ -7,3 +7,4 @@ AI reviews now answer in the language of your interface, and the app's wording g
 - Russian uses one word each for providers and collaborators.
 - In French, discarding something and ignoring it no longer share the same word.
 - The buttons for resuming a run with another provider are translated in every language now.
+- The guides now use the game's own name in each language, such as Edén Miliastra in Spanish.

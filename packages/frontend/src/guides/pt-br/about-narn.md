@@ -10,17 +10,17 @@ projetos.
 
 ## Para que ele foi feito
 
-O NARN foi feito para artesãos de **Miliastra Wonderland**. Ele lê o CSV que o
+O NARN foi feito para os Artesãos do **Miliastra Arcanum**. Ele lê o CSV que o
 jogo exporta — incluindo a citação (quoting) não padrão do próprio jogo, que os
 importadores de planilha comuns bagunçam — e traz 12 glossários somente
 leitura (332 termos em 14 idiomas) cobrindo os personagens, elementos, reações,
-atributos, nações, patentes e o próprio vocabulário de Miliastra, para que cada
+atributos, nações, patentes e o próprio vocabulário do Miliastra Arcanum, para que cada
 provedor renderize esses termos do jeito que o jogo faz, em vez de inventar uma
 palavra nova a cada execução.
 
 Nada disso é uma prisão: qualquer CSV de texto é importado, e todos os recursos
-funcionam do mesmo jeito nele. Miliastra é simplesmente o fluxo de trabalho ao
-redor do qual o NARN foi projetado.
+funcionam do mesmo jeito nele. O Miliastra Arcanum é simplesmente o fluxo de
+trabalho ao redor do qual o NARN foi projetado.
 
 O NARN é uma ferramenta independente, feita por fãs, sem afiliação ou aval da
 HoYoverse / COGNOSPHERE PTE. LTD. Os glossários incluídos são recursos de

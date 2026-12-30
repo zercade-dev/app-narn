@@ -249,7 +249,9 @@ purpose and is left identical here too.
 
 - **Indonesian, not Malaysian.** Use *hapus* (not _padam_), *unggah* (not _muat naik_),
   *unduh* (not _muat turun_), *kata sandi* (not _kata laluan_), *berkas* (not _fail_),
-  *tombol* (not _kekunci_), *pratinjau* (not _pratonton_), *peramban* (not _pelayar_).
+  *tombol* (not _kekunci_), *pratinjau* (not _pratonton_).
+- **Everyday words over coinages:** *email*, *browser* and *cookie*, not _surel_, _peramban_ and _kuki_. The web version
+  and its pages say the same.
 - **Loanword or coinage — decided per term and recorded.** Indonesian tech vocabulary is
   genuinely split. The settled split in this locale: **loans for domain nouns** the
   practitioners actually say (proyek, modul, glosarium, templat, batch, prompt, log,

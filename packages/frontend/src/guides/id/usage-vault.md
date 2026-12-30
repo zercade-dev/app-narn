@@ -6,7 +6,7 @@ Kunci API penyedia tidak pernah disimpan dalam berkas konfigurasi biasa
 atau variabel lingkungan. Kunci itu berada di **brankas kredensial** —
 simpanan terenkripsi yang harus dibuka kuncinya sebelum penerjemahan atau
 tinjauan AI apa pun bisa memakai sebuah kredensial. Anda membuka kuncinya
-sekali per sesi peramban; kredensial hanya didekripsi dalam memori.
+sekali per sesi browser; kredensial hanya didekripsi dalam memori.
 
 <!-- local-only -->
 ## Brankas kata sandi (mandiri)
@@ -21,7 +21,7 @@ mendekripsinya memerlukan dua faktor:
 
 - **Kata sandi** Anda — tidak pernah disimpan di mana pun, baik di server
   maupun di perangkat.
-- **Kunci per perangkat** — dibuat di peramban Anda saat Anda mendaftarkan
+- **Kunci per perangkat** — dibuat di browser Anda saat Anda mendaftarkan
   sebuah perangkat dan hanya disimpan di perangkat itu.
 
 Saat Anda membuka kunci, kedua faktor itu dikirim lewat koneksi

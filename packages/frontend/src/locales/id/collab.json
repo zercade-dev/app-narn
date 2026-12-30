@@ -95,7 +95,7 @@
     },
     "link": {
       "title": "Kirim tautan ini kepada {{name}}",
-      "body": "Tautan ini hanya berfungsi di peramban pertama yang membukanya, jadi jangan kirimkan kepada orang lain. Tautan ini bisa dibuka sampai {{date}}.",
+      "body": "Tautan ini hanya berfungsi di browser pertama yang membukanya, jadi jangan kirimkan kepada orang lain. Tautan ini bisa dibuka sampai {{date}}.",
       "onlyNow": "NARN hanya menampilkan tautan ini sekarang — Anda tidak akan bisa melihatnya lagi. Jika hilang, Anda bisa membuat yang baru."
     },
     "newLink": {
