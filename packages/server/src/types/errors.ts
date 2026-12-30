@@ -148,6 +148,14 @@ export class BackupIntegrityError extends Error {
   }
 }
 
+/** A project has so many texts that a backup of it could not be restored. */
+export class BackupTooBigError extends BackupIntegrityError {
+  constructor(projectId: string) {
+    super(`Project ${projectId} exceeds the 100 MB limit of a backup`);
+    this.name = 'BackupTooBigError';
+  }
+}
+
 /**
  * A back-translation preview could not produce a reference: no enabled module,
  * the routed module vanished, the source entry no longer exists, or the model

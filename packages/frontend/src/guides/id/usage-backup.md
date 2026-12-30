@@ -15,6 +15,9 @@ kembali saat dipulihkan.
 4. Arsip baru muncul di **Cadangan tersimpan**, tempat Anda bisa
    **Unduh**.
 
+Satu cadangan bisa memuat hingga 100 MB. Jika proyek Anda lebih besar dari itu,
+NARN tidak menyertakan rincian putaran terlama di **Aktivitas**.
+
 ## Cadangan otomatis
 
 Aplikasi ini juga mengambil snapshot pengaman untuk Anda, terdaftar
@@ -36,6 +39,8 @@ cadangan yang lebih lama dari itu dipangkas.
 3. Konfirmasi. Memulihkan menimpa konfigurasi, entri, dan glosarium proyek
    saat ini — tindakan ini tidak dapat diurungkan, jadi buat cadangan baru
    dulu jika ragu.
+
+Ini juga bisa dilakukan saat tidak ada proyek yang terbuka. Jika proyeknya belum ada, NARN akan membuatnya. Dengan cara ini, Anda bisa memindahkan proyek ke NARN lain.
 
 ## Menghapus
 
