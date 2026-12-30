@@ -27,7 +27,7 @@
     "findingClarity": "Clarté",
     "batchSize": "Taille de lot",
     "replyLanguage": "Langue de réponse",
-    "replyLanguageHint": "Langue dans laquelle l'IA rédige ses constats. La valeur par défaut est l'anglais ; la logique de révision est inchangée.",
+    "replyLanguageHint": "Langue dans laquelle l'IA rédige ses constats. La valeur par défaut est la langue de l'interface ; la logique de révision est inchangée.",
     "start": "Lancer la révision",
     "startSuccess": "Révision de la source lancée",
     "startFailed": "Impossible de lancer la révision de la source",

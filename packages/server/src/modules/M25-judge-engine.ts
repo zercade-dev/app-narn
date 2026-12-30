@@ -764,7 +764,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
    * Re-runs the judge on only the (entry, language) pairs that failed in a prior
    * terminal judge run. Extracts failed (entry, language) pairs from the run's
    * `errors[]` (deduplicating by stringId+targetLang), then re-enqueues a fresh
-   * judge run scoped to those pairs against the original `sourceRunId`.
+   * judge run scoped to those pairs against the original `sourceRunId`. A run
+   * doesn't keep its settings, so the caller names the reply language again.
    * Returns null when the run is missing, non-judge/non-terminal (Running, Paused,
    * or Queued), or has no extractable failed pairs.
    */
@@ -772,6 +773,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     projectId: string,
     judgeRunId: string,
     sessionId: string | undefined,
+    options: Pick<JudgeOverride, 'responseLanguage'> = {},
   ): Promise<{ runId: string; total: number; status: RunStatusCode } | null> {
     const run = this.runs.get(judgeRunId) ?? (await this.runStore.getRun(projectId, judgeRunId));
     if (!run || run.kind !== 'judge' || !run.sourceRunId) return null;
@@ -795,7 +797,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     }
     if (pairs.length === 0) return null;
 
-    return this.enqueue(projectId, run.sourceRunId, sessionId, { pairs });
+    return this.enqueue(projectId, run.sourceRunId, sessionId, { pairs, ...options });
   }
 
   /**

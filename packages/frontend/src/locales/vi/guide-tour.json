@@ -407,9 +407,9 @@
       "why": "Gửi mỗi loại văn bản đến nhà cung cấp xử lý nó tốt nhất."
     },
     "stage-details": {
-      "title": "Chi tiết màn chơi",
-      "what": "Tên, chi tiết lối chơi và mô tả của một màn chơi, kèm các bản dịch.",
-      "why": "Dịch phần văn bản mô tả một màn chơi, nằm ngoài tệp chuỗi của bạn."
+      "title": "Chi tiết ải",
+      "what": "Tên, chi tiết lối chơi và mô tả của một ải, kèm các bản dịch.",
+      "why": "Dịch phần văn bản mô tả một ải, nằm ngoài tệp chuỗi của bạn."
     },
     "quality": {
       "title": "Chất lượng",

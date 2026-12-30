@@ -38,6 +38,7 @@ import { AdvancedToggle } from '@/components/common/AdvancedToggle';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { hasNonDefaultValues } from '@/lib/advanced-modified';
+import { chosenReviewLanguage } from '@/lib/ai-review-language';
 import { isOfferableModule, basesWithInstances, isEnabledModule } from '@/lib/module-options';
 import { ApiError } from '../../hooks/use-api.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
@@ -55,6 +56,7 @@ import { useRunStore, type SourceReviewRecord } from '../../stores/run-store.js'
 import { useStringStore } from '../../stores/string-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { useProjectStore } from '../../stores/project-store.js';
+import { useUiSettings } from '../../stores/ui-settings-store.js';
 import { useDialogSettings } from '../../hooks/use-dialog-settings.js';
 import {
   REVIEW_TEXT_BLOCK,
@@ -117,7 +119,7 @@ const FINDING_ORDER: Record<SourceReviewFindingType, number> = {
 
 const DEFAULT_BATCH_SIZE = 12;
 
-/** Default reply language for the AI's finding text (English). */
+/** What the server takes when no reply language is sent. */
 const DEFAULT_REPLY_LANGUAGE = 'en';
 
 /** Last-used per-browser values for the source-review config dialog. */
@@ -132,6 +134,8 @@ const SOURCE_REVIEW_SETTINGS_DEFAULTS = {
   } as Record<string, boolean>,
   batchSizeText: String(DEFAULT_BATCH_SIZE),
   replyLanguage: DEFAULT_REPLY_LANGUAGE,
+  // False while `replyLanguage` is only the default that a start wrote down.
+  replyLanguageChosen: false,
   scope: 'never-reviewed',
   grouping: 'default' as string,
   ignoreLimit: false,
@@ -202,8 +206,13 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
     () => ({ ...settingsAtMount.enabled }) as Record<SourceReviewFindingType, boolean>,
   );
   const [batchSizeText, setBatchSizeText] = useState(settingsAtMount.batchSizeText);
-  // Language the AI writes its finding text in; English by default.
-  const [replyLanguage, setReplyLanguage] = useState(settingsAtMount.replyLanguage);
+  // Language the AI writes its finding text in. `null` = the user hasn't chosen:
+  // then it is the language of the app.
+  const uiLanguage = useUiSettings((s) => s.language);
+  const [userReplyLanguage, setUserReplyLanguage] = useState<string | null>(() =>
+    chosenReviewLanguage(settingsAtMount.replyLanguage, settingsAtMount.replyLanguageChosen),
+  );
+  const replyLanguage = userReplyLanguage ?? uiLanguage;
   // Per-run related-entry grouping override; 'default' = project/workspace.
   const [grouping, setGrouping] = useState<GroupingChoice>(
     asGroupingChoice(settingsAtMount.grouping),
@@ -437,7 +446,8 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
         advanced: userAdvancedRef.current,
         enabled: { ...enabled },
         batchSizeText,
-        replyLanguage,
+        replyLanguage: userReplyLanguage ?? DEFAULT_REPLY_LANGUAGE,
+        replyLanguageChosen: userReplyLanguage !== null,
         scope,
         grouping,
         ignoreLimit,
@@ -531,7 +541,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
         ...(grouping === 'custom' ? { customBatchSize } : {}),
         ...(grouping !== 'default' && grouping !== 'custom' ? { ignoreLimit } : {}),
       },
-      SOURCE_REVIEW_SETTINGS_DEFAULTS,
+      { ...SOURCE_REVIEW_SETTINGS_DEFAULTS, replyLanguage: uiLanguage },
     );
 
   const records = effectiveRunId !== null ? recordsByRun[effectiveRunId] : undefined;
@@ -768,7 +778,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
                     id="source-ai-reply-language"
                     triggerTestId="source-ai-reply-language-trigger"
                     value={replyLanguage}
-                    onValueChange={setReplyLanguage}
+                    onValueChange={setUserReplyLanguage}
                   />
                   <p className="text-xs text-muted-foreground">{t('sourceAi.replyLanguageHint')}</p>
                 </div>

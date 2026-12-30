@@ -132,9 +132,9 @@
     "failed": "Kategori üretimi başarısız oldu."
   },
   "stageDetails": {
-    "queued": "Bölüm ayrıntıları sıraya alındı.",
-    "done": "Bölüm ayrıntıları tamamlandı — {{completed}} başarılı, {{failed}} başarısız.",
-    "failed": "Bölüm ayrıntıları başarısız oldu."
+    "queued": "Aşama ayrıntıları sıraya alındı.",
+    "done": "Aşama ayrıntıları tamamlandı — {{completed}} başarılı, {{failed}} başarısız.",
+    "failed": "Aşama ayrıntıları başarısız oldu."
   },
   "relinkRetranslate": {
     "done": "Yeniden bağlanan bir girdi {{language}} diline yeniden çevrildi.",

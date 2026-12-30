@@ -68,8 +68,8 @@
     "viewInActivity": "Открыть в разделе «Активность»",
     "openProject": "Открыть проект",
     "inProject": "Проект: {{project}}",
-    "aCollaborator": "Один из соавторов",
-    "theProvider": "ИИ-провайдер",
+    "aCollaborator": "Один из соредакторов",
+    "theProvider": "поставщик ИИ",
     "otherIssues_one": "{{cause}} и еще {{count}} проблема",
     "otherIssues_few": "{{cause}} и еще {{count}} проблемы",
     "otherIssues_many": "{{cause}} и еще {{count}} проблем",
@@ -107,7 +107,7 @@
       "body": "Запуск остановлен: {{cause}}."
     },
     "collabDigest": {
-      "title": "Активность соавторов",
+      "title": "Активность соредакторов",
       "editsIn": "{{count}} на языке {{language}}",
       "edited": "{{name}} изменил(а): {{edits}}.",
       "translated_one": "{{name}} перевел(а) {{count}} запись.",

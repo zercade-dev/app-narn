@@ -27,7 +27,7 @@
     "findingClarity": "Chiarezza",
     "batchSize": "Dimensione del batch",
     "replyLanguage": "Lingua della risposta",
-    "replyLanguageHint": "Lingua in cui l'IA scrive i suoi rilievi. Per impostazione predefinita è l'inglese; la logica di revisione non cambia.",
+    "replyLanguageHint": "Lingua in cui l'IA scrive i suoi rilievi. Per impostazione predefinita è la lingua dell'interfaccia; la logica di revisione non cambia.",
     "start": "Avvia la revisione",
     "startSuccess": "Revisione dell'origine avviata",
     "startFailed": "Impossibile avviare la revisione dell'origine",

@@ -21,6 +21,7 @@ import {
   joinProviderFailureSentences,
   isRunActive,
 } from '../lib/run-kind.js';
+import { reviewLanguageField } from '../lib/ai-review-language.js';
 import { getErrorMessage } from '../lib/utils.js';
 import { wasLeft } from './open-project.js';
 import { mutateThenRefresh, runAction } from './store-helpers.js';
@@ -638,7 +639,11 @@ export const useRunStore = create<RunStore>((set, get) => {
         set,
         get,
         projectId,
-        () => apiRequest(`/projects/${projectId}/runs/${runId}/judge/retry`, { method: 'POST' }),
+        () =>
+          apiRequest(`/projects/${projectId}/runs/${runId}/judge/retry`, {
+            method: 'POST',
+            body: JSON.stringify(reviewLanguageField()),
+          }),
         { poll: true, rethrow: true },
       );
     },

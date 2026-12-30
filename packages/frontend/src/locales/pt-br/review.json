@@ -27,7 +27,7 @@
     "findingClarity": "Clareza",
     "batchSize": "Tamanho do lote",
     "replyLanguage": "Idioma da resposta",
-    "replyLanguageHint": "Idioma em que a IA escreve as constatações dela. O padrão é inglês; a lógica da revisão não muda.",
+    "replyLanguageHint": "Idioma em que a IA escreve as constatações dela. O padrão é o idioma da interface; a lógica da revisão não muda.",
     "start": "Iniciar revisão",
     "startSuccess": "Revisão da origem iniciada",
     "startFailed": "Não foi possível iniciar a revisão da origem",

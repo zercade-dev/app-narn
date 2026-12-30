@@ -24,6 +24,7 @@ import {
   type RunStatus,
 } from '@zercade-dev/narn-shared';
 import { ApiError, apiRequest } from '../../hooks/use-api.js';
+import { reviewLanguageField } from '../../lib/ai-review-language.js';
 import { ORPHANS_CHANGED_EVENT } from '../../lib/orphan-events.js';
 import { toast } from '../../lib/toast.js';
 import { ORPHANS_TOUR_ID } from '../../lib/tour/orphans-tour.js';
@@ -416,10 +417,13 @@ function aiFields(
   aiOptions: OrphanAiOptions,
   aiReviewPatched: boolean,
   draftsToReview: boolean,
-): Pick<OrphanAcceptRequest, 'aiOptions' | 'aiReviewPatched' | 'draftsToReview'> {
+): Pick<
+  OrphanAcceptRequest,
+  'aiOptions' | 'aiReviewPatched' | 'responseLanguage' | 'draftsToReview'
+> {
   return {
     ...aiOptionFields(aiOptions),
-    ...(aiReviewPatched ? { aiReviewPatched: true } : {}),
+    ...(aiReviewPatched ? { aiReviewPatched: true, ...reviewLanguageField() } : {}),
     ...(draftsToReview ? { draftsToReview: true } : {}),
   };
 }

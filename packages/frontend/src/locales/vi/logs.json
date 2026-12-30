@@ -114,9 +114,9 @@
     "failed": "Sinh danh mục thất bại."
   },
   "stageDetails": {
-    "queued": "Đã xếp hàng lượt dịch chi tiết màn chơi.",
-    "done": "Chi tiết màn chơi đã xong — {{completed}} thành công, {{failed}} thất bại.",
-    "failed": "Dịch chi tiết màn chơi thất bại."
+    "queued": "Đã xếp hàng lượt dịch chi tiết ải.",
+    "done": "Chi tiết ải đã xong — {{completed}} thành công, {{failed}} thất bại.",
+    "failed": "Dịch chi tiết ải thất bại."
   },
   "relinkRetranslate": {
     "done": "Đã dịch lại một mục được liên kết lại sang {{language}}.",

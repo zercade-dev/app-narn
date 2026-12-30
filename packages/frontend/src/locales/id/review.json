@@ -27,7 +27,7 @@
     "findingClarity": "Kejelasan",
     "batchSize": "Ukuran batch",
     "replyLanguage": "Bahasa balasan",
-    "replyLanguageHint": "Bahasa yang dipakai AI untuk menulis temuannya. Bawaannya bahasa Inggris; logika tinjauan tidak berubah.",
+    "replyLanguageHint": "Bahasa yang dipakai AI untuk menulis temuannya. Bawaannya bahasa antarmuka; logika tinjauan tidak berubah.",
     "start": "Mulai tinjauan",
     "startSuccess": "Tinjauan sumber dimulai",
     "startFailed": "Tidak bisa memulai tinjauan sumber",

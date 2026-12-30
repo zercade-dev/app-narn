@@ -13,6 +13,20 @@ function here(): string {
   return window.location.pathname + window.location.search;
 }
 
+function isProjectListReady(): boolean {
+  const { projects, loading } = useProjectStore.getState();
+  return projects.length > 0 || !loading;
+}
+
+/**
+ * Whether the server has answered (or failed to) what decides which tabs
+ * somebody has: if this is the web version, and what they may do in a project.
+ */
+function isAccessKnown(): boolean {
+  const { statusFetched, loading } = useVaultStore.getState();
+  return statusFetched && !loading && isProjectListReady();
+}
+
 /**
  * Synchronizes the browser URL with the app's navigation stores in both
  * directions. Mount once, near the app root. The app still renders from the
@@ -21,6 +35,9 @@ function here(): string {
 export function useUrlSync(): void {
   // A ?project from the URL still awaiting validation against the loaded list.
   const pendingProjectIdRef = useRef<string | null>(null);
+  // A tab from the URL that only the web version has, awaiting isAccessKnown:
+  // until then `cloudManaged` is false in both versions, and everybody an owner.
+  const pendingTabRef = useRef<Tab | null>(null);
   // True while we apply URL -> stores, so the store -> URL writer ignores the
   // resulting self-inflicted store changes (the diff-guard also covers this).
   const applyingRef = useRef(false);
@@ -32,10 +49,11 @@ export function useUrlSync(): void {
   // already-synced.
   const projectSyncedRef = useRef(useProjectStore.getState().projects.length > 0);
 
-  // Current store state as a UrlState. While a project id is pending validation,
+  // Current store state as a UrlState. While a project id or a tab is pending,
   // prefer it so canonicalization doesn't transiently drop it.
   const readState = (): UrlState => {
-    const { view, activeTab } = useViewStore.getState();
+    const { view, activeTab: shownTab } = useViewStore.getState();
+    const activeTab = pendingTabRef.current ?? shownTab;
     const { activeProjectId } = useProjectStore.getState();
     const { language } = useUiSettings.getState();
     const projectId = pendingProjectIdRef.current ?? activeProjectId ?? undefined;
@@ -64,6 +82,15 @@ export function useUrlSync(): void {
     return firstVisibleTab(access, cloudManaged, mode);
   };
 
+  // True for a tab that only the web version has, while the server hasn't said
+  // yet who may see it.
+  const awaitsAccess = (tab: Tab, projectId: string | null | undefined): boolean => {
+    if (isAccessKnown()) return false;
+    const projectState = useProjectStore.getState();
+    const access = accessFor(projectState, projectId ?? projectState.activeProjectId);
+    return !availableTabs(access, false).includes(tab) && availableTabs(access, true).includes(tab);
+  };
+
   const canonicalize = (): void => {
     const target = buildUrl(readState());
     if (target !== here()) window.history.replaceState(null, '', target);
@@ -84,8 +111,8 @@ export function useUrlSync(): void {
   const reconcileProject = (): boolean => {
     const id = pendingProjectIdRef.current;
     if (id === null) return false;
-    const { projects, activeProjectId, loading, setActiveProjectId } = useProjectStore.getState();
-    if (loading && projects.length === 0) return false; // list not ready yet
+    if (!isProjectListReady()) return false;
+    const { projects, activeProjectId, setActiveProjectId } = useProjectStore.getState();
     pendingProjectIdRef.current = null;
     if (projects.some((p) => p.id === id) && id !== activeProjectId) {
       applyingRef.current = true;
@@ -95,15 +122,33 @@ export function useUrlSync(): void {
     return true;
   };
 
+  // Settle a pending tab, one way or the other, once it is known who may see it.
+  const settleTab = (): void => {
+    const tab = pendingTabRef.current;
+    if (tab === null || !isAccessKnown()) return;
+    pendingTabRef.current = null;
+    applyingRef.current = true;
+    try {
+      useViewStore.getState().setActiveTab(gateTab(tab, pendingProjectIdRef.current));
+    } finally {
+      applyingRef.current = false;
+    }
+    canonicalize();
+  };
+
   // URL -> stores (mount + back/forward).
   useEffect(() => {
     const apply = (): void => {
       const parsed = parseUrl(window.location.pathname, window.location.search);
       applyingRef.current = true;
+      pendingTabRef.current = null;
       try {
         if (parsed.view === 'project') {
           const tab = gateTab(parsed.activeTab, parsed.projectId);
           useViewStore.getState().setActiveTab(tab);
+          if (awaitsAccess(parsed.activeTab, parsed.projectId)) {
+            pendingTabRef.current = parsed.activeTab;
+          }
         } else if (isViewVisible(parsed.view, currentMode())) {
           useViewStore.getState().setView(parsed.view);
         } else {
@@ -128,12 +173,19 @@ export function useUrlSync(): void {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The project list arriving after mount reconciles a still-pending ?project.
+  // The project list arriving after mount reconciles a still-pending ?project,
+  // and together with the answer of /vault/status a still-pending tab.
   useEffect(() => {
-    const unsub = useProjectStore.subscribe(() => {
-      if (reconcileProject()) canonicalize();
-    });
-    return unsub;
+    const unsubs = [
+      useProjectStore.subscribe(() => {
+        if (reconcileProject()) canonicalize();
+        settleTab();
+      }),
+      useVaultStore.subscribe(settleTab),
+    ];
+    return () => {
+      for (const unsub of unsubs) unsub();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -141,7 +193,13 @@ export function useUrlSync(): void {
   useEffect(() => {
     const unsubs = [
       useViewStore.subscribe((s, prev) => {
-        if (s.view !== prev.view || s.activeTab !== prev.activeTab) writeUrl('push');
+        // Whoever opens a tab or a view no longer waits for the tab of the link,
+        // even if it is the tab they see already.
+        const leavesLink = pendingTabRef.current !== null && !applyingRef.current;
+        if (leavesLink) pendingTabRef.current = null;
+        else if (s.view === prev.view && s.activeTab === prev.activeTab) return;
+        // Only the app itself opens Welcome, so that is no step to go back to.
+        writeUrl(s.view === 'welcome' ? 'replace' : 'push');
       }),
       useProjectStore.subscribe((s, prev) => {
         if (s.activeProjectId !== prev.activeProjectId) {

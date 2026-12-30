@@ -39,7 +39,7 @@
   "noKeys": "Aucune credential stockée pour l'instant.",
   "addKey": "Ajouter une credential",
   "delete": "Supprimer",
-  "discard": "Annuler",
+  "discard": "Abandonner",
   "undoRemove": "Annuler",
   "passwordHelp": "Saisissez votre mot de passe pour rechiffrer le fichier.",
   "passwordRequired": "Le mot de passe est requis pour enregistrer.",

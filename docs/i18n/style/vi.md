@@ -267,8 +267,8 @@ does not have it. `ja`, `ko` and `zh-hans` are at 1,879 for the same reason.
   the routing subtree ships it. **The seed cited "Quy tắc định tuyến" here and it was
   wrong** — it was written before the lexicon row was read, and the citation guard did not
   catch it (see the note in `terminology/vi.md` on `routing rule`).
-- **"Stage" is a game level.** Vietnamese gaming uses "màn chơi"; "giai đoạn" is exactly the
-  process reading `terminology.md` warns about.
+- **"Stage" is a game level.** The game itself says "ải", so the app does too; "giai đoạn" is
+  exactly the process reading `terminology.md` warns about.
 - **"Judge"** takes the evaluative sense ("đánh giá"), never "thẩm phán"/"xét xử".
 - **Count-neutral phrasing.** `english-review-notes.md` lists keys with no plural forms
   where English writes "entr(ies)". Vietnamese needs no parenthetical at all — the unmarked
@@ -299,7 +299,7 @@ a surface, because it names all seventeen of them first.
 | Category | "Danh mục" | `strings:tabs.category` | `strings:guide.topicCategory` prefixes "Tab" |
 | Routing | "Điều phối" | `strings:tabs.routing` | `strings:guide.topicRouting` prefixes "Tab" |
 | Activity | "Hoạt động" | `strings:tabs.runs` | `strings:guide.topicActivity` — and the page title expands, see below |
-| Stage details | "Chi tiết màn chơi" | `strings:tabs` (stage-details) | `stage-details:title` (batch 6) |
+| Stage details | "Chi tiết ải" | `strings:tabs` (stage-details) | `stage-details:title` (batch 6) |
 | Orphans | "Mục mồ côi" | `strings:tabs.orphans` | `orphans:title` (batch 6), `strings:guide.topicOrphans`, and the prose at `config:fullReplaceOrphanNotice` |
 | Backup | "Sao lưu" | `strings:tabs.backup` | `strings:guide.topicBackup`, and the prose at `config:importSnapshotNote` |
 | Sharing | "Chia sẻ" | `strings:tabs.sharing` | `collab:sharing.pageTitle` (batch 4) |

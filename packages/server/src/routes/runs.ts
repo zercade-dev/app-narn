@@ -144,6 +144,9 @@ const judgeFields = {
  */
 const judgeSchema = z.object(judgeFields).default({});
 
+/** Reviewing the failed texts again takes no settings but the reply language. */
+const judgeRetrySchema = z.object({ responseLanguage: judgeFields.responseLanguage }).default({});
+
 /**
  * Body of the project's AI review. It can also be asked to check the warnings
  * of the automatic checks, and only then be limited to one translation. Only ids
@@ -581,6 +584,7 @@ runsRouter.post(
 runsRouter.post(
   '/:projectId/runs/:runId/judge/retry',
   requireUnlockedVault,
+  validateBody(judgeRetrySchema),
   asyncHandler(async (req, res) => {
     const { projectId, runId } = req.params;
     // Cross-tenant gate: judgeEngine.retryFailed falls back to the process-global
@@ -589,7 +593,8 @@ runsRouter.post(
     // before re-running, so a tenant can't retry another tenant's judge run by UUID.
     await assertRunVisible(projectId, runId);
     const sessionId = getSessionId(res);
-    const result = await judgeEngine.retryFailed(projectId, runId, sessionId);
+    const options = req.body as z.infer<typeof judgeRetrySchema>;
+    const result = await judgeEngine.retryFailed(projectId, runId, sessionId, options);
     if (!result) {
       res.status(409).json({ error: 'no-failed-reviews' });
       return;

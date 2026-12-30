@@ -97,7 +97,7 @@
     "done": "La révision a obtenu {{score}} — {{verdict}}.",
     "suggestDone": "La révision s'est terminée avec des suggestions.",
     "suggestNoChange": "La révision n'a rien trouvé à changer.",
-    "suggestionDiscarded": "Suggestion abandonnée."
+    "suggestionDiscarded": "Suggestion écartée."
   },
   "sourceReview": {
     "done": "La révision de la source a trouvé {{findings}} problème.",

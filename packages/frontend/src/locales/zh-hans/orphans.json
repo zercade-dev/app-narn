@@ -16,12 +16,12 @@
     "acceptAllPatches_other": "替换 {{count}} 条译文中的数字",
     "acceptAllWritesDrafts_other": "写入 {{count}} 份 AI 草稿",
     "acceptAllCarriedForReview_other": "{{count}} 种语言将原样沿用并标记为待审校",
-    "acceptAllPickedDrafts_other": "其中 {{count}} 份 AI 草稿位于你勾选的行，将替换这些行已替换数字或原样沿用的文本。",
+    "acceptAllPickedDrafts_other": "其中 {{count}} 份 AI 草稿位于您勾选的行，将替换这些行已替换数字或原样沿用的文本。",
     "acceptAllDraftsToReview_other": "{{count}} 份 AI 草稿将进入人工审校。",
     "deleteUnmatched": "删除所有无匹配项（{{count}}）",
     "generateAll_other": "为 {{count}} 个孤立条目生成 AI 草稿",
     "generateSelected_other": "为选中的 {{count}} 个孤立条目生成 AI 草稿",
-    "generateHint": "为需要 AI 且还没有草稿的行生成草稿。在你接受之前，不会保存任何内容。",
+    "generateHint": "为需要 AI 且还没有草稿的行生成草稿。在您接受之前，不会保存任何内容。",
     "aiReviewPatched": "AI 审校已替换数字的译文",
     "draftsToReview": "将已接受的 AI 草稿送入人工审校",
     "orphanWins": "默认以孤立条目的文本为准"
@@ -141,7 +141,7 @@
       "carried": "旧译文原样沿用",
       "kept": "导入的文件有自己的译文，并会保留该译文",
       "alreadyUpdated": "导入的文件已包含带新数字的此译文",
-      "edited": "你的编辑会保存为手动译文"
+      "edited": "您的编辑会保存为手动译文"
     },
     "textHints": {
       "kept": "此文本已在导入的文件中更新"

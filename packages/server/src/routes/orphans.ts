@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type {
   CsvCollection,
   OrphanAcceptDecision,
+  OrphanAcceptRequest,
   OrphanAcceptResult,
   OrphanAiOptions,
   OrphanBulkAcceptResult,
@@ -296,6 +297,8 @@ export const acceptSchema = z.object({
   aiOptions: aiOptionsSchema.optional(),
   /** Also queues an AI review of the translations the accept patched. */
   aiReviewPatched: z.boolean().optional(),
+  /** Language code that review writes its findings in; absent or 'en' = English. */
+  responseLanguage: z.string().min(1).optional(),
   /** Sends the accepted AI drafts to manual review, tagged as from an orphan. */
   draftsToReview: z.boolean().optional(),
 });
@@ -316,6 +319,7 @@ export const bulkAcceptSchema = z.object({
     .max(500),
   aiOptions: aiOptionsSchema.optional(),
   aiReviewPatched: z.boolean().optional(),
+  responseLanguage: z.string().min(1).optional(),
   draftsToReview: z.boolean().optional(),
 });
 
@@ -410,13 +414,14 @@ async function startPatchedReview(
   projectId: string,
   sessionId: string | undefined,
   pairs: RunEntryLanguagePair[],
-  aiOptions: OrphanAiOptions,
+  request: Pick<OrphanAcceptRequest, 'aiOptions' | 'responseLanguage'>,
 ): Promise<string | undefined> {
   try {
     const { judgeEngine } = await import('../modules/M25-judge-engine.js');
     const run = await judgeEngine.enqueue(projectId, undefined, sessionId, {
       pairs,
-      ...aiOptions,
+      ...request.aiOptions,
+      ...(request.responseLanguage ? { responseLanguage: request.responseLanguage } : {}),
     });
     return run.runId;
   } catch (err) {
@@ -515,12 +520,7 @@ orphansRouter.post(
     // that cannot start never fails the accept.
     const judgeRunId =
       body.aiReviewPatched === true && patchedLanguages.length > 0 && !isExcludedFromAi(entry)
-        ? await startPatchedReview(
-            projectId,
-            getSessionId(res),
-            patchedPairs(outcome),
-            body.aiOptions ?? {},
-          )
+        ? await startPatchedReview(projectId, getSessionId(res), patchedPairs(outcome), body)
         : undefined;
 
     const result: OrphanAcceptResult = {
@@ -580,7 +580,7 @@ orphansRouter.post(
     // The request's options serve the review: one module serves a whole run.
     const judgeRunId =
       reviewPairs.length > 0
-        ? await startPatchedReview(projectId, getSessionId(res), reviewPairs, body.aiOptions ?? {})
+        ? await startPatchedReview(projectId, getSessionId(res), reviewPairs, body)
         : undefined;
 
     const result: OrphanBulkAcceptResult = {

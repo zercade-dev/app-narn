@@ -23,7 +23,7 @@ Một mục được điền từ [Bộ nhớ dịch](guide:usage-translation-me
 
 ### Tôi có thể dịch lại thứ đã dịch rồi không?
 
-Được, nhưng bạn phải yêu cầu, vì mặc định các lần chạy bỏ qua những cặp đã xong. Đánh dấu **dịch lại** trong hộp thoại *Dịch…* cho cả lô, hoặc dùng **Dịch lại** trên một hàng cụ thể ở tab [So sánh](guide:usage-compare) hay trong hàng đợi rà soát thủ công.
+Được, nhưng bạn phải yêu cầu, vì mặc định các lần chạy bỏ qua những cặp đã xong. Đánh dấu **dịch lại** trong hộp thoại *Dịch…* cho cả lô, hoặc dùng **Dịch lại** trên một hàng cụ thể ở tab [So sánh](guide:usage-compare) hay trong hàng đợi Duyệt thủ công.
 
 ### Vì sao một mục quay lại mà văn bản nguồn không đổi?
 
