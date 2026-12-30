@@ -8,7 +8,7 @@ Tab **Sao lưu** đóng gói một dự án — cấu hình, các mục và bả
 
 1. Chọn một dự án.
 2. Mở tab **Sao lưu**.
-3. Bấm **Tạo bản sao lưu**.
+3. Nhấn **Tạo bản sao lưu**.
 4. Bản lưu mới xuất hiện trong **Bản sao lưu đã lưu**, nơi bạn có thể **Tải xuống**.
 
 Mỗi bản sao lưu chứa tối đa 100 MB. Nếu dự án của bạn lớn hơn, NARN sẽ bỏ qua chi tiết của những lần chạy cũ nhất trong **Hoạt động**.

@@ -10,7 +10,7 @@ Tab **Bảng thuật ngữ** giữ cho thuật ngữ luôn nhất quán. Một d
 * **Bật** hoặc **tắt** một bảng thuật ngữ — một bảng đã tắt sẽ bị bỏ qua khi nhập và khi dịch.
 * Thêm thuật ngữ với một **nguồn**, một **bản dịch cho mỗi ngôn ngữ**, và **ghi chú** tùy chọn.
 * Đánh dấu một thuật ngữ là **cố định** khi nó phải ra đúng như viết trong bảng thuật ngữ, như tên nhân vật hay thương hiệu — xem *Thuật ngữ cố định* bên dưới.
-* Bảng thuật ngữ có hai thẻ: **Thuật ngữ** liệt kê các thuật ngữ, còn **Chỗ khớp** liệt kê các mục chứa chúng, nơi bạn có thể gán bảng thuật ngữ cho các mục hoặc gỡ bỏ.
+* Bảng thuật ngữ có hai tab: **Thuật ngữ** liệt kê các thuật ngữ, còn **Chỗ khớp** liệt kê các mục chứa chúng, nơi bạn có thể gán bảng thuật ngữ cho các mục hoặc gỡ bỏ.
 
 Một số bảng thuật ngữ là **chỉ đọc** (được quản lý ở cấp chung) và chỉ đóng góp thuật ngữ mà không thể sửa ở đây.
 

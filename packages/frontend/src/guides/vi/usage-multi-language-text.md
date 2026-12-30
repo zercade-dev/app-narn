@@ -10,7 +10,7 @@ Tab **Bản dịch** là bảng mục chính: mỗi mục nguồn có một cộ
 
 ## Sửa
 
-Bấm vào bất kỳ ô bản dịch nào để sửa trực tiếp; thay đổi được lưu khi bạn xác nhận. Cột **NGUỒN** và **TRẠNG THÁI** hiển thị văn bản nguồn và nguồn gốc của mỗi mục, cùng danh mục, bảng thuật ngữ và trạng thái dịch của nó.
+Nhấn vào bất kỳ ô bản dịch nào để sửa trực tiếp; thay đổi được lưu khi bạn xác nhận. Cột **NGUỒN** và **TRẠNG THÁI** hiển thị văn bản nguồn và nguồn gốc của mỗi mục, cùng danh mục, bảng thuật ngữ và trạng thái dịch của nó.
 
 ## Lọc
 
@@ -31,5 +31,5 @@ Chọn hàng bằng các ô đánh dấu (hoặc chọn toàn bộ tập đã l�
 
 ## Danh mục và bảng thuật ngữ theo từng mục
 
-Nhấp chuột phải vào một hàng (hoặc dùng các thao tác của nó) để **sửa danh mục** hoặc chọn những **bảng thuật ngữ** nào được bật cho mục đó trong lúc dịch. Danh mục cũng có thể được sinh hàng loạt từ tab **Danh mục**.
+Nhấn chuột phải vào một hàng (hoặc dùng các thao tác của nó) để **sửa danh mục** hoặc chọn những **bảng thuật ngữ** nào được bật cho mục đó trong lúc dịch. Danh mục cũng có thể được sinh hàng loạt từ tab **Danh mục**.
 <!-- /with-ai -->

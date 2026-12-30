@@ -12,12 +12,12 @@ Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo m�
 
 1. Mở **Cấu hình chung** từ thanh bên.
 2. Nếu bạn chưa thiết lập kho bảo mật, hãy tạo kho: chọn một mật khẩu kho (bạn sẽ dùng lại mật khẩu này ở mỗi phiên) rồi mở khóa.
-3. Ở mục **Bật một mô-đun**, chọn **Generic AI**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy bấm **Quản lý kho bảo mật**.
-4. Trong trình soạn kho bảo mật, thêm một thông tin xác thực: chọn khóa `GENERIC_API_KEY`, nhập **mật khẩu kho bảo mật** của bạn, rồi bấm **Lưu**. Với một điểm cuối trả phí, hãy dán khóa API thật vào ô giá trị. Với một máy chủ cục bộ không cần xác thực, khóa là tùy chọn — chỉ cần lưu một giá trị giữ chỗ khác rỗng (ví dụ `local`).
+3. Ở mục **Bật một mô-đun**, chọn **Generic AI**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý kho bảo mật**.
+4. Trong trình soạn kho bảo mật, thêm một thông tin xác thực: chọn khóa `GENERIC_API_KEY`, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**. Với một điểm cuối trả phí, hãy dán khóa API thật vào ô giá trị. Với một máy chủ cục bộ không cần xác thực, khóa là tùy chọn — chỉ cần lưu một giá trị giữ chỗ khác rỗng (ví dụ `local`).
 
 ## Chạy nhiều điểm cuối bằng các thực thể
 
-Generic AI hỗ trợ **thực thể có tên riêng**, nên bạn có thể đăng ký nhiều điểm cuối cùng lúc (ví dụ một nhà cung cấp đám mây và một máy chủ cục bộ). Sau khi đã thiết lập Generic AI, hãy chọn lại nó trong danh sách **Bật một mô-đun** ở Cấu hình chung (có ghi *thêm một cái nữa*), hoặc nhấp **Thêm thực thể** (+) trên thẻ của nó. Mỗi thực thể có khóa kho bảo mật dẫn xuất riêng — ví dụ `GENERIC_API_KEY__MY-OLLAMA` — mà bạn điền trong cùng trình soạn kho bảo mật đó.
+Generic AI hỗ trợ **thực thể có tên riêng**, nên bạn có thể đăng ký nhiều điểm cuối cùng lúc (ví dụ một nhà cung cấp đám mây và một máy chủ cục bộ). Sau khi đã thiết lập Generic AI, hãy chọn lại nó trong danh sách **Bật một mô-đun** ở Cấu hình chung (có ghi *thêm một cái nữa*), hoặc nhấn **Thêm thực thể** (+) trên thẻ của nó. Mỗi thực thể có khóa kho bảo mật dẫn xuất riêng — ví dụ `GENERIC_API_KEY__MY-OLLAMA` — mà bạn điền trong cùng trình soạn kho bảo mật đó.
 
 ## Chọn điểm cuối và mô hình
 

@@ -28,7 +28,7 @@
   "expand": "Mở rộng",
   "collapse": "Thu gọn",
   "vaultLocked": "Kho bảo mật đã khóa",
-  "vaultLockedUnlockHint": "Kho bảo mật đã khóa — bấm để mở khóa",
+  "vaultLockedUnlockHint": "Kho bảo mật đã khóa — nhấn để mở khóa",
   "repeatCount": "Lặp lại {{count}} lần",
   "showDetails": "Xem chi tiết kỹ thuật",
   "membersNotShown": "Còn {{count}} dòng nữa không hiển thị",

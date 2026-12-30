@@ -17,10 +17,10 @@ Tác tử của bạn làm việc trong phiên bản cục bộ của NARN, trê
 
 ## Dự án từ phiên bản web
 
-1. Trong phiên bản web, mở **Kết nối tác tử** rồi bấm **Tạo khóa**.
+1. Trong phiên bản web, mở **Kết nối tác tử** rồi nhấn **Tạo khóa**.
 2. Đặt tên cho khóa, rồi chọn khóa cho phép làm gì, trong những dự án nào và dùng được trong bao lâu.
-3. Bấm **Tạo khóa** rồi chép liên kết. NARN chỉ hiện liên kết một lần duy nhất.
-4. Trong NARN trên máy tính của bạn, mở **Kết nối tác tử**, dán liên kết vào phần **Dự án từ phiên bản web** rồi bấm **Kết nối**.
+3. Nhấn **Tạo khóa** rồi chép liên kết. NARN chỉ hiện liên kết một lần duy nhất.
+4. Trong NARN trên máy tính của bạn, mở **Kết nối tác tử**, dán liên kết vào phần **Dự án từ phiên bản web** rồi nhấn **Kết nối**.
 
 Giờ thì tác tử của bạn cũng thấy các dự án này, và nhận được bản sao của một dự án ngay khi bắt đầu làm việc với nó. Bạn cũng có thể tự lấy bằng nút **Lấy bản sao**.
 
@@ -50,7 +50,7 @@ Khóa ngừng hoạt động khi hết thời hạn. **Gia hạn** cho khóa th�
 
 Có thể có người sửa một bản dịch trong phiên bản web đúng lúc bạn hoặc tác tử của bạn sửa nó trên máy tính của bạn. Không bản nào bị mất: NARN tạm thời dùng bản trong phiên bản web, còn bản của bạn được giữ lại bên cạnh dưới dạng xung đột.
 
-* Dòng phía trên dự án cho biết có bao nhiêu xung đột. Hãy bấm vào số đó để xem cả hai bản, ai đã sửa bản trong phiên bản web và sửa lúc nào. Sau đó chọn bản bạn muốn giữ.
+* Dòng phía trên dự án cho biết có bao nhiêu xung đột. Hãy nhấn vào số đó để xem cả hai bản, ai đã sửa bản trong phiên bản web và sửa lúc nào. Sau đó chọn bản bạn muốn giữ.
 * Tác tử cũng có thể giúp bạn việc này. Nó cho bạn xem các xung đột và làm theo quyết định của bạn.
 
 ## Có thể nhờ tác tử làm gì
@@ -75,9 +75,9 @@ Với mỗi văn bản, tác tử nhận được bối cảnh bạn đã ghi v�
 
 Người khác chỉ mở được các dự án trong phiên bản web. Vì vậy, trước tiên bạn cần đưa dự án của mình lên đó:
 
-1. Trên máy tính của bạn, mở tab **Sao lưu** của dự án, bấm **Tạo bản sao lưu** rồi tải tệp xuống. NARN sẽ hỏi mật khẩu [kho bảo mật](guide:usage-vault) của bạn. Nếu chưa có mật khẩu, hãy đặt một mật khẩu.
-2. Trong phiên bản web, mở tab **Sao lưu**, chọn tệp đó ở phần **Khôi phục từ bản sao lưu** rồi bấm **Khôi phục**. Nếu không thấy phần đó, trước tiên hãy chuyển sang **Nâng cao**. Ở đó bạn có thể [chia sẻ dự án](guide:usage-share-project).
-3. Trên máy tính của bạn, bấm **Lấy bản sao** ở trang **Kết nối tác tử** để có bản sao của dự án.
+1. Trên máy tính của bạn, mở tab **Sao lưu** của dự án, nhấn **Tạo bản sao lưu** rồi tải tệp xuống. NARN sẽ hỏi mật khẩu [kho bảo mật](guide:usage-vault) của bạn. Nếu chưa có mật khẩu, hãy đặt một mật khẩu.
+2. Trong phiên bản web, mở tab **Sao lưu**, chọn tệp đó ở phần **Khôi phục từ bản sao lưu** rồi nhấn **Khôi phục**. Nếu không thấy phần đó, trước tiên hãy chuyển sang **Nâng cao**. Ở đó bạn có thể [chia sẻ dự án](guide:usage-share-project).
+3. Trên máy tính của bạn, nhấn **Lấy bản sao** ở trang **Kết nối tác tử** để có bản sao của dự án.
 
 Từ đó trở đi, hãy làm việc trong bản sao. Bên cạnh tên của bản sao có hình đám mây nhỏ. Dự án cũ vẫn còn trên máy tính của bạn với cùng tên. Hãy xóa nó nếu bạn không cần nữa.
 
