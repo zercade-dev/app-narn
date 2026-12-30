@@ -3,7 +3,7 @@
 ## Panoramica
 
 Il modulo **Groq** traduce con [Groq](https://groq.com) — inferenza veloce per
-modelli aperti come Llama, Qwen e GPT-OSS, con un livello gratuito adatto al
+modelli aperti come Llama, Qwen e GPT-OSS, con un piano gratuito adatto al
 lavoro di traduzione quotidiano. Richiede una chiave API Groq, conservata
 nella cassaforte delle credenziali sotto la chiave `GROQ_API_KEY`.
 
@@ -44,7 +44,7 @@ nella scheda Routing decidono quale modulo gestisce ciascuna lingua.
 4. Crea una nuova chiave API e copiala — inizia con `gsk_`.
 5. Incollala nel valore di `GROQ_API_KEY` nell'editor della cassaforte.
 
-Il livello gratuito di Groq applica limiti giornalieri per modello (qui
+Il piano gratuito di Groq applica limiti giornalieri per modello (qui
 nessun numero fisso — controlla la tua console per i limiti attuali) e,
 secondo i termini di Groq, i dati delle API non vengono usati per addestrare
 i modelli. Una volta aggiunta la chiave, **NARN Freeway** include

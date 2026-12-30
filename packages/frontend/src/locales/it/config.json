@@ -225,7 +225,7 @@
   },
   "freeway": {
     "title": "NARN Freeway",
-    "description": "Un pool condiviso di modelli IA di livello gratuito verso cui NARN può instradare automaticamente il lavoro — nessuna carta di credito richiesta. Configura qualsiasi provider qui sotto come modulo, poi punta una regola di routing o un motore in background su NARN Freeway per usarlo.",
+    "description": "Un pool condiviso di modelli IA su piano gratuito verso cui NARN può instradare automaticamente il lavoro — nessuna carta di credito richiesta. Configura qualsiasi provider qui sotto come modulo, poi punta una regola di routing o un motore in background su NARN Freeway per usarlo.",
     "toggleAria": "Mostra o nascondi i dettagli di NARN Freeway",
     "refresh": "Aggiorna",
     "loading": "Caricamento dello stato di NARN Freeway…",
