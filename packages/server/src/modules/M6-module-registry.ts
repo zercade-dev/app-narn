@@ -184,6 +184,11 @@ export class ModuleRegistry {
     return map;
   }
 
+  /** Drop the instances of a tenant whose data has been erased. */
+  forgetTenant(tenantId: string): void {
+    this.instancesByTenant.delete(tenantId);
+  }
+
   /**
    * Register modules from static imports. All modules are statically known at
    * compile time; this is the only way modules enter the registry.
