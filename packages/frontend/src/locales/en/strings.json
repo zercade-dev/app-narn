@@ -276,7 +276,8 @@
     "saving": "Saving…",
     "clearNeedsReview": "Clear \"needs review\" flag",
     "clearReviewed": "Clear \"reviewed\" status",
-    "updateFailed": "Couldn't update this entry"
+    "updateFailed": "Couldn't update this entry",
+    "changedMeanwhile": "The translation has changed in the meantime and was left as it is."
   },
   "editor": {
     "sourceReadOnly": "Source text (read-only)",
@@ -291,7 +292,9 @@
     "delete": "Delete entry",
     "deleteConfirm": "Delete this entry? This will permanently remove the source text and all translations.",
     "deleteConfirmYes": "Yes, delete",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "gone": "This entry is no longer in the project",
+    "goneText": "What you typed in {{language}} couldn't be saved:"
   },
   "warnings": {
     "ignore": "Ignore",

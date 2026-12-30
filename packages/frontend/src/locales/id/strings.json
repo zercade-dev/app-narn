@@ -271,7 +271,8 @@
     "saving": "Menyimpan…",
     "clearNeedsReview": "Hapus tanda “perlu ditinjau”",
     "clearReviewed": "Hapus status “ditinjau”",
-    "updateFailed": "Tidak bisa memperbarui entri ini"
+    "updateFailed": "Tidak bisa memperbarui entri ini",
+    "changedMeanwhile": "Terjemahan ini sudah berubah sementara itu dan dibiarkan apa adanya."
   },
   "editor": {
     "sourceReadOnly": "Teks sumber (hanya-baca)",
@@ -286,7 +287,9 @@
     "delete": "Hapus entri",
     "deleteConfirm": "Hapus entri ini? Tindakan ini menghapus permanen teks sumber dan seluruh terjemahannya.",
     "deleteConfirmYes": "Ya, hapus",
-    "cancel": "Batal"
+    "cancel": "Batal",
+    "gone": "Entri ini sudah tidak ada di proyek",
+    "goneText": "Teks bahasa {{language}} yang Anda ketik tidak dapat disimpan:"
   },
   "warnings": {
     "ignore": "Abaikan",

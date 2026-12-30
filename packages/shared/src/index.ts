@@ -189,6 +189,7 @@ export type {
   RunUsageEntry,
   RunRequest,
   RunEntryLanguagePair,
+  FoundText,
   RunKind,
   RunType,
   JudgeRunSummary,

@@ -101,6 +101,7 @@
   "revealShowMore": "Xem thêm {{count}}",
   "approveAll": "Chấp thuận tất cả",
   "approveAllSuccess": "Đã chấp thuận {{count}} bản dịch",
+  "approveSkipped_other": "{{count}} bản dịch đã thay đổi trong lúc đó nên không được chấp thuận.",
   "approveUnchangedPassing": "Chấp thuận mục không đổi & đạt",
   "approveUnchangedPassingHint": "Chỉ chấp thuận những mục mà lần chạy không làm thay đổi và lượt rà soát AI cho là đạt (không có đề xuất khác đi).",
   "approveUnchangedPassingSuccess": "Đã chấp thuận {{count}} bản dịch không đổi & đạt",

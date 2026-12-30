@@ -268,6 +268,12 @@ export interface StringStore {
    */
   queryEach(projectId: string, filters: StringQueryFilters): AsyncIterable<StringEntry>;
   /**
+   * Another one once the entries that changed don't tell everything any more: some were
+   * deleted or added, or all of them were replaced at once, as by a restored backup, which
+   * keeps its old time stamps.
+   */
+  listVersion(projectId: string): Promise<string>;
+  /**
    * Count of every entry the CURRENT TENANT can see, across all their projects
    * (RLS-scoped — no projectId arg). Used by the per-tenant stored-entry quota,
    * the storage counterpart of {@link RunStore.countActiveRuns}.
@@ -339,11 +345,10 @@ export interface StringStore {
     opts?: {
       preserveReviewedIfSameText?: boolean;
       /**
-       * Write only while the CURRENT record is still an unreviewed translation
-       * with exactly this `text` produced by this `runId`; otherwise nothing is
+       * Write only if this accepts the CURRENT record; otherwise nothing is
        * written and `StaleTranslationError` is thrown. Checked under the write lock.
        */
-      onlyIfCurrent?: { text: string; runId: string };
+      onlyIf?: (stored: TranslationRecord | undefined) => boolean;
     },
   ): Promise<StringEntry>;
   /**
@@ -368,15 +373,16 @@ export interface StringStore {
    * `lqaResults[targetLanguage]` replaced (all other languages/fields
    * preserved). `fn` receives the FRESH per-language verdict, never a caller's
    * pre-lock snapshot — so a judge pass appending its issues merges into the
-   * current gate result instead of reverting a concurrent verdict. When `fn`
-   * returns `undefined`, nothing is written and the stored entry comes back as
-   * it is. Throws `EntryNotFoundError` when the entry is gone.
+   * current gate result instead of reverting a concurrent verdict. It also gets
+   * the entry as it is stored then. When `fn` returns `undefined`, nothing is
+   * written and the stored entry comes back as it is. Throws
+   * `EntryNotFoundError` when the entry is gone.
    */
   mutateLqaResult(
     projectId: string,
     entryId: string,
     targetLanguage: string,
-    fn: (current: LQAResult | undefined) => LQAResult | undefined,
+    fn: (current: LQAResult | undefined, entry: StringEntry) => LQAResult | undefined,
   ): Promise<StringEntry>;
   /**
    * Flips STATUS-ONLY fields (`status`/`needsReview`) on one language's
@@ -385,6 +391,8 @@ export interface StringStore {
    * preserved, so this cannot revert a concurrent text write (unlike passing a
    * whole snapshot record through `updateEntry`). A no-op when the language has
    * no stored record. Throws `EntryNotFoundError` when the entry is gone.
+   * With `onlyIf`, only a stored record it returns `true` for is changed.
+   * Otherwise the answer is `null`.
    */
   setTranslationStatus(
     projectId: string,
@@ -392,10 +400,19 @@ export interface StringStore {
     targetLanguage: string,
     patch: { status?: TranslationRecord['status']; needsReview?: boolean },
   ): Promise<StringEntry>;
+  setTranslationStatus(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
+    onlyIf: (current: TranslationRecord) => boolean,
+  ): Promise<StringEntry | null>;
   deleteEntry(projectId: string, id: string): Promise<void>;
   /**
    * See `updateEntry` — same optional, default-false `recordManualEdits` audit
-   * opt-in, without the language list.
+   * opt-in, without the language list. With `timestamps`, an entry is left out unless
+   * its translations into the languages of `partial` still have the time stamp given
+   * for its id.
    */
   bulkUpdate(
     projectId: string,
@@ -403,7 +420,7 @@ export interface StringStore {
     partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText' | 'translations'>> & {
       translations?: Record<string, Partial<TranslationRecord>>;
     },
-    opts?: { recordManualEdits?: boolean },
+    opts?: { recordManualEdits?: boolean; timestamps?: Readonly<Record<string, number>> },
   ): Promise<StringEntry[]>;
   setReviewSortIndices(projectId: string, indexById: ReadonlyMap<string, number>): Promise<number>;
   /**

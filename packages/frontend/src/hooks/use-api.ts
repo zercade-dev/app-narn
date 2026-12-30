@@ -186,6 +186,8 @@ export async function apiRequest<T>(
   urlPath: string,
   options?: RequestInit & {
     timeout?: number;
+    /** Gets the answer before its body is read, to look at its headers. */
+    onResponse?: (response: Response) => void;
     onVaultLockedRetry?: (result: T) => void;
     vaultRetryKey?: string;
     /** Internal: set on the single post-refresh replay so 401 retries once. */
@@ -195,6 +197,7 @@ export async function apiRequest<T>(
   const {
     timeout = DEFAULT_TIMEOUT_MS,
     signal: externalSignal,
+    onResponse,
     onVaultLockedRetry,
     vaultRetryKey,
     // Destructured out so it is NOT spread into `fetchOptions` (not a RequestInit
@@ -229,7 +232,7 @@ export async function apiRequest<T>(
       if (response.status === 423 && parsed) {
         // Re-issue the original request minus the vault-retry control keys,
         // preserving the caller's timeout and abort signal.
-        const retryOptions = { ...fetchOptions, timeout, signal: externalSignal };
+        const retryOptions = { ...fetchOptions, timeout, signal: externalSignal, onResponse };
         const retryResult = handleVaultLocked<T>(
           () => apiRequest<T>(urlPath, retryOptions),
           vaultRetryKey,
@@ -275,6 +278,7 @@ export async function apiRequest<T>(
       throw err;
     }
 
+    onResponse?.(response);
     if (response.status === 204) {
       return undefined as unknown as T;
     }

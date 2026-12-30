@@ -49,6 +49,12 @@ type ProjectGroupingChoice = BatchGroupingDimension | 'default';
  * from "how the project is configured".
  */
 export function ConfigTab() {
+  const { activeProjectId } = useProjectStore();
+  // Starts afresh with another project: nothing typed or loaded for one gets into the other.
+  return <ProjectConfig key={activeProjectId} />;
+}
+
+function ProjectConfig() {
   const { t } = useTranslation('config');
   const { t: tCommon } = useTranslation('common');
   const {
@@ -73,15 +79,6 @@ export function ConfigTab() {
   useEffect(() => {
     fetchProjects();
   }, [fetchProjects]);
-
-  // Reset pending state during render when the active project changes
-  const [prevActiveProjectId, setPrevActiveProjectId] = useState(activeProjectId);
-  if (prevActiveProjectId !== activeProjectId) {
-    setPrevActiveProjectId(activeProjectId);
-    setTemplateName('');
-    setEditingName(false);
-    setDeleteDialogOpen(false);
-  }
 
   const handleTmPolicyChange = async (policy: TmMatchPolicy) => {
     if (!activeProject || policy === (activeProject.tmPolicy ?? 'disabled')) return;

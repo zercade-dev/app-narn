@@ -11,6 +11,8 @@
     "start": "Traduciendo un texto a {{language}}…",
     "done": "Se tradujo un texto a {{language}}.",
     "doneFromMemory": "Se reutilizó una traducción guardada para {{language}}.",
+    "kept": "{{count}} traducción a {{language}} cambió mientras tanto y se dejó como está.",
+    "kept_other": "{{count}} traducciones a {{language}} cambiaron mientras tanto y se dejaron como están.",
     "languageDone": "{{language}} terminado — traducidos: {{translated}}.",
     "languageDoneReview": "{{language}} terminado — traducidos: {{translated}}; {{count}} necesita revisión.",
     "languageDoneReview_other": "{{language}} terminado — traducidos: {{translated}}; {{count}} necesitan revisión.",

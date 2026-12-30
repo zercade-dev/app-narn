@@ -271,7 +271,8 @@
     "saving": "儲存中…",
     "clearNeedsReview": "清除「待審校」標記",
     "clearReviewed": "清除「已審校」狀態",
-    "updateFailed": "無法更新這個條目"
+    "updateFailed": "無法更新這個條目",
+    "changedMeanwhile": "譯文在此期間已被變更，因此未作更動。"
   },
   "editor": {
     "sourceReadOnly": "原文（唯讀）",
@@ -286,7 +287,9 @@
     "delete": "刪除條目",
     "deleteConfirm": "要刪除這個條目嗎？這會永久移除原文與所有譯文。",
     "deleteConfirmYes": "是，刪除",
-    "cancel": "取消"
+    "cancel": "取消",
+    "gone": "這個條目已不在專案中",
+    "goneText": "您輸入的{{language}}文字無法儲存："
   },
   "warnings": {
     "ignore": "忽略",

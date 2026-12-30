@@ -303,6 +303,15 @@ export class PgStringStore implements StringStore {
     }
   }
 
+  async listVersion(projectId: string): Promise<string> {
+    const { rows } = await this.db.query<{ version: string }>(
+      `select coalesce(min(seq), 0) || ':' || count(*) as version
+         from strings where project_id = $1`,
+      [projectId],
+    );
+    return rows[0]!.version;
+  }
+
   /**
    * Full-list overwrite under the per-project write lock. Replaces the whole
    * set in one transaction (delete-all then re-insert in array order, fresh
@@ -465,7 +474,7 @@ export class PgStringStore implements StringStore {
     record: TranslationRecord,
     opts?: {
       preserveReviewedIfSameText?: boolean;
-      onlyIfCurrent?: { text: string; runId: string };
+      onlyIf?: (stored: TranslationRecord | undefined) => boolean;
     },
   ): Promise<StringEntry> {
     return this.writeLock.withLock(projectId, async () => {
@@ -473,16 +482,9 @@ export class PgStringStore implements StringStore {
       if (!current) {
         throw new EntryNotFoundError(entryId);
       }
-      if (opts?.onlyIfCurrent) {
-        const existing = current.translations[targetLanguage];
-        if (
-          !existing ||
-          existing.status !== 'translated' ||
-          existing.text !== opts.onlyIfCurrent.text ||
-          existing.runId !== opts.onlyIfCurrent.runId
-        ) {
-          throw new StaleTranslationError(entryId, targetLanguage);
-        }
+      const previousRecord = current.translations[targetLanguage];
+      if (opts?.onlyIf?.(previousRecord) === false) {
+        throw new StaleTranslationError(entryId, targetLanguage);
       }
       // Preserve a human 'reviewed' decision when a run re-produces byte-
       // identical text. Read the CURRENT record inside the write lock (not the
@@ -491,7 +493,6 @@ export class PgStringStore implements StringStore {
       // come from the incoming record. Identical text means withTranslationHistory
       // folds no history, so this is a pure metadata preservation.
       let recordToStore = record;
-      const previousRecord = current.translations[targetLanguage];
       if (opts?.preserveReviewedIfSameText) {
         if (previousRecord?.status === 'reviewed' && previousRecord.text === record.text) {
           recordToStore = { ...record, status: 'reviewed', needsReview: false };
@@ -579,14 +580,14 @@ export class PgStringStore implements StringStore {
     projectId: string,
     entryId: string,
     targetLanguage: string,
-    fn: (current: LQAResult | undefined) => LQAResult | undefined,
+    fn: (current: LQAResult | undefined, entry: StringEntry) => LQAResult | undefined,
   ): Promise<StringEntry> {
     return this.writeLock.withLock(projectId, async () => {
       const current = await this.selectOne(projectId, entryId);
       if (!current) {
         throw new EntryNotFoundError(entryId);
       }
-      const next = fn(current.lqaResults?.[targetLanguage]);
+      const next = fn(current.lqaResults?.[targetLanguage], current);
       if (!next) return current;
       const updated: StringEntry = {
         ...current,
@@ -608,18 +609,33 @@ export class PgStringStore implements StringStore {
    * is a no-op (nothing to flip). The review-flag invariant
    * (`normalizeReviewFlags`) is applied, matching every other record write.
    */
+  setTranslationStatus(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
+  ): Promise<StringEntry>;
+  setTranslationStatus(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
+    onlyIf: (current: TranslationRecord) => boolean,
+  ): Promise<StringEntry | null>;
   async setTranslationStatus(
     projectId: string,
     entryId: string,
     targetLanguage: string,
     patch: { status?: TranslationRecord['status']; needsReview?: boolean },
-  ): Promise<StringEntry> {
+    onlyIf?: (current: TranslationRecord) => boolean,
+  ): Promise<StringEntry | null> {
     return this.writeLock.withLock(projectId, async () => {
       const current = await this.selectOne(projectId, entryId);
       if (!current) {
         throw new EntryNotFoundError(entryId);
       }
       const currentRecord = current.translations[targetLanguage];
+      if (onlyIf && !(currentRecord && onlyIf(currentRecord))) return null;
       // Nothing to flip on a language that was never translated — a status-only
       // record with no text would be misclassified downstream. Leave as-is.
       if (!currentRecord) return current;
@@ -671,8 +687,9 @@ export class PgStringStore implements StringStore {
     },
     // See updateEntry — optional, default false, same audit semantics applied
     // per touched entry.
-    opts?: { recordManualEdits?: boolean },
+    opts?: { recordManualEdits?: boolean; timestamps?: Readonly<Record<string, number>> },
   ): Promise<StringEntry[]> {
+    const languages = Object.keys(partial.translations ?? {});
     return this.writeLock.withLock(projectId, () =>
       withTransaction(this.db, async (tx) => {
         const { rows } = await tx.query<{ id: string; data: StringEntry }>(
@@ -681,6 +698,8 @@ export class PgStringStore implements StringStore {
         );
         const updated: StringEntry[] = [];
         for (const { id, data } of rows) {
+          const seen = opts?.timestamps;
+          if (seen && languages.some((l) => data.translations[l]?.timestamp !== seen[id])) continue;
           // Deep-merge translations: preserve existing language records and
           // merge individual record fields so that a per-language flag update
           // does not wipe out fields (text, status, etc.) on other languages.
@@ -942,7 +961,8 @@ export class PgStringStore implements StringStore {
               toWrite.push(entry.id);
             }
           } else {
-            existingMap.set(entry.id, entry);
+            // Read from its file before this got the lock, and others may have written since.
+            existingMap.set(entry.id, { ...entry, updatedAt: Date.now() });
             toWrite.push(entry.id);
           }
         }
@@ -972,10 +992,10 @@ export class PgStringStore implements StringStore {
     return this.writeLock.withLock(projectId, async () => {
       const { rows } = await this.db.query<{ id: string }>(
         `update strings
-         set data = jsonb_set(data, '{orphanedAt}', to_jsonb($3::bigint))
+         set data = data || jsonb_build_object('orphanedAt', $3::bigint, 'updatedAt', $4::bigint)
          where project_id = $1 and id = any($2)
          returning id`,
-        [projectId, ids, timestamp],
+        [projectId, ids, timestamp, Date.now()],
       );
       return rows.length;
     });

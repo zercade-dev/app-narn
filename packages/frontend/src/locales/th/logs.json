@@ -11,6 +11,8 @@
     "start": "กำลังแปลรายการหนึ่งเป็น {{language}}…",
     "done": "แปลรายการหนึ่งเป็น {{language}} แล้ว",
     "doneFromMemory": "ใช้คำแปลที่บันทึกไว้สำหรับ {{language}} ซ้ำ",
+    "kept": "คำแปลเป็น {{language}} {{count}} รายการถูกแก้ไขไปแล้วในระหว่างนี้ จึงปล่อยไว้ตามเดิม",
+    "kept_other": "คำแปลเป็น {{language}} {{count}} รายการถูกแก้ไขไปแล้วในระหว่างนี้ จึงปล่อยไว้ตามเดิม",
     "languageDone": "แปลเป็น {{language}} เสร็จแล้ว — แปลแล้ว {{translated}} รายการ",
     "languageDoneReview": "แปลเป็น {{language}} เสร็จแล้ว — แปลแล้ว {{translated}} รายการ ต้องตรวจทาน {{count}} รายการ",
     "languageDoneReview_other": "แปลเป็น {{language}} เสร็จแล้ว — แปลแล้ว {{translated}} รายการ ต้องตรวจทาน {{count}} รายการ",

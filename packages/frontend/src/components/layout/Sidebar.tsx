@@ -215,6 +215,7 @@ export function Sidebar() {
     activeProjectId,
     loading,
     fetchProjects,
+    refreshProjects,
     activateProject,
     createProject,
     updateProject,
@@ -297,6 +298,7 @@ export function Sidebar() {
 
   const handleSelectorOpenChange = (open: boolean) => {
     setSelectorOpen(open);
+    if (open) void refreshProjects();
     if (!open) {
       setPickerOpenFor(null);
       setSearch('');

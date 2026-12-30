@@ -101,6 +101,7 @@
   "revealShowMore": "もっと見る（{{count}}件）",
   "approveAll": "すべて承認",
   "approveAllSuccess": "翻訳{{count}}件を承認しました",
+  "approveSkipped_other": "翻訳{{count}}件はその間に変更されたため、承認されませんでした。",
   "approveUnchangedPassing": "変更なし・合格分を承認",
   "approveUnchangedPassingHint": "実行によって変更されず、AIレビューにも合格した翻訳（提案との差分なし）だけを承認します。",
   "approveUnchangedPassingSuccess": "変更なし・合格の翻訳{{count}}件を承認しました",

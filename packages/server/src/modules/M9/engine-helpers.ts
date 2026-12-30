@@ -8,6 +8,7 @@
  */
 import {
   type AchievementPromptContext,
+  type FoundText,
   type GlobalConfig,
   isExcludedFromAi,
   type Project,
@@ -15,6 +16,7 @@ import {
   resolveAchievementMaxBytes,
   type StringEntry,
   type TranslationJob,
+  type TranslationRecord,
 } from '@zercade-dev/narn-shared';
 
 /**
@@ -63,6 +65,23 @@ export function jobReference(
   if (!referenceLanguage || referenceLanguage === targetLanguage) return undefined;
   const text = entry.translations[referenceLanguage]?.text;
   return text ? { language: referenceLanguage, text } : undefined;
+}
+
+/**
+ * Whether a run may put its text in the place of the stored one: if it is its
+ * own, or still the one the run found. Any other was written or approved since
+ * then, by a person, an agent or another run, and stays.
+ */
+export function mayReplace(
+  stored: TranslationRecord | undefined,
+  runId: string | undefined,
+  found: FoundText | null | undefined,
+): boolean {
+  if (!stored?.text) return true;
+  const isApproved = stored.status === 'reviewed';
+  if (stored.runId !== undefined && stored.runId === runId && !isApproved) return true;
+  if (!found || stored.timestamp !== found.timestamp) return false;
+  return !isApproved || found.status === 'reviewed';
 }
 
 /** Example pairs demonstrating the desired style, keyed by target language. */

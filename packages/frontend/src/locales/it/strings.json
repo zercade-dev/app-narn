@@ -276,7 +276,8 @@
     "saving": "Salvataggio in corso…",
     "clearNeedsReview": "Rimuovi il contrassegno “da revisionare”",
     "clearReviewed": "Rimuovi lo stato “revisionato”",
-    "updateFailed": "Impossibile aggiornare questa voce"
+    "updateFailed": "Impossibile aggiornare questa voce",
+    "changedMeanwhile": "La traduzione è cambiata nel frattempo ed è stata lasciata così com'è."
   },
   "editor": {
     "sourceReadOnly": "Testo di origine (sola lettura)",
@@ -291,7 +292,9 @@
     "delete": "Elimina la voce",
     "deleteConfirm": "Eliminare questa voce? L'operazione rimuoverà definitivamente il testo di origine e tutte le traduzioni.",
     "deleteConfirmYes": "Sì, elimina",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "gone": "Questa voce non è più nel progetto",
+    "goneText": "Non è stato possibile salvare il testo che hai scritto in {{language}}:"
   },
   "warnings": {
     "ignore": "Ignora",

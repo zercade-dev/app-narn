@@ -101,6 +101,7 @@
   "revealShowMore": "再显示 {{count}} 项",
   "approveAll": "全部批准",
   "approveAllSuccess": "已批准 {{count}} 条译文",
+  "approveSkipped_other": "{{count}} 条译文在此期间已被更改，因此未批准。",
   "approveUnchangedPassing": "批准未改动且通过的译文",
   "approveUnchangedPassingHint": "仅批准本次运行未改动、且 AI 审校已通过（没有不同建议）的项。",
   "approveUnchangedPassingSuccess": "已批准 {{count}} 条未改动且通过的译文",

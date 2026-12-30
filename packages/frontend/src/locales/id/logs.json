@@ -11,6 +11,8 @@
     "start": "Menerjemahkan sebuah entri ke {{language}}…",
     "done": "Sebuah entri diterjemahkan ke {{language}}.",
     "doneFromMemory": "Terjemahan tersimpan dipakai ulang untuk {{language}}.",
+    "kept": "{{count}} terjemahan ke {{language}} sudah berubah sementara itu dan dibiarkan apa adanya.",
+    "kept_other": "{{count}} terjemahan ke {{language}} sudah berubah sementara itu dan dibiarkan apa adanya.",
     "languageDone": "{{language}} selesai — {{translated}} diterjemahkan.",
     "languageDoneReview": "{{language}} selesai — {{translated}} diterjemahkan, {{count}} perlu ditinjau.",
     "languageDoneReview_other": "{{language}} selesai — {{translated}} diterjemahkan, {{count}} perlu ditinjau.",
