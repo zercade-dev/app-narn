@@ -8,3 +8,5 @@ AI reviews now answer in the language of your interface, and the app's wording g
 - In French, discarding something and ignoring it no longer share the same word.
 - The buttons for resuming a run with another provider are translated in every language now.
 - The guides now use the game's own name in each language, such as Edén Miliastra in Spanish.
+- Italian, Turkish, Indonesian, Thai and Vietnamese now use one word for one thing, and the game's own word where it has one.
+- Turkish shows the short codes of languages correctly (IT, ID, VI), and the keyboard hint of the reviews has boxes around all keys in Japanese and Chinese too.
