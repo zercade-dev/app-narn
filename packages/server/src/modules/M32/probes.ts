@@ -33,12 +33,12 @@ export interface AuthoritativeUsageDeps {
    */
   signal?: AbortSignal;
   /**
-   * Reads a module's credential by its manifest env-var name. Vault-backed
-   * credentials (M16 CredentialStore) are exposed only per-session, so this
-   * is a dependency rather than a module-level default: M9 passes a
-   * session-scoped closure (`credentialStore.getOptional(envVar, sessionId)`)
-   * at the freeway resolution hook. Absent here ⇒ no credential for any
-   * provider ⇒ every probe skips — never reads `process.env`.
+   * The key to ask a provider with, by base module id and manifest env-var
+   * name. Vault-backed credentials (M16 CredentialStore) are exposed only
+   * per-session, so this is a dependency rather than a module-level default: M9
+   * passes the key the run's own requests go out with, or none for a provider
+   * Freeway leaves out (`freewayProbeCredential`). Absent here ⇒ no credential
+   * for any provider ⇒ every probe skips — never reads `process.env`.
    */
   credentialFor?: (moduleId: string, envVar: string) => string | undefined;
 }

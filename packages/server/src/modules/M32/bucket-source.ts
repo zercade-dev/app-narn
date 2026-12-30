@@ -318,12 +318,17 @@ export function resolveDispatchModuleId(
   const allowed = withKey.filter(
     (c) => !isOwn(c) && (c.id !== baseModuleId || c.on || instanceIds.length === 0),
   );
-  const usable = allowed.find((c) => c.on && !c.billed && !c.rejected);
+  const switchedOn = allowed.filter((c) => c.on);
+  const usable = switchedOn.find((c) => !c.billed && !c.rejected);
   if (usable) return { moduleId: usable.id };
 
   const elsewhere = withKey.filter(isOwn);
   const freeElsewhere = elsewhere.filter((c) => !c.billed);
   const reasons: [FreewayLeftOutReason, (typeof all)[number] | undefined][] = [
+    // First what is switched on. Another key for an instance that is off
+    // wouldn't bring the provider back.
+    ['rejected', switchedOn.find((c) => c.rejected)],
+    ['billed', switchedOn.find((c) => c.billed)],
     ['rejected', allowed.find((c) => c.rejected)],
     ['billed', allowed.find((c) => c.billed)],
     ['own-key-elsewhere', freeElsewhere.find((c) => c.on && !c.rejected) ?? freeElsewhere[0]],
@@ -428,25 +433,17 @@ export async function loadEnvVarLookup(): Promise<(baseModuleId: string) => stri
   return (baseModuleId) => byBaseId.get(baseModuleId);
 }
 
+/** What an instance's own key is called in the vault. The provider itself only has the global one. */
+function ownKeyName(moduleId: string, envVar: string): string | undefined {
+  const slug = parseModuleInstanceId(moduleId)?.slug;
+  return slug === undefined ? undefined : deriveInstanceCredentialKey(envVar, slug);
+}
+
 /**
- * Clear the bad-credential marks of every Freeway candidate a credential
- * write just recovered. Called after a credential write: replacing the key
- * IS the recovery path, so the mark must not outlive it. A candidate is
- * recovered when either:
- *
- * 1. its OWN vault key was written — the bare base module's manifest env var
- *    for the bare base candidate, `deriveInstanceCredentialKey(envVar, slug)`
- *    for an instance — or
- * 2. the base env var was written AND the candidate is an instance with no
- *    derived key of its own currently in the vault (per `deps.existingVaultKeys`).
- *
- * Condition 2 mirrors credential RESOLUTION's own instance→base fallback
- * (M6's {@link findModuleKey}): an instance with no derived key of its own
- * dispatches with the base credential, so writing the base key recovers it
- * exactly as it recovers the bare base candidate. An instance that DOES have
- * its own derived key is unaffected by a base-only write — it still
- * dispatches with its own (still-bad) key — so its mark must survive; that's
- * what the "no derived key of its own" half guards against dropping.
+ * Forgets that a key was rejected once it was saved again or removed, or Freeway
+ * would never try the new one. A module's note goes if that happened to its own
+ * key or to the key it runs on now. So the note of an instance with a key of its
+ * own stays when only the global one is saved.
  */
 export async function clearFreewayCredentialMarks(
   updatedVaultKeys: readonly string[],
@@ -457,24 +454,23 @@ export async function clearFreewayCredentialMarks(
   const ledger = deps.ledger ?? getFreewayLedgerStore();
   const snapshot = getFreeTierSnapshot();
   const instanceIdsFor = deps.instanceIdsFor ?? defaultInstanceIdsFor;
-  const existingVaultKeys = new Set(deps.existingVaultKeys ?? []);
+  const existing = new Set(deps.existingVaultKeys ?? []);
+  const lookup = (key: string): string | undefined => (existing.has(key) ? key : undefined);
   const envVarFor = await loadEnvVarLookup();
 
   const cleared = new Set<string>();
   for (const provider of Object.values(snapshot.providers)) {
     const envVar = envVarFor(provider.moduleId);
     if (envVar === undefined) continue;
-    const baseWasWritten = updated.has(envVar);
     for (const candidateId of freewayCandidateIds(
       provider.moduleId,
       instanceIdsFor(provider.moduleId),
     )) {
-      const parsed = parseModuleInstanceId(candidateId);
-      const vaultKey = parsed ? deriveInstanceCredentialKey(envVar, parsed.slug) : envVar;
-      const ownKeyWasWritten = updated.has(vaultKey);
-      const recoveredViaBaseFallback =
-        parsed !== null && baseWasWritten && !existingVaultKeys.has(vaultKey);
-      if ((!ownKeyWasWritten && !recoveredViaBaseFallback) || cleared.has(candidateId)) continue;
+      const ownKey = ownKeyName(candidateId, envVar);
+      // With no key left it ran on the global one until that was removed.
+      const runsOn = findModuleKey(envVar, ownKey, lookup)?.vaultKey ?? envVar;
+      const changed = updated.has(runsOn) || (ownKey !== undefined && updated.has(ownKey));
+      if (!changed || cleared.has(candidateId)) continue;
       cleared.add(candidateId);
       await ledger.setDisabled(freewayCredentialKey(candidateId), null);
     }
@@ -488,15 +484,34 @@ export function freewayProbeCredential(
   lookup: (vaultKey: string) => string | undefined,
 ): string | undefined {
   if (pick.leftOut !== undefined || pick.moduleId === undefined) return undefined;
-  const slug = parseModuleInstanceId(pick.moduleId)?.slug;
-  const ownKey = slug === undefined ? undefined : deriveInstanceCredentialKey(envVar, slug);
-  return findModuleKey(envVar, ownKey, lookup)?.value;
+  return findModuleKey(envVar, ownKeyName(pick.moduleId, envVar), lookup)?.value;
 }
 
 /**
- * Notes that a provider rejected the key of `moduleId`. The note belongs to the
- * module and not to a bucket, so an instance with another key keeps working. It
- * goes when that key is saved again ({@link clearFreewayCredentialMarks}).
+ * Every module of the provider that runs on the same key as `moduleId`: all
+ * those on the global key, or only itself if it has a key of its own. Without an
+ * open vault nobody knows which key it is, so then it's also only itself.
+ *
+ * This is for writing and clearing notes, not for reading them. A note belongs
+ * to the account, but every device has a vault of its own: a note about the own
+ * key of one instance must not shut out the global key on a device where that
+ * instance has no key of its own.
+ */
+export function modulesOnSameKey(moduleId: string, deps: BucketSourceDeps = {}): string[] {
+  const moduleStatus = deps.moduleStatus ?? defaultModuleStatus;
+  const onGlobalKey = (id: string): boolean => moduleStatus(id)?.keySource === 'global';
+  if (!onGlobalKey(moduleId)) return [moduleId];
+  const instanceIdsFor = deps.instanceIdsFor ?? defaultInstanceIdsFor;
+  const baseModuleId = parseModuleInstanceId(moduleId)?.baseModuleId ?? moduleId;
+  const all = freewayCandidateIds(baseModuleId, instanceIdsFor(baseModuleId));
+  return [moduleId, ...all.filter((id) => id !== moduleId && onGlobalKey(id))];
+}
+
+/**
+ * Notes that a provider rejected the key of `moduleId`, for every module that
+ * runs on it: the next one would only send the same key again. The note belongs
+ * to the modules and not to a bucket, so an instance with another key keeps
+ * working. It goes when that key is saved again ({@link clearFreewayCredentialMarks}).
  * Never throws: a note that can't be written must not fail a run.
  */
 export async function markFreewayCredentialBad(
@@ -504,10 +519,10 @@ export async function markFreewayCredentialBad(
   deps: BucketSourceDeps = {},
 ): Promise<void> {
   try {
-    await (deps.ledger ?? getFreewayLedgerStore()).setDisabled(
-      freewayCredentialKey(moduleId),
-      FREEWAY_BAD_CREDENTIALS_REASON,
-    );
+    const ledger = deps.ledger ?? getFreewayLedgerStore();
+    for (const id of modulesOnSameKey(moduleId, deps)) {
+      await ledger.setDisabled(freewayCredentialKey(id), FREEWAY_BAD_CREDENTIALS_REASON);
+    }
     logger.warn('translation:freeway-credential-disabled', { moduleId });
   } catch (err) {
     logger.warn('translation:freeway-ledger-write-failed', {

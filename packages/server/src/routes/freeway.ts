@@ -2,12 +2,12 @@
  * /api/freeway routes — NARN Freeway status.
  *
  * GET  /api/freeway/status                              - which key Freeway uses, and how its models are doing
- * POST /api/freeway/credential-marks/:moduleId/clear     - manually clear one candidate's bad-credential mark
+ * POST /api/freeway/credential-marks/:moduleId/clear     - manually clear the bad-credential mark of a candidate's key
  *
  * The status names keys the way the vault does and never contains a key. With a
  * locked vault it knows none, and that is an answer, not an error. The clear
- * route is a mutation, but only of the Freeway quota ledger's mark row — it
- * never reads or writes a credential itself, so it needs no vault access.
+ * route is a mutation, but only of mark rows in the Freeway quota ledger. It
+ * works with a locked vault too, but then can't tell who else runs on that key.
  */
 import { Router } from 'express';
 import {
@@ -29,6 +29,7 @@ import {
   isFreewayProviderListed,
   loadBucketViews,
   loadFreewayPicks,
+  modulesOnSameKey,
   rejectedModulesIn,
   type FreewayProviderPick,
 } from '../modules/M32/bucket-source.js';
@@ -40,7 +41,7 @@ import {
   speedScore,
   translationScore,
 } from '../modules/M32/scoring.js';
-import type { BucketView } from '../modules/M32/types.js';
+import type { BucketView, FreewayModuleStatus } from '../modules/M32/types.js';
 import { moduleRegistry, type ModuleMetadata } from '../modules/M6-module-registry.js';
 import { getFreewayLedgerStore, getGlobalConfigStore } from '../storage/registry.js';
 import { isCloudMode } from '../identity/registry.js';
@@ -199,28 +200,39 @@ function toStatusProvider(
   };
 }
 
+/**
+ * What is known about the modules in a session. The panel belongs to the
+ * workspace, so no project's switches count here.
+ */
+async function modulesIn(sessionId: string | undefined): Promise<{
+  metadataOf: (moduleId: string) => ModuleMetadata | undefined;
+  moduleStatus: (moduleId: string) => FreewayModuleStatus | undefined;
+}> {
+  const global = await getGlobalConfigStore().load();
+  const metadataOf = (moduleId: string): ModuleMetadata | undefined =>
+    moduleRegistry.getMetadata(moduleId, sessionId, true, global);
+  return {
+    metadataOf,
+    moduleStatus: (moduleId) => {
+      const meta = metadataOf(moduleId);
+      return meta && freewayModuleStatusOf(meta, meta.enabled && meta.active);
+    },
+  };
+}
+
 // GET /api/freeway/status — what the panel shows.
 freewayRouter.get(
   '/status',
   asyncHandler(async (_req, res) => {
     const now = Date.now();
     const sessionId = getSessionId(res);
-    const global = await getGlobalConfigStore().load();
+    const { metadataOf, moduleStatus } = await modulesIn(sessionId);
     const { freewayPriority } = await getGlobalConfigStore().getSettings();
     const ledger = getFreewayLedgerStore();
     const bucketStates = await ledger.listBuckets();
     const deps = { ledger, bucketStates, cloudMode: isCloudMode() };
-    const metadataOf = (moduleId: string): ModuleMetadata | undefined =>
-      moduleRegistry.getMetadata(moduleId, sessionId, true, global);
 
-    const picks = await loadFreewayPicks({
-      ...deps,
-      // The panel belongs to the workspace, so no project's switches count here.
-      moduleStatus: (moduleId) => {
-        const meta = metadataOf(moduleId);
-        return meta && freewayModuleStatusOf(meta, meta.enabled && meta.active);
-      },
-    });
+    const picks = await loadFreewayPicks({ ...deps, moduleStatus });
     // The providers a run can use come first.
     picks.sort((a, b) => Number(isFreewayProviderListed(b)) - Number(isFreewayProviderListed(a)));
 
@@ -271,7 +283,9 @@ function validCredentialMarkIds(): Set<string> {
 // alongside clearFreewayCredentialMarks' automatic one (fired when the vault
 // writes a matching credential). Lets a user unstick a bucket stuck reporting
 // bad credentials without having to re-save (or already know) the exact
-// vault key that would trigger the automatic clear.
+// vault key that would trigger the automatic clear. It goes for every module on
+// the same key. With a mark left on one of them the panel would still call the
+// key rejected that Freeway uses again.
 freewayRouter.post(
   '/credential-marks/:moduleId/clear',
   asyncHandler(async (req, res) => {
@@ -286,7 +300,11 @@ freewayRouter.post(
       });
       return;
     }
-    await getFreewayLedgerStore().setDisabled(freewayCredentialKey(moduleId), null);
+    const { moduleStatus } = await modulesIn(getSessionId(res));
+    const ledger = getFreewayLedgerStore();
+    for (const id of modulesOnSameKey(moduleId, { moduleStatus })) {
+      await ledger.setDisabled(freewayCredentialKey(id), null);
+    }
     res.json({ cleared: true, moduleId });
   }),
 );

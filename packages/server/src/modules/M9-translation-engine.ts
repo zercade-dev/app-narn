@@ -5514,11 +5514,12 @@ export class TranslationEngine {
         } else if (authFailure) {
           batchBudget.hopUsed = true;
           // 'keep' after an auth failure normally means another instance now
-          // serves this same bucket: where nobody chose one, Freeway goes on with
-          // an instance that runs on the global key. (The one exception:
-          // markFreewayCredentialBad swallows ledger write failures, so if the
-          // note never landed the same id can come back — the guard below then
-          // sees freshModuleId === state.moduleId and this hop simply retries it.)
+          // serves this same bucket: where nobody chose one and the default
+          // instance had a key of its own, Freeway goes on with the global key.
+          // (The one exception: markFreewayCredentialBad swallows ledger write
+          // failures, so if the note never landed the same id can come back —
+          // the guard below then sees freshModuleId === state.moduleId and this
+          // hop simply retries it.)
           // Retrying `state.module` unchanged would just replay the same bad
           // credential and burn the batch's only failover hop for nothing —
           // rebuild against the fresh dispatch id instead.
@@ -6512,9 +6513,9 @@ export class TranslationEngine {
           // result[k>0]-only auth error is acted on only after earlier
           // results persisted.
           if (moduleResult?.error) {
-            // A Freeway credential belongs to ONE module, not the bucket it's
-            // dispatching: mark that module's credential and let the run go on
-            // without it instead of cancelling. Read the LIVE dispatch id off
+            // A Freeway credential belongs to the modules that run on it, not
+            // to the bucket it's dispatching: mark it there and let the run go
+            // on without it instead of cancelling. Read the LIVE dispatch id off
             // currentFreewayState (not the outer moduleId, which this call can
             // race — see its declaration).
             if (
@@ -7982,7 +7983,7 @@ export class TranslationEngine {
       if (authError !== undefined) {
         const moduleId = singleStop.moduleId ?? prepared[0]?.decision.moduleId ?? null;
         if (deps && args.servingBucketKey !== undefined) {
-          // A Freeway credential belongs to one module: sideline it, the run goes on.
+          // A Freeway credential is only sidelined, the run goes on without it.
           if (moduleId) await markFreewayCredentialBad(moduleId, deps);
         } else if (await this.maybeCancelForAuth(runId, moduleId, authError)) {
           return;
