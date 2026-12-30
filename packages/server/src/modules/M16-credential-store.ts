@@ -14,7 +14,7 @@
  * masking is the caller's responsibility.
  */
 
-import { maskSecret } from '@zercade-dev/narn-shared';
+import { maskSecret, redactNarnKeys } from '@zercade-dev/narn-shared';
 import { MissingCredentialError, VaultLockedError } from '../types/errors.js';
 import { logger } from './M15-console-logger.js';
 import { copilotClientPool } from './copilot-client-pool.js';
@@ -488,21 +488,22 @@ export class CredentialStore {
   }
 
   /**
-   * Scrub a bare string that has no owning key (e.g. an array/Set element):
-   * exact-hash match → full mask, otherwise the substring scan. There is no
-   * key-pattern check because a leaf has no key.
+   * Scrub a string by its content alone: exact-hash match → full mask, otherwise
+   * the substring scan. NARN keys are found by their shape, because no vault
+   * holds them.
    */
   private scrubLeafString(value: string, credentialHashes: Set<string>): string {
-    if (value === '' || credentialHashes.size === 0) return value;
+    const text = redactNarnKeys(value);
+    if (value === '' || credentialHashes.size === 0) return text;
     const valueHash = createHash('sha256').update(value).digest('hex');
     if (credentialHashes.has(valueHash)) return maskSecret(value);
-    return this.redactCredentialSubstrings(value);
+    return this.redactCredentialSubstrings(text);
   }
 
   /**
    * Returns a shallow copy of `obj` in which any string value matching a known
    * credential (across all unlocked sessions) or sitting under a credential-shaped
-   * key is replaced by `maskSecret()`.
+   * key is replaced by `maskSecret()`. NARN keys lose their secret in any text.
    *
    * Uses SHA-256 hashes for credential comparison to avoid storing plaintext
    * credential values in memory during the sanitization process.
@@ -551,32 +552,14 @@ export class CredentialStore {
       const out: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(obj as Record<string, unknown>)) {
         if (typeof value === 'string') {
-          // Exact-value match (any stored credential, any length) by hash, then
-          // fall back to the heuristic key-pattern match. A credential-shaped key
-          // (`password`, `token`, `api_key`, …) signals the value is a secret
-          // regardless of length, so it is masked with NO length floor — this is
-          // the (single) redaction layer of record since M15's second pass was
-          // dropped, and a short secret is still a secret. `maskSecret` collapses
-          // short/empty values to a full `••••` placeholder, so it never leaks.
-          // Skip the SHA-256 entirely when there are no stored credentials to
-          // match against (vault locked / no creds — the common case in tests and
-          // before unlock). The key-pattern path below is unaffected.
-          const valueHash =
-            value !== '' && credentialHashes.size > 0
-              ? createHash('sha256').update(value).digest('hex')
-              : '';
-          if (valueHash !== '' && credentialHashes.has(valueHash)) {
-            out[key] = maskSecret(value);
-          } else if (value !== '' && CREDENTIAL_KEY_PATTERN.test(key)) {
-            out[key] = maskSecret(value);
-          } else if (value !== '' && credentialHashes.size > 0) {
-            // Defense-in-depth: redact a stored credential appearing as a
-            // SUBSTRING of a larger string (e.g. a provider error echoing the
-            // key). Compare against live plaintext values, length-floored.
-            out[key] = this.redactCredentialSubstrings(value);
-          } else {
-            out[key] = value;
-          }
+          // A credential-shaped key (`password`, `token`, `api_key`, …) signals
+          // the value is a secret regardless of length, so it is masked with NO
+          // length floor — a short secret is still a secret. `maskSecret`
+          // collapses short values to a full `••••` placeholder, so it never leaks.
+          out[key] =
+            value !== '' && CREDENTIAL_KEY_PATTERN.test(key)
+              ? maskSecret(value)
+              : this.scrubLeafString(value, credentialHashes);
         } else if (value && typeof value === 'object') {
           // Normalize Map/Set before recursing: `Object.entries(map)` is empty, so
           // a credential held inside a Map/Set value would otherwise pass through

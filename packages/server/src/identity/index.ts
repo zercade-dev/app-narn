@@ -23,6 +23,17 @@ export {
   clearSessionCookie,
 } from './session-cookie.js';
 export { clientIp } from '../middleware/client-ip.js';
+// The shared package isn't resolvable from a cloud composition root.
+export {
+  KEY_NAME_PATTERN,
+  NARN_KEY_ID_LENGTH,
+  NARN_KEY_SECRET_BYTES,
+  formatNarnKey,
+  isNarnKeyId,
+  parseNarnKey,
+  type NarnKey,
+  type NarnKeyKind,
+} from '@zercade-dev/narn-shared';
 export {
   getIdentityProvider,
   setIdentityProvider,
