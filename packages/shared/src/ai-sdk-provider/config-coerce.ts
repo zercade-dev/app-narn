@@ -4,7 +4,7 @@
  * single canonical definition — generic-ai (and any other module/server
  * consumer) imports these rather than keeping local copies.
  */
-import { countProviderCall } from './provider-call-counter.js';
+import { askBeforeProviderCall, countProviderCall } from './provider-call-counter.js';
 import { reportProviderRejection, reportProviderResponse } from './provider-strain.js';
 
 /**
@@ -380,6 +380,9 @@ export function createSsrfGuardedFetch(
       if (cloudDeploymentActive()) {
         await assertResolvedHostSafe(currentHost, resolveHost);
       }
+
+      const asked = askBeforeProviderCall();
+      if (asked) await asked;
 
       // Counted per ATTEMPT, redirect hops included: each hop is a separate
       // request the provider bills and rate-limits, so the ledger must see it.
