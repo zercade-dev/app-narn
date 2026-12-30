@@ -408,7 +408,7 @@
     "belowTargetLabel": "Yanıt bekleniyor",
     "belowTargetExplanation": "Duraklatıldı: Kalan ücretsiz modeller bu metnin gerektirdiği kalitenin altında.",
     "belowTargetAffected": "{{languages}} dilindeki {{count}} dize bekliyor.",
-    "belowTargetModel": "Kalan en iyi model: {{model}} (seviye {{best}}). Bu metin seviye {{needed}} veya üzerini gerektirir.",
+    "belowTargetModel": "Kalan en iyi model: {{model}} ({{best}}. kademe). Bu metin için en az {{needed}}. kademe gerekir.",
     "belowTargetResumeAt": "Daha iyi modeller yaklaşık {{time}} zamanında kullanılabilir olacak. Bekleyebilir veya şimdi devam edebilirsiniz.",
     "belowTargetNoEstimate": "Daha iyi bir modelin kullanılabilir olması beklenmiyor. Bekleyebilir veya şimdi devam edebilirsiniz.",
     "belowTargetCancel": "Çalıştırmayı iptal et",

@@ -59,9 +59,9 @@
   "retrySuccess": "Kilit açıldı — işleminiz tamamlandı.",
   "retrySuccess_one": "Kilit açıldı — {{count}} işleminiz tamamlandı.",
   "retrySuccess_other": "Kilit açıldı — {{count}} işleminizin tümü tamamlandı.",
-  "retryFailed": "Kilit açıldı, ancak yeniden denenen işleminiz başarısız oldu — yeniden deneyin.",
-  "retryFailed_one": "Kilit açıldı, ancak yeniden denenen işleminiz başarısız oldu — yeniden deneyin.",
-  "retryFailed_other": "Kilit açıldı, ancak yeniden denenen işlemleriniz başarısız oldu — yeniden deneyin.",
+  "retryFailed": "Kilit açıldı, ancak tekrarlanan işleminiz başarısız oldu — yeniden deneyin.",
+  "retryFailed_one": "Kilit açıldı, ancak tekrarlanan işleminiz başarısız oldu — yeniden deneyin.",
+  "retryFailed_other": "Kilit açıldı, ancak tekrarlanan işlemleriniz başarısız oldu — yeniden deneyin.",
   "retryPartialFailed": "{{total}} işlemin {{count}} tanesi tamamlandı — başarısız olanları yeniden deneyin.",
   "replace": "Değiştir"
 }
