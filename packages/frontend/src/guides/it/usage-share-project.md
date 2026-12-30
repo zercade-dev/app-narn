@@ -31,7 +31,7 @@ Ecco cosa fa l'altra persona, che per questo non ha bisogno di un account:
 
 1. Apre il link su un computer, nel browser in cui vuole lavorare. Una finestra privata non va bene, perché dimentica la chiave.
 2. Sceglie una password. Le servirà quando torna, e nessuno potrà recuperarla al posto suo.
-3. Fa clic su **Apri il progetto**.
+3. Fa clic su **Apri il progetto**. A volte un controllo di sicurezza le chiede di spuntare prima una casella.
 
 Per tornare, sceglie **Aprilo senza account** nella pagina di accesso e inserisce la sua password. Funziona anche un segnalibro del progetto. Entro un'ora si apre senza la password. Per questo, su un computer usato anche da altri, conviene scegliere **Chiudi il progetto** quando si va via.
 
