@@ -26,6 +26,7 @@ import { openKey } from '../../lib/freeway-left-out.js';
 import { navigateOrOffer } from '../../lib/mode-gating.js';
 import { chooseProvider, type ProviderChoiceResult } from '../../lib/provider-choice.js';
 import {
+  FREE_KEYS,
   isFreeKeyProvider,
   isPaidProvider,
   keyInUse,
@@ -38,8 +39,6 @@ import { useGuideStore } from '../../stores/guide-store.js';
 import { useCollabRoutingStore } from '../../stores/collab-routing-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { FreeKeyList } from './FreeKeyList.js';
-
-const GOOGLE_KEY = 'GOOGLE_API_KEY';
 
 type Notice = { kind: 'switched-off' | 'routing-kept' | 'unavailable'; base: string } | null;
 
@@ -124,6 +123,8 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   };
 
   const disabled = busy || translationsInProgress;
+  // Never one that is saved: its editor would replace it.
+  const missingFreeKey = FREE_KEYS.find((key) => !keySaved(key));
   const scope = role === 'collaborator' ? t('providerCard.scopeCollab') : t('providerCard.scope');
 
   let body: React.ReactNode;
@@ -194,14 +195,16 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
                   onFocusLost={() => titleRef.current?.focus()}
                 />
               )}
-              <Button
-                variant="outline"
-                size="sm"
-                data-testid="provider-card-add-free-key"
-                onClick={() => openKey(GOOGLE_KEY, cloud, { guided: guideActive })}
-              >
-                {t('providerCard.addFreeKey')}
-              </Button>
+              {missingFreeKey && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  data-testid="provider-card-add-free-key"
+                  onClick={() => openKey(missingFreeKey, cloud, { guided: guideActive })}
+                >
+                  {t('providerCard.addFreeKey')}
+                </Button>
+              )}
             </div>
           )}
         </div>
