@@ -6,6 +6,7 @@ import { logger } from '../modules/M15-console-logger.js';
 import { ForbiddenError } from '../types/errors.js';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import type { AgentContext } from './agent.js';
+import { knowledgeOf, type Knowledge } from './knowledge.js';
 import { findProject } from './projects.js';
 import { ToolError } from './tool-error.js';
 
@@ -97,6 +98,8 @@ export interface ProjectScope {
   agent: AgentContext;
   project: Project;
   access: ProjectAccess;
+  /** What the agent has read and written in this project. */
+  known: Knowledge;
 }
 
 /** The scope of a call or a link, once `access` has been checked. */
@@ -109,6 +112,7 @@ export function projectScope(
     agent,
     project,
     access,
+    known: knowledgeOf(agent.id, project.id),
   };
 }
 

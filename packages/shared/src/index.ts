@@ -156,6 +156,8 @@ export type {
   ProjectLQAConfig,
 } from './types/lqa.js';
 export {
+  AGENT_NOTE,
+  AGENT_REPORT,
   LLM_JUDGE_CHECK_ID,
   activeIssues,
   carryIgnored,
