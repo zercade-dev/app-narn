@@ -59,11 +59,12 @@ export const FREEWAY_OFF_IN_PROJECT = 'freeway-off-in-project';
  * Freeway's own reasons with a sentence and a link of their own: their failure
  * code alone would blame a routing rule or send somebody to the global settings.
  */
-const FREEWAY_FAILURES = new Map<string, { key: string; action: LogAction }>([
+const FREEWAY_FAILURES = new Map<string, { key: string; causeKey: string; action: LogAction }>([
   [
     FREEWAY_NO_PROVIDER,
     {
       key: 'translation.failedNoProvider',
+      causeKey: 'translation.cause.noProvider',
       action: openFreeway('action.openModuleSettings'),
     },
   ],
@@ -71,10 +72,13 @@ const FREEWAY_FAILURES = new Map<string, { key: string; action: LogAction }>([
     FREEWAY_OFF_IN_PROJECT,
     {
       key: 'translation.failedOffInProject',
+      causeKey: 'translation.cause.offInProject',
       action: openTab('config', 'action.openModuleSettings'),
     },
   ],
 ]);
+
+const freewayFailure = (reason: unknown) => FREEWAY_FAILURES.get(str(reason, ''));
 
 /** One sentence per failure code, so a failed row says why instead of just that it failed. */
 export const FAILURE_KEY_BY_CODE: Record<FailureCode, string> = {
@@ -124,7 +128,7 @@ type BatchCause =
 function batchCause(meta: LogMeta): BatchCause {
   const code = failureCode(meta);
   if (!code || code === 'unknown') return { kind: 'unknown' };
-  const causeKey = BATCH_CAUSE_KEY_BY_CODE[code];
+  const causeKey = freewayFailure(meta.reason)?.causeKey ?? BATCH_CAUSE_KEY_BY_CODE[code];
   return causeKey ? { kind: 'cause', code, causeKey } : { kind: 'plain', code };
 }
 
@@ -144,6 +148,8 @@ function batchKey(
 }
 
 function batchAction(meta: LogMeta): LogAction | undefined {
+  const freeway = freewayFailure(meta.reason);
+  if (freeway) return freeway.action;
   const cause = batchCause(meta);
   return failureAction(cause.kind === 'unknown' ? 'unknown' : cause.code);
 }
@@ -193,7 +199,7 @@ function engineRunPresenters(run: (typeof ENGINE_RUNS)[number]): Record<string, 
           unknown: 'run.batchFailedUnknown',
         }),
       vars: (m) => ({ task: task(), cause: causeText(batchCause(m), m) }),
-      groupKey: (m) => failureCode(m) ?? 'unknown',
+      groupKey: (m) => str(m.reason, failureCode(m) ?? 'unknown'),
       action: batchAction,
     },
     [`${run.prefix}:batch-timed-out`]: {
@@ -277,7 +283,7 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
   'translation:retry': { key: 'translation.retry' },
   'translation:failed': {
     key: (m) => {
-      const freeway = FREEWAY_FAILURES.get(str(m.error, ''));
+      const freeway = freewayFailure(m.error);
       if (freeway) return freeway.key;
       const code = failureCode(m);
       return code ? FAILURE_KEY_BY_CODE[code] : 'translation.failedGeneric';
@@ -287,7 +293,7 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
     // while a timeout to German stays its own row.
     groupKey: (m) => `${failureCode(m) ?? str(m.error, '')} ${str(m.targetLanguage, '')}`,
     action: (m) => {
-      const freeway = FREEWAY_FAILURES.get(str(m.error, ''));
+      const freeway = freewayFailure(m.error);
       if (freeway) return freeway.action;
       const code = failureCode(m);
       return code ? failureAction(code) : undefined;

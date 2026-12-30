@@ -88,7 +88,9 @@
       "modelUnavailable": "{{module}}에서 이 모델을 사용할 수 없어요.",
       "parse": "{{module}}에서 읽을 수 없는 응답을 보냈어요.",
       "emptyReply": "{{module}}에서 빈 응답을 보냈어요.",
-      "provider": "{{module}}에서 오류를 알려 왔어요."
+      "provider": "{{module}}에서 오류를 알려 왔어요.",
+      "noProvider": "NARN Freeway가 쓸 수 있는 제공업체가 없어요.",
+      "offInProject": "이 프로젝트에서 {{module}} 모듈이 꺼져 있어요."
     }
   },
   "lqa": {

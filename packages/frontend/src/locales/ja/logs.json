@@ -88,7 +88,9 @@
       "modelUnavailable": "{{module}}ではそのモデルを利用できません。",
       "parse": "{{module}}から読み取れない応答が返されました。",
       "emptyReply": "{{module}}から空の応答が返されました。",
-      "provider": "{{module}}がエラーを報告しました。"
+      "provider": "{{module}}がエラーを報告しました。",
+      "noProvider": "NARN Freewayで使えるプロバイダーがありません。",
+      "offInProject": "このプロジェクトでは{{module}}モジュールが無効になっています。"
     }
   },
   "lqa": {

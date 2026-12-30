@@ -88,7 +88,9 @@
       "modelUnavailable": "โมเดลไม่พร้อมใช้งานบน {{module}}",
       "parse": "{{module}} ส่งคำตอบที่อ่านไม่ได้กลับมา",
       "emptyReply": "{{module}} ส่งคำตอบที่ว่างเปล่ากลับมา",
-      "provider": "{{module}} รายงานข้อผิดพลาด"
+      "provider": "{{module}} รายงานข้อผิดพลาด",
+      "noProvider": "NARN Freeway ไม่มีผู้ให้บริการที่ใช้ได้",
+      "offInProject": "โมดูล {{module}} ถูกปิดใช้งานในโปรเจกต์นี้"
     }
   },
   "lqa": {

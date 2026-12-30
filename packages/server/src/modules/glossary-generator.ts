@@ -50,6 +50,7 @@ import {
   type ModuleLogFn,
 } from './M9/module-selection.js';
 import { isKeyRejection, isRateLimitError, rateLimitCooldownMs } from './M9/errors.js';
+import { freewaySettingsNow } from './M9/freeway-settings.js';
 import {
   bucketRateLimits,
   coolBucket,
@@ -456,13 +457,17 @@ export async function generateGlossary(
         }
         if (hop === 0) {
           try {
-            const [projectNow, globalNow] = await Promise.all([
-              getProjectStore().loadProject(projectId),
-              getGlobalConfigStore().load(),
-            ]);
+            const now = await freewaySettingsNow(
+              { moduleConfigs: project.moduleConfigs, global },
+              {
+                project: () => getProjectStore().loadProject(projectId),
+                global: () => getGlobalConfigStore().load(),
+              },
+              { logger, logPrefix: 'glossary-gen' },
+            );
             const next = await selectSuggestModule(
-              projectNow,
-              globalNow,
+              { ...project, moduleConfigs: now.moduleConfigs },
+              now.global,
               sessionId,
               request,
               logSink,

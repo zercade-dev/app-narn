@@ -315,34 +315,80 @@ export const AUTH_401_MESSAGE_RE = new RegExp(
  */
 const KEY_INVALID_REASON_RE = /"reason"\s*:\s*"API_KEY_INVALID"/;
 
-function givesKeyAsReason(err: unknown): boolean {
-  if (typeof err !== 'object' || err === null) return false;
+function responseBodyOf(err: unknown): string | undefined {
+  if (typeof err !== 'object' || err === null) return undefined;
   const { responseBody } = err as { responseBody?: unknown };
-  return typeof responseBody === 'string' && KEY_INVALID_REASON_RE.test(responseBody);
+  return typeof responseBody === 'string' ? responseBody : undefined;
 }
 
 /**
- * Recasts a provider error as a shared AuthError when it is a 401 (invalid
- * credential) or 403 (forbidden) failure. Auth failures are not retryable and
- * affect every job using the credential, so the engine cancels the whole run
- * rather than letting each entry fail in turn. Detection uses the provider's
- * HTTP status when available and falls back to the error message text. A key
- * that Google refuses comes as a 400 and counts as a 401.
+ * Sentences that say outright that an API key is wrong. Some providers answer
+ * one with a 400. "Forbidden" or "permission denied" aren't among them, because
+ * a refused text gets those too.
+ */
+const NAMES_REFUSED_KEY_RE = new RegExp(
+  `(?:invalid|incorrect|expired|revoked|bad)[\\s_-]*(?:x-)?api[\\s_-]*key|${REFUSED_KEY_RE.source}`,
+  'i',
+);
+
+const REFUSED_TEXT_TYPES: readonly unknown[] = ['content_policy_violation', 'refusal'];
+
+/**
+ * Whether the body of a 403 says that the text was refused, not the key.
+ * OpenRouter answers so when a provider's moderation flags a text or its model
+ * refuses it: https://openrouter.ai/docs/api_reference/errors-and-debugging
+ */
+function refusesText(err: unknown): boolean {
+  let metadata: unknown;
+  try {
+    const body = JSON.parse(responseBodyOf(err) ?? '') as {
+      error?: { metadata?: unknown };
+    } | null;
+    metadata = body?.error?.metadata;
+  } catch {
+    return false;
+  }
+  if (typeof metadata !== 'object' || metadata === null) return false;
+  return (
+    'flagged_input' in metadata ||
+    'reasons' in metadata ||
+    REFUSED_TEXT_TYPES.includes((metadata as { error_type?: unknown }).error_type)
+  );
+}
+
+/** The HTTP status a provider answered with, if the error carries one. */
+export function providerStatusOf(err: unknown): number | undefined {
+  const status = Number(extractSafeErrorMetadata(unwrapRetryError(err)).providerStatus);
+  return Number.isInteger(status) && status > 0 ? status : undefined;
+}
+
+function authStatusOf(err: unknown, message: string): 401 | 403 | undefined {
+  const cause = unwrapRetryError(err);
+  const status = providerStatusOf(err);
+  if (status === 401) return 401;
+  if (KEY_INVALID_REASON_RE.test(responseBodyOf(cause) ?? '')) return 401;
+  if (status === 403) return refusesText(cause) ? undefined : 403;
+  if (status !== undefined) return NAMES_REFUSED_KEY_RE.test(message) ? 401 : undefined;
+  if (AUTH_401_MESSAGE_RE.test(message)) return 401;
+  return /\b403\b|forbidden|permission[\s_-]*denied/i.test(message) ? 403 : undefined;
+}
+
+/**
+ * Recasts a provider error as a shared AuthError when the provider refused the
+ * key: a 401 (invalid credential) or a 403 (forbidden), unless its body says
+ * that the text was refused. Auth failures are not retryable and affect every
+ * job using the credential, so the engine cancels the whole run rather than
+ * letting each entry fail in turn. With any other status only a sentence or a
+ * reason that names the API key counts, and that is a 401 then: Google refuses a
+ * key with a 400. Without a status the message has to do.
  * Returns undefined for other errors.
  * @internal exported for unit-testing
  */
 export function toAuthError(err: unknown): AuthError | undefined {
   if (err instanceof AuthError) return err;
-  // Same AI_RetryError unwrap as toRateLimitError: a 401/403 that exhausted
-  // the SDK's internal retries hides its status on the wrapped error.
-  const cause = unwrapRetryError(err);
-  const meta = extractSafeErrorMetadata(cause);
-  const status = String(meta.providerStatus ?? '');
   const message = toErrorMessage(err);
-  const is403 = status === '403' || /\b403\b|forbidden|permission[\s_-]*denied/i.test(message);
-  const is401 = status === '401' || AUTH_401_MESSAGE_RE.test(message) || givesKeyAsReason(cause);
-  if (!is401 && !is403) return undefined;
-  return new AuthError(message, is403 && !is401 ? 403 : 401);
+  const status = authStatusOf(err, message);
+  return status && new AuthError(message, status);
 }
 
 /**
@@ -501,7 +547,8 @@ export function resolveBatchSize(
  * provider just closed only spends more of a quota it already refused. Left off,
  * a caller with nowhere to route the failure keeps the split-to-singleton
  * partial recovery, which is still the better outcome for a flaky 429 it can do
- * nothing else about.
+ * nothing else about. The message of a refused key then shows its status, as the
+ * typed error does, or nobody could tell it from a refused text.
  */
 export async function splitAndRetry<TItem, TResult>(
   batch: TItem[],
@@ -527,7 +574,7 @@ export async function splitAndRetry<TItem, TResult>(
     if (signal?.aborted) return makeErrors(batch, 'cancelled');
     if (surfaceTypedErrors) rethrowIfAuthOrRateLimit(err);
     if (!retryTransient || !isTransientError(err)) {
-      return makeErrors(batch, toErrorMessage(err));
+      return makeErrors(batch, toErrorMessage(toAuthError(err) ?? err));
     }
     // Transient: retry ONCE at the same size, then split smaller and recurse.
     await sleep(transientRetryDelayMs(err, 0));
@@ -564,7 +611,7 @@ export async function splitAndRetry<TItem, TResult>(
         );
         return [...left, ...right];
       }
-      return makeErrors(batch, toErrorMessage(err2));
+      return makeErrors(batch, toErrorMessage(toAuthError(err2) ?? err2));
     }
     // retry succeeded — fall through to the parse-or-split handling below.
   }

@@ -107,7 +107,9 @@
       "modelUnavailable": "model {{module}} üzerinde kullanılamıyor.",
       "parse": "{{module}} okunamayan bir yanıt gönderdi.",
       "emptyReply": "{{module}} boş bir yanıt gönderdi.",
-      "provider": "{{module}} bir hata bildirdi."
+      "provider": "{{module}} bir hata bildirdi.",
+      "noProvider": "NARN Freeway'in kullanabileceği bir sağlayıcı yok.",
+      "offInProject": "{{module}} modülü bu projede kapalı."
     }
   },
   "lqa": {

@@ -27,6 +27,7 @@ import {
   loadBucketViews,
   type BucketSourceDeps,
 } from '../M32/bucket-source.js';
+import { offInProjectMessage } from '../M32/left-out.js';
 import { badCredentialModule, offInProjectModule } from '../M32/resolve.js';
 import type { BucketView, DifficultyBand, FreewayModuleStatus } from '../M32/types.js';
 
@@ -362,8 +363,6 @@ export async function selectFreewayBackgroundModule(
   // Only words the failure better, so nothing that goes wrong here may replace it.
   const off = await offInProject().catch(() => undefined);
   throw options.notPossible(
-    off === undefined
-      ? options.noneAvailableMessage
-      : `${off} is switched off in this project, and Freeway has no other provider it can use.`,
+    off === undefined ? options.noneAvailableMessage : offInProjectMessage(off),
   );
 }

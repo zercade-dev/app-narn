@@ -67,6 +67,7 @@ import {
   type BucketSourceDeps,
   type FreewayVerdict,
 } from '../M32/bucket-source.js';
+import { FreewayLeftOutError, freewayLeftOutError } from '../M32/left-out.js';
 import { projectedRequestTokens } from '../M32/scoring.js';
 import { isEligibleIgnoringMinute } from '../M32/selector.js';
 import type { JobGroup } from '../M32/types.js';
@@ -82,6 +83,7 @@ import {
   withRateLimitRetry,
 } from './errors.js';
 import type { ModuleRegistry } from '../M6-module-registry.js';
+import { freewaySettingsNow, warnFreewaySettingsUnavailable } from './freeway-settings.js';
 import { freewayBackgroundDeps, type ModuleLogFn } from './module-selection.js';
 import { JobQueue } from './queue.js';
 import { awaitAllWithTimeout, SettledTracker } from './run-settled.js';
@@ -289,12 +291,6 @@ function moveReasonOf(
   return verdict.kind === 'other-instance' ? 'instance-changed' : undefined;
 }
 
-function providerDisabledError(bucketKey: string): Error {
-  return new Error(
-    `free-tier provider ${freewayBucketBaseModuleId(bucketKey)} was disabled for Freeway while this run was in progress and this batch cannot move to another free-tier bucket`,
-  );
-}
-
 /** Matching key of a run item or result: its entry and, when it has one, its language. */
 function itemKey(key: { entryId: string; targetLanguage?: string }): string {
   return `${key.entryId}\0${key.targetLanguage ?? ''}`;
@@ -342,6 +338,10 @@ export interface FreewayBatchBinding {
   deps: BucketSourceDeps;
   /** Keys, switches and marks as they are now, while `deps` are from the last look. */
   freshDeps: () => Promise<BucketSourceDeps>;
+  /** Keeps what the provider said when it refused the key, for the batches after this one. */
+  noteRefusal: (message: string) => void;
+  /** Why the instance can't send any more, going by the switches of the last look. */
+  leftOutError: (deps: BucketSourceDeps) => Promise<FreewayLeftOutError>;
 }
 
 /**
@@ -1099,6 +1099,17 @@ export abstract class BackgroundRunEngine<TRecord> {
       // marked its key as billed, switched it off or chosen another one.
       let lookedAt: number | undefined;
       let ruleChanges = 0;
+      // Holding a request back and moving on because of it is one change, not two.
+      let isChangeCounted = false;
+      const countRuleChange = (): boolean => {
+        if (!isChangeCounted) ruleChanges++;
+        isChangeCounted = false;
+        return ruleChanges <= FREEWAY_RULE_CHANGES_CAP;
+      };
+      const countHeldBack = (): void => {
+        countRuleChange();
+        isChangeCounted = true;
+      };
       let isRetryAfterRejectionSpent = false;
       const lookHolds = (): boolean =>
         lookedAt !== undefined && Date.now() - lookedAt < FREEWAY_LOOK_HOLDS_MS;
@@ -1116,16 +1127,17 @@ export abstract class BackgroundRunEngine<TRecord> {
         const reason = moveReasonOf(look.verdict);
         if (reason === undefined) {
           binding = { ...binding, deps: look.deps };
+          isChangeCounted = false;
           return false;
         }
         const next =
-          opts.freewayReroute && ruleChanges++ < FREEWAY_RULE_CHANGES_CAP
+          countRuleChange() && opts.freewayReroute
             ? await this.tryFreewayReroute(runId, binding, reason, opts.freewayReroute)
             : undefined;
         // Thrown rather than recorded here so the batch fails through the
         // single failure block below: the same per-item recording, the
         // same value-scrubbed message, the same `batch-failed` log.
-        if (!next) throw providerDisabledError(binding.bucketKey);
+        if (!next) throw await binding.leftOutError(look.deps);
         binding = next;
         return true;
       };
@@ -1141,12 +1153,13 @@ export abstract class BackgroundRunEngine<TRecord> {
          * Answers a key the provider refused: notes it, and lets the batch go on
          * once more with whatever the rule says then. Returns whether it goes on.
          */
-        const goOnAfterRejection = async (): Promise<boolean> => {
+        const goOnAfterRejection = async (message: string): Promise<boolean> => {
           if (!binding) return false;
           // The refused key is gone already, so nothing is wrong with the instance.
           if (isKeyReplaced(heldKey, binding.deps.keyOf?.(binding.moduleId))) {
-            return ruleChanges++ < FREEWAY_RULE_CHANGES_CAP;
+            return countRuleChange();
           }
+          binding.noteRefusal(message);
           await markFreewayCredentialBad(binding.moduleId, binding.deps);
           if (isRetryAfterRejectionSpent || !opts.freewayReroute) return false;
           isRetryAfterRejectionSpent = true;
@@ -1161,7 +1174,7 @@ export abstract class BackgroundRunEngine<TRecord> {
         };
         try {
           if (ruleChanges > FREEWAY_RULE_CHANGES_CAP && binding) {
-            throw providerDisabledError(binding.bucketKey);
+            throw await binding.leftOutError(await binding.freshDeps());
           }
           if (await moveIfNotAllowed()) continue;
           // The pre-dispatch gate: project this batch against the bucket's
@@ -1409,13 +1422,12 @@ export abstract class BackgroundRunEngine<TRecord> {
               settledResults.push(...split.kept);
               discardedUsages.push(...split.owed.map(opts.usageOf));
               pending = split.retryItems;
-              ruleChanges++;
+              countHeldBack();
               continue;
             }
-            const isRejected =
-              split.answered.length > 0 &&
-              split.answered.every((result) => isKeyRejection(this.errorOf(opts, result) ?? ''));
-            if (isRejected && (await goOnAfterRejection())) {
+            const said = split.answered.map((result) => this.errorOf(opts, result) ?? '');
+            const isRejected = said.length > 0 && said.every(isKeyRejection);
+            if (isRejected && (await goOnAfterRejection(said[0]!))) {
               discardedUsages.push(...split.answered.map(opts.usageOf));
               continue;
             }
@@ -1474,19 +1486,22 @@ export abstract class BackgroundRunEngine<TRecord> {
           }
           if (isAbortError(err) || signal?.aborted) return;
           if (isWithheld) {
-            ruleChanges++;
+            countHeldBack();
             continue;
           }
+          // No provider said this, so there's nothing in it to wait or to move for.
+          const leftOut = err instanceof FreewayLeftOutError ? err : undefined;
+          const isRateLimited = leftOut === undefined && isRateLimitError(err);
           // A free-tier bucket that rate-limited us through every retry is out of
           // capacity, not merely unlucky: cool it so the pool stops ranking it
           // ready for the next run.
-          if (isRateLimitError(err)) await this.coolFreewayBucket(binding, err);
+          if (isRateLimited) await this.coolFreewayBucket(binding, err);
           // One re-route hop: a free-tier run whose bucket is spent moves to a
           // sibling bucket instead of dying while healthy ones idle. Only for a
           // Freeway-bound batch, only on a rate limit, and only once — a second
           // exhaustion (or nothing eligible to move to) fails the batch exactly
           // as it always has.
-          if (hop === 0 && binding && isRateLimitError(err) && opts.freewayReroute) {
+          if (hop === 0 && binding && isRateLimited && opts.freewayReroute) {
             const next = await this.tryFreewayReroute(
               runId,
               binding,
@@ -1499,12 +1514,14 @@ export abstract class BackgroundRunEngine<TRecord> {
               continue;
             }
           }
-          if (isKeyRejection(err) && (await goOnAfterRejection())) continue;
+          if (!leftOut && isKeyRejection(err) && (await goOnAfterRejection(toErrorMessage(err)))) {
+            continue;
+          }
           // A passing overload (503, "high demand") is the same signal for a
           // free-tier batch: set the busy bucket aside briefly, move to a
           // sibling if one can serve, and otherwise re-send in place after a
           // short, bounded backoff rather than failing on a one-off spike.
-          if (binding && isFreewayPassingFault(err)) {
+          if (binding && !leftOut && isFreewayPassingFault(err)) {
             const outcome = await this.handleFreewayOverload(
               runId,
               binding,
@@ -1536,7 +1553,7 @@ export abstract class BackgroundRunEngine<TRecord> {
           // this bucket, which is exactly such a bucket; this fires when that
           // cool did not take (its ledger write is best-effort) or had already
           // elapsed by the time the retries ran out.
-          if (binding && !paused && isRateLimitError(err) && batchChars !== undefined) {
+          if (binding && !paused && isRateLimited && batchChars !== undefined) {
             const wait = await this.minuteWaitMs(
               binding.bucketKey,
               batchChars,
@@ -1566,15 +1583,16 @@ export abstract class BackgroundRunEngine<TRecord> {
           // toErrorMessage's pattern redaction — a generic-ai custom key is value-only
           // detectable and would slip past the pattern stripper alone.
           const message = sanitizeLogObject({ m: toErrorMessage(err) }).m;
-          const code = classifyFailure(err);
+          const code = leftOut?.code ?? classifyFailure(err);
           for (const item of pending) {
             this.recordFailure(status, opts.failureKey(item), message, code);
           }
           this.logger.warn(`${this.logPrefix}:batch-failed`, {
             runId,
-            moduleId,
+            moduleId: leftOut?.moduleId ?? moduleId,
             error: message,
             code,
+            ...(leftOut?.reason ? { reason: leftOut.reason } : {}),
           });
           // Items an earlier overload attempt already answered keep their results.
           if (settledResults.length === 0) return;
@@ -1720,7 +1738,7 @@ export abstract class BackgroundRunEngine<TRecord> {
       );
       return { verdict, deps };
     } catch (err) {
-      this.warnFreewaySettingsUnavailable(err);
+      warnFreewaySettingsUnavailable({ logger: this.logger, logPrefix: this.logPrefix }, err);
       return { verdict: { kind: 'send' }, deps: binding.deps };
     }
   }
@@ -1735,12 +1753,6 @@ export abstract class BackgroundRunEngine<TRecord> {
   ): Promise<boolean> {
     const { verdict } = await this.lookAtFreewayRule(binding, heldKey);
     return verdict.kind === 'send' || verdict.kind === 'locked';
-  }
-
-  private warnFreewaySettingsUnavailable(err: unknown): void {
-    this.logger.warn(`${this.logPrefix}:freeway-settings-unavailable`, {
-      error: toErrorMessage(err),
-    });
   }
 
   /**
@@ -1765,32 +1777,51 @@ export abstract class BackgroundRunEngine<TRecord> {
   } {
     let { project, global } = run;
     const settingsNow = async (): Promise<{ project: Project; global: GlobalConfig }> => {
-      try {
-        const { moduleConfigs } = await run.loadProject();
-        project = { ...project, moduleConfigs };
-      } catch (err) {
-        this.warnFreewaySettingsUnavailable(err);
-      }
-      try {
-        global = await run.loadGlobal();
-      } catch (err) {
-        this.warnFreewaySettingsUnavailable(err);
-      }
+      const now = await freewaySettingsNow(
+        { moduleConfigs: project.moduleConfigs, global },
+        { project: run.loadProject, global: run.loadGlobal },
+        { logger: this.logger, logPrefix: this.logPrefix },
+      );
+      project = { ...project, moduleConfigs: now.moduleConfigs };
+      global = now.global;
       return { project, global };
     };
+    const depsIn = (inProject: Project): BucketSourceDeps =>
+      freewayBackgroundDeps(run.registry, inProject, global, run.sessionId, run.overrides);
     const freshDeps = async (): Promise<BucketSourceDeps> => {
-      const now = await settingsNow();
-      return freewayBackgroundDeps(
-        run.registry,
-        now.project,
-        now.global,
-        run.sessionId,
-        run.overrides,
-      );
+      await settingsNow();
+      return depsIn(project);
     };
+    // An instance that was deleted since can still be called by its name.
+    const names = new Map<string, string>();
+    const nameOf = (moduleId: string): string => {
+      const listed = run.registry.listModules(run.sessionId, true).find((m) => m.id === moduleId);
+      if (listed) names.set(moduleId, listed.name);
+      return names.get(moduleId) ?? moduleId;
+    };
+    const refusals = new Map<string, string>();
     return {
       settingsNow,
-      bind: ({ bucketKey, moduleId, deps }) => ({ bucketKey, moduleId, deps, freshDeps }),
+      bind: ({ bucketKey, moduleId, deps }) => {
+        nameOf(moduleId);
+        return {
+          bucketKey,
+          moduleId,
+          deps,
+          freshDeps,
+          noteRefusal: (message) => void refusals.set(moduleId, message),
+          leftOutError: (depsNow) =>
+            freewayLeftOutError(
+              { bucketKey, moduleId },
+              {
+                deps: depsNow,
+                workspaceDeps: depsIn({ ...project, moduleConfigs: {} }),
+                nameOf,
+                refusal: refusals.get(moduleId),
+              },
+            ),
+        };
+      },
     };
   }
 

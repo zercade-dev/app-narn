@@ -410,6 +410,29 @@ export async function freewayInstanceNow(
 }
 
 /**
+ * What is wrong with this very instance, whichever one Freeway uses at the
+ * provider. Nothing if it could be used once somebody chooses it.
+ */
+export async function ownLeftOutReason(
+  bucketKey: string,
+  moduleId: string,
+  deps: BucketSourceDeps,
+): Promise<FreewayLeftOutReason | undefined> {
+  const baseModuleId = freewayBucketBaseModuleId(bucketKey);
+  const instanceIdsFor = deps.instanceIdsFor ?? defaultInstanceIdsFor;
+  const [provider] = await loadFreewayPicks(
+    {
+      ...deps,
+      freewayInstanceOverrides: { [baseModuleId]: moduleId },
+      // Without instances the provider itself is what a run goes through.
+      instanceIdsFor: (id) => [...instanceIdsFor(id), id],
+    },
+    baseModuleId,
+  );
+  return provider?.pick.leftOut;
+}
+
+/**
  * How long a look at the instance holds, as long as nothing was sent since. Any
  * longer counts as a wait, and the look is made again before the request.
  */

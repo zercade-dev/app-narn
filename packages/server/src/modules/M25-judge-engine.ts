@@ -68,9 +68,15 @@ import {
   savedTuningForRequest,
 } from './M9/module-selection.js';
 import { FREEWAY_BACKGROUND_RESERVE } from './M32/background-select.js';
-import { recordJudgeOutcomes, type BucketSourceDeps } from './M32/bucket-source.js';
+import {
+  isKeyReplaced,
+  markFreewayCredentialBad,
+  recordJudgeOutcomes,
+  type BucketSourceDeps,
+} from './M32/bucket-source.js';
 import { batchPayloadChars, createReviewBatchSizer, judgeLengthProxy } from './M32/review-batch.js';
 import type { BucketView } from './M32/types.js';
+import { isKeyRejection } from './M9/errors.js';
 import { classifyFailure } from './M9/failure-code.js';
 import {
   BackgroundRunEngine,
@@ -916,6 +922,13 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         ? this.runOnFreeway(projectId, sessionId, project, global).bind(selected)
         : undefined;
     const heldKey = spendAgainst?.deps.keyOf?.(spendAgainst.moduleId);
+    const noteIfRejected = async (failure: unknown): Promise<void> => {
+      if (!spendAgainst || !isKeyRejection(failure)) return;
+      const { moduleId: sender, deps } = spendAgainst;
+      if (!isKeyReplaced(heldKey, deps.keyOf?.(sender))) {
+        await markFreewayCredentialBad(sender, deps);
+      }
+    };
     let isWithheld = false;
     let verdicts;
     // Captured via onSettled so the catch below can see it too: a call that
@@ -959,6 +972,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       // already recorded. Empty usages: a call that threw reported no
       // token/char tallies to fold.
       if (verdicts === undefined) await this.recordFreewayDispatch(spendAgainst, [], calls);
+      await noteIfRejected(err);
       throw err;
     } finally {
       if (runWasVerbose && logs.length > 0) {
@@ -974,6 +988,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     }
     const verdict = verdicts[0];
     if (isWithheld && verdict?.error) throw new JudgeNotPossibleError(NO_FREE_JUDGE);
+    if (verdict?.error) await noteIfRejected(verdict.error);
     if (!verdict || verdict.error || verdict.suggestion === undefined) {
       throw new JudgeNotPossibleError(
         verdict?.error ?? 'judge did not return a suggestion for this item',

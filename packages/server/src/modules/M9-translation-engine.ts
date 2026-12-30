@@ -124,6 +124,7 @@ import {
   removeRunPair,
 } from './M9/run-status-helpers.js';
 import { classifyFailure } from './M9/failure-code.js';
+import { freewaySettingsNow, type FreewaySettings } from './M9/freeway-settings.js';
 import { RunSlowdownTracker } from './M9/provider-slowdown.js';
 import { assertRunCapacity, PROCESS_START_MS, sweepOrphanedRuns } from './M9/run-capacity.js';
 import { PreviewNotPossibleError, StaleTranslationError } from '../types/errors.js';
@@ -4057,24 +4058,16 @@ export class TranslationEngine {
     };
   }
 
-  /**
-   * The project's own module settings as they are now, from the same place a run
-   * reads them at its start. If they can't be read, `before` still counts.
-   */
-  private async projectEntriesNow(
-    projectId: string,
-    before: Record<string, ProjectModuleConfigEntry | undefined>,
-  ): Promise<Record<string, ProjectModuleConfigEntry | undefined>> {
-    try {
-      const project = await this.projectStore.loadProject(projectId);
-      return project.moduleConfigs as Record<string, ProjectModuleConfigEntry | undefined>;
-    } catch (err) {
-      this.logger.warn('translation:freeway-project-settings-unavailable', {
-        projectId,
-        error: toErrorMessage(err),
-      });
-      return before;
-    }
+  /** The switches a Freeway batch goes by as they are now. What can't be read stays as `before`. */
+  private freewaySettingsNow(projectId: string, before: FreewaySettings): Promise<FreewaySettings> {
+    return freewaySettingsNow(
+      before,
+      {
+        project: () => this.projectStore.loadProject(projectId),
+        global: () => this.globalConfigStore.load(),
+      },
+      { logger: this.logger, logPrefix: 'translation' },
+    );
   }
 
   /**
@@ -6025,9 +6018,12 @@ export class TranslationEngine {
       let global = await this.globalConfigStore.load();
       // Freeway goes by the switches of right now, the project's and the workspace's.
       const loadFreewayDeps = async (): Promise<BucketSourceDeps> => {
-        const latest = await this.globalConfigStore.load().catch(() => undefined);
-        projectEntries = await this.projectEntriesNow(projectId, projectEntries);
-        if (latest) global = latest;
+        const now = await this.freewaySettingsNow(projectId, {
+          moduleConfigs: projectEntries as Project['moduleConfigs'],
+          global,
+        });
+        projectEntries = now.moduleConfigs;
+        global = now.global;
         freewayDeps = this.freewayBucketDeps(global, projectEntries, sessionId);
         return freewayDeps;
       };
@@ -6045,8 +6041,7 @@ export class TranslationEngine {
       let bucketKey = freewayBucketKey;
       let freewayLookedAt: number | undefined;
       if (bucketKey !== undefined) {
-        projectEntries = await this.projectEntriesNow(projectId, projectEntries);
-        freewayDeps = this.freewayBucketDeps(global, projectEntries, sessionId);
+        freewayDeps = await loadFreewayDeps();
         const lookingAt = Date.now();
         let revalidated = await this.revalidateFreewayBatch(
           decisions,
@@ -7979,12 +7974,13 @@ export class TranslationEngine {
             escalated,
             admission,
             loadDeps: freeway
-              ? async () =>
-                  this.freewayBucketDeps(
-                    await this.globalConfigStore.load().catch(() => global),
-                    await this.projectEntriesNow(projectId, projectEntries),
-                    sessionId,
-                  )
+              ? async () => {
+                  const now = await this.freewaySettingsNow(projectId, {
+                    moduleConfigs: projectEntries as Project['moduleConfigs'],
+                    global,
+                  });
+                  return this.freewayBucketDeps(now.global, now.moduleConfigs, sessionId);
+                }
               : undefined,
             keyOf: this.freewayKeyReader(sessionId),
             sourceLanguage: project.sourceLanguage,

@@ -1,7 +1,13 @@
 /**
  * Error-classification helpers for the M9 TranslationEngine retry logic.
  */
-import { AUTH_401_MESSAGE_RE, RATE_LIMIT_MESSAGE_RE } from '@zercade-dev/narn-shared';
+import {
+  AUTH_401_MESSAGE_RE,
+  AUTH_STATUS_IN_TEXT_RE,
+  RATE_LIMIT_MESSAGE_RE,
+  providerStatusOf,
+  toAuthError,
+} from '@zercade-dev/narn-shared';
 
 /**
  * Whether an error message signals an auth/authorization failure. Reuses the
@@ -203,7 +209,7 @@ export function isModelUnavailableError(err: unknown): boolean {
  * provider's own "high demand"/"try again later" phrasing — worth one retry,
  * as opposed to a rate limit, an auth failure, or a model that is gone for
  * good. Deliberately disjoint from {@link RATE_LIMIT_MESSAGE_RE},
- * {@link AUTH_MESSAGE_RE}/{@link AUTH_STATUS_TOKEN_RE}, and
+ * {@link AUTH_MESSAGE_RE}/{@link AUTH_STATUS_IN_TEXT_RE}, and
  * {@link MODEL_UNAVAILABLE_RE} (see {@link isTransientProviderError}'s
  * precedence contract and the negative tests pinning it).
  */
@@ -336,32 +342,24 @@ export function isAuthError(err: unknown): boolean {
   return AUTH_MESSAGE_RE.test(msg);
 }
 
-/** Explicit HTTP 401/403 status token — the only auth marker trustworthy on a
- * bare downgraded error STRING. The shared `AuthError` normalizes the status
- * code INTO its message (see `AuthError` ctor), so a genuine auth failure
- * surfaced only as a `.error` string still carries `401`/`403`; a model/content
- * refusal ("content forbidden by safety policy") does not. */
-const AUTH_STATUS_TOKEN_RE = /\b401\b|\b403\b/;
-
 /**
  * STRICT auth classifier that gates whole-run cancellation. Cancelling a
  * run on an auth failure is correct only when the credential is genuinely bad
- * for every job — so we require a STRUCTURED signal (a typed `AuthError`, or an
- * explicit numeric `statusCode` of 401/403 carried on the thrown error), and
- * for the batch path's downgraded per-result `error` STRINGS we accept only an
- * explicit `401`/`403` status token, NOT the broad `forbidden`/`permission
- * denied` vocabulary that {@link isAuthError} matches. This keeps a per-entry
- * content refusal from tearing down an entire run while still cancelling on a
- * real invalid/forbidden credential (whose message is 401/403-normalized).
+ * for every job. An error with the status of the provider's answer is judged
+ * like everywhere else, by {@link toAuthError}: a 403 for a refused text isn't
+ * that, and a 400 only is if it names the API key. A batch path's downgraded
+ * per-result `error` STRING, or an error made of one, has no status of its own.
+ * There a 401/403 only counts where a message shows its status. The shared
+ * `AuthError` always puts it there, and a number inside a text isn't one. The
+ * broad `forbidden`/`permission denied` vocabulary that {@link isAuthError}
+ * matches never counts here. This keeps a per-entry content refusal from tearing
+ * down an entire run while still cancelling on a real invalid/forbidden
+ * credential.
  */
 export function isRunCancellingAuthError(err: unknown): boolean {
-  if (err && typeof err === 'object') {
-    const e = err as { name?: unknown; statusCode?: unknown };
-    if (e.name === 'AuthError') return true;
-    if (e.statusCode === 401 || e.statusCode === 403) return true;
-  }
-  const msg = err instanceof Error ? err.message : String(err);
-  return AUTH_STATUS_TOKEN_RE.test(msg);
+  if ((err as { name?: unknown } | null | undefined)?.name === 'AuthError') return true;
+  if (providerStatusOf(err) !== undefined) return toAuthError(err) !== undefined;
+  return AUTH_STATUS_IN_TEXT_RE.test(err instanceof Error ? err.message : String(err));
 }
 
 /**

@@ -88,7 +88,9 @@
       "modelUnavailable": "{{module}} 上无法使用该模型。",
       "parse": "{{module}} 返回了无法读取的回复。",
       "emptyReply": "{{module}} 返回了空回复。",
-      "provider": "{{module}} 报告了错误。"
+      "provider": "{{module}} 报告了错误。",
+      "noProvider": "NARN Freeway 没有可用的服务商。",
+      "offInProject": "{{module}} 模块在此项目中已停用。"
     }
   },
   "lqa": {

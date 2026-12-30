@@ -88,7 +88,9 @@
       "modelUnavailable": "model tidak tersedia di {{module}}.",
       "parse": "{{module}} mengirim balasan yang tidak bisa dibaca.",
       "emptyReply": "{{module}} mengirim balasan kosong.",
-      "provider": "{{module}} melaporkan kesalahan."
+      "provider": "{{module}} melaporkan kesalahan.",
+      "noProvider": "NARN Freeway tidak punya penyedia yang bisa dipakai.",
+      "offInProject": "modul {{module}} sedang nonaktif dalam proyek ini."
     }
   },
   "lqa": {

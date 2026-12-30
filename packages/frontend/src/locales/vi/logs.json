@@ -88,7 +88,9 @@
       "modelUnavailable": "mô hình không khả dụng trên {{module}}.",
       "parse": "{{module}} gửi về phản hồi không đọc được.",
       "emptyReply": "{{module}} gửi về phản hồi trống.",
-      "provider": "{{module}} báo lỗi."
+      "provider": "{{module}} báo lỗi.",
+      "noProvider": "NARN Freeway không có nhà cung cấp nào dùng được.",
+      "offInProject": "mô-đun {{module}} đang tắt trong dự án này."
     }
   },
   "lqa": {

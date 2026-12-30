@@ -6,6 +6,7 @@ export {
   cancelledResult,
   resolveBatchSize,
   toAuthError,
+  providerStatusOf,
   toRateLimitError,
   unwrapRetryError,
   parseRetryDelayFromMessage,

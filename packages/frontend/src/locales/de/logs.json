@@ -107,7 +107,9 @@
       "modelUnavailable": "das Modell ist bei {{module}} nicht verfügbar.",
       "parse": "{{module}} hat eine Antwort gesendet, die sich nicht lesen ließ.",
       "emptyReply": "{{module}} hat eine leere Antwort gesendet.",
-      "provider": "{{module}} hat einen Fehler gemeldet."
+      "provider": "{{module}} hat einen Fehler gemeldet.",
+      "noProvider": "NARN Freeway hat keinen Anbieter, den es nutzen kann.",
+      "offInProject": "das Modul {{module}} ist in diesem Projekt deaktiviert."
     }
   },
   "lqa": {

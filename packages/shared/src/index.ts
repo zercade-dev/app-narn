@@ -177,6 +177,7 @@ export {
   VaultLockedError,
   RateLimitError,
   AuthError,
+  AUTH_STATUS_IN_TEXT_RE,
 } from './types/errors.js';
 export type {
   LQAResult,
@@ -396,6 +397,7 @@ export {
   cancelledResult,
   resolveBatchSize,
   toAuthError,
+  providerStatusOf,
   toRateLimitError,
   rethrowIfAuthOrRateLimit,
   throwIfAllChunksFailed,

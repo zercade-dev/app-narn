@@ -67,7 +67,7 @@ export const RAW_ONLY_KEYS: ReadonlySet<string> = new Set<string>([
   'translation:freeway-escalation-minute-starved',
   'translation:freeway-escalation-skipped-incapable',
   'translation:freeway-ledger-write-failed',
-  'translation:freeway-project-settings-unavailable',
+  'translation:freeway-settings-unavailable',
   'translation:freeway-resolved',
   'translation:freeway-stats-write-failed',
   'translation:quota-park-adopt-failed',
