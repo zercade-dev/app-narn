@@ -127,7 +127,7 @@ export function hasSharedPool(provider: FreeTierProvider): boolean {
 
 /** What kind of key `value` is: told by the key itself where it can be, else by the user's mark. */
 export function tierOfKey(
-  provider: FreeTierProvider | undefined,
+  provider: Pick<FreeTierProvider, 'freeKeySuffix'> | undefined,
   value: string,
   info: KeyInfo | undefined,
 ): KeyTier | undefined {
@@ -137,6 +137,9 @@ export function tierOfKey(
 }
 
 /** Whether NARN Freeway may spend a key of this kind. A key without a mark may be used. */
-export function freewayMayUse(provider: FreeTierProvider, tier: KeyTier | undefined): boolean {
+export function freewayMayUse(
+  provider: Pick<FreeTierProvider, 'freeWithAnyKey'>,
+  tier: KeyTier | undefined,
+): boolean {
   return tier !== 'billed' || provider.freeWithAnyKey === true;
 }

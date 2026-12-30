@@ -165,6 +165,12 @@ export function providerKeyFor(moduleId: string): string | undefined {
   return PROVIDER_KEYS[moduleId.split(':')[0]];
 }
 
+/** The offered provider that reads `vaultKey`, also for the key of an instance (`OPENAI_API_KEY__WORK`). */
+export function providerOfKey(vaultKey: string): string | undefined {
+  const [baseKey] = vaultKey.split('__');
+  return Object.keys(PROVIDER_KEYS).find((base) => PROVIDER_KEYS[base] === baseKey);
+}
+
 interface GlobalConfigDoc {
   moduleConfigs?: Record<string, { enabled?: boolean | null; config?: Record<string, unknown> }>;
 }

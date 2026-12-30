@@ -114,10 +114,6 @@ export function VaultUnlockDialog({
   const [name, setName] = useState('');
   const [countdownSecs, setCountdownSecs] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  // Guards the background-refresh error-clear (see effect below) so a late
-  // refresh() rejection can never wipe out a real "Invalid password" error
-  // set by an unlock attempt that has already happened.
-  const attemptedRef = useRef(false);
 
   // Seed countdown from lockoutMs during render when it changes
   const [prevLockoutMs, setPrevLockoutMs] = useState<number | null | undefined>(undefined);
@@ -153,31 +149,20 @@ export function VaultUnlockDialog({
   useEffect(() => {
     if (open) {
       clearError();
-      // Background status refresh, not a real unlock attempt: `refresh()`
-      // funnels a failure into the same store `error` field an unlock
-      // attempt uses (see VaultUnlockErrorMessage), which would otherwise
-      // render as "Invalid password" before the user has typed anything. On
-      // failure, clear it right back out so only a REAL unlock attempt
-      // (handleSubmit's own catch) can populate the error UI; this also
-      // ensures the rejection is handled rather than left unhandled. Guard
-      // with attemptedRef: if the user has already submitted an unlock
-      // attempt (real error may now be in the store), a late refresh()
-      // rejection must NOT clear it out from under them.
-      refresh().catch(() => {
-        if (!attemptedRef.current) clearError();
-      });
+      // The form can be used before the answer is there, and without one. If the
+      // server doesn't answer at all, unlocking says so.
+      refresh({ background: true }).catch(() => {});
     }
   }, [open, clearError, refresh]);
 
-  // Re-focus the password input after each loading cycle (refresh or failed
-  // unlock). When loading becomes true the input is disabled, which removes
-  // browser focus; re-acquiring focus when loading ends restores the expected UX.
+  // Re-focus the password input after a failed unlock. While loading is true the
+  // input is disabled, which removes browser focus; re-acquiring focus when loading
+  // ends restores the expected UX.
   useRefocusOnLoadingDone(inputRef, loading, open);
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!password.trim()) return;
-    attemptedRef.current = true;
     try {
       // `name` is only meaningful when creating a new vault; the store/route
       // ignore it once a vault already exists.

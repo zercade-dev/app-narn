@@ -58,7 +58,8 @@
       "title": "Añade una clave para empezar a traducir",
       "why": "Puedes cambiar de proveedor más adelante en la pestaña Configuración del proyecto.",
       "choiceWhat": "Elige un proveedor y añade su clave. Para una prueba rápida, escoge uno con plan gratuito.",
-      "pasteWhat": "Pega la clave aquí, escribe abajo la contraseña de tu bóveda y guarda."
+      "pasteWhat": "Pega la clave aquí, elige Plan gratuito o De pago, escribe abajo la contraseña de tu bóveda y guarda.",
+      "pasteOnlyWhat": "Pega la clave aquí, escribe abajo la contraseña de tu bóveda y guarda."
     },
     "providerList": {
       "title": "Elegir un proveedor",

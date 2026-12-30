@@ -58,7 +58,8 @@
       "title": "Adicione uma chave para começar a traduzir",
       "why": "Você pode trocar de provedor depois, na aba Configuração do projeto.",
       "choiceWhat": "Escolha um provedor e adicione a chave dele. Para um teste rápido, escolha um com plano gratuito.",
-      "pasteWhat": "Cole a chave aqui, digite a senha do seu cofre abaixo e salve."
+      "pasteWhat": "Cole a chave aqui, escolha Plano gratuito ou Paga, digite a senha do seu cofre abaixo e salve.",
+      "pasteOnlyWhat": "Cole a chave aqui, digite a senha do seu cofre abaixo e salve."
     },
     "providerList": {
       "title": "Escolher um provedor",
