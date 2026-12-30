@@ -295,6 +295,7 @@ export const reviewTranslations = defineProjectTool({
   effect: 'write',
   heavy: true,
   needs: 'by-language',
+  onWeb: true,
   input: {
     language: z.string().max(20),
     approve: idsInput('Ids'),

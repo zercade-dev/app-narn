@@ -19,12 +19,11 @@ import { projectIdParam } from '../middleware/path-params.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { reviewOrderService } from '../modules/review-order.js';
 import { requireTenant } from '../storage/pg/tenant-context.js';
+import { readableProject } from '../utils/readable-project.js';
 import {
   PROJECT_ICONS,
   BATCH_GROUPING_DIMENSIONS,
   REASONING_EFFORTS,
-  type Project,
-  type ProjectRole,
 } from '@zercade-dev/narn-shared';
 
 export const projectsRouter: Router = Router();
@@ -131,30 +130,6 @@ const languagesSchema = z.object({
   activeLanguages: z.array(z.string()),
   sourceLanguage: z.string().optional(),
 });
-
-/**
- * A project as somebody with this role may read it, without any credential an
- * old row can still hold. The runs of collaborators use their own providers and
- * rules, so the owner's prompts and model settings are left out for them. Which
- * modules are off stays, because the app shows those as switched off.
- */
-function readableProject(project: Project, role: ProjectRole): Project {
-  if (role === 'owner') return redactModuleConfigSecrets(project);
-  const moduleConfigs = Object.fromEntries(
-    // A project restored from an old backup can lack them.
-    Object.entries(project.moduleConfigs ?? {}).map(([id, entry]) => [
-      id,
-      { ...entry, config: {} },
-    ]),
-  );
-  return {
-    ...project,
-    routingRules: [],
-    routingRuleGroups: undefined,
-    activeRoutingRuleGroupId: undefined,
-    moduleConfigs,
-  };
-}
 
 // GET /api/projects
 projectsRouter.get(
