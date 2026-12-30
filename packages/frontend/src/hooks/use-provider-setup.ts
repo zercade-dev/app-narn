@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import type { KeyInfoMap } from '@zercade-dev/narn-shared';
 import { toast } from '@/lib/toast';
 import { applyProviderTo, targetOfKey } from '../lib/provider-choice.js';
 import {
   enableProvider,
   FREE_KEY_PROVIDERS,
+  isBilledKey,
   markProviderChecked,
   providerCheckedThisLoad,
   providerInstanceId,
@@ -26,6 +28,10 @@ export function resetProviderNotices(): void {
   waitingNoticeShown.clear();
   resetProviderChecks();
 }
+
+/** The keys that NARN Freeway can use, with their providers. A billed one is no use to it. */
+const freeKeysIn = (keys: readonly string[], keyInfo: KeyInfoMap) =>
+  FREE_KEY_PROVIDERS.filter((p) => keys.includes(p.key) && !isBilledKey(p.key, keyInfo));
 
 /**
  * The setup done on the person's behalf wherever the Global Config and Routing
@@ -54,10 +60,12 @@ export function resetProviderNotices(): void {
 /**
  * The base modules to enable for the keys in the vault: the chosen provider's
  * once its key is saved (else every free provider with a key), plus pending
- * choices whose key has arrived.
+ * choices whose key has arrived. A billed key is never enabled unless its owner
+ * chose the provider: other runs could then spend money with it.
  */
 export function providersWithKeys(
   keys: readonly string[],
+  keyInfo: KeyInfoMap,
   simpleProvider: string | null,
   pendingProviders: Readonly<Record<string, string>>,
 ): string[] {
@@ -69,7 +77,7 @@ export function providersWithKeys(
   const bases = [
     ...(simpleProvider && ownKeySaved
       ? [simpleProvider]
-      : FREE_KEY_PROVIDERS.filter((p) => keys.includes(p.key)).map((p) => p.base)),
+      : freeKeysIn(keys, keyInfo).map((p) => p.base)),
     ...Object.values(pendingProviders).filter(withKey),
   ].map((id) => id.split(':')[0]);
   return [...new Set(bases)];
@@ -80,6 +88,7 @@ export function providersWithKeys(
  * switched it off themselves it stays off, and they are told once.
  */
 async function enableOne(base: string, t: TFunction<'guide-tour'>): Promise<void> {
+  const instance = providerInstanceId(base);
   try {
     const id = await enableProvider(base);
     const guide = useGuideStore.getState();
@@ -87,11 +96,12 @@ async function enableOne(base: string, t: TFunction<'guide-tour'>): Promise<void
       guide.markProviderEnabled(id);
       return;
     }
-    const instance = providerInstanceId(base);
+    guide.markStayedOff(instance);
     if (guide.switchedOffNoticed.includes(instance)) return;
     guide.markSwitchedOffNoticed(instance);
     toast.warning(t('providerChoice.switchedOff', { provider: providerName(base) }));
   } catch (err) {
+    useGuideStore.getState().markStayedOff(instance);
     toast.error(
       t('providerChoice.failed', { provider: providerName(base), message: getErrorMessage(err) }),
     );
@@ -104,11 +114,13 @@ async function enableOne(base: string, t: TFunction<'guide-tour'>): Promise<void
  * for a retry after a run found nothing able to translate. Resolves when done.
  */
 export async function enableProvidersWithKeys(t: TFunction<'guide-tour'>): Promise<void> {
-  const { keys, unlocked } = useVaultStore.getState();
+  const { keys, keyInfo, unlocked } = useVaultStore.getState();
   if (!unlocked) return;
   const { simpleProvider, pendingProviders } = useGuideStore.getState();
   await Promise.allSettled(
-    providersWithKeys(keys, simpleProvider, pendingProviders).map((base) => enableOne(base, t)),
+    providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders).map((base) =>
+      enableOne(base, t),
+    ),
   );
 }
 
@@ -116,6 +128,7 @@ export function useProviderSetup(enabled: boolean): void {
   const { t } = useTranslation('guide-tour');
   const unlocked = useVaultStore((s) => s.unlocked);
   const keys = useVaultStore((s) => s.keys);
+  const keyInfo = useVaultStore((s) => s.keyInfo);
   const simpleProvider = useGuideStore((s) => s.simpleProvider);
   const enabledProviders = useGuideStore((s) => s.enabledProviders);
   const pendingProviders = useGuideStore((s) => s.pendingProviders);
@@ -129,7 +142,7 @@ export function useProviderSetup(enabled: boolean): void {
   const freeKeysSeen = useRef<string[] | null>(null);
   useEffect(() => {
     if (!ready) return;
-    const free = FREE_KEY_PROVIDERS.map((p) => p.key as string).filter((k) => keys.includes(k));
+    const free: string[] = freeKeysIn(keys, keyInfo).map((p) => p.key);
     const before = freeKeysSeen.current;
     freeKeysSeen.current = free;
     if (simpleProvider === null || ownKeySaved) return;
@@ -138,14 +151,15 @@ export function useProviderSetup(enabled: boolean): void {
     if (!freeKeyArrived || waitingNoticeShown.has(simpleProvider)) return;
     waitingNoticeShown.add(simpleProvider);
     toast.warning(t('providerChoice.waitingForKey', { provider: providerName(simpleProvider) }));
-  }, [ready, keys, simpleProvider, ownKeySaved, t]);
+  }, [ready, keys, keyInfo, simpleProvider, ownKeySaved, t]);
 
   // Every provider with a usable key, enabled or not: the server's config is
   // the truth (it can be reset or restored), so each is checked once per page
   // load. `enableProvider` leaves one the person switched off alone.
   const toEnable = useMemo(
-    () => (ready ? providersWithKeys(keys, simpleProvider, pendingProviders).join(',') : ''),
-    [ready, keys, simpleProvider, pendingProviders],
+    () =>
+      ready ? providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders).join(',') : '',
+    [ready, keys, keyInfo, simpleProvider, pendingProviders],
   );
 
   // One attempt per provider per page load, so a failure cannot loop.

@@ -21,11 +21,15 @@ import type { ModuleRegistry } from '../M6-module-registry.js';
 import { resolveEffectiveModuleConfig } from '../M19-global-config-store.js';
 import { selectBackgroundBucket } from '../M32/background-select.js';
 import {
+  freewayKeyReader,
   freewayModuleOverrides,
+  freewayModuleStatusOf,
   loadBucketViews,
   type BucketSourceDeps,
 } from '../M32/bucket-source.js';
-import type { BucketView, DifficultyBand } from '../M32/types.js';
+import { offInProjectMessage } from '../M32/left-out.js';
+import { badCredentialModule, offInProjectModule } from '../M32/resolve.js';
+import type { BucketView, DifficultyBand, FreewayModuleStatus } from '../M32/types.js';
 
 /** Cheapest-first ordering used to rank enabled modules when none is requested. */
 export const COST_TIER_ORDER: Record<CostTier, number> = { free: 0, low: 1, medium: 2, high: 3 };
@@ -209,21 +213,44 @@ function backgroundModuleStatus(
   project: Project,
   global: GlobalConfig,
   sessionId: string | undefined,
-): (moduleId: string) => { credentialed: boolean; enabled: boolean } | undefined {
+): (moduleId: string) => FreewayModuleStatus | undefined {
   const projectEntries = project.moduleConfigs as Record<
     string,
     ProjectModuleConfigEntry | undefined
   >;
   // One registry sweep for the whole resolution rather than one per candidate.
-  const metadata = new Map(registry.listModules(sessionId).map((m) => [m.id, m]));
+  const metadata = new Map(registry.listModules(sessionId, true).map((m) => [m.id, m]));
   return (moduleId: string) => {
     const meta = metadata.get(moduleId);
     if (!meta) return undefined;
     const effective = resolveEffectiveModuleConfig(moduleId, global, projectEntries[moduleId]);
-    return {
-      credentialed: meta.credentialStatus === 'ok',
-      enabled: effective.enabled && effective.active !== false,
-    };
+    return freewayModuleStatusOf(meta, effective.enabled && effective.active !== false);
+  };
+}
+
+/**
+ * What Freeway goes by in a background run: the keys of the session, their marks
+ * and the switches in `project` and `global`. The keys are looked up here, so a
+ * run that wants to know how things are now builds this again.
+ */
+export function freewayBackgroundDeps(
+  registry: Pick<ModuleRegistry, 'listModules'>,
+  project: Project,
+  global: GlobalConfig,
+  sessionId: string | undefined,
+  overrides: BucketSourceDeps = {},
+): BucketSourceDeps {
+  return {
+    ...overrides,
+    moduleStatus:
+      overrides.moduleStatus ?? backgroundModuleStatus(registry, project, global, sessionId),
+    keyOf:
+      overrides.keyOf ??
+      freewayKeyReader(
+        (moduleId) =>
+          registry.listModules(sessionId, true).find((m) => m.id === moduleId)?.vaultKey,
+        sessionId,
+      ),
   };
 }
 
@@ -251,13 +278,9 @@ export async function selectFreewayBackgroundModule(
   options: SelectFreewayBackgroundOptions,
 ): Promise<FreewayBackgroundSelection> {
   const now = options.now ?? Date.now();
-  const overrides = options.deps ?? {};
-  const deps: BucketSourceDeps = {
-    ...overrides,
-    moduleStatus:
-      overrides.moduleStatus ?? backgroundModuleStatus(registry, project, global, sessionId),
-  };
-  const remaining = await loadBucketViews(now, deps);
+  const deps = freewayBackgroundDeps(registry, project, global, sessionId, options.deps);
+  const buckets = await loadBucketViews(now, deps);
+  const remaining = [...buckets];
   const selectOpts = {
     ...(options.band !== undefined ? { band: options.band } : {}),
     ...(options.reserveRequests !== undefined ? { reserveRequests: options.reserveRequests } : {}),
@@ -270,27 +293,58 @@ export async function selectFreewayBackgroundModule(
       });
     },
   };
+  // The bucket's module as this run would use it. Throws if it can't do the work.
+  const build = (bucket: BucketView, inProject: Project) =>
+    selectCapableModule(registry, inProject, global, sessionId, {
+      ...options,
+      // Dispatch through the resolved instance, not the bare base — see
+      // BucketView.dispatchModuleId.
+      requestedId: bucket.dispatchModuleId ?? bucket.moduleId,
+      // The bucket's model is the quota being spent, so it wins over any
+      // per-run model override (which named a different provider's model).
+      requestedModel: bucket.modelId,
+      // Same Freeway-managed dispatch settings the translate path applies:
+      // a per-model upstream fact outranks the workspace's own config.
+      configOverrides: {
+        ...options.configOverrides,
+        ...freewayModuleOverrides(bucket.moduleId, bucket.modelId),
+      },
+    });
+  /** The name of the instance that only its switch in the project keeps away. */
+  const offInProject = async (): Promise<string | undefined> => {
+    const capable = (views: readonly BucketView[], inProject: Project): BucketView[] =>
+      views.filter((bucket) => {
+        try {
+          build(bucket, inProject);
+          return true;
+        } catch {
+          return false;
+        }
+      });
+    // As for translations: the panel names a rejected key, and that is what to fix then.
+    if (badCredentialModule(capable(buckets, project), []) !== undefined) return undefined;
+    const inWorkspace = { ...project, moduleConfigs: {} };
+    const workspace = capable(
+      await loadBucketViews(
+        now,
+        freewayBackgroundDeps(registry, inWorkspace, global, sessionId, options.deps),
+      ),
+      inWorkspace,
+    );
+    // Languages only decide which bucket is better, so without a better one any will do.
+    const moduleId =
+      offInProjectModule(buckets, workspace, options.languages ?? []) ??
+      offInProjectModule(buckets, workspace, []);
+    if (moduleId === undefined) return undefined;
+    return registry.listModules(sessionId, true).find((m) => m.id === moduleId)?.name ?? moduleId;
+  };
   while (remaining.length > 0) {
     const selection = selectBackgroundBucket(remaining, now, selectOpts);
     if (!selection) break;
     const { bucket } = selection;
     remaining.splice(remaining.indexOf(bucket), 1);
     try {
-      const built = selectCapableModule(registry, project, global, sessionId, {
-        ...options,
-        // Dispatch through the resolved instance, not the bare base — see
-        // BucketView.dispatchModuleId.
-        requestedId: bucket.dispatchModuleId ?? bucket.moduleId,
-        // The bucket's model is the quota being spent, so it wins over any
-        // per-run model override (which named a different provider's model).
-        requestedModel: bucket.modelId,
-        // Same Freeway-managed dispatch settings the translate path applies:
-        // a per-model upstream fact outranks the workspace's own config.
-        configOverrides: {
-          ...options.configOverrides,
-          ...freewayModuleOverrides(bucket.moduleId, bucket.modelId),
-        },
-      });
+      const built = build(bucket, project);
       return { ...built, modelId: bucket.modelId, bucketKey: bucket.bucketKey, bucket, deps };
     } catch (err) {
       // This bucket's module can't be built or can't do this work — try the
@@ -305,5 +359,10 @@ export async function selectFreewayBackgroundModule(
       continue;
     }
   }
-  throw options.notPossible(options.noneAvailableMessage);
+
+  // Only words the failure better, so nothing that goes wrong here may replace it.
+  const off = await offInProject().catch(() => undefined);
+  throw options.notPossible(
+    off === undefined ? options.noneAvailableMessage : offInProjectMessage(off),
+  );
 }

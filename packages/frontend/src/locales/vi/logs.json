@@ -26,8 +26,10 @@
     "retry": "Đang thử lại một bản dịch thất bại.",
     "failedNoRoute": "Không dịch được {{count}} mục sang {{language}} — không có quy tắc điều phối nào khớp.",
     "failedNoRoute_other": "Không dịch được {{count}} mục sang {{language}} — không có quy tắc điều phối nào khớp.",
-    "failedNoProvider": "Không dịch được {{count}} mục sang {{language}} — không có nhà cung cấp nào được bật cho NARN Freeway.",
-    "failedNoProvider_other": "Không dịch được {{count}} mục sang {{language}} — không có nhà cung cấp nào được bật cho NARN Freeway.",
+    "failedNoProvider": "Không dịch được {{count}} mục sang {{language}} — NARN Freeway không có nhà cung cấp nào dùng được.",
+    "failedNoProvider_other": "Không dịch được {{count}} mục sang {{language}} — NARN Freeway không có nhà cung cấp nào dùng được.",
+    "failedOffInProject": "Không dịch được {{count}} mục sang {{language}} — mô-đun {{module}} đang tắt trong dự án này.",
+    "failedOffInProject_other": "Không dịch được {{count}} mục sang {{language}} — mô-đun {{module}} đang tắt trong dự án này.",
     "failedModuleDisabled": "Không dịch được {{count}} mục sang {{language}} — mô-đun {{module}} đang tắt.",
     "failedModuleDisabled_other": "Không dịch được {{count}} mục sang {{language}} — mô-đun {{module}} đang tắt.",
     "failedModuleNotFound": "Không dịch được {{count}} mục sang {{language}} — mô-đun {{module}} chưa được cài.",
@@ -66,7 +68,7 @@
     "quotaRedispatched": "Đang tiếp tục các bản dịch đã chờ hạn mức mô hình miễn phí.",
     "quotaParkAdopted": "Đã tiếp nhận các lần chạy dịch đang tạm dừng để chờ hạn mức.",
     "freewayRerouted": "Mô hình miễn phí {{from}} hiện không dùng được — đang thử {{to}} thay thế.",
-    "freewayInstanceSwapped": "Không dùng được {{fromModule}} — đang thử cùng mô hình qua {{toModule}}.",
+    "freewayInstanceSwapped": "Đang thử cùng mô hình qua {{toModule}} thay cho {{fromModule}}.",
     "freewayDeferred": "Một số bản dịch đang chờ {{model}} — sẽ được thử lại vào khoảng {{time}}.",
     "freewayDegraded": "Không có mô hình miễn phí nào đủ mạnh như thường lệ — đang thử một mô hình nhẹ hơn cho lô này.",
     "freewayEscalated": "Một bản dịch sang {{language}} không qua được kiểm tra chất lượng — đang thử {{to}} thay thế.",
@@ -86,7 +88,9 @@
       "modelUnavailable": "mô hình không khả dụng trên {{module}}.",
       "parse": "{{module}} gửi về phản hồi không đọc được.",
       "emptyReply": "{{module}} gửi về phản hồi trống.",
-      "provider": "{{module}} báo lỗi."
+      "provider": "{{module}} báo lỗi.",
+      "noProvider": "NARN Freeway không có nhà cung cấp nào dùng được.",
+      "offInProject": "mô-đun {{module}} đang tắt trong dự án này."
     }
   },
   "lqa": {

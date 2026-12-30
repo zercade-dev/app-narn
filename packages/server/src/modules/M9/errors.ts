@@ -1,7 +1,14 @@
 /**
  * Error-classification helpers for the M9 TranslationEngine retry logic.
  */
-import { AUTH_401_MESSAGE_RE, RATE_LIMIT_MESSAGE_RE } from '@zercade-dev/narn-shared';
+import {
+  AUTH_401_MESSAGE_RE,
+  AUTH_STATUS_IN_TEXT_RE,
+  RATE_LIMIT_MESSAGE_RE,
+  providerStatusOf,
+  quotesAnswer,
+  toAuthError,
+} from '@zercade-dev/narn-shared';
 
 /**
  * Whether an error message signals an auth/authorization failure. Reuses the
@@ -130,7 +137,7 @@ const DAY_PROSE_RE = /\bper[-_\s]?day\b|\bdaily\b/i;
  * "retry in Ns"), but a stated `limit: N` matching the bucket's rpm
  * reclassifies it as minute-scale first.
  */
-const GENERIC_QUOTA_RE = /exceeded\s+your[\s\w]*\s+quota|check your plan and billing/i;
+const GENERIC_QUOTA_RE = /exceeded\s+your[\s\w]{0,60}\squota|check your plan and billing/i;
 
 /** The violated limit's stated value ("limit: 5"), when the provider names it. */
 const STATED_LIMIT_RE = /\blimit:?\s*(\d+)\b/i;
@@ -203,7 +210,7 @@ export function isModelUnavailableError(err: unknown): boolean {
  * provider's own "high demand"/"try again later" phrasing — worth one retry,
  * as opposed to a rate limit, an auth failure, or a model that is gone for
  * good. Deliberately disjoint from {@link RATE_LIMIT_MESSAGE_RE},
- * {@link AUTH_MESSAGE_RE}/{@link AUTH_STATUS_TOKEN_RE}, and
+ * {@link AUTH_MESSAGE_RE}/{@link AUTH_STATUS_IN_TEXT_RE}, and
  * {@link MODEL_UNAVAILABLE_RE} (see {@link isTransientProviderError}'s
  * precedence contract and the negative tests pinning it).
  */
@@ -319,12 +326,12 @@ export function isRateLimitError(err: unknown): boolean {
  * back to the broad message text, since several modules surface auth failures
  * only as a downgraded `error` string.
  *
- * This is the LENIENT, message-level classifier — suitable for per-entry
- * labelling/diagnostics. It deliberately does NOT drive run cancellation: the
- * free-text `forbidden`/`permission denied` vocabulary also matches benign
- * model/content refusals ("content forbidden by safety policy"), which must fail
- * a single entry, not the whole run. Use {@link isRunCancellingAuthError} for
- * the whole-run cancel decision.
+ * This is the LENIENT, message-level classifier, for whoever only wants to rule
+ * an auth failure out. It deliberately drives neither run cancellation nor the
+ * `auth` failure code: the free-text `forbidden`/`permission denied` vocabulary
+ * also matches benign model/content refusals ("content forbidden by safety
+ * policy"), which must fail a single entry, not the whole run, and say nothing
+ * about the key. Use {@link isRunCancellingAuthError} for those two.
  */
 export function isAuthError(err: unknown): boolean {
   if (err && typeof err === 'object') {
@@ -336,32 +343,34 @@ export function isAuthError(err: unknown): boolean {
   return AUTH_MESSAGE_RE.test(msg);
 }
 
-/** Explicit HTTP 401/403 status token — the only auth marker trustworthy on a
- * bare downgraded error STRING. The shared `AuthError` normalizes the status
- * code INTO its message (see `AuthError` ctor), so a genuine auth failure
- * surfaced only as a `.error` string still carries `401`/`403`; a model/content
- * refusal ("content forbidden by safety policy") does not. */
-const AUTH_STATUS_TOKEN_RE = /\b401\b|\b403\b/;
-
 /**
- * STRICT auth classifier that gates whole-run cancellation. Cancelling a
- * run on an auth failure is correct only when the credential is genuinely bad
- * for every job — so we require a STRUCTURED signal (a typed `AuthError`, or an
- * explicit numeric `statusCode` of 401/403 carried on the thrown error), and
- * for the batch path's downgraded per-result `error` STRINGS we accept only an
- * explicit `401`/`403` status token, NOT the broad `forbidden`/`permission
- * denied` vocabulary that {@link isAuthError} matches. This keeps a per-entry
- * content refusal from tearing down an entire run while still cancelling on a
- * real invalid/forbidden credential (whose message is 401/403-normalized).
+ * STRICT auth classifier that gates whole-run cancellation and names a failure
+ * `auth`. Cancelling a run on an auth failure is correct only when the credential
+ * is genuinely bad for every job. An error with the status of the provider's answer is judged
+ * like everywhere else, by {@link toAuthError}: a 403 for a refused text isn't
+ * that, and a 400 only is if it names the API key. A batch path's downgraded
+ * per-result `error` STRING, or an error made of one, has no status of its own.
+ * There a 401/403 only counts where a message shows its status. The shared
+ * `AuthError` always puts it there, and a number inside a text isn't one. An
+ * error that quotes an answer of the model says nothing about the key. The
+ * broad `forbidden`/`permission denied` vocabulary that {@link isAuthError}
+ * matches never counts here. This keeps a per-entry content refusal from tearing
+ * down an entire run while still cancelling on a real invalid/forbidden
+ * credential.
  */
 export function isRunCancellingAuthError(err: unknown): boolean {
-  if (err && typeof err === 'object') {
-    const e = err as { name?: unknown; statusCode?: unknown };
-    if (e.name === 'AuthError') return true;
-    if (e.statusCode === 401 || e.statusCode === 403) return true;
-  }
-  const msg = err instanceof Error ? err.message : String(err);
-  return AUTH_STATUS_TOKEN_RE.test(msg);
+  if ((err as { name?: unknown } | null | undefined)?.name === 'AuthError') return true;
+  if (providerStatusOf(err) !== undefined) return toAuthError(err) !== undefined;
+  if (quotesAnswer(err)) return false;
+  return AUTH_STATUS_IN_TEXT_RE.test(err instanceof Error ? err.message : String(err));
+}
+
+/**
+ * Whether the provider refused the key itself, which Freeway then notes. A locked
+ * vault, a missing key or a refused text isn't that.
+ */
+export function isKeyRejection(err: unknown): boolean {
+  return !isRateLimitError(err) && isRunCancellingAuthError(err);
 }
 
 /**

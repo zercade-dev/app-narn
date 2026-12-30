@@ -26,8 +26,10 @@
     "retry": "กำลังลองแปลรายการที่ล้มเหลวใหม่",
     "failedNoRoute": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — ไม่มีกฎการจ่ายงานที่ตรงกัน",
     "failedNoRoute_other": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — ไม่มีกฎการจ่ายงานที่ตรงกัน",
-    "failedNoProvider": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — ไม่มีผู้ให้บริการที่เปิดใช้งานสำหรับ NARN Freeway",
-    "failedNoProvider_other": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — ไม่มีผู้ให้บริการที่เปิดใช้งานสำหรับ NARN Freeway",
+    "failedNoProvider": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — NARN Freeway ไม่มีผู้ให้บริการที่ใช้ได้",
+    "failedNoProvider_other": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — NARN Freeway ไม่มีผู้ให้บริการที่ใช้ได้",
+    "failedOffInProject": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — โมดูล {{module}} ถูกปิดใช้งานในโปรเจกต์นี้",
+    "failedOffInProject_other": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — โมดูล {{module}} ถูกปิดใช้งานในโปรเจกต์นี้",
     "failedModuleDisabled": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — โมดูล {{module}} ถูกปิดใช้งาน",
     "failedModuleDisabled_other": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — โมดูล {{module}} ถูกปิดใช้งาน",
     "failedModuleNotFound": "แปล {{count}} รายการเป็น {{language}} ไม่ได้ — ไม่ได้ติดตั้งโมดูล {{module}}",
@@ -66,7 +68,7 @@
     "quotaRedispatched": "กำลังทำต่อคำแปลที่รอโควตาโมเดลฟรี",
     "quotaParkAdopted": "รับช่วงรอบการแปลที่หยุดชั่วคราวและกำลังรอโควตาแล้ว",
     "freewayRerouted": "ตอนนี้ใช้โมเดลฟรี {{from}} ไม่ได้ — กำลังลอง {{to}} แทน",
-    "freewayInstanceSwapped": "ใช้ {{fromModule}} ไม่ได้ — กำลังลองโมเดลเดิมผ่าน {{toModule}}",
+    "freewayInstanceSwapped": "กำลังลองโมเดลเดิมผ่าน {{toModule}} แทน {{fromModule}}",
     "freewayDeferred": "คำแปลบางส่วนกำลังรอ {{model}} — จะลองอีกครั้งประมาณ {{time}}",
     "freewayDegraded": "ไม่มีโมเดลฟรีระดับความสามารถปกติให้ใช้ — กำลังลองโมเดลที่เบากว่าสำหรับแบตช์นี้",
     "freewayEscalated": "คำแปลเป็น {{language}} ไม่ผ่านการตรวจสอบคุณภาพ — กำลังลอง {{to}} แทน",
@@ -86,7 +88,9 @@
       "modelUnavailable": "โมเดลไม่พร้อมใช้งานบน {{module}}",
       "parse": "{{module}} ส่งคำตอบที่อ่านไม่ได้กลับมา",
       "emptyReply": "{{module}} ส่งคำตอบที่ว่างเปล่ากลับมา",
-      "provider": "{{module}} รายงานข้อผิดพลาด"
+      "provider": "{{module}} รายงานข้อผิดพลาด",
+      "noProvider": "NARN Freeway ไม่มีผู้ให้บริการที่ใช้ได้",
+      "offInProject": "โมดูล {{module}} ถูกปิดใช้งานในโปรเจกต์นี้"
     }
   },
   "lqa": {

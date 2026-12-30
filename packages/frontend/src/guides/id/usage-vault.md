@@ -36,14 +36,20 @@ perangkat terdaftar Anda.
 Jika Konfigurasi Global menampilkan tombol **Buka halaman brankas**
 alih-alih permintaan kata sandi, berarti Anda memakai brankas terikat
 perangkat — halaman Brankas menangani penyiapan, pendaftaran perangkat,
-pembukaan kunci, pengeditan kredensial, dan perubahan kata sandi.
+pembukaan kunci, pengeditan kredensial, dan perubahan kata sandi. Halaman
+itu menampilkan kunci mana yang dipakai setiap instans, dan Anda bisa
+langsung menambahkan, mengganti nama, dan menghapus kunci di sana.
+
+## Nama dan tanda
+
+Anda bisa memberi nama pada setiap kunci, misalnya untuk membedakan dua kunci dari penyedia yang sama. Tandanya menunjukkan apakah kunci itu **Paket gratis** atau **Berbayar**. NARN menanyakannya saat Anda menambahkan kunci. Nama dan tandanya bisa Anda ubah nanti tanpa memasukkan kunci lagi. Kunci DeepL tidak memerlukan tanda: kunci yang gratis berakhiran “:fx”, dan itulah yang menjadi patokan NARN.
+
+[NARN Freeway](guide:usage-freeway) tidak menyentuh kunci yang ditandai **Berbayar**. OpenRouter adalah pengecualian, karena Freeway hanya memakai model gratisnya, yang tidak dikenai biaya dengan kunci apa pun. Tanda itu hanya menghentikan Freeway: jika Anda memilih penyedianya langsung, kuncinya dipakai, dan jika kunci itu berbayar, Anda membayar.
 
 ## Yang perlu diketahui
 
 - Perangkat yang belum pernah Anda pakai harus **didaftarkan** dulu di
   halaman Brankas sebelum bisa membuka kuncinya.
-- Jika Anda kehilangan kata sandi (atau, pada cloud, semua perangkat
-  terdaftar), isi brankasnya tidak bisa dipulihkan — Anda harus
-  menyiapkan brankasnya lagi dan memasukkan ulang kunci penyedia Anda.
+- Jika Anda kehilangan kata sandi (atau, pada cloud, semua perangkat terdaftar), isi brankasnya tidak bisa dipulihkan — Anda harus menyiapkan brankasnya lagi dan memasukkan ulang kunci penyedia Anda. Di cloud, Anda juga bisa memulai dari awal hanya di perangkat yang sedang Anda pakai. Perangkat Anda yang lain tetap menyimpan kuncinya.
 - Apa pun yang dicatat aplikasi melewati penyamaran, jadi nilai kredensial
   tidak pernah muncul di log.

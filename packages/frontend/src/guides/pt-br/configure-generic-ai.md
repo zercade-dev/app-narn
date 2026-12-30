@@ -25,11 +25,7 @@ sessão com uma senha.
 3. Em **Ativar um módulo**, selecione **Generic AI**. Quando falta uma chave
    necessária, o editor do cofre abre direto na chave correspondente — caso
    contrário, clique em **Gerenciar o cofre de credenciais**.
-4. No editor do cofre, adicione uma credencial: escolha a chave
-   `GENERIC_API_KEY`, digite a sua **senha do cofre** e clique em **Salvar**.
-   Para um endpoint pago, cole a chave de API real como valor. Para um
-   servidor local que não exige autenticação, a chave é opcional — basta
-   guardar qualquer valor de preenchimento não vazio (por exemplo, `local`).
+4. Adicione sua chave no cofre: escolha `GENERIC_API_KEY` se aparecer uma lista de chaves, digite a sua **senha do cofre** e clique em **Salvar**. Para um endpoint pago, cole a chave de API real como valor. Para um servidor local que não exige autenticação, a chave é opcional — basta guardar qualquer valor de preenchimento não vazio (por exemplo, `local`).
 
 ## Rode mais de um endpoint com instâncias
 

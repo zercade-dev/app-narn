@@ -4,10 +4,30 @@
  * assembled by the dispatch layer from the free-tier snapshot and the quota
  * ledger; nothing in M32 reads storage directly.
  */
+import type { FreewayLeftOutReason, KeyTier } from '@zercade-dev/narn-shared';
 import type { FreewayBucketStats, FreewayCooldownReason } from '../../storage/types.js';
+
+export type { FreewayLeftOutReason };
 
 /** The `disabledReason` a bucket carries while a provider has rejected its key (cleared when the key is rewritten). */
 export const FREEWAY_BAD_CREDENTIALS_REASON = 'bad credentials';
+
+/** What Freeway has to know about a module or instance before it uses its key. */
+export interface FreewayModuleStatus {
+  credentialed: boolean;
+  enabled: boolean;
+  /** Whether the key is the instance's own or the provider's global one. */
+  keySource?: 'own' | 'global';
+  keyTier?: KeyTier;
+  /** The vault isn't open, so `credentialed` says nothing. */
+  locked?: boolean;
+}
+
+/** `moduleId` is the module Freeway uses, or the one `leftOut` is about. Usable means `leftOut` is absent. */
+export interface FreewayPick {
+  moduleId?: string;
+  leftOut?: FreewayLeftOutReason;
+}
 
 export type DifficultyBand = 1 | 2 | 3 | 4;
 

@@ -11,7 +11,7 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
 3. En **Habilitar un módulo**, selecciona **Gemini**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
-4. En el editor de la bóveda, añade una credencial: elige la clave `GOOGLE_API_KEY`, pega tu clave como valor, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
+4. Añade tu clave en la bóveda: elige `GOOGLE_API_KEY` si ves una lista de claves, pega tu clave, elige **Plan gratuito** o **De pago**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
 
 Si una tarjeta muestra después *Bóveda bloqueada*, haz clic en **Desbloquear bóveda** antes de traducir.
 
@@ -24,4 +24,4 @@ En la pestaña **Configuración** de un proyecto, elige un modelo de Gemini (y, 
 1. Visita [ai.google.dev](https://ai.google.dev) y haz clic en **Get API key**, o ve directamente a [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
 2. Haz clic en **Create API key** y selecciona tu proyecto.
 3. Copia la clave generada.
-4. Pégala en el valor de `GOOGLE_API_KEY` en el editor de la bóveda.
+4. Pégala en la bóveda como se explica arriba.

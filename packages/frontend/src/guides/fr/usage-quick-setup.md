@@ -45,7 +45,7 @@ Enrichissez vos glossaires avant une traduction en masse : ajoutez des termes m
 Avant une exécution de traduction complète, utilisez l’onglet **Comparer** pour régler une langue que vous pouvez juger vous-même :
 
 - Affinez le **contexte** de chaque entrée (personnage, ton, notes) et ses glossaires jusqu’à ce que la traduction sonne juste. Le contexte est stocké par entrée, pas par langue, donc le travail se répercute automatiquement sur toutes les autres langues.
-- Comme vous itérez entrée par entrée, un modèle bon marché ou gratuit convient très bien ici — par exemple une clé Gemini gratuite (voir le guide *Gemini*), ajoutée comme sa propre **instance de module** avec le routage pointé temporairement dessus. Le palier gratuit a un plafond quotidien, préférez donc des requêtes groupées.
+- Comme vous itérez entrée par entrée, un modèle bon marché ou gratuit convient très bien ici — par exemple une clé Gemini gratuite (voir le guide *Gemini*), ajoutée comme sa propre **instance de module** avec le routage pointé temporairement dessus. L’offre gratuite a un plafond quotidien, préférez donc des requêtes groupées.
 - Satisfait des résultats ? Traduisez le lot complet une fois avec les mêmes réglages pour confirmer que ça tient en masse.
 
 ## Traduire en masse

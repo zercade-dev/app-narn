@@ -60,11 +60,9 @@ const MAX_FREEWAY_INSTANCE_OVERRIDES = 64;
 // current base-module count, bounding the list without constraining real use.
 const MAX_FREEWAY_DISABLED_PROVIDERS = 64;
 
-// Each value must have the `<baseModuleId>:<slug>` shape freewayCandidateIds
-// expects — anything else already falls through as inert there (a
-// non-instance-shaped override never matches a candidate and the automatic
-// order takes over), so rejecting it here is a payload-hygiene bound on the
-// settings blob, not a behavior change.
+// Each value must have the `<baseModuleId>:<slug>` shape of an instance id. With
+// anything else Freeway would leave the provider out, as if the chosen instance
+// had been deleted.
 const freewayInstanceOverrideValueSchema = z.string().refine(
   (value) => {
     const parsed = parseModuleInstanceId(value);

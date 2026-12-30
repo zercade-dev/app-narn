@@ -45,7 +45,7 @@ Haz crecer tus glosarios antes de una traducción masiva: añade términos a man
 Antes de una ejecución de traducción completa, usa la pestaña **Comparar** para afinar un idioma que puedas juzgar tú mismo:
 
 - Refina el **contexto** de cada entrada (personaje, tono, notas) y sus glosarios hasta que la traducción suene bien. El contexto se guarda por entrada, no por idioma, así que ese trabajo se traslada automáticamente a todos los demás idiomas.
-- Como estás iterando entrada por entrada, aquí sirve un modelo barato o gratuito — por ejemplo, una clave gratuita de Gemini (consulta la guía *Gemini*), añadida como su propia **instancia de módulo** con el enrutamiento apuntado temporalmente a ella. El nivel gratuito tiene un límite diario, así que prefiere solicitudes agrupadas.
+- Como estás iterando entrada por entrada, aquí sirve un modelo barato o gratuito — por ejemplo, una clave gratuita de Gemini (consulta la guía *Gemini*), añadida como su propia **instancia de módulo** con el enrutamiento apuntado temporalmente a ella. El plan gratuito tiene un límite diario, así que prefiere solicitudes agrupadas.
 - ¿Contento con los resultados? Traduce el lote completo una vez con los mismos ajustes para confirmar que se sostiene a gran escala.
 
 ## Traduce en bloque

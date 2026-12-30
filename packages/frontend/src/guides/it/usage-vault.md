@@ -37,14 +37,20 @@ Se Configurazione globale mostra un pulsante **Vai alla pagina della
 cassaforte** invece di una richiesta di password, ti trovi sulla cassaforte
 legata al dispositivo — la pagina della cassaforte gestisce la
 configurazione, l'iscrizione dei dispositivi, lo sblocco, la modifica delle
-credenziali e il cambio della password.
+credenziali e il cambio della password. Mostra quale chiave usa ogni
+istanza, e puoi aggiungere, rinominare e rimuovere le chiavi direttamente
+lì.
+
+## Nomi e contrassegni
+
+Puoi dare un nome a ogni chiave, per esempio per distinguere due chiavi dello stesso provider. Il contrassegno è **Piano gratuito** oppure **A pagamento**. NARN te lo chiede quando aggiungi una chiave. Più tardi puoi cambiare il nome e il contrassegno senza inserire di nuovo la chiave. Le chiavi DeepL non hanno bisogno di un contrassegno: quelle gratuite terminano con “:fx”, e NARN si basa su questo.
+
+[NARN Freeway](guide:usage-freeway) non tocca le chiavi contrassegnate come **A pagamento**. OpenRouter è l'eccezione, perché Freeway usa solo i suoi modelli gratuiti, che non costano nulla, qualunque sia la chiave. Il contrassegno ferma solo Freeway: se scegli il provider stesso, viene usata la sua chiave e, se è a pagamento, paghi.
 
 ## Cose utili da sapere
 
 - Un dispositivo mai usato prima deve essere **iscritto** nella pagina
   della cassaforte prima di poterla sbloccare.
-- Se perdi la password (oppure, sul cloud, ogni dispositivo iscritto), il
-  contenuto della cassaforte non può essere recuperato — dovrai
-  configurarla di nuovo e reinserire le chiavi dei tuoi provider.
+- Se perdi la password (oppure, sul cloud, ogni dispositivo iscritto), il contenuto della cassaforte non può essere recuperato — dovrai configurarla di nuovo e reinserire le chiavi dei tuoi provider. Sul cloud puoi anche ricominciare da capo solo sul dispositivo che stai usando. Gli altri tuoi dispositivi conservano le loro chiavi.
 - Tutto ciò che l'app registra nei log passa attraverso la redazione, così
   i valori delle credenziali non compaiono mai nei log.

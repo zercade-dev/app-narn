@@ -27,12 +27,7 @@ volta per sessione con una password.
    chiave richiesta, l'editor della cassaforte si apre automaticamente sulla
    chiave giusta — altrimenti fai clic su **Gestisci la cassaforte delle
    credenziali**.
-4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave
-   `GENERIC_API_KEY`, inserisci la tua **password della cassaforte** e fai
-   clic su **Salva**. Per un endpoint a pagamento, incolla la chiave API
-   reale come valore. Per un server locale che non richiede
-   autenticazione, la chiave è facoltativa — basta salvare un segnaposto
-   non vuoto qualsiasi (ad es. `local`).
+4. Aggiungi la tua chiave nella cassaforte: scegli `GENERIC_API_KEY` se vedi un elenco di chiavi, inserisci la tua **password della cassaforte** e fai clic su **Salva**. Per un endpoint a pagamento, incolla la chiave API reale come valore. Per un server locale che non richiede autenticazione, la chiave è facoltativa — basta salvare un segnaposto non vuoto qualsiasi (ad es. `local`).
 
 ## Usa più endpoint con le istanze
 

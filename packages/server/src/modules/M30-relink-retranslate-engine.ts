@@ -747,23 +747,45 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
         global: await this.globalConfigStore.load(),
       }),
       selectModule: async (project, global, logSink) => {
-        const select = () =>
-          this.selectModule(project, global, sessionId, moduleOptions, logSink, reserveRequests);
-        const selected = await select();
+        const selected = await this.selectModule(
+          project,
+          global,
+          sessionId,
+          moduleOptions,
+          logSink,
+          reserveRequests,
+        );
         target = {
           module: selected.module,
           moduleId: selected.moduleId,
           ...(selected.bucket ? { bucket: selected.bucket, modelId: selected.modelId } : {}),
         };
         if (selected.bucketKey !== undefined) {
-          freeway = { bucketKey: selected.bucketKey, deps: selected.deps };
+          const run = this.freewayRun({
+            registry: this.moduleRegistry,
+            sessionId,
+            overrides: this.freewayOverrides,
+            project,
+            global,
+            loadProject: () => this.projectStore.loadProject(projectId),
+            loadGlobal: () => this.globalConfigStore.load(),
+          });
+          freeway = run.bind(selected);
           makeFreewayReroute = (selection) => async () => {
             try {
               // The struck bucket is cooled before this runs, so the selector
               // offers a different one (or nothing, and the batch fails).
-              const next = await select();
+              const now = await run.settingsNow();
+              const next = await this.selectModule(
+                now.project,
+                now.global,
+                sessionId,
+                moduleOptions,
+                logSink,
+                reserveRequests,
+              );
               if (next.bucketKey === undefined) return undefined;
-              const binding = { bucketKey: next.bucketKey, deps: next.deps };
+              const binding = run.bind(next);
               target = {
                 module: next.module,
                 moduleId: next.moduleId,

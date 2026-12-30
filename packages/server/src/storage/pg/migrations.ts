@@ -1351,4 +1351,35 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
          execute function narn_note_copy_texts()`,
     ],
   },
+  {
+    // Freeway leaves a provider out when the instance chosen for it was deleted.
+    // It used to go on with another one, and the panel said "Automatic", so
+    // nobody knew that such a choice was still there. These are cleared once.
+    // FORCE is toggled off as in 0033. Without that the owner would see no
+    // instance at all, and every choice would look like one of a deleted
+    // instance. Idempotent: a re-run matches no rows.
+    name: '0035_deleted_freeway_instances',
+    statements: [
+      `alter table module_instances no force row level security`,
+      `alter table workspace_settings no force row level security`,
+      `update workspace_settings ws
+         set data = jsonb_set(ws.data, '{freewayInstanceOverrides}',
+                              (ws.data->'freewayInstanceOverrides') - gone.base_module_ids)
+         from (select s.tenant_id, array_agg(chosen.key) as base_module_ids
+                 from workspace_settings s
+                 cross join lateral jsonb_each_text(
+                   case when jsonb_typeof(s.data->'freewayInstanceOverrides') = 'object'
+                        then s.data->'freewayInstanceOverrides' end) as chosen
+                 where not exists (select 1 from module_instances mi
+                                     where mi.tenant_id = s.tenant_id
+                                       and mi.base_module_id = chosen.key
+                                       and mi.instance_id = chosen.value)
+                 group by s.tenant_id) gone
+         where ws.tenant_id = gone.tenant_id`,
+      `update workspace_settings set data = data - 'freewayInstanceOverrides'
+         where data->'freewayInstanceOverrides' = '{}'::jsonb`,
+      `alter table workspace_settings force row level security`,
+      `alter table module_instances force row level security`,
+    ],
+  },
 ];

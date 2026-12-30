@@ -32,6 +32,7 @@
   "connectAgent": "Yapay zekâ aracısı bağlama",
   "advancedOnlyTitle": "Gelişmiş modda kullanılabilir",
   "advancedOnlyBody": "{{place}} Gelişmiş modun bir parçasıdır. Açmak için Gelişmiş moda geçilsin mi?",
+  "projectModules": "Bu projenin modül listesi",
   "advancedOnlySwitch": "Gelişmiş moda geç",
   "advancedOnlyCancel": "Şimdi değil",
   "groups": {

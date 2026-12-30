@@ -32,6 +32,7 @@
   "connectAgent": "에이전트 연결",
   "advancedOnlyTitle": "고급 모드에서 사용할 수 있습니다",
   "advancedOnlyBody": "{{place}}은(는) 고급 모드에 있습니다. 고급 모드로 전환해서 열까요?",
+  "projectModules": "이 프로젝트의 모듈 목록",
   "advancedOnlySwitch": "고급 모드로 전환",
   "advancedOnlyCancel": "나중에",
   "groups": {

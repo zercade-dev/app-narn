@@ -236,7 +236,12 @@ export async function chooseProvider(
   }
 
   markProviderChecked(base);
-  const moduleId = await enableProvider(base);
+  let moduleId: string | null = null;
+  try {
+    moduleId = await enableProvider(base);
+  } finally {
+    if (moduleId === null) guide.markStayedOff(providerInstanceId(base));
+  }
   if (moduleId === null) return { status: 'switched-off' };
   // Marked before it is chosen, so `useProviderSetup` never sees the choice
   // without the mark and enables it a second time.

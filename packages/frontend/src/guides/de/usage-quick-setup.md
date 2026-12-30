@@ -45,7 +45,7 @@ Die eigenen Glossare vor einer Massenübersetzung wachsen lassen: Begriffe manue
 Vor einem vollständigen Übersetzungsdurchlauf den Tab **Vergleich** verwenden, um eine Sprache einzustellen, die sich selbst beurteilen lässt:
 
 - Den **Kontext** jedes Eintrags (Figur, Tonfall, Notizen) und die Glossare verfeinern, bis die Übersetzung stimmig klingt. Kontext wird je Eintrag gespeichert, nicht je Sprache, die Arbeit überträgt sich also automatisch auf jede andere Sprache.
-- Da hier Eintrag für Eintrag gearbeitet wird, reicht ein günstiges oder kostenloses Modell — zum Beispiel ein kostenloser Gemini-Schlüssel (siehe den Guide *Gemini*), als eigene **Modulinstanz** hinzugefügt, mit vorübergehend darauf gerichtetem Routing. Die kostenlose Stufe hat ein Tageslimit, gebündelte Anfragen sind also vorzuziehen.
+- Da hier Eintrag für Eintrag gearbeitet wird, reicht ein günstiges oder kostenloses Modell — zum Beispiel ein kostenloser Gemini-Schlüssel (siehe den Guide *Gemini*), als eigene **Modulinstanz** hinzugefügt, mit vorübergehend darauf gerichtetem Routing. Der Gratis-Tarif hat ein Tageslimit, gebündelte Anfragen sind also vorzuziehen.
 - Zufrieden mit dem Ergebnis? Den vollständigen Stapel einmal mit denselben Einstellungen übersetzen, um zu bestätigen, dass es sich auch in großem Umfang bewährt.
 
 ## Im großen Stil übersetzen

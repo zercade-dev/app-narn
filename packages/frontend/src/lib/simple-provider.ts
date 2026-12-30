@@ -5,8 +5,12 @@
  */
 import { ApiError, apiRequest } from '../hooks/use-api.js';
 import { resolveDefaultReasoningEffort } from './default-reasoning-effort.js';
-import type { RoutingRule, RoutingRuleGroup } from '@zercade-dev/narn-shared';
+import type { KeyInfoMap, RoutingRule, RoutingRuleGroup } from '@zercade-dev/narn-shared';
+import { keyFacts } from './key-facts.js';
+import { keyInUse, PROVIDER_KEYS, providerKeyFor } from './provider-keys.js';
 import { makeSimpleRule } from './routing-mode.js';
+
+export { keyInUse, providerKeyFor, providerOfKey } from './provider-keys.js';
 
 /** Vault keys of the providers Freeway can use for free. */
 export const FREE_KEYS = [
@@ -65,22 +69,6 @@ export function ownProviderChoices(cloud: boolean): readonly string[] {
   return cloud ? KEY_ONLY_PROVIDERS : [...KEY_ONLY_PROVIDERS, 'copilot'];
 }
 
-/**
- * Vault key each offered provider reads. Mirrors the module manifests'
- * `requiredEnvVars`, so the guide can tell whether a chosen provider is usable
- * without waiting for the module list.
- */
-const PROVIDER_KEYS: Readonly<Record<string, string>> = {
-  anthropic: 'ANTHROPIC_API_KEY',
-  openai: 'OPENAI_API_KEY',
-  deepseek: 'DEEPSEEK_API_KEY',
-  openrouter: 'OPENROUTER_API_KEY',
-  groq: 'GROQ_API_KEY',
-  google: 'GOOGLE_API_KEY',
-  deepl: 'DEEPL_API_KEY',
-  copilot: 'GITHUB_TOKEN',
-};
-
 /** Free keys in the order the guide prefers them, with the provider each one unlocks. */
 export const FREE_KEY_PROVIDERS: ReadonlyArray<{ key: (typeof FREE_KEYS)[number]; base: string }> =
   [
@@ -115,9 +103,35 @@ export function providerName(moduleId: string): string {
 /** Providers billed per use to the person's own account. */
 const PAID_PROVIDERS = new Set(['anthropic', 'openai', 'deepseek', 'copilot']);
 
-/** Whether translating with this provider costs the person money. */
-export function isPaidProvider(moduleId: string): boolean {
-  return PAID_PROVIDERS.has(moduleId.split(':')[0]);
+/**
+ * A key of a provider with free keys that is billed, so NARN Freeway can't use it.
+ * Never true for OpenRouter, where Freeway only uses models that cost nothing with
+ * any key. Whether one's own provider costs money is {@link isPaidProvider}.
+ */
+export function isBilledKey(key: string, keyInfo: KeyInfoMap): boolean {
+  const { base, freeWithAnyKey } = keyFacts(key);
+  if (base === undefined || !isFreeKeyProvider(base) || freeWithAnyKey) return false;
+  return keyInfo[key]?.tier === 'billed';
+}
+
+/** Whether there is a key that NARN Freeway can use. One without a mark counts. */
+export function hasUsableFreeKey(keys: readonly string[], keyInfo: KeyInfoMap): boolean {
+  return FREE_KEYS.some((key) => keys.includes(key) && !isBilledKey(key, keyInfo));
+}
+
+/**
+ * Whether translating with this provider on its own, without Freeway, costs the
+ * person money, as far as is known. An instance with a key of its own goes by that
+ * one, also if it has no mark.
+ */
+export function isPaidProvider(
+  moduleId: string,
+  keyInfo: KeyInfoMap = {},
+  keys: readonly string[] = [],
+): boolean {
+  if (PAID_PROVIDERS.has(moduleId.split(':')[0])) return true;
+  const key = keyInUse(moduleId, keys);
+  return key !== undefined && keyInfo[key]?.tier === 'billed';
 }
 
 /** Whether this provider is one of the free-key providers NARN Freeway pools. */
@@ -127,9 +141,9 @@ export function isFreeKeyProvider(moduleId: string): boolean {
 }
 
 /**
- * The first offered paid-tier provider whose key is in `keys`, for a vault
- * that holds such a key and no free one. Free-key providers are left out: their
- * key already makes Freeway usable.
+ * The first offered provider whose key is in `keys` and costs money, for a vault
+ * that holds such a key and none that Freeway can use. A provider with free keys
+ * only counts if Freeway can't use its key: any other already makes it usable.
  *
  * `routed` is the own provider the project already routes to (a module id),
  * if any. It is the only one offered, so the guide never offers to replace
@@ -137,6 +151,7 @@ export function isFreeKeyProvider(moduleId: string): boolean {
  */
 export function foundOwnProviderKey(
   keys: readonly string[],
+  keyInfo: KeyInfoMap,
   cloud: boolean,
   routed?: string | null,
 ): string | null {
@@ -147,7 +162,8 @@ export function foundOwnProviderKey(
   return (
     ownProviderChoices(cloud).find((base) => {
       const key = PROVIDER_KEYS[base];
-      return !isFreeKeyProvider(base) && key !== undefined && keys.includes(key);
+      if (key === undefined || !keys.includes(key)) return false;
+      return !isFreeKeyProvider(base) || isBilledKey(key, keyInfo);
     }) ?? null
   );
 }
@@ -158,11 +174,6 @@ export function foundOwnProviderKey(
  */
 export function providerInstanceId(baseModuleId: string): string {
   return NON_INSTANCEABLE.has(baseModuleId) ? baseModuleId : `${baseModuleId}:default`;
-}
-
-/** The vault key behind a base module or instance id (`openai`, `openai:default`), if known. */
-export function providerKeyFor(moduleId: string): string | undefined {
-  return PROVIDER_KEYS[moduleId.split(':')[0]];
 }
 
 interface GlobalConfigDoc {

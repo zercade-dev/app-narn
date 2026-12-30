@@ -62,9 +62,11 @@ export function currentMode(): UiMode {
 /** True when the target is hidden in the current mode (access rules aside). */
 export function isTargetHidden(target: NavTarget, mode: UiMode): boolean {
   if (mode !== 'simple') return false;
-  return target.kind === 'tab'
-    ? !SIMPLE_TABS.includes(target.tab)
-    : !isViewVisible(target.view, mode);
+  if (target.kind === 'view') return !isViewVisible(target.view, mode);
+  // The project's modules are among the expert settings of the Config tab.
+  if (target.section === 'modules' && !isControlVisible('project-expert-settings', mode))
+    return true;
+  return !SIMPLE_TABS.includes(target.tab);
 }
 
 /**

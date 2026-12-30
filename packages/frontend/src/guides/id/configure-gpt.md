@@ -18,9 +18,7 @@ sandi.
 3. Di bagian **Aktifkan sebuah modul**, pilih **OpenAI**. Jika kunci
    yang diperlukan belum ada, editor brankas otomatis terbuka pada kunci
    yang tepat — jika tidak, klik **Kelola brankas kredensial**.
-4. Di editor brankas, tambahkan kredensial: pilih kunci `OPENAI_API_KEY`,
-   tempelkan kunci Anda sebagai nilainya, masukkan **kata sandi brankas**
-   Anda, lalu klik **Simpan**.
+4. Tambahkan kunci Anda di brankas: pilih `OPENAI_API_KEY` jika ada daftar kunci, tempelkan kunci Anda, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
 
 Jika sebuah kartu kemudian menampilkan *Brankas terkunci*, klik
 **Buka kunci brankas** sebelum menerjemahkan.
@@ -38,4 +36,4 @@ Penyaluran menentukan modul mana yang menangani tiap bahasa.
 2. Daftar atau masuk.
 3. Klik **Create new secret key**.
 4. Salin kuncinya (hanya ditampilkan sekali).
-5. Tempelkan ke nilai `OPENAI_API_KEY` di editor brankas.
+5. Tempelkan ke brankas seperti dijelaskan di atas.

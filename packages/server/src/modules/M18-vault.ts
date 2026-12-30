@@ -22,10 +22,12 @@
  * inside the encrypted payload) precisely so the server can surface it on
  * `/api/vault/status` without decrypting, even while the vault is locked.
  *
- * The plaintext payload is `{ credentials: Record<string,string> }` JSON.
+ * The plaintext payload is `{ credentials, keyInfo? }` JSON: the keys, and the
+ * names and marks a user gave them.
  */
 import { pbkdf2 as pbkdf2Cb, randomBytes, createCipheriv, createDecipheriv } from 'node:crypto';
 import { promisify } from 'node:util';
+import type { KeyInfoMap } from '@zercade-dev/narn-shared';
 
 const pbkdf2 = promisify(pbkdf2Cb);
 
@@ -68,6 +70,8 @@ export interface VaultFile {
 
 export interface VaultPayload {
   credentials: Record<string, string>;
+  /** Names and marks of keys, by vault key. Left out when there are none. */
+  keyInfo?: KeyInfoMap;
 }
 
 export async function deriveKey(
@@ -88,7 +92,9 @@ export async function encryptVault(
   const key = await deriveKey(password, salt);
 
   const cipher = createCipheriv('aes-256-gcm', key, iv);
-  const plaintext = Buffer.from(JSON.stringify(payload), 'utf-8');
+  const { keyInfo, ...rest } = payload;
+  const stored = keyInfo && Object.keys(keyInfo).length > 0 ? payload : rest;
+  const plaintext = Buffer.from(JSON.stringify(stored), 'utf-8');
   const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
   const tag = cipher.getAuthTag();
 

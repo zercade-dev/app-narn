@@ -22,6 +22,7 @@ const storage = new AsyncLocalStorage<{
   calls: number;
   maxCalls?: number;
   onLimit?: () => void;
+  mayCall?: (callsSoFar: number) => Promise<boolean>;
   providerMs?: number;
 }>();
 
@@ -38,8 +39,16 @@ export async function runCountingProviderCalls<T>(
    * that — the normal return value cannot carry a count out of a rejection.
    */
   onSettled?: (calls: number, providerMs: number | undefined) => void,
-  /** Stop counted requests before they exceed this dispatch's remaining allowance. */
-  options?: { maxCalls: number; onLimit?: () => void },
+  options?: {
+    /** Stop counted requests before they exceed this dispatch's remaining allowance. */
+    maxCalls?: number;
+    onLimit?: () => void;
+    /**
+     * Asked right before each request, after every wait for a slot or a retry. A
+     * request it turns down fails without being sent or counted.
+     */
+    mayCall?: (callsSoFar: number) => Promise<boolean>;
+  },
 ): Promise<{ result: T; calls: number }> {
   const ctx = { calls: 0, providerMs: undefined as number | undefined, ...options };
   try {
@@ -65,10 +74,32 @@ export async function measureProviderCall<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/** What a request fails with that the scope didn't let out. The provider never saw it. */
+export const REQUEST_WITHHELD_MESSAGE = 'provider request withheld';
+
 /** Count and time a provider SDK call that does not use the guarded fetch. */
 export function runMeasuredProviderCall<T>(fn: () => Promise<T>): Promise<T> {
+  const asked = askBeforeProviderCall();
+  if (asked) return asked.then(() => countAndMeasure(fn));
+  return countAndMeasure(fn);
+}
+
+function countAndMeasure<T>(fn: () => Promise<T>): Promise<T> {
   countProviderCall();
   return measureProviderCall(fn);
+}
+
+/**
+ * Asks the enclosing scope whether the next request may go out, and rejects if
+ * not. Undefined when nobody wants to be asked, so that a call without such a
+ * scope stays as synchronous as it was.
+ */
+export function askBeforeProviderCall(): Promise<void> | undefined {
+  const ctx = storage.getStore();
+  if (!ctx?.mayCall) return undefined;
+  return ctx.mayCall(ctx.calls).then((allowed) => {
+    if (!allowed) throw new Error(REQUEST_WITHHELD_MESSAGE);
+  });
 }
 
 /** Records one outbound provider request against the enclosing scope, if any. */

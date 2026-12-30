@@ -2,7 +2,7 @@
 
 ## Aperçu
 
-Le module **Groq** traduit avec [Groq](https://groq.com) — une inférence rapide pour des modèles ouverts comme Llama, Qwen et GPT-OSS, avec un niveau gratuit adapté au travail de traduction quotidien. Il nécessite une clé API Groq, stockée dans le coffre de credentials sous la clé `GROQ_API_KEY`.
+Le module **Groq** traduit avec [Groq](https://groq.com) — une inférence rapide pour des modèles ouverts comme Llama, Qwen et GPT-OSS, avec une offre gratuite adaptée au travail de traduction quotidien. Il nécessite une clé API Groq, stockée dans le coffre de credentials sous la clé `GROQ_API_KEY`.
 
 ## Ajouter votre clé au coffre de credentials
 
@@ -11,7 +11,7 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
 3. Sous **Activer un module**, sélectionnez **Groq**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer le coffre de credentials**.
-4. Dans l’éditeur du coffre, ajoutez vos identifiants : choisissez la clé `GROQ_API_KEY`, collez votre clé comme valeur, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
+4. Ajoutez votre clé dans le coffre : choisissez `GROQ_API_KEY` si vous voyez une liste de clés, collez votre clé, choisissez **Offre gratuite** ou **Payante**, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
 
 Si une carte affiche ensuite *Coffre verrouillé*, cliquez sur **Déverrouiller le coffre** avant de traduire.
 
@@ -25,6 +25,6 @@ Dans l’onglet **Configuration** d’un projet, choisissez un modèle dans le c
 2. Inscrivez-vous ou connectez-vous.
 3. Ouvrez **API Keys** depuis le menu de la console.
 4. Créez une nouvelle clé API et copiez-la — elle commence par `gsk_`.
-5. Collez-la dans la valeur `GROQ_API_KEY` de l’éditeur du coffre.
+5. Collez-la dans le coffre comme indiqué plus haut.
 
-Le niveau gratuit de Groq applique des limites quotidiennes par modèle (pas de chiffres fixes ici — consultez votre console pour connaître les limites actuelles), et selon les conditions de Groq, les données API ne sont pas utilisées pour entraîner des modèles. Une fois votre clé ajoutée, **NARN Freeway** inclut automatiquement le plan gratuit de Groq lors de la répartition du travail de traduction entre les quotas gratuits de vos fournisseurs connectés — sans configuration supplémentaire.
+L’offre gratuite de Groq applique des limites quotidiennes par modèle (pas de chiffres fixes ici — consultez votre console pour connaître les limites actuelles), et selon les conditions de Groq, les données API ne sont pas utilisées pour entraîner des modèles. Une fois votre clé ajoutée et marquée comme **Offre gratuite**, **NARN Freeway** inclut automatiquement l’offre gratuite de Groq lors de la répartition du travail de traduction entre les quotas gratuits de vos fournisseurs connectés — sans configuration supplémentaire.

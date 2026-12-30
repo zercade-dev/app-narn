@@ -19,7 +19,8 @@ export function AdvancedOnlyDialog() {
   const dismiss = useModeGate((s) => s.dismiss);
 
   let place = '';
-  if (pending?.kind === 'tab') place = tStrings(`tabs.${pending.tab}`);
+  if (pending?.kind === 'tab' && pending.section === 'modules') place = t('projectModules');
+  else if (pending?.kind === 'tab') place = tStrings(`tabs.${pending.tab}`);
   else if (pending?.view === 'global-config') place = t('globalConfig');
   else if (pending?.view === 'translation-memory') place = t('translationMemory');
 

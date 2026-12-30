@@ -31,9 +31,12 @@
     "failedNoRoute": "Traduzione in {{language}} non riuscita (voci: {{count}}): nessuna regola di routing corrisponde.",
     "failedNoRoute_one": "Impossibile tradurre {{count}} voce in {{language}}: nessuna regola di routing corrisponde.",
     "failedNoRoute_other": "Impossibile tradurre {{count}} voci in {{language}}: nessuna regola di routing corrisponde.",
-    "failedNoProvider": "Traduzione in {{language}} non riuscita (voci: {{count}}): nessun provider è attivo per NARN Freeway.",
-    "failedNoProvider_one": "Impossibile tradurre {{count}} voce in {{language}}: nessun provider è attivo per NARN Freeway.",
-    "failedNoProvider_other": "Impossibile tradurre {{count}} voci in {{language}}: nessun provider è attivo per NARN Freeway.",
+    "failedNoProvider": "Traduzione in {{language}} non riuscita (voci: {{count}}): NARN Freeway non ha nessun provider che possa usare.",
+    "failedNoProvider_one": "Impossibile tradurre {{count}} voce in {{language}}: NARN Freeway non ha nessun provider che possa usare.",
+    "failedNoProvider_other": "Impossibile tradurre {{count}} voci in {{language}}: NARN Freeway non ha nessun provider che possa usare.",
+    "failedOffInProject": "Traduzione in {{language}} non riuscita (voci: {{count}}): il modulo {{module}} è disattivato in questo progetto.",
+    "failedOffInProject_one": "Impossibile tradurre {{count}} voce in {{language}}: il modulo {{module}} è disattivato in questo progetto.",
+    "failedOffInProject_other": "Impossibile tradurre {{count}} voci in {{language}}: il modulo {{module}} è disattivato in questo progetto.",
     "failedModuleDisabled": "Traduzione in {{language}} non riuscita (voci: {{count}}): il modulo {{module}} è disattivato.",
     "failedModuleDisabled_one": "Impossibile tradurre {{count}} voce in {{language}}: il modulo {{module}} è disattivato.",
     "failedModuleDisabled_other": "Impossibile tradurre {{count}} voci in {{language}}: il modulo {{module}} è disattivato.",
@@ -84,7 +87,7 @@
     "quotaRedispatched": "Ripresa delle traduzioni che aspettavano quota per i modelli gratuiti.",
     "quotaParkAdopted": "Riprese in carico le esecuzioni di traduzione in pausa che aspettano quota.",
     "freewayRerouted": "Il modello gratuito {{from}} non è disponibile al momento: si prova con {{to}}.",
-    "freewayInstanceSwapped": "Impossibile usare {{fromModule}}: si prova lo stesso modello tramite {{toModule}}.",
+    "freewayInstanceSwapped": "Ora si prova lo stesso modello tramite {{toModule}} invece di {{fromModule}}.",
     "freewayDeferred": "Alcune traduzioni sono in attesa di {{model}}: verranno ritentate verso le {{time}}.",
     "freewayDegraded": "Nessun modello gratuito della potenza abituale è disponibile: per questo batch si prova con uno più leggero.",
     "freewayEscalated": "Una traduzione in {{language}} non ha superato il controllo di qualità: si prova con {{to}}.",
@@ -104,7 +107,9 @@
       "modelUnavailable": "il modello non è disponibile su {{module}}.",
       "parse": "{{module}} ha inviato una risposta non leggibile.",
       "emptyReply": "{{module}} ha restituito una risposta vuota.",
-      "provider": "{{module}} ha segnalato un errore."
+      "provider": "{{module}} ha segnalato un errore.",
+      "noProvider": "NARN Freeway non ha nessun provider che possa usare.",
+      "offInProject": "il modulo {{module}} è disattivato in questo progetto."
     }
   },
   "lqa": {

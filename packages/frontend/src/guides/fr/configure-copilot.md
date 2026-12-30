@@ -11,7 +11,7 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
 3. Sous **Activer un module**, sélectionnez **GitHub Copilot**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer le coffre de credentials**.
-4. Dans l’éditeur du coffre, ajoutez vos identifiants : choisissez la clé `GITHUB_TOKEN`, collez votre jeton comme valeur, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
+4. Ajoutez votre jeton dans le coffre : choisissez `GITHUB_TOKEN` si vous voyez une liste de clés, collez votre jeton, choisissez **Offre gratuite** ou **Payante**, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
 
 Si la liste des modèles affiche *Aucun modèle disponible*, c’est que le jeton est manquant, invalide, ou que le coffre est verrouillé — déverrouillez le coffre ou vérifiez votre jeton GitHub, puis rouvrez la carte.
 
@@ -24,6 +24,6 @@ Utilisez un jeton d’accès personnel **à portée fine** (« fine-grained »
 3. Donnez-lui un nom (par exemple « Translator-Copilot ») et définissez une **date d’expiration**.
 4. Sous **Permissions → Account permissions**, trouvez **Copilot Requests** et réglez-le sur **Read-only**. Aucune autre permission n’est nécessaire.
 5. Cliquez sur **Generate token** et copiez-le immédiatement — GitHub ne l’affiche qu’une seule fois.
-6. Collez-le dans la valeur `GITHUB_TOKEN` de l’éditeur du coffre.
+6. Collez-le dans le coffre comme indiqué plus haut.
 
 Le compte associé au jeton doit disposer d’un abonnement Copilot actif pour que les traductions aboutissent.

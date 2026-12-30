@@ -56,7 +56,11 @@ export interface FreewayResolution {
 }
 
 export type RevalidateResult =
-  | { kind: 'keep' }
+  /**
+   * The bucket stays. `moduleId` is the instance that is right for it now: since
+   * the plan, somebody can have chosen another one or marked its key as billed.
+   */
+  | { kind: 'keep'; moduleId: string }
   | {
       kind: 'reroute';
       bucketKey: string;
@@ -214,22 +218,46 @@ export function resolveFreewayDecisions(
   };
 }
 
+const takesLanguages = (bucket: BucketView, languages: readonly string[]): boolean =>
+  !languages.some((language) => bucket.blockedLanguages?.includes(language));
+
 /**
- * The provider whose rejected key is why nothing can serve `targetLanguage`:
- * a bucket that only its credential mark keeps out (it takes the language).
- * `undefined` when no such bucket exists, i.e. no provider is switched on that
- * could serve it at all. Tier is ignored on purpose: a fixed key at least
- * offers a lower tier, so the key is still what to fix.
+ * The provider whose rejected key is why nothing can serve `targetLanguages`: a
+ * bucket that only its credential mark keeps out (it takes all of them, if there
+ * are any). `undefined` when no such bucket exists, i.e. no provider is switched
+ * on that could serve them at all. Tier is ignored on purpose: a fixed key at
+ * least offers a lower tier, so the key is still what to fix.
  */
 export function badCredentialModule(
   buckets: readonly BucketView[],
-  targetLanguage: string,
+  targetLanguages: readonly string[],
 ): string | undefined {
   return buckets.find(
     (bucket) =>
       bucket.disabledReason === FREEWAY_BAD_CREDENTIALS_REASON &&
-      !bucket.blockedLanguages?.includes(targetLanguage),
+      takesLanguages(bucket, targetLanguages),
   )?.moduleId;
+}
+
+/**
+ * The instance Freeway would use for these languages, or for work without any,
+ * if it weren't switched off in the project. The fix is that switch then, not
+ * another key. `workspace` are the views with only the workspace's own switches,
+ * in the same order.
+ */
+export function offInProjectModule(
+  buckets: readonly BucketView[],
+  workspace: readonly BucketView[],
+  targetLanguages: readonly string[],
+): string | undefined {
+  const inProject = new Set(buckets.map((bucket) => bucket.moduleId));
+  const missing = workspace.find(
+    (bucket) =>
+      !inProject.has(bucket.moduleId) &&
+      bucket.disabledReason === undefined &&
+      takesLanguages(bucket, targetLanguages),
+  );
+  return missing?.dispatchModuleId ?? missing?.moduleId;
 }
 
 /**
@@ -299,10 +327,14 @@ export function revalidateGroup(
       ? { ...jobGroup, band: current.qualityTier }
       : jobGroup;
   if (current && isEligible(current, currentGroup, now)) {
+    const keep: RevalidateResult = {
+      kind: 'keep',
+      moduleId: current.dispatchModuleId ?? current.moduleId,
+    };
     // A planned Too slow bucket is not kept once a faster one can serve now.
-    if (opts?.priority === undefined || !isTooSlow(current)) return { kind: 'keep' };
+    if (opts?.priority === undefined || !isTooSlow(current)) return keep;
     const faster = selectBucket(jobGroup, candidates, now, { priority: opts.priority });
-    if (!faster || isTooSlow(faster.bucket)) return { kind: 'keep' };
+    if (!faster || isTooSlow(faster.bucket)) return keep;
   }
 
   const atTarget = selectBucket(jobGroup, candidates, now, { priority: opts?.priority });

@@ -13,7 +13,7 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
 3. Sous **Activer un module**, sélectionnez **Generic AI**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer le coffre de credentials**.
-4. Dans l’éditeur du coffre, ajoutez vos identifiants : choisissez la clé `GENERIC_API_KEY`, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**. Pour un point d’accès payant, collez la vraie clé API comme valeur. Pour un serveur local qui n’exige aucune authentification, la clé est facultative — stockez-y simplement une valeur d’espace réservé non vide (par exemple `local`).
+4. Ajoutez votre clé dans le coffre : choisissez `GENERIC_API_KEY` si vous voyez une liste de clés, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**. Pour un point d’accès payant, collez la vraie clé API comme valeur. Pour un serveur local qui n’exige aucune authentification, la clé est facultative — stockez-y simplement une valeur d’espace réservé non vide (par exemple `local`).
 
 ## Faire fonctionner plusieurs points d’accès avec des instances
 

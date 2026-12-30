@@ -12,7 +12,7 @@ Un proyecto recién creado que aún no tiene reglas de enrutamiento ofrece un bo
 
 Si no, elige **NARN Freeway** como cualquier otro proveedor: en el selector simple de la pestaña Enrutamiento para mandarle todo el proyecto, o como módulo de una regla concreta en **Avanzado** para usarlo en algunos idiomas y un proveedor de pago en otros.
 
-Antes hacen falta dos cosas: al menos un proveedor gratuito con su clave guardada en la [bóveda de credenciales](guide:usage-vault), y la bóveda desbloqueada — mientras está bloqueada, todos los proveedores de Freeway aparecen como si no tuvieran clave.
+Antes hacen falta dos cosas: al menos un proveedor gratuito necesita en la [bóveda de credenciales](guide:usage-vault) una clave que Freeway pueda usar, y la bóveda tiene que estar desbloqueada — mientras está bloqueada, todos los proveedores de Freeway aparecen como si no tuvieran clave.
 
 ## Qué proveedores usa
 
@@ -33,21 +33,27 @@ Un proveedor al que no le hayas dado clave simplemente se omite. Añadir una cla
 
 ## Cómo evitar cargos
 
-Freeway usa los planes gratuitos de los proveedores, pero es tu clave la que decide si pagas. Una clave de Gemini de un proyecto de Google Cloud con la facturación activada genera cargos, igual que una clave de Groq de una cuenta con un plan de pago.
+Freeway usa los planes gratuitos de los proveedores, pero es tu clave la que decide si pagas. Una clave de Gemini de un proyecto de Google Cloud con la facturación activada genera cargos, igual que una clave de Groq de una cuenta con un plan de pago. En DeepL solo son gratuitas las claves que terminan en «:fx».
 
 1. Abre el proveedor en **Configuración global** y haz clic en **Añadir instancia**.
 2. Añade la clave del plan gratuito a la nueva instancia.
 3. En el panel **NARN Freeway**, selecciona esa instancia en el desplegable del proveedor.
 
-Ten cuidado: Freeway puede cambiar a otra instancia del mismo proveedor, por ejemplo, si la clave falta o se rechaza, y esa otra instancia podría generar cargos. Si no quieres pagar nunca, no añadas ninguna clave de pago a ese proveedor.
+Freeway solo usa la instancia que has seleccionado. Si su clave falta o se rechaza, Freeway excluye al proveedor y el panel te dice por qué.
+
+También puedes marcar cada clave como **Plan gratuito** o **De pago** en la bóveda de credenciales. Freeway no toca las claves de pago. OpenRouter es la excepción, porque Freeway solo usa sus modelos gratuitos, que no cuestan nada, sea cual sea la clave.
 
 ## Cómo vigilar el conjunto
 
-El panel **NARN Freeway** de la pantalla de configuración muestra todo el conjunto de un vistazo: el estado de la clave de cada proveedor y, por modelo, su **Estado**, la cuota **Restante**, el **Próximo reinicio** y tres puntuaciones de 0 a 100 — calidad de **Traducción**, **Velocidad** y **Global** —, seguidas de la **Tasa de aprobación** reciente por idioma. Un modelo demasiado lento para el trabajo por lotes muestra **Demasiado lento** en lugar de una puntuación de velocidad, y **Sin medir** significa que NARN todavía no tiene datos de él.
+El panel **NARN Freeway** de la pantalla de configuración muestra todo el conjunto de un vistazo: la clave de cada proveedor y, por modelo, su **Estado**, la cuota **Restante**, el **Próximo reinicio** y tres puntuaciones de 0 a 100 — calidad de **Traducción**, **Velocidad** y **Global** —, seguidas de la **Tasa de aprobación** reciente por idioma. Un modelo demasiado lento para el trabajo por lotes muestra **Demasiado lento** en lugar de una puntuación de velocidad, y **Sin medir** significa que NARN todavía no tiene datos de él.
 
 Dos ajustes están encima de la lista de proveedores. **Priorizar** elige cómo el conjunto equilibra calidad y velocidad: **Calidad** favorece la calidad de traducción y usa la velocidad solo para desempatar, **Equilibrado** (el predeterminado) evita los modelos lentos cuando hay uno bueno más rápido, y **Velocidad** favorece los modelos más rápidos sin dejar de proteger la calidad de traducción. **Continuar siempre con modelos de menor calidad** controla lo que ocurre cuando solo quedan modelos más débiles — véase más abajo.
 
-Cada proveedor tiene además un desplegable al lado que controla cómo lo usa Freeway: **Automático** deja que el conjunto elija como de costumbre, una instancia con nombre da prioridad a esa cuenta, y **Desactivado** saca al proveedor del conjunto por completo — sin apagar el módulo en ningún otro sitio. El desplegable solo orienta las elecciones automáticas del conjunto y es un ajuste de tu propia cuenta: una regla de enrutamiento que apunta directamente a ese proveedor lo sigue usando, y cualquier otra persona que trabaje en tus proyectos con su propio enrutamiento sigue sus propios ajustes de Freeway. Una traducción ya en curso deja de usar un proveedor recién desactivado a partir de su siguiente lote; otras ejecuciones ya iniciadas pueden terminar con el modelo con el que empezaron. Si vuelves a poner un proveedor desactivado en Automático (o en una instancia con nombre), retoma justo donde lo dejó.
+La fila de cada proveedor muestra la clave que usa Freeway, con su nombre o como **Clave global** o **Clave propia**, y al lado **Plan gratuito** o **De pago**. La clave global de un proveedor sirve para todas sus instancias que no tienen una propia. Freeway también usa las claves sin marcar, así que la fila te pregunta de qué tipo es la clave. **Abrir bóveda** te lleva a esa clave.
+
+Cada proveedor tiene además un desplegable al lado que controla cómo lo usa Freeway. Si eliges una instancia, Freeway usa esa y ninguna otra. **Automático** toma primero la instancia predeterminada del proveedor, luego las que usan la clave global, y nunca otra con clave propia. **Desactivado** saca al proveedor del conjunto por completo — sin apagar el módulo en ningún otro sitio. El desplegable solo orienta las elecciones automáticas del conjunto y es un ajuste de tu propia cuenta: una regla de enrutamiento que apunta directamente a ese proveedor lo sigue usando, y cualquier otra persona que trabaje en tus proyectos con su propio enrutamiento sigue sus propios ajustes de Freeway. Una traducción o revisión con IA ya en curso deja de usar un proveedor recién desactivado a partir de su siguiente lote; otras ejecuciones ya iniciadas pueden terminar con el modelo con el que empezaron. Si vuelves a poner un proveedor desactivado en Automático (o en una instancia con nombre), retoma justo donde lo dejó.
+
+En el **modo Simple** no hay panel. Allí, la tarjeta **Proveedor de traducción** de la pestaña **Configuración** muestra qué proveedores usa Freeway y por qué no puede usar una clave.
 
 El estado de un modelo es uno de estos:
 
@@ -56,8 +62,9 @@ El estado de un modelo es uno de estos:
 * **Agotado por hoy** — la asignación diaria está gastada, y el panel indica cuándo se reinicia.
 * **Módulo desactivado** — la clave está guardada pero el módulo está apagado. El panel te ofrece activarlo.
 * **Desactivado para Freeway** — desactivaste este proveedor para el conjunto desde su desplegable; todo lo demás del módulo sigue igual.
-* **Sin clave** — todavía no hay nada guardado en la bóveda para este proveedor.
-* **Credenciales inválidas** — la clave fue rechazada. Guarda una clave válida en la bóveda para quitar la marca.
+* **Sin clave** — aquí no hay ninguna clave que Freeway pueda usar.
+* **Credenciales inválidas** — la clave fue rechazada. Reemplázala o haz clic en **Reintentar**.
+* **Excluido** — Freeway no puede usar la clave de este proveedor. La fila del proveedor dice por qué.
 
 ## Cuando se acaba la cuota gratuita
 
@@ -81,4 +88,4 @@ Así limitas la retraducción de pago a las entradas que la necesitan.
 
 ## Dónde más funciona Freeway
 
-Freeway no es solo para traducir. También está disponible como módulo para la **revisión con IA**, la **revisión de origen** y la **generación de glosarios** y **categorías** — en cada caso elige el mejor modelo gratuito para la tarea y oculta los ajustes de modelo y esfuerzo de razonamiento, porque no hay nada que elegir. Consulta [Revisión con IA](guide:usage-ai-review), [Glosario](guide:usage-glossary) y [Categoría](guide:usage-category).
+Freeway no es solo para traducir. También está disponible como módulo para la **revisión con IA**, la **revisión de origen** y la **generación de glosarios** y **categorías** — en cada caso elige el mejor modelo gratuito para la tarea y oculta los ajustes de modelo y esfuerzo de razonamiento, porque no hay nada que elegir. Si Freeway excluye la clave que necesitaría, el diálogo te dice por qué. Consulta [Revisión con IA](guide:usage-ai-review), [Glosario](guide:usage-glossary) y [Categoría](guide:usage-category).

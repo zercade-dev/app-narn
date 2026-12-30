@@ -58,7 +58,8 @@
       "title": "Ajouter une clé pour commencer à traduire",
       "why": "Vous pourrez changer de fournisseur plus tard dans l’onglet Configuration du projet.",
       "choiceWhat": "Choisissez un fournisseur et ajoutez sa clé. Pour un test rapide, prenez-en un avec une offre gratuite.",
-      "pasteWhat": "Collez la clé ici, saisissez le mot de passe de votre coffre en dessous, puis enregistrez."
+      "pasteWhat": "Collez la clé ici, choisissez Offre gratuite ou Payante, saisissez le mot de passe de votre coffre en dessous, puis enregistrez.",
+      "pasteOnlyWhat": "Collez la clé ici, saisissez le mot de passe de votre coffre en dessous, puis enregistrez."
     },
     "providerList": {
       "title": "Choisir un fournisseur",

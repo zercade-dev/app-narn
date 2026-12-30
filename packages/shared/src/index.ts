@@ -9,6 +9,14 @@ export type {
   AiRunModuleSelection,
 } from './types/project.js';
 export { BATCH_GROUPING_DIMENSIONS } from './types/project.js';
+export type { KeyTier, KeyInfo, KeyInfoMap, KeyInfoPatch } from './types/key-info.js';
+export {
+  MAX_KEY_NAME_LENGTH,
+  parseKeyInfoPatch,
+  applyKeyInfo,
+  readKeyInfo,
+} from './types/key-info.js';
+export type { FreewayLeftOutReason, FreewayStatusProvider } from './types/freeway-status.js';
 export type {
   StageDetailFieldId,
   StageDetailTranslation,
@@ -169,6 +177,7 @@ export {
   VaultLockedError,
   RateLimitError,
   AuthError,
+  AUTH_STATUS_IN_TEXT_RE,
 } from './types/errors.js';
 export type {
   LQAResult,
@@ -388,6 +397,8 @@ export {
   cancelledResult,
   resolveBatchSize,
   toAuthError,
+  providerStatusOf,
+  quotesAnswer,
   toRateLimitError,
   rethrowIfAuthOrRateLimit,
   throwIfAllChunksFailed,
@@ -413,6 +424,7 @@ export {
   parseMixedTargetBatchResponse,
   groupJobsByEntry,
   buildProviderOptions,
+  REQUEST_WITHHELD_MESSAGE,
   runCountingProviderCalls,
   runMeasuredProviderCall,
   classifyStrainStatus,
@@ -521,6 +533,8 @@ export {
   freeTierProvider,
   freeTierModel,
   hasSharedPool,
+  tierOfKey,
+  freewayMayUse,
 } from './freeway/free-tier-snapshot.js';
 export type {
   QualityCell,

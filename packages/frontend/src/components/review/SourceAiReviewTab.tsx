@@ -39,12 +39,20 @@ import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { hasNonDefaultValues } from '@/lib/advanced-modified';
 import { chosenReviewLanguage } from '@/lib/ai-review-language';
-import { isOfferableModule, basesWithInstances, isEnabledModule } from '@/lib/module-options';
+import {
+  basesWithInstances,
+  choiceToKeep,
+  defaultModuleId,
+  isEnabledModule,
+  isFreewayUnknown,
+  isOfferableModule,
+} from '@/lib/module-options';
 import { ApiError } from '../../hooks/use-api.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
 import { RunProgressCard } from '@/components/common/RunProgressCard';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
-import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
+import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
+import { FreewayLeftOutNote } from '../config/FreewayLeftOutNote.js';
 import { ModuleModelSelector } from '../config/ModuleModelSelector.js';
 import { ModuleReasoningEffortSelect } from '../config/ModuleReasoningEffortSelect.js';
 import {
@@ -228,7 +236,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
 
   // Module/model selection for the review run. `null` means "not chosen yet".
   const modules = useModules();
-  const freewayUsable = useFreewayUsable();
+  const freeway = useFreewayStatus();
   const [userModuleId, setUserModuleId] = useState<string | null>(null);
   const [userModel, setUserModel] = useState<string>('');
   // Per-run reasoning-effort override. `null` = the user hasn't chosen, so the
@@ -341,6 +349,11 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
             }
           : null,
       );
+      // The dialog picks again, so the model of its last pick may not fit.
+      if (!stored.moduleId && !userModuleId) {
+        setUserModel('');
+        setUserReasoningEffort(null);
+      }
     }
   }
 
@@ -362,17 +375,15 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
   }
 
   // Default chain: the project's saved selection (while its module is still
-  // review-capable), else NARN Freeway when offered and usable, else the first
-  // review-capable module. `user*` overrides win.
+  // review-capable), else `defaultModuleId`. `user*` overrides win.
   const savedIsReviewCapable =
     sourceReviewConfig?.moduleId !== undefined &&
     reviewModules.some((m) => m.id === sourceReviewConfig.moduleId);
-  const defaultModuleId = savedIsReviewCapable
+  const ownDefault = savedIsReviewCapable
     ? sourceReviewConfig.moduleId!
-    : freewayUsable && reviewModules.some((m) => m.id === FREEWAY_MODULE_ID)
-      ? FREEWAY_MODULE_ID
-      : (reviewModules[0]?.id ?? '');
-  const moduleId = userModuleId ?? defaultModuleId;
+    : defaultModuleId(reviewModules, freeway);
+  const moduleId = userModuleId ?? ownDefault;
+  const isGuess = !userModuleId && !savedIsReviewCapable && isFreewayUnknown(freeway);
   // Seed the model: a chosen model wins; otherwise the saved model while still on
   // the saved module (so the remembered model becomes the preferred default).
   const preferredModel =
@@ -456,9 +467,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
         grouping,
         ignoreLimit,
         customBatchSize,
-        moduleId,
-        model: userModel,
-        reasoningEffort,
+        ...choiceToKeep({ moduleId, model: userModel, reasoningEffort }, readSettings(), isGuess),
       });
       // Only a started run moves the details to it: a failed start keeps the
       // current focus; a 423 start reports through the post-unlock callback.
@@ -481,6 +490,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
         // this field's default value on every single start.
         ...(batchSize !== DEFAULT_BATCH_SIZE ? { batchSize } : {}),
         moduleId,
+        ...(isGuess ? { remember: false } : {}),
         ...(userModel ? { model: userModel } : {}),
         ...(reasoningEffort ? { reasoningEffort } : {}),
         // English is the model default; only send a non-default language.
@@ -687,6 +697,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
                     modules={reviewModules}
                     placeholder={t('sourceAi.modulePlaceholder')}
                   />
+                  <FreewayLeftOutNote moduleId={moduleId} freeway={freeway} />
                 </div>
 
                 {moduleId && moduleId !== FREEWAY_MODULE_ID && (

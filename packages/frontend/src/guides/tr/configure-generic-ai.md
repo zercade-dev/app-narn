@@ -13,7 +13,7 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
 3. **Bir modül etkinleştir** altında **Generic AI** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Kasa düzenleyicisinde bir kimlik bilgisi ekleyin: `GENERIC_API_KEY` anahtarını seçin, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın. Ücretli bir uç nokta için gerçek API anahtarını değer olarak yapıştırın. Kimlik doğrulama gerektirmeyen yerel bir sunucu için anahtar isteğe bağlıdır — yalnızca boş olmayan bir yer tutucu (ör. `local`) saklayın.
+4. Anahtarınızı kasaya ekleyin: bir anahtar listesi görürseniz `GENERIC_API_KEY` anahtarını seçin, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın. Ücretli bir uç nokta için gerçek API anahtarını değer olarak yapıştırın. Kimlik doğrulama gerektirmeyen yerel bir sunucu için anahtar isteğe bağlıdır — yalnızca boş olmayan bir yer tutucu (ör. `local`) saklayın.
 
 ## Örneklerle birden fazla uç nokta çalıştırma
 

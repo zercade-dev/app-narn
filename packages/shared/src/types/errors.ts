@@ -54,22 +54,29 @@ export class RateLimitError extends Error {
 }
 
 /**
+ * A 401 or 403 where a message shows its status: at the very start ("401 …",
+ * "HTTP 403 …"), or at the very end in brackets or after a word that announces
+ * it ("Request failed with status code 401"). Anywhere else the number can be
+ * part of a text, like in "The string at position 403 is not allowed."
+ */
+export const AUTH_STATUS_IN_TEXT_RE =
+  /^(?:http\s+)?(?:401|403)\b|\((?:401|403)\)$|\b(?:http|returned|status(?:\s+code)?)\s+(?:401|403)\.?$/i;
+
+/**
  * Raised when an upstream provider rejects a request because the credential is
  * invalid (HTTP 401 Unauthorized) or not permitted (HTTP 403 Forbidden). Unlike
  * a rate limit, this is not retryable and affects every job using that
  * credential, so the translation engine cancels the whole run on encountering
- * one. The message is normalized to contain the literal status code so consumers
- * that only see a downgraded error *string* (e.g. a per-result `error`) can
- * still detect it via `/\b401\b|\b403\b/`.
+ * one. The message always shows the status where {@link AUTH_STATUS_IN_TEXT_RE}
+ * finds it, so consumers that only see a downgraded error *string* (e.g. a
+ * per-result `error`) can still tell.
  */
 export class AuthError extends Error {
   readonly statusCode: 401 | 403;
 
   constructor(message: string, statusCode: 401 | 403 = 401) {
-    const normalized = new RegExp(`\\b${statusCode}\\b`).test(message)
-      ? message
-      : `${message} (${statusCode})`;
-    super(normalized);
+    const shown = AUTH_STATUS_IN_TEXT_RE.exec(message)?.[0].match(/\d+/)?.[0];
+    super(shown === String(statusCode) ? message : `${message} (${statusCode})`);
     this.name = 'AuthError';
     this.statusCode = statusCode;
   }

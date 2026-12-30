@@ -108,6 +108,12 @@ interface GuideState {
   enabledProviders: string[];
   /** Providers the person switched off whose "switched off" notice was shown (once each). */
   switchedOffNoticed: string[];
+  /**
+   * Not persisted. Modules that stayed off when the app tried to turn them on: it
+   * failed, or the person had switched them off. Nothing tries again by itself
+   * before the next page load.
+   */
+  stayedOff: string[];
   completedTours: string[];
   declinedTours: string[];
   /** Per tour id, including `first-run`. */
@@ -169,6 +175,7 @@ interface GuideState {
   markExported: () => void;
   markProviderEnabled: (id: string) => void;
   markSwitchedOffNoticed: (id: string) => void;
+  markStayedOff: (id: string) => void;
   /** `at`: the counted step index to open at (default 0). */
   startTour: (id: string, opts?: { at?: number }) => void;
   /** The person is on counted step `counted` (0-based) of tour `id`. */
@@ -229,6 +236,7 @@ export const useGuideStore = create<GuideState>()(
       exportedOnce: false,
       enabledProviders: [],
       switchedOffNoticed: [],
+      stayedOff: [],
       completedTours: [],
       declinedTours: [],
       tourProgress: {},
@@ -291,9 +299,11 @@ export const useGuideStore = create<GuideState>()(
           enabledProviders: addOnce(s.enabledProviders, id),
           // Back on: a later switch-off is worth telling again.
           switchedOffNoticed: s.switchedOffNoticed.filter((x) => x !== id),
+          stayedOff: s.stayedOff.filter((x) => x !== id),
         })),
       markSwitchedOffNoticed: (id) =>
         set((s) => ({ switchedOffNoticed: addOnce(s.switchedOffNoticed, id) })),
+      markStayedOff: (id) => set((s) => ({ stayedOff: addOnce(s.stayedOff, id) })),
       startTour: (id, opts) =>
         set((s) => ({
           activeTourId: id,

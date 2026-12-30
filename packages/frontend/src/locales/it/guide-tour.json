@@ -58,7 +58,8 @@
       "title": "Aggiungi una chiave per iniziare a tradurre",
       "why": "Puoi cambiare provider più avanti nella scheda Configurazione del progetto.",
       "choiceWhat": "Scegli un provider e aggiungi la sua chiave. Per una prova veloce, scegline uno con piano gratuito.",
-      "pasteWhat": "Incolla qui la chiave, digita sotto la password della cassaforte, poi salva."
+      "pasteWhat": "Incolla qui la chiave, scegli Piano gratuito o A pagamento, digita sotto la password della cassaforte, poi salva.",
+      "pasteOnlyWhat": "Incolla qui la chiave, digita sotto la password della cassaforte, poi salva."
     },
     "providerList": {
       "title": "Scegli un provider",

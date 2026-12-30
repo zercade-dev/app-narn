@@ -20,9 +20,7 @@ sessão com uma senha.
 3. Em **Ativar um módulo**, selecione **DeepL**. Quando falta uma chave
    necessária, o editor do cofre abre direto na chave correspondente — caso
    contrário, clique em **Gerenciar o cofre de credenciais**.
-4. No editor do cofre, adicione uma credencial: escolha a chave
-   `DEEPL_API_KEY`, cole sua chave de autenticação como valor, digite a sua
-   **senha do cofre** e clique em **Salvar**.
+4. Adicione sua chave no cofre: escolha `DEEPL_API_KEY` se aparecer uma lista de chaves, cole sua chave de autenticação, digite a sua **senha do cofre** e clique em **Salvar**.
 
 O DeepL não é compatível com instâncias nomeadas — existe um único módulo
 DeepL.
@@ -40,4 +38,4 @@ envie de novo para atualizar o DeepL.
 2. Cadastre-se em uma conta de API Free ou Pro.
 3. Abra **Account Settings** e encontre a seção **API Key**.
 4. Copie sua chave de autenticação.
-5. Cole-a no valor de `DEEPL_API_KEY` no editor do cofre.
+5. Cole-a no cofre como explicado acima.

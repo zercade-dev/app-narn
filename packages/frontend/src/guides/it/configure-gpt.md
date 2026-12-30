@@ -19,9 +19,7 @@ volta per sessione con una password.
    chiave richiesta, l'editor della cassaforte si apre automaticamente sulla
    chiave giusta — altrimenti fai clic su **Gestisci la cassaforte delle
    credenziali**.
-4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave
-   `OPENAI_API_KEY`, incolla la tua chiave come valore, inserisci la tua
-   **password della cassaforte** e fai clic su **Salva**.
+4. Aggiungi la tua chiave nella cassaforte: scegli `OPENAI_API_KEY` se vedi un elenco di chiavi, incolla la tua chiave, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 Se una scheda mostra in seguito *Cassaforte bloccata*, fai clic su **Sblocca
 la cassaforte** prima di tradurre.
@@ -40,4 +38,4 @@ decidono quale modulo gestisce ciascuna lingua.
 2. Registrati o accedi.
 3. Fai clic su **Create new secret key**.
 4. Copia la chiave (viene mostrata una sola volta).
-5. Incollala nel valore di `OPENAI_API_KEY` nell'editor della cassaforte.
+5. Incollala nella cassaforte come spiegato sopra.

@@ -58,7 +58,8 @@
       "title": "Thêm khóa để bắt đầu dịch",
       "why": "Bạn có thể đổi nhà cung cấp sau trong tab Cấu hình của dự án.",
       "choiceWhat": "Chọn một nhà cung cấp và thêm khóa của họ. Để thử nhanh, hãy chọn nhà cung cấp có gói miễn phí.",
-      "pasteWhat": "Dán khóa vào đây, nhập mật khẩu kho bảo mật bên dưới, rồi lưu."
+      "pasteWhat": "Dán khóa vào đây, chọn Gói miễn phí hoặc Bị tính phí, nhập mật khẩu kho bảo mật bên dưới, rồi lưu.",
+      "pasteOnlyWhat": "Dán khóa vào đây, nhập mật khẩu kho bảo mật bên dưới, rồi lưu."
     },
     "providerList": {
       "title": "Chọn nhà cung cấp",

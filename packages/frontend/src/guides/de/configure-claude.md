@@ -11,7 +11,7 @@ Zugangsdaten von Anbietern liegen in einem verschlüsselten **Zugangsdaten-Treso
 1. **Globale Konfiguration** in der Seitenleiste öffnen.
 2. Falls der Tresor noch nicht eingerichtet ist: einrichten — ein Tresor-Passwort wählen (das du in jeder Sitzung wiederverwendest) und entsperren.
 3. Unter **Modul aktivieren** **Claude** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls auf **Zugangsdaten-Tresor verwalten** klicken.
-4. Im Tresor-Editor eine Zugangsdaten hinzufügen: den Schlüssel `ANTHROPIC_API_KEY` auswählen, den eigenen Schlüssel als Wert einfügen, das **Tresor-Passwort** eingeben und auf **Speichern** klicken. Beim Speichern wird der Tresor neu verschlüsselt.
+4. Den eigenen Schlüssel im Tresor hinzufügen: `ANTHROPIC_API_KEY` auswählen, falls eine Liste mit Schlüsseln erscheint, den Schlüssel einfügen, das **Tresor-Passwort** eingeben und auf **Speichern** klicken. Beim Speichern wird der Tresor neu verschlüsselt.
 
 Zeigt eine Karte später *Tresor gesperrt*, vor dem Übersetzen auf **Tresor entsperren** klicken.
 
@@ -25,4 +25,4 @@ Im Tab **Konfiguration** eines Projekts ein Claude-Modell (und optional einen Re
 2. Registrieren oder anmelden.
 3. Den Bereich **API keys** öffnen.
 4. Auf **Create Key** klicken und den Schlüssel kopieren.
-5. In den Wert von `ANTHROPIC_API_KEY` im Tresor-Editor einfügen.
+5. Wie oben beschrieben in den Tresor einfügen.

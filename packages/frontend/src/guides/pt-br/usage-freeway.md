@@ -12,7 +12,7 @@ Um projeto recém-criado, ainda sem regras de roteamento, oferece o botão **Dei
 
 Fora isso, escolha **NARN Freeway** como qualquer outro provedor: no seletor simples da aba Roteamento, para mandar o projeto inteiro, ou como módulo de uma regra específica em **Avançado**, para usá-lo em alguns idiomas e um provedor pago em outros.
 
-Duas coisas precisam estar prontas antes: ao menos um provedor gratuito com chave guardada no [cofre de credenciais](guide:usage-vault), e o cofre desbloqueado — enquanto ele estiver trancado, todo provedor do Freeway aparece como se não tivesse chave.
+Duas coisas precisam estar prontas antes: ao menos um provedor gratuito precisa ter no [cofre de credenciais](guide:usage-vault) uma chave que o Freeway possa usar, e o cofre precisa estar desbloqueado — enquanto ele estiver trancado, todo provedor do Freeway aparece como se não tivesse chave.
 
 ## Quais provedores ele usa
 
@@ -33,21 +33,27 @@ Um provedor sem chave é simplesmente ignorado. Cada chave a mais amplia o conju
 
 ## Como evitar cobranças
 
-O Freeway usa os planos gratuitos dos provedores, mas é a sua chave que define se você paga. Uma chave do Gemini de um projeto do Google Cloud com faturamento ativado gera cobranças, assim como uma chave do Groq de uma conta com plano pago.
+O Freeway usa os planos gratuitos dos provedores, mas é a sua chave que define se você paga. Uma chave do Gemini de um projeto do Google Cloud com faturamento ativado gera cobranças, assim como uma chave do Groq de uma conta com plano pago. No DeepL, só são gratuitas as chaves que terminam em “:fx”.
 
 1. Abra o provedor em **Configuração global** e clique em **Adicionar instância**.
 2. Adicione a chave do plano gratuito à nova instância.
 3. No painel **NARN Freeway**, selecione essa instância no menu suspenso do provedor.
 
-Tome cuidado: o Freeway pode mudar para outra instância do mesmo provedor, por exemplo, quando a chave está ausente ou é rejeitada, e essa outra instância pode gerar cobranças. Se você não quer pagar nunca, não adicione nenhuma chave paga a esse provedor.
+O Freeway só usa a instância que você selecionou. Se a chave dela estiver ausente ou for recusada, o Freeway deixa o provedor de fora, e o painel diz por quê.
+
+Você também pode marcar cada chave como **Plano gratuito** ou **Paga** no cofre de credenciais. O Freeway não mexe nas chaves pagas. O OpenRouter é a exceção, porque o Freeway só usa os modelos gratuitos dele, que não custam nada, seja qual for a chave.
 
 ## Acompanhando o conjunto
 
-O painel **NARN Freeway** na tela de configuração mostra o conjunto inteiro de relance: o status da chave de cada provedor e, por modelo, seu **Estado**, a cota **Restante**, o **Próximo reset** e três notas de 0 a 100 — qualidade da **Tradução**, **Velocidade** e **Geral** —, seguidas da **Taxa de aprovação** recente por idioma. Um modelo lento demais para trabalho em lote mostra **Muito lento** no lugar da nota de velocidade, e **Não medido** significa que o NARN ainda não tem dados dele.
+O painel **NARN Freeway** na tela de configuração mostra o conjunto inteiro de relance: a chave de cada provedor e, por modelo, seu **Estado**, a cota **Restante**, o **Próximo reset** e três notas de 0 a 100 — qualidade da **Tradução**, **Velocidade** e **Geral** —, seguidas da **Taxa de aprovação** recente por idioma. Um modelo lento demais para trabalho em lote mostra **Muito lento** no lugar da nota de velocidade, e **Não medido** significa que o NARN ainda não tem dados dele.
 
 Duas configurações ficam acima da lista de provedores. **Priorizar** escolhe como o conjunto equilibra qualidade e velocidade: **Qualidade** favorece a qualidade da tradução e usa a velocidade só para desempatar, **Equilibrado** (o padrão) evita modelos lentos quando há um bom e mais rápido disponível, e **Velocidade** favorece modelos mais rápidos sem deixar de proteger a qualidade da tradução. **Sempre continuar com modelos de qualidade inferior** controla o que acontece quando só restam modelos mais fracos — veja abaixo.
 
-Cada provedor também tem um menu suspenso ao lado que controla como o Freeway o usa: **Automático** deixa o conjunto escolher como de costume, uma instância nomeada dá prioridade àquela conta, e **Desativado** tira o provedor do conjunto por completo — sem desligar o módulo em nenhum outro lugar. O menu suspenso só orienta as escolhas automáticas do conjunto e é uma configuração da sua própria conta: uma regra de roteamento que aponta diretamente para o provedor continua usando-o, e qualquer outra pessoa que trabalhe nos seus projetos com o roteamento dela segue as próprias configurações do Freeway. Uma tradução em andamento deixa de usar um provedor recém-desativado a partir do lote seguinte; outras execuções já iniciadas podem terminar no modelo com que começaram. Voltar um provedor desativado para Automático (ou para uma instância nomeada) retoma exatamente de onde parou.
+A linha de cada provedor mostra a chave que o Freeway usa, pelo nome ou como **Chave global** ou **Chave própria**, e ao lado **Plano gratuito** ou **Paga**. A chave global de um provedor vale para todas as instâncias dele que não têm uma própria. O Freeway também usa chaves sem marcação, por isso a linha pergunta de que tipo é a chave. **Abrir cofre** leva você até essa chave.
+
+Cada provedor também tem um menu suspenso ao lado que controla como o Freeway o usa. Se você escolher uma instância, o Freeway usa essa e nenhuma outra. **Automático** usa primeiro a instância padrão do provedor, depois as que usam a chave global, e nunca outra com chave própria. **Desativado** tira o provedor do conjunto por completo — sem desligar o módulo em nenhum outro lugar. O menu suspenso só orienta as escolhas automáticas do conjunto e é uma configuração da sua própria conta: uma regra de roteamento que aponta diretamente para o provedor continua usando-o, e qualquer outra pessoa que trabalhe nos seus projetos com o roteamento dela segue as próprias configurações do Freeway. Uma tradução ou revisão por IA em andamento deixa de usar um provedor recém-desativado a partir do lote seguinte; outras execuções já iniciadas podem terminar no modelo com que começaram. Voltar um provedor desativado para Automático (ou para uma instância nomeada) retoma exatamente de onde parou.
+
+No **modo Simples** não há painel. Lá, o cartão **Provedor de tradução** na aba **Configuração** mostra quais provedores o Freeway usa e por que ele não pode usar uma chave.
 
 O estado de um modelo é um destes:
 
@@ -56,8 +62,9 @@ O estado de um modelo é um destes:
 * **Esgotado por hoje** — a franquia diária acabou, e o painel mostra quando ela se renova.
 * **Módulo desativado** — a chave está guardada, mas o módulo está desligado. O painel oferece ligá-lo.
 * **Desativado para o Freeway** — você desativou este provedor para o conjunto pelo seu menu suspenso; o resto do módulo continua igual.
-* **Sem chave** — ainda não há nada no cofre para este provedor.
-* **Credenciais inválidas** — a chave foi rejeitada. Grave uma chave que funcione no cofre para limpar a marca.
+* **Sem chave** — aqui não há nenhuma chave que o Freeway possa usar.
+* **Credenciais inválidas** — a chave foi recusada. Substitua a chave ou clique em **Tentar novamente**.
+* **Deixado de fora** — o Freeway não pode usar a chave deste provedor. A linha do provedor diz por quê.
 
 ## Quando a cota gratuita acaba
 
@@ -81,4 +88,4 @@ Assim, a retradução paga fica limitada às entradas que precisam dela.
 
 ## Onde mais o Freeway funciona
 
-O Freeway não é só para tradução. Ele também está disponível como módulo para **revisão por IA**, **revisão de origem** e geração de **glossários** e **categorias** — em cada caso ele escolhe o melhor modelo gratuito para a tarefa e esconde os ajustes de modelo e esforço de raciocínio, já que não há o que escolher. Veja [Revisão por IA](guide:usage-ai-review), [Glossário](guide:usage-glossary) e [Categoria](guide:usage-category).
+O Freeway não é só para tradução. Ele também está disponível como módulo para **revisão por IA**, **revisão de origem** e geração de **glossários** e **categorias** — em cada caso ele escolhe o melhor modelo gratuito para a tarefa e esconde os ajustes de modelo e esforço de raciocínio, já que não há o que escolher. Se o Freeway deixar de fora a chave de que precisaria, o diálogo diz por quê. Veja [Revisão por IA](guide:usage-ai-review), [Glossário](guide:usage-glossary) e [Categoria](guide:usage-category).

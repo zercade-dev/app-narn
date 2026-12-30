@@ -26,8 +26,10 @@
     "retry": "Mencoba ulang sebuah terjemahan yang gagal.",
     "failedNoRoute": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — tidak ada aturan penyaluran yang cocok.",
     "failedNoRoute_other": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — tidak ada aturan penyaluran yang cocok.",
-    "failedNoProvider": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — tidak ada penyedia yang aktif untuk NARN Freeway.",
-    "failedNoProvider_other": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — tidak ada penyedia yang aktif untuk NARN Freeway.",
+    "failedNoProvider": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — NARN Freeway tidak punya penyedia yang bisa dipakai.",
+    "failedNoProvider_other": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — NARN Freeway tidak punya penyedia yang bisa dipakai.",
+    "failedOffInProject": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — modul {{module}} sedang nonaktif dalam proyek ini.",
+    "failedOffInProject_other": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — modul {{module}} sedang nonaktif dalam proyek ini.",
     "failedModuleDisabled": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — modul {{module}} sedang nonaktif.",
     "failedModuleDisabled_other": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — modul {{module}} sedang nonaktif.",
     "failedModuleNotFound": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — modul {{module}} tidak terpasang.",
@@ -66,7 +68,7 @@
     "quotaRedispatched": "Melanjutkan terjemahan yang menunggu kuota model gratis.",
     "quotaParkAdopted": "Mengambil alih putaran penerjemahan terjeda yang sedang menunggu kuota.",
     "freewayRerouted": "Model gratis {{from}} sedang tidak tersedia — mencoba {{to}} sebagai gantinya.",
-    "freewayInstanceSwapped": "{{fromModule}} tidak bisa digunakan — mencoba model yang sama melalui {{toModule}}.",
+    "freewayInstanceSwapped": "Sekarang mencoba model yang sama melalui {{toModule}}, bukan {{fromModule}}.",
     "freewayDeferred": "Beberapa terjemahan menunggu {{model}} — akan dicoba lagi sekitar {{time}}.",
     "freewayDegraded": "Tidak ada model gratis dengan kemampuan biasanya yang tersedia — mencoba model yang lebih ringan untuk batch ini.",
     "freewayEscalated": "Terjemahan ke {{language}} tidak lolos pemeriksaan kualitas — mencoba {{to}} sebagai gantinya.",
@@ -86,7 +88,9 @@
       "modelUnavailable": "model tidak tersedia di {{module}}.",
       "parse": "{{module}} mengirim balasan yang tidak bisa dibaca.",
       "emptyReply": "{{module}} mengirim balasan kosong.",
-      "provider": "{{module}} melaporkan kesalahan."
+      "provider": "{{module}} melaporkan kesalahan.",
+      "noProvider": "NARN Freeway tidak punya penyedia yang bisa dipakai.",
+      "offInProject": "modul {{module}} sedang nonaktif dalam proyek ini."
     }
   },
   "lqa": {

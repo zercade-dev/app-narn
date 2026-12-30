@@ -18,9 +18,7 @@ sessão com uma senha.
 3. Em **Ativar um módulo**, selecione **GitHub Copilot**. Quando falta uma
    chave necessária, o editor do cofre abre direto na chave correspondente —
    caso contrário, clique em **Gerenciar o cofre de credenciais**.
-4. No editor do cofre, adicione uma credencial: escolha a chave
-   `GITHUB_TOKEN`, cole seu token como valor, digite a sua **senha do cofre**
-   e clique em **Salvar**.
+4. Adicione seu token no cofre: escolha `GITHUB_TOKEN` se aparecer uma lista de chaves, cole seu token, escolha **Plano gratuito** ou **Paga**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 Se a lista de modelos mostrar *Nenhum modelo disponível*, o token está
 ausente, é inválido, ou o cofre está bloqueado — desbloqueie o cofre ou
@@ -40,7 +38,7 @@ que ele conceda acesso apenas ao Copilot e nada mais.
    defina como **Read-only**. Nenhuma outra permissão é necessária.
 5. Clique em **Generate token** e copie-o imediatamente — o GitHub o mostra
    apenas uma vez.
-6. Cole-o no valor de `GITHUB_TOKEN` no editor do cofre.
+6. Cole-o no cofre como explicado acima.
 
 A conta por trás do token precisa ter uma assinatura ativa do Copilot para que
 as traduções funcionem.

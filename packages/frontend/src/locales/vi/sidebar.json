@@ -32,6 +32,7 @@
   "connectAgent": "Kết nối tác tử",
   "advancedOnlyTitle": "Có trong chế độ Nâng cao",
   "advancedOnlyBody": "{{place}} thuộc chế độ Nâng cao. Chuyển sang Nâng cao để mở?",
+  "projectModules": "Danh sách mô-đun của dự án này",
   "advancedOnlySwitch": "Chuyển sang Nâng cao",
   "advancedOnlyCancel": "Để sau",
   "groups": {

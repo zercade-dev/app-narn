@@ -846,7 +846,7 @@ export function Sidebar() {
                   <SidebarMenuButton
                     data-testid="sidebar-provider-keys"
                     onClick={() => {
-                      if (cloudManaged) goToVaultSetup();
+                      if (cloudManaged) goToVaultSetup({ stay: true });
                       else globalThis.dispatchEvent(new Event(VAULT_EDITOR_OPEN_EVENT));
                       closeMobileNav();
                     }}

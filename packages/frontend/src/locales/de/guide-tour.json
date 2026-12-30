@@ -58,7 +58,8 @@
       "title": "Einen Schlüssel hinzufügen, um mit dem Übersetzen zu beginnen",
       "why": "Den Anbieter kannst du später im Tab „Konfiguration“ des Projekts ändern.",
       "choiceWhat": "Wähle einen Anbieter und füge seinen Schlüssel hinzu. Für einen schnellen Test nimm einen mit Gratis-Tarif.",
-      "pasteWhat": "Den Schlüssel hier einfügen, darunter dein Tresor-Passwort eingeben und speichern."
+      "pasteWhat": "Den Schlüssel hier einfügen, Gratis-Tarif oder Kostenpflichtig wählen, darunter dein Tresor-Passwort eingeben und speichern.",
+      "pasteOnlyWhat": "Den Schlüssel hier einfügen, darunter dein Tresor-Passwort eingeben und speichern."
     },
     "providerList": {
       "title": "Anbieter wählen",

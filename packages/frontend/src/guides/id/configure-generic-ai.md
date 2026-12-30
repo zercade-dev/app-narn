@@ -25,11 +25,7 @@ sandi.
 3. Di bagian **Aktifkan sebuah modul**, pilih **Generic AI**. Jika kunci
    yang diperlukan belum ada, editor brankas otomatis terbuka pada kunci
    yang tepat — jika tidak, klik **Kelola brankas kredensial**.
-4. Di editor brankas, tambahkan kredensial: pilih kunci `GENERIC_API_KEY`,
-   masukkan **kata sandi brankas** Anda, lalu klik **Simpan**. Untuk
-   endpoint berbayar, tempelkan kunci API sungguhan sebagai nilainya. Untuk
-   server lokal yang tidak memerlukan autentikasi, kuncinya opsional — cukup
-   simpan placeholder apa pun yang tidak kosong (mis. `local`).
+4. Tambahkan kunci Anda di brankas: pilih `GENERIC_API_KEY` jika ada daftar kunci, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**. Untuk endpoint berbayar, tempelkan kunci API sungguhan sebagai nilainya. Untuk server lokal yang tidak memerlukan autentikasi, kuncinya opsional — cukup simpan placeholder apa pun yang tidak kosong (mis. `local`).
 
 ## Menjalankan lebih dari satu endpoint dengan instans
 

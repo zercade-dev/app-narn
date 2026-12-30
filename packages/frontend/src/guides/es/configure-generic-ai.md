@@ -13,7 +13,7 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
 3. En **Habilitar un módulo**, selecciona **Generic AI**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
-4. En el editor de la bóveda, añade una credencial: elige la clave `GENERIC_API_KEY`, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**. Para un extremo de pago, pega la clave de API real como valor. Para un servidor local que no necesita autenticación, la clave es opcional — basta con guardar cualquier valor de relleno no vacío (por ejemplo, `local`).
+4. Añade tu clave en la bóveda: elige `GENERIC_API_KEY` si ves una lista de claves, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**. Para un extremo de pago, pega la clave de API real como valor. Para un servidor local que no necesita autenticación, la clave es opcional — basta con guardar cualquier valor de relleno no vacío (por ejemplo, `local`).
 
 ## Ejecuta más de un extremo con instancias
 

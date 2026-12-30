@@ -71,13 +71,21 @@ export function vaultRetryFinishedEvent(
   return new CustomEvent(VAULT_RETRY_FINISHED_EVENT, { detail });
 }
 
-/** Window event asking the shell to open the vault key editor (Simple mode's "Provider keys"). */
+/**
+ * Window event asking the shell to open the vault key editor (Simple mode's "Provider
+ * keys"). On a locked vault the shell asks for the password first.
+ */
 export const VAULT_EDITOR_OPEN_EVENT = 'vault:open-editor';
 
 /** Detail payload for {@link VAULT_EDITOR_OPEN_EVENT}. */
 export interface VaultEditorOpenDetail {
   /** Key to add (or replace) and focus, e.g. `GOOGLE_API_KEY`. */
   focusKey?: string;
+  /**
+   * Leave a saved `focusKey` as it is and go to its mark, for somebody who wants
+   * to see or change that. Otherwise the editor waits for a new key right away.
+   */
+  showSaved?: boolean;
 }
 
 /** Builds the `vault:open-editor` event, optionally focused on one key. */

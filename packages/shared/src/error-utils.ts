@@ -37,9 +37,23 @@ function redactSensitive(value: string): string {
 }
 
 /**
+ * A provider saying that it refused the API key, whatever stands between the
+ * words. Google does that with a 400, so there the status doesn't show it.
+ * `API_KEY_INVALID` is the reason it gives in the body.
+ */
+export const REFUSED_KEY_RE = /api[\s_-]*key[\s_-]*(?:not[\s_-]*(?:valid|found)|expired|invalid)/i;
+
+/** What to call an error without a message. A bare "Error" says nothing. */
+function nameOf(err: unknown): string {
+  const name = err instanceof Error ? err.name.trim() : '';
+  return name === '' || name === 'Error' ? 'Unknown error' : name;
+}
+
+/**
  * Coerce an unknown thrown value into a human-readable string. Preserves
  * `Error.message` when present, otherwise falls back to `String(err)`.
- * Redacts URLs and API-key-like patterns before returning.
+ * Redacts URLs and API-key-like patterns before returning. Never empty: callers
+ * keep the text as a result's `error`, and an empty one reads as success there.
  */
 export function toErrorMessage(err: unknown): string {
   let raw: string;
@@ -55,5 +69,6 @@ export function toErrorMessage(err: unknown): string {
       raw = String(err);
     }
   }
+  if (raw.trim() === '') return nameOf(err);
   return redactSensitive(raw);
 }

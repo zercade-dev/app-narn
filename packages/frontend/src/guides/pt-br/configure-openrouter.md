@@ -20,9 +20,7 @@ sessão com uma senha.
 3. Em **Ativar um módulo**, selecione **OpenRouter**. Quando falta uma chave
    necessária, o editor do cofre abre direto na chave correspondente — caso
    contrário, clique em **Gerenciar o cofre de credenciais**.
-4. No editor do cofre, adicione uma credencial: escolha a chave
-   `OPENROUTER_API_KEY`, cole sua chave como valor, digite a sua **senha do
-   cofre** e clique em **Salvar**.
+4. Adicione sua chave no cofre: escolha `OPENROUTER_API_KEY` se aparecer uma lista de chaves, cole sua chave, escolha **Plano gratuito** ou **Paga**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 Se um cartão mais tarde mostrar *Cofre bloqueado*, clique em **Desbloquear
 cofre** antes de traduzir.
@@ -43,7 +41,7 @@ idioma.
 2. Cadastre-se ou faça login.
 3. Abra **Keys** no menu da sua conta.
 4. Crie uma nova chave de API e copie-a.
-5. Cole-a no valor de `OPENROUTER_API_KEY` no editor do cofre.
+5. Cole-a no cofre como explicado acima.
 
 Observação: seu texto é enviado ao OpenRouter e encaminhado ao fornecedor do
 modelo que você selecionar, sob os termos do OpenRouter e a política de dados

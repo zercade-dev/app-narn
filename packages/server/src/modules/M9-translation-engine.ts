@@ -52,6 +52,7 @@ import {
   type BatchDispatchOptions,
   type BatchGroupingDimension,
   resetRateLimiters,
+  REQUEST_WITHHELD_MESSAGE,
   runCountingProviderCalls,
   toErrorMessage,
   projectTargetLanguages,
@@ -69,7 +70,6 @@ import {
   type ModuleRegistry,
 } from './M6-module-registry.js';
 import type {
-  FreewayBucketState,
   GlobalConfigStore,
   ProjectStore,
   RunStore,
@@ -123,7 +123,8 @@ import {
   recordRunFailure,
   removeRunPair,
 } from './M9/run-status-helpers.js';
-import { classifyFailure } from './M9/failure-code.js';
+import { classifyFailure, controlledFailureCode } from './M9/failure-code.js';
+import { freewaySettingsNow, type FreewaySettings } from './M9/freeway-settings.js';
 import { RunSlowdownTracker } from './M9/provider-slowdown.js';
 import { assertRunCapacity, PROCESS_START_MS, sweepOrphanedRuns } from './M9/run-capacity.js';
 import { PreviewNotPossibleError, StaleTranslationError } from '../types/errors.js';
@@ -154,22 +155,28 @@ import {
   type BucketSourceDeps,
   bucketRateLimits,
   coolBucket,
-  defaultInstanceIdsFor,
-  defaultModuleStatus,
+  FREEWAY_LOOK_HOLDS_MS,
+  type FreewayKeyReader,
   freewayBucketBaseModuleId,
   freewayBucketModelId,
-  freewayCredentialKey,
+  freewayInstanceNow,
+  freewayKeyReader,
   freewayModuleOverrides,
+  freewayModuleStatusOf,
+  freewayProbeCredential,
+  freewayVerdict,
+  isKeyReplaced,
   loadBucketViews,
+  loadFreewayPicks,
+  markFreewayCredentialBad,
   recordDispatch,
   recordGateOutcomes,
   recordSpeedOutcome,
   resetBucketFlap,
-  resolveDispatchModuleId,
-  resolveFreewayProbeCredential,
 } from './M32/bucket-source.js';
 import {
   badCredentialModule,
+  offInProjectModule,
   resolveFreewayDecisions,
   revalidateGroup,
   toFreewayJob,
@@ -248,6 +255,8 @@ interface PendingCorrection {
 interface CorrectionRunState {
   /** Chunk tasks (queued or running) plus planning passes that have not finished. */
   outstanding: number;
+  /** Strings whose retry is counted already, though it was held back and is planned again. */
+  countedRetries: Set<string>;
 }
 
 /** A start that brings waiting pairs back into a run that is still going. */
@@ -418,19 +427,6 @@ function tmRejectionReason(lqa: import('@zercade-dev/narn-shared').LQAResult): s
     : 'failed the current quality checks';
 }
 
-/**
- * The FailureCode for a controlled (pre-dispatch) failure reason. The reasons
- * are themselves codes, except the Freeway ones: `freeway-no-buckets` (no
- * provider could serve the pair) is fixed the same way as a missing route, and
- * `freeway-bad-credentials` (only a provider whose key was rejected could) is
- * fixed by correcting that key, like any other auth failure.
- */
-function controlledFailureCode(reason: ControlledFailureReason): FailureCode {
-  if (reason === 'freeway-no-buckets') return 'no-route';
-  if (reason === 'freeway-bad-credentials') return 'auth';
-  return reason;
-}
-
 type GlossaryGroup = {
   constantTerms: GlossaryTerm[];
   /**
@@ -578,9 +574,12 @@ function formatDegradedDetail(degraded: NonNullable<Assignment['degraded']>): st
 function formatRerouteDetail(info: {
   from: string;
   to: string;
-  reason: 'rate-limit' | 'auth' | 'provider-error';
+  reason: FreewayMoveReason;
   retryAfterMs?: number;
 }): string {
+  if (info.reason === 'revalidate') {
+    return `quota shifted on ${info.from} — rerouted to ${info.to}`;
+  }
   if (info.reason === 'rate-limit') {
     const secs = info.retryAfterMs !== undefined ? Math.round(info.retryAfterMs / 1000) : undefined;
     return secs !== undefined
@@ -661,7 +660,18 @@ interface FreewayBatchState {
   modelId: string | null;
   bucketKey: string;
   qualityTier?: number;
+  /**
+   * When it was last checked that this instance may serve. Unset once a request
+   * went out or the batch had to wait, because by then somebody can have marked
+   * its key as billed, switched it off or chosen another one.
+   */
+  lookedAt?: number;
+  /** Why the batch last moved, for the log. */
+  movedBy?: 'revalidate' | 'dispatch-failure';
 }
+
+/** Why a batch goes on somewhere else. `revalidate`: nothing failed, the settings changed. */
+type FreewayMoveReason = 'rate-limit' | 'auth' | 'provider-error' | 'revalidate';
 
 /** What the Freeway dispatch attempt(s) for one batch produced. */
 type FreewayDispatchOutcome =
@@ -685,6 +695,9 @@ interface FreewayDispatchArgs {
   decisions: RoutingDecision[];
   state: FreewayBatchState;
   deps: BucketSourceDeps;
+  /** Reads the switches, choices and marks of right now. Never rejects. */
+  loadDeps: () => Promise<BucketSourceDeps>;
+  keyOf: FreewayKeyReader;
   createModule: (
     moduleId: string,
     modelId: string,
@@ -723,7 +736,7 @@ interface FreewayDispatchArgs {
   onReroute?: (info: {
     from: string;
     to: string;
-    reason: 'rate-limit' | 'auth' | 'provider-error';
+    reason: FreewayMoveReason;
     retryAfterMs?: number;
   }) => void;
   /**
@@ -792,7 +805,7 @@ interface FreewayDispatchArgs {
    */
   revalidateFirst?: boolean;
   /** Why the mixed chunk failed — labels a `revalidateFirst` swap in the run's detail log. */
-  unpackReason?: 'rate-limit' | 'auth' | 'provider-error';
+  unpackReason?: FreewayMoveReason;
   /** Reports a mixed chunk being unpacked into single-language parts. */
   onUnpack?: (info: {
     bucketKey: string;
@@ -3984,70 +3997,62 @@ export class TranslationEngine {
             ? { credentialed: true, enabled }
             : undefined;
         }
-        const metadata = this.moduleRegistry.getMetadata(moduleId, sessionId, false, global);
-        if (!metadata) return undefined;
-        return { credentialed: metadata.credentialStatus === 'ok', enabled };
+        const metadata = this.moduleRegistry.getMetadata(moduleId, sessionId, true, global);
+        return metadata && freewayModuleStatusOf(metadata, enabled);
       },
     };
   }
 
   /**
-   * Reads a Freeway probe's credential (DeepL/OpenRouter) by its manifest
-   * env-var name, scoped to this run's session — the only way `syncAuthoritativeUsage`
-   * is allowed to see a credential (never `process.env`). `moduleId` here is
-   * always the snapshot's base module id (see {@link syncAuthoritativeUsage}'s
-   * callers), but the credential the probe needs may live on whichever
-   * instance Freeway actually dispatches through: instance credentials are
-   * vault-keyed under a DERIVED name, not the bare env var. Delegates to
-   * {@link resolveFreewayProbeCredential} for the actual vault walk, but
-   * FIRST computes `dispatchModuleId` via {@link resolveDispatchModuleId} —
-   * the same enablement- and credential-mark-aware algorithm `loadBucketViews`
-   * uses (fed the SAME `deps.moduleStatus`/`deps.instanceIdsFor` and
-   * `bucketStates` snapshot `resolveFreewayGroups` also hands
-   * `loadBucketViews`, and the SAME `instanceOverrides[moduleId]`) — and
-   * hands THAT resolved id, not the raw override, to the vault walk. This
-   * matters with or without an override set: `resolveFreewayProbeCredential`
-   * on its own walks candidates by credential PRESENCE only, so an instance
-   * that is disabled or credential-marked but still holds a vaulted key
-   * (e.g. `<base>:default` after the workspace was pointed at another
-   * instance, or simply left disabled) would otherwise be probed even though
-   * dispatch skips it. Seeding the walk with `dispatchModuleId` instead
-   * guarantees the probe always reads the SAME account dispatch actually
-   * uses — whether that id came from a live override, a stale override that
-   * fell back to automatic, or no override at all. When no candidate is
-   * usable, `dispatchModuleId` is `undefined` and the walk degrades to its
-   * own automatic order, matching prior behaviour. `instanceOverrides` is
-   * the workspace's saved `WorkspaceSettings.freewayInstanceOverrides` map
-   * (base module id -> instance id).
+   * The key the check of the used quota asks a provider with: the one this
+   * run's requests go out with, or none. The answer replaces the count the run
+   * goes by, so another account's answer would be wrong for it.
    */
-  private credentialForFreewayProbe(
+  private async credentialForFreewayProbe(
     sessionId: string | undefined,
     deps: BucketSourceDeps,
-    bucketStates: readonly FreewayBucketState[],
-    instanceOverrides: Record<string, string> | undefined,
-  ): (moduleId: string, envVar: string) => string | undefined {
-    const moduleStatus = deps.moduleStatus ?? defaultModuleStatus;
-    const instanceIdsFor = deps.instanceIdsFor ?? defaultInstanceIdsFor;
-    const stateByKey = new Map(bucketStates.map((s) => [s.bucketKey, s]));
-    const credentialBad = (id: string): boolean =>
-      stateByKey.get(freewayCredentialKey(id))?.disabledReason !== undefined;
+  ): Promise<(moduleId: string, envVar: string) => string | undefined> {
+    const picks = new Map(
+      (await loadFreewayPicks(deps)).filter((p) => !p.disabled).map((p) => [p.moduleId, p.pick]),
+    );
+    return (moduleId, envVar) =>
+      freewayProbeCredential(picks.get(moduleId) ?? {}, envVar, (vaultKey) =>
+        credentialStore.getOptional(vaultKey, sessionId),
+      );
+  }
 
-    return (moduleId: string, envVar: string) => {
-      const { dispatchModuleId } = resolveDispatchModuleId(
-        moduleId,
-        instanceIdsFor(moduleId),
-        moduleStatus,
-        credentialBad,
-        instanceOverrides?.[moduleId],
-      );
-      return resolveFreewayProbeCredential(
-        moduleId,
-        envVar,
-        (vaultKey) => credentialStore.getOptional(vaultKey, sessionId),
-        instanceIdsFor,
-        dispatchModuleId,
-      );
+  /** Reads the key a module runs on right now, or nothing while the vault is locked. */
+  private freewayKeyReader(sessionId: string | undefined): FreewayKeyReader {
+    return freewayKeyReader(
+      (moduleId) => this.moduleRegistry.getMetadata?.(moduleId, sessionId, true)?.vaultKey,
+      sessionId,
+    );
+  }
+
+  /**
+   * Where a module writes its log lines. A request that was held back isn't in
+   * there: the module takes it for a failed one, but the provider never saw it.
+   */
+  private moduleLogSink(): (
+    level: 'info' | 'warn' | 'error',
+    message: string,
+    metadata?: Record<string, unknown>,
+  ) => void {
+    return (level, message, metadata) => {
+      if (metadata?.error !== REQUEST_WITHHELD_MESSAGE) this.logger[level](message, metadata);
     };
+  }
+
+  /** The switches a Freeway batch goes by as they are now. What can't be read stays as `before`. */
+  private freewaySettingsNow(projectId: string, before: FreewaySettings): Promise<FreewaySettings> {
+    return freewaySettingsNow(
+      before,
+      {
+        project: () => this.projectStore.loadProject(projectId),
+        global: () => this.globalConfigStore.load(),
+      },
+      { logger: this.logger, logPrefix: 'translation' },
+    );
   }
 
   /**
@@ -4089,11 +4094,13 @@ export class TranslationEngine {
     const priority = freewayPriorityOf(args.global);
     const now = Date.now();
     const deps = this.freewayBucketDeps(args.global, args.projectEntries, args.sessionId);
-    // Read once, ahead of both the probe and `loadBucketViews` below: the
-    // probe's override gating needs the SAME credential-mark state
-    // `loadBucketViews` will use, or the two could resolve a base module's
-    // dispatch id differently (see `credentialForFreewayProbe`).
+    // Read once for both, so that the check below asks about the account that
+    // `loadBucketViews` sends the requests through.
     const bucketStates = await (deps.ledger ?? getFreewayLedgerStore()).listBuckets();
+    const credentialFor = await this.credentialForFreewayProbe(args.sessionId, {
+      ...deps,
+      bucketStates,
+    });
     // Best-effort, time-bounded correction against provider-authoritative
     // usage (DeepL/OpenRouter) before reading the ledger for this run's
     // resolution — never lets a slow/unreachable provider stall run start,
@@ -4107,12 +4114,7 @@ export class TranslationEngine {
         syncAuthoritativeUsage(now, {
           ledger: deps.ledger,
           signal: probeAbort.signal,
-          credentialFor: this.credentialForFreewayProbe(
-            args.sessionId,
-            deps,
-            bucketStates,
-            args.global.settings?.freewayInstanceOverrides,
-          ),
+          credentialFor,
         }),
       ],
       1500,
@@ -4148,8 +4150,17 @@ export class TranslationEngine {
       );
     }
     if (resolution.blocked.length > 0) {
-      this.recordFreewayBlocked(runId, status, resolution.blocked, buckets);
+      await this.recordFreewayBlocked(
+        runId,
+        status,
+        resolution.blocked,
+        buckets,
+        args.global,
+        args.sessionId,
+      );
     }
+    // Cancelled during one of the waits above: a run that is over parks nothing.
+    if (status.status === RunStatusCode.Cancelled) return [];
     if (resolution.deferred) {
       this.deferPairsForQuota(
         status,
@@ -4277,42 +4288,52 @@ export class TranslationEngine {
    *
    * `buckets` are the views the pairs were found blocked against. When one of
    * them would take the language but for its rejected key, the pairs fail as
-   * `freeway-bad-credentials` (code `auth`, naming that provider) instead of
-   * `freeway-no-buckets`: the fix is the key, not switching a provider on.
+   * `freeway-bad-credentials` (code `auth`, naming that provider), and when only
+   * the project's own switches keep a provider away as `freeway-off-in-project`
+   * (naming the instance): the fix is the key or that switch then, not another
+   * provider, which is what `freeway-no-buckets` asks for.
    */
-  private recordFreewayBlocked(
+  private async recordFreewayBlocked(
     runId: string,
     status: RunStatus,
     pairs: RunEntryLanguagePair[],
     buckets: readonly BucketView[] | undefined,
-  ): void {
+    global: GlobalConfig,
+    sessionId: string | undefined,
+  ): Promise<void> {
     if (pairs.length === 0) return;
+    // Without any project rows only the workspace's switches count. If they can't
+    // be read, that only costs the better reason: the pairs still have to fail.
+    const workspace = await loadBucketViews(
+      Date.now(),
+      this.freewayBucketDeps(global, {}, sessionId),
+    ).catch(() => []);
+    // Somebody can have cancelled the run meanwhile. Its last state is saved then
+    // and must not get failed strings afterwards.
+    if (status.status === RunStatusCode.Cancelled) return;
+    const causeFor = (language: string): Pick<ControlledFailureGroup, 'reason' | 'moduleId'> => {
+      const rejected = buckets && badCredentialModule(buckets, [language]);
+      if (rejected) return { reason: 'freeway-bad-credentials', moduleId: rejected };
+      const off = buckets && offInProjectModule(buckets, workspace, [language]);
+      if (off) return { reason: 'freeway-off-in-project', moduleId: off };
+      return { reason: 'freeway-no-buckets', moduleId: FREEWAY_MODULE_ID };
+    };
     const groups = new Map<string, ControlledFailureGroup>();
-    for (const pair of pairs) {
-      const badModule = buckets ? badCredentialModule(buckets, pair.targetLanguage) : undefined;
-      const reason: ControlledFailureReason = badModule
-        ? 'freeway-bad-credentials'
-        : 'freeway-no-buckets';
+    for (const { entryId, targetLanguage } of pairs) {
+      let group = groups.get(targetLanguage);
+      if (!group) {
+        group = { ...causeFor(targetLanguage), targetLanguage, count: 0, entryIds: [] };
+        groups.set(targetLanguage, group);
+      }
+      group.count++;
+      group.entryIds.push(entryId);
       this.recordFailure(
         status,
-        pair.entryId,
-        pair.targetLanguage,
-        reason,
-        controlledFailureCode(reason),
+        entryId,
+        targetLanguage,
+        group.reason,
+        controlledFailureCode(group.reason),
       );
-      const group = groups.get(pair.targetLanguage);
-      if (group) {
-        group.count++;
-        group.entryIds.push(pair.entryId);
-      } else {
-        groups.set(pair.targetLanguage, {
-          reason,
-          targetLanguage: pair.targetLanguage,
-          moduleId: badModule ?? FREEWAY_MODULE_ID,
-          count: 1,
-          entryIds: [pair.entryId],
-        });
-      }
     }
     this.logAggregatedControlledFailures(runId, status, [...groups.values()]);
   }
@@ -4494,28 +4515,6 @@ export class TranslationEngine {
   }
 
   /**
-   * Mark the dispatch candidate's credential bad after an auth failure. Keyed
-   * on the module id, not the bucket: a stale key on one instance must not
-   * disable buckets a sibling instance could still serve. Cleared when that
-   * module's credential is next written (see clearFreewayCredentialMarks).
-   * Never fails the batch.
-   */
-  private async markFreewayCredentialBad(moduleId: string, deps: BucketSourceDeps): Promise<void> {
-    try {
-      await (deps.ledger ?? getFreewayLedgerStore()).setDisabled(
-        freewayCredentialKey(moduleId),
-        'bad credentials',
-      );
-      this.logger.warn('translation:freeway-credential-disabled', { moduleId });
-    } catch (err) {
-      this.logger.warn('translation:freeway-ledger-write-failed', {
-        moduleId,
-        error: toErrorMessage(err),
-      });
-    }
-  }
-
-  /**
    * Ledger accounting for one provider call by default — `requests` overrides
    * that when the caller counted more (or fewer) actual provider calls, e.g.
    * a dispatch the provider layer split. Never fails the batch.
@@ -4590,19 +4589,27 @@ export class TranslationEngine {
    * for its pacing slot / window as a queued batch would. Bounded: past
    * {@link REROUTE_ADMISSION_MAX_WAIT_MS} the call is charged to the governor
    * as a deficit and goes out anyway, so a saturated bucket delays a reroute
-   * rather than stranding it. Returns the instant the call was admitted.
+   * rather than stranding it. Returns the instant the call was admitted, and
+   * whether it had to wait for that.
    */
-  private async admitReroutedCall(admission: Admission, signal?: AbortSignal): Promise<number> {
+  private async admitReroutedCall(
+    admission: Admission,
+    signal?: AbortSignal,
+  ): Promise<{ at: number; waited: boolean }> {
     const deadline = Date.now() + REROUTE_ADMISSION_MAX_WAIT_MS;
+    let waited = false;
     for (;;) {
       const now = Date.now();
-      if (this.governor.tryAcquire(admission.key, admission.projectedTokens, now)) return now;
+      if (this.governor.tryAcquire(admission.key, admission.projectedTokens, now)) {
+        return { at: now, waited };
+      }
       // A cancelled run makes no call, so it is not charged.
-      if (signal?.aborted) return now;
+      if (signal?.aborted) return { at: now, waited };
       if (now >= deadline) {
         this.governor.forceAcquire(admission.key, admission.projectedTokens, now);
-        return now;
+        return { at: now, waited };
       }
+      waited = true;
       const at = this.governor.nextAdmitAtFor(admission.key, now, admission.projectedTokens) ?? now;
       await abortableSleep(Math.min(Math.max(at - now, 50), 5_000, deadline - now), signal);
     }
@@ -4714,9 +4721,11 @@ export class TranslationEngine {
    * part's reroute must not leak into a part that never earned it.
    *
    * The state object is reused rather than cloned on purpose: `processBatchJob`
-   * holds a reference to it as `currentFreewayState` and reads the LIVE
-   * dispatch id off it while a call is in flight (bad-credential attribution),
+   * holds a reference to it and reads the LIVE model off it as results arrive,
    * so handing parts detached clones would silently stale that read.
+   *
+   * What is never restored is the look at the instance: a sibling's request went
+   * out since, and its key can have been rejected or marked as billed.
    */
   private async dispatchFreewayInParts(
     args: FreewayDispatchArgs,
@@ -4725,7 +4734,7 @@ export class TranslationEngine {
       /** Parts re-validate their own group before their first call (unpack only). */
       revalidateFirst?: boolean;
       /** Why the mixed chunk failed, for the parts' reroute detail lines. */
-      unpackReason?: 'rate-limit' | 'auth' | 'provider-error';
+      unpackReason?: FreewayMoveReason;
     },
   ): Promise<FreewayDispatchOutcome> {
     const { jobs, decisions, state, translateOptions, signal, admission } = args;
@@ -4745,7 +4754,7 @@ export class TranslationEngine {
         return { kind: 'error', error: new Error('cancelled'), authCancel: false };
       }
       if (crossLanguage) {
-        Object.assign(state, planned);
+        Object.assign(state, planned, start > 0 ? { lookedAt: undefined } : {});
         if (admission && plannedKey) {
           admission.key = { ...plannedKey };
           admission.rerouted = plannedRerouted;
@@ -4836,7 +4845,8 @@ export class TranslationEngine {
   private async dispatchFreewayBatch(args: FreewayDispatchArgs): Promise<FreewayDispatchOutcome> {
     const {
       state,
-      deps,
+      loadDeps,
+      keyOf,
       createModule,
       translateOptions,
       signal,
@@ -4854,7 +4864,7 @@ export class TranslationEngine {
       onProviderFailure,
       batchBudget,
     } = args;
-    let { jobs, decisions } = args;
+    let { jobs, decisions, deps } = args;
     const originalJobs = jobs;
     const retained = new Map<string, TranslationResult>();
     const resultKey = (result: { entryId: string; targetLanguage: string }): string =>
@@ -4895,6 +4905,27 @@ export class TranslationEngine {
         batchSize: assignment.batchSize,
       };
     };
+    /**
+     * The bucket stays, but maybe through another instance: somebody chose one
+     * since the last look, or marked a key as billed, or the default instance's
+     * own key was just rejected and the global one goes on. Sending the old key
+     * again would be wrong or only fail again. The decisions follow, because the
+     * text and its quality checks are credited to the instance they name.
+     * Returns whether there is a module to go on with.
+     */
+    const serveThrough = (
+      moduleId: string,
+      movedBy: FreewayBatchState['movedBy'] = 'dispatch-failure',
+    ): boolean => {
+      if (moduleId === state.moduleId) return true;
+      const next = createModule(moduleId, state.modelId ?? '', state.bucketKey);
+      if (!next) return false;
+      state.module = next;
+      state.moduleId = moduleId;
+      state.movedBy = movedBy;
+      for (const decision of decisions) decision.moduleId = moduleId;
+      return true;
+    };
     const parkAtLimit = async (): Promise<FreewayDispatchOutcome> => {
       const now = Date.now();
       // A mixed group's first language cannot decide whether the others are
@@ -4916,36 +4947,17 @@ export class TranslationEngine {
       if (revalidated.kind === 'blocked') return { kind: 'blocked' };
       return { kind: 'defer', resumeAt: now + 60_000, reason: 'provider-error' };
     };
-    if (batchBudget.requests.count >= FREEWAY_BATCH_REQUEST_CAP) return parkAtLimit();
-    const learnedCap = args.splitCaps?.get(state.bucketKey);
-    const strikeCap =
-      learnedCap !== undefined && args.sizeCap !== undefined
-        ? Math.min(learnedCap, args.sizeCap)
-        : (learnedCap ?? args.sizeCap);
-    if (strikeCap !== undefined && strikeCap >= 1 && strikeCap < jobs.length) {
-      const bounds = TranslationEngine.cappedLanguageBounds(jobs, strikeCap);
-      onRechunk?.({ bucketKey: state.bucketKey, size: jobs.length, parts: bounds.length });
-      // `revalidateFirst`/`unpackReason` deliberately propagate here, unlike at
-      // the post-call recursion sites below: this pre-chunk runs BEFORE the
-      // re-validation block, so an unpacked part reaching it has not
-      // re-validated yet and its sub-parts are the ones that must. Clearing the
-      // flag here would send them straight onto the bucket whose failure caused
-      // the unpack — re-paying exactly the probing call the unpack exists to
-      // avoid — and their reroutes really are that unpack's, so the reason
-      // label still applies. (Narrow by construction: a part is smaller than
-      // the chunk that passed this same check, so only a concurrent batch
-      // lowering the shared run-scoped cap mid-flight can put an unpacked part
-      // here at all.)
-      return this.dispatchFreewayInParts(args, bounds);
-    }
-    if (args.revalidateFirst) {
-      // An unpacked part: the bucket this chunk was planned on has just failed
-      // for the chunk as a whole, so decide where THIS language goes before
-      // spending anything. 'keep' means the bucket is still eligible for this
-      // part's own group (the strike raced a state that recovered, or the
-      // cooldown does not apply to it) and the part dispatches there as
-      // planned; a reroute swaps it once, here, instead of paying a call that
-      // is known to be failing and reaching the same decision from the catch.
+    /**
+     * Decides where this group goes from here, before anything is sent, and moves
+     * it there. `deps` have to be fresh. Returns an outcome when the batch ends
+     * with that, or undefined when it can go on. A move nobody's failure caused
+     * doesn't cost the batch its one hop.
+     */
+    const placeGroup = async (
+      reason: FreewayMoveReason,
+    ): Promise<FreewayDispatchOutcome | undefined> => {
+      const movedBy = reason === 'revalidate' ? 'revalidate' : 'dispatch-failure';
+      const spendsHop = reason !== 'revalidate' && batchBudget.requests.count > 0;
       const now = Date.now();
       const buckets = await loadBucketViews(now, deps);
       const revalidated = allowLowerTier(
@@ -4958,6 +4970,7 @@ export class TranslationEngine {
         buckets,
         now,
       );
+      state.lookedAt = now;
       if (revalidated.kind === 'blocked') return { kind: 'blocked' };
       if (revalidated.kind === 'defer') {
         return {
@@ -4967,7 +4980,7 @@ export class TranslationEngine {
           // auth failure both park the pairs on the OTHER buckets' quota (the
           // credential problem is surfaced by its own mark), and only a
           // provider failure is labelled as one.
-          reason: unpackReason === 'provider-error' ? 'provider-error' : 'quota',
+          reason: reason === 'provider-error' ? 'provider-error' : 'quota',
         };
       }
       if (revalidated.kind === 'reroute') {
@@ -4979,17 +4992,18 @@ export class TranslationEngine {
             authCancel: false,
           };
         }
-        if (batchBudget.requests.count > 0) batchBudget.hopUsed = true;
+        if (spendsHop) batchBudget.hopUsed = true;
         onReroute?.({
           from: state.bucketKey,
           to: revalidated.bucketKey,
-          reason: unpackReason ?? 'provider-error',
+          reason,
         });
         state.module = next;
         state.moduleId = revalidated.moduleId;
         state.modelId = revalidated.modelId;
         state.bucketKey = revalidated.bucketKey;
         state.qualityTier = revalidated.qualityTier;
+        state.movedBy = movedBy;
         for (const decision of decisions) {
           decision.moduleId = revalidated.moduleId;
           decision.modelOverride = revalidated.modelId;
@@ -5034,17 +5048,169 @@ export class TranslationEngine {
           });
           // The re-validation is spent: its sub-parts translate first, from the
           // rescue bucket this part just settled on.
-          return this.dispatchFreewayInParts(
-            { ...args, revalidateFirst: false, unpackReason: undefined },
+          const outcome = await this.dispatchFreewayInParts(
+            { ...args, deps, jobs, decisions, revalidateFirst: false, unpackReason: undefined },
             rescueBounds,
           );
+          return outcome.kind === 'results'
+            ? { kind: 'results', results: mergeRetained(outcome.results) }
+            : outcome;
+        }
+      } else if (revalidated.moduleId !== state.moduleId) {
+        if (!serveThrough(revalidated.moduleId, movedBy)) {
+          return {
+            kind: 'error',
+            error: new Error(`freeway: no module for ${state.bucketKey}`),
+            authCancel: false,
+          };
+        }
+        if (spendsHop) batchBudget.hopUsed = true;
+      }
+      return undefined;
+    };
+    /** For a slot no request went out on. */
+    const giveSlotBack = (): void => {
+      if (admission) this.governor.refund(admission.key, admission.projectedTokens);
+    };
+    const lookHolds = (lookedAt: number | undefined): boolean =>
+      lookedAt !== undefined && Date.now() - lookedAt < FREEWAY_LOOK_HOLDS_MS;
+    /**
+     * Looks whether the instance may still send, and goes on with the right one if
+     * not. The slot for the request is taken by then; it goes back if this batch
+     * can't use it here. Returns an outcome when the batch ends with that, `send`
+     * when the request can go out, or `again` when it has to line up elsewhere.
+     */
+    const lookAgain = async (): Promise<FreewayDispatchOutcome | 'send' | 'again'> => {
+      deps = await loadDeps();
+      // The next call reads the key when it begins, so there is none to compare.
+      const verdict = await freewayVerdict(state.bucketKey, state, deps, keyOf);
+      state.lookedAt = Date.now();
+      if (verdict.kind === 'other-instance') {
+        if (serveThrough(verdict.moduleId, 'revalidate')) return 'send';
+        giveSlotBack();
+        return {
+          kind: 'error',
+          error: new Error(`freeway: no module for ${state.bucketKey}`),
+          authCancel: false,
+        };
+      }
+      if (verdict.kind !== 'left-out') return 'send';
+      giveSlotBack();
+      if (new Set(jobs.map((job) => job.targetLanguage)).size > 1) {
+        const outcome = await this.dispatchFreewayInParts(
+          { ...args, deps, jobs, decisions },
+          TranslationEngine.languageBounds(jobs),
+          { revalidateFirst: true, unpackReason: 'revalidate' },
+        );
+        return outcome.kind === 'results'
+          ? { kind: 'results', results: mergeRetained(outcome.results) }
+          : outcome;
+      }
+      return (await placeGroup('revalidate')) ?? 'again';
+    };
+    if (batchBudget.requests.count >= FREEWAY_BATCH_REQUEST_CAP) return parkAtLimit();
+    const learnedCap = args.splitCaps?.get(state.bucketKey);
+    const strikeCap =
+      learnedCap !== undefined && args.sizeCap !== undefined
+        ? Math.min(learnedCap, args.sizeCap)
+        : (learnedCap ?? args.sizeCap);
+    if (strikeCap !== undefined && strikeCap >= 1 && strikeCap < jobs.length) {
+      const bounds = TranslationEngine.cappedLanguageBounds(jobs, strikeCap);
+      onRechunk?.({ bucketKey: state.bucketKey, size: jobs.length, parts: bounds.length });
+      // `revalidateFirst`/`unpackReason` deliberately propagate here, unlike at
+      // the post-call recursion sites below: this pre-chunk runs BEFORE the
+      // re-validation block, so an unpacked part reaching it has not
+      // re-validated yet and its sub-parts are the ones that must. Clearing the
+      // flag here would send them straight onto the bucket whose failure caused
+      // the unpack — re-paying exactly the probing call the unpack exists to
+      // avoid — and their reroutes really are that unpack's, so the reason
+      // label still applies. (Narrow by construction: a part is smaller than
+      // the chunk that passed this same check, so only a concurrent batch
+      // lowering the shared run-scoped cap mid-flight can put an unpacked part
+      // here at all.)
+      return this.dispatchFreewayInParts(args, bounds);
+    }
+    if (args.revalidateFirst) {
+      // An unpacked part: the bucket this chunk was planned on has just failed
+      // for the chunk as a whole, so decide where THIS language goes before
+      // spending anything. 'keep' means the bucket is still eligible for this
+      // part's own group (the strike raced a state that recovered, the cooldown
+      // does not apply to it, or another instance goes on where a key was
+      // rejected) and the part dispatches there; a reroute swaps it once, here,
+      // instead of paying a call that is known to be failing and reaching the
+      // same decision from the catch.
+      deps = await loadDeps();
+      const placed = await placeGroup(unpackReason ?? 'provider-error');
+      if (placed) return placed;
+    }
+    // A slot no request went out on, because the request was held back.
+    let slotHeld = false;
+    // Every round without a request needs somebody to change something in that
+    // very moment. Whoever keeps doing that can't hold the batch in here.
+    let roundsWithoutRequest = 0;
+    for (;;) {
+      if (
+        batchBudget.requests.count >= FREEWAY_BATCH_REQUEST_CAP ||
+        roundsWithoutRequest > FREEWAY_BATCH_REQUEST_CAP
+      ) {
+        if (slotHeld) giveSlotBack();
+        return parkAtLimit();
+      }
+      // The single "permit spent" invariant every unadmitted call this
+      // dispatch accounts for (a same-bucket retry, a reroute's own call, a
+      // split half) relies on: the admission covers exactly ONE real call,
+      // on whichever bucket `admission.key` currently names (a reroute
+      // re-points the key above, never this flag). The first translate()
+      // this admission ever reaches just marks itself spent — the queue's
+      // own tryAcquire already covers it. Every call after that
+      // force-acquires first, so the governor never assumes one admission
+      // covers more than the one call it was actually granted for.
+      if (slotHeld) {
+        slotHeld = false;
+      } else if (admission) {
+        if (admission.spent) {
+          // A call on a rescue bucket the queue never admitted waits for that
+          // bucket's own governor slot; same-bucket extras are charged as before.
+          let forcedAt = Date.now();
+          if (admission.rerouted) {
+            const admitted = await this.admitReroutedCall(admission, signal);
+            forcedAt = admitted.at;
+            if (admitted.waited) state.lookedAt = undefined;
+          } else {
+            this.governor.forceAcquire(admission.key, admission.projectedTokens, forcedAt);
+          }
+          this.reportThrottleIfSlow(
+            admission.key.bucketKey,
+            admission.key.tenantId,
+            forcedAt,
+            onThrottle,
+          );
+        } else {
+          admission.spent = true;
         }
       }
-    }
-    for (;;) {
-      if (batchBudget.requests.count >= FREEWAY_BATCH_REQUEST_CAP) return parkAtLimit();
+      // Between a look and its request there is no other request and no wait.
+      if (!signal?.aborted && !lookHolds(state.lookedAt)) {
+        const next = await lookAgain();
+        if (next === 'again') {
+          roundsWithoutRequest++;
+          continue;
+        }
+        if (next !== 'send') return next;
+      }
+      const { lookedAt } = state;
+      state.lookedAt = undefined;
+      const heldKey = keyOf(state.moduleId);
+      const keyReplaced = (): boolean => isKeyReplaced(heldKey, keyOf(state.moduleId));
       let results: TranslationResult[] | undefined;
       let limitReached = false;
+      // Set when a request inside the call was held back, because its instance may
+      // not send any more. The rest of the batch then looks where it goes.
+      let withheld = false;
+      const nothingSent = (): void => {
+        slotHeld = true;
+        roundsWithoutRequest++;
+      };
       let moduleStarted = false;
       // Captured via onSettled so the catch below can see it too: a call that
       // throws still rejects the whole runCountingProviderCalls promise, and
@@ -5054,35 +5220,6 @@ export class TranslationEngine {
       let providerMs: number | undefined;
       const streamedUsage: TranslationResult[] = [];
       try {
-        // The single "permit spent" invariant every unadmitted call this
-        // dispatch accounts for (a same-bucket retry, a reroute's own call, a
-        // split half) relies on: the admission covers exactly ONE real call,
-        // on whichever bucket `admission.key` currently names (a reroute
-        // re-points the key above, never this flag). The first translate()
-        // this admission ever reaches just marks itself spent — the queue's
-        // own tryAcquire already covers it. Every call after that
-        // force-acquires first, so the governor never assumes one admission
-        // covers more than the one call it was actually granted for.
-        if (admission) {
-          if (admission.spent) {
-            // A call on a rescue bucket the queue never admitted waits for that
-            // bucket's own governor slot; same-bucket extras are charged as before.
-            const forcedAt = admission.rerouted
-              ? await this.admitReroutedCall(admission, signal)
-              : Date.now();
-            if (!admission.rerouted) {
-              this.governor.forceAcquire(admission.key, admission.projectedTokens, forcedAt);
-            }
-            this.reportThrottleIfSlow(
-              admission.key.bucketKey,
-              admission.key.tenantId,
-              forcedAt,
-              onThrottle,
-            );
-          } else {
-            admission.spent = true;
-          }
-        }
         // Counted, not assumed: one translate() call can make several provider
         // requests when the provider layer halves a failing batch, and the
         // ledger has to debit what was actually spent.
@@ -5134,12 +5271,32 @@ export class TranslationEngine {
             (settledCalls, measuredMs) => {
               calls = settledCalls;
               providerMs = measuredMs;
+              if (withheld && settledCalls === 0) return;
               batchBudget.requests.count += Math.max(1, settledCalls);
             },
             {
               maxCalls: FREEWAY_BATCH_REQUEST_CAP - batchBudget.requests.count,
               onLimit: () => {
                 limitReached = true;
+              },
+              // The provider layer waits for its own limits and repeats a request
+              // after a passing fault, which this loop can't see.
+              mayCall: async (callsSoFar) => {
+                if (callsSoFar === 0 && lookHolds(lookedAt) && !keyReplaced()) return true;
+                try {
+                  const sender = { moduleId: state.moduleId, key: heldKey };
+                  const { kind } = await freewayVerdict(
+                    state.bucketKey,
+                    sender,
+                    await loadDeps(),
+                    keyOf,
+                  );
+                  if (kind === 'send' || kind === 'locked') return true;
+                } catch {
+                  // Held back: the look before the next request reports what is wrong.
+                }
+                withheld = true;
+                return false;
               },
             },
           );
@@ -5148,7 +5305,7 @@ export class TranslationEngine {
             if (result && resultKey(result) === resultKey(jobs[i])) countResult(result);
           }
         } finally {
-          if (moduleStarted) {
+          if (moduleStarted && !(withheld && calls === 0)) {
             await args.onCall?.({
               bucketKey: state.bucketKey,
               model: state.modelId ?? state.moduleId,
@@ -5160,7 +5317,8 @@ export class TranslationEngine {
         }
         results = outcome.result;
         args.onUsage?.(state.moduleId, results);
-        await this.recordFreewayDispatch(state.bucketKey, results, deps, outcome.calls);
+        if (withheld && calls === 0) nothingSent();
+        else await this.recordFreewayDispatch(state.bucketKey, results, deps, outcome.calls);
         if (admission && outcome.calls > 1) {
           // The ledger write above already debits every real call this ONE
           // translate() made, but the governor permit taken above (spend or
@@ -5186,14 +5344,15 @@ export class TranslationEngine {
           jobs = jobs.filter((_, i) => retry[i]);
           decisions = decisions.filter((_, i) => retry[i]);
         };
-        if (limitReached) {
+        if (limitReached || withheld) {
           const retry = jobs.map((job, i) => {
             const result = results![i];
             return !result || resultKey(result) !== resultKey(job) || !!result.error;
           });
           if (retry.some(Boolean)) {
             await retainOthers(retry);
-            return parkAtLimit();
+            if (limitReached) return parkAtLimit();
+            continue;
           }
         }
         const rateLimited = results.find((r) => r?.error && isRateLimitError(r.error));
@@ -5331,7 +5490,8 @@ export class TranslationEngine {
         // reach a counted provider-call seam.
         if (results === undefined && (!aborted || moduleStarted)) {
           if (streamedUsage.length > 0) args.onUsage?.(state.moduleId, streamedUsage);
-          await this.recordFreewayDispatch(state.bucketKey, streamedUsage, deps, calls);
+          if (withheld && calls === 0) nothingSent();
+          else await this.recordFreewayDispatch(state.bucketKey, streamedUsage, deps, calls);
           if (admission && calls > 1) {
             // Same request-only catch-up as the success path above: the
             // permit taken at the top of this hop's try only ever accounts
@@ -5342,8 +5502,12 @@ export class TranslationEngine {
         }
         if (aborted) return { kind: 'error', error: err, authCancel: false };
         if (limitReached) return parkAtLimit();
+        if (withheld) continue;
+        deps = await loadDeps();
         const rateLimited = isRateLimitError(err);
         const authFailure = !rateLimited && isRunCancellingAuthError(err);
+        // The refused key is gone already, so nothing is wrong with the instance.
+        if (authFailure && keyReplaced()) continue;
         // Everything else the provider can throw — 5xx, timeout, or a model it
         // has retired ("unavailable for free") — is a SICK BUCKET, not a sick
         // batch: it earns the same single failover hop plus a cooldown, so one
@@ -5406,7 +5570,7 @@ export class TranslationEngine {
             };
           }
           if (!rateLimited) {
-            await this.markFreewayCredentialBad(state.moduleId, deps);
+            await markFreewayCredentialBad(state.moduleId, deps);
             const buckets = await loadBucketViews(strikeAt, deps);
             const revalidated = revalidateGroup(
               { decisions, bucketKey: state.bucketKey, batchSize: jobs.length },
@@ -5462,7 +5626,7 @@ export class TranslationEngine {
             reason: 'provider-error',
           });
         } else {
-          await this.markFreewayCredentialBad(state.moduleId, deps);
+          await markFreewayCredentialBad(state.moduleId, deps);
         }
         // Unpack on deviation: a mixed-target chunk lives and dies on its
         // planned bucket. The re-validation below derives ONE band and ONE
@@ -5565,6 +5729,7 @@ export class TranslationEngine {
           state.modelId = revalidated.modelId;
           state.bucketKey = revalidated.bucketKey;
           state.qualityTier = revalidated.qualityTier;
+          state.movedBy = 'dispatch-failure';
           for (const decision of decisions) {
             decision.moduleId = revalidated.moduleId;
             decision.modelOverride = revalidated.modelId;
@@ -5618,42 +5783,20 @@ export class TranslationEngine {
               ? { kind: 'results', results: mergeRetained(outcome.results) }
               : outcome;
           }
-        } else if (authFailure) {
+        } else {
+          // 'keep' retries the same bucket once. After an auth failure that
+          // normally means another instance: where nobody chose one and the
+          // default instance had a key of its own, Freeway goes on with the
+          // global key. (The one exception: markFreewayCredentialBad swallows
+          // ledger write failures, so if the note never landed the same id can
+          // come back and is simply tried again.) After a rate limit its state
+          // moved back in our favour, e.g. a 429 elsewhere cleared before this
+          // hop ran.
           batchBudget.hopUsed = true;
-          // 'keep' after an auth failure normally means a SIBLING candidate now
-          // resolves this same bucket: loadBucketViews skips any candidate
-          // under a live credential mark, so the id that just failed does not
-          // eligibly re-resolve to itself. (The one exception: markFreeway-
-          // CredentialBad swallows ledger write failures, so if the mark never
-          // landed the same id can come back — the guard below then sees
-          // freshModuleId === state.moduleId and this hop simply retries it.)
-          // Retrying `state.module` unchanged would just replay the same bad
-          // credential and burn the batch's only failover hop for nothing —
-          // rebuild against the fresh dispatch id instead.
-          const freshBucket = buckets.find((bucket) => bucket.bucketKey === state.bucketKey);
-          const freshModuleId = freshBucket?.dispatchModuleId ?? freshBucket?.moduleId;
-          if (freshBucket && freshModuleId && freshModuleId !== state.moduleId) {
-            const next = createModule(freshModuleId, freshBucket.modelId, state.bucketKey);
-            if (!next) return { kind: 'error', error: err, authCancel: false };
-            state.module = next;
-            state.moduleId = freshModuleId;
-            state.modelId = freshBucket.modelId;
-            state.qualityTier = freshBucket.qualityTier;
-            // Symmetric with the 'reroute' branch above: the decisions must
-            // record the instance that actually ends up serving them, or
-            // persistResult/retryLqaFailure attribute the translation (and
-            // its LQA stats) to the credential-marked instance instead.
-            for (const decision of decisions) {
-              decision.moduleId = freshModuleId;
-              decision.modelOverride = freshBucket.modelId;
-              decision.freewayTier = freshBucket.qualityTier;
-              decision.freewayBucketKey = freshBucket.bucketKey;
-            }
+          if (!serveThrough(revalidated.moduleId)) {
+            return { kind: 'error', error: err, authCancel: false };
           }
         }
-        if (revalidated.kind === 'keep') batchBudget.hopUsed = true;
-        // Otherwise 'keep' retries the same bucket once (its state moved back
-        // in our favour — e.g. a 429 elsewhere cleared before this hop ran).
       }
     }
   }
@@ -5826,11 +5969,7 @@ export class TranslationEngine {
     };
 
     try {
-      const moduleLog = (
-        level: 'info' | 'warn' | 'error',
-        message: string,
-        metadata?: Record<string, unknown>,
-      ) => this.logger[level](message, metadata);
+      const moduleLog = this.moduleLogSink();
 
       const first = decisions[0];
       if (!first) {
@@ -5860,8 +5999,19 @@ export class TranslationEngine {
         refundUnusedAdmission();
         return;
       }
-      const projectEntries = moduleConfigs as Record<string, ProjectModuleConfigEntry | undefined>;
-      const global = await this.globalConfigStore.load();
+      let projectEntries = moduleConfigs as Record<string, ProjectModuleConfigEntry | undefined>;
+      let global = await this.globalConfigStore.load();
+      // Freeway goes by the switches of right now, the project's and the workspace's.
+      const loadFreewayDeps = async (): Promise<BucketSourceDeps> => {
+        const now = await this.freewaySettingsNow(projectId, {
+          moduleConfigs: projectEntries as Project['moduleConfigs'],
+          global,
+        });
+        projectEntries = now.moduleConfigs;
+        global = now.global;
+        freewayDeps = this.freewayBucketDeps(global, projectEntries, sessionId);
+        return freewayDeps;
+      };
       const freewayPriority = plannedPriority ?? freewayPriorityOf(global);
       if (!global.settings?.freewayAlwaysContinueBelowTarget && !status.belowTargetAccepted) {
         freewayDegraded = undefined;
@@ -5874,13 +6024,15 @@ export class TranslationEngine {
       // block fails them with the Freeway hint.
       let moduleId: string = routedModuleId;
       let bucketKey = freewayBucketKey;
+      let freewayLookedAt: number | undefined;
       if (bucketKey !== undefined) {
-        freewayDeps = this.freewayBucketDeps(global, projectEntries, sessionId);
+        freewayDeps = await loadFreewayDeps();
+        const lookingAt = Date.now();
         let revalidated = await this.revalidateFreewayBatch(
           decisions,
           bucketKey,
           freewayDeps,
-          Date.now(),
+          lookingAt,
           freewayDegraded?.toTier as DifficultyBand | undefined,
           freewayMinBand(status.request),
           freewayPriority,
@@ -5945,7 +6097,7 @@ export class TranslationEngine {
               projectId,
               segment,
               sourceLanguage,
-              moduleConfigs,
+              projectEntries,
               sessionId,
               tmPolicy,
               referenceLanguage,
@@ -5966,7 +6118,7 @@ export class TranslationEngine {
           return;
         }
         // The views a 'blocked' verdict below was reached against, so the
-        // failure can say whether a rejected key is why.
+        // failure can say why nothing is left.
         let blockedViews: BucketView[] | undefined;
         if (revalidated.kind === 'defer' || revalidated.kind === 'blocked') {
           const now = Date.now();
@@ -6021,7 +6173,11 @@ export class TranslationEngine {
           });
           this.recordFreewayDetail(
             runId,
-            `quota shifted on ${bucketKey} — rerouted to ${revalidated.bucketKey}`,
+            formatRerouteDetail({
+              from: bucketKey,
+              to: revalidated.bucketKey,
+              reason: 'revalidate',
+            }),
           );
           this.recordFreewayMove(status, bucketKey, revalidated.bucketKey, 'revalidate');
           moduleId = revalidated.moduleId;
@@ -6054,16 +6210,31 @@ export class TranslationEngine {
           refundUnusedAdmission();
           return;
         } else if (revalidated.kind === 'blocked') {
-          this.recordFreewayBlocked(
+          await this.recordFreewayBlocked(
             runId,
             status,
             decisions.map((d) => ({ entryId: d.entry.id, targetLanguage: d.targetLanguage })),
             blockedViews,
+            global,
+            sessionId,
           );
           for (const d of decisions) settled.add(settleKey(d));
           refundUnusedAdmission();
           return;
+        } else if (revalidated.moduleId !== moduleId) {
+          // The same model of the same provider, only through another instance.
+          // So the plan still holds, also for a batch in several languages.
+          this.logger.info('translation:freeway-instance-swapped', {
+            runId,
+            from: moduleId,
+            to: revalidated.moduleId,
+            bucketKey,
+            reason: 'revalidate',
+          });
+          moduleId = revalidated.moduleId;
+          for (const d of decisions) d.moduleId = revalidated.moduleId;
         }
+        freewayLookedAt = lookingAt;
       }
 
       const projectEntry = projectEntries[moduleId];
@@ -6500,19 +6671,6 @@ export class TranslationEngine {
       // Indices parked for quota (or blocked) by a Freeway failover: neither
       // dispatched nor failed, so the persistence loop must skip them too.
       const deferredIndices = new Set<number>();
-      /**
-       * Live pointer to the in-flight Freeway dispatch's mutable state, set
-       * only while a dispatchFreewayBatch call is outstanding. The outer
-       * `moduleId` variable is synced from `state.moduleId` only AFTER
-       * dispatchFreewayBatch RETURNS (below), but `onJobComplete` — passed
-       * into that same call — can fire mid-dispatch, e.g. on the hop after a
-       * reroute. Reading `state.moduleId` live through this pointer (instead
-       * of the stale outer `moduleId`) is what lets a per-result auth error
-       * mark the module that actually produced it, not the one the batch
-       * already failed over from.
-       */
-      let currentFreewayState: FreewayBatchState | undefined;
-
       // Persists + LQA-gates + records progress for ONE entry's result. Called
       // either from onJobComplete (as soon as a module reports a job mid-batch)
       // or from the fallback loop after the whole dispatch batch resolves (for
@@ -6527,6 +6685,11 @@ export class TranslationEngine {
         // (trivial `emptyMatcher` short-circuits it), so this is always genuine.
         const emptyOutput =
           !!moduleResult && !moduleResult.error && !moduleResult.translatedText?.trim();
+        // A batch can move to another instance or model on its way, and results
+        // arrive before `moduleId` follows. The decision names who served it.
+        const servingModuleId = e.decision.moduleId ?? moduleId;
+        const servingModel =
+          bucketKey === undefined ? metricsModel : (e.decision.modelOverride ?? metricsModel);
         if (!moduleResult || moduleResult.error || emptyOutput) {
           // Freeway partial-batch: a transient-shaped per-result error (a
           // passing 5xx, timeout, or "high demand"/"try again later"
@@ -6588,7 +6751,7 @@ export class TranslationEngine {
             runId,
             entryId: e.decision.entry.id,
             targetLanguage: e.decision.targetLanguage,
-            moduleId,
+            moduleId: servingModuleId,
             error: errMsg,
             code,
             context: e.decision.entry.context ?? null,
@@ -6597,14 +6760,14 @@ export class TranslationEngine {
             this.noteProviderFailure(
               runId,
               status,
-              currentFreewayState?.modelId ?? metricsModel ?? moduleId,
+              servingModel ?? servingModuleId,
               moduleResult.error,
               1,
             );
           }
           this.recordFailure(status, e.decision.entry.id, e.decision.targetLanguage, errMsg, code);
           settled.add(settleKey(e.decision));
-          metricsCollector.recordFailure(moduleId, metricsModel);
+          metricsCollector.recordFailure(servingModuleId, servingModel);
           this.emitProgress(runId, status);
           // Per-result auth failure (modules that surface 401/403 as an error
           // string rather than throwing) — cancel the run.
@@ -6615,23 +6778,18 @@ export class TranslationEngine {
           // result[k>0]-only auth error is acted on only after earlier
           // results persisted.
           if (moduleResult?.error) {
-            // A Freeway credential belongs to ONE module, not the bucket it's
-            // dispatching: mark that module's credential and let the run
-            // continue on a sibling instance instead of cancelling. Read the
-            // LIVE dispatch id off currentFreewayState (not the outer
-            // moduleId, which this call can race — see its declaration).
+            // A Freeway credential belongs to the modules that run on it, not
+            // to the bucket it's dispatching: mark it there and let the run go
+            // on without it instead of cancelling.
             if (
               bucketKey !== undefined &&
               freewayDeps &&
               isRunCancellingAuthError(moduleResult.error)
             ) {
-              await this.markFreewayCredentialBad(
-                currentFreewayState?.moduleId ?? moduleId,
-                freewayDeps,
-              );
+              await markFreewayCredentialBad(servingModuleId, freewayDeps);
               return false;
             }
-            if (await this.maybeCancelForAuth(runId, moduleId, moduleResult.error)) {
+            if (await this.maybeCancelForAuth(runId, servingModuleId, moduleResult.error)) {
               return true;
             }
           }
@@ -6641,12 +6799,12 @@ export class TranslationEngine {
         const diagnostics = verifyMaskedTranslation(moduleResult.translatedText, e.plan);
         const maskIssues: import('@zercade-dev/narn-shared').LQAIssue[] = [];
         if (diagnostics.hasIssues) {
-          metricsCollector.recordMaskMismatch(moduleId, metricsModel);
+          metricsCollector.recordMaskMismatch(servingModuleId, servingModel);
           this.logger.warn('translation:mask-mismatch', {
             runId,
             entryId: e.decision.entry.id,
             targetLanguage: e.decision.targetLanguage,
-            moduleId,
+            moduleId: servingModuleId,
             missing: diagnostics.missing,
             unknown: diagnostics.unknown,
             duplicated: diagnostics.duplicated,
@@ -6755,12 +6913,12 @@ export class TranslationEngine {
         } else {
           // No correction possible: a failed verdict stays for review.
           this.countCompleted(status, e.decision.targetLanguage, batchLqaResult?.passed === false);
-          metricsCollector.recordSuccess(moduleId, metricsModel);
+          metricsCollector.recordSuccess(servingModuleId, servingModel);
           this.logger.info('translation:done', {
             runId,
             entryId: e.decision.entry.id,
             targetLanguage: e.decision.targetLanguage,
-            moduleId,
+            moduleId: servingModuleId,
             context: e.decision.entry.context ?? null,
             glossaryId: moduleResult.usedGlossaryId ?? null,
           });
@@ -6895,8 +7053,8 @@ export class TranslationEngine {
             modelId: metricsModel,
             bucketKey,
             qualityTier: first.freewayTier,
+            lookedAt: freewayLookedAt,
           };
-          currentFreewayState = state;
           // Held until the batch settles, so a notice is only ever first seen
           // saying what actually became of the requests.
           const heldFailures: HeldProviderFailure[] = [];
@@ -6948,6 +7106,8 @@ export class TranslationEngine {
             state,
             batchBudget: { requests: freewayBatchRequests, hopUsed: false },
             deps: freewayDeps,
+            loadDeps: loadFreewayDeps,
+            keyOf: this.freewayKeyReader(sessionId),
             createModule: createFreewayModule,
             translateOptions: {
               ...dispatchOptions,
@@ -7006,7 +7166,6 @@ export class TranslationEngine {
             settleHeldFailures();
             throw err;
           }
-          currentFreewayState = undefined;
           settleHeldFailures(outcome);
           // A same-bucket auth failover (a sibling instance took over, see
           // dispatchFreewayBatch's 'keep' handling) changes state.moduleId
@@ -7016,21 +7175,26 @@ export class TranslationEngine {
             const bucketChanged = state.bucketKey !== bucketKey;
             // A same-bucket instance swap is NOT a reroute — the bucket is
             // identical, only the credential behind it changed — so log it
-            // under a distinct event (and always carry both module ids), or
-            // this reads as a from===to no-op reroute in the logs.
-            this.logger.info(
-              bucketChanged
-                ? 'translation:freeway-rerouted'
-                : 'translation:freeway-instance-swapped',
-              {
+            // under a distinct event that names the instances, or this reads
+            // as a from===to no-op reroute in the logs.
+            if (bucketChanged) {
+              this.logger.info('translation:freeway-rerouted', {
                 runId,
                 from: bucketKey,
                 to: state.bucketKey,
                 fromModuleId: moduleId,
                 toModuleId: state.moduleId,
-                reason: 'dispatch-failure',
-              },
-            );
+                reason: state.movedBy ?? 'dispatch-failure',
+              });
+            } else {
+              this.logger.info('translation:freeway-instance-swapped', {
+                runId,
+                from: moduleId,
+                to: state.moduleId,
+                bucketKey,
+                reason: state.movedBy ?? 'dispatch-failure',
+              });
+            }
             if (freewayDegraded && bucketChanged) degradedHop = true;
             module = state.module;
             moduleId = state.moduleId;
@@ -7114,7 +7278,14 @@ export class TranslationEngine {
               );
               this.emitProgress(runId, status);
             } else {
-              this.recordFreewayBlocked(runId, status, remainingPairs, blockedViews);
+              await this.recordFreewayBlocked(
+                runId,
+                status,
+                remainingPairs,
+                blockedViews,
+                global,
+                sessionId,
+              );
             }
             if (remainingPairs.length === 0) this.emitProgress(runId, status);
             continue;
@@ -7390,7 +7561,8 @@ export class TranslationEngine {
    * serving module + language, and queue every chunk as an ordinary task of
    * the run (same queue, pause and cancel semantics as first-pass dispatch).
    * Detached from the caller; never throws. `only` + `attempt` re-plan a chunk
-   * whose bucket was rate limited.
+   * whose bucket was rate limited, or whose instance wasn't the right one any
+   * more when its turn came.
    */
   private async scheduleCorrections(
     status: RunStatus,
@@ -7407,7 +7579,7 @@ export class TranslationEngine {
       ) {
         return;
       }
-      state = { outstanding: 0 };
+      state = { outstanding: 0, countedRetries: new Set() };
       this.correctionRuns.set(runId, state);
       status.correctionPhase = { total: status.pendingCorrections?.length ?? 0, done: 0 };
       this.emitProgress(runId, status);
@@ -7484,11 +7656,7 @@ export class TranslationEngine {
     );
     const priority = freewayPriorityOf(global);
     const tenant = this.runTenants.get(runId) ?? getCurrentTenant();
-    const moduleLog = (
-      level: 'info' | 'warn' | 'error',
-      message: string,
-      metadata?: Record<string, unknown>,
-    ) => this.logger[level](message, metadata);
+    const moduleLog = this.moduleLogSink();
     const glossaryCache = new Map<string, GlossaryGroup>();
     let deps: BucketSourceDeps | undefined;
     const freewayDeps = (): BucketSourceDeps =>
@@ -7670,15 +7838,23 @@ export class TranslationEngine {
             `${origin.targetLanguage} gate-failed on ${origin.freewayBucketKey} — escalated to ${servingBucketKey}`,
           );
         } else {
+          // The first pass can be long over: its instance may have been switched
+          // off since, or its key marked as billed.
+          const instance = await freewayInstanceNow(origin.freewayBucketKey, bucketDeps);
+          if ('leftOut' in instance) {
+            keepGroup(`freeway-${instance.leftOut}`);
+            continue;
+          }
           const views = await loadBucketViews(Date.now(), bucketDeps, {
             onlyBucketKey: origin.freewayBucketKey,
           });
           servingView = views.find((view) => view.bucketKey === origin.freewayBucketKey);
           module = buildFreewayModule(
-            origin.moduleId,
+            instance.moduleId,
             origin.modelOverride ?? '',
             origin.freewayBucketKey,
           );
+          override = { moduleId: instance.moduleId };
         }
       } else {
         if (!effective.enabled || effective.active === false) {
@@ -7710,16 +7886,26 @@ export class TranslationEngine {
 
       // Chunks are always capped at the serving module's batch size, whatever
       // size or grouping the first pass used.
-      const configured = (effective.config as { maxBatchSize?: unknown }).maxBatchSize;
+      const servingId = override?.moduleId ?? origin.moduleId;
+      const { config: servingConfig } =
+        servingId === origin.moduleId
+          ? effective
+          : resolveEffectiveModuleConfig(servingId, global, projectEntries[servingId]);
+      const configured = (servingConfig as { maxBatchSize?: unknown }).maxBatchSize;
       const moduleCap = typeof configured === 'number' && configured > 0 ? configured : 20;
+      // The module sends a larger chunk in several requests. On Freeway a chunk is
+      // one request, because it looks at the instance only before it starts.
       const chunkSize = Math.max(
         1,
-        servingView
-          ? charCappedBatch(
-              servingView,
-              group.map((item) => ({ sourceText: item.masked })),
-            )
-          : moduleCap,
+        Math.min(
+          moduleCap,
+          servingView
+            ? charCappedBatch(
+                servingView,
+                group.map((item) => ({ sourceText: item.masked })),
+              )
+            : moduleCap,
+        ),
       );
       const serving = module;
       for (let start = 0; start < group.length; start += chunkSize) {
@@ -7772,7 +7958,16 @@ export class TranslationEngine {
             servingView,
             escalated,
             admission,
-            deps: freeway ? freewayDeps() : undefined,
+            loadDeps: freeway
+              ? async () => {
+                  const now = await this.freewaySettingsNow(projectId, {
+                    moduleConfigs: projectEntries as Project['moduleConfigs'],
+                    global,
+                  });
+                  return this.freewayBucketDeps(now.global, now.moduleConfigs, sessionId);
+                }
+              : undefined,
+            keyOf: this.freewayKeyReader(sessionId),
             sourceLanguage: project.sourceLanguage,
             project,
             achievementPairMap,
@@ -7813,7 +8008,9 @@ export class TranslationEngine {
     servingView?: BucketView;
     escalated: boolean;
     admission: Admission | undefined;
-    deps: BucketSourceDeps | undefined;
+    /** Set for a Freeway chunk: what counts when its turn comes. */
+    loadDeps: (() => Promise<BucketSourceDeps>) | undefined;
+    keyOf: FreewayKeyReader;
     sourceLanguage: string;
     project: Project;
     achievementPairMap: Map<string, StringEntry[]>;
@@ -7821,11 +8018,39 @@ export class TranslationEngine {
     metricsModel: string | null;
     attempt: number;
   }): Promise<void> {
-    const { status, projectId, runId, state, chunk, module, admission, deps } = args;
+    const { status, projectId, runId, state, chunk, module, admission } = args;
+    const servingModuleId = args.override?.moduleId;
     const signal = this.controllers.get(runId)?.signal;
     let called = false;
     let permitOpen = admission !== undefined;
     let requeued = false;
+    let hasCountedRetries = false;
+    /**
+     * For strings whose instance may not send any more. They're planned again, but
+     * only once, like after a rate limit. After that their first text stays, and
+     * the log says why.
+     */
+    const planAgainOrKeep = (reason: string): void => {
+      const left = unresolved();
+      if (left.length === 0) return;
+      if (args.attempt < 2) {
+        requeued = true;
+        if (hasCountedRetries) {
+          for (const record of left) {
+            state.countedRetries.add(detailKey(record.entryId, record.targetLanguage));
+          }
+        }
+        void this.scheduleCorrections(status, projectId, runId, left, args.attempt + 1);
+        return;
+      }
+      this.logger.warn('translation:lqa-correction-unavailable', {
+        runId,
+        moduleId: left[0]!.moduleId,
+        targetLanguage: left[0]!.targetLanguage,
+        strings: left.length,
+        reason: `freeway-${reason}`,
+      });
+    };
     const unresolved = (): PendingCorrectionRecord[] =>
       chunk
         .map((item) => item.record)
@@ -7840,6 +8065,22 @@ export class TranslationEngine {
         if (admission) this.governor.refund(admission.key, admission.projectedTokens);
         permitOpen = false;
         return;
+      }
+      const deps = await args.loadDeps?.();
+      if (deps && args.servingBucketKey !== undefined) {
+        // This part can have waited minutes for its turn.
+        const verdict = await freewayVerdict(
+          args.servingBucketKey,
+          { moduleId: servingModuleId },
+          deps,
+          args.keyOf,
+        );
+        if (verdict.kind !== 'send') {
+          if (!this.correctionHalted(status, signal)) {
+            planAgainOrKeep(verdict.kind === 'left-out' ? verdict.reason : verdict.kind);
+          }
+          return;
+        }
       }
       const decisionFor = (item: PendingCorrection): RoutingDecision =>
         args.override ? { ...item.decision, ...args.override } : item.decision;
@@ -7873,17 +8114,20 @@ export class TranslationEngine {
             ? { examples: args.examplesByLanguage.get(targetLanguage) }
             : {}),
         };
-        metricsCollector.recordLqaRetry(item.record.moduleId, args.metricsModel);
-        this.recordRetry(runId, entry.id, entry.sourceText, targetLanguage);
-        this.logger.info('translation:lqa-retry', {
-          runId,
-          entryId: entry.id,
-          targetLanguage,
-          moduleId: decision.moduleId,
-          issues: item.record.issues.length,
-        });
+        if (!state.countedRetries.delete(detailKey(entry.id, targetLanguage))) {
+          metricsCollector.recordLqaRetry(item.record.moduleId, args.metricsModel);
+          this.recordRetry(runId, entry.id, entry.sourceText, targetLanguage);
+          this.logger.info('translation:lqa-retry', {
+            runId,
+            entryId: entry.id,
+            targetLanguage,
+            moduleId: decision.moduleId,
+            issues: item.record.issues.length,
+          });
+        }
         return { item, decision, job, feedback };
       });
+      hasCountedRetries = true;
 
       // A Freeway chunk names the bucket actually serving it (an escalation
       // moves it); a directly routed one names the first pass's module and the
@@ -7907,6 +8151,54 @@ export class TranslationEngine {
       // their first-pass text.
       const singleStop: { kind?: 'rate-limit' | 'auth'; err?: unknown; moduleId?: string | null } =
         {};
+      // Set by a look and used up by the request that follows it.
+      let lookedAt: number | undefined = Date.now();
+      // Why this chunk's instance may not send any more, once that is so.
+      let stopped: string | undefined;
+      const mayStillSend = async (key?: string): Promise<boolean> => {
+        if (!args.loadDeps || args.servingBucketKey === undefined) return true;
+        if (stopped !== undefined) return false;
+        const verdict = await freewayVerdict(
+          args.servingBucketKey,
+          { moduleId: servingModuleId, ...(key !== undefined ? { key } : {}) },
+          await args.loadDeps(),
+          args.keyOf,
+        );
+        lookedAt = Date.now();
+        if (verdict.kind === 'key-replaced') keyReplaced = true;
+        else if (verdict.kind === 'left-out') stopped = verdict.reason;
+        else if (verdict.kind === 'other-instance') stopped = verdict.kind;
+        return stopped === undefined && !keyReplaced;
+      };
+      // The key the call that is going on began with, and whether it was replaced.
+      let heldKey: string | undefined;
+      let keyReplaced = false;
+      /**
+       * Makes a call again that was held back, or refused, only because the key was
+       * replaced: the next call begins with the current one. That is no failure, so
+       * nothing is planned again for it.
+       */
+      const withCurrentKey = async <T>(call: () => Promise<T>): Promise<T | undefined> => {
+        for (let round = 0; round < FREEWAY_BATCH_REQUEST_CAP; round++) {
+          keyReplaced = false;
+          heldKey = args.loadDeps ? args.keyOf(servingModuleId) : undefined;
+          let result: T | undefined;
+          try {
+            result = await call();
+          } catch (err) {
+            keyReplaced ||=
+              isRunCancellingAuthError(err) && isKeyReplaced(heldKey, args.keyOf(servingModuleId));
+            if (!keyReplaced) throw err;
+          }
+          if (!keyReplaced || stopped !== undefined || this.correctionHalted(status, signal)) {
+            return result;
+          }
+        }
+        stopped = 'key-replaced';
+        return undefined;
+      };
+      // Strings that had their request of their own, whatever came of it.
+      const triedAlone = new Set<number>();
       // Per-string calls already charged to the governor (one request plus
       // their projected tokens each).
       let singleCharged = 0;
@@ -7928,8 +8220,10 @@ export class TranslationEngine {
         try {
           const retry = module.retryWithFeedback?.bind(module);
           if (!retry) return undefined;
-          return await this.trackProviderCall(runId, status, tag, () =>
-            retry(p.job, p.item.record.previousText, p.feedback, signal),
+          return await withCurrentKey(() =>
+            this.trackProviderCall(runId, status, tag, () =>
+              retry(p.job, p.item.record.previousText, p.feedback, signal),
+            ),
           );
         } catch (err) {
           if (isAbortError(err) || signal?.aborted) throw err;
@@ -7958,16 +8252,19 @@ export class TranslationEngine {
           try {
             if (typeof module.correctBatch === 'function') {
               const correctBatch = module.correctBatch.bind(module);
-              results = await this.trackProviderCall(runId, status, tag, () =>
-                correctBatch(
-                  prepared.map((p) => ({
-                    job: p.job,
-                    previousText: p.item.record.previousText,
-                    feedback: p.feedback,
-                  })),
-                  signal,
-                ),
-              );
+              results =
+                (await withCurrentKey(() =>
+                  this.trackProviderCall(runId, status, tag, () =>
+                    correctBatch(
+                      prepared.map((p) => ({
+                        job: p.job,
+                        previousText: p.item.record.previousText,
+                        feedback: p.feedback,
+                      })),
+                      signal,
+                    ),
+                  ),
+                )) ?? [];
               const decision0 = prepared[0]?.decision;
               if (decision0?.moduleId) {
                 this.recordUsage(status, decision0.moduleId, results as TranslationResult[], {
@@ -7984,9 +8281,11 @@ export class TranslationEngine {
                   const got = results[i];
                   if (got && !got.error && got.translatedText?.trim()) continue;
                   if (singleStop.kind || this.correctionHalted(status, signal)) break;
+                  if (!(await mayStillSend())) break;
                   const p = prepared[i]!;
                   // The batch call used the chunk's admission; each extra call is charged.
                   const single = await singleCall(p, true);
+                  if (stopped === undefined) triedAlone.add(i);
                   if (!single) continue;
                   if (p.decision.moduleId) {
                     this.recordUsage(status, p.decision.moduleId, [single], {
@@ -7999,8 +8298,11 @@ export class TranslationEngine {
             } else {
               for (const [i, p] of prepared.entries()) {
                 if (singleStop.kind || this.correctionHalted(status, signal)) break;
+                // The look at the start of the chunk counts for the first one.
+                if (i > 0 && !(await mayStillSend())) break;
                 // The first call uses the chunk's admission; each later one is charged.
                 const result = await singleCall(p, i > 0);
+                if (stopped === undefined) triedAlone.add(i);
                 if (result && p.decision.moduleId) {
                   this.recordUsage(status, p.decision.moduleId, [result], {
                     freeway: p.decision.freewayBucketKey !== undefined,
@@ -8017,11 +8319,30 @@ export class TranslationEngine {
         (_calls, measuredMs) => {
           providerMs = measuredMs;
         },
+        {
+          // Also for what the provider layer sends again by itself, or only after
+          // it waited for its own limits.
+          mayCall: async (callsSoFar) => {
+            // A look that said no doesn't let the next request through.
+            const holds =
+              stopped === undefined &&
+              lookedAt !== undefined &&
+              Date.now() - lookedAt < FREEWAY_LOOK_HOLDS_MS &&
+              !isKeyReplaced(heldKey, args.keyOf(servingModuleId));
+            if (!holds && !(await mayStillSend(heldKey))) {
+              // The slot goes back below if not even the first request went out.
+              if (callsSoFar === 0 && stopped !== undefined) called = false;
+              return false;
+            }
+            lookedAt = undefined;
+            return true;
+          },
+        },
       );
       const { results, thrown } = counted.result;
       const translateMs = providerMs ?? performance.now() - started;
 
-      if (deps && args.servingBucketKey !== undefined && admission) {
+      if (called && deps && args.servingBucketKey !== undefined && admission) {
         // The queue admitted one request and per-string calls were charged as
         // they went out; anything beyond that is charged here.
         const uncharged = counted.calls - 1 - singleCharged;
@@ -8090,8 +8411,8 @@ export class TranslationEngine {
       if (authError !== undefined) {
         const moduleId = singleStop.moduleId ?? prepared[0]?.decision.moduleId ?? null;
         if (deps && args.servingBucketKey !== undefined) {
-          // A Freeway credential belongs to one module: sideline it, the run goes on.
-          if (moduleId) await this.markFreewayCredentialBad(moduleId, deps);
+          // A Freeway credential is only sidelined, the run goes on without it.
+          if (moduleId) await markFreewayCredentialBad(moduleId, deps);
         } else if (await this.maybeCancelForAuth(runId, moduleId, authError)) {
           return;
         }
@@ -8100,18 +8421,27 @@ export class TranslationEngine {
       for (let i = 0; i < prepared.length; i++) {
         if (this.correctionHalted(status, signal)) return;
         const p = prepared[i]!;
+        const got = results[i];
+        if (
+          stopped !== undefined &&
+          !triedAlone.has(i) &&
+          !(got && !got.error && got.translatedText?.trim())
+        ) {
+          continue;
+        }
         await this.applyCorrection(
           status,
           projectId,
           runId,
           p.item,
           p.decision,
-          results[i],
+          got,
           args.metricsModel,
           args.project,
           signal,
         );
       }
+      if (stopped !== undefined && !this.correctionHalted(status, signal)) planAgainOrKeep(stopped);
     } catch (err) {
       if (!isAbortError(err) && !signal?.aborted) {
         this.logger.warn('translation:lqa-correction-failed', {

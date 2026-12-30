@@ -18,6 +18,7 @@ import type {
   ModuleCapability,
   CostTier,
   ProviderType,
+  KeyTier,
 } from '@zercade-dev/narn-shared';
 import {
   deriveInstanceCredentialKey,
@@ -26,6 +27,8 @@ import {
   DEFAULT_MAX_OUTPUT_TOKENS,
   coerceBoolean,
   validateBaseURL,
+  freeTierProvider,
+  tierOfKey,
 } from '@zercade-dev/narn-shared';
 import { resolveEffectiveModuleConfig } from './M19-global-config-store.js';
 import { credentialStore } from './M16-credential-store.js';
@@ -128,6 +131,12 @@ export interface ModuleMetadata {
   credentialStatus: CredentialStatus;
   /** The keys actually missing. Populated only when `credentialStatus === 'missing'`. */
   missingKeys: string[];
+  /** The vault key this module runs on now. Absent without one. */
+  vaultKey?: string;
+  /** Whether that is an instance's own key. A provider itself always has 'global'. */
+  keySource?: 'own' | 'global';
+  /** Free tier or billed, as far as it is known. */
+  keyTier?: KeyTier;
   /** Set for named module instances: the id of the base module they copy. */
   baseModuleId?: string;
   /**
@@ -153,6 +162,30 @@ export interface ModuleMetadata {
 export interface StaticModuleEntry {
   manifest: ModuleManifest;
   factory: (config: unknown) => TranslationModule;
+}
+
+interface ModuleKey {
+  vaultKey: string;
+  keySource: 'own' | 'global';
+  value: string;
+}
+
+/**
+ * The key a module runs on: an instance's own one, else the base one. What a
+ * run is handed, what is reported as available, what is said about the key and
+ * whose used quota Freeway asks for all come from here.
+ */
+export function findModuleKey(
+  baseKey: string,
+  ownKey: string | undefined,
+  lookup: (vaultKey: string) => string | undefined,
+): ModuleKey | undefined {
+  if (ownKey !== undefined) {
+    const value = lookup(ownKey);
+    if (value !== undefined) return { vaultKey: ownKey, keySource: 'own', value };
+  }
+  const value = lookup(baseKey);
+  return value === undefined ? undefined : { vaultKey: baseKey, keySource: 'global', value };
 }
 
 export class ModuleRegistry {
@@ -289,6 +322,15 @@ export class ModuleRegistry {
     return baseVars.map((v) => deriveInstanceCredentialKey(v, slug));
   }
 
+  /** {@link findModuleKey} in a session's vault. Nothing is found without a session. */
+  private findKey(
+    baseKey: string,
+    ownKey: string | undefined,
+    sessionId: string | undefined,
+  ): ModuleKey | undefined {
+    return findModuleKey(baseKey, ownKey, (key) => credentialStore.getOptional(key, sessionId));
+  }
+
   /**
    * Build the `CredentialProvider` adapter handed to module factories. The
    * provider is bound to a specific browser session id so credentials resolve
@@ -308,16 +350,10 @@ export class ModuleRegistry {
     keyMap?: Map<string, string>,
   ): CredentialProvider {
     return {
-      get: (key: string) => {
-        const derived = keyMap?.get(key);
-        if (derived !== undefined) {
-          const perInstance = credentialStore.getOptional(derived, sessionId);
-          if (perInstance !== undefined) return perInstance;
-          // No per-instance override — inherit the base module's credential.
-          return credentialStore.get(key, sessionId);
-        }
-        return credentialStore.get(key, sessionId);
-      },
+      // With neither key there, `get` says why.
+      get: (key: string) =>
+        this.findKey(key, keyMap?.get(key), sessionId)?.value ??
+        credentialStore.get(key, sessionId),
     };
   }
 
@@ -403,11 +439,11 @@ export class ModuleRegistry {
     fallbackFor?: Map<string, string>,
   ): Pick<ModuleMetadata, 'credentialsAvailable' | 'credentialStatus' | 'missingKeys'> {
     const isPresent = (key: string): boolean => {
-      if (credentialStore.getOptional(key, sessionId) !== undefined) return true;
-      const fallback = fallbackFor?.get(key);
-      return (
-        fallback !== undefined && credentialStore.getOptional(fallback, sessionId) !== undefined
-      );
+      const base = fallbackFor?.get(key);
+      const found = base
+        ? this.findKey(base, key, sessionId)
+        : this.findKey(key, undefined, sessionId);
+      return found !== undefined;
     };
     if (keys.length === 0 || keys.every(isPresent)) {
       return { credentialsAvailable: true, credentialStatus: 'ok', missingKeys: [] };
@@ -420,6 +456,21 @@ export class ModuleRegistry {
       credentialStatus: 'missing',
       missingKeys: keys.filter((k) => !isPresent(k)),
     };
+  }
+
+  /** What {@link ModuleMetadata} says about the key a module runs on. */
+  private keyFacts(
+    baseModuleId: string,
+    baseKey: string | undefined,
+    ownKey: string | undefined,
+    sessionId: string | undefined,
+  ): Pick<ModuleMetadata, 'vaultKey' | 'keySource' | 'keyTier'> {
+    const found = baseKey ? this.findKey(baseKey, ownKey, sessionId) : undefined;
+    if (!sessionId || !found) return {};
+    const { vaultKey, keySource, value } = found;
+    const info = credentialStore.keyInfo(sessionId)[vaultKey];
+    const keyTier = tierOfKey(freeTierProvider(baseModuleId), value, info);
+    return { vaultKey, keySource, ...(keyTier ? { keyTier } : {}) };
   }
 
   /**
@@ -459,6 +510,7 @@ export class ModuleRegistry {
         enabled,
         active,
         ...this.credentialState(manifest.requiredEnvVars ?? [], sessionId, vaultFileExists),
+        ...this.keyFacts(manifest.id, manifest.requiredEnvVars?.[0], undefined, sessionId),
       };
     }
     const baseVars = manifest.requiredEnvVars ?? [];
@@ -481,6 +533,7 @@ export class ModuleRegistry {
       enabled,
       active,
       ...this.credentialState(keys, sessionId, vaultFileExists, fallbackFor),
+      ...this.keyFacts(manifest.id, baseVars[0], keys[0], sessionId),
       baseModuleId: instance.baseModuleId,
     };
   }

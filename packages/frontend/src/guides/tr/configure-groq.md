@@ -11,7 +11,7 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
 3. **Bir modül etkinleştir** altında **Groq** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Kasa düzenleyicisinde bir kimlik bilgisi ekleyin: `GROQ_API_KEY` anahtarını seçin, anahtarınızı değer olarak yapıştırın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
+4. Anahtarınızı kasaya ekleyin: bir anahtar listesi görürseniz `GROQ_API_KEY` anahtarını seçin, anahtarınızı yapıştırın, **Ücretsiz katman** veya **Ücretli** seçeneğini seçin, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
 Bir kart daha sonra *Kasa kilitli* gösterirse çeviri yapmadan önce **Kasanın kilidini aç** düğmesine tıklayın.
 
@@ -25,6 +25,6 @@ Bir projenin **Yapılandırma** sekmesinde, canlı Groq kataloğundan bir model 
 2. Kaydolun veya oturum açın.
 3. Konsol menüsünden **API Keys** bölümünü açın.
 4. Yeni bir API anahtarı oluşturun ve kopyalayın — `gsk_` ile başlar.
-5. Kasa düzenleyicisinde `GROQ_API_KEY` değerine yapıştırın.
+5. Yukarıda anlatıldığı gibi kasaya yapıştırın.
 
-Groq'un ücretsiz katmanı model başına günlük sınırlar uygular (burada sabit sayılar yok — güncel sınırlar için konsolünüzü kontrol edin) ve Groq'un koşullarına göre API verileri modelleri eğitmek için kullanılmaz. Anahtarınız eklendikten sonra, **NARN Freeway** bağlı sağlayıcılarınızın ücretsiz kotaları arasında çeviri işini dağıtırken Groq'un ücretsiz planını otomatik olarak dahil eder — ek bir kurulum gerekmez.
+Groq'un ücretsiz katmanı model başına günlük sınırlar uygular (burada sabit sayılar yok — güncel sınırlar için konsolünüzü kontrol edin) ve Groq'un koşullarına göre API verileri modelleri eğitmek için kullanılmaz. Anahtarınız eklenip **Ücretsiz katman** olarak işaretlendikten sonra, **NARN Freeway** bağlı sağlayıcılarınızın ücretsiz kotaları arasında çeviri işini dağıtırken Groq'un ücretsiz planını otomatik olarak dahil eder — ek bir kurulum gerekmez.

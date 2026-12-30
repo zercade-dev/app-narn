@@ -32,6 +32,7 @@
   "connectAgent": "连接智能体",
   "advancedOnlyTitle": "高级模式中可用",
   "advancedOnlyBody": "“{{place}}”属于高级模式。切换到高级模式来打开吗？",
+  "projectModules": "此项目的模块列表",
   "advancedOnlySwitch": "切换到高级模式",
   "advancedOnlyCancel": "暂不",
   "groups": {

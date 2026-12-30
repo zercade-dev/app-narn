@@ -34,12 +34,15 @@ import { useAsyncData } from '../../hooks/use-async-data.js';
 import { apiRequest } from '../../hooks/use-api.js';
 import { useVaultRetryAction } from '../../hooks/use-vault-retry-action.js';
 import { useModules } from '../../hooks/use-modules.js';
-import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
+import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
 import { useRunStore } from '../../stores/run-store.js';
 import {
   isOfferableModule,
   basesWithInstances,
+  choiceToKeep,
+  defaultModuleId,
   isEnabledModule,
+  isFreewayUnknown,
 } from '../../lib/module-options.js';
 import { errorMessage } from '../../lib/utils.js';
 import { toast } from '../../lib/toast.js';
@@ -58,6 +61,7 @@ import { Progress } from '../ui/progress';
 import { Textarea } from '../ui/textarea';
 import { ModuleSelect, type ModuleSelectOption } from '../ui/module-select';
 import { AdvancedToggle } from '../common/AdvancedToggle.js';
+import { FreewayLeftOutNote } from '../config/FreewayLeftOutNote.js';
 import { ModuleModelSelector } from '../config/ModuleModelSelector.js';
 import { ModuleReasoningEffortSelect } from '../config/ModuleReasoningEffortSelect.js';
 import { useProjectStore } from '../../stores/project-store.js';
@@ -141,7 +145,7 @@ export function GenerateGlossaryDialog({
 
   // Discover the LLM modules each time the dialog opens (lazy fetch).
   const modules = useModules({ enabled: open });
-  const freewayUsable = useFreewayUsable({ enabled: open });
+  const freeway = useFreewayStatus({ enabled: open });
   const project = useProjectStore((s) => s.projects.find((p) => p.id === projectId));
   const { data: availableCategories } = useAsyncData<string[]>(
     async (signal) => {
@@ -260,6 +264,11 @@ export function GenerateGlossaryDialog({
             }
           : null,
       );
+      // The dialog picks again, so the model of its last pick may not fit.
+      if (!stored.moduleId && !moduleId) {
+        setModel('');
+        setReasoningEffort('');
+      }
     } else {
       // Closing: forget the adopted deep-link so a later reopen (via the button
       // with no initialRunId, or a fresh deep-link to the same run) starts cleanly.
@@ -357,14 +366,8 @@ export function GenerateGlossaryDialog({
     }
   }
 
-  // Default: NARN Freeway when offered and usable, else the first capable module; a
-  // remembered or user-picked module (moduleId) always wins.
-  const effectiveModuleId =
-    moduleId ||
-    (freewayUsable && suggestModules.some((m) => m.id === FREEWAY_MODULE_ID)
-      ? FREEWAY_MODULE_ID
-      : suggestModules[0]?.id) ||
-    '';
+  // A remembered or user-picked module (moduleId) always wins.
+  const effectiveModuleId = moduleId || defaultModuleId(suggestModules, freeway);
   const noModules = modules.length > 0 && suggestModules.length === 0;
 
   // How many provider calls (batches) this run will make, shown before starting
@@ -473,10 +476,12 @@ export function GenerateGlossaryDialog({
         // module when the user never touched the selector) — not the raw
         // `moduleId` state, which stays '' in that common case and would
         // otherwise make the stored value always falsy and never restored.
+        ...choiceToKeep(
+          { moduleId: effectiveModuleId, model, reasoningEffort },
+          readSettings(),
+          !moduleId && isFreewayUnknown(freeway),
+        ),
         advanced,
-        moduleId: effectiveModuleId,
-        model,
-        reasoningEffort,
         includeTranslations,
         contextFields: genContext.contextFields,
         contextLanguages: genContext.contextLanguages,
@@ -732,6 +737,7 @@ export function GenerateGlossaryDialog({
             modules={suggestModules}
             placeholder={t('generateModulePlaceholder')}
           />
+          <FreewayLeftOutNote moduleId={effectiveModuleId} freeway={freeway} />
         </div>
 
         {effectiveModuleId && effectiveModuleId !== FREEWAY_MODULE_ID && (

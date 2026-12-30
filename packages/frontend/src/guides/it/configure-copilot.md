@@ -20,9 +20,7 @@ volta per sessione con una password.
    chiave richiesta, l'editor della cassaforte si apre automaticamente sulla
    chiave giusta — altrimenti fai clic su **Gestisci la cassaforte delle
    credenziali**.
-4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave
-   `GITHUB_TOKEN`, incolla il tuo token come valore, inserisci la tua
-   **password della cassaforte** e fai clic su **Salva**.
+4. Aggiungi il tuo token nella cassaforte: scegli `GITHUB_TOKEN` se vedi un elenco di chiavi, incolla il tuo token, scegli **Piano gratuito** o **A pagamento**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 Se l'elenco dei modelli mostra *Nessun modello disponibile*, il token manca,
 non è valido oppure la cassaforte è bloccata — sblocca la cassaforte o
@@ -42,7 +40,7 @@ l'accesso a Copilot e nient'altro.
    impostalo su **Read-only**. Non servono altri permessi.
 5. Fai clic su **Generate token** e copialo subito — GitHub lo mostra una
    sola volta.
-6. Incollalo nel valore di `GITHUB_TOKEN` nell'editor della cassaforte.
+6. Incollalo nella cassaforte come spiegato sopra.
 
 L'account dietro il token deve avere un abbonamento Copilot attivo perché le
 traduzioni vadano a buon fine.
