@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useMemo,
   useState,
@@ -216,12 +217,16 @@ export function useReviewShortcuts(keys: ShortcutMap, enabled = true): void {
 /** The arrow keys always rendered as caps, on top of any tab-specific keys. */
 const ARROW_KEYS = ['↑', '↓'];
 
+/** What makes a neighbouring letter part of the same word, as in "l'aide". */
+const WORD_CHARACTER = String.raw`[\p{Script=Latin}\p{M}\p{N}'’]`;
+
 /**
  * Renders a localized keyboard hint, drawing the shortcut keys it is told about
- * (plus the ↑ / ↓ arrows) as `<kbd>` caps. Tokenizing on spaces keeps the
- * visible text identical to the translated string; deriving the cap-set from the
- * caller's `keys` avoids accidentally capping unrelated single-letter words
- * (e.g. an "a"/"à" preposition in a localized string).
+ * (plus the ↑ / ↓ arrows) as `<kbd>` caps. The visible text stays identical to
+ * the translated string; deriving the cap-set from the caller's `keys` avoids
+ * accidentally capping unrelated single-letter words. A key counts wherever no
+ * Latin letter touches it, and not only between spaces: Japanese writes no
+ * spaces around it ("↑／↓で移動・aで承認"), and Chinese none after "：".
  */
 function KeyboardHint({
   text,
@@ -229,25 +234,28 @@ function KeyboardHint({
   className,
   testId,
 }: Readonly<{ text: string; keys?: readonly string[]; className?: string; testId?: string }>) {
-  const caps = new Set([...keys, ...ARROW_KEYS]);
-  const tokens = text.split(' ');
+  const keyPattern = new RegExp(
+    `(?<!${WORD_CHARACTER})(${[...ARROW_KEYS, ...keys].join('|')})(?!${WORD_CHARACTER})`,
+    'u',
+  );
+  // `split` keeps the captured keys, so they are the odd parts.
+  const parts = text.split(keyPattern);
   return (
     <p
       className={cn('text-center text-[11px] text-muted-foreground', className)}
       data-testid={testId}
     >
-      {tokens.map((token, i) => (
-        // Tokens are positional within a fixed translated string.
-        <span key={`${token}-${i}`}>
-          {caps.has(token) ? (
+      {parts.map((part, i) => (
+        // Parts are positional within a fixed translated string.
+        <Fragment key={`${part}-${i}`}>
+          {i % 2 === 1 ? (
             <kbd className="rounded border border-border bg-muted px-1 font-mono text-[11px]">
-              {token}
+              {part}
             </kbd>
           ) : (
-            token
+            part
           )}
-          {i < tokens.length - 1 ? ' ' : ''}
-        </span>
+        </Fragment>
       ))}
     </p>
   );
