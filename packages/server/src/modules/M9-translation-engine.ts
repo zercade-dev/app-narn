@@ -154,11 +154,17 @@ import {
   type BucketSourceDeps,
   bucketRateLimits,
   coolBucket,
+  FREEWAY_LOOK_HOLDS_MS,
+  type FreewayKeyReader,
   freewayBucketBaseModuleId,
   freewayBucketModelId,
+  freewayInstanceNow,
+  freewayKeyReader,
   freewayModuleOverrides,
   freewayModuleStatusOf,
   freewayProbeCredential,
+  freewayVerdict,
+  isKeyReplaced,
   loadBucketViews,
   loadFreewayPicks,
   markFreewayCredentialBad,
@@ -359,12 +365,6 @@ const NO_FLOOR_RESUME_AT = 8_640_000_000_000_000;
 
 /** Longest a rerouted batch waits for its target bucket's governor slot before going out as a deficit. */
 const REROUTE_ADMISSION_MAX_WAIT_MS = 90_000;
-
-/**
- * How long a look at the instance holds, as long as nothing was sent since. Any
- * longer counts as a wait, and the look is made again before the request.
- */
-const FREEWAY_LOOK_HOLDS_MS = 1_000;
 
 /** Cooldowns up to this long (per-minute scale) wake the dispatch queue when they end. */
 const MAX_WAKE_COOLDOWN_MS = 120_000;
@@ -683,21 +683,6 @@ interface FreewayBatchState {
   /** Why the batch last moved, for the log. */
   movedBy?: 'revalidate' | 'dispatch-failure';
 }
-
-type FreewayKeyReader = (moduleId: string | null | undefined) => string | undefined;
-
-/** What a look at the instance says, see {@link TranslationEngine.freewayVerdict}. */
-type FreewayVerdict =
-  | { kind: 'send' }
-  /** Takes no key back. What has begun decides for itself whether it goes on. */
-  | { kind: 'locked' }
-  | { kind: 'key-replaced' }
-  | { kind: 'other-instance'; moduleId: string }
-  | { kind: 'left-out'; reason: string };
-
-/** Compared in memory only. Without both keys there is nothing to compare. */
-const isKeyReplaced = (held: string | undefined, now: string | undefined): boolean =>
-  held !== undefined && now !== undefined && held !== now;
 
 /** Why a batch goes on somewhere else. `revalidate`: nothing failed, the settings changed. */
 type FreewayMoveReason = 'rate-limit' | 'auth' | 'provider-error' | 'revalidate';
@@ -4050,52 +4035,12 @@ export class TranslationEngine {
       );
   }
 
-  /**
-   * The instance that Freeway uses at the provider of this bucket right now, or
-   * why it leaves the provider out.
-   */
-  private async freewayInstanceNow(
-    bucketKey: string,
-    deps: BucketSourceDeps,
-  ): Promise<{ moduleId: string } | { leftOut: string }> {
-    const [provider] = await loadFreewayPicks(deps, freewayBucketBaseModuleId(bucketKey));
-    if (!provider) return { leftOut: 'provider-gone' };
-    if (provider.disabled) return { leftOut: 'disabled' };
-    const { moduleId, leftOut } = provider.pick;
-    return leftOut === undefined && moduleId !== undefined
-      ? { moduleId }
-      : { leftOut: leftOut ?? 'no-key' };
-  }
-
-  /**
-   * Whether `sender` may send the next request on this bucket, and why not. Every
-   * look of a run comes here. A module reads its key when a call begins and keeps
-   * it until the call ends, so during a call `sender` has the key it began with.
-   */
-  private async freewayVerdict(
-    bucketKey: string,
-    sender: { moduleId: string | null | undefined; key?: string },
-    deps: BucketSourceDeps,
-    keyOf: FreewayKeyReader,
-  ): Promise<FreewayVerdict> {
-    const instance = await this.freewayInstanceNow(bucketKey, deps);
-    if ('leftOut' in instance) {
-      return instance.leftOut === 'locked'
-        ? { kind: 'locked' }
-        : { kind: 'left-out', reason: instance.leftOut };
-    }
-    const { moduleId } = instance;
-    if (moduleId !== sender.moduleId) return { kind: 'other-instance', moduleId };
-    return isKeyReplaced(sender.key, keyOf(moduleId)) ? { kind: 'key-replaced' } : { kind: 'send' };
-  }
-
   /** Reads the key a module runs on right now, or nothing while the vault is locked. */
   private freewayKeyReader(sessionId: string | undefined): FreewayKeyReader {
-    return (moduleId) => {
-      if (!moduleId) return undefined;
-      const vaultKey = this.moduleRegistry.getMetadata?.(moduleId, sessionId, true)?.vaultKey;
-      return vaultKey === undefined ? undefined : credentialStore.getOptional(vaultKey, sessionId);
-    };
+    return freewayKeyReader(
+      (moduleId) => this.moduleRegistry.getMetadata?.(moduleId, sessionId, true)?.vaultKey,
+      sessionId,
+    );
   }
 
   /**
@@ -4389,9 +4334,9 @@ export class TranslationEngine {
     // and must not get failed strings afterwards.
     if (status.status === RunStatusCode.Cancelled) return;
     const causeFor = (language: string): Pick<ControlledFailureGroup, 'reason' | 'moduleId'> => {
-      const rejected = buckets && badCredentialModule(buckets, language);
+      const rejected = buckets && badCredentialModule(buckets, [language]);
       if (rejected) return { reason: 'freeway-bad-credentials', moduleId: rejected };
-      const off = buckets && offInProjectModule(buckets, workspace, language);
+      const off = buckets && offInProjectModule(buckets, workspace, [language]);
       if (off) return { reason: 'freeway-off-in-project', moduleId: off };
       return { reason: 'freeway-no-buckets', moduleId: FREEWAY_MODULE_ID };
     };
@@ -5160,7 +5105,7 @@ export class TranslationEngine {
     const lookAgain = async (): Promise<FreewayDispatchOutcome | 'send' | 'again'> => {
       deps = await loadDeps();
       // The next call reads the key when it begins, so there is none to compare.
-      const verdict = await this.freewayVerdict(state.bucketKey, state, deps, keyOf);
+      const verdict = await freewayVerdict(state.bucketKey, state, deps, keyOf);
       state.lookedAt = Date.now();
       if (verdict.kind === 'other-instance') {
         if (serveThrough(verdict.moduleId, 'revalidate')) return 'send';
@@ -5362,7 +5307,7 @@ export class TranslationEngine {
                 if (callsSoFar === 0 && lookHolds(lookedAt) && !keyReplaced()) return true;
                 try {
                   const sender = { moduleId: state.moduleId, key: heldKey };
-                  const { kind } = await this.freewayVerdict(
+                  const { kind } = await freewayVerdict(
                     state.bucketKey,
                     sender,
                     await loadDeps(),
@@ -7915,7 +7860,7 @@ export class TranslationEngine {
         } else {
           // The first pass can be long over: its instance may have been switched
           // off since, or its key marked as billed.
-          const instance = await this.freewayInstanceNow(origin.freewayBucketKey, bucketDeps);
+          const instance = await freewayInstanceNow(origin.freewayBucketKey, bucketDeps);
           if ('leftOut' in instance) {
             keepGroup(`freeway-${instance.leftOut}`);
             continue;
@@ -8143,7 +8088,7 @@ export class TranslationEngine {
       const deps = await args.loadDeps?.();
       if (deps && args.servingBucketKey !== undefined) {
         // This part can have waited minutes for its turn.
-        const verdict = await this.freewayVerdict(
+        const verdict = await freewayVerdict(
           args.servingBucketKey,
           { moduleId: servingModuleId },
           deps,
@@ -8232,7 +8177,7 @@ export class TranslationEngine {
       const mayStillSend = async (key?: string): Promise<boolean> => {
         if (!args.loadDeps || args.servingBucketKey === undefined) return true;
         if (stopped !== undefined) return false;
-        const verdict = await this.freewayVerdict(
+        const verdict = await freewayVerdict(
           args.servingBucketKey,
           { moduleId: servingModuleId, ...(key !== undefined ? { key } : {}) },
           await args.loadDeps(),

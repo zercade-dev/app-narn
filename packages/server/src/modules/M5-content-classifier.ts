@@ -34,6 +34,7 @@ import {
   getStringStore,
 } from '../storage/registry.js';
 import { resolveEffectiveModuleConfig } from './M19-global-config-store.js';
+import { findModuleKey } from './M6-module-registry.js';
 import { credentialStore as defaultCredentialStore } from './M16-credential-store.js';
 import { logger as defaultLogger } from './M15-console-logger.js';
 import type { ModuleLogFn } from './M9/module-selection.js';
@@ -529,21 +530,21 @@ export class ContentClassifier {
     const useVerboseSink = verbose && !!opts?.logSink;
 
     // Credentials come from the per-session vault (M16), never process.env.
-    // For a named instance, try its per-instance derived key first and fall back
-    // to the base module's key (mirrors M6's buildCredentialProvider), so an
-    // instance can either carry its own key or share the base module's.
+    // Whether an instance runs on its own key or on the base module's is for
+    // `findModuleKey` to say, as everywhere else.
     // openai-compatible (generic-ai) targets local endpoints (Ollama/LM Studio)
     // that need no key — the model factory falls back to a placeholder — so a
     // missing key there is not fatal whether or not a baseURL is configured.
+    const ownKey = instance
+      ? deriveInstanceCredentialKey(capability.credentialKey, instance.slug)
+      : undefined;
     let apiKey = '';
     try {
-      if (instance) {
-        const derivedKey = deriveInstanceCredentialKey(capability.credentialKey, instance.slug);
-        const perInstance = this.credentialStore.getOptional?.(derivedKey, sessionId);
-        apiKey = perInstance ?? this.credentialStore.get(capability.credentialKey, sessionId);
-      } else {
-        apiKey = this.credentialStore.get(capability.credentialKey, sessionId);
-      }
+      // With neither key there, `get` says why.
+      apiKey =
+        findModuleKey(capability.credentialKey, ownKey, (key) =>
+          this.credentialStore.getOptional?.(key, sessionId),
+        )?.value ?? this.credentialStore.get(capability.credentialKey, sessionId);
     } catch (err) {
       if (capability.provider !== 'openai-compatible') throw err;
     }

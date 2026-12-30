@@ -100,6 +100,8 @@ function createVersionGate(): LQAGate {
  *  the resolver's own fallback when a Freeway run has no bucket yet. */
 const JUDGE_BATCH_SIZE = 10;
 
+const NO_FREE_JUDGE = 'no free-tier model is currently available to judge translations';
+
 export class JudgeNotPossibleError extends Error {
   // 409 by default; a missing source run is a not-found condition (404). Mapped
   // centrally by the error handler.
@@ -368,7 +370,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         deps: this.freewayOverrides,
         ...(reserveRequests !== undefined ? { reserveRequests } : {}),
         ...(languages !== undefined ? { languages } : {}),
-        noneAvailableMessage: 'no free-tier model is currently available to judge translations',
+        noneAvailableMessage: NO_FREE_JUDGE,
       });
     }
     return selectCapableModule(this.moduleRegistry, project, global, sessionId, {
@@ -376,6 +378,23 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       requestedFailLabel: `module "${requestedId}" cannot judge translations`,
       ...(requestedId !== undefined ? { requestedId } : {}),
       ...(requestedModel ? { requestedModel } : {}),
+    });
+  }
+
+  private runOnFreeway(
+    projectId: string,
+    sessionId: string | undefined,
+    project: Project,
+    global: GlobalConfig,
+  ) {
+    return this.freewayRun({
+      registry: this.moduleRegistry,
+      sessionId,
+      overrides: this.freewayOverrides,
+      project,
+      global,
+      loadProject: () => this.projectStore.loadProject(projectId),
+      loadGlobal: () => this.globalConfigStore.load(),
     });
   }
 
@@ -534,15 +553,17 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         );
         target = { module: selected.module, moduleId: selected.moduleId };
         if (selected.bucketKey !== undefined) {
-          freeway = { bucketKey: selected.bucketKey, deps: selected.deps };
+          const run = this.runOnFreeway(projectId, sessionId, project, global);
+          freeway = run.bind(selected);
           bucket = selected.bucket;
           makeFreewayReroute = (selection) => async () => {
             try {
               // The struck bucket is cooled before this runs, so the selector
               // offers a different one (or nothing, and the batch fails).
+              const now = await run.settingsNow();
               const next = await this.selectJudgeModule(
-                project,
-                global,
+                now.project,
+                now.global,
                 sessionId,
                 override,
                 logSink,
@@ -550,7 +571,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
                 judgeLanguages,
               );
               if (next.bucketKey === undefined) return undefined;
-              const binding = { bucketKey: next.bucketKey, deps: next.deps };
+              const binding = run.bind(next);
               target = { module: next.module, moduleId: next.moduleId };
               freeway = binding;
               bucket = next.bucket;
@@ -892,8 +913,10 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // and failure debits below cannot name different targets.
     const spendAgainst =
       selected.bucketKey !== undefined
-        ? { bucketKey: selected.bucketKey, deps: selected.deps }
+        ? this.runOnFreeway(projectId, sessionId, project, global).bind(selected)
         : undefined;
+    const heldKey = spendAgainst?.deps.keyOf?.(spendAgainst.moduleId);
+    let isWithheld = false;
     let verdicts;
     // Captured via onSettled so the catch below can see it too: a call that
     // throws rejects the whole runCountingProviderCalls promise, and the count
@@ -911,10 +934,20 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         (settledCalls) => {
           calls = settledCalls;
         },
+        // The provider layer can wait before a request or repeat it, and by then
+        // the key can be billed.
+        spendAgainst && {
+          mayCall: async () => {
+            isWithheld ||= !(await this.mayStillSend(spendAgainst, heldKey));
+            return !isWithheld;
+          },
+        },
       );
       const usages = outcome.result.map((v) => v.usage);
       verdicts = outcome.result;
-      await this.recordFreewayDispatch(spendAgainst, usages, outcome.calls);
+      if (!isWithheld || calls > 0) {
+        await this.recordFreewayDispatch(spendAgainst, usages, outcome.calls);
+      }
     } catch (err) {
       // Same rule as every other Freeway dispatch: a suggestion that spent N
       // requests and then threw debits those N, and one that counted zero
@@ -940,6 +973,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       }
     }
     const verdict = verdicts[0];
+    if (isWithheld && verdict?.error) throw new JudgeNotPossibleError(NO_FREE_JUDGE);
     if (!verdict || verdict.error || verdict.suggestion === undefined) {
       throw new JudgeNotPossibleError(
         verdict?.error ?? 'judge did not return a suggestion for this item',

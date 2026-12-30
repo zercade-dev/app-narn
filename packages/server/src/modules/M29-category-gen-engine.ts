@@ -46,7 +46,12 @@ import type { GlobalConfigStore, ProjectStore, RunStore } from '../storage/types
 import { getGlobalConfigStore, getProjectStore } from '../storage/registry.js';
 import { getCurrentTenant, runWithTenant } from '../storage/pg/tenant-context.js';
 import { logger as defaultLogger } from './M15-console-logger.js';
-import { isAbortError, isRateLimitError, rateLimitCooldownMs } from './M9/errors.js';
+import {
+  isAbortError,
+  isKeyRejection,
+  isRateLimitError,
+  rateLimitCooldownMs,
+} from './M9/errors.js';
 import { classifyFailure } from './M9/failure-code.js';
 import { BackgroundRunEngine, type LoggerLike } from './M9/run-engine.js';
 import { assertRunCapacity } from './M9/run-capacity.js';
@@ -61,6 +66,8 @@ import {
   coolBucket,
   freewayBucketBaseModuleId,
   freewayModuleOverrides,
+  isKeyReplaced,
+  markFreewayCredentialBad,
   recordDispatch,
 } from './M32/bucket-source.js';
 import { FREEWAY_BACKGROUND_RESERVE } from './M32/background-select.js';
@@ -91,6 +98,7 @@ interface FreewayCategoryTarget {
   moduleId: string;
   modelId: string;
   bucketKey: string;
+  deps: BucketSourceDeps;
 }
 
 /**
@@ -163,7 +171,7 @@ export class CategoryGenEngine extends BackgroundRunEngine<CategorySuggestion> {
    * adequate bucket whose base module can generate categories (see
    * {@link isCategoryCapableModule}), built with the run's per-run overrides.
    * Called once at run start and again — at most once — when a rate limit
-   * outlives the retry in `run()`.
+   * outlives the retry in `run()` or the key is rejected.
    */
   private async selectFreewayTarget(
     projectId: string,
@@ -305,11 +313,13 @@ export class CategoryGenEngine extends BackgroundRunEngine<CategorySuggestion> {
       // project's config.
       let moduleOverride: CategoryModuleOverride | undefined;
       let bucketKey: string | undefined;
+      let deps: BucketSourceDeps | undefined;
       let effectiveRequest = request;
       if (request.moduleId === FREEWAY_MODULE_ID) {
         const target = await this.selectFreewayTarget(projectId, request, sessionId, logSink);
         moduleOverride = this.buildModuleOverride(target);
         bucketKey = target.bucketKey;
+        deps = target.deps;
         effectiveRequest = { ...request, model: target.modelId };
       }
 
@@ -334,11 +344,13 @@ export class CategoryGenEngine extends BackgroundRunEngine<CategorySuggestion> {
           this.freewayOverrides,
         ).catch(() => undefined);
       };
-      // One re-route hop: a free-tier call whose bucket rate-limited it moves
-      // to a sibling bucket instead of failing while a healthy one idles. Only
-      // for a Freeway-bound call, only on a rate limit, and only once — a
-      // second exhaustion fails exactly as any provider error always has.
+      // One re-route hop: a free-tier call whose bucket rate-limited it, or
+      // whose key was rejected, moves on instead of failing while a healthy
+      // bucket idles. Only for a Freeway-bound call, and only once — a second
+      // exhaustion or rejection fails exactly as any provider error always has.
       for (let hop = 0; ; hop++) {
+        // The classifier reads the key when the call begins.
+        const heldKey = deps?.keyOf?.(moduleOverride?.moduleId);
         try {
           result = await withProviderCallTag(
             {
@@ -363,7 +375,8 @@ export class CategoryGenEngine extends BackgroundRunEngine<CategorySuggestion> {
           );
           break;
         } catch (err) {
-          if (bucketKey && isRateLimitError(err)) {
+          const isRejected = isKeyRejection(err);
+          if (bucketKey && moduleOverride && (isRejected || isRateLimitError(err))) {
             // A call that threw still spent a request against the bucket.
             await recordDispatch(
               bucketKey,
@@ -371,25 +384,43 @@ export class CategoryGenEngine extends BackgroundRunEngine<CategorySuggestion> {
               { inputTokens: 0, outputTokens: 0, chars: 0 },
               this.freewayOverrides,
             ).catch(() => undefined);
-            await coolBucket(
-              bucketKey,
-              Date.now(),
-              rateLimitCooldownMs(err, bucketRateLimits(bucketKey)),
-              this.freewayOverrides,
-              'pool',
-            ).catch(() => undefined);
+            const { moduleId } = moduleOverride;
+            if (!isRejected) {
+              await coolBucket(
+                bucketKey,
+                Date.now(),
+                rateLimitCooldownMs(err, bucketRateLimits(bucketKey)),
+                this.freewayOverrides,
+                'pool',
+              ).catch(() => undefined);
+            } else if (!isKeyReplaced(heldKey, deps?.keyOf?.(moduleId))) {
+              await markFreewayCredentialBad(moduleId, deps);
+            }
             if (hop === 0) {
               try {
                 const next = await this.selectFreewayTarget(projectId, request, sessionId, logSink);
-                this.logger.info('category-gen:freeway-rerouted', {
-                  runId,
-                  projectId,
-                  from: bucketKey,
-                  to: next.bucketKey,
-                  reason: 'rate-limit',
-                });
+                const reason = isRejected ? 'key-rejected' : 'rate-limit';
+                if (next.bucketKey !== bucketKey) {
+                  this.logger.info('category-gen:freeway-rerouted', {
+                    runId,
+                    projectId,
+                    from: bucketKey,
+                    to: next.bucketKey,
+                    reason,
+                  });
+                } else if (next.moduleId !== moduleId) {
+                  this.logger.info('category-gen:freeway-instance-swapped', {
+                    runId,
+                    projectId,
+                    from: moduleId,
+                    to: next.moduleId,
+                    bucketKey,
+                    reason,
+                  });
+                }
                 moduleOverride = this.buildModuleOverride(next);
                 bucketKey = next.bucketKey;
+                deps = next.deps;
                 effectiveRequest = { ...request, model: next.modelId };
                 continue;
               } catch (selectErr) {

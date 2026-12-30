@@ -365,6 +365,14 @@ export function isRunCancellingAuthError(err: unknown): boolean {
 }
 
 /**
+ * Whether the provider refused the key itself, which Freeway then notes. A locked
+ * vault, a missing key or a refused text isn't that.
+ */
+export function isKeyRejection(err: unknown): boolean {
+  return !isRateLimitError(err) && isRunCancellingAuthError(err);
+}
+
+/**
  * Delay (ms) before the next rate-limit retry. Honors a provider-supplied
  * `retryAfterMs` when the error carries one (shared RateLimitError — DeepL
  * and the AI SDK layer attach it); otherwise exponential backoff from

@@ -23,6 +23,8 @@ const ENGINE_SUFFIXES = [
   'freeway-ledger-write-failed',
   'rate-limited - retrying batch',
   'freeway-overload-retry',
+  'freeway-instance-swapped',
+  'freeway-settings-unavailable',
 ];
 
 /**

@@ -30,6 +30,7 @@ import type {
 import { getFreewayLedgerStore, getGlobalConfigStore } from '../../storage/registry.js';
 import { isCloudMode } from '../../identity/registry.js';
 import { findModuleKey, moduleRegistry, type ModuleMetadata } from '../M6-module-registry.js';
+import { credentialStore } from '../M16-credential-store.js';
 import { logger } from '../M15-console-logger.js';
 import { COPILOT_MODULE_ID } from '../../utils/copilot-config.js';
 import { KeyedAsyncLock } from '../../utils/keyed-lock.js';
@@ -144,6 +145,8 @@ export interface BucketSourceDeps {
   ledger?: FreewayLedgerStore;
   /** What is known about a module's key and switch; default derives from the registry. */
   moduleStatus?: (moduleId: string) => FreewayModuleStatus | undefined;
+  /** Only for {@link freewayVerdict}, to notice that a key was replaced. */
+  keyOf?: FreewayKeyReader;
   /** Test seam: instance ids of a base module; default reads the registry. */
   instanceIdsFor?: (baseModuleId: string) => string[];
   /**
@@ -231,23 +234,6 @@ async function defaultFreewayInstanceOverrides(): Promise<Record<string, string>
 async function defaultFreewayDisabledProviders(): Promise<ReadonlySet<string>> {
   const settings = await getGlobalConfigStore().getSettings();
   return new Set(settings.freewayDisabledProviders ?? []);
-}
-
-/**
- * Whether the workspace has excluded the provider owning `bucketKey` from
- * Freeway. Read LIVE — the per-tenant-cached `getSettings()`, a Map lookup
- * after the first read — rather than from anything a run resolved at start:
- * a background run binds its bucket once, so this is the only way a disable
- * taken mid-run reaches the batches still to dispatch. `deps` honours the
- * same `freewayDisabledProviders` seam {@link loadBucketViews} does, so a
- * caller that pinned the set gets the same answer from both.
- */
-export async function isFreewayProviderDisabled(
-  bucketKey: string,
-  deps?: BucketSourceDeps,
-): Promise<boolean> {
-  const disabled = deps?.freewayDisabledProviders ?? (await defaultFreewayDisabledProviders());
-  return disabled.has(freewayBucketBaseModuleId(bucketKey));
 }
 
 /**
@@ -404,6 +390,78 @@ export async function loadFreewayPicks(
     });
   }
   return picks;
+}
+
+/**
+ * The instance that Freeway uses at the provider of this bucket right now, or
+ * why it leaves the provider out.
+ */
+export async function freewayInstanceNow(
+  bucketKey: string,
+  deps: BucketSourceDeps,
+): Promise<{ moduleId: string } | { leftOut: string }> {
+  const [provider] = await loadFreewayPicks(deps, freewayBucketBaseModuleId(bucketKey));
+  if (!provider) return { leftOut: 'provider-gone' };
+  if (provider.disabled) return { leftOut: 'disabled' };
+  const { moduleId, leftOut } = provider.pick;
+  return leftOut === undefined && moduleId !== undefined
+    ? { moduleId }
+    : { leftOut: leftOut ?? 'no-key' };
+}
+
+/**
+ * How long a look at the instance holds, as long as nothing was sent since. Any
+ * longer counts as a wait, and the look is made again before the request.
+ */
+export const FREEWAY_LOOK_HOLDS_MS = 1_000;
+
+/** The key a module runs on right now, or nothing while the vault is locked. */
+export type FreewayKeyReader = (moduleId: string | null | undefined) => string | undefined;
+
+/** `vaultKeyOf` says what the key of a module is called in the vault. */
+export function freewayKeyReader(
+  vaultKeyOf: (moduleId: string) => string | undefined,
+  sessionId: string | undefined,
+): FreewayKeyReader {
+  return (moduleId) => {
+    const vaultKey = moduleId ? vaultKeyOf(moduleId) : undefined;
+    return vaultKey === undefined ? undefined : credentialStore.getOptional(vaultKey, sessionId);
+  };
+}
+
+/** Compared in memory only. Without both keys there is nothing to compare. */
+export const isKeyReplaced = (held: string | undefined, now: string | undefined): boolean =>
+  held !== undefined && now !== undefined && held !== now;
+
+/** What a look at the instance says, see {@link freewayVerdict}. */
+export type FreewayVerdict =
+  | { kind: 'send' }
+  /** Takes no key back. What has begun decides for itself whether it goes on. */
+  | { kind: 'locked' }
+  | { kind: 'key-replaced' }
+  | { kind: 'other-instance'; moduleId: string }
+  | { kind: 'left-out'; reason: string };
+
+/**
+ * Whether `sender` may send the next request on this bucket, and why not. Every
+ * look of a run comes here. A module reads its key when a call begins and keeps
+ * it until the call ends, so during a call `sender` has the key it began with.
+ */
+export async function freewayVerdict(
+  bucketKey: string,
+  sender: { moduleId: string | null | undefined; key?: string },
+  deps: BucketSourceDeps,
+  keyOf: FreewayKeyReader,
+): Promise<FreewayVerdict> {
+  const instance = await freewayInstanceNow(bucketKey, deps);
+  if ('leftOut' in instance) {
+    return instance.leftOut === 'locked'
+      ? { kind: 'locked' }
+      : { kind: 'left-out', reason: instance.leftOut };
+  }
+  const { moduleId } = instance;
+  if (moduleId !== sender.moduleId) return { kind: 'other-instance', moduleId };
+  return isKeyReplaced(sender.key, keyOf(moduleId)) ? { kind: 'key-replaced' } : { kind: 'send' };
 }
 
 /**

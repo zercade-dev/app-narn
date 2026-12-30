@@ -46,13 +46,16 @@ import { logger } from './M15-console-logger.js';
 import {
   selectCapableModule,
   selectFreewayBackgroundModule,
+  type FreewayBackgroundSelection,
   type ModuleLogFn,
 } from './M9/module-selection.js';
-import { isRateLimitError, rateLimitCooldownMs } from './M9/errors.js';
+import { isKeyRejection, isRateLimitError, rateLimitCooldownMs } from './M9/errors.js';
 import {
   bucketRateLimits,
   coolBucket,
   freewayBucketModelId,
+  isKeyReplaced,
+  markFreewayCredentialBad,
   recordDispatch,
 } from './M32/bucket-source.js';
 import { FREEWAY_BACKGROUND_RESERVE } from './M32/background-select.js';
@@ -154,8 +157,8 @@ export interface GenerateGlossaryResult {
  *
  * The `freeway` target resolves to a concrete free-tier bucket instead —
  * resolved once at the start of a run, and again (at most once) when a rate
- * limit outlives the retries in {@link generateGlossary}. Callers that can
- * bound the run's scope pass the reserve it should fence.
+ * limit outlives the retries in {@link generateGlossary} or its key is rejected.
+ * Callers that can bound the run's scope pass the reserve it should fence.
  */
 async function selectSuggestModule(
   project: Project,
@@ -164,7 +167,11 @@ async function selectSuggestModule(
   request: GenerateGlossaryRequest,
   logSink?: ModuleLogFn,
   reserveRequests?: number,
-): Promise<{ module: TranslationModule; moduleId: string; bucketKey?: string }> {
+): Promise<{
+  module: TranslationModule;
+  moduleId: string;
+  freeway?: Pick<FreewayBackgroundSelection, 'bucketKey' | 'deps'>;
+}> {
   const requestedId = request.moduleId;
   const baseOpts = {
     ...(requestedId !== undefined ? { requestedId } : {}),
@@ -196,7 +203,7 @@ async function selectSuggestModule(
     return {
       module: selection.module,
       moduleId: selection.moduleId,
-      bucketKey: selection.bucketKey,
+      freeway: { bucketKey: selection.bucketKey, deps: selection.deps },
     };
   }
   const selected = selectCapableModule(moduleRegistry, project, global, sessionId, baseOpts);
@@ -374,22 +381,17 @@ export async function generateGlossary(
     FREEWAY_BACKGROUND_RESERVE,
     batches ? batches.length : ignore ? 1 : Math.ceil(items.length / cap),
   );
-  let { module, moduleId, bucketKey } = await selectSuggestModule(
-    project,
-    global,
-    sessionId,
-    request,
-    logSink,
-    reserveRequests,
-  );
-
-  if (items.length === 0) return { suggestions: [], analyzed: 0, usages: [], moduleId };
-
   // A free-tier run binds to the resolved bucket for debiting/cooling; an
   // ordinary module selection leaves this undefined, so none of the ledger
   // traffic below ever runs for it. A re-route reassigns it, and the `onUsage`
   // debit below reads it at call time — so post-hop calls spend the NEW bucket.
-  let binding = bucketKey !== undefined ? { bucketKey } : undefined;
+  let {
+    module,
+    moduleId,
+    freeway: binding,
+  } = await selectSuggestModule(project, global, sessionId, request, logSink, reserveRequests);
+
+  if (items.length === 0) return { suggestions: [], analyzed: 0, usages: [], moduleId };
 
   const suggestOptions = {
     excludedSources,
@@ -417,6 +419,8 @@ export async function generateGlossary(
   };
   let result: Awaited<ReturnType<NonNullable<TranslationModule['suggestGlossaries']>>>;
   for (let hop = 0; ; hop++) {
+    // The module reads its key when the call begins.
+    const heldKey = binding?.deps.keyOf?.(moduleId);
     try {
       // A free-tier call is sent to its bucket's model; otherwise the per-run
       // override is the only model known here.
@@ -427,44 +431,65 @@ export async function generateGlossary(
       );
       break;
     } catch (err) {
-      // One re-route hop: a free-tier call whose bucket rate-limited it moves
-      // to a sibling bucket instead of failing while a healthy one idles. Only
-      // for a Freeway-bound call, only on a rate limit, and only once — a
-      // second exhaustion fails exactly as it always has.
-      if (binding && isRateLimitError(err)) {
+      // One re-route hop: a free-tier call whose bucket rate-limited it, or whose
+      // key was rejected, moves on instead of failing while a healthy bucket
+      // idles. Only for a Freeway-bound call, and only once — a second
+      // exhaustion or rejection fails exactly as it always has.
+      const isRejected = isKeyRejection(err);
+      if (binding && (isRejected || isRateLimitError(err))) {
         // A call that threw still spent a request against the bucket.
         await recordDispatch(binding.bucketKey, Date.now(), {
           inputTokens: 0,
           outputTokens: 0,
           chars: 0,
         }).catch(() => undefined);
-        await coolBucket(
-          binding.bucketKey,
-          Date.now(),
-          rateLimitCooldownMs(err, bucketRateLimits(binding.bucketKey)),
-          undefined,
-          'pool',
-        ).catch(() => undefined);
+        if (!isRejected) {
+          await coolBucket(
+            binding.bucketKey,
+            Date.now(),
+            rateLimitCooldownMs(err, bucketRateLimits(binding.bucketKey)),
+            undefined,
+            'pool',
+          ).catch(() => undefined);
+        } else if (!isKeyReplaced(heldKey, binding.deps.keyOf?.(moduleId))) {
+          await markFreewayCredentialBad(moduleId, binding.deps);
+        }
         if (hop === 0) {
           try {
+            const [projectNow, globalNow] = await Promise.all([
+              getProjectStore().loadProject(projectId),
+              getGlobalConfigStore().load(),
+            ]);
             const next = await selectSuggestModule(
-              project,
-              global,
+              projectNow,
+              globalNow,
               sessionId,
               request,
               logSink,
               reserveRequests,
             );
-            if (next.bucketKey !== undefined) {
-              logger.info('glossary-gen:freeway-rerouted', {
-                projectId,
-                from: binding.bucketKey,
-                to: next.bucketKey,
-                reason: 'rate-limit',
-              });
+            if (next.freeway !== undefined) {
+              const reason = isRejected ? 'key-rejected' : 'rate-limit';
+              const { bucketKey } = next.freeway;
+              if (bucketKey !== binding.bucketKey) {
+                logger.info('glossary-gen:freeway-rerouted', {
+                  projectId,
+                  from: binding.bucketKey,
+                  to: bucketKey,
+                  reason,
+                });
+              } else if (next.moduleId !== moduleId) {
+                logger.info('glossary-gen:freeway-instance-swapped', {
+                  projectId,
+                  from: moduleId,
+                  to: next.moduleId,
+                  bucketKey,
+                  reason,
+                });
+              }
               module = next.module;
               moduleId = next.moduleId;
-              binding = { bucketKey: next.bucketKey };
+              binding = next.freeway;
               continue;
             }
           } catch (selectErr) {

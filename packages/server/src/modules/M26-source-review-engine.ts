@@ -361,22 +361,32 @@ export class SourceReviewEngine extends BackgroundRunEngine<SourceReviewRecord> 
         );
         target = { module: selected.module, moduleId: selected.moduleId };
         if (selected.bucketKey !== undefined) {
-          freeway = { bucketKey: selected.bucketKey, deps: selected.deps };
+          const run = this.freewayRun({
+            registry: this.moduleRegistry,
+            sessionId,
+            overrides: this.freewayOverrides,
+            project,
+            global,
+            loadProject: () => this.projectStore.loadProject(projectId),
+            loadGlobal: () => this.globalConfigStore.load(),
+          });
+          freeway = run.bind(selected);
           bucket = selected.bucket;
           makeFreewayReroute = (selection) => async () => {
             try {
               // The struck bucket is cooled before this runs, so the selector
               // offers a different one (or nothing, and the batch fails).
+              const now = await run.settingsNow();
               const next = await this.selectModule(
-                project,
-                global,
+                now.project,
+                now.global,
                 sessionId,
                 request,
                 logSink,
                 reserveRequests,
               );
               if (next.bucketKey === undefined) return undefined;
-              const binding = { bucketKey: next.bucketKey, deps: next.deps };
+              const binding = run.bind(next);
               target = { module: next.module, moduleId: next.moduleId };
               freeway = binding;
               bucket = next.bucket;
