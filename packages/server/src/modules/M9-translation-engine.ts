@@ -248,6 +248,8 @@ interface PendingCorrection {
 interface CorrectionRunState {
   /** Chunk tasks (queued or running) plus planning passes that have not finished. */
   outstanding: number;
+  /** Strings whose retry is counted already, though it was held back and is planned again. */
+  countedRetries: Set<string>;
 }
 
 /** A start that brings waiting pairs back into a run that is still going. */
@@ -7652,7 +7654,7 @@ export class TranslationEngine {
       ) {
         return;
       }
-      state = { outstanding: 0 };
+      state = { outstanding: 0, countedRetries: new Set() };
       this.correctionRuns.set(runId, state);
       status.correctionPhase = { total: status.pendingCorrections?.length ?? 0, done: 0 };
       this.emitProgress(runId, status);
@@ -8096,6 +8098,7 @@ export class TranslationEngine {
     let called = false;
     let permitOpen = admission !== undefined;
     let requeued = false;
+    let hasCountedRetries = false;
     /**
      * For strings whose instance may not send any more. They're planned again, but
      * only once, like after a rate limit. After that their first text stays, and
@@ -8106,6 +8109,11 @@ export class TranslationEngine {
       if (left.length === 0) return;
       if (args.attempt < 2) {
         requeued = true;
+        if (hasCountedRetries) {
+          for (const record of left) {
+            state.countedRetries.add(detailKey(record.entryId, record.targetLanguage));
+          }
+        }
         void this.scheduleCorrections(status, projectId, runId, left, args.attempt + 1);
         return;
       }
@@ -8180,17 +8188,20 @@ export class TranslationEngine {
             ? { examples: args.examplesByLanguage.get(targetLanguage) }
             : {}),
         };
-        metricsCollector.recordLqaRetry(item.record.moduleId, args.metricsModel);
-        this.recordRetry(runId, entry.id, entry.sourceText, targetLanguage);
-        this.logger.info('translation:lqa-retry', {
-          runId,
-          entryId: entry.id,
-          targetLanguage,
-          moduleId: decision.moduleId,
-          issues: item.record.issues.length,
-        });
+        if (!state.countedRetries.delete(detailKey(entry.id, targetLanguage))) {
+          metricsCollector.recordLqaRetry(item.record.moduleId, args.metricsModel);
+          this.recordRetry(runId, entry.id, entry.sourceText, targetLanguage);
+          this.logger.info('translation:lqa-retry', {
+            runId,
+            entryId: entry.id,
+            targetLanguage,
+            moduleId: decision.moduleId,
+            issues: item.record.issues.length,
+          });
+        }
         return { item, decision, job, feedback };
       });
+      hasCountedRetries = true;
 
       // A Freeway chunk names the bucket actually serving it (an escalation
       // moves it); a directly routed one names the first pass's module and the
@@ -8386,7 +8397,9 @@ export class TranslationEngine {
           // Also for what the provider layer sends again by itself, or only after
           // it waited for its own limits.
           mayCall: async (callsSoFar) => {
+            // A look that said no doesn't let the next request through.
             const holds =
+              stopped === undefined &&
               lookedAt !== undefined &&
               Date.now() - lookedAt < FREEWAY_LOOK_HOLDS_MS &&
               !isKeyReplaced(heldKey, args.keyOf(servingModuleId));
