@@ -11,7 +11,7 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
 3. Sous **Activer un module**, sélectionnez **DeepL**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer le coffre de credentials**.
-4. Dans l’éditeur du coffre, ajoutez vos identifiants : choisissez la clé `DEEPL_API_KEY`, collez votre clé d’authentification comme valeur, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
+4. Ajoutez votre clé dans le coffre : choisissez `DEEPL_API_KEY` si vous voyez une liste de clés, collez votre clé d’authentification, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
 
 DeepL ne prend pas en charge les instances nommées — il n’existe qu’un seul module DeepL.
 
@@ -25,4 +25,4 @@ DeepL peut appliquer un glossaire pendant la traduction. Créez des termes dans 
 2. Créez un compte API Free ou Pro.
 3. Ouvrez **Account Settings** et repérez la section **API Key**.
 4. Copiez votre clé d’authentification.
-5. Collez-la dans la valeur `DEEPL_API_KEY` de l’éditeur du coffre.
+5. Collez-la dans le coffre comme indiqué plus haut.

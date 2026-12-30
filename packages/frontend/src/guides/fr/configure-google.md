@@ -11,7 +11,7 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
 3. Sous **Activer un module**, sélectionnez **Gemini**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer le coffre de credentials**.
-4. Dans l’éditeur du coffre, ajoutez vos identifiants : choisissez la clé `GOOGLE_API_KEY`, collez votre clé comme valeur, choisissez **Offre gratuite** ou **Payante**, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
+4. Ajoutez votre clé dans le coffre : choisissez `GOOGLE_API_KEY` si vous voyez une liste de clés, collez votre clé, choisissez **Offre gratuite** ou **Payante**, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
 
 Si une carte affiche ensuite *Coffre verrouillé*, cliquez sur **Déverrouiller le coffre** avant de traduire.
 
@@ -24,4 +24,4 @@ Dans l’onglet **Configuration** d’un projet, choisissez un modèle Gemini (a
 1. Rendez-vous sur [ai.google.dev](https://ai.google.dev) et cliquez sur **Get API key**, ou allez directement sur [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
 2. Cliquez sur **Create API key** et sélectionnez votre projet.
 3. Copiez la clé générée.
-4. Collez-la dans la valeur `GOOGLE_API_KEY` de l’éditeur du coffre.
+4. Collez-la dans le coffre comme indiqué plus haut.

@@ -20,7 +20,7 @@ sandi.
 3. Di bagian **Aktifkan sebuah modul**, pilih **Groq**. Jika kunci yang
    diperlukan belum ada, editor brankas otomatis terbuka pada kunci yang
    tepat — jika tidak, klik **Kelola brankas kredensial**.
-4. Di editor brankas, tambahkan kredensial: pilih kunci `GROQ_API_KEY`, tempelkan kunci Anda sebagai nilainya, pilih **Paket gratis** atau **Berbayar**, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
+4. Tambahkan kunci Anda di brankas: pilih `GROQ_API_KEY` jika ada daftar kunci, tempelkan kunci Anda, pilih **Paket gratis** atau **Berbayar**, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
 
 Jika sebuah kartu kemudian menampilkan *Brankas terkunci*, klik
 **Buka kunci brankas** sebelum menerjemahkan.
@@ -40,7 +40,7 @@ yang menangani tiap bahasa.
 2. Daftar atau masuk.
 3. Buka **API Keys** dari menu konsol.
 4. Buat kunci API baru lalu salin — kunci ini diawali dengan `gsk_`.
-5. Tempelkan ke nilai `GROQ_API_KEY` di editor brankas.
+5. Tempelkan ke brankas seperti dijelaskan di atas.
 
 Paket gratis Groq menerapkan batas harian per model (tidak ada angka pasti
 di sini — periksa konsol Anda untuk batas terkini), dan sesuai ketentuan

@@ -21,7 +21,7 @@ volta per sessione con una password.
    chiave richiesta, l'editor della cassaforte si apre automaticamente sulla
    chiave giusta — altrimenti fai clic su **Gestisci la cassaforte delle
    credenziali**.
-4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave `OPENROUTER_API_KEY`, incolla la tua chiave come valore, scegli **Piano gratuito** o **A pagamento**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
+4. Aggiungi la tua chiave nella cassaforte: scegli `OPENROUTER_API_KEY` se vedi un elenco di chiavi, incolla la tua chiave, scegli **Piano gratuito** o **A pagamento**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 Se una scheda mostra in seguito *Cassaforte bloccata*, fai clic su **Sblocca
 la cassaforte** prima di tradurre.
@@ -43,8 +43,7 @@ ciascuna lingua.
 2. Registrati o accedi.
 3. Apri **Keys** dal menu del tuo account.
 4. Crea una nuova chiave API e copiala.
-5. Incollala nel valore di `OPENROUTER_API_KEY` nell'editor della
-   cassaforte.
+5. Incollala nella cassaforte come spiegato sopra.
 
 Nota: il tuo testo viene inviato a OpenRouter e instradato al fornitore del
 modello che scegli, secondo i termini di OpenRouter e le norme sui dati di

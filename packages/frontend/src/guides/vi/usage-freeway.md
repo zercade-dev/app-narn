@@ -12,7 +12,7 @@ Một dự án mới tinh chưa có quy tắc điều phối sẽ hiện nút **
 
 Ngoài ra, hãy chọn **NARN Freeway** như bất kỳ nhà cung cấp nào khác: ở bộ chọn đơn giản của tab Điều phối để gửi cả dự án tới đó, hoặc làm mô-đun của một quy tắc riêng trong **Nâng cao** để dùng nó cho vài ngôn ngữ và nhà cung cấp trả phí cho những ngôn ngữ còn lại.
 
-Trước tiên cần hai thứ: ít nhất một nhà cung cấp miễn phí đã lưu khóa trong [kho bảo mật](guide:usage-vault), và kho đang mở khóa — khi kho còn khóa, mọi nhà cung cấp Freeway đều hiện ra như chưa có khóa.
+Trước tiên cần hai thứ: ít nhất một nhà cung cấp miễn phí có khóa mà Freeway được phép dùng trong [kho bảo mật](guide:usage-vault), và kho đang mở khóa — khi kho còn khóa, mọi nhà cung cấp Freeway đều hiện ra như chưa có khóa.
 
 ## Nó dùng những nhà cung cấp nào
 
@@ -51,7 +51,7 @@ Có hai thiết lập nằm phía trên danh sách nhà cung cấp. **Ưu tiên*
 
 Hàng của mỗi nhà cung cấp hiện khóa mà Freeway dùng, theo tên khóa hoặc là **Khóa chung** hay **Khóa riêng**, và cho biết khóa đó là **Gói miễn phí** hay **Bị tính phí**. Khóa chung của một nhà cung cấp dùng được cho mọi thực thể không có khóa riêng. Freeway cũng dùng khóa chưa được đánh dấu, nên hàng đó sẽ hỏi bạn khóa thuộc loại nào. **Mở kho bảo mật** đưa bạn đến khóa đó.
 
-Mỗi nhà cung cấp còn có một menu thả xuống bên cạnh để kiểm soát cách Freeway dùng nó. Nếu bạn chọn một thực thể, Freeway chỉ dùng thực thể đó, không dùng thực thể nào khác. **Tự động** dùng thực thể mặc định của nhà cung cấp trước, rồi đến các thực thể dùng khóa chung, và không bao giờ dùng thực thể khác có khóa riêng. **Đã tắt** đưa nhà cung cấp đó ra khỏi kho hoàn toàn — mà không tắt mô-đun ở bất kỳ nơi nào khác. Menu thả xuống chỉ chi phối các lựa chọn tự động của kho và là thiết lập của riêng tài khoản bạn: một quy tắc điều phối trỏ thẳng tới nhà cung cấp đó vẫn tiếp tục dùng nó, còn những người khác cùng làm việc trong dự án của bạn bằng điều phối riêng của họ thì theo thiết lập Freeway của chính họ. Một lần chạy dịch đang diễn ra sẽ rời khỏi nhà cung cấp vừa bị tắt ngay từ lô tiếp theo; các lần chạy khác đã bắt đầu trước đó thì có thể hoàn tất bằng chính mô hình mà chúng đã khởi đầu. Chuyển một nhà cung cấp đã tắt trở lại Tự động (hoặc một thực thể có tên) sẽ tiếp tục đúng chỗ nó dừng lại.
+Mỗi nhà cung cấp còn có một menu thả xuống bên cạnh để kiểm soát cách Freeway dùng nó. Nếu bạn chọn một thực thể, Freeway chỉ dùng thực thể đó, không dùng thực thể nào khác. **Tự động** dùng thực thể mặc định của nhà cung cấp trước, rồi đến các thực thể dùng khóa chung, và không bao giờ dùng thực thể khác có khóa riêng. **Đã tắt** đưa nhà cung cấp đó ra khỏi kho mô hình hoàn toàn — mà không tắt mô-đun ở bất kỳ nơi nào khác. Menu thả xuống chỉ chi phối các lựa chọn tự động của kho và là thiết lập của riêng tài khoản bạn: một quy tắc điều phối trỏ thẳng tới nhà cung cấp đó vẫn tiếp tục dùng nó, còn những người khác cùng làm việc trong dự án của bạn bằng điều phối riêng của họ thì theo thiết lập Freeway của chính họ. Một lần chạy dịch hoặc rà soát AI đang diễn ra sẽ rời khỏi nhà cung cấp vừa bị tắt ngay từ lô tiếp theo; các lần chạy khác đã bắt đầu trước đó thì có thể hoàn tất bằng chính mô hình mà chúng đã khởi đầu. Chuyển một nhà cung cấp đã tắt trở lại Tự động (hoặc một thực thể có tên) sẽ tiếp tục đúng chỗ nó dừng lại.
 
 Ở **chế độ Đơn giản** không có bảng này. Ở đó, thẻ **Nhà cung cấp dịch** trong tab **Cấu hình** cho biết Freeway dùng những nhà cung cấp nào, và vì sao Freeway không thể dùng một khóa.
 
@@ -62,7 +62,7 @@ Trạng thái của một mô hình là một trong số:
 * **Hết cho hôm nay** — hạn mức trong ngày đã dùng hết, và bảng cho biết khi nào đặt lại.
 * **Mô-đun đang tắt** — khóa đã lưu nhưng mô-đun bị tắt. Bảng sẽ mời bạn bật nó.
 * **Đã tắt cho Freeway** — bạn đã tắt nhà cung cấp này cho kho từ menu thả xuống của nó; phần còn lại của mô-đun không bị ảnh hưởng.
-* **Không có khóa** — kho chưa có gì cho nhà cung cấp này.
+* **Không có khóa** — ở đây không có khóa nào mà Freeway có thể dùng.
 * **Thông tin xác thực không hợp lệ** — khóa bị từ chối. Hãy thay khóa hoặc nhấn **Thử lại**.
 * **Bị bỏ qua** — Freeway không thể dùng khóa của nhà cung cấp này. Lý do nằm ở hàng của nhà cung cấp.
 

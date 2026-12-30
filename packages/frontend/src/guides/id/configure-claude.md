@@ -18,9 +18,7 @@ sandi.
 3. Di bagian **Aktifkan sebuah modul**, pilih **Claude**. Jika
    kunci yang diperlukan belum ada, editor brankas otomatis terbuka pada
    kunci yang tepat — jika tidak, klik **Kelola brankas kredensial**.
-4. Di editor brankas, tambahkan kredensial: pilih kunci `ANTHROPIC_API_KEY`,
-   tempelkan kunci Anda sebagai nilainya, masukkan **kata sandi brankas**
-   Anda, lalu klik **Simpan**. Menyimpan berarti mengenkripsi ulang brankas.
+4. Tambahkan kunci Anda di brankas: pilih `ANTHROPIC_API_KEY` jika ada daftar kunci, tempelkan kunci Anda, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**. Menyimpan berarti mengenkripsi ulang brankas.
 
 Jika sebuah kartu kemudian menampilkan *Brankas terkunci*, klik
 **Buka kunci brankas** sebelum menerjemahkan.
@@ -37,4 +35,4 @@ Penyaluran menentukan modul mana yang menangani tiap bahasa.
 2. Daftar atau masuk.
 3. Buka bagian **API keys**.
 4. Klik **Create Key** lalu salin kuncinya.
-5. Tempelkan ke nilai `ANTHROPIC_API_KEY` di editor brankas.
+5. Tempelkan ke brankas seperti dijelaskan di atas.

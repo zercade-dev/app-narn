@@ -19,7 +19,7 @@ sessão com uma senha.
    uma chave necessária, o editor do cofre abre direto na chave
    correspondente — caso contrário, clique em **Gerenciar o cofre de
    credenciais**.
-4. No editor do cofre, adicione uma credencial: escolha a chave `GOOGLE_API_KEY`, cole sua chave como valor, escolha **Plano gratuito** ou **Paga**, digite a sua **senha do cofre** e clique em **Salvar**.
+4. Adicione sua chave no cofre: escolha `GOOGLE_API_KEY` se aparecer uma lista de chaves, cole sua chave, escolha **Plano gratuito** ou **Paga**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 Se um cartão mais tarde mostrar *Cofre bloqueado*, clique em **Desbloquear
 cofre** antes de traduzir.
@@ -40,4 +40,4 @@ podem parecer altas.
    [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
 2. Clique em **Create API key** e selecione seu projeto.
 3. Copie a chave gerada.
-4. Cole-a no valor de `GOOGLE_API_KEY` no editor do cofre.
+4. Cole-a no cofre como explicado acima.

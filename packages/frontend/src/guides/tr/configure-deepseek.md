@@ -11,7 +11,7 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
 3. **Bir modül etkinleştir** altında **DeepSeek** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Kasa düzenleyicisinde bir kimlik bilgisi ekleyin: `DEEPSEEK_API_KEY` anahtarını seçin, anahtarınızı değer olarak yapıştırın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
+4. Anahtarınızı kasaya ekleyin: bir anahtar listesi görürseniz `DEEPSEEK_API_KEY` anahtarını seçin, anahtarınızı yapıştırın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
 Bir kart daha sonra *Kasa kilitli* gösterirse çeviri yapmadan önce **Kasanın kilidini aç** düğmesine tıklayın.
 
@@ -25,4 +25,4 @@ Bir projenin **Yapılandırma** sekmesinde bir DeepSeek modeli (ve isteğe bağl
 2. Kaydolun veya oturum açın.
 3. **API keys** bölümünüzü açın.
 4. Yeni bir API anahtarı oluşturun ve kopyalayın.
-5. Kasa düzenleyicisinde `DEEPSEEK_API_KEY` değerine yapıştırın.
+5. Yukarıda anlatıldığı gibi kasaya yapıştırın.

@@ -19,7 +19,7 @@ volta per sessione con una password.
    una chiave richiesta, l'editor della cassaforte si apre automaticamente
    sulla chiave giusta — altrimenti fai clic su **Gestisci la cassaforte
    delle credenziali**.
-4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave `GOOGLE_API_KEY`, incolla la tua chiave come valore, scegli **Piano gratuito** o **A pagamento**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
+4. Aggiungi la tua chiave nella cassaforte: scegli `GOOGLE_API_KEY` se vedi un elenco di chiavi, incolla la tua chiave, scegli **Piano gratuito** o **A pagamento**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 Se una scheda mostra in seguito *Cassaforte bloccata*, fai clic su **Sblocca
 la cassaforte** prima di tradurre.
@@ -40,4 +40,4 @@ di costo possono sembrare alte.
    [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
 2. Fai clic su **Create API key** e seleziona il tuo progetto.
 3. Copia la chiave generata.
-4. Incollala nel valore di `GOOGLE_API_KEY` nell'editor della cassaforte.
+4. Incollala nella cassaforte come spiegato sopra.

@@ -19,9 +19,7 @@ sandi.
 3. Di bagian **Aktifkan sebuah modul**, pilih **DeepL**. Jika kunci yang
    diperlukan belum ada, editor brankas otomatis terbuka pada kunci yang
    tepat — jika tidak, klik **Kelola brankas kredensial**.
-4. Di editor brankas, tambahkan kredensial: pilih kunci `DEEPL_API_KEY`,
-   tempelkan kunci autentikasi Anda sebagai nilainya, masukkan **kata sandi
-   brankas** Anda, lalu klik **Simpan**.
+4. Tambahkan kunci Anda di brankas: pilih `DEEPL_API_KEY` jika ada daftar kunci, tempelkan kunci autentikasi Anda, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
 
 DeepL tidak mendukung instans bernama — hanya ada satu modul DeepL.
 
@@ -38,4 +36,4 @@ ulang* — kirim lagi untuk memperbarui DeepL.
 2. Daftar untuk akun API Free atau Pro.
 3. Buka **Account Settings** dan cari bagian **API Key**.
 4. Salin kunci autentikasi Anda.
-5. Tempelkan ke nilai `DEEPL_API_KEY` di editor brankas.
+5. Tempelkan ke brankas seperti dijelaskan di atas.

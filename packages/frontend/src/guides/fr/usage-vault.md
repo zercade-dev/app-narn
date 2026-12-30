@@ -21,14 +21,14 @@ Quand vous déverrouillez, les deux facteurs transitent par la connexion chiffr�
 
 Si Configuration globale affiche un bouton **Aller à la page du coffre** au lieu d’une invite de mot de passe, vous êtes sur le coffre lié à l’appareil — la page Coffre gère la configuration, l’enrôlement des appareils, le déverrouillage, la modification des identifiants et les changements de mot de passe. Elle montre quelle clé chaque instance utilise, et vous pouvez y ajouter, renommer et supprimer des clés directement.
 
-## Noms et marques
+## Noms et type de clé
 
-Vous pouvez donner un nom à chaque clé, par exemple pour distinguer deux clés du même fournisseur. Sa marque dit si elle est **Offre gratuite** ou **Payante**. NARN vous la demande quand vous ajoutez une clé. Vous pouvez changer le nom et la marque plus tard sans saisir la clé à nouveau. Les clés DeepL n’ont pas besoin de marque : les gratuites se terminent par « :fx », et NARN s’y fie.
+Vous pouvez donner un nom à chaque clé, par exemple pour distinguer deux clés du même fournisseur. Vous indiquez aussi son type : **Offre gratuite** ou **Payante**. NARN vous le demande quand vous ajoutez une clé. Vous pouvez changer le nom et le type plus tard sans saisir la clé à nouveau. Pour les clés DeepL, il n’y a rien à indiquer : les gratuites se terminent par « :fx », et NARN s’y fie.
 
-[NARN Freeway](guide:usage-freeway) ne touche pas aux clés marquées comme **Payante**. OpenRouter est l’exception, car Freeway n’utilise que ses modèles gratuits, qui ne coûtent rien, quelle que soit la clé.
+[NARN Freeway](guide:usage-freeway) ne touche pas aux clés marquées comme **Payante**. OpenRouter est l’exception, car Freeway n’utilise que ses modèles gratuits, qui ne coûtent rien, quelle que soit la clé. L’indication **Payante** n’arrête que Freeway : si vous choisissez le fournisseur lui-même, sa clé est utilisée, et si elle est payante, vous payez.
 
 ## Bon à savoir
 
 - Un appareil jamais utilisé auparavant doit être **enrôlé** sur la page Coffre avant de pouvoir déverrouiller.
-- Si vous perdez votre mot de passe (ou, sur le cloud, tous vos appareils enrôlés), le contenu du coffre ne peut pas être récupéré — vous devrez reconfigurer le coffre et ressaisir les clés de vos fournisseurs. Sur le cloud, vous pouvez aussi repartir de zéro sur un seul appareil. Les autres appareils gardent leurs clés.
+- Si vous perdez votre mot de passe (ou, sur le cloud, tous vos appareils enrôlés), le contenu du coffre ne peut pas être récupéré — vous devrez reconfigurer le coffre et ressaisir les clés de vos fournisseurs. Sur le cloud, vous pouvez aussi repartir de zéro uniquement sur l’appareil que vous utilisez. Vos autres appareils gardent leurs clés.
 - Tout ce que l’application journalise passe par une rédaction automatique, donc les valeurs d’identifiants n’apparaissent jamais dans les journaux.

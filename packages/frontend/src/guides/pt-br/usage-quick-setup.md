@@ -79,7 +79,7 @@ ajustar um idioma que você mesmo consegue avaliar:
 - Como você está iterando entrada por entrada, um modelo barato ou gratuito
   serve bem aqui — por exemplo, uma chave gratuita do Gemini (veja o guia
   *Gemini*), adicionada como sua própria **instância de módulo**,
-  com o roteamento apontado para ela temporariamente. O nível gratuito tem um
+  com o roteamento apontado para ela temporariamente. O plano gratuito tem um
   limite diário, então prefira requisições agrupadas.
 - Satisfeito com os resultados? Traduza o lote completo uma vez com as mesmas
   configurações para confirmar que ele se sustenta em massa.

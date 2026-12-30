@@ -12,7 +12,7 @@ Un projet tout neuf, sans règle de routage, propose un bouton **Laissez NARN Fr
 
 Sinon, choisissez **NARN Freeway** comme n'importe quel autre fournisseur : dans le sélecteur simple de l'onglet Routage pour lui envoyer tout le projet, ou comme module d'une règle précise en **Avancé** pour l'utiliser sur certaines langues et un fournisseur payant sur d'autres.
 
-Deux conditions d'abord : au moins un fournisseur gratuit doit avoir sa clé enregistrée dans le [coffre de credentials](guide:usage-vault), et le coffre doit être déverrouillé — tant qu'il est verrouillé, tous les fournisseurs Freeway apparaissent comme dépourvus de clé.
+Deux conditions d'abord : au moins un fournisseur gratuit doit avoir dans le [coffre de credentials](guide:usage-vault) une clé que Freeway a le droit d'utiliser, et le coffre doit être déverrouillé — tant qu'il est verrouillé, tous les fournisseurs Freeway apparaissent comme dépourvus de clé.
 
 ## Les fournisseurs qu'il utilise
 
@@ -49,9 +49,9 @@ Le panneau **NARN Freeway** de l'écran de configuration montre tout le pool d'u
 
 Deux réglages se trouvent au-dessus de la liste des fournisseurs. **Prioriser** choisit comment le pool arbitre entre qualité et vitesse : **Qualité** favorise la qualité de traduction et n'utilise la vitesse que pour départager, **Équilibré** (par défaut) évite les modèles lents lorsqu'un bon modèle plus rapide est disponible, et **Vitesse** favorise les modèles plus rapides tout en protégeant la qualité de traduction. **Toujours continuer avec des modèles de moindre qualité** détermine ce qui se passe lorsqu'il ne reste que des modèles plus faibles — voir ci-dessous.
 
-La ligne de chaque fournisseur montre la clé que Freeway utilise, par son nom ou comme **Clé globale** ou **Clé propre**, et indique si elle est **Offre gratuite** ou **Payante**. La clé globale d'un fournisseur sert à toutes ses instances qui n'ont pas la leur. Freeway utilise aussi une clé sans marque, c'est pourquoi la ligne vous demande de quel type elle est. **Ouvrir le coffre** vous mène à cette clé.
+La ligne de chaque fournisseur montre la clé que Freeway utilise, par son nom ou comme **Clé globale** ou **Clé dédiée**, avec à côté **Offre gratuite** ou **Payante**. La clé globale d'un fournisseur sert à toutes ses instances qui n'ont pas la leur. Freeway utilise aussi les clés non marquées, c'est pourquoi la ligne vous demande de quel type est la clé. **Ouvrir le coffre** vous mène à cette clé.
 
-Chaque fournisseur a aussi, juste à côté, un menu déroulant qui contrôle comment Freeway l'utilise. Si vous choisissez une instance, Freeway utilise celle-ci et aucune autre. **Automatique** prend d'abord l'instance par défaut du fournisseur, puis celles qui utilisent la clé globale, et jamais une autre qui a sa propre clé. **Désactivé** retire complètement le fournisseur du pool — sans éteindre le module ailleurs. Le menu déroulant n'oriente que les choix automatiques du pool, et c'est un réglage propre à votre compte : une règle de routage qui désigne directement le fournisseur continue de l'utiliser, et toute autre personne qui travaille sur vos projets avec son propre routage suit ses propres réglages Freeway. Une traduction déjà en cours cesse, dès son lot suivant, d'utiliser un fournisseur que vous venez de désactiver ; les autres exécutions déjà démarrées peuvent se terminer sur le modèle avec lequel elles ont commencé. Repasser un fournisseur désactivé en Automatique (ou sur une instance nommée) reprend exactement là où il s'était arrêté.
+Chaque fournisseur a aussi, juste à côté, un menu déroulant qui contrôle comment Freeway l'utilise. Si vous choisissez une instance, Freeway utilise celle-ci et aucune autre. **Automatique** prend d'abord l'instance par défaut du fournisseur, puis celles qui utilisent la clé globale, et jamais une autre qui a sa propre clé. **Désactivé** retire complètement le fournisseur du pool — sans éteindre le module ailleurs. Le menu déroulant n'oriente que les choix automatiques du pool, et c'est un réglage propre à votre compte : une règle de routage qui désigne directement le fournisseur continue de l'utiliser, et toute autre personne qui travaille sur vos projets avec son propre routage suit ses propres réglages Freeway. Une traduction ou une révision par IA déjà en cours cesse, dès son lot suivant, d'utiliser un fournisseur que vous venez de désactiver ; les autres exécutions déjà démarrées peuvent se terminer sur le modèle avec lequel elles ont commencé. Repasser un fournisseur désactivé en Automatique (ou sur une instance nommée) reprend exactement là où il s'était arrêté.
 
 En **mode Simple**, il n'y a pas de panneau. Dans l'onglet **Configuration**, la carte **Fournisseur de traduction** montre alors quels fournisseurs Freeway utilise, et pourquoi il ne peut pas utiliser une clé.
 
@@ -62,7 +62,7 @@ L'état d'un modèle est l'un des suivants :
 * **Épuisé pour aujourd'hui** — l'allocation quotidienne est consommée, et le panneau indique quand elle se réinitialise.
 * **Module désactivé** — la clé est enregistrée mais le module est éteint. Le panneau propose de l'activer.
 * **Désactivé pour Freeway** — vous avez désactivé ce fournisseur pour le pool depuis son menu déroulant ; le reste du module n'est pas touché.
-* **Pas de clé** — rien n'est encore enregistré dans le coffre pour ce fournisseur.
+* **Pas de clé** — il n'y a pas ici de clé que Freeway pourrait utiliser.
 * **Identifiants invalides** — la clé a été refusée. Remplacez-la ou cliquez sur **Réessayer**.
 * **Exclu** — Freeway ne peut pas utiliser la clé de ce fournisseur. La ligne du fournisseur dit pourquoi.
 

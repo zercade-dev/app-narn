@@ -18,9 +18,7 @@ sessão com uma senha.
 3. Em **Ativar um módulo**, selecione **Claude**. Quando falta uma
    chave necessária, o editor do cofre abre direto na chave correspondente —
    caso contrário, clique em **Gerenciar o cofre de credenciais**.
-4. No editor do cofre, adicione uma credencial: escolha a chave
-   `ANTHROPIC_API_KEY`, cole sua chave como valor, digite a sua **senha do
-   cofre** e clique em **Salvar**. Salvar recriptografa o cofre.
+4. Adicione sua chave no cofre: escolha `ANTHROPIC_API_KEY` se aparecer uma lista de chaves, cole sua chave, digite a sua **senha do cofre** e clique em **Salvar**. Salvar recriptografa o cofre.
 
 Se um cartão mais tarde mostrar *Cofre bloqueado*, clique em **Desbloquear
 cofre** antes de traduzir.
@@ -38,4 +36,4 @@ trata cada idioma.
 2. Cadastre-se ou faça login.
 3. Abra a seção **API keys**.
 4. Clique em **Create Key** e copie-a.
-5. Cole-a no valor de `ANTHROPIC_API_KEY` no editor do cofre.
+5. Cole-a no cofre como explicado acima.

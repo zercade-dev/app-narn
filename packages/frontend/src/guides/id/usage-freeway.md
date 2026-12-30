@@ -12,7 +12,7 @@ Proyek yang benar-benar baru dan belum punya aturan penyaluran menampilkan tombo
 
 Selain itu, pilih **NARN Freeway** seperti penyedia lainnya: di pemilih sederhana tab Penyaluran untuk mengirim seluruh proyek ke sana, atau sebagai modul pada satu aturan di **Lanjutan** untuk memakainya pada sebagian bahasa dan penyedia berbayar pada sisanya.
 
-Dua hal harus siap lebih dulu: setidaknya satu penyedia gratis punya kunci tersimpan di [brankas kredensial](guide:usage-vault), dan brankasnya terbuka — selama terkunci, setiap penyedia Freeway tampak seperti tidak punya kunci.
+Dua hal harus siap lebih dulu: setidaknya satu penyedia gratis punya kunci di [brankas kredensial](guide:usage-vault) yang boleh dipakai Freeway, dan brankasnya terbuka — selama terkunci, setiap penyedia Freeway tampak seperti tidak punya kunci.
 
 ## Penyedia mana yang dipakai
 
@@ -51,7 +51,7 @@ Dua pengaturan berada di atas daftar penyedia. **Prioritaskan** memilih bagaiman
 
 Baris tiap penyedia menampilkan kunci yang dipakai Freeway, dengan namanya atau sebagai **Kunci global** atau **Kunci sendiri**, dan apakah kunci itu **Paket gratis** atau **Berbayar**. Kunci global sebuah penyedia berlaku untuk semua instansnya yang tidak punya kunci sendiri. Freeway juga memakai kunci tanpa tanda, jadi baris itu menanyakan kepada Anda jenis kuncinya. **Buka brankas** membawa Anda ke kunci itu.
 
-Tiap penyedia juga punya menu tarik-turun di sampingnya yang mengatur cara Freeway memakainya. Jika Anda memilih sebuah instans, Freeway memakai instans itu dan tidak memakai yang lain. **Otomatis** lebih dulu memakai instans bawaan penyedia, lalu instans yang memakai kunci global, dan tidak pernah instans lain yang punya kunci sendiri. **Dinonaktifkan** mengeluarkan penyedia itu sepenuhnya dari kumpulan — tanpa mematikan modulnya di tempat lain mana pun. Menu tarik-turun itu hanya mengarahkan pilihan otomatis kumpulan itu dan merupakan setelan akun Anda sendiri: aturan penyaluran yang menyebut penyedia itu secara langsung tetap memakainya, dan orang lain yang mengerjakan proyek Anda dengan penyalurannya sendiri akan mengikuti setelan Freeway miliknya sendiri. Terjemahan yang sedang berjalan akan berpindah dari penyedia yang baru dinonaktifkan pada batch berikutnya; putaran lain yang sudah dimulai mungkin akan selesai dengan model yang dipakainya sejak awal. Mengembalikan penyedia yang dinonaktifkan ke Otomatis (atau ke instans bernama) akan melanjutkan persis dari titik ia berhenti.
+Tiap penyedia juga punya menu tarik-turun di sampingnya yang mengatur cara Freeway memakainya. Jika Anda memilih sebuah instans, Freeway memakai instans itu dan tidak memakai yang lain. **Otomatis** lebih dulu memakai instans bawaan penyedia, lalu instans yang memakai kunci global, dan tidak pernah instans lain yang punya kunci sendiri. **Dinonaktifkan** mengeluarkan penyedia itu sepenuhnya dari kumpulan — tanpa mematikan modulnya di tempat lain mana pun. Menu tarik-turun itu hanya mengarahkan pilihan otomatis kumpulan itu dan merupakan setelan akun Anda sendiri: aturan penyaluran yang menyebut penyedia itu secara langsung tetap memakainya, dan orang lain yang mengerjakan proyek Anda dengan penyalurannya sendiri akan mengikuti setelan Freeway miliknya sendiri. Terjemahan atau tinjauan AI yang sedang berjalan akan berpindah dari penyedia yang baru dinonaktifkan pada batch berikutnya; putaran lain yang sudah dimulai mungkin akan selesai dengan model yang dipakainya sejak awal. Mengembalikan penyedia yang dinonaktifkan ke Otomatis (atau ke instans bernama) akan melanjutkan persis dari titik ia berhenti.
 
 Di **mode Sederhana** tidak ada panel. Di sana, kartu **Penyedia terjemahan** di tab **Konfigurasi** menunjukkan penyedia mana yang dipakai Freeway, dan mengapa Freeway tidak bisa memakai sebuah kunci.
 
@@ -62,7 +62,7 @@ Status sebuah model adalah salah satu dari:
 * **Habis untuk hari ini** — jatah harian sudah terpakai, dan panel menunjukkan kapan ia direset.
 * **Modul dinonaktifkan** — kuncinya tersimpan tetapi modulnya dimatikan. Panel menawarkan untuk mengaktifkannya.
 * **Dinonaktifkan untuk Freeway** — Anda menonaktifkan penyedia ini untuk kumpulan lewat menu tarik-turunnya; bagian modul yang lain tidak terpengaruh.
-* **Tidak ada kunci** — belum ada apa pun di brankas untuk penyedia ini.
+* **Tidak ada kunci** — di sini tidak ada kunci yang bisa dipakai Freeway.
 * **Kredensial tidak valid** — kuncinya ditolak. Ganti kuncinya, atau klik **Coba lagi**.
 * **Dilewati** — Freeway tidak bisa memakai kunci penyedia ini. Alasannya ada di baris penyedia itu.
 

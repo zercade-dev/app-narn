@@ -11,7 +11,7 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
 3. En **Habilitar un módulo**, selecciona **Groq**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
-4. En el editor de la bóveda, añade una credencial: elige la clave `GROQ_API_KEY`, pega tu clave como valor, elige **Plan gratuito** o **De pago**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
+4. Añade tu clave en la bóveda: elige `GROQ_API_KEY` si ves una lista de claves, pega tu clave, elige **Plan gratuito** o **De pago**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
 
 Si una tarjeta muestra después *Bóveda bloqueada*, haz clic en **Desbloquear bóveda** antes de traducir.
 
@@ -25,6 +25,6 @@ En la pestaña **Configuración** de un proyecto, elige un modelo del catálogo 
 2. Regístrate o inicia sesión.
 3. Abre **API Keys** desde el menú de la consola.
 4. Crea una nueva clave de API y cópiala — empieza con `gsk_`.
-5. Pégala en el valor de `GROQ_API_KEY` en el editor de la bóveda.
+5. Pégala en la bóveda como se explica arriba.
 
 El plan gratuito de Groq aplica límites diarios por modelo (sin cifras fijas aquí — consulta tu consola para ver los límites actuales), y según los términos de Groq, los datos de la API no se usan para entrenar modelos. Una vez añadida tu clave y marcada como **Plan gratuito**, **NARN Freeway** incluye automáticamente el plan gratuito de Groq al repartir el trabajo de traducción entre las cuotas gratuitas de tus proveedores conectados — sin configuración adicional.

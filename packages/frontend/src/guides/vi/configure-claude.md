@@ -11,7 +11,7 @@ Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo m�
 1. Mở **Cấu hình chung** từ thanh bên.
 2. Nếu bạn chưa thiết lập kho bảo mật, hãy tạo kho: chọn một mật khẩu kho (bạn sẽ dùng lại mật khẩu này ở mỗi phiên) rồi mở khóa.
 3. Ở mục **Bật một mô-đun**, chọn **Claude**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý kho bảo mật**.
-4. Trong trình soạn kho bảo mật, thêm một thông tin xác thực: chọn khóa `ANTHROPIC_API_KEY`, dán khóa của bạn vào ô giá trị, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**. Việc lưu sẽ mã hóa lại kho.
+4. Thêm khóa của bạn vào kho bảo mật: chọn `ANTHROPIC_API_KEY` nếu bạn thấy danh sách khóa, dán khóa của bạn, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**. Việc lưu sẽ mã hóa lại kho.
 
 Nếu sau này một thẻ hiển thị *Kho bảo mật đã khóa*, hãy nhấn **Mở khóa kho bảo mật** trước khi dịch.
 
@@ -25,4 +25,4 @@ Trong tab **Cấu hình** của một dự án, chọn một mô hình Claude (v
 2. Đăng ký hoặc đăng nhập.
 3. Mở mục **API keys**.
 4. Nhấn **Create Key** rồi sao chép khóa.
-5. Dán khóa vào giá trị của `ANTHROPIC_API_KEY` trong trình soạn kho bảo mật.
+5. Dán khóa vào kho bảo mật như mô tả ở trên.

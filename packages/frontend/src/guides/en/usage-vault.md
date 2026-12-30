@@ -25,10 +25,10 @@ If Global Config shows a **Go to the vault page** button instead of a password p
 
 You can give every key a name, for example to tell two keys of the same provider apart. Its mark says whether it is **Free tier** or **Billed**. NARN asks for it when you add a key. You can change the name and the mark later without entering the key again. DeepL keys need no mark: the free ones end in ":fx", and NARN goes by that.
 
-[NARN Freeway](guide:usage-freeway) leaves keys marked as **Billed** alone. OpenRouter is the exception, because Freeway only uses its free models, which cost nothing with any key.
+[NARN Freeway](guide:usage-freeway) leaves keys marked as **Billed** alone. OpenRouter is the exception, because Freeway only uses its free models, which cost nothing with any key. The mark only stops Freeway: if you choose the provider itself, its key is used, and if it's billed, you pay for it.
 
 ## Good to know
 
 - A device you've never used before must be **enrolled** on the Vault page before it can unlock.
-- If you lose your password (or, on cloud, every enrolled device), the vault contents cannot be recovered — you'll have to set the vault up again and re-enter your provider keys. On cloud, you can also start over on only one device. The other devices keep their keys.
+- If you lose your password (or, on cloud, every enrolled device), the vault contents cannot be recovered — you'll have to set the vault up again and re-enter your provider keys. On cloud, you can also start over on just the device you're using. Your other devices keep their keys.
 - Anything the app logs passes through redaction, so credential values never appear in logs.

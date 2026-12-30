@@ -11,7 +11,7 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
 3. **Bir modül etkinleştir** altında **DeepL** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Kasa düzenleyicisinde bir kimlik bilgisi ekleyin: `DEEPL_API_KEY` anahtarını seçin, kimlik doğrulama anahtarınızı değer olarak yapıştırın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
+4. Anahtarınızı kasaya ekleyin: bir anahtar listesi görürseniz `DEEPL_API_KEY` anahtarını seçin, kimlik doğrulama anahtarınızı yapıştırın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
 DeepL adlandırılmış örnekleri desteklemez — tek bir DeepL modülü vardır.
 
@@ -25,4 +25,4 @@ DeepL, çeviri sırasında bir sözlükçe uygulayabilir. **Sözlükçe** sekmes
 2. Ücretsiz veya Pro bir API hesabı için kaydolun.
 3. **Account Settings** bölümünü açın ve **API Key** kısmını bulun.
 4. Kimlik doğrulama anahtarınızı kopyalayın.
-5. Kasa düzenleyicisinde `DEEPL_API_KEY` değerine yapıştırın.
+5. Yukarıda anlatıldığı gibi kasaya yapıştırın.

@@ -46,10 +46,10 @@
   "tierRequired": "Informe se esta chave é do plano gratuito ou se é paga.",
   "billedNotForFreeway": "O Freeway não vai usar esta chave.",
   "billedWhen": {
-    "google": "Ela é paga se o faturamento está ativado no projeto dela no Google Cloud.",
-    "groq": "Ela é paga se a sua conta do Groq tem um plano pago.",
-    "openrouter": "Ela é paga se você comprou créditos. Aqui o Freeway só usa modelos gratuitos, então não custa nada em nenhum dos casos.",
-    "copilot": "Ela é paga se o GitHub cobra de você pelas solicitações extras.",
+    "google": "Ela é paga se o faturamento estiver ativado no projeto dela no Google Cloud.",
+    "groq": "Ela é paga se a sua conta do Groq tiver um plano pago.",
+    "openrouter": "Ela é paga se você tiver comprado créditos. Aqui o Freeway só usa modelos gratuitos, então não custa nada em nenhum dos casos.",
+    "copilot": "Ela é paga se o GitHub cobrar de você pelas solicitações extras.",
     "account": "As solicitações com esta chave são cobradas na sua conta.",
     "deepl": "As chaves gratuitas do DeepL terminam em “:fx”."
   },

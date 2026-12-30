@@ -13,7 +13,7 @@ Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo m�
 1. Mở **Cấu hình chung** từ thanh bên.
 2. Nếu bạn chưa thiết lập kho bảo mật, hãy tạo kho: chọn một mật khẩu kho (bạn sẽ dùng lại mật khẩu này ở mỗi phiên) rồi mở khóa.
 3. Ở mục **Bật một mô-đun**, chọn **Generic AI**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý kho bảo mật**.
-4. Trong trình soạn kho bảo mật, thêm một thông tin xác thực: chọn khóa `GENERIC_API_KEY`, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**. Với một điểm cuối trả phí, hãy dán khóa API thật vào ô giá trị. Với một máy chủ cục bộ không cần xác thực, khóa là tùy chọn — chỉ cần lưu một giá trị giữ chỗ khác rỗng (ví dụ `local`).
+4. Thêm khóa của bạn vào kho bảo mật: chọn `GENERIC_API_KEY` nếu bạn thấy danh sách khóa, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**. Với một điểm cuối trả phí, hãy dán khóa API thật vào ô giá trị. Với một máy chủ cục bộ không cần xác thực, khóa là tùy chọn — chỉ cần lưu một giá trị giữ chỗ khác rỗng (ví dụ `local`).
 
 ## Chạy nhiều điểm cuối bằng các thực thể
 

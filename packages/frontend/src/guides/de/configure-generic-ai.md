@@ -13,7 +13,7 @@ Zugangsdaten von Anbietern liegen in einem verschlüsselten **Zugangsdaten-Treso
 1. **Globale Konfiguration** in der Seitenleiste öffnen.
 2. Falls der Tresor noch nicht eingerichtet ist: einrichten — ein Tresor-Passwort wählen (das du in jeder Sitzung wiederverwendest) und entsperren.
 3. Unter **Modul aktivieren** **Generic AI** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls auf **Zugangsdaten-Tresor verwalten** klicken.
-4. Im Tresor-Editor eine Zugangsdaten hinzufügen: den Schlüssel `GENERIC_API_KEY` auswählen, das **Tresor-Passwort** eingeben und auf **Speichern** klicken. Für einen kostenpflichtigen Endpunkt den echten API-Schlüssel als Wert einfügen. Für einen lokalen Server ohne Authentifizierung ist der Schlüssel optional — es reicht, einen beliebigen nicht leeren Platzhalter zu speichern (z. B. `local`).
+4. Den eigenen Schlüssel im Tresor hinzufügen: `GENERIC_API_KEY` auswählen, falls eine Liste mit Schlüsseln erscheint, das **Tresor-Passwort** eingeben und auf **Speichern** klicken. Für einen kostenpflichtigen Endpunkt den echten API-Schlüssel als Wert einfügen. Für einen lokalen Server ohne Authentifizierung ist der Schlüssel optional — es reicht, einen beliebigen nicht leeren Platzhalter zu speichern (z. B. `local`).
 
 ## Mehrere Endpunkte mit Instanzen betreiben
 

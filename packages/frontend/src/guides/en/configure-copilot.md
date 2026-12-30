@@ -11,7 +11,7 @@ Provider credentials live in an encrypted **credential vault**, not in plain con
 1. Open **Global Config** from the sidebar.
 2. If you haven't set up the vault yet, create it: choose a vault password (you will reuse it each session) and unlock it.
 3. Under **Enable a module**, select **GitHub Copilot**. When a required key is missing, the vault editor opens on the right key automatically — otherwise click **Manage credential vault**.
-4. In the vault editor, add a credential: pick the key `GITHUB_TOKEN`, paste your token as the value, choose **Free tier** or **Billed**, enter your **vault password**, and click **Save**.
+4. Add your token in the vault: pick `GITHUB_TOKEN` if you see a list of keys, paste your token, choose **Free tier** or **Billed**, enter your **vault password**, and click **Save**.
 
 If the model list shows *No models available*, the token is missing, invalid, or the vault is locked — unlock the vault or check your GitHub token, then reopen the card.
 
@@ -24,6 +24,6 @@ Use a **fine-grained** personal access token so it grants only Copilot access an
 3. Give it a name (e.g. "Translator-Copilot") and set an **Expiration**.
 4. Under **Permissions → Account permissions**, find **Copilot Requests** and set it to **Read-only**. No other permissions are needed.
 5. Click **Generate token** and copy it immediately — GitHub shows it only once.
-6. Paste it into the `GITHUB_TOKEN` value in the vault editor.
+6. Paste it into the vault as described above.
 
 The account behind the token must have an active Copilot subscription for translations to succeed.

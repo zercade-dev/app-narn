@@ -21,14 +21,14 @@ Cuando desbloqueas, ambos factores viajan por la conexión cifrada y se combinan
 
 Si Configuración global muestra un botón **Ir a la página de credenciales** en lugar de un aviso de contraseña, estás en la bóveda vinculada al dispositivo — la página de la bóveda gestiona la configuración inicial, la inscripción de dispositivos, el desbloqueo, la edición de credenciales y los cambios de contraseña. Muestra qué clave usa cada instancia, y ahí mismo puedes añadir, renombrar y eliminar claves.
 
-## Nombres y marcas
+## Nombres y tipo de clave
 
-Puedes poner un nombre a cada clave, por ejemplo, para distinguir dos claves del mismo proveedor. Su marca dice si es **Plan gratuito** o **De pago**. NARN te la pide cuando añades una clave. Más adelante puedes cambiar el nombre y la marca sin volver a introducir la clave. Las claves de DeepL no necesitan marca: las gratuitas terminan en «:fx», y NARN se guía por eso.
+Puedes poner un nombre a cada clave, por ejemplo, para distinguir dos claves del mismo proveedor. También indicas el tipo: **Plan gratuito** o **De pago**. NARN te lo pregunta cuando añades una clave. Más adelante puedes cambiar el nombre y el tipo sin volver a introducir la clave. Las claves de DeepL no necesitan esa indicación: las gratuitas terminan en «:fx», y NARN se guía por eso.
 
-[NARN Freeway](guide:usage-freeway) no toca las claves marcadas como **De pago**. OpenRouter es la excepción, porque Freeway solo usa sus modelos gratuitos, que no cuestan nada con ninguna clave.
+[NARN Freeway](guide:usage-freeway) no toca las claves marcadas como **De pago**. OpenRouter es la excepción, porque Freeway solo usa sus modelos gratuitos, que no cuestan nada, sea cual sea la clave. La indicación **De pago** solo detiene a Freeway: si eliges el propio proveedor, se usa su clave y, si es de pago, pagas por ello.
 
 ## Bueno saberlo
 
 - Un dispositivo que nunca hayas usado debe **inscribirse** en la página de la bóveda antes de poder desbloquearla.
-- Si pierdes tu contraseña (o, en la nube, todos tus dispositivos inscritos), el contenido de la bóveda no se puede recuperar — tendrás que configurar la bóveda de nuevo y volver a introducir las claves de tus proveedores. En la nube también puedes empezar de cero en un solo dispositivo. Los demás dispositivos conservan sus claves.
+- Si pierdes tu contraseña (o, en la nube, todos tus dispositivos inscritos), el contenido de la bóveda no se puede recuperar — tendrás que configurar la bóveda de nuevo y volver a introducir las claves de tus proveedores. En la nube también puedes empezar de cero solo en el dispositivo que estás usando. Tus demás dispositivos conservan sus claves.
 - Todo lo que registra la aplicación pasa por un proceso de redacción, así que los valores de las credenciales nunca aparecen en los registros.

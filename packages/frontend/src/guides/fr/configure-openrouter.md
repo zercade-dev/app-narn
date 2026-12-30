@@ -11,7 +11,7 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
 3. Sous **Activer un module**, sélectionnez **OpenRouter**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer le coffre de credentials**.
-4. Dans l’éditeur du coffre, ajoutez vos identifiants : choisissez la clé `OPENROUTER_API_KEY`, collez votre clé comme valeur, choisissez **Offre gratuite** ou **Payante**, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
+4. Ajoutez votre clé dans le coffre : choisissez `OPENROUTER_API_KEY` si vous voyez une liste de clés, collez votre clé, choisissez **Offre gratuite** ou **Payante**, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
 
 Si une carte affiche ensuite *Coffre verrouillé*, cliquez sur **Déverrouiller le coffre** avant de traduire.
 
@@ -25,6 +25,6 @@ Dans l’onglet **Configuration** d’un projet, choisissez un modèle dans le c
 2. Inscrivez-vous ou connectez-vous.
 3. Ouvrez **Keys** depuis le menu de votre compte.
 4. Créez une nouvelle clé API et copiez-la.
-5. Collez-la dans la valeur `OPENROUTER_API_KEY` de l’éditeur du coffre.
+5. Collez-la dans le coffre comme indiqué plus haut.
 
 Remarque : votre texte est envoyé à OpenRouter puis acheminé vers l’éditeur du modèle choisi, selon les conditions d’OpenRouter et la politique de données de cet éditeur.

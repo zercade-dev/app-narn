@@ -19,9 +19,7 @@ volta per sessione con una password.
    richiesta, l'editor della cassaforte si apre automaticamente sulla chiave
    giusta — altrimenti fai clic su **Gestisci la cassaforte delle
    credenziali**.
-4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave
-   `DEEPSEEK_API_KEY`, incolla la tua chiave come valore, inserisci la tua
-   **password della cassaforte** e fai clic su **Salva**.
+4. Aggiungi la tua chiave nella cassaforte: scegli `DEEPSEEK_API_KEY` se vedi un elenco di chiavi, incolla la tua chiave, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 Se una scheda mostra in seguito *Cassaforte bloccata*, fai clic su **Sblocca
 la cassaforte** prima di tradurre.
@@ -39,4 +37,4 @@ decidono quale modulo gestisce ciascuna lingua.
 2. Registrati o accedi.
 3. Apri la tua sezione **API keys**.
 4. Crea una nuova chiave API e copiala.
-5. Incollala nel valore di `DEEPSEEK_API_KEY` nell'editor della cassaforte.
+5. Incollala nella cassaforte come spiegato sopra.

@@ -390,7 +390,7 @@
     "costFree": "免费",
     "freeBadgeFreeway": "Freeway",
     "freeBadgeModel": "免费模型",
-    "freeTooltipFreeway": "通过 Freeway 的免费层发送，因此本应不产生费用。该金额是按付费价格计算的费用，不计入总额。",
+    "freeTooltipFreeway": "通过 Freeway 的免费额度发送，因此本应不产生费用。该金额是按付费价格计算的费用，不计入总额。",
     "freeTooltipModel": "这是免费模型，因此本应不产生费用。该金额是按付费价格计算的费用，不计入总额。",
     "projectTotal": "项目预计总计：≈ ${{amount}}",
     "projectTotalYou": "预计总计（您）：≈ ${{amount}}",

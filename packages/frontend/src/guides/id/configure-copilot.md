@@ -18,7 +18,7 @@ sandi.
 3. Di bagian **Aktifkan sebuah modul**, pilih **GitHub Copilot**. Jika kunci
    yang diperlukan belum ada, editor brankas otomatis terbuka pada kunci
    yang tepat — jika tidak, klik **Kelola brankas kredensial**.
-4. Di editor brankas, tambahkan kredensial: pilih kunci `GITHUB_TOKEN`, tempelkan token Anda sebagai nilainya, pilih **Paket gratis** atau **Berbayar**, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
+4. Tambahkan token Anda di brankas: pilih `GITHUB_TOKEN` jika ada daftar kunci, tempelkan token Anda, pilih **Paket gratis** atau **Berbayar**, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
 
 Jika daftar model menampilkan *Tidak ada model yang tersedia*, berarti
 tokennya belum ada, tidak valid, atau brankasnya terkunci — buka kunci
@@ -37,7 +37,7 @@ Copilot dan tidak ada yang lain.
    atur ke **Read-only**. Tidak ada izin lain yang diperlukan.
 5. Klik **Generate token** lalu segera salin — GitHub hanya menampilkannya
    sekali.
-6. Tempelkan ke nilai `GITHUB_TOKEN` di editor brankas.
+6. Tempelkan ke brankas seperti dijelaskan di atas.
 
 Akun di balik token itu harus memiliki langganan Copilot aktif agar
 penerjemahan berhasil.

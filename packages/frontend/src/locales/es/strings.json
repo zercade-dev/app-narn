@@ -395,7 +395,7 @@
     "costFree": "Gratis",
     "freeBadgeFreeway": "Freeway",
     "freeBadgeModel": "Modelo gratuito",
-    "freeTooltipFreeway": "Enviado a través del nivel gratuito de Freeway, por lo que no debería haber costado nada. El importe es lo que costaría a tarifas de pago. No se incluye en los totales.",
+    "freeTooltipFreeway": "Enviado a través del plan gratuito de Freeway, por lo que no debería haber costado nada. El importe es lo que costaría a tarifas de pago. No se incluye en los totales.",
     "freeTooltipModel": "Este es un modelo gratuito, por lo que no debería haber costado nada. El importe es lo que costaría a tarifas de pago. No se incluye en los totales.",
     "projectTotal": "Total estimado del proyecto: ≈ ${{amount}}",
     "projectTotalYou": "Total estimado (tú): ≈ ${{amount}}",

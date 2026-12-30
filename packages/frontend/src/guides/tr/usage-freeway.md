@@ -12,7 +12,7 @@ Henüz yönlendirme kuralı olmayan yepyeni bir proje, [Yönlendirme](guide:usag
 
 Bunun dışında **NARN Freeway**'i başka herhangi bir sağlayıcı gibi seçin: bütün projeyi ona göndermek için Yönlendirme sekmesinin basit seçicisinden, ya da bazı dillerde onu bazılarında ücretli bir sağlayıcıyı kullanmak için **Gelişmiş**'te tek bir kuralın modülü olarak.
 
-Önce iki şey yerinde olmalı: en az bir ücretsiz sağlayıcının anahtarı [kimlik bilgisi kasası](guide:usage-vault)nda saklanmalı ve kasa açık olmalı — kasa kilitliyken her Freeway sağlayıcısı anahtarsız görünür.
+Önce iki şey yerinde olmalı: en az bir ücretsiz sağlayıcının [kimlik bilgisi kasası](guide:usage-vault)nda Freeway'in kullanabileceği bir anahtarı olmalı ve kasa açık olmalı — kasa kilitliyken her Freeway sağlayıcısı anahtarsız görünür.
 
 ## Hangi sağlayıcıları kullanır
 
@@ -49,9 +49,9 @@ Yapılandırma ekranındaki **NARN Freeway** paneli bütün havuzu tek bakışta
 
 Sağlayıcı listesinin üstünde iki ayar bulunur. **Önceliklendir**, havuzun kalite ile hızı nasıl dengeleyeceğini seçer: **Kalite** çeviri kalitesini öne alır ve hızı yalnızca eşitlik bozmak için kullanır, **Dengeli** (varsayılan) daha hızlı ve iyi bir model varken yavaş modellerden kaçınır, **Hız** ise çeviri kalitesini korumaya devam ederek daha hızlı modelleri öne alır. **Her zaman daha düşük kaliteli modellerle devam et** ise yalnızca daha zayıf modeller kaldığında ne olacağını belirler — aşağıya bakın.
 
-Her sağlayıcının satırı, Freeway'in kullandığı anahtarı adıyla ya da **Genel anahtar** veya **Kendi anahtarı** olarak gösterir ve **Ücretsiz katman** mı **Ücretli** mi olduğunu belirtir. Bir sağlayıcının genel anahtarı, kendi anahtarı olmayan bütün örneklerinde geçerlidir. Freeway işareti olmayan bir anahtarı da kullanır, bu yüzden satır size onun hangi türden olduğunu sorar. **Kasayı aç** sizi o anahtara götürür.
+Her sağlayıcının satırı, Freeway'in kullandığı anahtarı adıyla ya da **Genel anahtar** veya **Kendi anahtarı** olarak gösterir ve **Ücretsiz katman** mı **Ücretli** mi olduğunu belirtir. Bir sağlayıcının genel anahtarı, kendi anahtarı olmayan bütün örneklerinde geçerlidir. Freeway, işareti olmayan anahtarları da kullanır, bu yüzden satır size anahtarın hangi türden olduğunu sorar. **Kasayı aç** sizi o anahtara götürür.
 
-Her sağlayıcının yanında, Freeway'in onu nasıl kullanacağını denetleyen bir açılır menü de vardır. Bir örnek seçerseniz Freeway onu kullanır, başka hiçbirini kullanmaz. **Otomatik** önce sağlayıcının varsayılan örneğini, sonra genel anahtarı kullanan örnekleri kullanır; kendi anahtarı olan başka bir örneği asla kullanmaz. **Devre dışı** ise sağlayıcıyı havuzdan tamamen çıkarır — modülü başka hiçbir yerde kapatmadan. Bu açılır menü yalnızca havuzun otomatik seçimlerini etkiler ve kendi hesabınızın bir ayarıdır: sağlayıcıyı doğrudan adıyla belirten bir yönlendirme kuralı onu kullanmayı sürdürür, projelerinizde kendi yönlendirmeleriyle çalışan başkaları da kendi Freeway ayarlarına uyar. Sürmekte olan bir çeviri, yeni devre dışı bırakılan bir sağlayıcıdan bir sonraki yığında ayrılır; zaten başlamış olan diğer çalıştırmalar ise başladıkları modelle tamamlanabilir. Devre dışı bir sağlayıcıyı yeniden Otomatik'e (ya da adlandırılmış bir örneğe) çevirmek, kaldığı yerden devam eder.
+Her sağlayıcının yanında, Freeway'in onu nasıl kullanacağını denetleyen bir açılır menü de vardır. Bir örnek seçerseniz Freeway onu kullanır, başka hiçbirini kullanmaz. **Otomatik** önce sağlayıcının varsayılan örneğini, sonra genel anahtarı kullanan örnekleri kullanır; kendi anahtarı olan başka bir örneği asla kullanmaz. **Devre dışı** ise sağlayıcıyı havuzdan tamamen çıkarır — modülü başka hiçbir yerde kapatmadan. Bu açılır menü yalnızca havuzun otomatik seçimlerini etkiler ve kendi hesabınızın bir ayarıdır: sağlayıcıyı doğrudan adıyla belirten bir yönlendirme kuralı onu kullanmayı sürdürür, projelerinizde kendi yönlendirmeleriyle çalışan başkaları da kendi Freeway ayarlarına uyar. Sürmekte olan bir çeviri veya yapay zekâ incelemesi, yeni devre dışı bırakılan bir sağlayıcıdan bir sonraki yığında ayrılır; zaten başlamış olan diğer çalıştırmalar ise başladıkları modelle tamamlanabilir. Devre dışı bir sağlayıcıyı yeniden Otomatik'e (ya da adlandırılmış bir örneğe) çevirmek, kaldığı yerden devam eder.
 
 **Basit modda** panel yoktur. Orada **Yapılandırma** sekmesindeki **Çeviri sağlayıcısı** kartı, Freeway'in hangi sağlayıcıları kullandığını ve bir anahtarı neden kullanamadığını gösterir.
 
@@ -62,7 +62,7 @@ Bir modelin durumu şunlardan biridir:
 * **Bugünlük tükendi** — günlük hak harcandı ve panel ne zaman sıfırlanacağını gösterir.
 * **Modül devre dışı** — anahtar saklı ama modül kapalı. Panel açmayı önerir.
 * **Freeway için devre dışı** — bu sağlayıcıyı açılır menüsünden havuz için devre dışı bıraktınız; modülün geri kalanı etkilenmez.
-* **Anahtar yok** — bu sağlayıcı için kasada henüz bir şey yok.
+* **Anahtar yok** — burada Freeway'in kullanabileceği bir anahtar yok.
 * **Kimlik bilgileri hatalı** — anahtar reddedildi. Anahtarı değiştirin veya **Yeniden dene** düğmesine tıklayın.
 * **Atlandı** — Freeway bu sağlayıcının anahtarını kullanamıyor. Nedeni sağlayıcının satırında yazar.
 

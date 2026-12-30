@@ -12,7 +12,7 @@ A brand-new project with no routing rules yet offers a **Let NARN Freeway handle
 
 Otherwise, pick **NARN Freeway** like any other provider: in the Routing tab's simple selector to send the whole project to it, or as the module on a single rule in **Advanced** to use it for some languages and a paid provider for others.
 
-Two things have to be in place first: at least one free provider needs a key stored in the [credential vault](guide:usage-vault), and the vault has to be unlocked — while it is locked, every Freeway provider shows as having no key.
+Two things have to be in place first: at least one free provider needs a key in the [credential vault](guide:usage-vault) that Freeway may use, and the vault has to be unlocked — while it is locked, every Freeway provider shows as having no key.
 
 ## Which providers it uses
 
@@ -51,7 +51,7 @@ Two settings sit above the provider list. **Prioritize** chooses how the pool tr
 
 Each provider's row shows the key that Freeway uses, by its name or as **Global key** or **Own key**, and whether it is **Free tier** or **Billed**. The global key of a provider works for all of its instances that don't have their own. Freeway also uses a key without a mark, so the row asks you which kind it is. **Open vault** takes you to that key.
 
-Each provider also has a dropdown next to it that controls how Freeway uses it. If you choose an instance, Freeway uses that one and no other. **Automatic** takes the provider's default instance first, then the instances that use the global key, and never another one with its own key. **Disabled** takes the provider out of the pool entirely — without switching off the module itself anywhere else. The dropdown only steers the pool's automatic picks and is a setting of your own account: a routing rule that names the provider directly keeps using it, and anyone else who works on your projects with their own routing follows their own Freeway settings. A translation already in progress moves off a newly disabled provider at its next batch; other runs that have already started may finish on the model they began with. Switching a disabled provider back to Automatic (or a named instance) picks up right where it left off.
+Each provider also has a dropdown next to it that controls how Freeway uses it. If you choose an instance, Freeway uses that one and no other. **Automatic** takes the provider's default instance first, then the instances that use the global key, and never another one with its own key. **Disabled** takes the provider out of the pool entirely — without switching off the module itself anywhere else. The dropdown only steers the pool's automatic picks and is a setting of your own account: a routing rule that names the provider directly keeps using it, and anyone else who works on your projects with their own routing follows their own Freeway settings. A translation or AI review already in progress moves off a newly disabled provider at its next batch; other runs that have already started may finish on the model they began with. Switching a disabled provider back to Automatic (or a named instance) picks up right where it left off.
 
 In **Simple mode** there is no panel. There, the **Translation provider** card on the **Config** tab shows which providers Freeway uses, and why it can't use a key.
 
@@ -62,7 +62,7 @@ A model's state is one of:
 * **Exhausted for today** — the daily allowance is spent, and the panel shows when it resets.
 * **Module disabled** — the key is stored but the module is switched off. The panel offers to enable it.
 * **Disabled for Freeway** — you turned this provider off for the pool from its dropdown; everything else about the module is untouched.
-* **No key** — nothing stored in the vault for this provider yet.
+* **No key** — there is no key that Freeway could use here.
 * **Bad credentials** — the key was rejected. Replace it, or press **Try again**.
 * **Left out** — Freeway can't use this provider's key. The provider's row says why.
 

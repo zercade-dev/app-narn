@@ -23,12 +23,12 @@ Zeigt die Globale Konfiguration einen Button **Zur Tresor-Seite wechseln** statt
 
 ## Namen und Markierungen
 
-Jeder Schlüssel kann einen Namen bekommen, zum Beispiel um zwei Schlüssel desselben Anbieters auseinanderzuhalten. Die Markierung sagt, ob er **Gratis-Tarif** oder **Kostenpflichtig** ist. NARN fragt danach, wenn ein Schlüssel hinzugefügt wird. Name und Markierung lassen sich später ändern, ohne den Schlüssel noch einmal einzugeben. DeepL-Schlüssel brauchen keine Markierung: Die kostenlosen enden auf „:fx“, und danach richtet sich NARN.
+Jeder Schlüssel kann einen Namen bekommen, zum Beispiel um zwei Schlüssel desselben Anbieters auseinanderzuhalten. Die Markierung ist entweder **Gratis-Tarif** oder **Kostenpflichtig**. NARN fragt danach, wenn ein Schlüssel hinzugefügt wird. Name und Markierung lassen sich später ändern, ohne den Schlüssel noch einmal einzugeben. DeepL-Schlüssel brauchen keine Markierung: Die kostenlosen enden auf „:fx“, und danach richtet sich NARN.
 
-[NARN Freeway](guide:usage-freeway) rührt Schlüssel mit der Markierung **Kostenpflichtig** nicht an. OpenRouter ist die Ausnahme, weil Freeway dort nur die kostenlosen Modelle nutzt, und die kosten mit keinem Schlüssel etwas.
+[NARN Freeway](guide:usage-freeway) rührt Schlüssel mit der Markierung **Kostenpflichtig** nicht an. OpenRouter ist die Ausnahme, weil Freeway dort nur die kostenlosen Modelle nutzt, und die kosten mit keinem Schlüssel etwas. Die Markierung hält nur Freeway ab: Ist der Anbieter selbst ausgewählt, wird sein Schlüssel genutzt, und wenn dieser kostenpflichtig ist, fallen Kosten an.
 
 ## Gut zu wissen
 
 - Ein noch nie verwendetes Gerät muss zuerst auf der Tresor-Seite **registriert** werden, bevor es entsperren kann.
-- Geht das Passwort verloren (oder, in der Cloud, jedes registrierte Gerät), lässt sich der Tresorinhalt nicht wiederherstellen — der Tresor muss neu eingerichtet und die Anbieter-Schlüssel müssen erneut eingegeben werden. In der Cloud ist auch ein Neuanfang auf nur einem Gerät möglich. Die anderen Geräte behalten ihre Schlüssel.
+- Geht das Passwort verloren (oder, in der Cloud, jedes registrierte Gerät), lässt sich der Tresorinhalt nicht wiederherstellen — der Tresor muss neu eingerichtet und die Anbieter-Schlüssel müssen erneut eingegeben werden. In der Cloud ist auch ein Neuanfang nur auf dem gerade benutzten Gerät möglich. Die anderen Geräte behalten ihre Schlüssel.
 - Alles, was die App protokolliert, durchläuft eine Schwärzung, sodass Zugangsdaten-Werte nie in Logs erscheinen.

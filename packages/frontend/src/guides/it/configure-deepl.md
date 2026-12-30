@@ -20,9 +20,7 @@ volta per sessione con una password.
    richiesta, l'editor della cassaforte si apre automaticamente sulla chiave
    giusta — altrimenti fai clic su **Gestisci la cassaforte delle
    credenziali**.
-4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave
-   `DEEPL_API_KEY`, incolla la tua chiave di autenticazione come valore,
-   inserisci la tua **password della cassaforte** e fai clic su **Salva**.
+4. Aggiungi la tua chiave nella cassaforte: scegli `DEEPL_API_KEY` se vedi un elenco di chiavi, incolla la tua chiave di autenticazione, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 DeepL non supporta istanze denominate — esiste un unico modulo DeepL.
 
@@ -39,4 +37,4 @@ invia di nuovo per aggiornare DeepL.
 2. Registrati per un account API Free o Pro.
 3. Apri **Account Settings** e trova la sezione **API Key**.
 4. Copia la tua chiave di autenticazione.
-5. Incollala nel valore di `DEEPL_API_KEY` nell'editor della cassaforte.
+5. Incollala nella cassaforte come spiegato sopra.

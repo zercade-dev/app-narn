@@ -25,10 +25,10 @@ Genel yapılandırma bir parola istemi yerine bir **Kasa sayfasına git** düğm
 
 Her anahtara bir ad verebilirsiniz, örneğin aynı sağlayıcının iki anahtarını ayırt etmek için. İşareti, anahtarın **Ücretsiz katman** mı **Ücretli** mi olduğunu söyler. NARN bunu anahtar eklerken sorar. Adı ve işareti daha sonra, anahtarı yeniden girmeden değiştirebilirsiniz. DeepL anahtarları için işaret gerekmez: ücretsiz olanlar “:fx” ile biter ve NARN buna bakar.
 
-[NARN Freeway](guide:usage-freeway), **Ücretli** olarak işaretlenmiş anahtarlara dokunmaz. OpenRouter istisnadır, çünkü Freeway onun yalnızca ücretsiz modellerini kullanır ve bunların hiçbir anahtarla maliyeti olmaz.
+[NARN Freeway](guide:usage-freeway), **Ücretli** olarak işaretlenmiş anahtarlara dokunmaz. OpenRouter istisnadır, çünkü Freeway onun yalnızca ücretsiz modellerini kullanır ve bunların hiçbir anahtarla maliyeti olmaz. İşaret yalnızca Freeway'i durdurur: sağlayıcının kendisini seçerseniz onun anahtarı kullanılır ve anahtar ücretliyse ödeme yaparsınız.
 
 ## Bilmekte fayda var
 
 - Daha önce hiç kullanmadığınız bir cihazın kilidi açabilmesi için önce Kasa sayfasında **kaydedilmesi** gerekir.
-- Parolanızı (ya da bulutta, kayıtlı her cihazınızı) kaybederseniz kasanın içeriği kurtarılamaz — kasayı yeniden kurup sağlayıcı anahtarlarınızı yeniden girmeniz gerekir. Bulutta yalnızca tek bir cihazda da baştan başlayabilirsiniz. Diğer cihazlar anahtarlarını korur.
+- Parolanızı (ya da bulutta, kayıtlı her cihazınızı) kaybederseniz kasanın içeriği kurtarılamaz — kasayı yeniden kurup sağlayıcı anahtarlarınızı yeniden girmeniz gerekir. Bulutta, yalnızca kullandığınız cihazda baştan başlamanız da mümkündür. Diğer cihazlarınız anahtarlarını korur.
 - Uygulamanın günlüğe kaydettiği her şey karartmadan geçer, bu yüzden kimlik bilgisi değerleri hiçbir zaman günlüklerde görünmez.

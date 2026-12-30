@@ -12,7 +12,7 @@ Ein frisches Projekt ohne Routing-Regeln bietet im Tab [Routing](guide:usage-rou
 
 Ansonsten wählst du **NARN Freeway** wie jeden anderen Anbieter: in der einfachen Auswahl des Routing-Tabs, um das ganze Projekt dorthin zu schicken, oder als Modul einer einzelnen Regel unter **Erweitert**, um es für manche Sprachen zu nutzen und einen bezahlten Anbieter für andere.
 
-Zwei Dinge müssen vorher stimmen: Mindestens ein kostenloser Anbieter braucht einen Schlüssel im [Tresor](guide:usage-vault), und der Tresor muss entsperrt sein — solange er gesperrt ist, erscheint jeder Freeway-Anbieter, als hätte er keinen Schlüssel.
+Zwei Dinge müssen vorher stimmen: Mindestens ein kostenloser Anbieter braucht im [Tresor](guide:usage-vault) einen Schlüssel, den Freeway nutzen darf, und der Tresor muss entsperrt sein — solange er gesperrt ist, erscheint jeder Freeway-Anbieter, als hätte er keinen Schlüssel.
 
 ## Welche Anbieter genutzt werden
 
@@ -49,9 +49,9 @@ Das Panel **NARN Freeway** auf dem Konfigurationsbildschirm zeigt den ganzen Poo
 
 Über der Anbieterliste stehen zwei Einstellungen. **Priorisieren** legt fest, wie der Pool Qualität und Geschwindigkeit gegeneinander abwägt: **Qualität** bevorzugt die Übersetzungsqualität und zieht die Geschwindigkeit nur bei Gleichstand heran, **Ausgewogen** (Standard) meidet langsame Modelle, solange ein gutes schnelleres verfügbar ist, und **Geschwindigkeit** bevorzugt schnellere Modelle, schützt dabei aber weiterhin die Übersetzungsqualität. **Immer mit Modellen geringerer Qualität fortfahren** steuert, was passiert, wenn nur noch schwächere Modelle übrig sind — siehe unten.
 
-Die Zeile jedes Anbieters zeigt den Schlüssel, den Freeway nutzt, mit seinem Namen oder als **Globaler Schlüssel** oder **Eigener Schlüssel**, und ob er **Gratis-Tarif** oder **Kostenpflichtig** ist. Der globale Schlüssel eines Anbieters gilt für alle seine Instanzen, die keinen eigenen haben. Freeway nutzt auch einen Schlüssel ohne Markierung, deshalb fragt dich die Zeile, was für einer es ist. **Tresor öffnen** bringt dich zu diesem Schlüssel.
+Die Zeile jedes Anbieters zeigt den Schlüssel, den Freeway nutzt, mit seinem Namen oder als **Globaler Schlüssel** oder **Eigener Schlüssel**, und daneben **Gratis-Tarif** oder **Kostenpflichtig**. Der globale Schlüssel eines Anbieters gilt für alle seine Instanzen, die keinen eigenen haben. Freeway nutzt auch einen Schlüssel ohne Markierung, deshalb fragt dich die Zeile, was für einer es ist. **Tresor öffnen** bringt dich zu diesem Schlüssel.
 
-Jeder Anbieter hat daneben außerdem eine Auswahlliste, die steuert, wie Freeway ihn nutzt. Wählst du eine Instanz, nutzt Freeway diese und keine andere. **Automatisch** nimmt zuerst die Standardinstanz des Anbieters, dann die Instanzen, die den globalen Schlüssel nutzen, und nie eine andere mit eigenem Schlüssel. **Deaktiviert** nimmt den Anbieter ganz aus dem Pool — ohne das Modul selbst anderswo abzuschalten. Die Auswahlliste beeinflusst nur die automatische Auswahl des Pools und ist eine Einstellung des eigenen Kontos: Eine Routing-Regel, die den Anbieter direkt benennt, nutzt ihn weiterhin, und wer sonst noch mit eigenem Routing an denselben Projekten arbeitet, folgt den eigenen Freeway-Einstellungen. Ein bereits laufender Übersetzungsdurchlauf nutzt einen neu deaktivierten Anbieter ab dem nächsten Batch nicht mehr; andere schon gestartete Durchläufe beenden ihre Arbeit möglicherweise noch mit dem Modell, mit dem sie begonnen haben. Schaltest du einen deaktivierten Anbieter wieder auf Automatisch (oder eine benannte Instanz), macht er genau dort weiter, wo er aufgehört hat.
+Neben jedem Anbieter steht außerdem eine Auswahlliste, die steuert, wie Freeway ihn nutzt. Wählst du eine Instanz, nutzt Freeway diese und keine andere. **Automatisch** nimmt zuerst die Standardinstanz des Anbieters, dann die Instanzen, die den globalen Schlüssel nutzen, und nie eine andere mit eigenem Schlüssel. **Deaktiviert** nimmt den Anbieter ganz aus dem Pool — ohne das Modul selbst anderswo abzuschalten. Die Auswahlliste beeinflusst nur die automatische Auswahl des Pools und ist eine Einstellung des eigenen Kontos: Eine Routing-Regel, die den Anbieter direkt benennt, nutzt ihn weiterhin, und wer sonst noch mit eigenem Routing an denselben Projekten arbeitet, folgt den eigenen Freeway-Einstellungen. Ein bereits laufender Übersetzungs- oder KI-Review-Durchlauf nutzt einen neu deaktivierten Anbieter ab dem nächsten Batch nicht mehr; andere schon gestartete Durchläufe beenden ihre Arbeit möglicherweise noch mit dem Modell, mit dem sie begonnen haben. Schaltest du einen deaktivierten Anbieter wieder auf Automatisch (oder eine benannte Instanz), macht er genau dort weiter, wo er aufgehört hat.
 
 Im **einfachen Modus** gibt es das Panel nicht. Dort zeigt die Karte **Übersetzungsanbieter** im Tab **Konfiguration**, welche Anbieter Freeway nutzt und warum es einen Schlüssel nicht nutzen kann.
 
@@ -62,7 +62,7 @@ Der Zustand eines Modells ist einer von:
 * **Für heute aufgebraucht** — das Tageskontingent ist verbraucht, und das Panel zeigt, wann es zurückgesetzt wird.
 * **Modul deaktiviert** — der Schlüssel liegt vor, aber das Modul ist ausgeschaltet. Das Panel bietet an, es einzuschalten.
 * **Für Freeway deaktiviert** — du hast diesen Anbieter über seine Auswahlliste für den Pool abgeschaltet; alles andere am Modul bleibt unberührt.
-* **Kein Schlüssel** — für diesen Anbieter liegt noch nichts im Tresor.
+* **Kein Schlüssel** — hier gibt es keinen Schlüssel, den Freeway nutzen könnte.
 * **Zugangsdaten ungültig** — der Schlüssel wurde abgelehnt. Ersetze ihn oder klicke auf **Erneut versuchen**.
 * **Ausgelassen** — Freeway kann den Schlüssel dieses Anbieters nicht nutzen. Den Grund nennt die Zeile des Anbieters.
 
