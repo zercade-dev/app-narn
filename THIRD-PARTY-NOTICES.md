@@ -117,13 +117,14 @@ font_ below. The installed six:
 | Orbitron       | `@fontsource/orbitron`            | `src/themes/theme-registry.ts` — techno theme |
 
 All six installed families are declared as **production** dependencies of
-`packages/frontend`. They are consumed through the build rather than imported by server code, and they were declared as
-development dependencies for that reason until the redistribution described below was
-written down: because `pnpm licenses list --prod` excludes development dependencies,
-`OFL-1.1` then appeared in none of the licence categories that command reports, and the fact
-that NARN redistributes these font files was invisible to that tooling. Moving the six is
-what fixed that; the build output is unchanged either way. A production build redistributes
-**53 font binaries** across the ten families, in two shapes (measured on 2026-12-29):
+`packages/frontend`. They are consumed through the build rather than imported by server
+code, and they were declared as development dependencies for that reason until the
+redistribution described below was written down: because `pnpm licenses list --prod`
+excludes development dependencies, `OFL-1.1` then appeared in none of the licence
+categories that command reports, and the fact that NARN redistributes these font files was
+invisible to that tooling. Moving the six is what fixed that; the build output is
+unchanged either way. A production build redistributes **53 font binaries** across the ten
+families, in two shapes (measured on 2026-12-29):
 
 - **44 emitted as static asset files** — 30 `.woff2` and 14 `.woff` under `dist/assets/`;
 - **9 embedded directly in the built CSS** as `data:font/woff2;base64` and
@@ -139,8 +140,9 @@ which is what this section does.
 ### Symbol font
 
 `packages/frontend/src/fonts/symbols/` holds the font family NARN Symbols. Its four files
-are changed copies of free fonts: each keeps only some of the characters and is converted
-to WOFF2. The `README.md` there says how they are built.
+are changed copies of free fonts: each keeps only some of the characters, loses its
+hinting and layout data, and is converted to WOFF2. Noto Sans Symbols is also reduced from
+a variable font to its regular weight. The `README.md` there says how they are built.
 
 | File                        | Taken from          | Version |
 | --------------------------- | ------------------- | ------- |
@@ -193,9 +195,9 @@ Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/si
 
 The six packages' licence files carry byte-identical copies of the OFL text (verified by
 comparing them), so it is reproduced once here and applies to all six installed families.
-The symbol font's `LICENSE.txt` carries the same text, so it applies to those four too. It
-is shown in a code block so that no formatting tool rewrites the licence's own
-clause numbering:
+The symbol font's `LICENSE.txt` carries the same text, so it applies to the four fonts in
+it as well. It is shown in a code block so that no formatting tool rewrites the licence's
+own clause numbering:
 
 ```text
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -312,13 +314,13 @@ The same build emits an aggregated licence file into its output directory, next 
 `index.html` and `assets/`. `packages/frontend/build/licenses.mjs` is the plugin that
 writes it. What it contains:
 
-- **One entry per third-party package whose code, styles or font files are in that
-  build** — 94 packages in the build measured on 2026-12-29, among them React, react-dom,
+- **One entry per third-party package whose code, styles or font files are in that build**
+  — 94 packages in the build measured on 2026-12-29, among them React, react-dom,
   `@base-ui/react`, zustand, lucide-react, sonner, react-markdown, i18next, clsx,
-  `class-variance-authority`, tailwind-merge, `@tanstack/react-virtual`, all six font
-  families, and the AI SDK packages the shared code pulls into the frontend. The symbol
-  font is one of the entries too: it is not installed, so it is marked `[vendored]` and its
-  licence text is read from its directory in this repository.
+  `class-variance-authority`, tailwind-merge, `@tanstack/react-virtual`, all six installed
+  font families, and the AI SDK packages the shared code pulls into the frontend. The
+  symbol font is one of the entries too: it is not installed, so it is marked `[vendored]`
+  and its licence text is read from its directory in this repository.
 - **Each package's own licence text, copied verbatim from a file in its installed
   directory** — its `LICENSE`, `LICENSE.md` or equivalent, with the copyright lines that
   file actually carries. No text is generated from an SPDX identifier or a template.
@@ -478,8 +480,7 @@ dependencies.
 ### What that command does not cover
 
 `--prod` excludes development dependencies, so the list above is not by itself a complete
-picture of what NARN redistributes. Two things fall outside it, and both are handled
-elsewhere in this file:
+picture of what NARN redistributes. Three things fall outside it:
 
 - **CSS from an MIT development dependency** bundled into the built stylesheet:
   `tailwindcss`. It ships its own licence file in the installed tree.

@@ -387,8 +387,9 @@ export function renderLicencesFile({ attributed, undocumented }, options = {}) {
   if (attributed.some((pkg) => pkg.via === 'vendored')) {
     out.push(
       wrap(
-        `Files marked [vendored] are kept in ${appName}'s own repository, and their ` +
-          `licence text is read from the directory they are kept in.`,
+        `Files marked [vendored] are not installed packages: they are kept in ` +
+          `${appName}'s own repository, and their licence text is read from the ` +
+          `directory they are kept in.`,
       ),
     );
     out.push('');
@@ -529,8 +530,8 @@ export function bundleSourcePaths(bundle, context) {
 /**
  * The vite plugin. Emits LICENSES.txt into the output directory alongside the
  * bundle, and fails the build if a bundled package can be attributed to
- * neither a licence file nor a declared licence, or if vendored files have no
- * licence file.
+ * neither a licence file nor a declared licence, if vendored files have no
+ * licence file, or if a vendored entry is not in the bundle.
  */
 export function emitLicensesPlugin(options = {}) {
   let root = options.root ?? process.cwd();
@@ -555,6 +556,22 @@ export function emitLicensesPlugin(options = {}) {
             `in build/licenses.mjs but are not installed, so their notices cannot be read. ` +
             `If their CSS no longer ships, remove them from CSS_PIPELINE_PACKAGES; ` +
             `otherwise install them.`,
+        );
+      }
+      // Otherwise a bundler that stops reporting where a font file comes from
+      // would drop the font's licence without a word.
+      const absent = (options.vendored ?? VENDORED).filter(
+        ({ name }) =>
+          ![...attributed, ...unattributable].some(
+            (pkg) => pkg.via === 'vendored' && pkg.name === name,
+          ),
+      );
+      if (absent.length > 0) {
+        throw new Error(
+          `emit-licenses: the vendored entry(ies) ${absent.map(({ name }) => name).join(', ')} ` +
+            `named in build/licenses.mjs are not in the bundle. If their files no longer ship, ` +
+            `remove them from VENDORED; otherwise the bundler no longer reports where its ` +
+            `files come from.`,
         );
       }
       if (unattributable.length > 0) {
