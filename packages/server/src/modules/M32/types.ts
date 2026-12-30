@@ -20,6 +20,8 @@ export interface FreewayModuleStatus {
   keySource?: 'own' | 'global';
   /** What the key is called in the vault, to tell which modules share one. */
   vaultKey?: string;
+  /** Somebody picked a key for this instance, whether it is there or not. */
+  namesKey?: boolean;
   keyTier?: KeyTier;
   /** The vault isn't open, so `credentialed` says nothing. */
   locked?: boolean;

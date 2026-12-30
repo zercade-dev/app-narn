@@ -434,6 +434,12 @@ export class ContentClassifier {
 
     const project = await this.projectStore.loadProject(projectId);
     const global = await this.globalConfigStore.load();
+    const registered = global.moduleInstances?.find((i) => i.instanceId === capabilityModuleId);
+    // Nobody knows any more which key a deleted instance ran on, and the default
+    // one could be billed.
+    if (instance && !registered) {
+      throw new ValidationError(`module "${capabilityModuleId}" cannot generate categories`);
+    }
 
     const languages = (request.contextLanguages ?? []).filter((l) =>
       project.activeLanguages.includes(l),
@@ -536,10 +542,7 @@ export class ContentClassifier {
     // that need no key — the model factory falls back to a placeholder — so a
     // missing key there is not fatal whether or not a baseURL is configured.
     const { credentialKey } = capability;
-    const registered = global.moduleInstances?.find((i) => i.instanceId === capabilityModuleId);
-    const own = instance
-      ? instanceKey(registered ?? { instanceId: capabilityModuleId }, credentialKey)
-      : undefined;
+    const own = registered && instanceKey(registered, credentialKey);
     let apiKey = '';
     try {
       // Without a key `get` says why.

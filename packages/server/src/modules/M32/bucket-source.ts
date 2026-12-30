@@ -199,6 +199,7 @@ export function freewayModuleStatusOf(meta: ModuleMetadata, enabled: boolean): F
     enabled,
     ...(meta.keySource ? { keySource: meta.keySource } : {}),
     ...(meta.vaultKey ? { vaultKey: meta.vaultKey } : {}),
+    ...(meta.linkedKey !== undefined ? { namesKey: true } : {}),
     ...(meta.keyTier ? { keyTier: meta.keyTier } : {}),
     ...(meta.credentialStatus === 'vault-locked' ? { locked: true } : {}),
   };
@@ -265,6 +266,10 @@ export function freewayCandidateIds(
  * instance is used or nothing is, and without a choice the key of an instance
  * stays with that instance: only the provider's default one is used with a key
  * of its own, the others only while they run on the global key.
+ *
+ * The provider itself stands in for a default instance without a key. It doesn't
+ * once somebody has picked a key for that instance: with the picked one missing,
+ * Freeway would go on with the global key.
  */
 export function resolveDispatchModuleId(
   baseModuleId: string,
@@ -281,6 +286,7 @@ export function resolveDispatchModuleId(
       locked: status?.locked === true,
       on: status?.enabled === true,
       hasKey: status?.credentialed === true,
+      namesKey: status?.namesKey === true,
       onGlobalKey: status?.keySource === 'global',
       billed: !provider || !freewayMayUse(provider, status?.keyTier),
       rejected: credentialBad(id),
@@ -300,9 +306,11 @@ export function resolveDispatchModuleId(
     return { moduleId: chosenId };
   }
 
-  const all = freewayCandidateIds(baseModuleId, instanceIds).map(factsOf);
-  if (all.some((c) => c.locked)) return { leftOut: 'locked' };
   const defaultId = buildModuleInstanceId(baseModuleId, DEFAULT_INSTANCE_SLUG);
+  const candidates = freewayCandidateIds(baseModuleId, instanceIds).map(factsOf);
+  const picked = candidates.find((c) => c.id === defaultId && c.namesKey);
+  const all = picked ? candidates.filter((c) => c.id !== baseModuleId) : candidates;
+  if (all.some((c) => c.locked)) return { leftOut: 'locked' };
   const isOwn = (c: (typeof all)[number]): boolean =>
     c.id !== defaultId && c.id !== baseModuleId && !c.onGlobalKey;
   const withKey = all.filter((c) => c.hasKey);
@@ -317,7 +325,10 @@ export function resolveDispatchModuleId(
 
   const elsewhere = withKey.filter(isOwn);
   const freeElsewhere = elsewhere.filter((c) => !c.billed);
+  const pickedMissing = picked?.hasKey === false ? picked : undefined;
   const reasons: [FreewayLeftOutReason, (typeof all)[number] | undefined][] = [
+    // Its key is the one somebody wanted, and adding it brings the provider back.
+    ['instance-no-key', pickedMissing?.on ? pickedMissing : undefined],
     // First what is switched on. Another key for an instance that is off
     // wouldn't bring the provider back.
     ['rejected', switchedOn.find((c) => c.rejected)],
@@ -327,6 +338,7 @@ export function resolveDispatchModuleId(
     ['own-key-elsewhere', freeElsewhere.find((c) => c.on && !c.rejected) ?? freeElsewhere[0]],
     ['off', allowed.find((c) => !c.on)],
     ['billed', elsewhere.find((c) => c.billed)],
+    ['instance-no-key', pickedMissing],
   ];
   for (const [leftOut, about] of reasons) {
     if (about) return { moduleId: about.id, leftOut };

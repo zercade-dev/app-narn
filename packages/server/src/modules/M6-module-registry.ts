@@ -136,6 +136,8 @@ export interface ModuleMetadata {
   vaultKey?: string;
   /** Whether that is an instance's own key. A provider itself always has 'global'. */
   keySource?: 'own' | 'global';
+  /** The key an instance names, also if it isn't there. Absent if it names none. */
+  linkedKey?: string;
   /** Free tier or billed, as far as it is known. */
   keyTier?: KeyTier;
   /** Set for named module instances: the id of the base module they copy. */
@@ -545,6 +547,7 @@ export class ModuleRegistry {
       enabled,
       active,
       ...aboutKeys,
+      ...(instance.vaultKey !== undefined ? { linkedKey: instance.vaultKey } : {}),
       baseModuleId: instance.baseModuleId,
     };
   }
