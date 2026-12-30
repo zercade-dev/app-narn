@@ -3,7 +3,7 @@
 **NARN**, İngilizcede **Not A Relevant Name** (“önemsiz bir isim”) ifadesinin kısaltmasıdır.
 
 İsim bilerek bir yer tutucu olarak seçilmiştir — önemli olan araçtır, marka değil. NARN,
-yapay zekâ destekli bir yerelleştirme çalışma alanıdır: dizgilerinizi içe aktarır, seçtiğiniz
+yapay zekâ destekli bir yerelleştirme çalışma alanıdır: dizelerinizi içe aktarır, seçtiğiniz
 çeviri sağlayıcılarına yönlendirir, sonuçları inceleyip puanlar ve projeler arasında bir çeviri
 belleği tutar.
 

@@ -1359,6 +1359,10 @@ point of failure.
   twelve labels; `i18n/index.ts` now keeps `documentElement.lang` in step with the UI
   language. **Write ordinary sentence case and do not compensate by hand.** Full account,
   including the one key that is still hand-uppercased on purpose, in "Casing" above.
+- **Language codes are the exception to CSS capitals.** "it", "id" and "vi" are IT, ID and VI in
+  Turkish too, so the app writes them with the `LangCode` component, which has a `lang` of its own.
+- **One word per thing.** A free tier is “ücretsiz katman”; “kademe” is only the quality tier of a
+  free model. A string is “dize”. To try again is “yeniden dene”, the word of the buttons.
 - **Agglutination means the domain term appears inflected everywhere.** "proje" shows up as
   "projeyi", "projeden", "projenin". That is expected and correct; `terminology/tr.md` records
   the bare citation form, and consistency means the same stem, not the same letters.
