@@ -41,8 +41,10 @@ import { hasNonDefaultValues } from '@/lib/advanced-modified';
 import { chosenReviewLanguage } from '@/lib/ai-review-language';
 import {
   basesWithInstances,
+  choiceToKeep,
   defaultModuleId,
   isEnabledModule,
+  isFreewayUnknown,
   isOfferableModule,
 } from '@/lib/module-options';
 import { ApiError } from '../../hooks/use-api.js';
@@ -347,6 +349,11 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
             }
           : null,
       );
+      // The dialog picks again, so the model of its last pick may not fit.
+      if (!stored.moduleId && !userModuleId) {
+        setUserModel('');
+        setUserReasoningEffort(null);
+      }
     }
   }
 
@@ -376,6 +383,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
     ? sourceReviewConfig.moduleId!
     : defaultModuleId(reviewModules, freeway);
   const moduleId = userModuleId ?? ownDefault;
+  const isGuess = !userModuleId && !savedIsReviewCapable && isFreewayUnknown(freeway);
   // Seed the model: a chosen model wins; otherwise the saved model while still on
   // the saved module (so the remembered model becomes the preferred default).
   const preferredModel =
@@ -459,9 +467,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
         grouping,
         ignoreLimit,
         customBatchSize,
-        moduleId,
-        model: userModel,
-        reasoningEffort,
+        ...choiceToKeep({ moduleId, model: userModel, reasoningEffort }, readSettings(), isGuess),
       });
       // Only a started run moves the details to it: a failed start keeps the
       // current focus; a 423 start reports through the post-unlock callback.
@@ -484,6 +490,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
         // this field's default value on every single start.
         ...(batchSize !== DEFAULT_BATCH_SIZE ? { batchSize } : {}),
         moduleId,
+        ...(isGuess ? { remember: false } : {}),
         ...(userModel ? { model: userModel } : {}),
         ...(reasoningEffort ? { reasoningEffort } : {}),
         // English is the model default; only send a non-default language.

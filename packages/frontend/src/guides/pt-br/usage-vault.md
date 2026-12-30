@@ -45,7 +45,7 @@ remover chaves.
 
 Você pode dar um nome a cada chave, por exemplo, para distinguir duas chaves do mesmo provedor. A marcação é **Plano gratuito** ou **Paga**. O NARN pergunta isso quando você adiciona uma chave. Depois, você pode mudar o nome e a marcação sem digitar a chave de novo. As chaves do DeepL não precisam de marcação: as gratuitas terminam em “:fx”, e o NARN se baseia nisso.
 
-O [NARN Freeway](guide:usage-freeway) não mexe nas chaves marcadas como **Paga**. O OpenRouter é a exceção, porque o Freeway só usa os modelos gratuitos dele, que não custam nada, seja qual for a chave. A marcação só impede o Freeway: se você escolher o próprio provedor, a chave dele é usada e, se ela for paga, você paga.
+O [NARN Freeway](guide:usage-freeway) não mexe nas chaves marcadas como **Paga**. O OpenRouter é a exceção, porque o Freeway só usa os modelos gratuitos dele, que não custam nada, seja qual for a chave. A marcação só vale para o Freeway: se você escolher o próprio provedor, a chave dele é usada e, se ela for paga, você paga.
 
 ## Bom saber
 

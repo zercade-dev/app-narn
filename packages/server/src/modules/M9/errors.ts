@@ -6,6 +6,7 @@ import {
   AUTH_STATUS_IN_TEXT_RE,
   RATE_LIMIT_MESSAGE_RE,
   providerStatusOf,
+  quotesAnswer,
   toAuthError,
 } from '@zercade-dev/narn-shared';
 
@@ -350,7 +351,8 @@ export function isAuthError(err: unknown): boolean {
  * that, and a 400 only is if it names the API key. A batch path's downgraded
  * per-result `error` STRING, or an error made of one, has no status of its own.
  * There a 401/403 only counts where a message shows its status. The shared
- * `AuthError` always puts it there, and a number inside a text isn't one. The
+ * `AuthError` always puts it there, and a number inside a text isn't one. An
+ * error that quotes an answer of the model says nothing about the key. The
  * broad `forbidden`/`permission denied` vocabulary that {@link isAuthError}
  * matches never counts here. This keeps a per-entry content refusal from tearing
  * down an entire run while still cancelling on a real invalid/forbidden
@@ -359,6 +361,7 @@ export function isAuthError(err: unknown): boolean {
 export function isRunCancellingAuthError(err: unknown): boolean {
   if ((err as { name?: unknown } | null | undefined)?.name === 'AuthError') return true;
   if (providerStatusOf(err) !== undefined) return toAuthError(err) !== undefined;
+  if (quotesAnswer(err)) return false;
   return AUTH_STATUS_IN_TEXT_RE.test(err instanceof Error ? err.message : String(err));
 }
 

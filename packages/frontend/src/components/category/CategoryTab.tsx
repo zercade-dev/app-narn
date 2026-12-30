@@ -44,8 +44,10 @@ import { AdvancedToggle } from '@/components/common/AdvancedToggle';
 import { isRunActive } from '@/lib/run-kind';
 import {
   basesWithInstances,
+  choiceToKeep,
   defaultModuleId,
   isEnabledModule,
+  isFreewayUnknown,
   isOfferableModule,
 } from '@/lib/module-options';
 import { cn, errorMessage } from '@/lib/utils';
@@ -377,6 +379,11 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
             }
           : null,
       );
+      // The dialog picks again, so the model of its last pick may not fit.
+      if (!stored.moduleId && !userModuleId) {
+        setUserModel('');
+        setReasoningEffort('');
+      }
     }
   }
 
@@ -805,10 +812,12 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
         // module when the user never touched the selector) — not the raw
         // `userModuleId` state, which stays null in that common case and
         // would otherwise make the stored value always falsy and never
-        // restored. Mirrors what the request body above actually sends.
-        moduleId,
-        model: userModel,
-        reasoningEffort,
+        // restored.
+        ...choiceToKeep(
+          { moduleId, model: userModel, reasoningEffort },
+          readSettings(),
+          !userModuleId && isFreewayUnknown(freeway),
+        ),
         includeExisting,
         contextFields: genContext.contextFields,
         contextLanguages: genContext.contextLanguages,

@@ -23,8 +23,10 @@ import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
 import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
 import {
   basesWithInstances,
+  choiceToKeep,
   defaultModuleId,
   isEnabledModule,
+  isFreewayUnknown,
   isOfferableModule,
 } from '@/lib/module-options';
 import { hasNonDefaultValues } from '../../lib/advanced-modified.js';
@@ -110,6 +112,8 @@ const AI_REVIEW_SETTINGS_DEFAULTS = {
 /** Per-run AI-review configuration the dialog hands back when a review is started. */
 export interface AiReviewOverride {
   moduleId: string;
+  /** False: the module was only a guess, so the project doesn't keep it as its default. */
+  remember?: boolean;
   model?: string;
   reasoningEffort?: string;
   verbose?: boolean;
@@ -363,6 +367,7 @@ export function AiReviewDialog({
     ? judgeConfig.moduleId!
     : defaultModuleId(judgeModules, freeway);
   const moduleId = userModuleId ?? ownDefault;
+  const isGuess = !userModuleId && !savedIsJudgeCapable && isFreewayUnknown(freeway);
   // Seed the model from the saved config when its module is the default; the
   // Freeway default has no model to seed.
   const defaultModel =
@@ -419,10 +424,8 @@ export function AiReviewDialog({
     // While the dialog fades out, its button can still be pressed.
     if (!isOpen || !moduleId || noLanguagesChecked) return;
     saveSettings({
+      ...choiceToKeep({ moduleId, model, reasoningEffort }, readSettings(), isGuess),
       advanced: userAdvanced,
-      moduleId,
-      model,
-      reasoningEffort,
       verbose,
       responseLanguage: userResponseLanguage ?? DEFAULT_REVIEW_LANGUAGE,
       responseLanguageChosen: userResponseLanguage !== null,
@@ -433,6 +436,7 @@ export function AiReviewDialog({
     });
     onStart({
       moduleId,
+      ...(isGuess ? { remember: false } : {}),
       ...(model ? { model } : {}),
       ...(reasoningEffort ? { reasoningEffort } : {}),
       ...(verbose ? { verbose: true } : {}),

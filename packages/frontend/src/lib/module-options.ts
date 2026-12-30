@@ -72,6 +72,9 @@ export function isEnabledModule(m: { enabled?: boolean; active?: boolean }): boo
  */
 export const COST_TIER_ORDER: Record<CostTier, number> = { free: 0, low: 1, medium: 2, high: 3 };
 
+/** Nobody knows what Freeway can use: the answer isn't there yet, or the vault is locked. */
+export const isFreewayUnknown = ({ loaded, locked }: FreewayStatus): boolean => !loaded || locked;
+
 /**
  * What a picker starts with until somebody chooses: NARN Freeway if it can be used
  * or leaves a key out, else the first module. If it leaves one out, the picker says
@@ -85,7 +88,28 @@ export function defaultModuleId(
 ): string {
   const offered = modules.some((m) => m.id === FREEWAY_MODULE_ID);
   const first = modules[0]?.id ?? '';
-  const mayBeBilled = (!freeway.loaded || freeway.locked) && isFreeKeyProvider(first);
+  const mayBeBilled = isFreewayUnknown(freeway) && isFreeKeyProvider(first);
   if (offered && (freeway.usable || freeway.leftOut || mayBeBilled)) return FREEWAY_MODULE_ID;
   return first;
+}
+
+/** Which module a dialog uses, and how. Every dialog's settings hold these three. */
+interface ModuleChoice {
+  moduleId: string;
+  model: string;
+  reasoningEffort: string;
+}
+
+/**
+ * What a dialog keeps of its module for the next time. A pick of
+ * {@link defaultModuleId} that was only a guess isn't kept. What was kept before
+ * stays then, and the next time the dialog can pick what fits.
+ */
+export function choiceToKeep(
+  used: ModuleChoice,
+  before: ModuleChoice,
+  isGuess: boolean,
+): ModuleChoice {
+  const { moduleId, model, reasoningEffort } = isGuess ? before : used;
+  return { moduleId, model, reasoningEffort };
 }

@@ -112,9 +112,13 @@ const reorderSchema = z.object({
   runIds: z.array(z.string()).min(1),
 });
 
+/** False: nobody chose this module, so it must not become the project's default. */
+const rememberField = z.boolean().optional();
+
 /** What both ways to start an AI review accept: optional per-run settings. */
 const judgeFields = {
   moduleId: idSchema.min(1).optional(),
+  remember: rememberField,
   model: idSchema.min(1).optional(),
   reasoningEffort: idSchema.min(1).optional(),
   verbose: z.boolean().optional(),
@@ -197,6 +201,7 @@ const sourceReviewSchema = z.object({
   }),
   batchSize: z.number().int().positive().optional(),
   moduleId: idSchema.min(1).optional(),
+  remember: rememberField,
   model: idSchema.min(1).optional(),
   reasoningEffort: idSchema.min(1).optional(),
   /** Language code the AI should write its finding `detail` text in. */
@@ -585,7 +590,7 @@ runsRouter.post(
     const { projectId, runId } = req.params;
     const run = await assertRunVisible(projectId, runId);
     const sessionId = getSessionId(res);
-    const override = req.body as z.infer<typeof judgeSchema>;
+    const { remember, ...override } = req.body as z.infer<typeof judgeSchema>;
     await assertReviewAllowed(projectId, override.languages ?? run.request?.targetLanguages);
     const access = await assertProjectAccess(projectId, { type: 'read' });
     // JudgeNotPossibleError (404/409) propagates to the central error handler.
@@ -595,7 +600,7 @@ runsRouter.post(
       // default. Best-effort and fire-and-forget (it swallows its own errors),
       // after the run already started — so it never delays the 202 response.
       // Not for collaborators: the default is the owner's, and so are its costs.
-      if (can(access, { type: 'manage' })) {
+      if (remember !== false && can(access, { type: 'manage' })) {
         void rememberReviewSelection(projectId, 'judgeConfig', override);
       }
       return result;
@@ -649,11 +654,11 @@ runsRouter.post(
     const { projectId } = req.params;
     await assertProjectAccess(projectId, { type: 'manage' });
     const sessionId = getSessionId(res);
-    const override = req.body as z.infer<typeof projectJudgeSchema>;
+    const { remember, ...override } = req.body as z.infer<typeof projectJudgeSchema>;
     // JudgeNotPossibleError (404/409) propagates to the central error handler.
     await enqueueRun(res, async () => {
       const result = await judgeEngine.enqueue(projectId, undefined, sessionId, override);
-      void rememberReviewSelection(projectId, 'judgeConfig', override);
+      if (remember !== false) void rememberReviewSelection(projectId, 'judgeConfig', override);
       return result;
     });
   }),
@@ -710,11 +715,13 @@ runsRouter.post(
       // Remember the explicit selection as this project's source-review default.
       // Best-effort and fire-and-forget (it swallows its own errors), after the
       // run already started — so it never delays the 202 response.
-      void rememberReviewSelection(projectId, 'sourceReviewConfig', {
-        ...(body.moduleId ? { moduleId: body.moduleId } : {}),
-        ...(body.model ? { model: body.model } : {}),
-        ...(body.reasoningEffort ? { reasoningEffort: body.reasoningEffort } : {}),
-      });
+      if (body.remember !== false) {
+        void rememberReviewSelection(projectId, 'sourceReviewConfig', {
+          ...(body.moduleId ? { moduleId: body.moduleId } : {}),
+          ...(body.model ? { model: body.model } : {}),
+          ...(body.reasoningEffort ? { reasoningEffort: body.reasoningEffort } : {}),
+        });
+      }
       return result;
     });
   }),

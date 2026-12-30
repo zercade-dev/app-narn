@@ -39,8 +39,10 @@ import { useRunStore } from '../../stores/run-store.js';
 import {
   isOfferableModule,
   basesWithInstances,
+  choiceToKeep,
   defaultModuleId,
   isEnabledModule,
+  isFreewayUnknown,
 } from '../../lib/module-options.js';
 import { errorMessage } from '../../lib/utils.js';
 import { toast } from '../../lib/toast.js';
@@ -262,6 +264,11 @@ export function GenerateGlossaryDialog({
             }
           : null,
       );
+      // The dialog picks again, so the model of its last pick may not fit.
+      if (!stored.moduleId && !moduleId) {
+        setModel('');
+        setReasoningEffort('');
+      }
     } else {
       // Closing: forget the adopted deep-link so a later reopen (via the button
       // with no initialRunId, or a fresh deep-link to the same run) starts cleanly.
@@ -469,10 +476,12 @@ export function GenerateGlossaryDialog({
         // module when the user never touched the selector) — not the raw
         // `moduleId` state, which stays '' in that common case and would
         // otherwise make the stored value always falsy and never restored.
+        ...choiceToKeep(
+          { moduleId: effectiveModuleId, model, reasoningEffort },
+          readSettings(),
+          !moduleId && isFreewayUnknown(freeway),
+        ),
         advanced,
-        moduleId: effectiveModuleId,
-        model,
-        reasoningEffort,
         includeTranslations,
         contextFields: genContext.contextFields,
         contextLanguages: genContext.contextLanguages,

@@ -398,6 +398,7 @@ export {
   resolveBatchSize,
   toAuthError,
   providerStatusOf,
+  quotesAnswer,
   toRateLimitError,
   rethrowIfAuthOrRateLimit,
   throwIfAllChunksFailed,

@@ -18,7 +18,7 @@ import { apiRequest, ApiError } from '../../hooks/use-api.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
 import { useFreewayFocus } from '../../hooks/use-freeway-focus.js';
 import { useVaultStore } from '../../stores/vault-store.js';
-import { freewayProviderName } from '../../lib/freeway-left-out.js';
+import { providerName } from '../../lib/simple-provider.js';
 import { FreewayKeyLine } from './FreewayKeyLine.js';
 import { relativeTime } from '@/lib/utils';
 import { toast } from '@/lib/toast';
@@ -245,9 +245,7 @@ function BucketRow({
     <TableRow data-testid={`freeway-bucket-row-${bucket.bucketKey}`}>
       <TableCell>
         <div className="font-mono text-xs">{bucket.modelId}</div>
-        <div className="text-xs text-muted-foreground">
-          {freewayProviderName(bucket.providerKey)}
-        </div>
+        <div className="text-xs text-muted-foreground">{providerName(bucket.providerKey)}</div>
       </TableCell>
       <TableCell>
         <Badge
@@ -551,7 +549,7 @@ export function FreewayPanel({
       onFailed: (err) => {
         toast.error(
           t('freeway.instanceOverrideSaveFailed', {
-            provider: freewayProviderName(providerKey),
+            provider: providerName(providerKey),
             message: (err as Error).message,
           }),
         );
@@ -648,7 +646,7 @@ export function FreewayPanel({
           className="w-40 *:data-[slot=select-value]:block"
           data-testid={`freeway-instance-select-${provider.providerKey}`}
           aria-label={t('freeway.instanceSelectorAria', {
-            provider: freewayProviderName(provider.providerKey),
+            provider: providerName(provider.providerKey),
           })}
           title={optionLabel(selectedValue)}
         >
@@ -865,7 +863,7 @@ export function FreewayPanel({
                               >
                                 <TableCell>
                                   <div className="text-sm font-medium">
-                                    {freewayProviderName(row.poolKey)}
+                                    {providerName(row.poolKey)}
                                   </div>
                                   <div className="text-xs text-muted-foreground">
                                     {t('freeway.sharedPoolLabel')}

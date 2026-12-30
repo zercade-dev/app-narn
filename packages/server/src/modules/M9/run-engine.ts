@@ -278,10 +278,14 @@ export function isFreewayPassingFault(err: unknown): boolean {
 
 /**
  * How often a batch may begin again because something changed about the key or
- * the switches of its provider. Each time needs somebody to change something in
- * that very moment, and whoever keeps doing that can't hold the batch in here.
+ * the switches of its provider, or because that couldn't be read. Neither
+ * somebody who keeps changing them nor a broken database can hold the batch in
+ * here.
  */
 const FREEWAY_RULE_CHANGES_CAP = 10;
+
+const FREEWAY_NOT_CHECKED_MESSAGE =
+  "Freeway couldn't check which key it may use, so it sent nothing.";
 
 /** Why a batch has to go on elsewhere, if the rule doesn't let its instance send. */
 function moveReasonOf(
@@ -1110,6 +1114,19 @@ export abstract class BackgroundRunEngine<TRecord> {
         countRuleChange();
         isChangeCounted = true;
       };
+      const notChecked = ({ moduleId }: FreewayBatchBinding): FreewayLeftOutError =>
+        new FreewayLeftOutError(FREEWAY_NOT_CHECKED_MESSAGE, moduleId);
+      /** Finding the reason reads the rule too, so that can fail just the same. */
+      const leftOutError = async (
+        from: FreewayBatchBinding,
+        deps?: BucketSourceDeps,
+      ): Promise<FreewayLeftOutError> => {
+        try {
+          return await from.leftOutError(deps ?? (await from.freshDeps()));
+        } catch {
+          return notChecked(from);
+        }
+      };
       let isRetryAfterRejectionSpent = false;
       const lookHolds = (): boolean =>
         lookedAt !== undefined && Date.now() - lookedAt < FREEWAY_LOOK_HOLDS_MS;
@@ -1117,12 +1134,17 @@ export abstract class BackgroundRunEngine<TRecord> {
        * Asks whether the batch's instance may still send, and moves the batch on
        * if not. The run bound its bucket once, at its start, so nothing else would
        * notice before it ended. Nothing is cooled for this: it is a choice of the
-       * workspace, not a fault of the provider. Returns whether the batch moved,
-       * and throws when there is nowhere to go.
+       * workspace, not a fault of the provider. Returns whether the batch has to
+       * begin again, because it moved or because the rule couldn't be read, and
+       * throws when it can't go on.
        */
       const moveIfNotAllowed = async (): Promise<boolean> => {
         if (!binding || lookHolds()) return false;
         const look = await this.lookAtFreewayRule(binding);
+        if (!look) {
+          if (countRuleChange()) return true;
+          throw notChecked(binding);
+        }
         lookedAt = Date.now();
         const reason = moveReasonOf(look.verdict);
         if (reason === undefined) {
@@ -1137,7 +1159,7 @@ export abstract class BackgroundRunEngine<TRecord> {
         // Thrown rather than recorded here so the batch fails through the
         // single failure block below: the same per-item recording, the
         // same value-scrubbed message, the same `batch-failed` log.
-        if (!next) throw await binding.leftOutError(look.deps);
+        if (!next) throw await leftOutError(binding, look.deps);
         binding = next;
         return true;
       };
@@ -1174,7 +1196,7 @@ export abstract class BackgroundRunEngine<TRecord> {
         };
         try {
           if (ruleChanges > FREEWAY_RULE_CHANGES_CAP && binding) {
-            throw await binding.leftOutError(await binding.freshDeps());
+            throw await leftOutError(binding);
           }
           if (await moveIfNotAllowed()) continue;
           // The pre-dispatch gate: project this batch against the bucket's
@@ -1721,13 +1743,14 @@ export abstract class BackgroundRunEngine<TRecord> {
   }
 
   /**
-   * What the rule says about the batch's instance right now. If that can't be
-   * read, the batch goes ahead with what it had.
+   * What the rule says about the batch's instance right now, or nothing if that
+   * can't be read. Nobody may send then, because the key can have been marked as
+   * billed since the last look.
    */
   private async lookAtFreewayRule(
     binding: FreewayBatchBinding,
     heldKey?: string,
-  ): Promise<{ verdict: FreewayVerdict; deps: BucketSourceDeps }> {
+  ): Promise<{ verdict: FreewayVerdict; deps: BucketSourceDeps } | undefined> {
     try {
       const deps = await binding.freshDeps();
       const verdict = await freewayVerdict(
@@ -1739,7 +1762,7 @@ export abstract class BackgroundRunEngine<TRecord> {
       return { verdict, deps };
     } catch (err) {
       warnFreewaySettingsUnavailable({ logger: this.logger, logPrefix: this.logPrefix }, err);
-      return { verdict: { kind: 'send' }, deps: binding.deps };
+      return undefined;
     }
   }
 
@@ -1751,8 +1774,8 @@ export abstract class BackgroundRunEngine<TRecord> {
     binding: FreewayBatchBinding,
     heldKey: string | undefined,
   ): Promise<boolean> {
-    const { verdict } = await this.lookAtFreewayRule(binding, heldKey);
-    return verdict.kind === 'send' || verdict.kind === 'locked';
+    const kind = (await this.lookAtFreewayRule(binding, heldKey))?.verdict.kind;
+    return kind === 'send' || kind === 'locked';
   }
 
   /**

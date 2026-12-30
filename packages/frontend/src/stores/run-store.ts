@@ -68,6 +68,8 @@ export interface ReviewOrderMeta {
  */
 export interface JudgeRunOverride {
   moduleId?: string;
+  /** False: the project doesn't keep this module as its default. */
+  remember?: boolean;
   model?: string;
   reasoningEffort?: string;
   verbose?: boolean;
@@ -189,6 +191,8 @@ interface RunStore {
       };
       batchSize?: number;
       moduleId?: string;
+      /** False: the project doesn't keep this module as its default. */
+      remember?: boolean;
       model?: string;
       /** Optional per-run reasoning-effort override; absent = model default. */
       reasoningEffort?: string;

@@ -7,6 +7,7 @@ export {
   resolveBatchSize,
   toAuthError,
   providerStatusOf,
+  quotesAnswer,
   toRateLimitError,
   unwrapRetryError,
   parseRetryDelayFromMessage,

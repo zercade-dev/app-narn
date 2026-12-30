@@ -4,12 +4,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useFocusLost } from '../../hooks/use-focus-lost.js';
-import {
-  freewayProviderName,
-  leftOutReason,
-  openKey,
-  type FreewayStatusProvider,
-} from '../../lib/freeway-left-out.js';
+import { leftOutReason, openKey, type FreewayStatusProvider } from '../../lib/freeway-left-out.js';
+import { providerName } from '../../lib/simple-provider.js';
 
 /** A button of one row. Every row has the same ones, so a screen reader hears the provider too. */
 function LineButton({
@@ -85,7 +81,7 @@ export function FreewayKeyLine({
 }>): React.JSX.Element {
   const { t } = useTranslation('config');
   const { providerKey, moduleId, chosenId, pickedModuleId, keyName } = provider;
-  const name = freewayProviderName(providerKey);
+  const name = providerName(providerKey);
   // A provider that is disabled here has nothing else to say, and the choice next
   // to it says that already.
   const isSilent = provider.disabled || outdated;

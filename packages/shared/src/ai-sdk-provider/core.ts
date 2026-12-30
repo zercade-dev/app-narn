@@ -365,6 +365,28 @@ export function providerStatusOf(err: unknown): number | undefined {
   return Number.isInteger(status) && status > 0 ? status : undefined;
 }
 
+/** `data` alone doesn't tell: other errors keep the provider's own error in it. */
+const QUOTES_ITS_DATA = 'AI_InvalidResponseDataError';
+
+/**
+ * Whether an error of the AI SDK carries an answer of the model, itself or in
+ * what caused it: `JSONParseError` and `NoObjectGeneratedError` have it in
+ * `text`, `TypeValidationError` in `value`. Such an answer usually is part of
+ * the message, so a game text like "The Forbidden Forest" stands there and the
+ * words say nothing about the key.
+ */
+export function quotesAnswer(err: unknown): boolean {
+  const seen = new Set<unknown>();
+  let current = unwrapRetryError(err);
+  while (typeof current === 'object' && current !== null && !seen.has(current)) {
+    seen.add(current);
+    if ('text' in current || 'value' in current) return true;
+    if ((current as { name?: unknown }).name === QUOTES_ITS_DATA) return true;
+    current = unwrapRetryError((current as { cause?: unknown }).cause);
+  }
+  return false;
+}
+
 function authStatusOf(err: unknown, message: string): 401 | 403 | undefined {
   const cause = unwrapRetryError(err);
   const status = providerStatusOf(err);
@@ -372,6 +394,7 @@ function authStatusOf(err: unknown, message: string): 401 | 403 | undefined {
   if (KEY_INVALID_REASON_RE.test(responseBodyOf(cause) ?? '')) return 401;
   if (status === 403) return refusesText(cause) ? undefined : 403;
   if (status !== undefined) return NAMES_REFUSED_KEY_RE.test(message) ? 401 : undefined;
+  if (quotesAnswer(cause)) return undefined;
   if (AUTH_401_MESSAGE_RE.test(message)) return 401;
   return /\b403\b|forbidden|permission[\s_-]*denied/i.test(message) ? 403 : undefined;
 }
@@ -383,7 +406,8 @@ function authStatusOf(err: unknown, message: string): 401 | 403 | undefined {
  * job using the credential, so the engine cancels the whole run rather than
  * letting each entry fail in turn. With any other status only a sentence or a
  * reason that names the API key counts, and that is a 401 then: Google refuses a
- * key with a 400. Without a status the message has to do.
+ * key with a 400. Without a status the message has to do, unless it quotes an
+ * answer of the model.
  * Returns undefined for other errors.
  * @internal exported for unit-testing
  */

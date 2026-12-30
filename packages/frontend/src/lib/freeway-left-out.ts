@@ -6,27 +6,15 @@
 import type { TFunction } from 'i18next';
 import type { FreewayStatusProvider } from '@zercade-dev/narn-shared';
 import { goToVaultSetup } from './auth-redirect.js';
+import { providerName } from './simple-provider.js';
 import { vaultEditorOpenEvent } from './vault-events.js';
 
 export type { FreewayStatusProvider };
 
-/** Product names, so they aren't translated. */
-const PROVIDER_NAMES: Readonly<Record<string, string>> = {
-  google: 'Google',
-  openrouter: 'OpenRouter',
-  deepl: 'DeepL',
-  copilot: 'GitHub Copilot',
-  groq: 'Groq',
-};
-
-export function freewayProviderName(providerKey: string): string {
-  return PROVIDER_NAMES[providerKey] ?? providerKey;
-}
-
 /** The clause after "Left out:", or undefined where the panel shows a plain state (`no-key`, `locked`, `off`). */
 export function leftOutReason(t: TFunction, provider: FreewayStatusProvider): string | undefined {
   if (provider.disabled) return undefined;
-  const name = freewayProviderName(provider.providerKey);
+  const name = providerName(provider.providerKey);
   switch (provider.leftOut) {
     case 'instance-no-key':
       return t('config:freeway.leftOut.instanceNoKey');

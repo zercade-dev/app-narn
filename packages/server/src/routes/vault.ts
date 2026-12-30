@@ -333,8 +333,12 @@ vaultRouter.put(
       if (value) keysAfter.add(key);
       else keysAfter.delete(key);
     }
+    const replaced = Object.keys(updates).filter(
+      (key) => updates[key] !== credentialStore.getOptional(key, sid),
+    );
     const patch = parseKeyInfoPatch(keyInfo);
-    const nextKeyInfo = patch && applyKeyInfo(credentialStore.keyInfo(sid), patch, [...keysAfter]);
+    const nextKeyInfo =
+      patch && applyKeyInfo(credentialStore.keyInfo(sid), patch, [...keysAfter], replaced);
     if (!nextKeyInfo) {
       res.status(400).json({ error: 'bad-key-info' });
       return;

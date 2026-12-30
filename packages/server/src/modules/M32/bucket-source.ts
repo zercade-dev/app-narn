@@ -395,13 +395,19 @@ export async function loadFreewayPicks(
 }
 
 /**
+ * Why a run can't go on at a provider: what the rule says about it, or that it
+ * is switched off in the Freeway panel, or no longer in the list of free models.
+ */
+export type FreewayNoInstanceReason = FreewayLeftOutReason | 'disabled' | 'provider-gone';
+
+/**
  * The instance that Freeway uses at the provider of this bucket right now, or
  * why it leaves the provider out.
  */
 export async function freewayInstanceNow(
   bucketKey: string,
   deps: BucketSourceDeps,
-): Promise<{ moduleId: string } | { leftOut: string }> {
+): Promise<{ moduleId: string } | { leftOut: FreewayNoInstanceReason }> {
   const [provider] = await loadFreewayPicks(deps, freewayBucketBaseModuleId(bucketKey));
   if (!provider) return { leftOut: 'provider-gone' };
   if (provider.disabled) return { leftOut: 'disabled' };
@@ -465,7 +471,7 @@ export type FreewayVerdict =
   | { kind: 'locked' }
   | { kind: 'key-replaced' }
   | { kind: 'other-instance'; moduleId: string }
-  | { kind: 'left-out'; reason: string };
+  | { kind: 'left-out'; reason: Exclude<FreewayNoInstanceReason, 'locked'> };
 
 /**
  * Whether `sender` may send the next request on this bucket, and why not. Every
