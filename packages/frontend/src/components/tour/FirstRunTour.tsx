@@ -111,7 +111,7 @@ export function FirstRunTour({ suspended }: FirstRunTourProps) {
   const dataReady = useGuideDataReady(relevant && !facts.isCollaboratorOnly);
 
   // Latched: the vault store's `loading` also covers later actions (unlocking,
-  // saving a key), which must not hide the guide again.
+  // locking), which must not hide the guide again.
   const vaultStatusSettled = useVaultStore((s) => s.statusFetched && !s.loading);
   const [vaultKnown, setVaultKnown] = useState(vaultStatusSettled);
   if (vaultStatusSettled && !vaultKnown) setVaultKnown(true);

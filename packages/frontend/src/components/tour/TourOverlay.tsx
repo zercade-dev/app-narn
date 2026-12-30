@@ -294,10 +294,11 @@ export function TourOverlay({
   }, [stateDone, stepKey, enteredViaBack]);
 
   // Focus moves to the callout on each step, or to the control itself when it
-  // is a field to type in (the vault password, the key, the project name) or
-  // sits in a popup or dialog: a popover closes when focus leaves it (the
-  // project list), and a modal pulls focus back anyway. Never to a control
-  // that is only shown.
+  // is a field to type in (the vault password, the project name) or sits in a
+  // popup or dialog: a popover closes when focus leaves it (the project list),
+  // and a modal pulls focus back anyway. Never to a control that is only shown.
+  // The key to paste and its mark are one block that can't take the focus, so
+  // there it stays where the key editor put it: in the field for the key.
   useEffect(() => {
     if (anchor && !lookOnly && isTextField(anchor)) anchor.focus();
     else if (anchor instanceof HTMLElement && !lookOnly && isInPopup(anchor, calloutNode))

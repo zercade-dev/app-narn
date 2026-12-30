@@ -27,7 +27,10 @@ function noteKeys(row: VaultRow, facts: KeyFacts, tier: KeyTier | undefined): st
   const waitsForValue = !row.existing || row.replacing === true;
   const leftOut = !freewayMayUse(facts, tier);
   const notes: string[] = [];
-  if (!waitsForValue && tier === undefined) notes.push('tierUnknown');
+  // Not where every key is billed: the next sentence says so, and answers the question.
+  if (!waitsForValue && tier === undefined && facts.ask !== 'preset-billed') {
+    notes.push('tierUnknown');
+  }
   // A saved key with a mark needs no explanation, except where there is no
   // choice to see, or where "Billed" doesn't keep Freeway from using it.
   const settled = !waitsForValue && tier !== undefined && facts.ask !== 'from-key';

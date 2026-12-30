@@ -71,7 +71,10 @@ export function vaultRetryFinishedEvent(
   return new CustomEvent(VAULT_RETRY_FINISHED_EVENT, { detail });
 }
 
-/** Window event asking the shell to open the vault key editor (Simple mode's "Provider keys"). */
+/**
+ * Window event asking the shell to open the vault key editor (Simple mode's "Provider
+ * keys"). On a locked vault the shell asks for the password first.
+ */
 export const VAULT_EDITOR_OPEN_EVENT = 'vault:open-editor';
 
 /** Detail payload for {@link VAULT_EDITOR_OPEN_EVENT}. */

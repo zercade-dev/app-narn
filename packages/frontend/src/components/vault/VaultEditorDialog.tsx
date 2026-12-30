@@ -12,7 +12,7 @@ import { MAX_KEY_NAME_LENGTH } from '@zercade-dev/narn-shared';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { redirectTo } from '../../lib/auth-redirect.js';
 import { useRefocusOnLoadingDone } from './use-refocus.js';
-import { apiRequest } from '../../hooks/use-api.js';
+import { ApiError, apiRequest } from '../../hooks/use-api.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
 import { getPasswordPolicyMessages, translatePolicyMessage } from '../../lib/password-policy.js';
 import { toast } from '@/lib/toast';
@@ -66,7 +66,6 @@ export function VaultEditorDialog({
   useCloseOnGuideBack(open, 'vault-editor-value', () => onOpenChange(false));
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
-  const loading = useVaultStore((s) => s.loading);
   const updateCredentials = useVaultStore((s) => s.updateCredentials);
   const changePassword = useVaultStore((s) => s.changePassword);
   const cloudManaged = useVaultStore((s) => s.cloudManaged);
@@ -77,6 +76,7 @@ export function VaultEditorDialog({
   // move focus to the popup and ignore the input's autoFocus attribute.
   const focusValueInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   // Change-password state
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [currentPasswordVal, setCurrentPasswordVal] = useState('');
@@ -84,6 +84,8 @@ export function VaultEditorDialog({
   const [confirmPasswordVal, setConfirmPasswordVal] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
   const [changePasswordError, setChangePasswordError] = useState<string | null>(null);
+  // Saving needs the vault password, so it can't happen while that is being changed.
+  const loading = saving || changingPassword;
 
   // Reset dialog state during render when it opens (or the vault keys change
   // while open); avoids a synchronous setState inside an effect.
@@ -218,11 +220,17 @@ export function VaultEditorDialog({
       return;
     }
 
+    setSaving(true);
     try {
       await updateCredentials(changes.updates, password, infoChanged ? changes.keyInfo : undefined);
       onOpenChange(false);
     } catch (err) {
+      // The save waited for the vault to be unlocked, and somebody closed the
+      // unlock form instead. The shell closes this editor along with it.
+      if (err instanceof ApiError && err.status === 423) return;
       setError((err as Error).message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -328,6 +336,7 @@ export function VaultEditorDialog({
                               id={`vault-editor-key-${index}`}
                               data-testid={`vault-editor-key-${index}`}
                               data-key={row.key}
+                              aria-label={t('keyPlaceholder')}
                               className="w-full"
                             >
                               <SelectValue placeholder={t('keyPlaceholder') ?? undefined} />
