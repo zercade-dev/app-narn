@@ -70,9 +70,10 @@ export function parseKeyInfoPatch(value: unknown): KeyInfoPatch | undefined {
 
 /**
  * The new map for `keys`. An entry replaces the old one, `null` clears it, no
- * entry keeps it. Without an entry a key in `replaced` keeps only its name: the
- * mark was about the value it had before. `undefined` if the patch names a key
- * that isn't in `keys`.
+ * entry keeps it. Without an entry a key in `replaced` loses the mark `free`,
+ * which was about the value it had before. `billed` stays until somebody changes
+ * it, because Freeway may use a key without a mark. `undefined` if the patch
+ * names a key that isn't in `keys`.
  */
 export function applyKeyInfo(
   current: KeyInfoMap,
@@ -88,7 +89,7 @@ export function applyKeyInfo(
     const isPatched = Object.hasOwn(patch, key);
     const source = isPatched ? patch : current;
     const entry = { ...(Object.hasOwn(source, key) ? source[key] : undefined) };
-    if (!isPatched && replaced.includes(key)) delete entry.tier;
+    if (!isPatched && entry.tier === 'free' && replaced.includes(key)) delete entry.tier;
     if (Object.keys(entry).length > 0) entries.push([key, entry]);
   }
   return Object.fromEntries(entries);
