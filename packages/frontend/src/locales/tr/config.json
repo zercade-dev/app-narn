@@ -183,7 +183,7 @@
     "categoriesConfiguredHint": "Kategoriler, Çeviriler sekmesinde yapılandırılır.",
     "allCategories": "Tüm kategoriler",
     "nSelected": "{{count}} seçildi",
-    "sectionAgentSettings": "Aracı ayarları",
+    "sectionAiSettings": "Yapay zekâ ayarları",
     "promptOptionsOptional": "Tüm alanlar tamamen isteğe bağlı.",
     "ruleNameOptional": "Kural adı (isteğe bağlı)",
     "templateMeta": "· tüm içerik türleri · en fazla {{maxLength}} karakter · tüm diller",

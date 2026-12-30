@@ -11,11 +11,13 @@ import { useNicknameLabels } from '../../hooks/use-nickname-labels.js';
 import { ManualEditsView } from './ManualEditsView.js';
 import {
   RunStatusCode,
+  laterRunToRevertFirst,
   runTypeLabel,
   PSEUDO_MODULE_ID,
   FREEWAY_MODULE_ID,
   type RunStatus,
   type RunUsageEntry,
+  type RunDetailEntry,
   type RunDetails,
 } from '@zercade-dev/narn-shared';
 import {
@@ -37,6 +39,9 @@ import { RunStatusBadge } from './RunStatusBadge.js';
 import { ProviderFailureNotices } from './ProviderFailureNotices.js';
 import { ProviderSlowdownNotice, hasRunNotices } from './ProviderSlowdownNotice.js';
 import { BelowTargetNotice } from './BelowTargetNotice.js';
+import { RevertRunSheet } from './RevertRunSheet.js';
+import { hasBackup } from '@/lib/agent-run';
+import { AgentRunChanges } from './AgentRunChanges.js';
 import { RunProgressBar } from '../ui/run-progress-bar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Button } from '../ui/button';
@@ -209,44 +214,84 @@ function StatCard({ id, label, value }: Readonly<{ id: string; label: string; va
   );
 }
 
+interface EntryGroup {
+  sourceText: string;
+  languages: string[];
+}
+
+/**
+ * Collapses the flat (entry, language) list into one row per source string
+ * with the set of target languages it was translated into.
+ */
+function groupByEntry(entries: readonly RunDetailEntry[] = []): EntryGroup[] {
+  const map = new Map<string, EntryGroup>();
+  for (const e of entries) {
+    const group = map.get(e.entryId);
+    if (group) group.languages.push(e.targetLanguage);
+    else map.set(e.entryId, { sourceText: e.sourceText, languages: [e.targetLanguage] });
+  }
+  return [...map.values()];
+}
+
+function EntriesTable({ groups }: Readonly<{ groups: readonly EntryGroup[] }>) {
+  const { t } = useTranslation('strings');
+  return (
+    <Table className="table-fixed">
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t('runs.detailsSourceColumn')}</TableHead>
+          <TableHead className="w-[35%]">{t('runs.detailsLanguagesColumn')}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {groups.map((group, i) => (
+          <TableRow key={i}>
+            <TableCell className="whitespace-pre-wrap break-words font-mono text-[11px]">
+              {group.sourceText}
+            </TableCell>
+            <TableCell>
+              <div className="flex flex-wrap gap-1">
+                {group.languages.map((lang) => (
+                  <Badge key={lang} variant="outline" className="font-mono text-[10px]">
+                    {lang}
+                  </Badge>
+                ))}
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 /**
  * Per-run detail behind the "Show details" affordance: token usage (from the
  * run), the four character totals, the translated entries (source text + target
  * languages), and the per-entry retry counts. The character/entry/retry data
  * comes from the run's detail sidecar; token usage comes from the run itself, so
  * it shows even for older runs recorded before the sidecar existed. Applies to
- * both batch and single runs.
+ * both batch and single runs. For an agent's run, also what else it did.
  */
 function RunDetailsContent({
   details,
-  usage,
-  freewayStats,
+  run: { usageByModule: usage, freewayStats, agentSummary: agent },
   loading,
 }: Readonly<{
   details: RunDetails | null | undefined;
-  usage: RunUsageEntry[] | undefined;
-  freewayStats: RunStatus['freewayStats'];
+  run: RunStatus;
   loading: boolean;
 }>) {
   const { t } = useTranslation('strings');
-
-  // Collapse the flat (entry, language) list into one row per source string
-  // with the set of target languages it was translated into.
-  const groupedEntries = (() => {
-    const map = new Map<string, { sourceText: string; languages: string[] }>();
-    for (const e of details?.entries ?? []) {
-      const group = map.get(e.entryId);
-      if (group) group.languages.push(e.targetLanguage);
-      else map.set(e.entryId, { sourceText: e.sourceText, languages: [e.targetLanguage] });
-    }
-    return [...map.values()];
-  })();
+  const groupedEntries = groupByEntry(details?.entries);
+  const approvedEntries = groupByEntry(details?.approved);
 
   // Distinct target languages across the whole run — surfaced prominently so
   // the run's targets are obvious without scanning the per-entry rows.
   const allTargets = (() => {
     const set = new Set<string>();
     for (const e of details?.entries ?? []) set.add(e.targetLanguage);
+    for (const e of details?.approved ?? []) set.add(e.targetLanguage);
     return [...set];
   })();
 
@@ -287,6 +332,7 @@ function RunDetailsContent({
   const hasSidecar =
     !!details &&
     (groupedEntries.length > 0 ||
+      approvedEntries.length > 0 ||
       (details.retries?.length ?? 0) > 0 ||
       (details.freeway?.length ?? 0) > 0);
 
@@ -298,7 +344,7 @@ function RunDetailsContent({
       </div>
     );
   }
-  if (!hasSidecar && !hasUsage && !freewayStats) {
+  if (!hasSidecar && !hasUsage && !freewayStats && !agent?.changed) {
     return (
       <div className="py-3 text-xs text-muted-foreground" data-testid="run-details-empty">
         {t('runs.detailsEmpty')}
@@ -306,7 +352,9 @@ function RunDetailsContent({
     );
   }
 
-  const charStats = details
+  // An agent doesn't always save texts, and then there is nothing to say about them.
+  const isAboutTexts = !!details && (!agent || groupedEntries.length > 0);
+  const charStats = isAboutTexts
     ? [
         { key: 'inputTotal', label: t('runs.charInputTotal'), value: details.chars.inputTotal },
         { key: 'inputSource', label: t('runs.charInputSource'), value: details.chars.inputSource },
@@ -366,41 +414,38 @@ function RunDetailsContent({
         </div>
       )}
 
-      {details && (
+      {isAboutTexts && (
         <div className="space-y-1.5">
           <h4 className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
             {t('runs.detailsEntriesHeading', { count: groupedEntries.length })}
           </h4>
           {groupedEntries.length > 0 ? (
-            <Table className="table-fixed">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('runs.detailsSourceColumn')}</TableHead>
-                  <TableHead className="w-[35%]">{t('runs.detailsLanguagesColumn')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {groupedEntries.map((group, i) => (
-                  <TableRow key={i}>
-                    <TableCell className="whitespace-pre-wrap break-words font-mono text-[11px]">
-                      {group.sourceText}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-1">
-                        {group.languages.map((lang) => (
-                          <Badge key={lang} variant="outline" className="font-mono text-[10px]">
-                            {lang}
-                          </Badge>
-                        ))}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <EntriesTable groups={groupedEntries} />
           ) : (
             <p className="text-xs text-muted-foreground">{t('runs.detailsNoEntries')}</p>
           )}
+        </div>
+      )}
+
+      {approvedEntries.length > 0 && (
+        <div className="space-y-1.5" data-testid="run-details-approved">
+          <h4 className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            {t('runs.agentApprovedHeading')}
+          </h4>
+          <EntriesTable groups={approvedEntries} />
+        </div>
+      )}
+
+      {agent?.changed && (
+        <div className="space-y-1.5" data-testid="run-details-changed">
+          <h4 className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            {t('runs.agentChangedHeading')}
+          </h4>
+          <AgentRunChanges changed={agent.changed} className="text-foreground" />
+          <p className="text-xs text-muted-foreground">
+            {t('runs.agentChangedHint')}
+            {hasBackup(agent) && ` ${t('runs.restoreBackup')}`}
+          </p>
         </div>
       )}
 
@@ -498,12 +543,14 @@ function RunDetailsContent({
         </div>
       )}
 
-      <p
-        className="text-[10px] leading-relaxed text-muted-foreground"
-        data-testid="run-details-char-note"
-      >
-        {t('runs.detailsCharNote')}
-      </p>
+      {!!usage?.length && (
+        <p
+          className="text-[10px] leading-relaxed text-muted-foreground"
+          data-testid="run-details-char-note"
+        >
+          {t('runs.detailsCharNote')}
+        </p>
+      )}
     </div>
   );
 }
@@ -637,15 +684,16 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   }, [closeResumeWithDialog, projectId, resumeRunWith, resumeWithModuleId, resumeWithRunId, t]);
 
   // Per-run detail (translated entries, retries, character totals): lazily
-  // fetched on first open of the run's details dialog, then cached.
+  // fetched on first open of the run's details dialog, then cached. An agent's
+  // run looks finished but can still grow, so its details are fetched every time.
   const [detailsRunId, setDetailsRunId] = useState<string | null>(null);
   const [detailsByRun, setDetailsByRun] = useState<Record<string, RunDetails | null>>({});
   const [loadingDetailsRunId, setLoadingDetailsRunId] = useState<string | null>(null);
 
   const openRunDetails = useCallback(
-    (runId: string) => {
+    ({ runId, kind }: RunStatus) => {
       setDetailsRunId(runId);
-      if (runId in detailsByRun) return;
+      if (runId in detailsByRun && kind !== 'agent') return;
       setLoadingDetailsRunId(runId);
       fetchRunDetails(projectId, runId)
         .then((details) => setDetailsByRun((prev) => ({ ...prev, [runId]: details })))
@@ -656,6 +704,9 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   );
 
   const detailsRun = detailsRunId !== null ? runs.find((r) => r.runId === detailsRunId) : undefined;
+
+  const [revertRunId, setRevertRunId] = useState<string | null>(null);
+  const runToRevert = revertRunId !== null ? runs.find((r) => r.runId === revertRunId) : undefined;
 
   const reviewRun = reviewRunId !== null ? runs.find((r) => r.runId === reviewRunId) : undefined;
 
@@ -746,13 +797,6 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
   // relabel. `tickAnchorRef` is a stable non-null sentinel (its identity
   // never changes) so the interval isn't torn down/recreated every render.
   useRelativeTimeTick(sortedRuns.length > 0 ? tickAnchor : null);
-
-  // The newest completed revertible run (translation or relink) — mirrors the
-  // server's conservative revert guard (block revert when a newer completed
-  // revertible run exists) so the button is disabled instead of erroring.
-  const newestCompletedRevertibleRunId = sortedRuns.find(
-    (r) => hasRunDetails(r) && r.status === RunStatusCode.Completed,
-  )?.runId;
 
   // Pending queue, in start order (lowest queuePosition first).
   const queuedRuns = runs
@@ -1039,22 +1083,24 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                     const canShowDetails = hasRunDetails(run) && isTerminal;
                     const canRetry = isTranslation && canTryAgain;
                     const canRetryJudge = isJudge && canTryAgain;
+                    // An agent can also have approved texts, or changed something else.
+                    const hasNoTexts = run.kind === 'agent' && run.total === 0;
                     const canAiReview =
                       hasRunDetails(run) &&
+                      !hasNoTexts &&
                       run.status === RunStatusCode.Completed &&
                       canReviewRun(access, run);
                     // Revert restores this run's captured pre-run translation
-                    // values. Only offered for a completed, not-yet-reverted
-                    // revertible run (translation or relink) that is still the
-                    // NEWEST completed revertible run for the project (see the
-                    // server's conservative multi-run guard above
-                    // `newestCompletedRevertibleRunId`).
+                    // values. Hidden where the server would refuse it, by the
+                    // same rule.
                     const canRevert =
                       hasRunDetails(run) &&
+                      !(hasNoTexts && !run.agentSummary?.approved) &&
                       canGoOn &&
                       run.status === RunStatusCode.Completed &&
                       !run.reverted &&
-                      run.runId === newestCompletedRevertibleRunId;
+                      !run.waitsForOthers &&
+                      !laterRunToRevertFirst(run, runs);
 
                     return (
                       <Fragment key={run.runId}>
@@ -1213,7 +1259,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                             {canShowDetails && (
                               <button
                                 type="button"
-                                onClick={() => openRunDetails(run.runId)}
+                                onClick={() => openRunDetails(run)}
                                 className="mt-1 flex items-center gap-0.5 text-xs font-medium text-status-info hover:underline"
                                 data-testid={`run-details-toggle-${run.runId}`}
                               >
@@ -1234,6 +1280,14 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                 ? t(chatTypeKey(chatData?.chatKind))
                                 : t(RUN_TYPE_KEY[runTypeLabel(run.kind)])}
                             </Badge>
+                            {run.agentSummary?.name && (
+                              <p
+                                className="mt-1 max-w-48 text-xs break-words whitespace-normal text-muted-foreground"
+                                data-testid={`run-agent-${run.runId}`}
+                              >
+                                {run.agentSummary.name}
+                              </p>
+                            )}
                           </TableCell>
                           <TableCell
                             className="text-sm"
@@ -1262,7 +1316,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                   count: chatData?.turns ?? run.total,
                                 })}
                               </div>
-                            ) : (
+                            ) : hasNoTexts ? null : (
                               <RunProgressBar
                                 completed={run.completed}
                                 failed={run.failed}
@@ -1274,6 +1328,11 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                 })}
                               />
                             )}
+                            <AgentRunChanges
+                              {...run.agentSummary}
+                              className={hasNoTexts ? undefined : 'mt-1'}
+                              data-testid={`run-agent-changes-${run.runId}`}
+                            />
                             {run.correctionPhase &&
                               (run.status === RunStatusCode.Running ||
                                 run.status === RunStatusCode.Paused) && (
@@ -1429,13 +1488,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() =>
-                                    revertRun(projectId, run.runId).then(
-                                      ({ reverted }) =>
-                                        toast.success(t('runs.revertSuccess', { count: reverted })),
-                                      (err: unknown) => toast.error((err as Error).message),
-                                    )
-                                  }
+                                  onClick={() => setRevertRunId(run.runId)}
                                   data-testid={`run-revert-${run.runId}`}
                                 >
                                   <RotateCcw className="size-4 mr-1" />
@@ -1526,20 +1579,33 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                     </span>
                   )}
                 </DialogTitle>
-                <DialogDescription>{t('runs.detailsDescription')}</DialogDescription>
+                <DialogDescription>
+                  {t(
+                    detailsRun?.kind === 'agent'
+                      ? 'runs.agentDetailsDescription'
+                      : 'runs.detailsDescription',
+                  )}
+                </DialogDescription>
               </DialogHeader>
               <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
                 {detailsRun && (
                   <RunDetailsContent
                     details={detailsByRun[detailsRun.runId]}
-                    usage={detailsRun.usageByModule}
-                    freewayStats={detailsRun.freewayStats}
+                    run={detailsRun}
                     loading={loadingDetailsRunId === detailsRun.runId}
                   />
                 )}
               </div>
             </DialogContent>
           </Dialog>
+
+          {runToRevert && (
+            <RevertRunSheet
+              run={runToRevert}
+              onRevert={() => revertRun(projectId, runToRevert.runId)}
+              onClose={() => setRevertRunId(null)}
+            />
+          )}
 
           <AiReviewDialog
             key={reviewRunId ?? 'closed'}

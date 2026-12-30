@@ -120,12 +120,12 @@ function orphanHistory(
 }
 
 /**
- * A record without its run id and history. The accept, not the run that
- * wrote the text, puts a carried record on the target, and the target's
- * history comes from the store's seeding.
+ * A record without its history and the runs that wrote or approved it. The
+ * accept, not one of those runs, puts a carried record on the target, and the
+ * target's history comes from the store's seeding.
  */
 function carriedRecord(record: TranslationRecord): TranslationRecord {
-  const { runId, previousVersions, ...rest } = record;
+  const { runId, approvedIn, previousVersions, ...rest } = record;
   return rest;
 }
 

@@ -48,6 +48,7 @@ export const RUN_TYPE_KEY = {
   'relink-retranslate': 'runs.typeRelinkRetranslate',
   'orphan-ai-draft': 'runs.typeOrphanAiDraft',
   'stage-details-translation': 'runs.typeStageDetailsTranslation',
+  'agent-translation': 'runs.typeAgentTranslation',
 } as const;
 
 /** Whether a run is a chat-session usage record (`kind === 'chat'`). */
@@ -71,9 +72,9 @@ export function isTranslationRun(run: RunStatus): boolean {
 
 /**
  * Whether a run persists a run-details sidecar (and is revertible): a
- * translation run or a relink-retranslate run. Delegates to the shared
- * `hasRunDetailsKind` so the server's revert guard can never drift from the
- * UI's gating.
+ * translation run, a relink-retranslate run or an agent run. Delegates to the
+ * shared `hasRunDetailsKind` so the server's revert guard can never drift from
+ * the UI's gating.
  */
 export function hasRunDetails(run: RunStatus): boolean {
   return hasRunDetailsKind(run.kind);

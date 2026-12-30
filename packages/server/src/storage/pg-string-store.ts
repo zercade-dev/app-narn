@@ -3,17 +3,24 @@ import type {
   CsvCollection,
   LQAResult,
   OrphanAiDraftRecord,
+  RunDetailPreviousValue,
   StringEntry,
   TranslationRecord,
   TranslationVersion,
 } from '@zercade-dev/narn-shared';
-import { MAX_PREVIOUS_VERSIONS, carryIgnored, entryCollection } from '@zercade-dev/narn-shared';
+import {
+  CLIENT_ENTRY_ID_PREFIX,
+  MAX_PREVIOUS_VERSIONS,
+  carryIgnored,
+  entryCollection,
+} from '@zercade-dev/narn-shared';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { takeTurns } from '../utils/take-turns.js';
 import { EntryNotFoundError, StaleTranslationError } from '../types/errors.js';
 import type { Queryable } from './pg/pool.js';
 import { withTransaction } from './pg/pool.js';
 import type {
+  ApprovedPair,
   EntryPatch,
   StatusChange,
   StringStore,
@@ -33,6 +40,10 @@ import { getRunStore } from './registry.js';
 
 /** How many strings one write of `setTranslationStatuses` locks. */
 const STATUSES_AT_ONCE = 500;
+
+/** How much of an id `findByIdPrefix` compares in SQL. */
+const ID_START = 8;
+const CLIENT_ID_START = CLIENT_ENTRY_ID_PREFIX.length + ID_START;
 
 /**
  * Folds the previous translation record into the next one's bounded version
@@ -107,6 +118,8 @@ function stripPreviousVersions(record: TranslationRecord): TranslationRecord {
  *     fail-safe: a translation gets re-checked, never silently approved.
  *  C. `reviewSource` only describes a record that needs review, so a record
  *     whose `needsReview` is not true loses it.
+ *  D. `approvedIn` says that an agent approved the record, so it goes as soon as
+ *     anybody else approves or writes the text, or it isn't approved any more.
  */
 function normalizeReviewFlags(
   patch: Partial<TranslationRecord> | undefined,
@@ -127,7 +140,27 @@ function normalizeReviewFlags(
     result = { ...result };
     delete result.reviewSource;
   }
+  const isDecidedAnew =
+    patch?.approvedIn === undefined && (patch?.status ?? patch?.text) !== undefined;
+  if (result.approvedIn !== undefined && (isDecidedAnew || result.status !== 'reviewed')) {
+    result = { ...result };
+    delete result.approvedIn;
+  }
   return result;
+}
+
+/** What a run did to one text. */
+interface RunTrace {
+  approval?: ApprovedPair;
+  replaced?: RunDetailPreviousValue;
+}
+
+/** The text as it was before an agent approved it. */
+export function withoutApproval(
+  { approvedIn: _, ...record }: TranslationRecord,
+  { needsReview = false, reviewSource }: Pick<ApprovedPair, 'needsReview' | 'reviewSource'>,
+): TranslationRecord {
+  return { ...record, status: 'translated', needsReview, ...(reviewSource && { reviewSource }) };
 }
 
 /**
@@ -482,6 +515,23 @@ export class PgStringStore implements StringStore {
     );
   }
 
+  async findByIdPrefix(projectId: string, prefixes: readonly string[]): Promise<StringEntry[]> {
+    if (prefixes.length === 0) return [];
+    // Comparing a fixed-length start with a list lets Postgres hash the list,
+    // where one pattern per prefix would be tried against every row.
+    const start = (prefix: string) =>
+      prefix.slice(0, prefix.startsWith(CLIENT_ENTRY_ID_PREFIX) ? CLIENT_ID_START : ID_START);
+    const { rows } = await this.db.query<{ data: StringEntry }>(
+      `select data from strings
+       where project_id = $1 and (left(id, ${ID_START}) = any($2) or left(id, ${CLIENT_ID_START}) = any($2))
+       order by seq`,
+      [projectId, [...new Set(prefixes.map(start))]],
+    );
+    return rows
+      .map((row) => stripLegacy(row.data))
+      .filter((entry) => prefixes.some((prefix) => entry.id.startsWith(prefix)));
+  }
+
   async updateMany(
     projectId: string,
     ids: readonly string[],
@@ -497,6 +547,56 @@ export class PgStringStore implements StringStore {
         }
         await this.rewriteMany(projectId, written, tx);
         return written;
+      }),
+    );
+  }
+
+  async undoRun(
+    projectId: string,
+    runId: string,
+    previousValues: readonly RunDetailPreviousValue[],
+    approvals: readonly ApprovedPair[] = [],
+  ): Promise<number> {
+    /** By string and language, what the run did to the text. */
+    const byEntry = new Map<string, Map<string, RunTrace>>();
+    const add = (entryId: string, language: string, trace: RunTrace) => {
+      const languages = byEntry.get(entryId) ?? new Map<string, RunTrace>();
+      byEntry.set(entryId, languages.set(language, { ...languages.get(language), ...trace }));
+    };
+    for (const one of approvals) add(one.entryId, one.targetLanguage, { approval: one });
+    for (const one of previousValues) add(one.entryId, one.targetLanguage, { replaced: one });
+    return this.writeLock.withLock(projectId, () =>
+      withTransaction(this.db, async (tx) => {
+        const written: StringEntry[] = [];
+        let undone = 0;
+        for (const current of await this.selectMany(projectId, [...byEntry.keys()], tx)) {
+          const translations = { ...current.translations };
+          const lqaResults = { ...current.lqaResults };
+          let count = 0;
+          for (const [language, { approval, replaced }] of byEntry.get(current.id)!) {
+            const stored = translations[language];
+            if (!stored) continue;
+            // First the approval: the run can have approved a text that came in with it.
+            const isApproval = approval !== undefined && stored.approvedIn === runId;
+            const record = isApproval ? withoutApproval(stored, approval) : stored;
+            const isText = replaced && record.runId === runId && record.status !== 'reviewed';
+            if (!isApproval && !isText) continue;
+            count += 1;
+            if (!isText) {
+              translations[language] = record;
+              continue;
+            }
+            if (replaced.previousValue) translations[language] = replaced.previousValue;
+            else delete translations[language];
+            // The verdict belongs to the text that goes away.
+            delete lqaResults[language];
+          }
+          if (count === 0) continue;
+          written.push({ ...current, translations, lqaResults, updatedAt: Date.now() });
+          undone += count;
+        }
+        await this.rewriteMany(projectId, written, tx);
+        return undone;
       }),
     );
   }
@@ -529,13 +629,19 @@ export class PgStringStore implements StringStore {
       // Preserve a human 'reviewed' decision when a run re-produces byte-
       // identical text. Read the CURRENT record inside the write lock (not the
       // caller's run-start snapshot) so a mid-run approval is honoured. Only
-      // status/needsReview are kept; moduleId/timestamp/runId/history all still
-      // come from the incoming record. Identical text means withTranslationHistory
+      // status/needsReview/approvedIn are kept; moduleId/timestamp/runId/history all
+      // still come from the incoming record. Identical text means withTranslationHistory
       // folds no history, so this is a pure metadata preservation.
       let recordToStore = record;
       if (opts?.preserveReviewedIfSameText) {
         if (previousRecord?.status === 'reviewed' && previousRecord.text === record.text) {
-          recordToStore = { ...record, status: 'reviewed', needsReview: false };
+          const { approvedIn } = previousRecord;
+          recordToStore = {
+            ...record,
+            status: 'reviewed',
+            needsReview: false,
+            ...(approvedIn && { approvedIn }),
+          };
         }
       }
       // This method has no way to accept a freshly-computed verdict alongside
@@ -579,17 +685,32 @@ export class PgStringStore implements StringStore {
    * ends up in its place. Single-row, under the same per-project write lock
    * as `setTranslation`.
    */
+  restoreTranslation(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    record: TranslationRecord | null,
+  ): Promise<StringEntry>;
+  restoreTranslation(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    record: TranslationRecord | null,
+    keep: (stored: TranslationRecord | undefined) => boolean,
+  ): Promise<StringEntry | null>;
   async restoreTranslation(
     projectId: string,
     entryId: string,
     targetLanguage: string,
     record: TranslationRecord | null,
-  ): Promise<StringEntry> {
+    keep?: (stored: TranslationRecord | undefined) => boolean,
+  ): Promise<StringEntry | null> {
     return this.writeLock.withLock(projectId, async () => {
       const current = await this.selectOne(projectId, entryId);
       if (!current) {
         throw new EntryNotFoundError(entryId);
       }
+      if (keep?.(current.translations[targetLanguage])) return null;
       const translations = { ...current.translations };
       if (record) {
         translations[targetLanguage] = record;

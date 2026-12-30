@@ -111,11 +111,11 @@ function routingLanguages(rule: RoutingRule | undefined): string[] {
 }
 
 /**
- * Per-rule agent settings block (model override + reasoning effort override).
+ * Per-rule AI settings block (model override + reasoning effort override).
  * Extracted as a component so hooks can be called unconditionally inside the
  * `draft.map()` loop in `BatchConfigEditor`.
  */
-function RuleAgentSettings(
+function RuleAiSettings(
   props: Readonly<{
     rule: RoutingRule;
     projectId?: string | null;
@@ -1118,14 +1118,14 @@ export function BatchConfigEditor({
                               size="sm"
                               className="flex w-full items-center justify-between px-2 text-sm font-medium"
                             >
-                              <span>{t('routing.sectionAgentSettings')}</span>
+                              <span>{t('routing.sectionAiSettings')}</span>
                               <ChevronDown className="h-4 w-4 transition-transform [[data-open]_&]:rotate-180" />
                             </Button>
                           }
                         />
                         <CollapsibleContent>
                           <div className="mt-2 space-y-3 rounded-md border bg-background/60 p-3">
-                            <RuleAgentSettings
+                            <RuleAiSettings
                               rule={rule}
                               projectId={projectId}
                               onUpdate={(patch) => onUpdate(index, patch)}

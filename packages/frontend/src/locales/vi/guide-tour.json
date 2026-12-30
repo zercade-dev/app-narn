@@ -350,7 +350,7 @@
     },
     "module": {
       "title": "Chọn nhà cung cấp cho nó",
-      "what": "Trong Mô-đun, chọn nhà cung cấp cho các ngôn ngữ này. Để dùng một mô hình khác của cùng nhà cung cấp, hãy mở Cài đặt tác tử ở phía dưới.",
+      "what": "Trong Mô-đun, chọn nhà cung cấp cho các ngôn ngữ này. Để dùng một mô hình khác của cùng nhà cung cấp, hãy mở Cài đặt AI ở phía dưới.",
       "why": "Thay đổi của bạn tự động được lưu."
     },
     "done": {

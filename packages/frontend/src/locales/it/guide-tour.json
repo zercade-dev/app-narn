@@ -350,7 +350,7 @@
     },
     "module": {
       "title": "Scegli il suo provider",
-      "what": "In Modulo, scegli il provider per queste lingue. Per usare un altro modello dello stesso provider, apri Impostazioni dell'agente più in basso.",
+      "what": "In Modulo, scegli il provider per queste lingue. Per usare un altro modello dello stesso provider, apri Impostazioni IA più in basso.",
       "why": "Le modifiche si salvano da sole."
     },
     "done": {
