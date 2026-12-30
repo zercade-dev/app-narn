@@ -27,7 +27,7 @@
     "findingClarity": "Claridad",
     "batchSize": "Tamaño de lote",
     "replyLanguage": "Idioma de respuesta",
-    "replyLanguageHint": "Idioma en el que la IA redacta sus hallazgos. El valor predeterminado es inglés; la lógica de revisión no cambia.",
+    "replyLanguageHint": "Idioma en el que la IA redacta sus hallazgos. El valor predeterminado es el idioma de la interfaz; la lógica de revisión no cambia.",
     "start": "Iniciar revisión",
     "startSuccess": "Revisión del original iniciada",
     "startFailed": "No se pudo iniciar la revisión del original",

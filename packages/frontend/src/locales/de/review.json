@@ -27,7 +27,7 @@
     "findingClarity": "Klarheit",
     "batchSize": "Batch-Größe",
     "replyLanguage": "Antwortsprache",
-    "replyLanguageHint": "Sprache, in der die KI ihre Befunde schreibt. Standard ist Englisch; die Review-Logik bleibt unverändert.",
+    "replyLanguageHint": "Sprache, in der die KI ihre Befunde schreibt. Standard ist die Sprache der Benutzeroberfläche; die Review-Logik bleibt unverändert.",
     "start": "Review starten",
     "startSuccess": "Quelltext-Review gestartet",
     "startFailed": "Das Quelltext-Review konnte nicht gestartet werden",

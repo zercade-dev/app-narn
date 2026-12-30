@@ -213,14 +213,10 @@ export function AiReviewDialog({
   const [verbose, setVerbose] = useState(false);
   // Language the AI writes its findings/explanations in; affects only the
   // natural-language output, never the scoring. `null` = the user hasn't chosen:
-  // then a check of warnings, whose answer is that text, uses the language of the
-  // app, and an ordinary review English. Reset per run via the parent's `key`.
+  // then it is the language of the app. Reset per run via the parent's `key`.
   const uiLanguage = useUiSettings((s) => s.language);
   const [userResponseLanguage, setUserResponseLanguage] = useState<string | null>(null);
-  const defaultResponseLanguage = warningCheck
-    ? uiLanguage
-    : AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage;
-  const responseLanguage = userResponseLanguage ?? defaultResponseLanguage;
+  const responseLanguage = userResponseLanguage ?? uiLanguage;
   // Languages unchecked by the user in the language checklist; empty = every
   // language stays checked (today's implicit "review everything" behavior).
   // Reset per run via the parent's `key`.
@@ -483,7 +479,7 @@ export function AiReviewDialog({
         ...(grouping === 'custom' ? { customBatchSize } : {}),
         ...(grouping !== 'default' && grouping !== 'custom' ? { ignoreLimit } : {}),
       },
-      { ...AI_REVIEW_SETTINGS_DEFAULTS, responseLanguage: defaultResponseLanguage },
+      { ...AI_REVIEW_SETTINGS_DEFAULTS, responseLanguage: uiLanguage },
     );
 
   const noJudgeModules = modules.length > 0 && realJudgeModules.length === 0;

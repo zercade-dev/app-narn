@@ -27,7 +27,7 @@
     "findingClarity": "明確さ",
     "batchSize": "バッチサイズ",
     "replyLanguage": "回答の言語",
-    "replyLanguageHint": "AIが指摘を書く言語です。既定は英語で、レビューのロジックは変わりません。",
+    "replyLanguageHint": "AIが指摘を書く言語です。既定はユーザーインターフェースの言語で、レビューのロジックは変わりません。",
     "start": "レビューを開始",
     "startSuccess": "原文レビューを開始しました",
     "startFailed": "原文レビューを開始できませんでした",

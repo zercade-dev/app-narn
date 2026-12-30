@@ -1113,7 +1113,7 @@ re-render them.
 | Category | Kategori | `strings:tabs.category` | `strings:guide.topicCategory` "Kategori sekmesi" — singular on purpose, though the page it opens is plural |
 | Routing | Yönlendirme | `strings:tabs.routing` | `strings:guide.topicRouting` "Yönlendirme sekmesi" |
 | Activity | Etkinlik | `strings:tabs.runs` | `strings:guide.topicActivity`; page title expands to "Çeviri etkinliği" (`strings:runs.title`); named in prose by `review:*.progressActivityNote`, `glossary:generateRunningHint` and `orphans:toast.draftsStarted_other` (“…Etkinlik sekmesine bakın”), which replaced batch 6's re-translate toast |
-| Stage details | Bölüm ayrıntıları | `strings:tabs` (stage-details) | `stage-details:title` — **shipped in batch 6**, byte-identical; `strings:runs.typeStageDetailsTranslation` |
+| Stage details | Aşama ayrıntıları | `strings:tabs` (stage-details) | `stage-details:title` — **shipped in batch 6**, byte-identical; `strings:runs.typeStageDetailsTranslation` |
 | Orphans | Yetimler | `strings:tabs.orphans` | `orphans:title` — **shipped in batch 6**, byte-identical; `config:fullReplaceOrphanNotice`, `strings:guide.topicOrphans` |
 | Backup | Yedekleme | `strings:tabs.backup` | `config:importSnapshotNote`, `strings:guide.topicBackup`; the page title expands to “Yedekleme ve geri yükleme” (`backup:title`, batch 6) exactly as Activity's does — a countable backup stays “yedek” |
 | Sharing | Paylaşım | `strings:tabs.sharing` | `collab:sharing.pageTitle` — **shipped in batch 4**, byte-identical |

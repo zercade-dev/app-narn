@@ -13,6 +13,12 @@ function here(): string {
   return window.location.pathname + window.location.search;
 }
 
+/** Whether the server has answered (or failed to) if this is the web version. */
+function isVaultStatusKnown(): boolean {
+  const { statusFetched, loading } = useVaultStore.getState();
+  return statusFetched && !loading;
+}
+
 /**
  * Synchronizes the browser URL with the app's navigation stores in both
  * directions. Mount once, near the app root. The app still renders from the
@@ -21,6 +27,9 @@ function here(): string {
 export function useUrlSync(): void {
   // A ?project from the URL still awaiting validation against the loaded list.
   const pendingProjectIdRef = useRef<string | null>(null);
+  // A tab from the URL that only the web version has, awaiting the answer of
+  // /vault/status: until then `cloudManaged` is false in both versions.
+  const pendingTabRef = useRef<Tab | null>(null);
   // True while we apply URL -> stores, so the store -> URL writer ignores the
   // resulting self-inflicted store changes (the diff-guard also covers this).
   const applyingRef = useRef(false);
@@ -32,10 +41,11 @@ export function useUrlSync(): void {
   // already-synced.
   const projectSyncedRef = useRef(useProjectStore.getState().projects.length > 0);
 
-  // Current store state as a UrlState. While a project id is pending validation,
+  // Current store state as a UrlState. While a project id or a tab is pending,
   // prefer it so canonicalization doesn't transiently drop it.
   const readState = (): UrlState => {
-    const { view, activeTab } = useViewStore.getState();
+    const { view, activeTab: shownTab } = useViewStore.getState();
+    const activeTab = pendingTabRef.current ?? shownTab;
     const { activeProjectId } = useProjectStore.getState();
     const { language } = useUiSettings.getState();
     const projectId = pendingProjectIdRef.current ?? activeProjectId ?? undefined;
@@ -62,6 +72,15 @@ export function useUrlSync(): void {
       useModeGate.getState().offer({ kind: 'tab', tab });
     }
     return firstVisibleTab(access, cloudManaged, mode);
+  };
+
+  // True for a tab that gateTab turns down only because the server hasn't said
+  // yet whether this is the web version.
+  const awaitsVaultStatus = (tab: Tab, projectId: string | null | undefined): boolean => {
+    if (isVaultStatusKnown()) return false;
+    const projectState = useProjectStore.getState();
+    const access = accessFor(projectState, projectId ?? projectState.activeProjectId);
+    return !availableTabs(access, false).includes(tab) && availableTabs(access, true).includes(tab);
   };
 
   const canonicalize = (): void => {
@@ -100,10 +119,14 @@ export function useUrlSync(): void {
     const apply = (): void => {
       const parsed = parseUrl(window.location.pathname, window.location.search);
       applyingRef.current = true;
+      pendingTabRef.current = null;
       try {
         if (parsed.view === 'project') {
           const tab = gateTab(parsed.activeTab, parsed.projectId);
           useViewStore.getState().setActiveTab(tab);
+          if (awaitsVaultStatus(parsed.activeTab, parsed.projectId)) {
+            pendingTabRef.current = parsed.activeTab;
+          }
         } else if (isViewVisible(parsed.view, currentMode())) {
           useViewStore.getState().setView(parsed.view);
         } else {
@@ -137,11 +160,32 @@ export function useUrlSync(): void {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The answer of /vault/status settles a still-pending tab, one way or the other.
+  useEffect(() => {
+    const unsub = useVaultStore.subscribe(() => {
+      const tab = pendingTabRef.current;
+      if (tab === null || !isVaultStatusKnown()) return;
+      pendingTabRef.current = null;
+      applyingRef.current = true;
+      try {
+        useViewStore.getState().setActiveTab(gateTab(tab, pendingProjectIdRef.current));
+      } finally {
+        applyingRef.current = false;
+      }
+      canonicalize();
+    });
+    return unsub;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // store -> URL on user-initiated changes.
   useEffect(() => {
     const unsubs = [
       useViewStore.subscribe((s, prev) => {
-        if (s.view !== prev.view || s.activeTab !== prev.activeTab) writeUrl('push');
+        if (s.view === prev.view && s.activeTab === prev.activeTab) return;
+        // Whoever goes somewhere else no longer waits for the tab of the link.
+        if (!applyingRef.current) pendingTabRef.current = null;
+        writeUrl('push');
       }),
       useProjectStore.subscribe((s, prev) => {
         if (s.activeProjectId !== prev.activeProjectId) {

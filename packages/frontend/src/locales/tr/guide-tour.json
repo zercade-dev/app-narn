@@ -407,9 +407,9 @@
       "why": "Her metin türünü onu en iyi işleyen sağlayıcıya gönderin."
     },
     "stage-details": {
-      "title": "Bölüm ayrıntıları",
-      "what": "Bir bölümün adı, oynanış ayrıntıları ve açıklaması, çevirileriyle birlikte.",
-      "why": "Bir bölümü anlatan metni, metin dosyanızın dışında çevirin."
+      "title": "Aşama ayrıntıları",
+      "what": "Bir aşamanın adı, oynanış ayrıntıları ve açıklaması, çevirileriyle birlikte.",
+      "why": "Bir aşamayı anlatan metni, metin dosyanızın dışında çevirin."
     },
     "quality": {
       "title": "Kalite",

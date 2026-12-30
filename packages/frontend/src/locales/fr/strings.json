@@ -487,7 +487,7 @@
     "judgeGenerateSuggestion": "Générer une suggestion",
     "judgeGenerateSuggestionFailed": "Impossible de générer une suggestion",
     "judgeGenerateSuggestionNoChange": "L'IA n'a suggéré aucune modification : la traduction actuelle correspond à sa meilleure suggestion.",
-    "judgeDiscard": "Ignorer",
+    "judgeDiscard": "Écarter",
     "judgeDiscardSuccess": "Suggestion écartée",
     "judgeDiscardFailed": "Impossible d’écarter la suggestion",
     "judgeReRequest": "Redemander",

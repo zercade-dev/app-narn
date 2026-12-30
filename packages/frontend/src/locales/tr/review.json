@@ -27,7 +27,7 @@
     "findingClarity": "Anlaşılırlık",
     "batchSize": "Yığın boyutu",
     "replyLanguage": "Yanıt dili",
-    "replyLanguageHint": "Yapay zekânın bulgularını yazacağı dil. Varsayılan İngilizcedir; inceleme mantığı değişmez.",
+    "replyLanguageHint": "Yapay zekânın bulgularını yazacağı dil. Varsayılan, arayüzün dilidir; inceleme mantığı değişmez.",
     "start": "İncelemeyi başlat",
     "startSuccess": "Kaynak incelemesi başlatıldı",
     "startFailed": "Kaynak incelemesi başlatılamadı",

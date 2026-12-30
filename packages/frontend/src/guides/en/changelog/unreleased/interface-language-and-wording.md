@@ -1,0 +1,8 @@
+AI reviews now answer in the language of your interface, and the app's wording got better in seven languages.
+
+- The reply language of both AI reviews starts with the language of your interface instead of English. You can still choose another one.
+- In the cloud version, reloading the page on the Sharing tab keeps you there instead of opening Config.
+- Turkish and Vietnamese now call a stage what the game calls it.
+- German and simplified Chinese address you the same way everywhere, and Korean uses one word each for the game's editor, unlinked entries and free tiers.
+- Russian uses one word each for providers and collaborators.
+- In French, discarding a suggestion and ignoring a warning no longer share the same word.

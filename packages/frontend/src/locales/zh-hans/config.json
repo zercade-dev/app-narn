@@ -195,7 +195,7 @@
     "simpleHint": "本项目中的每个条目都由您在这里选择的服务商翻译。",
     "simpleDefaultNote": "默认值，在您选择服务商之前使用。",
     "simpleAdvancedNotice": "本项目有自己的规则，因此显示完整编辑器。选择“简单”可将这些规则搁置，并用一个服务商翻译全部内容。",
-    "simpleSetAsideNote": "你的高级规则已搁置。选择“高级”即可再次使用。",
+    "simpleSetAsideNote": "您的高级规则已搁置。选择“高级”即可再次使用。",
     "refreshModels": "刷新模型",
     "selectPlaceholder": "— 请选择 —",
     "exportFailed": "导出分发规则失败。",
