@@ -29,7 +29,7 @@ catalog:
   deepl-node: 2.2.0
 
   # AI SDK dependencies
-  ai: 7.1.21
+  ai: 7.1.22
   '@ai-sdk/google': 4.0.149
   '@ai-sdk/deepseek': 3.0.105
   '@ai-sdk/openai': 4.0.145
