@@ -187,7 +187,8 @@
     "matchAll": "UND",
     "matchAny": "ODER",
     "allColumns": "Alle Spalten",
-    "allRuns": "Alle Durchläufe"
+    "allRuns": "Alle Durchläufe",
+    "selectedCount": "{{count}} ausgewählt"
   },
   "table": {
     "selectAllAria": "Alle Zeilen auf dieser Seite auswählen",

@@ -33,11 +33,13 @@ Nhà cung cấp mà bạn chưa nhập khóa thì đơn giản là bị bỏ qua
 
 ## Tránh phát sinh phí
 
-Freeway dùng gói miễn phí của các nhà cung cấp, nhưng khóa được dùng quyết định yêu cầu có bị tính phí hay không. Khóa Gemini từ dự án Google Cloud đã bật tính phí hoặc khóa Groq từ tài khoản có gói trả phí sẽ bị tính phí cho các yêu cầu của Freeway.
+Freeway dùng gói miễn phí của các nhà cung cấp, nhưng khóa của bạn quyết định bạn có phải trả tiền hay không. Khóa Gemini từ dự án Google Cloud đã bật tính năng thanh toán sẽ bị tính phí, và khóa Groq từ tài khoản có gói trả phí cũng vậy.
 
-Để dùng khóa thuộc gói miễn phí với Freeway, hãy mở nhà cung cấp trong **Cấu hình chung** và chọn **Thêm thực thể**. Thêm khóa miễn phí vào thực thể thứ hai đó, rồi chọn thực thể này trong menu thả xuống của nhà cung cấp ở bảng **NARN Freeway**. Thực thể không có khóa riêng cũng có thể kế thừa khóa cơ sở của nhà cung cấp và khóa đó có thể bị tính phí.
+1. Mở nhà cung cấp trong **Cấu hình chung** rồi bấm **Thêm thực thể**.
+2. Thêm khóa gói miễn phí vào thực thể mới.
+3. Trong bảng **NARN Freeway**, chọn thực thể đó ở menu thả xuống của nhà cung cấp.
 
-Nếu không thể dùng thực thể đã chọn, chẳng hạn thực thể bị tắt trong dự án hoặc khóa bị thiếu hay bị từ chối, Freeway có thể dùng thực thể khác của cùng nhà cung cấp và thực thể đó có thể bị tính phí. Bảng hiển thị trạng thái của không gian làm việc, nhưng khi chuyển sang thực thể khác, menu vẫn có thể hiển thị lựa chọn như thường lệ mà không nêu tên thực thể đã dùng. Cài đặt dự án cũng có thể thay đổi thực thể được dùng, vì vậy hãy kiểm tra thực thể đã chọn đang bật trong dự án. Để chắc chắn Freeway không dùng khóa bị tính phí cho nhà cung cấp này, đừng thêm khóa bị tính phí vào cấu hình cơ sở hay bất kỳ thực thể nào của nhà cung cấp.
+Hãy cẩn thận, Freeway có thể chuyển sang thực thể khác của cùng nhà cung cấp, chẳng hạn khi khóa bị thiếu hoặc bị từ chối, và thực thể đó có thể bị tính phí. Nếu bạn không bao giờ muốn trả tiền, đừng thêm khóa bị tính phí nào cho nhà cung cấp đó.
 
 ## Theo dõi kho
 

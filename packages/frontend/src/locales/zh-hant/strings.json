@@ -187,7 +187,8 @@
     "matchAll": "且",
     "matchAny": "或",
     "allColumns": "所有欄",
-    "allRuns": "所有執行"
+    "allRuns": "所有執行",
+    "selectedCount": "已選取 {{count}} 個"
   },
   "table": {
     "selectAllAria": "選取本頁所有列",

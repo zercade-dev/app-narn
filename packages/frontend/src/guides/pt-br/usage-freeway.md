@@ -33,11 +33,13 @@ Um provedor sem chave é simplesmente ignorado. Cada chave a mais amplia o conju
 
 ## Como evitar cobranças
 
-O Freeway usa os planos gratuitos dos provedores, mas a chave usada determina se as solicitações são cobradas. Uma chave do Gemini de um projeto do Google Cloud com faturamento ativado, ou uma chave do Groq de uma conta com plano pago, gera cobrança pelas solicitações do Freeway.
+O Freeway usa os planos gratuitos dos provedores, mas é a sua chave que define se você paga. Uma chave do Gemini de um projeto do Google Cloud com faturamento ativado gera cobranças, assim como uma chave do Groq de uma conta com plano pago.
 
-Para usar uma chave do plano gratuito no Freeway, abra o provedor em **Configuração global** e escolha **Adicionar instância**. Adicione a chave gratuita a essa segunda instância e selecione-a no menu suspenso do provedor no painel **NARN Freeway**. Uma instância sem chave própria também pode herdar a chave base do provedor, que pode gerar cobranças.
+1. Abra o provedor em **Configuração global** e clique em **Adicionar instância**.
+2. Adicione a chave do plano gratuito à nova instância.
+3. No painel **NARN Freeway**, selecione essa instância no menu suspenso do provedor.
 
-Se a instância escolhida não puder ser usada, por exemplo, porque está desativada no projeto ou porque sua chave está ausente ou foi rejeitada, o Freeway pode usar outra instância do mesmo provedor, que pode gerar cobranças. O painel mostra o status do espaço de trabalho, mas, ao usar outra instância, o menu pode continuar exibindo a seleção habitual sem informar qual instância foi usada. As configurações do projeto também podem mudar a instância usada, então confira se a escolhida está ativa no projeto. Para garantir que o Freeway não use uma chave cobrada para esse provedor, não adicione chaves cobradas à configuração base do provedor nem a qualquer uma de suas instâncias.
+Tome cuidado: o Freeway pode mudar para outra instância do mesmo provedor, por exemplo, quando a chave está ausente ou é rejeitada, e essa outra instância pode gerar cobranças. Se você não quer pagar nunca, não adicione nenhuma chave paga a esse provedor.
 
 ## Acompanhando o conjunto
 

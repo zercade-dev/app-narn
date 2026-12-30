@@ -187,7 +187,8 @@
     "matchAll": "ET",
     "matchAny": "OU",
     "allColumns": "Toutes les colonnes",
-    "allRuns": "Toutes les exécutions"
+    "allRuns": "Toutes les exécutions",
+    "selectedCount": "Sélection ({{count}})"
   },
   "table": {
     "selectAllAria": "Sélectionner toutes les lignes de cette page",

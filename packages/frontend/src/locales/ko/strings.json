@@ -187,7 +187,8 @@
     "matchAll": "AND",
     "matchAny": "OR",
     "allColumns": "모든 열",
-    "allRuns": "모든 실행"
+    "allRuns": "모든 실행",
+    "selectedCount": "{{count}}개 선택됨"
   },
   "table": {
     "selectAllAria": "이 페이지의 모든 행 선택",
