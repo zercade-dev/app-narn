@@ -56,7 +56,7 @@ kategori, atau panjang entri? Beralih ke **Lanjutan** dan tambahkan **aturan
 penyaluran** di sana. Pilihan Anda tersimpan otomatis apa pun caranya. Proyek
 tanpa aturan sama sekali mengirim semuanya lewat NARN Freeway, jadi langkah
 ini opsional di awal. Setelah proyek punya aturan, entri yang tidak cocok
-dengan satu pun gagal diterjemahkan dengan galat *“tidak ada rute”*.
+dengan satu pun gagal diterjemahkan dengan galat *“tidak ada aturan penyaluran”*.
 
 ## *(Optional)* Bangun glosarium dari konten Anda sendiri
 

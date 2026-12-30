@@ -254,7 +254,7 @@ purpose and is left identical here too.
   and its pages say the same.
 - **Where the game has a word, the app has the same one.** The game writes *file*, *game*, *editor* and *pengeditan*, so
   these are *file* (not _berkas_), *game* (not _gim_), *editor* (not _penyunting_) and *edit* / *mengedit* / *diedit* /
-  *pengeditan*, with *hasil edit* for the edited text itself (not _sunting_ and its forms).
+  *pengeditan*, with *hasil edit* for the edited text itself (not _sunting_ and its forms, such as _menyunting_).
 - **A free tier is *paket gratis*,** never _tingkat gratis_: *tingkat* is a level, as in “tingkat keparahan”.
 - **Loanword or coinage — decided per term and recorded.** Indonesian tech vocabulary is
   genuinely split. The settled split in this locale: **loans for domain nouns** the

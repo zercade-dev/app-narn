@@ -1,6 +1,6 @@
 {
   "title": "Detail Stage",
-  "placeholder": "Pilih proyek untuk menyunting Detail Stage-nya.",
+  "placeholder": "Pilih proyek untuk mengedit Detail Stage-nya.",
   "sourceHeading": "Sumber",
   "translationsHeading": "Terjemahan",
   "fields": {
@@ -72,7 +72,7 @@
   "chatStop": "Hentikan",
   "chatProposalApply": "Terapkan",
   "chatProposalWhy": "Alasan: {{why}}",
-  "chatProposalApplyNotAllowed": "Hanya pemilik proyek yang bisa menerapkan ini — Anda tidak dapat menyunting bahasa ini.",
+  "chatProposalApplyNotAllowed": "Hanya pemilik proyek yang bisa menerapkan ini — Anda tidak dapat mengedit bahasa ini.",
   "chatQuickCurrent": "Teks saat ini:",
   "chatNoProposalHint": "Balasan itu tidak memuat teks yang bisa diterapkan.",
   "chatNoProposalRetryButton": "Coba ulang sebagai pengeditan langsung",

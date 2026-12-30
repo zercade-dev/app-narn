@@ -11,7 +11,7 @@
   "permissions": {
     "read": "Membaca proyek dan teks (selalu diizinkan)",
     "translate": "Menerjemahkan teks",
-    "context": "Menyunting glosarium dan konteks",
+    "context": "Mengedit glosarium dan konteks",
     "manage": "Membuat proyek dan mengimpor teks",
     "review": "Menyetujui terjemahan"
   },
@@ -170,7 +170,7 @@
     "reason": {
       "gone": "Teks sumbernya sudah tidak ada di proyek.",
       "protected": "Terjemahan di versi web ditulis atau disetujui oleh manusia. Untuk menggantinya, kunci Anda harus punya izin “Menyetujui terjemahan”.",
-      "not-allowed": "Anda tidak bisa menyunting bahasa ini di versi web, atau kunci Anda tidak mengizinkannya.",
+      "not-allowed": "Anda tidak bisa mengedit bahasa ini di versi web, atau kunci Anda tidak mengizinkannya.",
       "invalid": "Versi web tidak bisa menyimpan teks ini."
     },
     "all": {

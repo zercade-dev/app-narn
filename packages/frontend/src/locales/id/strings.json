@@ -144,7 +144,7 @@
     "cellClearAria": "Kosongkan terjemahan untuk {{language}}",
     "cellEditAria": "Edit terjemahan untuk {{language}}",
     "cellEditTooltip": "Edit · Enter · Esc untuk membatalkan",
-    "cellEditReviewedTooltip": "Sudah ditinjau — tekan Enter untuk menyunting",
+    "cellEditReviewedTooltip": "Sudah ditinjau — tekan Enter untuk mengedit",
     "cellTranslatedBadge": "diterjemahkan",
     "cellReviewedBadge": "ditinjau",
     "cellNeedsReviewBadge": "perlu ditinjau"

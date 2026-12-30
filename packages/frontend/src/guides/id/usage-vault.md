@@ -36,7 +36,7 @@ perangkat terdaftar Anda.
 Jika Konfigurasi Global menampilkan tombol **Buka halaman brankas**
 alih-alih permintaan kata sandi, berarti Anda memakai brankas terikat
 perangkat — halaman Brankas menangani penyiapan, pendaftaran perangkat,
-pembukaan kunci, penyuntingan kredensial, dan perubahan kata sandi.
+pembukaan kunci, pengeditan kredensial, dan perubahan kata sandi.
 
 ## Yang perlu diketahui
 
