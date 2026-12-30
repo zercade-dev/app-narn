@@ -9,6 +9,7 @@ import type {
 } from '@zercade-dev/narn-shared';
 import { MAX_PREVIOUS_VERSIONS, carryIgnored, entryCollection } from '@zercade-dev/narn-shared';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
+import { takeTurns } from '../utils/take-turns.js';
 import { EntryNotFoundError, StaleTranslationError } from '../types/errors.js';
 import type { Queryable } from './pg/pool.js';
 import { withTransaction } from './pg/pool.js';
@@ -689,8 +690,7 @@ export class PgStringStore implements StringStore {
             mergedTranslations = { ...data.translations };
             for (const [lang, rec] of Object.entries(partial.translations)) {
               const prev = data.translations[lang];
-              // The bulk-patch schema (routes/strings.ts:55, translationRecordPatchSchema)
-              // makes `text` optional, unlike the single-PUT schema (:45, required). If
+              // The bulk route only patches flags, so its records have no text. If
               // there's no prior record for this language and the patch supplies no
               // non-empty text, don't create a text-less record here — downstream
               // matchers key on status alone (e.g. 'translated'/'reviewed') and would
@@ -843,7 +843,9 @@ export class PgStringStore implements StringStore {
         // (so it's still returned) but never added here.
         const toWrite: string[] = [];
 
+        const nextTurn = takeTurns();
         for (const entry of incoming) {
+          await nextTurn();
           // Defense-in-depth: silently drop ghost entries that slipped past the
           // importer. A ghost entry has no source text, demands translation, and
           // carries no translations — it can never be acted on and would pollute

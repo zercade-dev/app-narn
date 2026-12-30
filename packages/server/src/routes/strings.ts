@@ -20,6 +20,7 @@ import { getMemberStore, getProjectStore, getStringStore } from '../storage/regi
 import type { StringQueryFilters } from '../storage/types.js';
 import { asyncHandler, sendJsonArray } from '../http/index.js';
 import { projectIdParam } from '../middleware/path-params.js';
+import { idSchema } from './shared-schemas.js';
 import { rateLimiter } from '../middleware/rate-limiter.js';
 import { logger } from '../modules/M15-console-logger.js';
 import { singleFileUpload, requireFile } from '../utils/upload.js';
@@ -43,13 +44,17 @@ const upload = singleFileUpload({
 // Bound CSV import frequency so repeated large uploads cannot exhaust memory/CPU.
 const importRateLimiter = rateLimiter({ maxRequests: 30, windowMs: 60_000 });
 
+// Far more than the game takes. Without a limit, one person could fill the
+// server's memory with the texts of one project.
+const MAX_TEXT_LENGTH = 5_000;
+
 // Exported so its shape can be tested directly — kept in parity with
 // TranslationRecord by a schema-parity test, the same way updateEntrySchema is
 // kept in parity with StringEntry.
 export const translationRecordSchema = z.object({
-  text: z.string(),
+  text: z.string().max(MAX_TEXT_LENGTH),
   status: z.enum(['pending', 'translated', 'reviewed', 'flagged']).default('translated'),
-  moduleId: z.string().default('manual'),
+  moduleId: idSchema.default('manual'),
   timestamp: z.number().default(() => Date.now()),
   needsReview: z.boolean().optional(),
   // Id of the run that produced this translation, stamped by the engine on the
@@ -57,7 +62,7 @@ export const translationRecordSchema = z.object({
   // fields below and, like them, never set BY a client — `dropStaleRunAttribution`
   // clears it from any language whose text the request rewrites, so it can only
   // ever ride back in unchanged.
-  runId: z.string().optional(),
+  runId: idSchema.optional(),
   // Freeway serving-bucket quality tier (Addendum H). Accepted here purely so
   // a client round-trip (load an entry, edit, PUT it back) doesn't silently
   // drop a tier the server already stamped — the field is never set BY this
@@ -66,7 +71,7 @@ export const translationRecordSchema = z.object({
   freewayBelowTarget: z.literal(true).optional(),
   // Companion ledger key of the serving Freeway bucket (Addendum H), same
   // round-trip-preservation rationale as freewayTier above.
-  freewayBucketKey: z.string().optional(),
+  freewayBucketKey: idSchema.optional(),
   // Where a needsReview record came from; accepted so a client round-trip
   // keeps the tag, and dropped by the store once the record no longer needs review.
   reviewSource: z.literal('orphan').optional(),
@@ -75,14 +80,15 @@ export const translationRecordSchema = z.object({
 // For PATCH operations we must not apply defaults, otherwise partial flag
 // updates (e.g. needsReview) can overwrite provenance metadata like moduleId.
 const translationRecordPatchSchema = z.object({
-  text: z.string().optional(),
+  // A text belongs to one entry. Here, one request would store it a thousand times.
+  text: z.never().optional(),
   status: z.enum(['pending', 'translated', 'reviewed', 'flagged']).optional(),
-  moduleId: z.string().optional(),
+  moduleId: idSchema.optional(),
   timestamp: z.number().optional(),
   needsReview: z.boolean().optional(),
   freewayTier: z.number().int().min(1).max(4).optional(),
   freewayBelowTarget: z.literal(true).optional(),
-  freewayBucketKey: z.string().optional(),
+  freewayBucketKey: idSchema.optional(),
 });
 
 // Exported so its shape can be tested directly (schema-only, no Express/mocking) —
@@ -532,7 +538,8 @@ stringsRouter.post(
   }),
 );
 
-const parseTagsSchema = z.object({ text: z.string() });
+/** Exported for unit tests (its limit). */
+export const parseTagsSchema = z.object({ text: z.string().max(MAX_TEXT_LENGTH) });
 
 // POST /api/projects/:id/parse-tags — parse inline tags via M14 and return AST
 stringsRouter.post(
