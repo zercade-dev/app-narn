@@ -56,7 +56,11 @@ export interface FreewayResolution {
 }
 
 export type RevalidateResult =
-  | { kind: 'keep' }
+  /**
+   * The bucket stays. `moduleId` is the instance that is right for it now: since
+   * the plan, somebody can have chosen another one or marked its key as billed.
+   */
+  | { kind: 'keep'; moduleId: string }
   | {
       kind: 'reroute';
       bucketKey: string;
@@ -233,6 +237,26 @@ export function badCredentialModule(
 }
 
 /**
+ * The instance Freeway would translate the language with if it weren't switched
+ * off in the project. The fix is that switch then, not another key. `workspace`
+ * are the views with only the workspace's own switches, in the same order.
+ */
+export function offInProjectModule(
+  buckets: readonly BucketView[],
+  workspace: readonly BucketView[],
+  targetLanguage: string,
+): string | undefined {
+  const inProject = new Set(buckets.map((bucket) => bucket.moduleId));
+  const missing = workspace.find(
+    (bucket) =>
+      !inProject.has(bucket.moduleId) &&
+      bucket.disabledReason === undefined &&
+      !bucket.blockedLanguages?.includes(targetLanguage),
+  );
+  return missing?.dispatchModuleId ?? missing?.moduleId;
+}
+
+/**
  * Re-validate one assigned group at dispatch time; re-select when its bucket
  * died. `opts.degradedFloor` re-validates against a relaxed band instead of
  * the group's natural one — set it to a degraded assignment's `toTier` (see
@@ -299,10 +323,14 @@ export function revalidateGroup(
       ? { ...jobGroup, band: current.qualityTier }
       : jobGroup;
   if (current && isEligible(current, currentGroup, now)) {
+    const keep: RevalidateResult = {
+      kind: 'keep',
+      moduleId: current.dispatchModuleId ?? current.moduleId,
+    };
     // A planned Too slow bucket is not kept once a faster one can serve now.
-    if (opts?.priority === undefined || !isTooSlow(current)) return { kind: 'keep' };
+    if (opts?.priority === undefined || !isTooSlow(current)) return keep;
     const faster = selectBucket(jobGroup, candidates, now, { priority: opts.priority });
-    if (!faster || isTooSlow(faster.bucket)) return { kind: 'keep' };
+    if (!faster || isTooSlow(faster.bucket)) return keep;
   }
 
   const atTarget = selectBucket(jobGroup, candidates, now, { priority: opts?.priority });

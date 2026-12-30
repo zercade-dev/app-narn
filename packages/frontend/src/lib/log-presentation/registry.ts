@@ -1,7 +1,7 @@
 import { isFailureCode, type FailureCode } from '@zercade-dev/narn-shared';
 import i18n from '../../i18n/index.js';
 import type { LogAction, LogMeta, LogPresenter } from './types.js';
-import { openTab, openGlobalConfig, switchToRaw, unlockVault } from './actions.js';
+import { openFreeway, openTab, openGlobalConfig, switchToRaw, unlockVault } from './actions.js';
 import { RUN_TYPE_KEY } from '../run-kind.js';
 import { languageName } from '../language-name.js';
 
@@ -50,8 +50,31 @@ const failureVars = (meta: LogMeta) => ({
   module: str(meta.moduleId),
 });
 
-/** The engine's reason when Freeway had no provider switched on (logged with code `no-route`). */
+/** The engine's reason when Freeway had no provider it could use (logged with code `no-route`). */
 export const FREEWAY_NO_PROVIDER = 'freeway-no-buckets';
+/** The one when it had some, but they are switched off in the project (logged as `module-disabled`). */
+export const FREEWAY_OFF_IN_PROJECT = 'freeway-off-in-project';
+
+/**
+ * Freeway's own reasons with a sentence and a link of their own: their failure
+ * code alone would blame a routing rule or send somebody to the global settings.
+ */
+const FREEWAY_FAILURES = new Map<string, { key: string; action: LogAction }>([
+  [
+    FREEWAY_NO_PROVIDER,
+    {
+      key: 'translation.failedNoProvider',
+      action: openFreeway('action.openModuleSettings'),
+    },
+  ],
+  [
+    FREEWAY_OFF_IN_PROJECT,
+    {
+      key: 'translation.failedOffInProject',
+      action: openTab('config', 'action.openModuleSettings'),
+    },
+  ],
+]);
 
 /** One sentence per failure code, so a failed row says why instead of just that it failed. */
 export const FAILURE_KEY_BY_CODE: Record<FailureCode, string> = {
@@ -249,8 +272,8 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
   'translation:retry': { key: 'translation.retry' },
   'translation:failed': {
     key: (m) => {
-      // Freeway found no provider switched on: not a routing rule problem.
-      if (str(m.error, '') === FREEWAY_NO_PROVIDER) return 'translation.failedNoProvider';
+      const freeway = FREEWAY_FAILURES.get(str(m.error, ''));
+      if (freeway) return freeway.key;
       const code = failureCode(m);
       return code ? FAILURE_KEY_BY_CODE[code] : 'translation.failedGeneric';
     },
@@ -259,9 +282,8 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
     // while a timeout to German stays its own row.
     groupKey: (m) => `${failureCode(m) ?? str(m.error, '')} ${str(m.targetLanguage, '')}`,
     action: (m) => {
-      if (str(m.error, '') === FREEWAY_NO_PROVIDER) {
-        return openGlobalConfig('action.openModuleSettings');
-      }
+      const freeway = FREEWAY_FAILURES.get(str(m.error, ''));
+      if (freeway) return freeway.action;
       const code = failureCode(m);
       return code ? failureAction(code) : undefined;
     },
@@ -318,7 +340,7 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
   'translation:freeway-instance-swapped': {
     friendly: 'debug',
     key: 'translation.freewayInstanceSwapped',
-    vars: (m) => ({ fromModule: str(m.fromModuleId), toModule: str(m.toModuleId) }),
+    vars: (m) => ({ fromModule: str(m.from), toModule: str(m.to) }),
   },
   'translation:freeway-deferred': {
     key: 'translation.freewayDeferred',

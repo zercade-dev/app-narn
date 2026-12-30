@@ -3,7 +3,7 @@ import { RunStatusCode, type RunStatus } from '@zercade-dev/narn-shared';
 import { isRunActive, isTranslationRun } from '../lib/run-kind.js';
 import { FREE_KEYS, isAiProviderKey, providerKeyFor } from '../lib/simple-provider.js';
 import type { RunStall } from '../lib/tour/first-run.js';
-import { FREEWAY_NO_PROVIDER } from '../lib/log-presentation/registry.js';
+import { FREEWAY_NO_PROVIDER, FREEWAY_OFF_IN_PROJECT } from '../lib/log-presentation/registry.js';
 import {
   hasUntranslatedEntry,
   quickTestRunId,
@@ -308,7 +308,8 @@ function endedCause(run: RunStatus): 'auth' | 'quota' | 'no-provider' | 'other' 
   if (codes.includes('auth')) return 'auth';
   // Freeway found no provider switched on: not the key's fault (the server's
   // config may have lost it). A custom rule that fits nothing stays 'other'.
-  if (run.errors.some((e) => e.message === FREEWAY_NO_PROVIDER)) return 'no-provider';
+  const noProvider = [FREEWAY_NO_PROVIDER, FREEWAY_OFF_IN_PROJECT];
+  if (run.errors.some((e) => noProvider.includes(e.message))) return 'no-provider';
   if (codes.includes('rate-limit')) return 'quota';
   return 'other';
 }

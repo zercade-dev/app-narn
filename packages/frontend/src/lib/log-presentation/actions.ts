@@ -1,6 +1,6 @@
 import { useUiSettings } from '../../stores/ui-settings-store.js';
-import type { Tab } from '../../stores/view-store.js';
-import { navigateOrOffer } from '../mode-gating.js';
+import { useViewStore, type Tab } from '../../stores/view-store.js';
+import { currentMode, navigateOrOffer } from '../mode-gating.js';
 import { vaultLockedEvent } from '../vault-events.js';
 import type { LogAction } from './types.js';
 
@@ -15,6 +15,18 @@ export function openTab(tab: Tab, labelKey: string): LogAction {
 
 export function openGlobalConfig(labelKey: string): LogAction {
   return { labelKey, run: () => navigateOrOffer({ kind: 'view', view: 'global-config' }) };
+}
+
+/**
+ * Leads to where somebody can give Freeway a provider. Simple mode hides the
+ * global settings with the Freeway panel, but has a card for it in the project.
+ */
+export function openFreeway(labelKey: string): LogAction {
+  return {
+    labelKey,
+    run: () =>
+      useViewStore.getState().openFreeway(currentMode() === 'simple' ? 'config' : 'global-config'),
+  };
 }
 
 export function unlockVault(labelKey: string): LogAction {

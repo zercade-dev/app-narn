@@ -5,7 +5,7 @@
  * provider" sheet uses, so the two cannot drift. Routing built in Advanced
  * that one choice cannot describe is shown read-only and never overwritten.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Check, X } from 'lucide-react';
 import { toast } from '@/lib/toast';
@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useFreewayFocus } from '../../hooks/use-freeway-focus.js';
 import { useFirstRunActive } from '../../hooks/use-guide-facts.js';
 import { useProjectProvider } from '../../hooks/use-project-provider.js';
 import { goToVaultSetup } from '../../lib/auth-redirect.js';
@@ -71,6 +72,8 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   const [ownPicked, setOwnPicked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  useFreewayFocus(titleRef);
 
   const keySaved = (key: string | undefined) => unlocked && key !== undefined && keys.includes(key);
   // A choice made before its key was saved, for this project: shown as chosen
@@ -316,7 +319,15 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   return (
     <Card data-testid="translation-provider-card" data-tour="translation-provider-card">
       <CardHeader>
-        <CardTitle>{t('providerCard.title')}</CardTitle>
+        <CardTitle
+          ref={titleRef}
+          role="heading"
+          aria-level={3}
+          tabIndex={-1}
+          className="scroll-mt-6 outline-none"
+        >
+          {t('providerCard.title')}
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-muted-foreground">{scope}</p>

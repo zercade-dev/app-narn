@@ -21,6 +21,7 @@ import { ChevronDown, RotateCcw } from 'lucide-react';
 import type { ModuleInstance } from '@zercade-dev/narn-shared';
 import { apiRequest, ApiError } from '../../hooks/use-api.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
+import { useFreewayFocus } from '../../hooks/use-freeway-focus.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { relativeTime } from '@/lib/utils';
@@ -412,11 +413,19 @@ export function FreewayPanel({
   refreshTrigger?: number;
   instanceableProviders?: readonly string[];
   onAddInstance?: (providerId: string, trigger: HTMLButtonElement) => void;
-  toggleRef?: React.Ref<HTMLButtonElement>;
+  toggleRef?: React.RefObject<HTMLButtonElement | null>;
 }> = {}): React.JSX.Element {
   const { t } = useTranslation('config');
   const [open, setOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
+  const ownToggleRef = useRef<HTMLButtonElement>(null);
+  const headingRef = toggleRef ?? ownToggleRef;
+  const requested = useFreewayFocus(headingRef);
+  // Whoever was sent here wants to see what is inside.
+  if (requested && !open) {
+    setOpen(true);
+    setHasOpened(true);
+  }
   const vaultUnlocked = useVaultStore((s) => s.unlocked);
   const credentialVersion = useVaultStore((s) => s.credentialVersion);
   const openGuide = useViewStore((s) => s.openGuide);
@@ -654,8 +663,8 @@ export function FreewayPanel({
       <Card data-testid="freeway-panel">
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
           <CollapsibleTrigger
-            ref={toggleRef}
-            className="group flex min-w-0 flex-1 cursor-pointer items-start gap-2 text-left"
+            ref={headingRef}
+            className="group flex min-w-0 flex-1 scroll-mt-6 cursor-pointer items-start gap-2 text-left"
             data-testid="freeway-toggle"
             aria-label={t('freeway.toggleAria')}
           >

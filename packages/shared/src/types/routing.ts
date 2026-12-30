@@ -88,6 +88,7 @@ export type ControlledFailureReason =
   | 'module-disabled'
   | 'module-not-found'
   | 'freeway-no-buckets'
+  | 'freeway-off-in-project'
   | 'freeway-bad-credentials';
 
 /**
@@ -102,6 +103,7 @@ export const CONTROLLED_FAILURE_HINTS: Record<ControlledFailureReason, string> =
   'module-not-found': 'Module is not installed/registered.',
   'freeway-no-buckets':
     'Add a free-plan API key in Freeway settings, or pin a rule to a specific provider.',
+  'freeway-off-in-project': "Switch the provider on again in the project's Config tab.",
   'freeway-bad-credentials':
     'The provider rejected the saved API key. Update the key in your vault, then try again.',
 };
