@@ -137,7 +137,7 @@ const DAY_PROSE_RE = /\bper[-_\s]?day\b|\bdaily\b/i;
  * "retry in Ns"), but a stated `limit: N` matching the bucket's rpm
  * reclassifies it as minute-scale first.
  */
-const GENERIC_QUOTA_RE = /exceeded\s+your[\s\w]*\s+quota|check your plan and billing/i;
+const GENERIC_QUOTA_RE = /exceeded\s+your[\s\w]{0,60}\squota|check your plan and billing/i;
 
 /** The violated limit's stated value ("limit: 5"), when the provider names it. */
 const STATED_LIMIT_RE = /\blimit:?\s*(\d+)\b/i;

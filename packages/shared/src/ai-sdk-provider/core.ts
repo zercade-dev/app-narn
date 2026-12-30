@@ -195,10 +195,11 @@ export function parseRetryAfterMs(value: string | undefined): number | undefined
  * "rate limit" wording at all — those free-tier 429s went unclassified and
  * skipped every Retry-After cool-down until this vocabulary covered them.
  * Mirrored by the engine's `isRateLimitError` in M9/errors.ts (single source
- * of truth, imported there).
+ * of truth, imported there). The words between "your" and "quota" have a limit,
+ * or a long text without "quota" would keep the server busy for seconds.
  */
 export const RATE_LIMIT_MESSAGE_RE =
-  /\b429\b|rate.?limit|too.?many.?requests|resource[\s_-]?exhausted|quota\s+exceeded|exceeded\s+your[\s\w]*\s+quota/i;
+  /\b429\b|rate.?limit|too.?many.?requests|resource[\s_-]?exhausted|quota\s+exceeded|exceeded\s+your[\s\w]{0,60}\squota/i;
 
 /**
  * The AI SDK's internal retry loop (generateText maxRetries) wraps the final
