@@ -60,9 +60,11 @@ export function contextColumns(project: Project): Columns {
 export const isByPerson = (record: TranslationRecord | undefined): boolean =>
   !!record?.text && (record.status === 'reviewed' || record.moduleId === 'manual');
 
-/** Whether a text came in through a file of a person. Nobody knows if a person wrote it. */
+/** Whether a text came in through a file. Nobody knows if a person wrote it. */
 export const isImported = (record: TranslationRecord | undefined): boolean =>
-  !!record?.text && record.status !== 'reviewed' && record.moduleId === 'csv-import';
+  !!record?.text &&
+  record.status !== 'reviewed' &&
+  (record.moduleId === 'csv-import' || record.fromFile === true);
 
 /** Languages in which the text of a string isn't just the work of a model. */
 export function originColumns(languages: readonly string[]): Columns {

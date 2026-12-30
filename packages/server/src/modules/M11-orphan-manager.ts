@@ -132,8 +132,9 @@ function carriedRecord(record: TranslationRecord): TranslationRecord {
 /**
  * The record a `text` decision writes on its base record. A text the person
  * edited is saved the way an editor save does it: manual and translated,
- * with the review flag kept and without the Freeway serving details, which
- * describe the AI text it replaced. Any other text keeps the base's status,
+ * with the review flag kept and without what describes the text it replaced:
+ * the Freeway serving details and the mark of an import, which would let the
+ * next one replace it. Any other text keeps the base's status,
  * review flag and module tag, so a manual translation stays manual and an AI
  * one stays AI. A text equal to the base's was not really edited and keeps
  * the base record, timestamp included.
@@ -154,6 +155,7 @@ function acceptedText(
     moduleId: 'manual',
     timestamp: now,
   };
+  delete record.fromFile;
   delete record.freewayTier;
   delete record.freewayBelowTarget;
   delete record.freewayBucketKey;
@@ -186,6 +188,7 @@ function draftRecord(
   };
   if (needsReview) record.reviewSource = 'orphan';
   else delete record.reviewSource;
+  delete record.fromFile;
   delete record.freewayTier;
   delete record.freewayBelowTarget;
   delete record.freewayBucketKey;
