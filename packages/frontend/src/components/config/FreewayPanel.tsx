@@ -59,10 +59,8 @@ const DISABLED_OVERRIDE_VALUE = 'disabled';
  * distinguishable from "the GET hasn't succeeded yet" — collapsing them would
  * let a silent load failure masquerade as an empty map, and the first edit made
  * against that empty map would overwrite every other provider's real override.
- * While they are 'reloading', what was read before still counts, but nothing may
- * be written.
  */
-type OverridesLoadState = 'loading' | 'loaded' | 'reloading' | 'failed';
+type OverridesLoadState = 'loading' | 'loaded' | 'failed';
 
 type FreewayBucketState = 'ready' | 'cooling' | 'exhausted' | 'disabled' | 'uncredentialed';
 
@@ -430,13 +428,16 @@ export function FreewayPanel({
   // the previous one's completion (not just its optimistic local-state update), so two
   // rapid provider changes can never have their network requests land out of order —
   // a reordered arrival would let an earlier, smaller payload overwrite a later one.
-  const writeChainRef = useRef<Promise<void>>(Promise.resolve());
+  // Every read is chained as well, and nothing can be changed until the last one is
+  // done: its answer would take the change back on the screen, and the next write
+  // would then delete it on the server.
+  const settingsChainRef = useRef<Promise<void>>(Promise.resolve());
+  const [pendingReads, setPendingReads] = useState(0);
+  const [pendingWrites, setPendingWrites] = useState(0);
+  const canChange = overridesState === 'loaded' && pendingReads === 0;
 
   /** Says whether they could be read. */
   const loadOverrides = useCallback((): Promise<boolean> => {
-    setOverridesState((state) =>
-      state === 'loaded' || state === 'reloading' ? 'reloading' : 'loading',
-    );
     return apiRequest<{
       freewayInstanceOverrides?: Record<string, string>;
       freewayDisabledProviders?: string[];
@@ -458,39 +459,52 @@ export function FreewayPanel({
       });
   }, [t]);
 
-  const reloadSettingsAfterWrites = (thenStatus: boolean) => {
-    // It must follow any changes that are queued already, and no other may come in
-    // between: the read would take that one back on the screen.
-    setOverridesState((state) => (state === 'loaded' ? 'reloading' : state));
-    writeChainRef.current = writeChainRef.current.then(loadOverrides).then((isRead) => {
-      if (isRead && thenStatus) reload();
-    });
+  const queueRead = useCallback(
+    ({ thenStatus = false } = {}) => {
+      setPendingReads((n) => n + 1);
+      settingsChainRef.current = settingsChainRef.current.then(loadOverrides).then((isRead) => {
+        if (isRead && thenStatus) reload();
+        setPendingReads((n) => n - 1);
+      });
+    },
+    [loadOverrides, reload],
+  );
+
+  const queueWrite = (
+    body: Record<string, unknown>,
+    { onSaved, onFailed }: { onSaved?: () => void; onFailed: (err: unknown) => void },
+  ) => {
+    setPendingWrites((n) => n + 1);
+    settingsChainRef.current = settingsChainRef.current
+      .then(() =>
+        apiRequest('/global-config/settings', { method: 'PUT', body: JSON.stringify(body) }),
+      )
+      .then(onSaved)
+      .catch(onFailed)
+      .finally(() => setPendingWrites((n) => n - 1));
   };
 
   // Both, because a row only says something while they agree on the choice, and
   // that may have been made in another window.
   const handleRefresh = () => {
     reload();
-    reloadSettingsAfterWrites(false);
+    queueRead();
   };
 
   useEffect(() => {
-    // `loadOverrides`'s own reset (setOverridesState('loading')) is independent of the
-    // fetch result — only its .then/.catch reflect what the fetch actually returned —
-    // so this can't cause the cascading render react-hooks/set-state-in-effect guards
-    // against; same reasoning useAsyncData documents for its own unconditional
-    // setLoading(true).
+    // Counting the read doesn't depend on its answer, so this can't cause the
+    // cascading render that the rule guards against.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (hasOpened) void loadOverrides();
-  }, [hasOpened, loadOverrides]);
+    if (hasOpened) queueRead();
+  }, [hasOpened, queueRead]);
 
   // Persists a per-provider routing choice: a specific instance, "Automatic"
   // (clears the override), or "Disabled" (excludes the provider from
   // Freeway's automatic pool entirely). Read-modify-write of the whole
   // override map / disabled set so an unrelated provider's setting is never
-  // disturbed by this one's change. Guarded by `overridesState === 'loaded'`
-  // (selectors are also disabled in that case) so a write is never built from
-  // state that either hasn't arrived yet or is known to have failed to load.
+  // disturbed by this one's change. Guarded by `canChange` (the selectors are
+  // disabled without it) so a write is never built from state that hasn't arrived
+  // yet, is being read again, or is known to have failed to load.
   // A failed PUT means local state may have diverged from the server's, so it
   // re-fetches the authoritative settings rather than leaving the panel
   // willing to write a now-stale value on the next edit.
@@ -504,7 +518,7 @@ export function FreewayPanel({
     { providerKey, moduleId: baseModuleId }: FreewayStatusProvider,
     value: string | null,
   ) => {
-    if (overridesState !== 'loaded') return;
+    if (!canChange) return;
     const wasDisabled = disabledProviders.has(baseModuleId);
     const body: {
       freewayInstanceOverrides?: Record<string, string>;
@@ -532,15 +546,9 @@ export function FreewayPanel({
       }
     }
 
-    writeChainRef.current = writeChainRef.current
-      .then(() =>
-        apiRequest('/global-config/settings', {
-          method: 'PUT',
-          body: JSON.stringify(body),
-        }),
-      )
-      .then(() => reload())
-      .catch((err) => {
+    queueWrite(body, {
+      onSaved: reload,
+      onFailed: (err) => {
         toast.error(
           t('freeway.instanceOverrideSaveFailed', {
             provider: freewayProviderName(providerKey),
@@ -549,58 +557,68 @@ export function FreewayPanel({
         );
         // The server may have saved it all the same. If it is out of reach, what the
         // row said before the choice is the best there is.
-        reloadSettingsAfterWrites(true);
-      });
+        queueRead({ thenStatus: true });
+      },
+    });
   };
 
   const handleAlwaysContinueChange = (checked: boolean) => {
-    if (overridesState !== 'loaded') return;
+    if (!canChange) return;
     setAlwaysContinue(checked);
-    writeChainRef.current = writeChainRef.current
-      .then(() =>
-        apiRequest('/global-config/settings', {
-          method: 'PUT',
-          body: JSON.stringify({ freewayAlwaysContinueBelowTarget: checked }),
-        }),
-      )
-      .then(() => undefined)
-      .catch((err) => {
-        toast.error(t('freeway.alwaysContinueSaveFailed', { message: (err as Error).message }));
-        reloadSettingsAfterWrites(false);
-      });
+    queueWrite(
+      { freewayAlwaysContinueBelowTarget: checked },
+      {
+        onFailed: (err) => {
+          toast.error(t('freeway.alwaysContinueSaveFailed', { message: (err as Error).message }));
+          queueRead();
+        },
+      },
+    );
   };
 
   // Sent alone, like the other single-field writes. The score columns depend on
   // the priority, so a successful save refreshes the status table.
   const handlePriorityChange = (next: FreewayPriority) => {
-    if (overridesState !== 'loaded' || next === priority) return;
+    if (!canChange || next === priority) return;
     setPriority(next);
-    writeChainRef.current = writeChainRef.current
-      .then(() =>
-        apiRequest('/global-config/settings', {
-          method: 'PUT',
-          body: JSON.stringify({ freewayPriority: next }),
-        }),
-      )
-      .then(() => {
-        void reload();
-      })
-      .catch((err) => {
-        toast.error(t('freeway.alwaysContinueSaveFailed', { message: (err as Error).message }));
-        reloadSettingsAfterWrites(false);
-      });
+    queueWrite(
+      { freewayPriority: next },
+      {
+        onSaved: reload,
+        onFailed: (err) => {
+          toast.error(t('freeway.alwaysContinueSaveFailed', { message: (err as Error).message }));
+          queueRead();
+        },
+      },
+    );
   };
 
-  const settingsKnown = overridesState === 'loaded' || overridesState === 'reloading';
   /** What the status says was chosen for this provider. */
   const choiceInStatus = ({ disabled, chosenId }: FreewayStatusProvider): string =>
     disabled ? DISABLED_OVERRIDE_VALUE : (chosenId ?? AUTOMATIC_OVERRIDE_VALUE);
   /** What the dropdown shows, at once after a change and also if Freeway can't use it. */
   const choiceOf = (provider: FreewayStatusProvider): string => {
-    if (!settingsKnown) return choiceInStatus(provider);
+    if (overridesState !== 'loaded') return choiceInStatus(provider);
     if (disabledProviders.has(provider.moduleId)) return DISABLED_OVERRIDE_VALUE;
     return overrides[provider.moduleId] ?? AUTOMATIC_OVERRIDE_VALUE;
   };
+  const isAboutAnotherChoice = (provider: FreewayStatusProvider): boolean =>
+    choiceOf(provider) !== choiceInStatus(provider);
+
+  // A choice made in another window shows in the status first. Once for each status:
+  // if the two still disagree afterwards, asking again would never end.
+  const missesChoice =
+    !loading &&
+    pendingReads === 0 &&
+    pendingWrites === 0 &&
+    status !== staleStatus &&
+    status.providers.some(isAboutAnotherChoice);
+  const comparedStatusRef = useRef<FreewayStatusResponse | null>(null);
+  useEffect(() => {
+    if (!missesChoice || comparedStatusRef.current === status) return;
+    comparedStatusRef.current = status;
+    queueRead();
+  }, [missesChoice, status, queueRead]);
 
   const instanceSelect = (provider: FreewayStatusProvider) => {
     const providerInstances = instances.filter(
@@ -622,7 +640,7 @@ export function FreewayPanel({
           // base-ui also calls this for the option that is chosen already.
           if (value !== selectedValue) handleProviderRoutingChange(provider, value);
         }}
-        disabled={overridesState !== 'loaded'}
+        disabled={!canChange}
       >
         <SelectTrigger
           size="sm"
@@ -698,7 +716,7 @@ export function FreewayPanel({
                 <Checkbox
                   data-testid="freeway-always-continue"
                   checked={alwaysContinue}
-                  disabled={overridesState !== 'loaded'}
+                  disabled={!canChange}
                   onCheckedChange={(checked) => handleAlwaysContinueChange(checked === true)}
                 />
                 {t('freeway.alwaysContinue')}
@@ -713,7 +731,7 @@ export function FreewayPanel({
                 <Select
                   value={priority}
                   onValueChange={(value) => handlePriorityChange(value as FreewayPriority)}
-                  disabled={overridesState !== 'loaded'}
+                  disabled={!canChange}
                 >
                   <SelectTrigger
                     size="sm"
@@ -773,10 +791,7 @@ export function FreewayPanel({
                         <FreewayKeyLine
                           key={provider.providerKey}
                           provider={provider}
-                          outdated={
-                            status === staleStatus ||
-                            choiceOf(provider) !== choiceInStatus(provider)
-                          }
+                          outdated={status === staleStatus || isAboutAnotherChoice(provider)}
                           instanceName={
                             instances.find(
                               ({ instanceId }) => instanceId === provider.pickedModuleId,
