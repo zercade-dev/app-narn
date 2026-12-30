@@ -8,17 +8,20 @@ import express, { type Application, type Request, type Response, type NextFuncti
 const CSP_META_RE = /<meta[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>\s*/i;
 // Every script tag (and the inline pre-paint script) carries nonce="<build>".
 const NONCE_ATTR_RE = /nonce="[^"]*"/g;
+// Under /.well-known/, programs look for files, such as an agent that wants to
+// know whether it has to sign in. A page there would look like an answer.
+const NOT_A_PAGE_RE = /^\/(api|\.well-known)(\/|$)/;
 
 /**
  * Serve the built SPA same-origin with the API.
  *
  * - Hashed assets (/assets/*) are served statically.
- * - Any non-/api GET returns index.html (client-side routing) with the meta
+ * - Any other GET returns index.html (client-side routing) with the meta
  *   CSP stripped and every nonce rewritten to this request's nonce
  *   (res.locals.nonce, set by setupSecurityHeaders) so it matches the CSP
  *   response header — scripts run; nonce is consistent.
- * - /api/* and non-GET requests fall through (next()) to the JSON 404 in
- *   index.ts, so unknown API routes stay JSON, not HTML.
+ * - /api/*, /.well-known/* and non-GET requests fall through (next()) to the
+ *   JSON 404 in index.ts, so unknown API routes stay JSON, not HTML.
  *
  * Call AFTER all /api routers and BEFORE the 404 handler.
  */
@@ -38,7 +41,7 @@ export function mountSpa(app: Application, frontendDist: string): boolean {
   const indexTemplate = readFileSync(indexPath, 'utf8').replace(CSP_META_RE, '');
 
   app.use((req: Request, res: Response, next: NextFunction) => {
-    if (req.method !== 'GET' || req.path === '/api' || req.path.startsWith('/api/')) {
+    if (req.method !== 'GET' || NOT_A_PAGE_RE.test(req.path)) {
       next();
       return;
     }

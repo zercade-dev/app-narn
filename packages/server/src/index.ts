@@ -22,7 +22,7 @@ import { reportsRouter } from './routes/reports.js';
 import { manualEditsRouter } from './routes/manual-edits.js';
 import { backupRouter } from './routes/backup.js';
 import { vaultRouter } from './routes/vault.js';
-import { getVaultStore } from './identity/registry.js';
+import { getVaultStore, isCloudMode } from './identity/registry.js';
 import { installTestTenantProviderIfEnabled } from './identity/test-tenant-identity-provider.js';
 import { healthRouter } from './routes/health.js';
 import { systemRouter } from './routes/system.js';
@@ -31,6 +31,7 @@ import { freewayRouter } from './routes/freeway.js';
 import { lqaRouter } from './routes/lqa.js';
 import { tmRouter } from './routes/tm.js';
 import { notificationsRouter } from './routes/notifications.js';
+import { mountMcp } from './mcp/endpoint.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { identityMiddleware } from './middleware/session.js';
 import { requireUnlockedVault } from './middleware/require-vault.js';
@@ -92,6 +93,11 @@ app.use(
     allowedHeaders: ['Content-Type', 'Authorization'],
   }),
 );
+
+// Agents work on the computer they run on. Their endpoint asks for no key, like
+// the rest of a local NARN, so the web version must not have it. They send no
+// Origin, so it comes before the CSRF guard.
+if (!isCloudMode()) mountMcp(app);
 
 // Session + CSRF run before body parsing: csrfGuard only reads headers/method
 // and identityMiddleware resolves identity (the local provider only reads the cookie header), so a cross-origin request
