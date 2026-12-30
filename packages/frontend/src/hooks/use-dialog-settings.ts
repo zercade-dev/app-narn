@@ -37,18 +37,25 @@ export function mergeDialogSettings<T extends Record<string, unknown>>(
   return out as T;
 }
 
+const storageKey = (dialogKey: string): string => `dialog-settings:${dialogKey}`;
+
+/** A dialog's last-used values, for code that does what the dialog does without opening it. */
+export function readDialogSettings<T extends Record<string, unknown>>(
+  dialogKey: string,
+  defaults: T,
+): T {
+  return mergeDialogSettings(defaults, readJson<unknown>(storageKey(dialogKey), null));
+}
+
 export function useDialogSettings<T extends Record<string, unknown>>(
   dialogKey: string,
   defaults: T,
 ): { read: () => T; save: (used: T) => void } {
-  const key = `dialog-settings:${dialogKey}`;
+  const key = storageKey(dialogKey);
   // Defaults are module constants at every call site; a ref keeps `read`
   // referentially stable without demanding a memoized argument.
   const defaultsRef = useRef(defaults);
-  const read = useCallback(
-    () => mergeDialogSettings(defaultsRef.current, readJson<unknown>(key, null)),
-    [key],
-  );
+  const read = useCallback(() => readDialogSettings(dialogKey, defaultsRef.current), [dialogKey]);
   const save = useCallback(
     (used: T) => {
       writeJson(key, used);

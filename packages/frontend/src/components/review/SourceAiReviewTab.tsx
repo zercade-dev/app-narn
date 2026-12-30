@@ -38,6 +38,7 @@ import { AdvancedToggle } from '@/components/common/AdvancedToggle';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { hasNonDefaultValues } from '@/lib/advanced-modified';
+import { chosenReviewLanguage } from '@/lib/ai-review-language';
 import { isOfferableModule, basesWithInstances, isEnabledModule } from '@/lib/module-options';
 import { ApiError } from '../../hooks/use-api.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
@@ -206,13 +207,10 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
   );
   const [batchSizeText, setBatchSizeText] = useState(settingsAtMount.batchSizeText);
   // Language the AI writes its finding text in. `null` = the user hasn't chosen:
-  // then it is the language of the app. A remembered English without the flag is
-  // no choice either, because every start stores the default.
+  // then it is the language of the app.
   const uiLanguage = useUiSettings((s) => s.language);
-  const [userReplyLanguage, setUserReplyLanguage] = useState<string | null>(
-    settingsAtMount.replyLanguageChosen || settingsAtMount.replyLanguage !== DEFAULT_REPLY_LANGUAGE
-      ? settingsAtMount.replyLanguage
-      : null,
+  const [userReplyLanguage, setUserReplyLanguage] = useState<string | null>(() =>
+    chosenReviewLanguage(settingsAtMount.replyLanguage, settingsAtMount.replyLanguageChosen),
   );
   const replyLanguage = userReplyLanguage ?? uiLanguage;
   // Per-run related-entry grouping override; 'default' = project/workspace.

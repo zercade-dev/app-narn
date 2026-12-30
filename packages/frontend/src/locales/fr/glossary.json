@@ -76,7 +76,7 @@
   "generateFailed": "La génération des glossaires a échoué.",
   "generateCancelled": "La génération des glossaires a été annulée.",
   "generateTryAgain": "Réessayer",
-  "generateDiscard": "Abandonner le résultat",
+  "generateDiscard": "Écarter le résultat",
   "translateTermsTitle": "Générer les traductions des termes",
   "translateTermsDescription": "Traduisez les termes de ce glossaire qui n'ont pas de traduction dans vos langues actives.",
   "translateTermsRunning": "Traduction…",

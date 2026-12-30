@@ -1366,8 +1366,9 @@ point of failure.
   rather than by harmony is immediately wrong to a reader.
 - **"Judge"** takes the evaluative sense ("değerlendirme"), never "yargıç"/"hâkim", the
   courtroom reading.
-- **"Stage" is a game level**, not a phase: "aşama" and "evre" are exactly the process
-  readings `terminology.md` warns about.
+- **"Stage" is a game level**, and "aşama" is the game's own word for it. Not "bölüm", which
+  this app needs for a *section*, and not "evre", which is only a phase. A step of a run or of
+  a tour is "adım".
 - **AI is "yapay zekâ"**, with the circumflex, everywhere — `config` ships it four times.
   Do not alternate with "yapay zeka" or the abbreviation "YZ".
 - **"Confirm" may not be "Onayla".** *Approve* is the lexicon term and takes "onayla", so a

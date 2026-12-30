@@ -23,6 +23,12 @@ import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
 import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
 import { isOfferableModule, basesWithInstances, isEnabledModule } from '@/lib/module-options';
 import { hasNonDefaultValues } from '../../lib/advanced-modified.js';
+import {
+  AI_REVIEW_DIALOG_KEY,
+  DEFAULT_REVIEW_LANGUAGE,
+  REVIEW_LANGUAGE_SETTINGS,
+  chosenReviewLanguage,
+} from '../../lib/ai-review-language.js';
 import { cn } from '@/lib/utils';
 import type { ModuleSelectOption } from '../ui/module-select';
 import {
@@ -81,9 +87,7 @@ const AI_REVIEW_SETTINGS_DEFAULTS = {
   model: '',
   reasoningEffort: '',
   verbose: false,
-  responseLanguage: 'en',
-  // False while `responseLanguage` is only the default that a start wrote down.
-  responseLanguageChosen: false,
+  ...REVIEW_LANGUAGE_SETTINGS,
   grouping: 'default' as string,
   ignoreLimit: false,
   customBatchSize: 20,
@@ -165,7 +169,7 @@ export function AiReviewDialog({
   // reused from the routing picker rather than duplicating the string here).
   const { t: tConfig } = useTranslation('config');
   const { read: readSettings, save: saveSettings } = useDialogSettings(
-    'ai-review',
+    AI_REVIEW_DIALOG_KEY,
     AI_REVIEW_SETTINGS_DEFAULTS,
   );
   const judgeConfig = useProjectStore((s) => s.getActiveProject()?.judgeConfig);
@@ -313,11 +317,9 @@ export function AiReviewDialog({
       setAdvanced(stored.advanced);
       setUserAdvanced(stored.advanced);
       setVerbose(stored.verbose);
-      // English without the flag is no choice: every start stores the default.
-      const isChosen =
-        stored.responseLanguageChosen ||
-        stored.responseLanguage !== AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage;
-      setUserResponseLanguage((isChosen && stored.responseLanguage) || null);
+      setUserResponseLanguage(
+        chosenReviewLanguage(stored.responseLanguage, stored.responseLanguageChosen),
+      );
       setGrouping(asGroupingChoice(stored.grouping));
       setIgnoreLimit(stored.ignoreLimit);
       setCustomBatchSize(stored.customBatchSize);
@@ -416,7 +418,7 @@ export function AiReviewDialog({
       model,
       reasoningEffort,
       verbose,
-      responseLanguage: userResponseLanguage ?? AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage,
+      responseLanguage: userResponseLanguage ?? DEFAULT_REVIEW_LANGUAGE,
       responseLanguageChosen: userResponseLanguage !== null,
       grouping,
       ignoreLimit,
@@ -430,7 +432,9 @@ export function AiReviewDialog({
       ...(verbose ? { verbose: true } : {}),
       // English is the default; only send a non-default code so back-compat
       // (omitted = English) holds end-to-end.
-      ...(responseLanguage && responseLanguage !== 'en' ? { responseLanguage } : {}),
+      ...(responseLanguage && responseLanguage !== DEFAULT_REVIEW_LANGUAGE
+        ? { responseLanguage }
+        : {}),
       // Every language still checked ⇒ no restriction, matches today's
       // implicit "review everything" behavior; omit the field entirely.
       ...(uncheckedLanguages.size > 0 && !checkedText ? { languages: checkedLanguages } : {}),

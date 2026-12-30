@@ -87,7 +87,7 @@
       "quickWhat": "3 Einträge, die noch übersetzt werden müssen, sind ausgewählt. Zum Ausprobieren nur diese übersetzen oder gleich alles.",
       "fewWhat": "Deine Einträge sind ausgewählt. Jetzt übersetzen.",
       "startWhat": "Die Übersetzung starten.",
-      "nothingWhat": "Deine Datei enthält schon alle Übersetzungen. Um eine live zu sehen, übersetze 3 Einträge neu: Ihre Übersetzungen kannst du danach zurückholen.",
+      "nothingWhat": "Deine Datei enthält schon alle Übersetzungen. Um eine live zu sehen, übersetze 3 Einträge neu: Die bisherigen Übersetzungen kannst du danach zurückholen.",
       "nothingWhy": "Oder klicke auf „Weiter“, um zu exportieren. Um eine Sprache hinzuzufügen, hake sie im Tab „Daten“ an und speichere.",
       "progressWhat": "Die Übersetzung läuft. Diese Zeile zeigt den Fortschritt.",
       "progressWhy": "Die Tour geht weiter, sobald die Übersetzung abgeschlossen ist."
@@ -349,7 +349,7 @@
       "why": "Regel #1 übernimmt jetzt nur diese Sprachen. Alle anderen Sprachen gehen weiter an die Regeln darunter."
     },
     "module": {
-      "title": "Ihren Anbieter wählen",
+      "title": "Den Anbieter der Regel wählen",
       "what": "Wähle unter „Modul“ den Anbieter für diese Sprachen. Um ein anderes Modell desselben Anbieters zu nutzen, öffne weiter unten „Agent-Einstellungen“.",
       "why": "Deine Änderungen werden automatisch gespeichert."
     },
