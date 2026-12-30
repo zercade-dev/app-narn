@@ -186,9 +186,8 @@ app.use('/api/collab-routing', collabRoutingRouter);
 app.use('/api/modules', modulesRouter);
 app.use('/api/global-config', globalConfigRouter);
 // Ungated: GET /status is read-only, and the router's one mutating route
-// (clearing a bad-credential mark) only touches the Freeway quota ledger's
-// mark row — it never reads or writes a credential itself — so nothing here
-// needs the vault unlocked.
+// (clearing the bad-credential mark of a key) only touches mark rows of the
+// Freeway quota ledger. Both also work while the vault is locked.
 app.use('/api/freeway', freewayRouter);
 app.use('/api/lqa', lqaRouter);
 app.use('/api/tm', tmRouter);
@@ -404,3 +403,6 @@ export { drainProjectRuns, type DrainLogger } from './modules/run-drain.js';
 // the cloud side — a static import of this barrel from a cloud route module
 // runs `applyRegisteredRoutes(app)` too early; see account-routes.ts.
 export { nudgeQuotaResumes } from './modules/quota-resume-nudge.js';
+// The same goes for this one, for a handler that saves keys: a replaced key is
+// no longer the one the provider rejected.
+export { clearFreewayCredentialMarks } from './modules/M32/bucket-source.js';

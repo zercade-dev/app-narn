@@ -12,10 +12,12 @@ import {
   deriveInstanceCredentialKey,
   freeTierModel,
   freeTierProvider,
+  freewayMayUse,
   getFreeTierSnapshot,
   hasSharedPool,
   nextReset,
   parseModuleInstanceId,
+  toErrorMessage,
   windowStart,
 } from '@zercade-dev/narn-shared';
 import type {
@@ -27,11 +29,18 @@ import type {
 } from '../../storage/types.js';
 import { getFreewayLedgerStore, getGlobalConfigStore } from '../../storage/registry.js';
 import { isCloudMode } from '../../identity/registry.js';
-import { moduleRegistry } from '../M6-module-registry.js';
+import { findModuleKey, moduleRegistry, type ModuleMetadata } from '../M6-module-registry.js';
+import { logger } from '../M15-console-logger.js';
 import { COPILOT_MODULE_ID } from '../../utils/copilot-config.js';
 import { KeyedAsyncLock } from '../../utils/keyed-lock.js';
 import type { RateGovernor } from '../M9/rate-governor.js';
-import { FREEWAY_BAD_CREDENTIALS_REASON, type BucketView } from './types.js';
+import {
+  FREEWAY_BAD_CREDENTIALS_REASON,
+  type BucketView,
+  type FreewayLeftOutReason,
+  type FreewayModuleStatus,
+  type FreewayPick,
+} from './types.js';
 import { decayStats, recordGatePass, recordJudgeScore, recordSpeed } from './stats.js';
 
 const FLAP_WINDOW_MS = 5 * 60_000;
@@ -96,6 +105,9 @@ export function freewayBucketModelId(bucketKey: string): string | undefined {
   return sep === -1 ? undefined : bucketKey.slice(sep + 2) || undefined;
 }
 
+/** The module settings that held a key before there was a vault. */
+const KEY_SETTINGS: readonly string[] = ['apiKey', 'githubToken'];
+
 /**
  * Module-config values Freeway imposes on the instance serving a bucket, over
  * and above the model id — dispatch-time facts about the model, not user
@@ -122,24 +134,22 @@ export function freewayModuleOverrides(moduleId: string, modelId: string): Recor
     // it) must run without it however the workspace has the module configured.
     overrides.useStructuredOutput = model.useStructuredOutput;
   }
+  // A module takes a key in its own settings over the one in the vault. Very old
+  // projects can still hold one, and whether that one is billed is not known.
+  for (const name of KEY_SETTINGS) overrides[name] = undefined;
   return overrides;
 }
 
 export interface BucketSourceDeps {
   ledger?: FreewayLedgerStore;
-  /** Test seam: candidate module metadata; default derives from the registry. */
-  moduleStatus?: (moduleId: string) => { credentialed: boolean; enabled: boolean } | undefined;
+  /** What is known about a module's key and switch; default derives from the registry. */
+  moduleStatus?: (moduleId: string) => FreewayModuleStatus | undefined;
   /** Test seam: instance ids of a base module; default reads the registry. */
   instanceIdsFor?: (baseModuleId: string) => string[];
   /**
-   * Test seam: base module id -> instance id, consulted ahead of
-   * {@link freewayCandidateIds}' automatic order. Default reads
-   * `WorkspaceSettings.freewayInstanceOverrides` from the global config
-   * store. A stale entry (renamed/deleted/disabled/uncredentialed instance)
-   * is never dispatched to — {@link freewayCandidateIds} only moves it to the
-   * front of the list when it still names a live instance, and the
-   * usability scan below falls through the rest of that list exactly as it
-   * does for the fully-automatic case.
+   * Base module id -> the instance somebody chose for it. Freeway then uses
+   * that one and no other, see {@link resolveDispatchModuleId}. Default: the
+   * workspace's saved `freewayInstanceOverrides`.
    */
   freewayInstanceOverrides?: Record<string, string>;
   /**
@@ -152,11 +162,8 @@ export interface BucketSourceDeps {
   freewayDisabledProviders?: ReadonlySet<string>;
   cloudMode?: boolean;
   /**
-   * Bucket states the caller already read this tick. Supplied so a caller that
-   * needs them for its own resolution — M9 threads them into the Freeway
-   * probe's dispatch-id lookup so the probe and this function can never
-   * disagree — does not pay a second `listBuckets()` round trip for the same
-   * rows. Absent means read them here, which is what every other caller does.
+   * Bucket states the caller already read. With them, asking several questions
+   * at once costs one `listBuckets()`, and the answers can't disagree.
    */
   bucketStates?: readonly FreewayBucketState[];
   /**
@@ -178,19 +185,24 @@ export interface BucketSourceDeps {
   governor?: RateGovernor;
 }
 
+/** What Freeway has to know about a module, out of the registry's metadata. */
+export function freewayModuleStatusOf(meta: ModuleMetadata, enabled: boolean): FreewayModuleStatus {
+  return {
+    credentialed: meta.credentialStatus === 'ok',
+    enabled,
+    ...(meta.keySource ? { keySource: meta.keySource } : {}),
+    ...(meta.keyTier ? { keyTier: meta.keyTier } : {}),
+    ...(meta.credentialStatus === 'vault-locked' ? { locked: true } : {}),
+  };
+}
+
 /**
- * Default `moduleStatus`: a thin adapter over M6's metadata builder. Called
- * with no session/vault/global context, so it reports the module-registry's
- * baseline view only — real dispatch call sites inject a session-scoped
- * `moduleStatus` closure (mirroring how M9's callers thread `sessionId`
- * through `selectCapableModule`) rather than relying on this default.
+ * Default `moduleStatus`: the registry's view without a session, which knows no
+ * key and no switch. Whoever has a session passes a `moduleStatus` of their own.
  */
-export function defaultModuleStatus(
-  moduleId: string,
-): { credentialed: boolean; enabled: boolean } | undefined {
-  const meta = moduleRegistry.getMetadata(moduleId);
-  if (!meta) return undefined;
-  return { credentialed: meta.credentialStatus === 'ok', enabled: meta.enabled };
+function defaultModuleStatus(moduleId: string): FreewayModuleStatus | undefined {
+  const meta = moduleRegistry.getMetadata(moduleId, undefined, true);
+  return meta && freewayModuleStatusOf(meta, meta.enabled);
 }
 
 /** Default `instanceIdsFor`: every registered instance of a base module, tenant-scoped. */
@@ -203,7 +215,7 @@ export function defaultInstanceIdsFor(baseModuleId: string): string[] {
 
 /**
  * Default `freewayInstanceOverrides`: the workspace's saved map, read once
- * per {@link loadBucketViews} call (never per-provider) via the same
+ * per {@link loadFreewayPicks} call (never per-provider) via the same
  * per-tenant-cached `getSettings()` every other settings read already uses.
  */
 async function defaultFreewayInstanceOverrides(): Promise<Record<string, string>> {
@@ -213,7 +225,7 @@ async function defaultFreewayInstanceOverrides(): Promise<Record<string, string>
 
 /**
  * Default `freewayDisabledProviders`: the workspace's saved list, read once
- * per {@link loadBucketViews} call (never per-provider) via the same
+ * per {@link loadFreewayPicks} call (never per-provider) via the same
  * per-tenant-cached `getSettings()` every other settings read already uses.
  */
 async function defaultFreewayDisabledProviders(): Promise<ReadonlySet<string>> {
@@ -239,87 +251,159 @@ export async function isFreewayProviderDisabled(
 }
 
 /**
- * Candidate module ids that can serve one snapshot provider, best first:
- * an `overrideInstanceId` (when it still names a live instance of this base),
- * then `<base>:default`, then the base's remaining instances in id order,
- * then the bare base LAST. The product's enablement UX only ever enables
- * named instances, and M27 leaves a migrated workspace's bare base enabled
- * and credentialed but invisible in the UI — so preferring the base would
- * dispatch through configuration the user cannot see or edit. The base
- * remains a last-resort fallback for pre-instance workspaces, where it is the
- * only candidate.
- *
- * `overrideInstanceId` only ever REORDERS this list — it can promote an
- * existing candidate, never add one that `instanceIds` doesn't already
- * contain. A workspace override naming a renamed/deleted instance is
- * therefore inert here (ignored, not appended), and the caller's usual
- * best-first scan over the returned order is what supplies the "stale
- * override falls back to automatic" behaviour — this function makes that
- * fallback possible, it doesn't special-case it.
+ * Every module id that can carry the note that a provider rejected its key:
+ * `<base>:default`, the other instances by id, and the provider itself. The
+ * provider itself comes last because its switch isn't shown once it has
+ * instances. Whose key may be used is for {@link resolveDispatchModuleId} to say.
  */
 export function freewayCandidateIds(
   baseModuleId: string,
   instanceIds: readonly string[],
-  overrideInstanceId?: string,
 ): string[] {
   const preferred = buildModuleInstanceId(baseModuleId, DEFAULT_INSTANCE_SLUG);
   const rest = instanceIds.filter((id) => id !== preferred).sort((a, b) => a.localeCompare(b));
-  const automatic = [
-    ...(instanceIds.includes(preferred) ? [preferred] : []),
-    ...rest,
-    baseModuleId,
-  ];
-  const promoted =
-    overrideInstanceId !== undefined && instanceIds.includes(overrideInstanceId)
-      ? [overrideInstanceId, ...automatic]
-      : automatic;
-  return [...new Set(promoted)];
+  return [...(instanceIds.includes(preferred) ? [preferred] : []), ...rest, baseModuleId];
 }
 
 /**
- * The one algorithm that decides which candidate module id actually serves a
- * base module's Freeway traffic: the first id (in {@link freewayCandidateIds}
- * order, override promoted) that is credentialed, enabled, and not
- * credential-marked; falling back to the first credential-marked candidate so
- * callers can still report WHY nothing qualifies (`badCredentials: true`),
- * else `dispatchModuleId: undefined` when no candidate exists at all.
+ * The one rule for whose key Freeway uses at a provider, and why it leaves the
+ * provider out. The runs, the check of the used quota and the panel all ask
+ * here, so what the panel says is what a run does.
  *
- * {@link loadBucketViews} and the Freeway probe's credential lookup
- * (`credentialForFreewayProbe` in M9) both call this one function to decide
- * the dispatch id, and the probe seeds its vault walk with exactly the id
- * this function returns (never a raw, unfiltered override) — that shared
- * resolution is what guarantees the two can never disagree about which
- * account a base module's traffic goes through. An override this function
- * rejects (disabled, uncredentialed, or credential-marked) is rejected
- * identically everywhere else that calls it.
+ * Going on with a key nobody chose could cost its owner money. So a chosen
+ * instance is used or nothing is, and without a choice the key of an instance
+ * stays with that instance: only the provider's default one is used with a key
+ * of its own, the others only while they run on the global key.
  */
 export function resolveDispatchModuleId(
   baseModuleId: string,
   instanceIds: readonly string[],
-  moduleStatus: (moduleId: string) => { credentialed: boolean; enabled: boolean } | undefined,
+  moduleStatus: (moduleId: string) => FreewayModuleStatus | undefined,
   credentialBad: (moduleId: string) => boolean,
-  overrideInstanceId?: string,
-): { dispatchModuleId: string | undefined; badCredentials: boolean } {
-  // A candidate rejected ONLY for a bad credential is remembered: if no
-  // candidate survives, callers can still explain the state (e.g. the panel
-  // surfaces `badCredentials`; selection/planning exclude any bucket with a
-  // disabledReason, so nothing dispatches to it either way).
-  let markedCandidate: string | undefined;
-  const usableModuleId = freewayCandidateIds(baseModuleId, instanceIds, overrideInstanceId).find(
-    (id) => {
-      const status = moduleStatus(id);
-      if (status?.credentialed !== true || !status.enabled) return false;
-      if (credentialBad(id)) {
-        markedCandidate ??= id;
-        return false;
-      }
-      return true;
-    },
-  );
-  return {
-    dispatchModuleId: usableModuleId ?? markedCandidate,
-    badCredentials: usableModuleId === undefined,
+  chosenId?: string,
+): FreewayPick {
+  const provider = freeTierProvider(baseModuleId);
+  const factsOf = (id: string) => {
+    const status = moduleStatus(id);
+    return {
+      id,
+      locked: status?.locked === true,
+      on: status?.enabled === true,
+      hasKey: status?.credentialed === true,
+      onGlobalKey: status?.keySource === 'global',
+      billed: !provider || !freewayMayUse(provider, status?.keyTier),
+      rejected: credentialBad(id),
+    };
   };
+
+  if (chosenId !== undefined) {
+    if (!instanceIds.includes(chosenId)) return { moduleId: chosenId, leftOut: 'instance-gone' };
+    const chosen = factsOf(chosenId);
+    if (chosen.locked) return { leftOut: 'locked' };
+    if (!chosen.on) return { moduleId: chosenId, leftOut: 'instance-off' };
+    if (!chosen.hasKey) return { moduleId: chosenId, leftOut: 'instance-no-key' };
+    if (chosen.billed) return { moduleId: chosenId, leftOut: 'billed' };
+    if (chosen.rejected) return { moduleId: chosenId, leftOut: 'rejected' };
+    return { moduleId: chosenId };
+  }
+
+  const all = freewayCandidateIds(baseModuleId, instanceIds).map(factsOf);
+  if (all.some((c) => c.locked)) return { leftOut: 'locked' };
+  const defaultId = buildModuleInstanceId(baseModuleId, DEFAULT_INSTANCE_SLUG);
+  const isOwn = (c: (typeof all)[number]): boolean =>
+    c.id !== defaultId && c.id !== baseModuleId && !c.onGlobalKey;
+  const withKey = all.filter((c) => c.hasKey);
+  // A provider that has instances is switched on through them. Its own switch
+  // is only left over from old workspaces, so nobody is told to turn it on.
+  const allowed = withKey.filter(
+    (c) => !isOwn(c) && (c.id !== baseModuleId || c.on || instanceIds.length === 0),
+  );
+  const switchedOn = allowed.filter((c) => c.on);
+  const usable = switchedOn.find((c) => !c.billed && !c.rejected);
+  if (usable) return { moduleId: usable.id };
+
+  const elsewhere = withKey.filter(isOwn);
+  const freeElsewhere = elsewhere.filter((c) => !c.billed);
+  const reasons: [FreewayLeftOutReason, (typeof all)[number] | undefined][] = [
+    // First what is switched on. Another key for an instance that is off
+    // wouldn't bring the provider back.
+    ['rejected', switchedOn.find((c) => c.rejected)],
+    ['billed', switchedOn.find((c) => c.billed)],
+    ['rejected', allowed.find((c) => c.rejected)],
+    ['billed', allowed.find((c) => c.billed)],
+    ['own-key-elsewhere', freeElsewhere.find((c) => c.on && !c.rejected) ?? freeElsewhere[0]],
+    ['off', allowed.find((c) => !c.on)],
+    ['billed', elsewhere.find((c) => c.billed)],
+  ];
+  for (const [leftOut, about] of reasons) {
+    if (about) return { moduleId: about.id, leftOut };
+  }
+  return { leftOut: 'no-key' };
+}
+
+/** What {@link resolveDispatchModuleId} says about one provider in the list of free models. */
+export interface FreewayProviderPick {
+  providerKey: string;
+  moduleId: string;
+  /** The instance somebody chose, also if it no longer exists. */
+  chosenId?: string;
+  /** Switched off in the Freeway panel. Freeway then skips it, whatever `pick` says. */
+  disabled: boolean;
+  pick: FreewayPick;
+}
+
+/**
+ * Whether a run gets to see the provider's models. With a rejected key it does,
+ * out of play, so that it can say that the key is the reason.
+ */
+export function isFreewayProviderListed({ disabled, pick }: FreewayProviderPick): boolean {
+  return !disabled && (pick.leftOut === undefined || pick.leftOut === 'rejected');
+}
+
+/** Which modules carry the note that a provider rejected their key. */
+export function rejectedModulesIn(
+  states: readonly FreewayBucketState[],
+): (moduleId: string) => boolean {
+  const noted = new Set(
+    states.filter((s) => s.disabledReason !== undefined).map((s) => s.bucketKey),
+  );
+  return (moduleId) => noted.has(freewayCredentialKey(moduleId));
+}
+
+/** The rule for every provider, or for one, with everything read now. */
+export async function loadFreewayPicks(
+  deps: BucketSourceDeps = {},
+  onlyModuleId?: string,
+): Promise<FreewayProviderPick[]> {
+  const moduleStatus = deps.moduleStatus ?? defaultModuleStatus;
+  const instanceIdsFor = deps.instanceIdsFor ?? defaultInstanceIdsFor;
+  const chosen = deps.freewayInstanceOverrides ?? (await defaultFreewayInstanceOverrides());
+  const disabled = deps.freewayDisabledProviders ?? (await defaultFreewayDisabledProviders());
+  const cloudMode = deps.cloudMode ?? isCloudMode();
+  const isRejected = rejectedModulesIn(
+    deps.bucketStates ?? (await (deps.ledger ?? getFreewayLedgerStore()).listBuckets()),
+  );
+
+  const picks: FreewayProviderPick[] = [];
+  for (const [providerKey, { moduleId }] of Object.entries(getFreeTierSnapshot().providers)) {
+    if (cloudMode && moduleId === COPILOT_MODULE_ID) continue;
+    if (onlyModuleId !== undefined && moduleId !== onlyModuleId) continue;
+    const chosenId = chosen[moduleId];
+    picks.push({
+      providerKey,
+      moduleId,
+      ...(chosenId !== undefined ? { chosenId } : {}),
+      disabled: disabled.has(moduleId),
+      pick: resolveDispatchModuleId(
+        moduleId,
+        instanceIdsFor(moduleId),
+        moduleStatus,
+        isRejected,
+        chosenId,
+      ),
+    });
+  }
+  return picks;
 }
 
 /**
@@ -336,10 +420,9 @@ export function resolveDispatchModuleId(
  * vars in contexts that never boot the registry.
  *
  * Exported (not just used internally) so a caller that needs the same
- * base-id -> env-var mapping — e.g. the status route deriving the vault key
- * that would clear a credential mark — gets it without re-deriving it. The
- * dynamic `import('../module-index.js')` inside stays lazy either way: it
- * only runs when this function is actually called, so exporting it adds no
+ * base-id -> env-var mapping (`routes/vault.ts`) gets it without re-deriving
+ * it. The dynamic `import('../module-index.js')` inside stays lazy either way:
+ * it only runs when this function is actually called, so exporting it adds no
  * static edge onto the module registry.
  */
 export async function loadEnvVarLookup(): Promise<(baseModuleId: string) => string | undefined> {
@@ -350,27 +433,17 @@ export async function loadEnvVarLookup(): Promise<(baseModuleId: string) => stri
   return (baseModuleId) => byBaseId.get(baseModuleId);
 }
 
+/** What an instance's own key is called in the vault. The provider itself only has the global one. */
+function ownKeyName(moduleId: string, envVar: string): string | undefined {
+  const slug = parseModuleInstanceId(moduleId)?.slug;
+  return slug === undefined ? undefined : deriveInstanceCredentialKey(envVar, slug);
+}
+
 /**
- * Clear the bad-credential marks of every Freeway candidate a credential
- * write just recovered. Called after a credential write: replacing the key
- * IS the recovery path, so the mark must not outlive it. A candidate is
- * recovered when either:
- *
- * 1. its OWN vault key was written — the bare base module's manifest env var
- *    for the bare base candidate, `deriveInstanceCredentialKey(envVar, slug)`
- *    for an instance — or
- * 2. the base env var was written AND the candidate is an instance with no
- *    derived key of its own currently in the vault (per `deps.existingVaultKeys`).
- *
- * Condition 2 mirrors credential RESOLUTION's own instance→base fallback
- * (M6's `buildCredentialProvider`/`credentialState.fallbackFor`, and
- * {@link resolveFreewayProbeCredential} above): an instance with no derived
- * key of its own dispatches with the base credential, so writing the base
- * key recovers it exactly as it recovers the bare base candidate. An
- * instance that DOES have its own derived key is unaffected by a base-only
- * write — it still dispatches with its own (still-bad) key — so its mark
- * must survive; that's what the "no derived key of its own" half guards
- * against dropping.
+ * Forgets that a key was rejected once it was saved again or removed, or Freeway
+ * would never try the new one. A module's note goes if that happened to its own
+ * key or to the key it runs on now. So the note of an instance with a key of its
+ * own stays when only the global one is saved.
  */
 export async function clearFreewayCredentialMarks(
   updatedVaultKeys: readonly string[],
@@ -381,108 +454,82 @@ export async function clearFreewayCredentialMarks(
   const ledger = deps.ledger ?? getFreewayLedgerStore();
   const snapshot = getFreeTierSnapshot();
   const instanceIdsFor = deps.instanceIdsFor ?? defaultInstanceIdsFor;
-  const existingVaultKeys = new Set(deps.existingVaultKeys ?? []);
+  const existing = new Set(deps.existingVaultKeys ?? []);
+  const lookup = (key: string): string | undefined => (existing.has(key) ? key : undefined);
   const envVarFor = await loadEnvVarLookup();
 
   const cleared = new Set<string>();
   for (const provider of Object.values(snapshot.providers)) {
     const envVar = envVarFor(provider.moduleId);
     if (envVar === undefined) continue;
-    const baseWasWritten = updated.has(envVar);
     for (const candidateId of freewayCandidateIds(
       provider.moduleId,
       instanceIdsFor(provider.moduleId),
     )) {
-      const parsed = parseModuleInstanceId(candidateId);
-      const vaultKey = parsed ? deriveInstanceCredentialKey(envVar, parsed.slug) : envVar;
-      const ownKeyWasWritten = updated.has(vaultKey);
-      const recoveredViaBaseFallback =
-        parsed !== null && baseWasWritten && !existingVaultKeys.has(vaultKey);
-      if ((!ownKeyWasWritten && !recoveredViaBaseFallback) || cleared.has(candidateId)) continue;
+      const ownKey = ownKeyName(candidateId, envVar);
+      // With no key left it ran on the global one until that was removed.
+      const runsOn = findModuleKey(envVar, ownKey, lookup)?.vaultKey ?? envVar;
+      const changed = updated.has(runsOn) || (ownKey !== undefined && updated.has(ownKey));
+      if (!changed || cleared.has(candidateId)) continue;
       cleared.add(candidateId);
       await ledger.setDisabled(freewayCredentialKey(candidateId), null);
     }
   }
 }
 
-/**
- * Resolve a Freeway probe's credential for a base module's manifest env var,
- * walking the candidates in {@link freewayCandidateIds}' ORDER — an
- * `overrideInstanceId` first (when it still names a live instance), then
- * each instance of that base module, then the bare env var last. For each
- * instance candidate, the credential itself is resolved the way M6's
- * `buildCredentialProvider` resolves it for real dispatch: the instance's own
- * DERIVED vault key (`deriveInstanceCredentialKey`) first, falling back to
- * the bare env var when the derived key is absent (mirroring `credentialState`'s
- * `fallbackFor`) — checked for THIS candidate before the walk moves on to the
- * next one. Instances SHARE the base module's credential by default (M6,
- * `buildCredentialProvider`), so a workspace whose only configured provider
- * is a named instance with no derived key of its own (e.g. `openrouter:mine`,
- * credentialed purely via base inheritance) still resolves here to the
- * SAME credential M6 would hand that instance — not a later candidate's own
- * derived key, and not silently nothing.
- *
- * The override MUST be threaded through here, not just into dispatch: the
- * probe overwrites the shared, base-id-keyed ledger cell with whichever
- * account it reads, and that cell is exactly what the override-selected
- * instance dispatches against next. Resolving `<base>:default`'s credential
- * while a different instance actually serves the workspace would silently
- * stamp the wrong account's usage onto the ledger cell that instance reads
- * headroom from.
- *
- * This function itself is order-only — it is not enablement- or
- * mark-aware, so in isolation it can differ from the candidate
- * `loadBucketViews` would actually dispatch with. The guarantee that the
- * probe reads usage for the SAME account Freeway dispatches through is NOT
- * made here: it is made by this function's one caller,
- * `credentialForFreewayProbe` in M9, which computes `dispatchModuleId` via
- * {@link resolveDispatchModuleId} — the SAME enablement- and
- * credential-mark-aware resolution `loadBucketViews` uses, fed the same
- * override — and passes THAT id (never the raw, unfiltered override) as
- * `overrideInstanceId` here. An override naming a disabled, uncredentialed,
- * or credential-marked instance therefore never reaches this function as an
- * `overrideInstanceId`; whatever `resolveDispatchModuleId` actually picked
- * does, so the walk below always starts from the id dispatch would use.
- * Called directly with an unfiltered `overrideInstanceId` (as tests do),
- * this function has no way to enforce that agreement on its own. An
- * override naming an instance with no derived key of its own is no longer a
- * dead end: the per-candidate base-env-var fallback above resolves it to the
- * base credential first (the account M6 would actually hand that instance),
- * and only continues the outer walk to the next candidate if BOTH the
- * derived key and the base env var are absent for it — so this still returns
- * SOME credential (the automatic one) rather than undefined whenever any
- * candidate in the walk is credentialed at all. `lookup` is a raw vault-key
- * reader (no module-id awareness); `instanceIdsFor` defaults to the live
- * registry.
- */
-export function resolveFreewayProbeCredential(
-  baseModuleId: string,
+/** The key the pick runs on, or none if the provider is left out. */
+export function freewayProbeCredential(
+  pick: FreewayPick,
   envVar: string,
   lookup: (vaultKey: string) => string | undefined,
-  instanceIdsFor: (baseModuleId: string) => string[] = defaultInstanceIdsFor,
-  overrideInstanceId?: string,
 ): string | undefined {
-  for (const candidateId of freewayCandidateIds(
-    baseModuleId,
-    instanceIdsFor(baseModuleId),
-    overrideInstanceId,
-  )) {
-    const parsed = parseModuleInstanceId(candidateId);
-    // Mirror M6's `buildCredentialProvider`/`credentialState` fallback
-    // exactly: an instance's own derived key wins when present, otherwise it
-    // inherits the base module's credential — checked for THIS candidate
-    // before moving on to the next one in the walk. Without this inner
-    // fallback, an instance credentialed only via base inheritance (M6's
-    // documented default) has no derived key for `lookup` to find, so the
-    // walk fell through to a LATER candidate's own derived key instead —
-    // reading a different account than the one M6 actually resolves for
-    // this instance.
-    const value = parsed
-      ? (lookup(deriveInstanceCredentialKey(envVar, parsed.slug)) ?? lookup(envVar))
-      : lookup(envVar);
-    if (value !== undefined) return value;
+  if (pick.leftOut !== undefined || pick.moduleId === undefined) return undefined;
+  return findModuleKey(envVar, ownKeyName(pick.moduleId, envVar), lookup)?.value;
+}
+
+/**
+ * Every module of the provider that runs on the same key as `moduleId`: all
+ * those on the global key, or only itself if it has a key of its own. Without an
+ * open vault nobody knows which key it is, so then it's also only itself.
+ *
+ * This is for writing and clearing notes, not for reading them. A note belongs
+ * to the account, but every device has a vault of its own: a note about the own
+ * key of one instance must not shut out the global key on a device where that
+ * instance has no key of its own.
+ */
+export function modulesOnSameKey(moduleId: string, deps: BucketSourceDeps = {}): string[] {
+  const moduleStatus = deps.moduleStatus ?? defaultModuleStatus;
+  const onGlobalKey = (id: string): boolean => moduleStatus(id)?.keySource === 'global';
+  if (!onGlobalKey(moduleId)) return [moduleId];
+  const instanceIdsFor = deps.instanceIdsFor ?? defaultInstanceIdsFor;
+  const baseModuleId = parseModuleInstanceId(moduleId)?.baseModuleId ?? moduleId;
+  const all = freewayCandidateIds(baseModuleId, instanceIdsFor(baseModuleId));
+  return [moduleId, ...all.filter((id) => id !== moduleId && onGlobalKey(id))];
+}
+
+/**
+ * Notes that a provider rejected the key of `moduleId`, for every module that
+ * runs on it: the next one would only send the same key again. The note belongs
+ * to the modules and not to a bucket, so an instance with another key keeps
+ * working. It goes when that key is saved again ({@link clearFreewayCredentialMarks}).
+ * Never throws: a note that can't be written must not fail a run.
+ */
+export async function markFreewayCredentialBad(
+  moduleId: string,
+  deps: BucketSourceDeps = {},
+): Promise<void> {
+  try {
+    const ledger = deps.ledger ?? getFreewayLedgerStore();
+    for (const id of modulesOnSameKey(moduleId, deps)) {
+      await ledger.setDisabled(freewayCredentialKey(id), FREEWAY_BAD_CREDENTIALS_REASON);
+    }
+    logger.warn('translation:freeway-credential-disabled', { moduleId });
+  } catch (err) {
+    logger.warn('translation:freeway-ledger-write-failed', {
+      moduleId,
+      error: toErrorMessage(err),
+    });
   }
-  return undefined;
 }
 
 /** The window that governs day-scale headroom for one snapshot model. */
@@ -697,42 +744,22 @@ export async function loadBucketViews(
   const onlyModuleId =
     onlyBucketKey === undefined ? undefined : freewayBucketBaseModuleId(onlyBucketKey);
   const ledger = deps?.ledger ?? getFreewayLedgerStore();
-  const moduleStatus = deps?.moduleStatus ?? defaultModuleStatus;
-  const instanceIdsFor = deps?.instanceIdsFor ?? defaultInstanceIdsFor;
-  const instanceOverrides =
-    deps?.freewayInstanceOverrides ?? (await defaultFreewayInstanceOverrides());
-  const disabledProviders =
-    deps?.freewayDisabledProviders ?? (await defaultFreewayDisabledProviders());
-  const cloudMode = deps?.cloudMode ?? isCloudMode();
   const snapshot = getFreeTierSnapshot();
   const states = deps?.bucketStates ?? (await ledger.listBuckets());
   const stateByKey = new Map(states.map((s) => [s.bucketKey, s]));
-  const credentialBad = (id: string): boolean =>
-    stateByKey.get(freewayCredentialKey(id))?.disabledReason !== undefined;
 
   const views: BucketView[] = [];
-  for (const [providerKey, provider] of Object.entries(snapshot.providers)) {
-    if (cloudMode && provider.moduleId === COPILOT_MODULE_ID) continue;
-    // A user-disabled provider is excluded from Freeway entirely, before any
-    // credential/enablement check — the status route's missing-row diff
-    // reports WHY via freewayDisabledProviders on its own permissive pass.
-    if (disabledProviders.has(provider.moduleId)) continue;
-    // A narrowed sweep touches only the provider that owns the asked-for
-    // bucket; every other provider's models are read for nothing.
-    if (onlyModuleId !== undefined && provider.moduleId !== onlyModuleId) continue;
+  // A narrowed sweep asks only about the provider that owns the bucket; every
+  // other provider's models would be read for nothing.
+  for (const picked of await loadFreewayPicks({ ...deps, bucketStates: states }, onlyModuleId)) {
+    const { providerKey, pick } = picked;
+    const dispatchModuleId = pick.moduleId;
+    if (!isFreewayProviderListed(picked) || dispatchModuleId === undefined) continue;
+    const provider = snapshot.providers[providerKey]!;
     // Whether this provider's siblings still have to be read: both pool
     // figures below are sums across its models, so a narrowed sweep may only
     // skip siblings when neither sum exists.
     const pooled = hasSharedPool(provider) || sharedMinutePoolLimit(provider) !== undefined;
-
-    const { dispatchModuleId, badCredentials } = resolveDispatchModuleId(
-      provider.moduleId,
-      instanceIdsFor(provider.moduleId),
-      moduleStatus,
-      credentialBad,
-      instanceOverrides[provider.moduleId],
-    );
-    if (dispatchModuleId === undefined) continue;
 
     // ONE usage read per model, covering the day cell AND whichever minute
     // cells (rpm/tpm) that model declares in the same round trip — shared by
@@ -851,7 +878,7 @@ export async function loadBucketViews(
         // deliberately no longer read here — a credential mark lives under
         // `freewayCredentialKey`, keyed on the module that actually failed,
         // not the shared bucket.
-        disabledReason: badCredentials ? FREEWAY_BAD_CREDENTIALS_REASON : undefined,
+        disabledReason: pick.leftOut === 'rejected' ? FREEWAY_BAD_CREDENTIALS_REASON : undefined,
         // Aged to `now` for every consumer at once: this is the sole producer
         // of a BucketView, so scoring never needs a clock of its own. Read-only
         // — `t` is the age of the evidence, and reading does not refresh it.
