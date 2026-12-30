@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RunStatusCode, type RunStatus } from '@zercade-dev/narn-shared';
 import { isRunActive, isTranslationRun } from '../lib/run-kind.js';
-import { FREE_KEYS, isAiProviderKey, providerKeyFor } from '../lib/simple-provider.js';
+import { hasUsableFreeKey, isAiProviderKey, providerKeyFor } from '../lib/simple-provider.js';
 import type { RunStall } from '../lib/tour/first-run.js';
 import { FREEWAY_NO_PROVIDER, FREEWAY_OFF_IN_PROJECT } from '../lib/log-presentation/registry.js';
 import {
@@ -107,7 +107,7 @@ export function useGuideFacts(): GuideFacts {
   const usableKey = useVaultStore(
     (s) =>
       s.unlocked &&
-      (FREE_KEYS.some((k) => s.keys.includes(k)) ||
+      (hasUsableFreeKey(s.keys, s.keyInfo) ||
         (ownKey !== undefined && s.keys.includes(ownKey)) ||
         (routedKey !== undefined && s.keys.includes(routedKey))),
   );

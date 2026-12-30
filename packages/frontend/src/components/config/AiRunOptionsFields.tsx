@@ -30,6 +30,8 @@ export interface AiRunOptionsFieldsProps {
   modelLabel: string;
   reasoningEffortLabel: string;
   modulePlaceholder?: string;
+  /** Shown right under the module, e.g. `FreewayLeftOutNote`. */
+  moduleNote?: React.ReactNode;
   /** Scope and task forwarded to the model picker. */
   projectId?: string | null;
   targetLanguages?: readonly string[];
@@ -60,6 +62,7 @@ export function AiRunOptionsFields({
   modelLabel,
   reasoningEffortLabel,
   modulePlaceholder,
+  moduleNote,
   projectId,
   targetLanguages,
   promptTask,
@@ -77,6 +80,7 @@ export function AiRunOptionsFields({
           modules={modules}
           placeholder={modulePlaceholder}
         />
+        {moduleNote}
       </div>
 
       {moduleId && !hideModelFields && (

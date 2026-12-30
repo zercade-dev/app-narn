@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useFocusLost } from '../../hooks/use-focus-lost.js';
 import {
   freewayProviderName,
   leftOutReason,
@@ -28,16 +29,7 @@ function LineButton({
   onFocusLost: () => void;
 }>): React.JSX.Element {
   const ref = useRef<HTMLButtonElement>(null);
-  const onFocusLostRef = useRef(onFocusLost);
-  // A layout effect is cleaned up before its element leaves the page. Later the
-  // focus is on the page itself, and nobody could tell where it was.
-  useLayoutEffect(() => {
-    const button = ref.current;
-    const lost = onFocusLostRef.current;
-    return () => {
-      if (button !== null && button === document.activeElement) lost();
-    };
-  }, []);
+  useFocusLost(ref, onFocusLost);
   return (
     <Button
       ref={ref}

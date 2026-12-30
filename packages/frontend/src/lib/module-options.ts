@@ -9,7 +9,8 @@
  * (BatchConfigEditor) is this same rule plus a pseudo-module guard that only
  * matters to routing.
  */
-import type { CostTier } from '@zercade-dev/narn-shared';
+import { FREEWAY_MODULE_ID, type CostTier } from '@zercade-dev/narn-shared';
+import type { FreewayStatus } from '../hooks/use-freeway-usable.js';
 
 /** Minimal module shape this predicate needs. */
 export interface OfferableModuleShape {
@@ -69,3 +70,18 @@ export function isEnabledModule(m: { enabled?: boolean; active?: boolean }): boo
  * the server would pick on its own.
  */
 export const COST_TIER_ORDER: Record<CostTier, number> = { free: 0, low: 1, medium: 2, high: 3 };
+
+/**
+ * What a picker starts with until somebody chooses: NARN Freeway if it can be used
+ * or leaves a key out, else the first module. In the second case the picker says
+ * why (`FreewayLeftOutNote`). It must not move on to a module that costs money
+ * without a word.
+ */
+export function defaultModuleId(
+  modules: readonly { id: string }[],
+  freeway: Pick<FreewayStatus, 'usable' | 'leftOut'>,
+): string {
+  const offered = modules.some((m) => m.id === FREEWAY_MODULE_ID);
+  if (offered && (freeway.usable || freeway.leftOut)) return FREEWAY_MODULE_ID;
+  return modules[0]?.id ?? '';
+}

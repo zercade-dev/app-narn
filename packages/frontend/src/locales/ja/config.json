@@ -234,6 +234,7 @@
     "askTier": "このキーは無料枠ですか、課金対象ですか？Freewayには判別できません。",
     "leftOut": {
       "line": "対象外：{{reason}}",
+      "dialog": "NARN Freewayは{{provider}}を使いません：{{reason}}",
       "instanceNoKey": "このインスタンスにはキーがありません。",
       "instanceOff": "このインスタンスは無効です。",
       "instanceGone": "このインスタンスはもう存在しません。別のインスタンスを選択してください。",
@@ -553,7 +554,7 @@
     "vaultLocked": "キーを確認するには保管庫のロックを解除してください。",
     "addKey": "キーを追加",
     "paidNote": "{{provider}}のアカウントに課金されます。",
-    "freeOnlyNote": "{{provider}}だけが翻訳します。NARN Freewayのプールにある他の無料モデルは使いません。",
+    "freeOnlyNote": "{{provider}}だけが翻訳します。NARN Freewayのプールにある無料モデルは使いません。",
     "pendingNote": "キーが保存されると{{provider}}が使われます。それまではNARN Freewayが翻訳します。",
     "pendingNoteOwn": "キーが保存されると{{provider}}が使われます。それまでは{{current}}が翻訳します。",
     "customRouting": "このプロジェクトは詳細モードで設定したカスタムの振り分けを使っているため、ここでは変更しません。",

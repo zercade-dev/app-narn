@@ -32,6 +32,7 @@
   "connectAgent": "เชื่อมต่อเอเจนต์",
   "advancedOnlyTitle": "ใช้ได้ในโหมดขั้นสูง",
   "advancedOnlyBody": "{{place}}อยู่ในโหมดขั้นสูง สลับไปโหมดขั้นสูงเพื่อเปิดหรือไม่",
+  "projectModules": "รายการโมดูลในโปรเจกต์นี้",
   "advancedOnlySwitch": "สลับไปโหมดขั้นสูง",
   "advancedOnlyCancel": "ไว้ทีหลัง",
   "groups": {

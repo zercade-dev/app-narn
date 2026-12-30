@@ -29,6 +29,8 @@ import { keyFacts } from '../../lib/key-facts.js';
 import {
   FREE_KEY_PROVIDERS,
   foundOwnProviderKey,
+  isBilledKey,
+  isPaidProvider,
   providerKeyFor,
   providerName,
 } from '../../lib/simple-provider.js';
@@ -36,6 +38,7 @@ import {
   FIRST_RUN_ACTION_EVENT,
   FIRST_RUN_FORM_ANCHORS,
   FIRST_RUN_TOUR_ID,
+  KEY_STEPS,
   MORE_TOURS_STEP,
   PROJECT_SHEET_ANCHOR,
   RETRANSLATE_CHOSEN_ANCHOR,
@@ -238,6 +241,7 @@ function ownedTarget(): ProviderTarget | null {
 
 function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   const { t: tGuide } = useTranslation('guide-tour');
+  const { t: tConfig } = useTranslation('config');
   // Three entries or fewer still to translate: the quick test would be
   // everything, so no choice.
   const targets = useProjectStore((s) =>
@@ -257,8 +261,11 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   const routedOwn = routedProvider?.kind === 'own' ? routedProvider.moduleId : null;
   const foundBase = useVaultStore((s) =>
     s.unlocked && !facts.usableKey && simpleProvider === null
-      ? foundOwnProviderKey(s.keys, facts.cloud, routedOwn)
+      ? foundOwnProviderKey(s.keys, s.keyInfo, facts.cloud, routedOwn)
       : null,
+  );
+  const foundIsPaid = useVaultStore(
+    (s) => foundBase !== null && isPaidProvider(foundBase, s.keyInfo, s.keys),
   );
   const tour = firstRunTourFor(facts, { fewEntries, advanced, foundKey: foundBase !== null });
   const resumeAt = firstRunStepIndex(facts);
@@ -493,8 +500,8 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
           setChoiceOpen(true);
           break;
         case 'use-found-key': {
-          const { keys } = useVaultStore.getState();
-          const base = foundOwnProviderKey(keys, cloud, routedOwnNow());
+          const { keys, keyInfo } = useVaultStore.getState();
+          const base = foundOwnProviderKey(keys, keyInfo, cloud, routedOwnNow());
           if (base) reportChoice(base, chooseProvider(base, ownedTarget()));
           break;
         }
@@ -505,11 +512,12 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
             break;
           }
           // The key translations are actually using: the chosen provider's, else a free one.
-          const { keys } = useVaultStore.getState();
+          const { keys, keyInfo } = useVaultStore.getState();
           const own = useGuideStore.getState().simpleProvider;
           const focusKey =
             (own ? providerKeyFor(own) : undefined) ??
-            FREE_KEY_PROVIDERS.find((p) => keys.includes(p.key))?.key ??
+            FREE_KEY_PROVIDERS.find((p) => keys.includes(p.key) && !isBilledKey(p.key, keyInfo))
+              ?.key ??
             GOOGLE_KEY;
           openKeyEditor(focusKey);
           break;
@@ -887,6 +895,12 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
     progressCard ??
     (shownStep && TRANSLATED_BY_STEPS.has(shownStep.id) ? (
       <TranslatedByLine projectId={projectId} onChange={() => setCardOpen(true)} />
+    ) : undefined) ??
+    // Said before somebody accepts the offer, not only once they translate.
+    (foundIsPaid && foundBase !== null && KEY_STEPS.includes(shownStep?.id ?? '') ? (
+      <p className="text-xs text-status-warn" data-testid="found-key-cost">
+        {tConfig('providerCard.paidNote', { provider: providerName(foundBase) })}
+      </p>
     ) : undefined);
 
   return (

@@ -32,6 +32,7 @@
   "connectAgent": "Connecter un agent",
   "advancedOnlyTitle": "Disponible en mode avancé",
   "advancedOnlyBody": "{{place}} fait partie du mode avancé. Passer en mode Avancé pour l’ouvrir ?",
+  "projectModules": "La liste des modules de ce projet",
   "advancedOnlySwitch": "Passer en mode Avancé",
   "advancedOnlyCancel": "Pas maintenant",
   "groups": {

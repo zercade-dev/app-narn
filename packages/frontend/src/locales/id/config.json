@@ -234,6 +234,7 @@
     "askTier": "Apakah ini kunci paket gratis atau berbayar? Freeway tidak bisa mengetahuinya.",
     "leftOut": {
       "line": "Dilewati: {{reason}}",
+      "dialog": "NARN Freeway melewati {{provider}}: {{reason}}",
       "instanceNoKey": "instans ini tidak punya kunci.",
       "instanceOff": "instans ini dinonaktifkan.",
       "instanceGone": "instans ini sudah tidak ada. Pilih yang lain.",
@@ -553,7 +554,7 @@
     "vaultLocked": "Buka kunci brankas Anda untuk memeriksa kunci.",
     "addKey": "Tambahkan kunci",
     "paidNote": "Dibayar dari akun {{provider}} Anda.",
-    "freeOnlyNote": "Hanya {{provider}} yang menerjemahkan, tanpa model gratis lain dalam kumpulan NARN Freeway.",
+    "freeOnlyNote": "Hanya {{provider}} yang menerjemahkan, tanpa model gratis dalam kumpulan NARN Freeway.",
     "pendingNote": "{{provider}} dipakai setelah kuncinya disimpan. Sampai saat itu, NARN Freeway yang menerjemahkan.",
     "pendingNoteOwn": "{{provider}} dipakai setelah kuncinya disimpan. Sampai saat itu, {{current}} yang menerjemahkan.",
     "customRouting": "Proyek ini memakai penyaluran kustom yang diatur di Lanjutan, jadi tidak diubah di sini.",

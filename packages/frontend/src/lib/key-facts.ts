@@ -3,7 +3,7 @@
  * whether a key is free tier or billed, and what follows from the answer.
  */
 import { tierOfKey, type KeyTier } from '@zercade-dev/narn-shared';
-import { providerOfKey } from './simple-provider.js';
+import { providerOfKey } from './provider-keys.js';
 
 export interface KeyFacts {
   /** The provider, also for the key of an instance. Absent for a name the app doesn't know. */

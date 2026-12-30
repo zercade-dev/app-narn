@@ -1,3 +1,4 @@
+import { accessFor, useProjectStore } from '../../stores/project-store.js';
 import { useUiSettings } from '../../stores/ui-settings-store.js';
 import { useViewStore, type Tab } from '../../stores/view-store.js';
 import { currentMode, navigateOrOffer } from '../mode-gating.js';
@@ -11,6 +12,19 @@ import type { LogAction } from './types.js';
  */
 export function openTab(tab: Tab, labelKey: string): LogAction {
   return { labelKey, run: () => navigateOrOffer({ kind: 'tab', tab }) };
+}
+
+/**
+ * Leads to the modules of the project. Only its owner can change them, so there is
+ * no way there for somebody it is shared with.
+ */
+export function openProjectModules(labelKey: string): LogAction | undefined {
+  const projects = useProjectStore.getState();
+  if (accessFor(projects, projects.activeProjectId).role === 'collaborator') return undefined;
+  return {
+    labelKey,
+    run: () => navigateOrOffer({ kind: 'tab', tab: 'config', section: 'modules' }),
+  };
 }
 
 export function openGlobalConfig(labelKey: string): LogAction {

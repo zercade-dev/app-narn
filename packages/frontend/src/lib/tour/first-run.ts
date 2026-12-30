@@ -689,7 +689,7 @@ function withStep(
 }
 
 /** The step that asks for a key: `key-choice` locally, the vault hand-off in cloud. */
-const KEY_STEPS = ['key-choice', 'cloud-vault'];
+export const KEY_STEPS: readonly string[] = ['key-choice', 'cloud-vault'];
 
 /** `step` with "Use <provider> for your translations" first among its actions. */
 const withFoundKeyAction = (step: TourStep): TourStep => ({

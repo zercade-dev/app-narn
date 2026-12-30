@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Check, X } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,15 +19,16 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useFreewayFocus } from '../../hooks/use-freeway-focus.js';
+import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
 import { useFirstRunActive } from '../../hooks/use-guide-facts.js';
 import { useProjectProvider } from '../../hooks/use-project-provider.js';
 import { openKey } from '../../lib/freeway-left-out.js';
 import { navigateOrOffer } from '../../lib/mode-gating.js';
 import { chooseProvider, type ProviderChoiceResult } from '../../lib/provider-choice.js';
 import {
-  FREE_KEY_PROVIDERS,
   isFreeKeyProvider,
   isPaidProvider,
+  keyInUse,
   ownProviderChoices,
   providerKeyFor,
   providerName,
@@ -36,6 +37,7 @@ import { getErrorMessage } from '../../lib/utils.js';
 import { useGuideStore } from '../../stores/guide-store.js';
 import { useCollabRoutingStore } from '../../stores/collab-routing-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
+import { FreeKeyList } from './FreeKeyList.js';
 
 const GOOGLE_KEY = 'GOOGLE_API_KEY';
 
@@ -49,6 +51,11 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   const cloud = useVaultStore((s) => (s.cloudManaged ?? false) || (s.setupRequired ?? false));
   const unlocked = useVaultStore((s) => s.unlocked);
   const keys = useVaultStore((s) => s.keys);
+  const keyInfo = useVaultStore((s) => s.keyInfo);
+  // A vault that isn't there yet has nothing to unlock.
+  const vaultLocked = useVaultStore(
+    (s) => !s.unlocked && (s.cloudManaged || s.setupRequired ? !s.setupRequired : s.hasVault),
+  );
   const pendingProviders = useGuideStore((s) => s.pendingProviders);
   const pendingRoutedFrom = useGuideStore((s) => s.pendingRoutedFrom);
   const guideActive = useFirstRunActive();
@@ -87,6 +94,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
       : null;
   const ownBase = pendingBase ?? currentBase;
   const ownSelected = ownBase !== null || ownPicked;
+  const freeway = useFreewayStatus({ enabled: unlocked && !ownSelected });
 
   const choose = (base: string | null) => {
     if (!target) return;
@@ -151,8 +159,11 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
     );
   } else {
     const ownKey = ownBase ? providerKeyFor(ownBase) : undefined;
-    const ownKeySaved = keySaved(ownKey);
-    const anyFreeKey = FREE_KEY_PROVIDERS.some((p) => keySaved(p.key));
+    // The instance that translates may have a key of its own.
+    const ownModuleId =
+      pendingBase === null && provider.kind === 'own' ? provider.moduleId : ownBase;
+    const ownKeySaved = ownModuleId !== null && keySaved(keyInUse(ownModuleId, keys));
+    const isPaid = ownModuleId !== null && isPaidProvider(ownModuleId, keyInfo, keys);
     body = (
       <fieldset className="space-y-3" disabled={disabled}>
         <legend className="sr-only">{t('providerCard.title')}</legend>
@@ -171,33 +182,17 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
           {!ownSelected && (
             <div className="space-y-1.5 pl-6">
               <p className="text-xs text-muted-foreground">{t('providerCard.freewayHint')}</p>
-              <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                {FREE_KEY_PROVIDERS.map(({ key, base }) => {
-                  const saved = keySaved(key);
-                  return (
-                    <li
-                      key={key}
-                      className="flex items-center gap-1"
-                      data-testid={`provider-card-free-key-${key}`}
-                      data-saved={saved}
-                    >
-                      {saved ? (
-                        <Check className="size-3 text-status-pass" aria-hidden="true" />
-                      ) : (
-                        <X className="size-3 text-muted-foreground" aria-hidden="true" />
-                      )}
-                      <span className={saved ? undefined : 'text-muted-foreground'}>
-                        {providerName(base)}
-                      </span>
-                      <span className="sr-only">
-                        {saved ? t('providerCard.keySaved') : t('providerCard.noKey')}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              {!anyFreeKey && (
-                <p className="text-xs text-status-warn">{t('providerCard.noFreeKey')}</p>
+              {vaultLocked ? (
+                <p className="text-xs text-status-warn" role="status">
+                  {t('providerCard.vaultLocked')}
+                </p>
+              ) : (
+                <FreeKeyList
+                  freeway={freeway}
+                  cloud={cloud}
+                  guided={guideActive}
+                  onFocusLost={() => titleRef.current?.focus()}
+                />
               )}
               <Button
                 variant="outline"
@@ -279,26 +274,31 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
                   )}
                 </div>
               )}
-              {ownBase !== null && isPaidProvider(ownBase) && (
-                <p className="text-xs text-muted-foreground" data-testid="provider-card-cost">
-                  {t('providerCard.paidNote', { provider: providerName(ownBase) })}
-                </p>
-              )}
-              {ownBase !== null && isFreeKeyProvider(ownBase) && (
-                <p className="text-xs text-muted-foreground" data-testid="provider-card-free-only">
-                  {t('providerCard.freeOnlyNote', { provider: providerName(ownBase) })}
-                </p>
-              )}
-              {pendingBase !== null && (
-                <p className="text-xs text-status-warn" data-testid="provider-card-pending">
-                  {currentBase === null
-                    ? t('providerCard.pendingNote', { provider: providerName(pendingBase) })
-                    : t('providerCard.pendingNoteOwn', {
-                        provider: providerName(pendingBase),
-                        current: providerName(currentBase),
-                      })}
-                </p>
-              )}
+              <div role="status" className="space-y-1.5">
+                {ownBase !== null && isPaid && (
+                  <p className="text-xs text-muted-foreground" data-testid="provider-card-cost">
+                    {t('providerCard.paidNote', { provider: providerName(ownBase) })}
+                  </p>
+                )}
+                {ownBase !== null && !isPaid && isFreeKeyProvider(ownBase) && (
+                  <p
+                    className="text-xs text-muted-foreground"
+                    data-testid="provider-card-free-only"
+                  >
+                    {t('providerCard.freeOnlyNote', { provider: providerName(ownBase) })}
+                  </p>
+                )}
+                {pendingBase !== null && (
+                  <p className="text-xs text-status-warn" data-testid="provider-card-pending">
+                    {currentBase === null
+                      ? t('providerCard.pendingNote', { provider: providerName(pendingBase) })
+                      : t('providerCard.pendingNoteOwn', {
+                          provider: providerName(pendingBase),
+                          current: providerName(currentBase),
+                        })}
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </div>

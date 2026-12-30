@@ -240,6 +240,7 @@
     "askTier": "Bu anahtar ücretsiz katman anahtarı mı, ücretli mi? Freeway bunu anlayamıyor.",
     "leftOut": {
       "line": "Atlandı: {{reason}}",
+      "dialog": "NARN Freeway, {{provider}} sağlayıcısını atlıyor: {{reason}}",
       "instanceNoKey": "bu örneğin anahtarı yok.",
       "instanceOff": "bu örnek devre dışı.",
       "instanceGone": "bu örnek artık yok. Başka bir örnek seçin.",
@@ -561,7 +562,7 @@
     "vaultLocked": "Anahtarı kontrol etmek için kasanızın kilidini açın.",
     "addKey": "Anahtar ekle",
     "paidNote": "Ücreti {{provider}} hesabınızdan ödenir.",
-    "freeOnlyNote": "Yalnızca {{provider}} çevirir; NARN Freeway havuzundaki diğer ücretsiz modeller kullanılmaz.",
+    "freeOnlyNote": "Yalnızca {{provider}} çevirir; NARN Freeway havuzundaki ücretsiz modeller kullanılmaz.",
     "pendingNote": "{{provider}}, anahtarı kaydedilince kullanılır. O zamana kadar NARN Freeway çevirir.",
     "pendingNoteOwn": "{{provider}}, anahtarı kaydedilince kullanılır. O zamana kadar {{current}} çevirir.",
     "customRouting": "Bu proje, Gelişmiş modda ayarlanmış özel yönlendirme kullanıyor; bu yüzden burada değiştirilmez.",

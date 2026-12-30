@@ -234,6 +234,7 @@
     "askTier": "Khóa này thuộc gói miễn phí hay bị tính phí? Freeway không thể tự nhận biết.",
     "leftOut": {
       "line": "Bị bỏ qua: {{reason}}",
+      "dialog": "NARN Freeway bỏ qua {{provider}}: {{reason}}",
       "instanceNoKey": "thực thể này không có khóa.",
       "instanceOff": "thực thể này đang tắt.",
       "instanceGone": "thực thể này không còn tồn tại. Hãy chọn thực thể khác.",
@@ -553,7 +554,7 @@
     "vaultLocked": "Mở khóa kho bảo mật để kiểm tra khóa.",
     "addKey": "Thêm khóa",
     "paidNote": "Tính phí vào tài khoản {{provider}} của bạn.",
-    "freeOnlyNote": "Chỉ {{provider}} dịch, không dùng các mô hình miễn phí khác trong nhóm NARN Freeway.",
+    "freeOnlyNote": "Chỉ {{provider}} dịch, không dùng các mô hình miễn phí trong nhóm NARN Freeway.",
     "pendingNote": "{{provider}} sẽ được dùng khi khóa của nó được lưu. Trong lúc chờ, NARN Freeway sẽ dịch.",
     "pendingNoteOwn": "{{provider}} sẽ được dùng khi khóa của nó được lưu. Trong lúc chờ, {{current}} sẽ dịch.",
     "customRouting": "Dự án này dùng điều phối tùy chỉnh được thiết lập trong Nâng cao, nên không thay đổi ở đây.",

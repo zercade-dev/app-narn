@@ -32,6 +32,7 @@
   "connectAgent": "連接 AI 代理",
   "advancedOnlyTitle": "進階模式中可用",
   "advancedOnlyBody": "「{{place}}」屬於進階模式。要切換到進階模式來開啟嗎？",
+  "projectModules": "這個專案的模組清單",
   "advancedOnlySwitch": "切換到進階模式",
   "advancedOnlyCancel": "暫不",
   "groups": {

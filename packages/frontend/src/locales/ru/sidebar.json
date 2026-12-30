@@ -32,6 +32,7 @@
   "connectAgent": "Подключение агента",
   "advancedOnlyTitle": "Доступно в расширенном режиме",
   "advancedOnlyBody": "{{place}} находится в расширенном режиме. Переключиться на «Расширенный», чтобы открыть?",
+  "projectModules": "Список модулей этого проекта",
   "advancedOnlySwitch": "Переключиться на «Расширенный»",
   "advancedOnlyCancel": "Не сейчас",
   "groups": {

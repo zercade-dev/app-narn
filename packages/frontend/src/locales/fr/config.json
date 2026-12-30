@@ -241,6 +241,7 @@
     "askTier": "Cette clé est-elle de l’offre gratuite ou payante ? Freeway ne peut pas le savoir.",
     "leftOut": {
       "line": "Exclu : {{reason}}",
+      "dialog": "NARN Freeway n’utilise pas {{provider}} : {{reason}}",
       "instanceNoKey": "cette instance n’a pas de clé.",
       "instanceOff": "cette instance est désactivée.",
       "instanceGone": "cette instance n’existe plus. Choisissez-en une autre.",
@@ -563,7 +564,7 @@
     "vaultLocked": "Déverrouillez votre coffre pour vérifier la clé.",
     "addKey": "Ajouter la clé",
     "paidNote": "Facturé sur votre compte {{provider}}.",
-    "freeOnlyNote": "Seul {{provider}} traduit, sans les autres modèles gratuits du pool NARN Freeway.",
+    "freeOnlyNote": "Seul {{provider}} traduit, sans les modèles gratuits du pool NARN Freeway.",
     "pendingNote": "{{provider}} sera utilisé dès que sa clé sera enregistrée. D’ici là, NARN Freeway traduit.",
     "pendingNoteOwn": "{{provider}} sera utilisé dès que sa clé sera enregistrée. D’ici là, {{current}} traduit.",
     "customRouting": "Ce projet utilise un routage personnalisé configuré en mode Avancé, il n’est donc pas modifié ici.",

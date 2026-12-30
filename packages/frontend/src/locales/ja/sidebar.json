@@ -32,6 +32,7 @@
   "connectAgent": "エージェントの接続",
   "advancedOnlyTitle": "詳細モードで利用できます",
   "advancedOnlyBody": "{{place}}は詳細モードの機能です。詳細モードに切り替えて開きますか？",
+  "projectModules": "このプロジェクトのモジュール一覧",
   "advancedOnlySwitch": "詳細モードに切り替える",
   "advancedOnlyCancel": "今はしない",
   "groups": {

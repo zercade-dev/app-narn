@@ -241,6 +241,7 @@
     "askTier": "Questa chiave è del piano gratuito o a pagamento? Freeway non può saperlo.",
     "leftOut": {
       "line": "Escluso: {{reason}}",
+      "dialog": "NARN Freeway non usa {{provider}}: {{reason}}",
       "instanceNoKey": "questa istanza non ha una chiave.",
       "instanceOff": "questa istanza è disattivata.",
       "instanceGone": "questa istanza non esiste più. Scegline un'altra.",
@@ -563,7 +564,7 @@
     "vaultLocked": "Sblocca la cassaforte per controllare la chiave.",
     "addKey": "Aggiungi chiave",
     "paidNote": "Pagato dal tuo account {{provider}}.",
-    "freeOnlyNote": "Traduce solo {{provider}}, senza gli altri modelli gratuiti del pool di NARN Freeway.",
+    "freeOnlyNote": "Traduce solo {{provider}}, senza i modelli gratuiti del pool di NARN Freeway.",
     "pendingNote": "{{provider}} verrà usato appena salvi la sua chiave. Fino ad allora traduce NARN Freeway.",
     "pendingNoteOwn": "{{provider}} verrà usato appena salvi la sua chiave. Fino ad allora traduce {{current}}.",
     "customRouting": "Questo progetto usa un routing personalizzato configurato in Avanzata, quindi qui non viene modificato.",

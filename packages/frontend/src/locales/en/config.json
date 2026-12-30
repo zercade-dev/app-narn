@@ -240,6 +240,7 @@
     "askTier": "Is this key free tier or billed? Freeway can't tell.",
     "leftOut": {
       "line": "Left out: {{reason}}",
+      "dialog": "NARN Freeway leaves {{provider}} out: {{reason}}",
       "instanceNoKey": "this instance has no key.",
       "instanceOff": "this instance is switched off.",
       "instanceGone": "this instance no longer exists. Choose another one.",
@@ -561,7 +562,7 @@
     "vaultLocked": "Unlock your vault to check the key.",
     "addKey": "Add key",
     "paidNote": "Paid from your {{provider}} account.",
-    "freeOnlyNote": "Only {{provider}} translates, without the other free models in the NARN Freeway pool.",
+    "freeOnlyNote": "Only {{provider}} translates, without the free models in the NARN Freeway pool.",
     "pendingNote": "{{provider}} is used once its key is saved. Until then NARN Freeway translates.",
     "pendingNoteOwn": "{{provider}} is used once its key is saved. Until then {{current}} translates.",
     "customRouting": "This project uses custom routing set up in Advanced, so it is not changed here.",

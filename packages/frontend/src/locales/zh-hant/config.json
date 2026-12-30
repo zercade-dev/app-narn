@@ -234,6 +234,7 @@
     "askTier": "這是免費額度金鑰還是收費金鑰？Freeway 無法判斷。",
     "leftOut": {
       "line": "已排除：{{reason}}",
+      "dialog": "NARN Freeway 不使用 {{provider}}：{{reason}}",
       "instanceNoKey": "這個實例沒有金鑰。",
       "instanceOff": "這個實例已停用。",
       "instanceGone": "這個實例已不存在。請選擇其他實例。",
@@ -553,7 +554,7 @@
     "vaultLocked": "請解鎖保險庫以檢查金鑰。",
     "addKey": "新增金鑰",
     "paidNote": "費用從您的 {{provider}} 帳戶支付。",
-    "freeOnlyNote": "只由 {{provider}} 翻譯，不使用 NARN Freeway 模型池中的其他免費模型。",
+    "freeOnlyNote": "只由 {{provider}} 翻譯，不使用 NARN Freeway 模型池中的免費模型。",
     "pendingNote": "儲存金鑰後即使用 {{provider}}。在此之前由 NARN Freeway 翻譯。",
     "pendingNoteOwn": "儲存金鑰後即使用 {{provider}}。在此之前由 {{current}} 翻譯。",
     "customRouting": "此專案使用在進階模式中設定的自訂分派，因此不在這裡變更。",

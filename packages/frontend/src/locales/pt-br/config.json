@@ -241,6 +241,7 @@
     "askTier": "Esta chave é do plano gratuito ou é paga? O Freeway não tem como saber.",
     "leftOut": {
       "line": "Deixado de fora: {{reason}}",
+      "dialog": "O NARN Freeway deixa o {{provider}} de fora: {{reason}}",
       "instanceNoKey": "esta instância não tem chave.",
       "instanceOff": "esta instância está desativada.",
       "instanceGone": "esta instância não existe mais. Escolha outra.",
@@ -563,7 +564,7 @@
     "vaultLocked": "Desbloqueie seu cofre para verificar a chave.",
     "addKey": "Adicionar chave",
     "paidNote": "Pago pela sua conta do {{provider}}.",
-    "freeOnlyNote": "Só o {{provider}} traduz, sem os outros modelos gratuitos do grupo do NARN Freeway.",
+    "freeOnlyNote": "Só o {{provider}} traduz, sem os modelos gratuitos do grupo do NARN Freeway.",
     "pendingNote": "O {{provider}} será usado assim que a chave dele for salva. Até lá, o NARN Freeway traduz.",
     "pendingNoteOwn": "O {{provider}} será usado assim que a chave dele for salva. Até lá, o {{current}} traduz.",
     "customRouting": "Este projeto usa um roteamento personalizado configurado no Avançado, então ele não é alterado aqui.",

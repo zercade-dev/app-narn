@@ -19,6 +19,7 @@ import {
   type ProviderTarget,
 } from '../../lib/provider-choice.js';
 import {
+  isBilledKey,
   isFreeKeyProvider,
   ownProviderChoices,
   providerKeyFor,
@@ -27,6 +28,7 @@ import {
 } from '../../lib/simple-provider.js';
 import { getErrorMessage } from '../../lib/utils.js';
 import { toast } from '@/lib/toast';
+import { useVaultStore } from '../../stores/vault-store.js';
 import { accessFor, useProjectStore } from '../../stores/project-store.js';
 
 interface ProviderChoiceProps {
@@ -45,7 +47,9 @@ interface ProviderChoiceProps {
   }) => void;
   /**
    * A provider with a free tier was picked: the caller asks for its key and
-   * NARN Freeway translates with it, instead of the provider alone.
+   * NARN Freeway translates with it, instead of the provider alone. Not called if
+   * its saved key is billed: Freeway doesn't use that one, so it is a choice like
+   * any other paid provider.
    */
   onFreeTier?: (base: string) => void;
 }
@@ -63,6 +67,7 @@ export function ProviderChoice({
   onFreeTier,
 }: ProviderChoiceProps) {
   const { t } = useTranslation('guide-tour');
+  const { t: tConfig } = useTranslation('config');
   const [busy, setBusy] = useState(false);
   // The active project, when it is the person's own to change.
   const ownedProjectId = useProjectStore((s) => {
@@ -83,8 +88,15 @@ export function ProviderChoice({
     return effectiveProviderOf(groups).kind === 'custom';
   });
 
+  const keys = useVaultStore((s) => s.keys);
+  const keyInfo = useVaultStore((s) => s.keyInfo);
+  const hasBilledKey = (base: string) => {
+    const key = providerKeyFor(base);
+    return key !== undefined && keys.includes(key) && isBilledKey(key, keyInfo);
+  };
+
   const choose = (base: string) => {
-    if (onFreeTier && isFreeKeyProvider(base)) {
+    if (onFreeTier && isFreeKeyProvider(base) && !hasBilledKey(base)) {
       onFreeTier(base);
       return;
     }
@@ -107,12 +119,13 @@ export function ProviderChoice({
   const free = choices.filter((base) => isFreeKeyProvider(base));
   // Select the provider (a key is already at hand), or make a key on its site first.
   const button = (base: string) => (
-    <li key={base} className="flex items-center gap-2">
+    <li key={base} className="flex flex-wrap items-center gap-2">
       <Button
         variant="outline"
         className="min-w-0 flex-1 justify-start"
         data-testid={`provider-choice-${base}`}
         disabled={busy}
+        aria-describedby={hasBilledKey(base) ? `provider-choice-cost-${base}` : undefined}
         onClick={() => choose(base)}
       >
         {providerName(base)}
@@ -128,6 +141,15 @@ export function ProviderChoice({
         {t('providerChoice.getKey')}
         <ExternalLink className="size-3.5" aria-hidden="true" />
       </a>
+      {hasBilledKey(base) && (
+        <p
+          id={`provider-choice-cost-${base}`}
+          className="basis-full text-xs text-status-warn"
+          data-testid={`provider-choice-cost-${base}`}
+        >
+          {tConfig('providerCard.paidNote', { provider: providerName(base) })}
+        </p>
+      )}
     </li>
   );
 

@@ -241,6 +241,7 @@
     "askTier": "¿Esta clave es del plan gratuito o de pago? Freeway no puede saberlo.",
     "leftOut": {
       "line": "Excluido: {{reason}}",
+      "dialog": "NARN Freeway no usa {{provider}}: {{reason}}",
       "instanceNoKey": "esta instancia no tiene clave.",
       "instanceOff": "esta instancia está desactivada.",
       "instanceGone": "esta instancia ya no existe. Elige otra.",
@@ -563,7 +564,7 @@
     "vaultLocked": "Desbloquea tu bóveda para comprobar la clave.",
     "addKey": "Añadir clave",
     "paidNote": "Se paga desde tu cuenta de {{provider}}.",
-    "freeOnlyNote": "Solo traduce {{provider}}, sin los demás modelos gratuitos del grupo de NARN Freeway.",
+    "freeOnlyNote": "Solo traduce {{provider}}, sin los modelos gratuitos del grupo de NARN Freeway.",
     "pendingNote": "{{provider}} se usará en cuanto guardes su clave. Hasta entonces traduce NARN Freeway.",
     "pendingNoteOwn": "{{provider}} se usará en cuanto guardes su clave. Hasta entonces traduce {{current}}.",
     "customRouting": "Este proyecto usa un enrutamiento personalizado configurado en Avanzado, así que aquí no se cambia.",

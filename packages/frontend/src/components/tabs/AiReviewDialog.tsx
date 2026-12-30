@@ -20,8 +20,13 @@ import {
 } from '@zercade-dev/narn-shared';
 import { Sparkles } from 'lucide-react';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
-import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
-import { isOfferableModule, basesWithInstances, isEnabledModule } from '@/lib/module-options';
+import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
+import {
+  basesWithInstances,
+  defaultModuleId,
+  isEnabledModule,
+  isOfferableModule,
+} from '@/lib/module-options';
 import { hasNonDefaultValues } from '../../lib/advanced-modified.js';
 import {
   AI_REVIEW_DIALOG_KEY,
@@ -46,6 +51,7 @@ import { Label } from '../ui/label';
 import { LanguageSelect } from '../ui/language-select';
 import { LqaIssueRows } from '../lqa/LqaIssueRows.js';
 import { AdvancedToggle } from '../common/AdvancedToggle.js';
+import { FreewayLeftOutNote } from '../config/FreewayLeftOutNote.js';
 import { AiRunOptionsFields } from '../config/AiRunOptionsFields.js';
 import {
   asGroupingChoice,
@@ -187,7 +193,7 @@ export function AiReviewDialog({
   });
   const targetLanguages = writableSubset(access, allLanguages);
   const modules = useModules();
-  const freewayUsable = useFreewayUsable();
+  const freeway = useFreewayStatus();
   // Everything below the module/model/effort picker is tuning, not the choice
   // that defines the run — hidden behind this until ticked. Only its own
   // visibility is gated; the values it wraps are never reset by hiding it (see
@@ -349,18 +355,14 @@ export function AiReviewDialog({
   }
 
   // Default chain (most → least preferred): the project's saved judge config
-  // (only while its module is still judge-capable), then NARN Freeway when it
-  // is offered and usable (a free-tier bucket is available), then the first
-  // judge-capable module. `user*` overrides win once the user picks.
-  const freewayDefault = freewayUsable && judgeModules.some((m) => m.id === FREEWAY_MODULE_ID);
+  // (only while its module is still judge-capable), then `defaultModuleId`.
+  // `user*` overrides win once the user picks.
   const savedIsJudgeCapable =
     judgeConfig?.moduleId !== undefined && judgeModules.some((m) => m.id === judgeConfig.moduleId);
-  const defaultModuleId = savedIsJudgeCapable
+  const ownDefault = savedIsJudgeCapable
     ? judgeConfig.moduleId!
-    : freewayDefault
-      ? FREEWAY_MODULE_ID
-      : (judgeModules[0]?.id ?? '');
-  const moduleId = userModuleId ?? defaultModuleId;
+    : defaultModuleId(judgeModules, freeway);
+  const moduleId = userModuleId ?? ownDefault;
   // Seed the model from the saved config when its module is the default; the
   // Freeway default has no model to seed.
   const defaultModel =
@@ -582,6 +584,7 @@ export function AiReviewDialog({
               modelLabel={t('runs.aiReviewModel')}
               reasoningEffortLabel={t('runs.aiReviewReasoningEffort')}
               modulePlaceholder={t('runs.aiReviewModulePlaceholder')}
+              moduleNote={<FreewayLeftOutNote moduleId={moduleId} freeway={freeway} />}
               projectId={activeProjectId}
               targetLanguages={qualityLanguages}
               promptTask="judge"

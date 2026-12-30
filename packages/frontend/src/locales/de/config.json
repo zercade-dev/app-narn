@@ -240,6 +240,7 @@
     "askTier": "Ist dieser Schlüssel für den Gratis-Tarif oder kostenpflichtig? Freeway kann das nicht erkennen.",
     "leftOut": {
       "line": "Ausgelassen: {{reason}}",
+      "dialog": "NARN Freeway lässt {{provider}} aus: {{reason}}",
       "instanceNoKey": "Diese Instanz hat keinen Schlüssel.",
       "instanceOff": "Diese Instanz ist deaktiviert.",
       "instanceGone": "Diese Instanz gibt es nicht mehr. Wähle eine andere.",
@@ -561,7 +562,7 @@
     "vaultLocked": "Entsperre deinen Tresor, um den Schlüssel zu prüfen.",
     "addKey": "Schlüssel hinzufügen",
     "paidNote": "Wird über dein {{provider}}-Konto bezahlt.",
-    "freeOnlyNote": "Nur {{provider}} übersetzt, ohne die anderen kostenlosen Modelle im NARN-Freeway-Pool.",
+    "freeOnlyNote": "Nur {{provider}} übersetzt, ohne die kostenlosen Modelle im NARN-Freeway-Pool.",
     "pendingNote": "{{provider}} wird verwendet, sobald sein Schlüssel gespeichert ist. Bis dahin übersetzt NARN Freeway.",
     "pendingNoteOwn": "{{provider}} wird verwendet, sobald sein Schlüssel gespeichert ist. Bis dahin übersetzt {{current}}.",
     "customRouting": "Dieses Projekt nutzt eigenes Routing, das unter „Erweitert“ eingerichtet wurde, und wird daher hier nicht geändert.",

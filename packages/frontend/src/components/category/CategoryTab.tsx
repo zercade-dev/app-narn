@@ -42,7 +42,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { RunProgressCard } from '@/components/common/RunProgressCard';
 import { AdvancedToggle } from '@/components/common/AdvancedToggle';
 import { isRunActive } from '@/lib/run-kind';
-import { isOfferableModule, basesWithInstances, isEnabledModule } from '@/lib/module-options';
+import {
+  basesWithInstances,
+  defaultModuleId,
+  isEnabledModule,
+  isOfferableModule,
+} from '@/lib/module-options';
 import { cn, errorMessage } from '@/lib/utils';
 import { hasNonDefaultValues } from '@/lib/advanced-modified';
 import { toast } from '@/lib/toast';
@@ -55,7 +60,8 @@ import { useRunStore } from '../../stores/run-store.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { useModules } from '../../hooks/use-modules.js';
-import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
+import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
+import { FreewayLeftOutNote } from '../config/FreewayLeftOutNote.js';
 import { ModuleModelSelector } from '../config/ModuleModelSelector.js';
 import { ModuleReasoningEffortSelect } from '../config/ModuleReasoningEffortSelect.js';
 import { SubmitButton } from '../review/review-shared.js';
@@ -176,7 +182,7 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
   );
   const [aiOpen, setAiOpen] = useState(false);
   const modules = useModules();
-  const freewayUsable = useFreewayUsable();
+  const freeway = useFreewayStatus();
   const [userModuleId, setUserModuleId] = useState<string | null>(null);
   const [userModel, setUserModel] = useState('');
   const [reasoningEffort, setReasoningEffort] = useState('');
@@ -568,14 +574,8 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
         isEnabledModule(m),
     );
   }, [modules, realAiModules, tConfig]);
-  // Default: NARN Freeway when offered and usable, else the first capable module; a
-  // remembered or user-picked module (userModuleId) always wins.
-  const moduleId =
-    userModuleId ??
-    (freewayUsable && aiModules.some((m) => m.id === FREEWAY_MODULE_ID)
-      ? FREEWAY_MODULE_ID
-      : aiModules[0]?.id) ??
-    '';
+  // A remembered or user-picked module (userModuleId) always wins.
+  const moduleId = userModuleId ?? defaultModuleId(aiModules, freeway);
   const noAiModules = modules.length > 0 && aiModules.length === 0;
 
   // Apply the stashed stored module choice once the async module list has
@@ -1359,6 +1359,7 @@ export function CategoryTab({ projectId }: { readonly projectId: string }): Reac
                   modules={aiModules}
                   placeholder={t('modulePlaceholder')}
                 />
+                <FreewayLeftOutNote moduleId={moduleId} freeway={freeway} />
               </div>
 
               {moduleId && moduleId !== FREEWAY_MODULE_ID && (

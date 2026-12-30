@@ -1,7 +1,14 @@
 import { isFailureCode, type FailureCode } from '@zercade-dev/narn-shared';
 import i18n from '../../i18n/index.js';
 import type { LogAction, LogMeta, LogPresenter } from './types.js';
-import { openFreeway, openTab, openGlobalConfig, switchToRaw, unlockVault } from './actions.js';
+import {
+  openFreeway,
+  openGlobalConfig,
+  openProjectModules,
+  openTab,
+  switchToRaw,
+  unlockVault,
+} from './actions.js';
 import { RUN_TYPE_KEY } from '../run-kind.js';
 import { languageName } from '../language-name.js';
 
@@ -62,13 +69,16 @@ export const FREEWAY_OFF_IN_PROJECT = 'freeway-off-in-project';
  * Freeway's own reasons with a sentence and a link of their own: their failure
  * code alone would blame a routing rule or send somebody to the global settings.
  */
-const FREEWAY_FAILURES = new Map<string, { key: string; causeKey: string; action: LogAction }>([
+const FREEWAY_FAILURES = new Map<
+  string,
+  { key: string; causeKey: string; action: () => LogAction | undefined }
+>([
   [
     FREEWAY_NO_PROVIDER,
     {
       key: 'translation.failedNoProvider',
       causeKey: 'translation.cause.noProvider',
-      action: openFreeway('action.openModuleSettings'),
+      action: () => openFreeway('action.openModuleSettings'),
     },
   ],
   [
@@ -76,7 +86,8 @@ const FREEWAY_FAILURES = new Map<string, { key: string; causeKey: string; action
     {
       key: 'translation.failedOffInProject',
       causeKey: 'translation.cause.offInProject',
-      action: openTab('config', 'action.openModuleSettings'),
+      // Asked anew each time: it depends on whose project is open.
+      action: () => openProjectModules('action.openModuleSettings'),
     },
   ],
 ]);
@@ -152,7 +163,7 @@ function batchKey(
 
 function batchAction(meta: LogMeta): LogAction | undefined {
   const freeway = freewayFailure(meta.reason);
-  if (freeway) return freeway.action;
+  if (freeway) return freeway.action();
   const cause = batchCause(meta);
   return failureAction(cause.kind === 'unknown' ? 'unknown' : cause.code);
 }
@@ -299,7 +310,7 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
     groupKey: (m) => `${failureCode(m) ?? str(m.error, '')} ${str(m.targetLanguage, '')}`,
     action: (m) => {
       const freeway = freewayFailure(m.error);
-      if (freeway) return freeway.action;
+      if (freeway) return freeway.action();
       const code = failureCode(m);
       return code ? failureAction(code) : undefined;
     },

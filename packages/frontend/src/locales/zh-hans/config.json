@@ -234,6 +234,7 @@
     "askTier": "这是免费额度密钥还是收费密钥？Freeway 无法判断。",
     "leftOut": {
       "line": "已排除：{{reason}}",
+      "dialog": "NARN Freeway 不使用 {{provider}}：{{reason}}",
       "instanceNoKey": "此实例没有密钥。",
       "instanceOff": "此实例已停用。",
       "instanceGone": "此实例已不存在。请选择其他实例。",
@@ -553,7 +554,7 @@
     "vaultLocked": "请解锁保险库以检查密钥。",
     "addKey": "添加密钥",
     "paidNote": "费用从您的 {{provider}} 账户支付。",
-    "freeOnlyNote": "只由 {{provider}} 翻译，不使用 NARN Freeway 模型池中的其他免费模型。",
+    "freeOnlyNote": "只由 {{provider}} 翻译，不使用 NARN Freeway 模型池中的免费模型。",
     "pendingNote": "保存密钥后即使用 {{provider}}。在此之前由 NARN Freeway 翻译。",
     "pendingNoteOwn": "保存密钥后即使用 {{provider}}。在此之前由 {{current}} 翻译。",
     "customRouting": "此项目使用在高级模式中设置的自定义分发，因此不在这里更改。",
