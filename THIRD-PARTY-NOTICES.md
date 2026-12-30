@@ -3,13 +3,15 @@
 NARN redistributes third-party code in three forms, and this file covers all three:
 
 1. **Vendored source** — third-party source copied into this repository and maintained
-   here rather than installed. Two cases: the shadcn/ui interface primitives (see
-   _Vendored source: shadcn/ui_), and the Copilot SDK type declarations in
+   here rather than installed. Three cases: the shadcn/ui interface primitives (see
+   _Vendored source: shadcn/ui_), the Copilot SDK type declarations in
    `modules/copilot/src/sdk.ts`, copied from that SDK's own `.d.ts` files so the package
    need not be imported statically — covered by the MIT licence reproduced under
-   _GitHub Copilot_.
-2. **Font binaries built into the frontend** — six typeface families whose `.woff2` and
-   `.woff` binaries are redistributed by every production build. See _Fonts_.
+   _GitHub Copilot_ — and the symbol font in `packages/frontend/src/fonts/symbols/` (see
+   _Symbol font_).
+2. **Font binaries built into the frontend** — ten typeface families, six installed and
+   four in the symbol font, whose `.woff2` and `.woff` binaries are redistributed by every
+   production build. See _Fonts_.
 3. **Declared dependencies** — packages named in `package.json` manifests and fetched
    from the public npm registry at install time, each under its own licence. GitHub's
    proprietary Copilot CLI used to be one of them; `@github/copilot-sdk` 1.0.13 dropped
@@ -101,8 +103,9 @@ the build emits beside it — see _Notices and the built frontend_.
 
 ## Fonts
 
-The built frontend embeds six typeface families, all licensed under the **SIL Open Font
-License, Version 1.1**:
+The built frontend embeds ten typeface families, all licensed under the **SIL Open Font
+License, Version 1.1**. Six are installed packages; the other four make up the _Symbol
+font_ below. The installed six:
 
 | Family         | Package                           | Loaded by                                     |
 | -------------- | --------------------------------- | --------------------------------------------- |
@@ -113,25 +116,50 @@ License, Version 1.1**:
 | Chakra Petch   | `@fontsource/chakra-petch`        | `src/themes/theme-registry.ts` — techno theme |
 | Orbitron       | `@fontsource/orbitron`            | `src/themes/theme-registry.ts` — techno theme |
 
-All six are declared as **production** dependencies of `packages/frontend`. They are
-consumed through the build rather than imported by server code, and they were declared as
-development dependencies for that reason until the redistribution described below was
-written down: because `pnpm licenses list --prod` excludes development dependencies,
-`OFL-1.1` then appeared in none of the licence categories that command reports, and the fact
-that NARN redistributes these font files was invisible to that tooling. Moving the six is
-what fixed that; the build output is unchanged either way. A production build redistributes
-**49 font binaries** across the six families, in two shapes:
+All six installed families are declared as **production** dependencies of
+`packages/frontend`. They are consumed through the build rather than imported by server
+code, and they were declared as development dependencies for that reason until the
+redistribution described below was written down: because `pnpm licenses list --prod`
+excludes development dependencies, `OFL-1.1` then appeared in none of the licence
+categories that command reports, and the fact that NARN redistributes these font files was
+invisible to that tooling. Moving the six is what fixed that; the build output is
+unchanged either way. A production build redistributes **53 font binaries** across the ten
+families, in two shapes (measured on 2026-12-29):
 
-- **40 emitted as static asset files** — 26 `.woff2` and 14 `.woff` under `dist/assets/`;
+- **44 emitted as static asset files** — 30 `.woff2` and 14 `.woff` under `dist/assets/`;
 - **9 embedded directly in the built CSS** as `data:font/woff2;base64` and
   `data:font/woff;base64` URIs, because they fall under the bundler's inline-asset size
   threshold. These are invisible to a file listing of the build output, which is why the
   distinction is spelled out here: Silkscreen 400 and 700, Press Start 2P 400, and Chakra
   Petch 500 and 600 each ship at least one inlined binary.
 
-Every deployment that serves the frontend serves all 49. The OFL requires that its
+Every deployment that serves the frontend serves all 53. The OFL requires that its
 copyright notices and licence accompany the font files wherever they are redistributed,
 which is what this section does.
+
+### Symbol font
+
+`packages/frontend/src/fonts/symbols/` holds the font family NARN Symbols. Its four files
+are changed copies of free fonts: each keeps only some of the characters, loses its
+hinting and layout data, and is converted to WOFF2. Noto Sans Symbols is also reduced from
+a variable font to its regular weight. The `README.md` there says how they are built.
+
+| File                        | Taken from          | Version |
+| --------------------------- | ------------------- | ------- |
+| `m-plus-1p.woff2`           | M PLUS 1p Regular   | 1.062   |
+| `noto-sans-symbols-2.woff2` | Noto Sans Symbols 2 | 2.008   |
+| `noto-sans-symbols.woff2`   | Noto Sans Symbols   | 2.003   |
+| `noto-sans-math.woff2`      | Noto Sans Math      | 3.000   |
+
+The copyright lines of the `LICENSE.txt` in that directory, none of which declares a
+Reserved Font Name:
+
+```text
+Copyright 2016 The M+ Project Authors.
+Copyright 2016 The Rounded M+ Project Authors.
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/math)
+```
 
 ### Copyright notices
 
@@ -166,9 +194,10 @@ Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/si
 ### SIL Open Font License, Version 1.1
 
 The six packages' licence files carry byte-identical copies of the OFL text (verified by
-comparing them), so it is reproduced once here and applies to all six families listed
-above. It is shown in a code block so that no formatting tool rewrites the licence's own
-clause numbering:
+comparing them), so it is reproduced once here and applies to all six installed families.
+The symbol font's `LICENSE.txt` carries the same text, so it applies to the four fonts in
+it as well. It is shown in a code block so that no formatting tool rewrites the licence's
+own clause numbering:
 
 ```text
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -285,11 +314,13 @@ The same build emits an aggregated licence file into its output directory, next 
 `index.html` and `assets/`. `packages/frontend/build/licenses.mjs` is the plugin that
 writes it. What it contains:
 
-- **One entry per third-party package whose code, styles or font files are in that
-  build** — 93 packages in the build measured on 2026-09-08, among them React, react-dom,
+- **One entry per third-party package whose code, styles or font files are in that build**
+  — 94 packages in the build measured on 2026-12-29, among them React, react-dom,
   `@base-ui/react`, zustand, lucide-react, sonner, react-markdown, i18next, clsx,
-  `class-variance-authority`, tailwind-merge, `@tanstack/react-virtual`, all six font
-  families, and the AI SDK packages the shared code pulls into the frontend.
+  `class-variance-authority`, tailwind-merge, `@tanstack/react-virtual`, all six installed
+  font families, and the AI SDK packages the shared code pulls into the frontend. The
+  symbol font is one of the entries too: it is not installed, so it is marked `[vendored]`
+  and its licence text is read from its directory in this repository.
 - **Each package's own licence text, copied verbatim from a file in its installed
   directory** — its `LICENSE`, `LICENSE.md` or equivalent, with the copyright lines that
   file actually carries. No text is generated from an SPDX identifier or a template.
@@ -434,11 +465,12 @@ pnpm -r licenses list --prod       # add --json for machine-readable output
 
 Measured on 2026-12-22 on a linux-x64 host, that command reported **256** packages: 221
 MIT (among them `@github/copilot-sdk` and `@base-ui/react`), 15 Apache-2.0, 11 ISC, 6
-OFL-1.1 — the six font families, see _Fonts_ — 1 BSD-2-Clause, 1 BSD-3-Clause, and 1
-`(AFL-2.1 OR BSD-3-Clause)`. Every package in that frame names an SPDX identifier. The two
-entries pnpm previously reported as `Unknown` were `@github/copilot` and the platform
-binary it pulled in, whose manifests pointed at a licence file instead; both left the tree
-when SDK 1.0.13 dropped the CLI dependency. No copyleft licence appears in that list.
+OFL-1.1 — the six installed font families, see _Fonts_ — 1 BSD-2-Clause, 1 BSD-3-Clause,
+and 1 `(AFL-2.1 OR BSD-3-Clause)`. Every package in that frame names an SPDX identifier.
+The two entries pnpm previously reported as `Unknown` were `@github/copilot` and the
+platform binary it pulled in, whose manifests pointed at a licence file instead; both left
+the tree when SDK 1.0.13 dropped the CLI dependency. No copyleft licence appears in that
+list.
 
 The host matters to what that list names. At least two of them are platform-specific —
 `@github/copilot-sdk-linux-x64` and `@koromix/koffi-linux-x64`, both MIT — so running the
@@ -449,8 +481,8 @@ dependencies.
 ### What that command does not cover
 
 `--prod` excludes development dependencies, so the list above is not by itself a complete
-picture of what NARN redistributes. Two things fall outside it, and both are handled
-elsewhere in this file:
+picture of what NARN redistributes. Apart from the symbol font, three things fall outside
+it:
 
 - **CSS from an MIT development dependency** bundled into the built stylesheet:
   `tailwindcss`. It ships its own licence file in the installed tree.
@@ -462,13 +494,17 @@ elsewhere in this file:
   code shipping in the output — the same category as the CSS above.
 
 All three are generated, injected or vendored-inline rather than a redistributed installed
-file, which is what distinguishes them from the fonts. The six font families were on this
-list too, for the same reason, until they were moved to production dependencies precisely
-so that `--prod` would report them; they are in the census above, as `OFL-1.1`. The first
-bullet is covered by the licence file the build emits — `tailwindcss` is in
-`dist/LICENSES.txt`, marked `[stylesheet]`; the second is covered by the reproduced notice
-in this file instead; the polyfill in the third is not covered by either, because it
-belongs to no bundled package directory. See _Notices and the built frontend_.
+file, which is what distinguishes them from the fonts. The six installed font families
+were on this list too, for the same reason, until they were moved to production
+dependencies precisely so that `--prod` would report them; they are in the census above,
+as `OFL-1.1`. The first bullet is covered by the licence file the build emits —
+`tailwindcss` is in `dist/LICENSES.txt`, marked `[stylesheet]`; the second is covered by
+the reproduced notice in this file instead; the polyfill in the third is not covered by
+either, because it belongs to no bundled package directory. See _Notices and the built
+frontend_.
+
+The symbol font is not an installed package, so the command does not list it either. It is
+covered by _Symbol font_ above and by its own entry in `dist/LICENSES.txt`.
 
 One development dependency does carry a copyleft licence — `@axe-core/react` (MPL-2.0),
 an accessibility auditing tool. It is loaded behind an `import.meta.env.DEV` guard in
