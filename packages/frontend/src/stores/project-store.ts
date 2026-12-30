@@ -18,6 +18,8 @@ export interface ProjectAccessInfo {
   writableLanguages: string[];
   /** True once a project has ever had more than one member (owner-only signal). */
   sharedEver: boolean;
+  /** The project is a copy of one in the web version. Only the local version has these. */
+  isCopy?: boolean;
 }
 
 /**
@@ -110,6 +112,8 @@ interface ProjectStore {
   ) => Promise<Project>;
   updateProject: (id: string, partial: Partial<Project>) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
+  /** Takes a project that the server has deleted off the list, and closes it. */
+  forgetProject: (id: string) => void;
   duplicateProject: (id: string) => Promise<Project>;
   activateProject: (id: string) => Promise<void>;
   /**
@@ -255,11 +259,14 @@ export const useProjectStore = create<ProjectStore>()(
 
       deleteProject: async (id) => {
         await apiRequest(`/projects/${id}`, { method: 'DELETE' });
+        get().forgetProject(id);
+      },
+
+      forgetProject: (id) =>
         set((s) => ({
           projects: s.projects.filter((p) => p.id !== id),
           activeProjectId: s.activeProjectId === id ? null : s.activeProjectId,
-        }));
-      },
+        })),
 
       duplicateProject: async (id) => {
         const project = await apiRequest<Project>(`/projects/${id}/duplicate`, {

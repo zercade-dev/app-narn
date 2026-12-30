@@ -65,6 +65,7 @@
     "viewInActivity": "Lihat di Aktivitas",
     "openProject": "Buka proyek",
     "openSharing": "Buka tab Berbagi",
+    "openConnect": "Lihat kunci API NARN",
     "inProject": "Proyek: {{project}}",
     "aCollaborator": "Seorang kolaborator",
     "theProvider": "penyedia AI",
@@ -99,6 +100,10 @@
       "translated_other": "{{name}} menerjemahkan {{count}} entri.",
       "both_other": "{{name}} mengedit {{edits}} dan menerjemahkan {{count}} entri.",
       "translatedLanguages": "Diterjemahkan ke {{languages}}."
+    },
+    "apiKeyCreated": {
+      "title": "Kunci API NARN baru: {{name}}",
+      "body": "Jika bukan Anda yang membuatnya, segera hapus. Kunci ini berlaku sampai {{date}}."
     },
     "accessKeyOpened": {
       "title": "Tautan untuk {{name}} sudah dibuka",

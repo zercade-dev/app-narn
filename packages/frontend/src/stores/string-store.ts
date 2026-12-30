@@ -4,8 +4,10 @@ import type { LQAIssue, StringEntry, TranslationRecord } from '@zercade-dev/narn
 import { ApiError, apiRequest } from '../hooks/use-api.js';
 import { filterEntries, type EntryFilters } from '../lib/filter-entries.js';
 import { markRunResults } from '../lib/run-results.js';
+import { noteSeen } from '../lib/seen-texts.js';
 import { noteTranslations } from './onboarding-store.js';
 import { wasLeft } from './open-project.js';
+import { accessFor, useProjectStore } from './project-store.js';
 import { runAction } from './store-helpers.js';
 import { onStringSync, postStringSync, type StringSyncMessage } from './string-sync.js';
 import { scoped } from '../lib/shared-project.js';
@@ -64,7 +66,13 @@ interface StringStoreState {
   refreshChangedEntries: (projectId: string) => Promise<boolean>;
   /** Reads one row again. One that somebody has deleted leaves the list. */
   fetchEntry: (projectId: string, id: string, options?: RowOptions) => Promise<void>;
-  updateEntry: (projectId: string, id: string, partial: Partial<StringEntry>) => Promise<void>;
+  /** `over`: the text that a new translation replaces, if the page can show another by now. */
+  updateEntry: (
+    projectId: string,
+    id: string,
+    partial: Partial<StringEntry>,
+    options?: { over?: string },
+  ) => Promise<void>;
   /** Ignores warnings on one language's translation, or brings them back. */
   setWarningsIgnored: (
     projectId: string,
@@ -314,16 +322,24 @@ export const useStringStore = create<StringStoreState>()(
         postStringSync({ v: 1, projectId, upserted: [entry] });
       },
 
-      updateEntry: async (projectId, id, partial) => {
+      updateEntry: async (projectId, id, partial, { over } = {}) => {
         const before = get().entries;
+        const { translations } = partial;
+        const { isCopy } = accessFor(useProjectStore.getState(), projectId);
+        const shown = isCopy && before.find((e) => e.id === id)?.translations;
+        const seen =
+          shown &&
+          translations &&
+          noteSeen(projectId, id, translations, (language) => over ?? shown[language]?.text ?? '');
         const updated = await apiRequest<StringEntry>(`/projects/${projectId}/strings/${id}`, {
           method: 'PUT',
-          body: JSON.stringify(partial),
+          body: JSON.stringify({ ...partial, ...(seen && { seen: seen.texts }) }),
         }).catch((err: unknown) => {
           // Somebody has deleted it.
           if (isGone(err)) set(without(projectId, id));
           throw err;
         });
+        if (seen) seen.forget();
         noteTranslations([updated]);
         set(takeOver(projectId, [updated], before));
         postStringSync({ v: 1, projectId, upserted: [updated] });

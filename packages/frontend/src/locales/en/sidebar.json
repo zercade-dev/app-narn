@@ -29,6 +29,7 @@
   "providerSetupFailed": "Project created, but its provider couldn't be set up. Open Provider keys to check it. ({{message}})",
   "changeProjectIcon": "Change project icon",
   "providerKeys": "Provider keys",
+  "connectAgent": "Connect an agent",
   "advancedOnlyTitle": "Available in Advanced mode",
   "advancedOnlyBody": "{{place}} is part of Advanced mode. Switch to Advanced to open it?",
   "advancedOnlySwitch": "Switch to Advanced",

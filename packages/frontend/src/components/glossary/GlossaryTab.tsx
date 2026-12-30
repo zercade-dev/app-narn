@@ -38,7 +38,7 @@ import {
 import { isComplete, projectTargetLanguages } from '@zercade-dev/narn-shared';
 import type { Glossary, GlossarySummary, GlossaryTerm } from '@zercade-dev/narn-shared';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
-import { writableSubset } from '@/lib/collab-locks';
+import { beyondTranslations, writableSubset } from '@/lib/collab-locks';
 import { canUseAi } from '@/lib/shared-project';
 import { useStringStore } from '../../stores/string-store.js';
 import { useViewStore } from '../../stores/view-store.js';
@@ -102,7 +102,7 @@ function ProjectGlossaries({ projectId, activeLanguages }: Readonly<GlossaryTabP
   const access = useProjectStore((s) => accessFor(s, projectId));
   const isCollaborator = access.role === 'collaborator';
   const writableLanguages = useMemo(
-    () => writableSubset(access, activeLanguages),
+    () => writableSubset(beyondTranslations(access), activeLanguages),
     [access, activeLanguages],
   );
 
@@ -880,6 +880,9 @@ function ProjectGlossaries({ projectId, activeLanguages }: Readonly<GlossaryTabP
     glossary.pushedToDeepLAt != null &&
     glossary.updatedAt > glossary.pushedToDeepLAt;
 
+  let editHintKey = canUseAi ? 'collab:locks.glossaryEditScoped' : 'collab:locks.glossaryByHand';
+  if (access.isCopy) editHintKey = 'connect:webCopy.glossary';
+
   return (
     // Fills the tab's height: each panel scrolls inside, like Translations.
     <div data-testid="glossary-tab" className="flex min-h-0 flex-1 gap-4">
@@ -900,7 +903,7 @@ function ProjectGlossaries({ projectId, activeLanguages }: Readonly<GlossaryTabP
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
         {isCollaborator && (
           <div className="text-xs text-muted-foreground" data-testid="glossary-collab-hint">
-            {t(canUseAi ? 'collab:locks.glossaryEditScoped' : 'collab:locks.glossaryByHand')}
+            {t(editHintKey)}
           </div>
         )}
         {selectedGlossary ? (
@@ -1232,9 +1235,11 @@ function ProjectGlossaries({ projectId, activeLanguages }: Readonly<GlossaryTabP
                     >
                       <BookText className="size-5 text-muted-foreground" />
                       <p className="text-sm font-medium">{t('emptyTermsTitle')}</p>
-                      <p className="max-w-sm text-xs text-muted-foreground">
-                        {isReadOnly ? t('emptyTermsReadOnly') : t('emptyTermsHint')}
-                      </p>
+                      {(isReadOnly || !isCollaborator) && (
+                        <p className="max-w-sm text-xs text-muted-foreground">
+                          {isReadOnly ? t('emptyTermsReadOnly') : t('emptyTermsHint')}
+                        </p>
+                      )}
                     </div>
                   )}
                   <div className="m-3 flex items-center gap-2 text-xs text-muted-foreground">

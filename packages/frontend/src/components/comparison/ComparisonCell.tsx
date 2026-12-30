@@ -41,7 +41,8 @@ export interface ComparisonCellProps {
   retranslateKey?: string | null;
   /** Returns parsed tag nodes when in rich mode (may be undefined if still fetching). */
   getNodes: (entryId: string, language: string, text: string) => TagNode[] | undefined;
-  onSave: (entryId: string, language: string, text: string) => Promise<void> | void;
+  /** `over`: the text that was there when the editor was opened. */
+  onSave: (entryId: string, language: string, text: string, over?: string) => Promise<void> | void;
   /** See `useEditedRow`. */
   onEdit?: (entryId: string | null) => void;
   /** When true the cell is read-only: no editing affordances are shown. */
@@ -473,7 +474,7 @@ export function ComparisonCell({
   const commit = async (): Promise<void> => {
     setEditing(false);
     if (isUnsent(textKey, draft, opened)) {
-      await onSave(entry.id, language, draft);
+      await onSave(entry.id, language, draft, opened?.text ?? '');
     }
   };
 

@@ -30,6 +30,14 @@ export function canReviewRun(access: ProjectAccessInfo, { request }: RunStatus):
   return languages.length === 0 || languages.some((language) => canWriteLanguage(access, language));
 }
 
+/**
+ * What the access may do with anything other than translations, like terms of the
+ * glossary. In a copy that is nothing, because only its translations are synced.
+ */
+export function beyondTranslations(access: ProjectAccessInfo): ProjectAccessInfo {
+  return access.isCopy ? { ...access, writableLanguages: [] } : access;
+}
+
 /** Languages of `all` the access may write (order-preserving). */
 export function writableSubset(access: ProjectAccessInfo, all: readonly string[]): string[] {
   return all.filter((lang) => canWriteLanguage(access, lang));

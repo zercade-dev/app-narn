@@ -52,6 +52,9 @@ export function StringTableEditor({
         : (entry.translations[selection.language]?.text ?? '')
       : '';
   const [draft, setDraft] = useState(initial);
+  // The text that the draft replaces. A newer one that is stored while the person types
+  // stays out of the editor, so they don't mean that one.
+  const [over, setOver] = useState(initial);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -76,6 +79,8 @@ export function StringTableEditor({
     setPrevInitial(initial);
     // Keep a dirty draft; only live-update a pristine one.
     if (draft === prevInitial) setDraft(initial);
+  } else if (draft === initial && over !== initial) {
+    setOver(initial);
   }
 
   // Without the editor in sight, nobody could tell what the browser asks about. Who deletes
@@ -132,10 +137,10 @@ export function StringTableEditor({
     // Send only the edited language; the server merges per-language and
     // preserves the untouched siblings (avoids replaying history over every
     // language on each save).
+    setOver(draft);
     try {
-      await updateEntry(activeProjectId, entry.id, {
-        translations: { [language]: record },
-      });
+      const translations = { [language]: record };
+      await updateEntry(activeProjectId, entry.id, { translations }, { over });
     } catch (err: unknown) {
       // A non-2xx from the store throws; surface it instead of an unhandled
       // rejection, and do not offer to undo a save that never landed.
@@ -151,11 +156,12 @@ export function StringTableEditor({
         action: {
           label: t('editor.undo'),
           onClick: () => {
-            void updateEntry(activeProjectId, entry.id, {
-              translations: { [language]: { ...prev, timestamp: Date.now() } },
-            }).catch((err: unknown) => {
-              toast.error(errorMessage(err, 'Failed to undo'));
-            });
+            const translations = { [language]: { ...prev, timestamp: Date.now() } };
+            updateEntry(activeProjectId, entry.id, { translations }, { over: draft }).catch(
+              (err: unknown) => {
+                toast.error(errorMessage(err, 'Failed to undo'));
+              },
+            );
           },
         },
       });

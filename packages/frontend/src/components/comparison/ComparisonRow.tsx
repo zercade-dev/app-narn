@@ -33,7 +33,12 @@ export interface ComparisonRowProps {
   readonly mode: 'raw' | 'rich';
   readonly onToggleSelected: (id: string) => void;
   readonly getNodes: (entryId: string, language: string, text: string) => TagNode[] | undefined;
-  readonly onSaveTranslation: (entryId: string, language: string, text: string) => Promise<void>;
+  readonly onSaveTranslation: (
+    entryId: string,
+    language: string,
+    text: string,
+    over?: string,
+  ) => Promise<void>;
   readonly onEdit: (entryId: string | null) => void;
   readonly onRetranslate: (entryId: string, language: string) => Promise<void>;
   readonly onMarkReviewed: (entryId: string, language: string) => Promise<void>;

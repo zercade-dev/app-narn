@@ -83,6 +83,7 @@ type UpdateEntryFn = (
   projectId: string,
   id: string,
   partial: Partial<StringEntry>,
+  options: { over?: string },
 ) => Promise<void>;
 
 /**
@@ -203,11 +204,10 @@ async function applyJudgeSuggestion(
   delete patched.freewayTier;
   delete patched.freewayBelowTarget;
   delete patched.freewayBucketKey;
-  await updateEntry(projectId, verdict.entryId, {
-    translations: {
-      [verdict.targetLanguage]: patched,
-    },
-  });
+  const translations = { [verdict.targetLanguage]: patched };
+  // The page shows the text that was judged, whatever has been stored since.
+  const over = verdict.judgedText;
+  await updateEntry(projectId, verdict.entryId, { translations }, { over });
   return true;
 }
 

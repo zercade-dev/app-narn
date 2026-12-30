@@ -65,6 +65,7 @@
     "viewInActivity": "Xem trong Hoạt động",
     "openProject": "Mở dự án",
     "openSharing": "Mở tab Chia sẻ",
+    "openConnect": "Xem khóa API NARN",
     "inProject": "Dự án: {{project}}",
     "aCollaborator": "Một cộng tác viên",
     "theProvider": "nhà cung cấp AI",
@@ -99,6 +100,10 @@
       "translated_other": "{{name}} đã dịch {{count}} mục.",
       "both_other": "{{name}} đã chỉnh sửa {{edits}} và dịch {{count}} mục.",
       "translatedLanguages": "Đã dịch sang {{languages}}."
+    },
+    "apiKeyCreated": {
+      "title": "Khóa API NARN mới: {{name}}",
+      "body": "Nếu không phải bạn tạo, hãy xóa khóa này ngay. Khóa có hiệu lực đến {{date}}."
     },
     "accessKeyOpened": {
       "title": "Liên kết của {{name}} đã được mở",

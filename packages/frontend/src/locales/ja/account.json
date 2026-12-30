@@ -65,6 +65,7 @@
     "viewInActivity": "アクティビティで表示",
     "openProject": "プロジェクトを開く",
     "openSharing": "共有タブを開く",
+    "openConnect": "NARN APIキーの一覧を開く",
     "inProject": "プロジェクト: {{project}}",
     "aCollaborator": "共同作業者",
     "theProvider": "AIプロバイダー",
@@ -99,6 +100,10 @@
       "translated_other": "{{name}}が{{count}}件を翻訳しました。",
       "both_other": "{{name}}が{{edits}}を編集し、{{count}}件を翻訳しました。",
       "translatedLanguages": "翻訳先: {{languages}}。"
+    },
+    "apiKeyCreated": {
+      "title": "新しいNARN APIキー：{{name}}",
+      "body": "自分で作成したものでない場合は、すぐに削除してください。{{date}}まで有効です。"
     },
     "accessKeyOpened": {
       "title": "{{name}}用のリンクが開かれました",
