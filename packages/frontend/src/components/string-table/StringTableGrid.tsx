@@ -11,6 +11,7 @@
 import { useTranslation } from 'react-i18next';
 import { LANG_NAMES, type GlossarySummary, type StringEntry } from '@zercade-dev/narn-shared';
 import { Checkbox } from '@/components/ui/checkbox';
+import { LangCode } from '@/components/ui/lang-code-chip';
 import type { TranslatingCell, TranslatingCells } from '../../stores/logger-store.js';
 import { getLangName } from './string-table-helpers.js';
 import { StringTableRow, type CellSelection } from './StringTableRow.js';
@@ -148,9 +149,10 @@ export function StringTableGrid({
             {getLangName(sourceLanguage).toLocaleUpperCase(i18n.resolvedLanguage)}
           </span>
           {sourceLanguage in LANG_NAMES && (
-            <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground/70">
-              {sourceLanguage}
-            </span>
+            <LangCode
+              code={sourceLanguage}
+              className="font-mono text-xs tracking-wide text-muted-foreground/70"
+            />
           )}
         </div>
         {columns.map((lang) => (
@@ -163,9 +165,10 @@ export function StringTableGrid({
               {getLangName(lang).toLocaleUpperCase(i18n.resolvedLanguage)}
             </span>
             {lang in LANG_NAMES && (
-              <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground/70">
-                {lang}
-              </span>
+              <LangCode
+                code={lang}
+                className="font-mono text-xs tracking-wide text-muted-foreground/70"
+              />
             )}
           </div>
         ))}
