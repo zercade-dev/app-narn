@@ -3,7 +3,7 @@
 ## Ringkasan
 
 Modul **Groq** menerjemahkan dengan [Groq](https://groq.com) — inferensi
-cepat untuk model terbuka seperti Llama, Qwen, dan GPT-OSS, dengan tingkat
+cepat untuk model terbuka seperti Llama, Qwen, dan GPT-OSS, dengan paket
 gratis yang cocok untuk pekerjaan terjemahan sehari-hari. Modul ini
 memerlukan kunci API Groq, yang disimpan dalam brankas kredensial di bawah
 kunci `GROQ_API_KEY`.
@@ -44,7 +44,7 @@ yang menangani tiap bahasa.
 4. Buat kunci API baru lalu salin — kunci ini diawali dengan `gsk_`.
 5. Tempelkan ke nilai `GROQ_API_KEY` di editor brankas.
 
-Tingkat gratis Groq menerapkan batas harian per model (tidak ada angka
+Paket gratis Groq menerapkan batas harian per model (tidak ada angka
 pasti di sini — periksa konsol Anda untuk batas terkini), dan sesuai
 ketentuan Groq, data API tidak digunakan untuk melatih model. Setelah
 kunci Anda ditambahkan, **NARN Freeway** otomatis menyertakan paket gratis

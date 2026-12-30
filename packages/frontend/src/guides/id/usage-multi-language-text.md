@@ -7,13 +7,13 @@ kolom per bahasa target. Tabelnya berhalaman (25/50/100/200 baris per
 halaman).
 
 <!-- with-ai -->
-Di sinilah Anda membaca, menyunting, menyaring, mengkategorikan, dan
+Di sinilah Anda membaca, mengedit, menyaring, mengkategorikan, dan
 **memilih** entri untuk diterjemahkan.
 <!-- /with-ai -->
 
-## Menyunting
+## Mengedit
 
-Klik sel terjemahan mana pun untuk menyuntingnya secara langsung;
+Klik sel terjemahan mana pun untuk mengeditnya secara langsung;
 perubahannya tersimpan saat Anda mengonfirmasi. Kolom **SUMBER** dan
 **STATUS** menampilkan teks sumber dan asal tiap entri beserta kategori,
 glosarium, dan status terjemahannya.
@@ -43,7 +43,7 @@ Dengan sebuah pilihan Anda bisa:
 
 ## Kategori dan glosarium per entri
 
-Klik-kanan sebuah baris (atau gunakan tindakannya) untuk **menyunting
+Klik-kanan sebuah baris (atau gunakan tindakannya) untuk **mengedit
 kategori** atau memilih **glosarium** mana yang diaktifkan untuk entri
 tersebut saat menerjemahkan. Kategori juga bisa dibuat secara massal dari
 tab **Kategori**.

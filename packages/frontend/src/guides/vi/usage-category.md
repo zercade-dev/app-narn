@@ -10,16 +10,16 @@ Tab **Danh mục** liệt kê các danh mục hiện có của bạn kèm số m
 
 ## Gán danh mục
 
-* Gán danh mục cho từng mục riêng lẻ từ tab **Bản dịch** (nhấp chuột phải vào một hàng → *Sửa danh mục*), hoặc gán hàng loạt bằng cách chọn nhiều hàng ở đó.
+* Gán danh mục cho từng mục riêng lẻ từ tab **Bản dịch** (nhấn chuột phải vào một hàng → *Sửa danh mục*), hoặc gán hàng loạt bằng cách chọn nhiều hàng ở đó.
 * Hoặc sinh chúng tự động (bên dưới).
 
 ## Sinh bằng AI
 
-Bấm **Sinh bằng AI** để một mô hình đọc các chuỗi nguồn của bạn, đề xuất danh mục, và gán các mục vào đó.
+Nhấn **Sinh bằng AI** để một mô hình đọc các chuỗi nguồn của bạn, đề xuất danh mục, và gán các mục vào đó.
 
 1. Chọn **mô-đun** và **mô hình**.
 2. Tùy chọn: cho phép nó cũng gán các mục vào những danh mục **đã có**.
-3. Bấm **Sinh** — việc này chạy nền, nên bạn có thể rời tab này rồi quay lại sau.
+3. Nhấn **Sinh** — việc này chạy nền, nên bạn có thể rời tab này rồi quay lại sau.
 4. **Duyệt các đề xuất**: bỏ chọn những đề xuất bạn không muốn, rồi **Áp dụng mục đã chọn**.
 
 Không gì thay đổi cho tới khi bạn áp dụng, nên các đề xuất của AI luôn cần bạn xác nhận trước.

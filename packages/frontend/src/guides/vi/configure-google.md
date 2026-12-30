@@ -10,10 +10,10 @@ Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo m�
 
 1. Mở **Cấu hình chung** từ thanh bên.
 2. Nếu bạn chưa thiết lập kho bảo mật, hãy tạo kho: chọn một mật khẩu kho (bạn sẽ dùng lại mật khẩu này ở mỗi phiên) rồi mở khóa.
-3. Ở mục **Bật một mô-đun**, chọn **Gemini**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy bấm **Quản lý kho bảo mật**.
-4. Trong trình soạn kho bảo mật, thêm một thông tin xác thực: chọn khóa `GOOGLE_API_KEY`, dán khóa của bạn vào ô giá trị, nhập **mật khẩu kho bảo mật** của bạn, rồi bấm **Lưu**.
+3. Ở mục **Bật một mô-đun**, chọn **Gemini**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý kho bảo mật**.
+4. Trong trình soạn kho bảo mật, thêm một thông tin xác thực: chọn khóa `GOOGLE_API_KEY`, dán khóa của bạn vào ô giá trị, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**.
 
-Nếu sau này một thẻ hiển thị *Kho bảo mật đã khóa*, hãy bấm **Mở khóa kho bảo mật** trước khi dịch.
+Nếu sau này một thẻ hiển thị *Kho bảo mật đã khóa*, hãy nhấn **Mở khóa kho bảo mật** trước khi dịch.
 
 ## Chọn mô hình
 
@@ -21,7 +21,7 @@ Trong tab **Cấu hình** của một dự án, chọn một mô hình Gemini (v
 
 ## Lấy khóa API Google
 
-1. Truy cập [ai.google.dev](https://ai.google.dev) rồi bấm **Get API key**, hoặc vào thẳng [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
-2. Bấm **Create API key** và chọn dự án của bạn.
+1. Truy cập [ai.google.dev](https://ai.google.dev) rồi nhấn **Get API key**, hoặc vào thẳng [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
+2. Nhấn **Create API key** và chọn dự án của bạn.
 3. Sao chép khóa vừa được tạo.
 4. Dán khóa vào giá trị của `GOOGLE_API_KEY` trong trình soạn kho bảo mật.

@@ -13,24 +13,24 @@
   "copyLink": "Salin tautan",
   "copied": "Disalin",
   "saved": {
-    "title": "Di peramban ini",
+    "title": "Di browser ini",
     "ended": "Akses sudah berakhir",
     "open": "Buka",
     "remove": "Hapus",
-    "removeTitle": "Hapus proyek ini dari peramban ini?",
-    "removeBody": "Peramban ini tidak akan bisa lagi membuka “{{name}}”. Untuk kembali, Anda memerlukan tautan baru dari pemilik proyek. Terjemahan Anda tetap ada di proyek.",
+    "removeTitle": "Hapus proyek ini dari browser ini?",
+    "removeBody": "Browser ini tidak akan bisa lagi membuka “{{name}}”. Untuk kembali, Anda memerlukan tautan baru dari pemilik proyek. Terjemahan Anda tetap ada di proyek.",
     "cancel": "Batal"
   },
   "new": {
     "languages": "Bahasa yang dapat Anda edit: {{languages}}",
     "byHand": "Anda mengedit terjemahan secara manual, tanpa AI. Anda tidak memerlukan kunci penyedia AI.",
-    "oneBrowser": "Anda hanya bisa membuka proyek ini di satu peramban",
-    "oneBrowserBody": "Setelah Anda membukanya di sini, tautannya tidak berfungsi lagi di tempat lain. Jika Anda lebih suka bekerja di peramban atau komputer lain, buka tautannya di sana.",
+    "oneBrowser": "Anda hanya bisa membuka proyek ini di satu browser",
+    "oneBrowserBody": "Setelah Anda membukanya di sini, tautannya tidak berfungsi lagi di tempat lain. Jika Anda lebih suka bekerja di browser atau komputer lain, buka tautannya di sana.",
     "passphrase": "Buat kata sandi",
     "passphraseHint": "Setidaknya 8 karakter. Anda akan memerlukannya saat kembali nanti, dan tidak ada yang bisa memberitahukannya jika Anda lupa.",
     "repeat": "Ulangi kata sandi",
     "sharedComputer": "Jika Anda kembali dalam satu jam, proyek terbuka tanpa kata sandi. Di komputer yang juga dipakai orang lain, pilih “Tutup proyek” saat Anda selesai.",
-    "accept": "Saya berusia 18 tahun ke atas dan menyetujui <terms>Ketentuan Layanan</terms>, <privacy>Kebijakan Privasi</privacy>, dan <cookies>Kebijakan Kuki</cookies>.",
+    "accept": "Saya berusia 18 tahun ke atas dan menyetujui <terms>Ketentuan Layanan</terms>, <privacy>Kebijakan Privasi</privacy>, dan <cookies>Kebijakan Cookie</cookies>.",
     "open": "Buka proyek",
     "opening": "Membuka…"
   },
@@ -41,7 +41,7 @@
     "forgot": "Lupa kata sandi? Minta tautan baru kepada pemilik proyek."
   },
   "bar": {
-    "byHand": "Hanya suntingan manual",
+    "byHand": "Hanya pengeditan manual",
     "close": "Tutup proyek",
     "unsavedTitle": "Tutup tanpa menyimpan?",
     "unsavedBody": "Ada teks yang Anda ketik dan belum disimpan. Teks itu akan hilang jika Anda menutup proyek.",
@@ -66,12 +66,12 @@
   },
   "message": {
     "used": {
-      "title": "Tautan ini sudah dipakai di peramban lain",
-      "body": "Kunci akses hanya berfungsi di peramban yang pertama kali membukanya. Jika itu Anda, lanjutkan di sana. Jika bukan, beri tahu pemilik proyek. Dia bisa mengakhiri akses itu dan mengirimkan tautan baru kepada Anda."
+      "title": "Tautan ini sudah dipakai di browser lain",
+      "body": "Kunci akses hanya berfungsi di browser yang pertama kali membukanya. Jika itu Anda, lanjutkan di sana. Jika bukan, beri tahu pemilik proyek. Dia bisa mengakhiri akses itu dan mengirimkan tautan baru kepada Anda."
     },
     "no-key": {
-      "title": "Peramban ini tidak bisa membuka proyeknya",
-      "body": "Hanya peramban yang pertama kali membuka tautannya yang bisa melakukannya. Jika itu peramban ini, kuncinya sudah terhapus dari sini. Itu terjadi di jendela pribadi, setelah data peramban dihapus, dan di Safari setelah seminggu tanpa kunjungan. Minta tautan baru kepada pemilik proyek. Terjemahan Anda masih ada di proyek."
+      "title": "Browser ini tidak bisa membuka proyeknya",
+      "body": "Hanya browser yang pertama kali membuka tautannya yang bisa melakukannya. Jika itu browser ini, kuncinya sudah terhapus dari sini. Itu terjadi di jendela pribadi, setelah data browser dihapus, dan di Safari setelah seminggu tanpa kunjungan. Minta tautan baru kepada pemilik proyek. Terjemahan Anda masih ada di proyek."
     },
     "link-expired": {
       "title": "Tautan ini sudah kedaluwarsa",
@@ -94,16 +94,16 @@
       "body": "Anda bisa membukanya dengan akun Anda. Tautannya tetap belum terpakai, jadi orang lain masih bisa membukanya."
     },
     "no-storage": {
-      "title": "Peramban ini tidak bisa menyimpan kuncinya",
-      "body": "Anda hanya akan bisa membuka proyeknya satu kali, setelah itu tidak bisa lagi. Itu terjadi di jendela pribadi dan jika peramban tidak menyimpan data apa pun. Buka tautannya di jendela biasa atau di peramban lain."
+      "title": "Browser ini tidak bisa menyimpan kuncinya",
+      "body": "Anda hanya akan bisa membuka proyeknya satu kali, setelah itu tidak bisa lagi. Itu terjadi di jendela pribadi dan jika browser tidak menyimpan data apa pun. Buka tautannya di jendela biasa atau di browser lain."
     },
     "phone": {
       "title": "Buka tautan ini di komputer",
-      "body": "Di layar kecil Anda bisa membaca di NARN, tetapi tidak bisa menerjemahkan. Tautan ini hanya berfungsi di satu peramban, jadi simpan untuk komputer tempat Anda ingin bekerja. Jika ini komputernya, lebarkan jendelanya."
+      "body": "Di layar kecil Anda bisa membaca di NARN, tetapi tidak bisa menerjemahkan. Tautan ini hanya berfungsi di satu browser, jadi simpan untuk komputer tempat Anda ingin bekerja. Jika ini komputernya, lebarkan jendelanya."
     },
     "replaced": {
       "title": "Ada tautan baru untuk proyek ini",
-      "body": "Pemilik proyek sudah membuat tautan baru, dan tanpa tautan itu peramban ini tidak bisa membuka proyeknya. Buka tautan barunya di sini."
+      "body": "Pemilik proyek sudah membuat tautan baru, dan tanpa tautan itu browser ini tidak bisa membuka proyeknya. Buka tautan barunya di sini."
     },
     "locked": {
       "title": "Kunci akses ini terkunci",
@@ -111,7 +111,7 @@
     },
     "not-here": {
       "title": "Proyek yang dibagikan hanya ada di versi web",
-      "body": "NARN yang Anda buka ini berjalan di komputer sendiri dan tidak punya proyek yang dibagikan. Buka tautannya di peramban Anda persis seperti yang Anda terima."
+      "body": "NARN yang Anda buka ini berjalan di komputer sendiri dan tidak punya proyek yang dibagikan. Buka tautannya di browser Anda persis seperti yang Anda terima."
     }
   },
   "openWithAccount": "Buka dengan akun saya"

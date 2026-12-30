@@ -6,5 +6,5 @@
   "runCancelled": "Putaran dibatalkan:",
   "runCompleted": "Penerjemahan selesai — {{completed}} dari {{total}} berhasil.",
   "runCompletedWithErrors": "Penerjemahan selesai — {{completed}} berhasil, {{failed}} gagal.",
-  "savedRulesNotice": "Putaran memakai aturan penyaluran yang tersimpan — suntingan yang belum disimpan di penyunting aturan tidak berpengaruh."
+  "savedRulesNotice": "Putaran memakai aturan penyaluran yang tersimpan — hasil edit yang belum disimpan di editor aturan tidak berpengaruh."
 }

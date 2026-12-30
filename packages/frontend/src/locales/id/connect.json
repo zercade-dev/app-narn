@@ -11,7 +11,7 @@
   "permissions": {
     "read": "Membaca proyek dan teks (selalu diizinkan)",
     "translate": "Menerjemahkan teks",
-    "context": "Menyunting glosarium dan konteks",
+    "context": "Mengedit glosarium dan konteks",
     "manage": "Membuat proyek dan mengimpor teks",
     "review": "Menyetujui terjemahan"
   },
@@ -87,11 +87,11 @@
     "description": "Pilih program Anda. Program itu harus berjalan di komputer ini dan tidak memerlukan kunci.",
     "other": "Lainnya",
     "run": "Jalankan ini di terminal:",
-    "file": "Tambahkan ini ke berkas {{file}}:",
+    "file": "Tambahkan ini ke file {{file}}:",
     "address": "Alamatnya:",
     "json": "Dalam format JSON, seperti yang diminta banyak program:",
-    "merge": "Jika berkasnya sudah punya bagian “mcpServers”, tambahkan hanya bagian “narn” ke dalamnya, sebagai pengganti yang lama jika ada.",
-    "home": "Tanda ~ berarti folder pengguna Anda, di Windows misalnya C:\\Users\\Alex. Jika berkasnya belum ada, buat dulu.",
+    "merge": "Jika filenya sudah punya bagian “mcpServers”, tambahkan hanya bagian “narn” ke dalamnya, sebagai pengganti yang lama jika ada.",
+    "home": "Tanda ~ berarti folder pengguna Anda, di Windows misalnya C:\\Users\\Alex. Jika filenya belum ada, buat dulu.",
     "claudeCode": "Perintah ini juga memasang skill NARN untuk menerjemahkan teks game. Jika Claude Code tidak mengenali perintahnya, perbarui dulu Claude Code.",
     "codex": "Perintah-perintah ini juga memasang skill NARN untuk menerjemahkan teks game. Pengaturannya dipakai bersama oleh Codex di terminal, di editor Anda, dan di aplikasi desktop ChatGPT.",
     "copilot": "Pengaturan ini dipakai bersama oleh VS Code dan Copilot CLI. Di VS Code, pilih Copilot sebagai target sesi (Session Target).",
@@ -170,7 +170,7 @@
     "reason": {
       "gone": "Teks sumbernya sudah tidak ada di proyek.",
       "protected": "Terjemahan di versi web ditulis atau disetujui oleh manusia. Untuk menggantinya, kunci Anda harus punya izin “Menyetujui terjemahan”.",
-      "not-allowed": "Anda tidak bisa menyunting bahasa ini di versi web, atau kunci Anda tidak mengizinkannya.",
+      "not-allowed": "Anda tidak bisa mengedit bahasa ini di versi web, atau kunci Anda tidak mengizinkannya.",
       "invalid": "Versi web tidak bisa menyimpan teks ini."
     },
     "all": {

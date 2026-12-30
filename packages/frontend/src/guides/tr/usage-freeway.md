@@ -2,7 +2,7 @@
 
 ## Genel bakış
 
-**NARN Freeway**, uygulamanın işi otomatik olarak yönlendirdiği, ücretsiz kademedeki yapay zekâ modellerinden oluşan ortak bir havuzdur — kredi kartı gerekmez. Sağlayıcı anahtarlarını yine siz getirirsiniz; Freeway'in eklediği şey muhasebedir. Her sağlayıcıda ne kadar ücretsiz kota kaldığını izler, her yığın için bir model seçer ve bir model hız sınırına takıldığında ya da günlük hakkı bittiğinde bir diğerine geçer.
+**NARN Freeway**, uygulamanın işi otomatik olarak yönlendirdiği, ücretsiz katmandaki yapay zekâ modellerinden oluşan ortak bir havuzdur — kredi kartı gerekmez. Sağlayıcı anahtarlarını yine siz getirirsiniz; Freeway'in eklediği şey muhasebedir. Her sağlayıcıda ne kadar ücretsiz kota kaldığını izler, her yığın için bir model seçer ve bir model hız sınırına takıldığında ya da günlük hakkı bittiğinde bir diğerine geçer.
 
 Yönlendirmeyi Freeway'e çevirdiğinizde bir daha model seçmezsiniz: Freeway işinin model ya da akıl yürütme çabası ayarı yoktur, çünkü seçim her yığın ve her dil için, havuzun o an sunabildikleri arasından yapılır.
 
@@ -16,7 +16,7 @@ Bunun dışında **NARN Freeway**'i başka herhangi bir sağlayıcı gibi seçin
 
 ## Hangi sağlayıcıları kullanır
 
-Freeway, hâlihazırda modül olarak yapılandırdığınız sağlayıcıların ücretsiz kademelerinden yararlanır. Bugün kullanmayı bildikleri:
+Freeway, hâlihazırda modül olarak yapılandırdığınız sağlayıcıların ücretsiz katmanlarından yararlanır. Bugün kullanmayı bildikleri:
 
 * **Gemini** — en geniş ücretsiz hak ve havuzdaki en güçlü modellerin çoğunun kaynağı.
 * **Groq** — hızlı, cömert bir günlük istek sayısıyla.
@@ -33,10 +33,10 @@ Anahtar vermediğiniz bir sağlayıcı yalnızca atlanır. Bir anahtar daha ekle
 
 ## Ücretlerden kaçınmak
 
-Freeway sağlayıcıların ücretsiz kademelerini kullanır, ancak ödeme yapıp yapmayacağınızı anahtarınız belirler. Faturalandırması açık bir Google Cloud projesinin Gemini anahtarı ücretlendirilir, ücretli plandaki bir hesabın Groq anahtarı da öyle.
+Freeway sağlayıcıların ücretsiz katmanlarını kullanır, ancak ödeme yapıp yapmayacağınızı anahtarınız belirler. Faturalandırması açık bir Google Cloud projesinin Gemini anahtarı ücretlendirilir, ücretli plandaki bir hesabın Groq anahtarı da öyle.
 
 1. Sağlayıcıyı **Genel yapılandırma** bölümünde açın ve **Örnek ekle** düğmesine tıklayın.
-2. Ücretsiz kademe anahtarını yeni örneğe ekleyin.
+2. Ücretsiz katman anahtarını yeni örneğe ekleyin.
 3. **NARN Freeway** panelinde, sağlayıcının açılır menüsünden bu örneği seçin.
 
 Dikkatli olun, anahtarın eksik olması veya reddedilmesi gibi durumlarda Freeway aynı sağlayıcının başka bir örneğine geçebilir ve o örnek ücretli olabilir. Hiç ödeme yapmak istemiyorsanız o sağlayıcıya hiçbir ücretli anahtar eklemeyin.
@@ -67,13 +67,13 @@ Beklemek istemiyorsanız çalıştırmayı [Etkinlik](guide:usage-activity) sekm
 
 ## Yalnızca daha zayıf modeller kaldığında
 
-Bazı metinler hâlâ ücretsiz olan modellerden daha güçlü bir model ister. Kalan modeller bir çalıştırmanın ihtiyaç duyduğu kalitenin altında kaldığında çalıştırma **duraklar** ve [Etkinlik](guide:usage-activity) sekmesindeki kartı bunu söyler; kalan en iyi modeli ve bilebiliyorsa daha iyilerinin yaklaşık ne zaman boşalacağını belirtir. Beklemeye devam edebilir, **İşlemi iptal et** diyebilir ya da düşük kaliteli modellerle bitirmek için **Devam et…** seçebilirsiniz; seçim o çalıştırmanın geri kalanı için geçerlidir ve ürettiği dizeler daha sonra bulup gözden geçirebilmeniz için işaretlenir. Duraklamayı atlamak için Freeway panelinde **Her zaman daha düşük kaliteli modellerle devam et** seçeneğini açın — çalıştırmalar o zaman sormadan biter ve bu dizeler yine işaretlenir.
+Bazı metinler hâlâ ücretsiz olan modellerden daha güçlü bir model ister. Kalan modeller bir çalıştırmanın ihtiyaç duyduğu kalitenin altında kaldığında çalıştırma **duraklar** ve [Etkinlik](guide:usage-activity) sekmesindeki kartı bunu söyler; kalan en iyi modeli ve bilebiliyorsa daha iyilerinin yaklaşık ne zaman boşalacağını belirtir. Beklemeye devam edebilir, **Çalıştırmayı iptal et** diyebilir ya da düşük kaliteli modellerle bitirmek için **Devam et…** seçebilirsiniz; seçim o çalıştırmanın geri kalanı için geçerlidir ve ürettiği dizeler daha sonra bulup gözden geçirebilmeniz için işaretlenir. Duraklamayı atlamak için Freeway panelinde **Her zaman daha düşük kaliteli modellerle devam et** seçeneğini açın — çalıştırmalar o zaman sormadan biter ve bu dizeler yine işaretlenir.
 
 ## Kalite kademeleri ve yalnızca gerekeni yükseltmek
 
 Ücretsiz modeller eşit derecede iyi değildir, bu yüzden her biri 1'den 4'e bir **kalite kademesi** taşır; 4 en güçlüsüdür. Her çeviri, onu üreten modelin kademesini kaydeder ve bu, “hepsini ücretsiz çevir”i işe yarar bir ilk geçişe dönüştürür:
 
-1. Ücretsiz kademe anahtarlarını seçerek bir Freeway çevirisi başlatın.
+1. Ücretsiz katman anahtarlarını seçerek bir Freeway çevirisi başlatın.
 2. **Çeviriler** sekmesinde **Kademenin altında** filtresiyle daha zayıf bir modelin neleri üstlendiğini görün.
 3. O girdileri seçip **Kademenin altında yeniden çevir** ile yalnızca onları daha iyi bir sağlayıcıyla yineleyin.
 

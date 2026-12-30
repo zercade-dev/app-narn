@@ -107,11 +107,11 @@
   },
   "byLanguage": {
     "title": "Tỷ lệ đạt theo ngôn ngữ",
-    "description": "Kém nhất lên trước. Bấm vào một ngôn ngữ để xem các mục không đạt của nó."
+    "description": "Kém nhất lên trước. Nhấn vào một ngôn ngữ để xem các mục không đạt của nó."
   },
   "bySource": {
     "title": "Vấn đề theo nguồn",
-    "description": "Kém nhất lên trước. Bấm vào một nguồn để xem các mục không đạt của nó."
+    "description": "Kém nhất lên trước. Nhấn vào một nguồn để xem các mục không đạt của nó."
   },
   "byModule": {
     "title": "Chất lượng theo mô-đun",

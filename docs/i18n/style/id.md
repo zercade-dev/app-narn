@@ -248,16 +248,22 @@ purpose and is left identical here too.
 ## Locale-specific traps
 
 - **Indonesian, not Malaysian.** Use *hapus* (not _padam_), *unggah* (not _muat naik_),
-  *unduh* (not _muat turun_), *kata sandi* (not _kata laluan_), *berkas* (not _fail_),
-  *tombol* (not _kekunci_), *pratinjau* (not _pratonton_), *peramban* (not _pelayar_).
+  *unduh* (not _muat turun_), *kata sandi* (not _kata laluan_), *file* (not _fail_),
+  *tombol* (not _kekunci_), *pratinjau* (not _pratonton_).
+- **Everyday words over coinages:** *email*, *browser* and *cookie*, not _surel_, _peramban_ and _kuki_. The web version
+  and its pages say the same.
+- **Where the game has a word, the app has the same one.** The game writes *file*, *game*, *editor* and *pengeditan*, so
+  these are *file* (not _berkas_), *game* (not _gim_), *editor* (not _penyunting_) and *edit* / *mengedit* / *diedit* /
+  *pengeditan*, with *hasil edit* for the edited text itself (not _sunting_ and its forms, such as _menyunting_).
+- **A free tier is *paket gratis*,** never _tingkat gratis_: *tingkat* is a level, as in “tingkat keparahan”.
 - **Loanword or coinage — decided per term and recorded.** Indonesian tech vocabulary is
   genuinely split. The settled split in this locale: **loans for domain nouns** the
   practitioners actually say (proyek, modul, glosarium, templat, batch, prompt, log,
   snapshot, placeholder, stage, instans, kredensial, asersi, isu), **Indonesian for
   everyday verbs and for anything a non-specialist reads** (simpan, hapus, batal, buang,
-  tolak, sisihkan, kembalikan, urungkan, pulihkan, cabut, kecualikan). *berkas* is used for
-  file rather than the English loan, consistently. Alternating inside one namespace is the
-  defect, not the choice itself.
+  tolak, sisihkan, kembalikan, urungkan, pulihkan, cabut, kecualikan). *file* and
+  *edit* are the loans in that everyday group, because the game has them. Alternating inside one
+  namespace is the defect, not the choice itself.
 - **Stage is a game level.** Kept in English; *tahap* and *tahapan* are exactly the process
   reading `terminology.md` warns about.
 - **Judge takes the evaluative sense** — `review:translationAi.description` uses *menilai*,

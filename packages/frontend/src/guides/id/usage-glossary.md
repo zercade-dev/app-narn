@@ -19,7 +19,7 @@ menerjemahkan.
 * Glosarium punya dua tab: **Istilah** menampilkan istilahnya, dan **Kecocokan** menampilkan entri yang berisi istilah itu, tempat Anda bisa menugaskan glosarium ke entri atau melepasnya.
 
 Beberapa glosarium bersifat **hanya-baca** (dikelola secara global) dan
-menyumbangkan istilah tanpa bisa disunting di sini.
+menyumbangkan istilah tanpa bisa diedit di sini.
 
 ## Istilah konstan
 
@@ -47,7 +47,7 @@ menerapkannya. Ekspor glosariumnya kembali ke **CSV** atau **TBX**.
 ## DeepL
 
 Jika Anda menerjemahkan dengan DeepL, gunakan **Kirim ke DeepL** untuk
-mengunggah istilah glosarium. Setelah menyunting glosarium yang sudah
+mengunggah istilah glosarium. Setelah mengedit glosarium yang sudah
 dikirim, tab akan menampilkan *Perlu dikirim ulang* — kirim lagi untuk
 memperbarui DeepL.
 

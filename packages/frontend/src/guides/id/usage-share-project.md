@@ -23,13 +23,13 @@ Untuk ini, Anda berdua memerlukan nama panggilan agar bisa saling mengenali.
 2. Masukkan nama orang itu, pilih bahasa yang dapat dieditnya, dan tentukan berapa lama aksesnya berlaku: dari 24 jam sampai 3 bulan.
 3. Salin tautannya dan kirimkan kepadanya. NARN hanya menampilkannya sekali ini.
 
-Tautan itu hanya berfungsi di peramban pertama yang membukanya, jadi kirimkan kepada satu orang saja dan jangan sebarkan di mana pun. Tautan harus dibuka dalam waktu seminggu.
+Tautan itu hanya berfungsi di browser pertama yang membukanya, jadi kirimkan kepada satu orang saja dan jangan sebarkan di mana pun. Tautan harus dibuka dalam waktu seminggu.
 
 ## Membuka proyek yang dibagikan
 
 Orang itu mengikuti langkah-langkah berikut, dan dia tidak perlu punya akun:
 
-1. Buka tautannya di komputer, di peramban yang ingin dipakai untuk bekerja. Jendela pribadi tidak bisa dipakai, karena tidak menyimpan kuncinya.
+1. Buka tautannya di komputer, di browser yang ingin dipakai untuk bekerja. Jendela pribadi tidak bisa dipakai, karena tidak menyimpan kuncinya.
 2. Buat kata sandi. Kata sandi itu diperlukan saat kembali, dan tidak ada yang bisa memberitahukannya jika lupa.
 3. Klik **Buka proyek**. Kadang pemeriksaan keamanan memintanya mencentang kotak lebih dulu.
 
@@ -42,7 +42,7 @@ Daftar proyek di kiri atas menampilkan semua proyek yang dibagikan kepadanya den
 Tab Berbagi menampilkan siapa yang sudah membuka tautannya dan kapan terakhir kali dipakai.
 
 * **Ubah tanggal berakhir** memberi seseorang waktu lebih lama atau lebih singkat. Tautannya tetap sama.
-* **Tautan baru** membantu jika seseorang lupa kata sandinya atau memerlukan peramban lain. Akses di peramban sebelumnya langsung terputus.
+* **Tautan baru** membantu jika seseorang lupa kata sandinya atau memerlukan browser lain. Akses di browser sebelumnya langsung terputus.
 * **Akhiri akses** langsung menutup proyek untuk orang itu. Terjemahannya tetap ada.
 
 Di bagian **Anggota**, Anda bisa mengubah bahasa setiap orang dan mengeluarkan anggota.

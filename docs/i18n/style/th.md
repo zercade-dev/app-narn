@@ -270,6 +270,9 @@ lands at **29 keys fewer than English** — one per English `_one` — and the t
 - **`ตรวจ` is a shared root, not a shared word.** The sidebar Review group, the LQA check
   and human proofreading are three different terms built on it, told apart by their second
   element. Never shorten one of them to the bare root in running text.
+- **The game's editor has the game's name, เครื่องมือแก้ไขในเกม,** or เครื่องมือแก้ไข where the
+  game is clear. ตัวแก้ไข is an editor inside this app: of the vault, of the routing rules.
+- **A free tier is “แพ็กเกจฟรี”,** never _ระดับฟรี_: ระดับ is the quality tier of a free model.
 
 ## Surface names — repeat these verbatim
 

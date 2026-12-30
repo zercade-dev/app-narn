@@ -8,7 +8,7 @@ Trỏ điều phối tới Freeway và bạn sẽ không bao giờ phải chọn
 
 ## Cách bật
 
-Một dự án mới tinh chưa có quy tắc điều phối sẽ hiện nút **Để NARN Freeway xử lý mọi thứ** ở tab [Điều phối](guide:usage-routing) — một cú nhấp tạo ra quy tắc bao trùm trỏ tới kho miễn phí. Dù không nhấp nút đó, một dự án hoàn toàn không có quy tắc vẫn được dịch qua Freeway cho đến khi bạn chọn nhà cung cấp.
+Một dự án mới tinh chưa có quy tắc điều phối sẽ hiện nút **Để NARN Freeway xử lý mọi thứ** ở tab [Điều phối](guide:usage-routing) — một cú nhấn tạo ra quy tắc bao trùm trỏ tới kho miễn phí. Dù không nhấn nút đó, một dự án hoàn toàn không có quy tắc vẫn được dịch qua Freeway cho đến khi bạn chọn nhà cung cấp.
 
 Ngoài ra, hãy chọn **NARN Freeway** như bất kỳ nhà cung cấp nào khác: ở bộ chọn đơn giản của tab Điều phối để gửi cả dự án tới đó, hoặc làm mô-đun của một quy tắc riêng trong **Nâng cao** để dùng nó cho vài ngôn ngữ và nhà cung cấp trả phí cho những ngôn ngữ còn lại.
 
@@ -35,7 +35,7 @@ Nhà cung cấp mà bạn chưa nhập khóa thì đơn giản là bị bỏ qua
 
 Freeway dùng gói miễn phí của các nhà cung cấp, nhưng khóa của bạn quyết định bạn có phải trả tiền hay không. Khóa Gemini từ dự án Google Cloud đã bật tính năng thanh toán sẽ bị tính phí, và khóa Groq từ tài khoản có gói trả phí cũng vậy.
 
-1. Mở nhà cung cấp trong **Cấu hình chung** rồi bấm **Thêm thực thể**.
+1. Mở nhà cung cấp trong **Cấu hình chung** rồi nhấn **Thêm thực thể**.
 2. Thêm khóa gói miễn phí vào thực thể mới.
 3. Trong bảng **NARN Freeway**, chọn thực thể đó ở menu thả xuống của nhà cung cấp.
 
@@ -67,7 +67,7 @@ Nếu không muốn chờ, hãy mở lần chạy đó ở tab [Hoạt động](
 
 ## Khi chỉ còn các mô hình yếu hơn
 
-Một số văn bản cần mô hình mạnh hơn những mô hình vẫn còn miễn phí. Khi các mô hình còn lại thấp hơn chất lượng mà một lần chạy cần, lần chạy đó sẽ **tạm dừng** và thẻ của nó trong thẻ [Hoạt động](guide:usage-activity) cho biết điều này, nêu tên mô hình tốt nhất còn lại và, khi biết được, khoảng khi nào các mô hình tốt hơn sẽ rảnh. Bạn có thể tiếp tục chờ, **Hủy lượt chạy**, hoặc chọn **Tiếp tục…** để hoàn tất bằng các mô hình chất lượng thấp hơn; lựa chọn này áp dụng cho phần còn lại của lần chạy đó, và các chuỗi do nó tạo ra được đánh dấu để bạn tìm và xem lại sau. Bật **Luôn tiếp tục với mô hình chất lượng thấp hơn** trong bảng Freeway để bỏ qua bước tạm dừng — các lần chạy khi đó hoàn tất mà không hỏi, và những chuỗi đó vẫn được đánh dấu.
+Một số văn bản cần mô hình mạnh hơn những mô hình vẫn còn miễn phí. Khi các mô hình còn lại thấp hơn chất lượng mà một lần chạy cần, lần chạy đó sẽ **tạm dừng** và thẻ của nó trong tab [Hoạt động](guide:usage-activity) cho biết điều này, nêu tên mô hình tốt nhất còn lại và, khi biết được, khoảng khi nào các mô hình tốt hơn sẽ rảnh. Bạn có thể tiếp tục chờ, **Hủy lần chạy**, hoặc chọn **Tiếp tục…** để hoàn tất bằng các mô hình chất lượng thấp hơn; lựa chọn này áp dụng cho phần còn lại của lần chạy đó, và các chuỗi do nó tạo ra được đánh dấu để bạn tìm và xem lại sau. Bật **Luôn tiếp tục với mô hình chất lượng thấp hơn** trong bảng Freeway để bỏ qua bước tạm dừng — các lần chạy khi đó hoàn tất mà không hỏi, và những chuỗi đó vẫn được đánh dấu.
 
 ## Bậc chất lượng, và chỉ nâng cấp phần thật sự cần
 
