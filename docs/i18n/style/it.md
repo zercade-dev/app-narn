@@ -326,7 +326,7 @@ value, not about elision, so read its hits before acting on them.
   `terminology/it.md`, and the reason the whole template family reads “Schemi di progetto”.
 - **_Livello_ is the Stage, so a free tier is never one.** It is “piano gratuito” everywhere, as in
   `config:providerCard.addFreeKey`. The quality tiers of the free models and
-  “livello di ragionamento” keep the word, because each has its own word beside it.
+  “livello di ragionamento” keep the word, because a number or the list of tiers stands beside it.
 - **_Controllo_ is taken by the LQA check.** `settings:previewHint` therefore says
   “Elementi di esempio resi con il tema selezionato.” rather than reaching for the term.
 - **_Libreria_, _supporto_ and _eventualmente_** are the classic calque traps if English
