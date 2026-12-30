@@ -50,6 +50,7 @@ import {
   type BatchDispatchOptions,
   type BatchGroupingDimension,
   resetRateLimiters,
+  REQUEST_WITHHELD_MESSAGE,
   runCountingProviderCalls,
   toErrorMessage,
   projectTargetLanguages,
@@ -664,6 +665,21 @@ interface FreewayBatchState {
   movedBy?: 'revalidate' | 'dispatch-failure';
 }
 
+type FreewayKeyReader = (moduleId: string | null | undefined) => string | undefined;
+
+/** What a look at the instance says, see {@link TranslationEngine.freewayVerdict}. */
+type FreewayVerdict =
+  | { kind: 'send' }
+  /** Takes no key back. What has begun decides for itself whether it goes on. */
+  | { kind: 'locked' }
+  | { kind: 'key-replaced' }
+  | { kind: 'other-instance'; moduleId: string }
+  | { kind: 'left-out'; reason: string };
+
+/** Compared in memory only. Without both keys there is nothing to compare. */
+const isKeyReplaced = (held: string | undefined, now: string | undefined): boolean =>
+  held !== undefined && now !== undefined && held !== now;
+
 /** Why a batch goes on somewhere else. `revalidate`: nothing failed, the settings changed. */
 type FreewayMoveReason = 'rate-limit' | 'auth' | 'provider-error' | 'revalidate';
 
@@ -691,6 +707,7 @@ interface FreewayDispatchArgs {
   deps: BucketSourceDeps;
   /** Reads the switches, choices and marks of right now. Never rejects. */
   loadDeps: () => Promise<BucketSourceDeps>;
+  keyOf: FreewayKeyReader;
   createModule: (
     moduleId: string,
     modelId: string,
@@ -4009,20 +4026,48 @@ export class TranslationEngine {
   }
 
   /**
-   * Why `moduleId` may not send the next request on this bucket any more, or
-   * undefined if it may. A vault that locks takes no key back: what has begun is
-   * finished with the key it has, and the next batch finds the vault locked.
+   * Whether `sender` may send the next request on this bucket, and why not. Every
+   * look of a run comes here. A module reads its key when a call begins and keeps
+   * it until the call ends, so during a call `sender` has the key it began with.
    */
-  private async freewayStopReason(
+  private async freewayVerdict(
     bucketKey: string,
-    moduleId: string | null | undefined,
+    sender: { moduleId: string | null | undefined; key?: string },
     deps: BucketSourceDeps,
-  ): Promise<string | undefined> {
+    keyOf: FreewayKeyReader,
+  ): Promise<FreewayVerdict> {
     const instance = await this.freewayInstanceNow(bucketKey, deps);
     if ('leftOut' in instance) {
-      return instance.leftOut === 'locked' ? undefined : instance.leftOut;
+      return instance.leftOut === 'locked'
+        ? { kind: 'locked' }
+        : { kind: 'left-out', reason: instance.leftOut };
     }
-    return instance.moduleId === moduleId ? undefined : 'other-instance';
+    const { moduleId } = instance;
+    if (moduleId !== sender.moduleId) return { kind: 'other-instance', moduleId };
+    return isKeyReplaced(sender.key, keyOf(moduleId)) ? { kind: 'key-replaced' } : { kind: 'send' };
+  }
+
+  /** Reads the key a module runs on right now, or nothing while the vault is locked. */
+  private freewayKeyReader(sessionId: string | undefined): FreewayKeyReader {
+    return (moduleId) => {
+      if (!moduleId) return undefined;
+      const vaultKey = this.moduleRegistry.getMetadata?.(moduleId, sessionId, true)?.vaultKey;
+      return vaultKey === undefined ? undefined : credentialStore.getOptional(vaultKey, sessionId);
+    };
+  }
+
+  /**
+   * Where a module writes its log lines. A request that was held back isn't in
+   * there: the module takes it for a failed one, but the provider never saw it.
+   */
+  private moduleLogSink(): (
+    level: 'info' | 'warn' | 'error',
+    message: string,
+    metadata?: Record<string, unknown>,
+  ) => void {
+    return (level, message, metadata) => {
+      if (metadata?.error !== REQUEST_WITHHELD_MESSAGE) this.logger[level](message, metadata);
+    };
   }
 
   /**
@@ -4838,6 +4883,7 @@ export class TranslationEngine {
     const {
       state,
       loadDeps,
+      keyOf,
       createModule,
       translateOptions,
       signal,
@@ -5073,10 +5119,11 @@ export class TranslationEngine {
      */
     const lookAgain = async (): Promise<FreewayDispatchOutcome | 'send' | 'again'> => {
       deps = await loadDeps();
-      const instance = await this.freewayInstanceNow(state.bucketKey, deps);
+      // The next call reads the key when it begins, so there is none to compare.
+      const verdict = await this.freewayVerdict(state.bucketKey, state, deps, keyOf);
       state.lookedAt = Date.now();
-      if ('moduleId' in instance) {
-        if (serveThrough(instance.moduleId, 'revalidate')) return 'send';
+      if (verdict.kind === 'other-instance') {
+        if (serveThrough(verdict.moduleId, 'revalidate')) return 'send';
         giveSlotBack();
         return {
           kind: 'error',
@@ -5084,8 +5131,7 @@ export class TranslationEngine {
           authCancel: false,
         };
       }
-      // A vault that locks takes no key back, see freewayStopReason.
-      if (instance.leftOut === 'locked') return 'send';
+      if (verdict.kind !== 'left-out') return 'send';
       giveSlotBack();
       if (new Set(jobs.map((job) => job.targetLanguage)).size > 1) {
         const outcome = await this.dispatchFreewayInParts(
@@ -5134,8 +5180,19 @@ export class TranslationEngine {
       const placed = await placeGroup(unpackReason ?? 'provider-error');
       if (placed) return placed;
     }
+    // A slot no request went out on, because the request was held back.
+    let slotHeld = false;
+    // Every round without a request needs somebody to change something in that
+    // very moment. Whoever keeps doing that can't hold the batch in here.
+    let roundsWithoutRequest = 0;
     for (;;) {
-      if (batchBudget.requests.count >= FREEWAY_BATCH_REQUEST_CAP) return parkAtLimit();
+      if (
+        batchBudget.requests.count >= FREEWAY_BATCH_REQUEST_CAP ||
+        roundsWithoutRequest > FREEWAY_BATCH_REQUEST_CAP
+      ) {
+        if (slotHeld) giveSlotBack();
+        return parkAtLimit();
+      }
       // The single "permit spent" invariant every unadmitted call this
       // dispatch accounts for (a same-bucket retry, a reroute's own call, a
       // split half) relies on: the admission covers exactly ONE real call,
@@ -5145,7 +5202,9 @@ export class TranslationEngine {
       // own tryAcquire already covers it. Every call after that
       // force-acquires first, so the governor never assumes one admission
       // covers more than the one call it was actually granted for.
-      if (admission) {
+      if (slotHeld) {
+        slotHeld = false;
+      } else if (admission) {
         if (admission.spent) {
           // A call on a rescue bucket the queue never admitted waits for that
           // bucket's own governor slot; same-bucket extras are charged as before.
@@ -5170,16 +5229,25 @@ export class TranslationEngine {
       // Between a look and its request there is no other request and no wait.
       if (!signal?.aborted && !lookHolds(state.lookedAt)) {
         const next = await lookAgain();
-        if (next === 'again') continue;
+        if (next === 'again') {
+          roundsWithoutRequest++;
+          continue;
+        }
         if (next !== 'send') return next;
       }
       const { lookedAt } = state;
       state.lookedAt = undefined;
+      const heldKey = keyOf(state.moduleId);
+      const keyReplaced = (): boolean => isKeyReplaced(heldKey, keyOf(state.moduleId));
       let results: TranslationResult[] | undefined;
       let limitReached = false;
       // Set when a request inside the call was held back, because its instance may
       // not send any more. The rest of the batch then looks where it goes.
       let withheld = false;
+      const nothingSent = (): void => {
+        slotHeld = true;
+        roundsWithoutRequest++;
+      };
       let moduleStarted = false;
       // Captured via onSettled so the catch below can see it too: a call that
       // throws still rejects the whole runCountingProviderCalls promise, and
@@ -5251,11 +5319,16 @@ export class TranslationEngine {
               // The provider layer waits for its own limits and repeats a request
               // after a passing fault, which this loop can't see.
               mayCall: async (callsSoFar) => {
-                if (callsSoFar === 0 && lookHolds(lookedAt)) return true;
+                if (callsSoFar === 0 && lookHolds(lookedAt) && !keyReplaced()) return true;
                 try {
-                  const now = await loadDeps();
-                  const stop = await this.freewayStopReason(state.bucketKey, state.moduleId, now);
-                  if (stop === undefined) return true;
+                  const sender = { moduleId: state.moduleId, key: heldKey };
+                  const { kind } = await this.freewayVerdict(
+                    state.bucketKey,
+                    sender,
+                    await loadDeps(),
+                    keyOf,
+                  );
+                  if (kind === 'send' || kind === 'locked') return true;
                 } catch {
                   // Held back: the look before the next request reports what is wrong.
                 }
@@ -5281,7 +5354,7 @@ export class TranslationEngine {
         }
         results = outcome.result;
         args.onUsage?.(state.moduleId, results);
-        if (withheld && calls === 0) giveSlotBack();
+        if (withheld && calls === 0) nothingSent();
         else await this.recordFreewayDispatch(state.bucketKey, results, deps, outcome.calls);
         if (admission && outcome.calls > 1) {
           // The ledger write above already debits every real call this ONE
@@ -5454,7 +5527,7 @@ export class TranslationEngine {
         // reach a counted provider-call seam.
         if (results === undefined && (!aborted || moduleStarted)) {
           if (streamedUsage.length > 0) args.onUsage?.(state.moduleId, streamedUsage);
-          if (withheld && calls === 0) giveSlotBack();
+          if (withheld && calls === 0) nothingSent();
           else await this.recordFreewayDispatch(state.bucketKey, streamedUsage, deps, calls);
           if (admission && calls > 1) {
             // Same request-only catch-up as the success path above: the
@@ -5470,6 +5543,8 @@ export class TranslationEngine {
         deps = await loadDeps();
         const rateLimited = isRateLimitError(err);
         const authFailure = !rateLimited && isRunCancellingAuthError(err);
+        // The refused key is gone already, so nothing is wrong with the instance.
+        if (authFailure && keyReplaced()) continue;
         // Everything else the provider can throw — 5xx, timeout, or a model it
         // has retired ("unavailable for free") — is a SICK BUCKET, not a sick
         // batch: it earns the same single failover hop plus a cooldown, so one
@@ -5931,11 +6006,7 @@ export class TranslationEngine {
     };
 
     try {
-      const moduleLog = (
-        level: 'info' | 'warn' | 'error',
-        message: string,
-        metadata?: Record<string, unknown>,
-      ) => this.logger[level](message, metadata);
+      const moduleLog = this.moduleLogSink();
 
       const first = decisions[0];
       if (!first) {
@@ -7071,6 +7142,7 @@ export class TranslationEngine {
             batchBudget: { requests: freewayBatchRequests, hopUsed: false },
             deps: freewayDeps,
             loadDeps: loadFreewayDeps,
+            keyOf: this.freewayKeyReader(sessionId),
             createModule: createFreewayModule,
             translateOptions: {
               ...dispatchOptions,
@@ -7619,11 +7691,7 @@ export class TranslationEngine {
     );
     const priority = freewayPriorityOf(global);
     const tenant = this.runTenants.get(runId) ?? getCurrentTenant();
-    const moduleLog = (
-      level: 'info' | 'warn' | 'error',
-      message: string,
-      metadata?: Record<string, unknown>,
-    ) => this.logger[level](message, metadata);
+    const moduleLog = this.moduleLogSink();
     const glossaryCache = new Map<string, GlossaryGroup>();
     let deps: BucketSourceDeps | undefined;
     const freewayDeps = (): BucketSourceDeps =>
@@ -7933,6 +8001,7 @@ export class TranslationEngine {
                     sessionId,
                   )
               : undefined,
+            keyOf: this.freewayKeyReader(sessionId),
             sourceLanguage: project.sourceLanguage,
             project,
             achievementPairMap,
@@ -7975,6 +8044,7 @@ export class TranslationEngine {
     admission: Admission | undefined;
     /** Set for a Freeway chunk: what counts when its turn comes. */
     loadDeps: (() => Promise<BucketSourceDeps>) | undefined;
+    keyOf: FreewayKeyReader;
     sourceLanguage: string;
     project: Project;
     achievementPairMap: Map<string, StringEntry[]>;
@@ -7983,6 +8053,7 @@ export class TranslationEngine {
     attempt: number;
   }): Promise<void> {
     const { status, projectId, runId, state, chunk, module, admission } = args;
+    const servingModuleId = args.override?.moduleId;
     const signal = this.controllers.get(runId)?.signal;
     let called = false;
     let permitOpen = admission !== undefined;
@@ -8026,15 +8097,16 @@ export class TranslationEngine {
       const deps = await args.loadDeps?.();
       if (deps && args.servingBucketKey !== undefined) {
         // This part can have waited minutes for its turn.
-        const instance = await this.freewayInstanceNow(args.servingBucketKey, deps);
-        const stop =
-          'leftOut' in instance
-            ? instance.leftOut
-            : instance.moduleId === args.override?.moduleId
-              ? undefined
-              : 'other-instance';
-        if (stop !== undefined) {
-          if (!this.correctionHalted(status, signal)) planAgainOrKeep(stop);
+        const verdict = await this.freewayVerdict(
+          args.servingBucketKey,
+          { moduleId: servingModuleId },
+          deps,
+          args.keyOf,
+        );
+        if (verdict.kind !== 'send') {
+          if (!this.correctionHalted(status, signal)) {
+            planAgainOrKeep(verdict.kind === 'left-out' ? verdict.reason : verdict.kind);
+          }
           return;
         }
       }
@@ -8108,15 +8180,47 @@ export class TranslationEngine {
       let lookedAt: number | undefined = Date.now();
       // Why this chunk's instance may not send any more, once that is so.
       let stopped: string | undefined;
-      const mayStillSend = async (): Promise<boolean> => {
+      const mayStillSend = async (key?: string): Promise<boolean> => {
         if (!args.loadDeps || args.servingBucketKey === undefined) return true;
-        stopped ??= await this.freewayStopReason(
+        if (stopped !== undefined) return false;
+        const verdict = await this.freewayVerdict(
           args.servingBucketKey,
-          args.override?.moduleId,
+          { moduleId: servingModuleId, ...(key !== undefined ? { key } : {}) },
           await args.loadDeps(),
+          args.keyOf,
         );
         lookedAt = Date.now();
-        return stopped === undefined;
+        if (verdict.kind === 'key-replaced') keyReplaced = true;
+        else if (verdict.kind === 'left-out') stopped = verdict.reason;
+        else if (verdict.kind === 'other-instance') stopped = verdict.kind;
+        return stopped === undefined && !keyReplaced;
+      };
+      // The key the call that is going on began with, and whether it was replaced.
+      let heldKey: string | undefined;
+      let keyReplaced = false;
+      /**
+       * Makes a call again that was held back, or refused, only because the key was
+       * replaced: the next call begins with the current one. That is no failure, so
+       * nothing is planned again for it.
+       */
+      const withCurrentKey = async <T>(call: () => Promise<T>): Promise<T | undefined> => {
+        for (let round = 0; round < FREEWAY_BATCH_REQUEST_CAP; round++) {
+          keyReplaced = false;
+          heldKey = args.loadDeps ? args.keyOf(servingModuleId) : undefined;
+          let result: T | undefined;
+          try {
+            result = await call();
+          } catch (err) {
+            keyReplaced ||=
+              isRunCancellingAuthError(err) && isKeyReplaced(heldKey, args.keyOf(servingModuleId));
+            if (!keyReplaced) throw err;
+          }
+          if (!keyReplaced || stopped !== undefined || this.correctionHalted(status, signal)) {
+            return result;
+          }
+        }
+        stopped = 'key-replaced';
+        return undefined;
       };
       // Strings that had their request of their own, whatever came of it.
       const triedAlone = new Set<number>();
@@ -8141,8 +8245,10 @@ export class TranslationEngine {
         try {
           const retry = module.retryWithFeedback?.bind(module);
           if (!retry) return undefined;
-          return await this.trackProviderCall(runId, status, tag, () =>
-            retry(p.job, p.item.record.previousText, p.feedback, signal),
+          return await withCurrentKey(() =>
+            this.trackProviderCall(runId, status, tag, () =>
+              retry(p.job, p.item.record.previousText, p.feedback, signal),
+            ),
           );
         } catch (err) {
           if (isAbortError(err) || signal?.aborted) throw err;
@@ -8171,16 +8277,19 @@ export class TranslationEngine {
           try {
             if (typeof module.correctBatch === 'function') {
               const correctBatch = module.correctBatch.bind(module);
-              results = await this.trackProviderCall(runId, status, tag, () =>
-                correctBatch(
-                  prepared.map((p) => ({
-                    job: p.job,
-                    previousText: p.item.record.previousText,
-                    feedback: p.feedback,
-                  })),
-                  signal,
-                ),
-              );
+              results =
+                (await withCurrentKey(() =>
+                  this.trackProviderCall(runId, status, tag, () =>
+                    correctBatch(
+                      prepared.map((p) => ({
+                        job: p.job,
+                        previousText: p.item.record.previousText,
+                        feedback: p.feedback,
+                      })),
+                      signal,
+                    ),
+                  ),
+                )) ?? [];
               const decision0 = prepared[0]?.decision;
               if (decision0?.moduleId) {
                 this.recordUsage(status, decision0.moduleId, results as TranslationResult[], {
@@ -8239,10 +8348,13 @@ export class TranslationEngine {
           // Also for what the provider layer sends again by itself, or only after
           // it waited for its own limits.
           mayCall: async (callsSoFar) => {
-            const holds = lookedAt !== undefined && Date.now() - lookedAt < FREEWAY_LOOK_HOLDS_MS;
-            if (!holds && !(await mayStillSend())) {
+            const holds =
+              lookedAt !== undefined &&
+              Date.now() - lookedAt < FREEWAY_LOOK_HOLDS_MS &&
+              !isKeyReplaced(heldKey, args.keyOf(servingModuleId));
+            if (!holds && !(await mayStillSend(heldKey))) {
               // The slot goes back below if not even the first request went out.
-              if (callsSoFar === 0) called = false;
+              if (callsSoFar === 0 && stopped !== undefined) called = false;
               return false;
             }
             lookedAt = undefined;

@@ -36,7 +36,11 @@ export {
   coerceBooleanDefaultTrue,
   LOOPBACK_HOSTS,
 } from './config-coerce.js';
-export { runCountingProviderCalls, runMeasuredProviderCall } from './provider-call-counter.js';
+export {
+  REQUEST_WITHHELD_MESSAGE,
+  runCountingProviderCalls,
+  runMeasuredProviderCall,
+} from './provider-call-counter.js';
 export {
   classifyStrainStatus,
   classifyStrainRejection,

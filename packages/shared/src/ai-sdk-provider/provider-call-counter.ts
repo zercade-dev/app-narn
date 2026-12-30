@@ -74,6 +74,9 @@ export async function measureProviderCall<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/** What a request fails with that the scope didn't let out. The provider never saw it. */
+export const REQUEST_WITHHELD_MESSAGE = 'provider request withheld';
+
 /** Count and time a provider SDK call that does not use the guarded fetch. */
 export function runMeasuredProviderCall<T>(fn: () => Promise<T>): Promise<T> {
   const asked = askBeforeProviderCall();
@@ -95,7 +98,7 @@ export function askBeforeProviderCall(): Promise<void> | undefined {
   const ctx = storage.getStore();
   if (!ctx?.mayCall) return undefined;
   return ctx.mayCall(ctx.calls).then((allowed) => {
-    if (!allowed) throw new Error('provider request withheld');
+    if (!allowed) throw new Error(REQUEST_WITHHELD_MESSAGE);
   });
 }
 

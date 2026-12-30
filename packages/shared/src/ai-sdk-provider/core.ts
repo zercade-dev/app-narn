@@ -37,7 +37,7 @@ import {
 import { buildProviderOptions } from './provider-options.js';
 import { salvageIndexedRows } from './json.js';
 import { attachUsageToFirst } from './llm-module.js';
-import { measureProviderCall } from './provider-call-counter.js';
+import { measureProviderCall, REQUEST_WITHHELD_MESSAGE } from './provider-call-counter.js';
 import { createFeatureMethods, type AISDKModuleContext } from './module-features.js';
 import {
   createModelForProvider,
@@ -1073,6 +1073,7 @@ export function createAISDKModule(config: AISDKModuleConfig): TranslationModule 
         // waits the set delay and re-sends the whole batch (429) or cancels
         // the run (auth) — never regroup/split for those.
         rethrowIfAuthOrRateLimit(err);
+        if (toErrorMessage(err) === REQUEST_WITHHELD_MESSAGE) throw err;
         if (isTransientError(err) && !signal?.aborted) {
           // Transient (5xx/timeout/network): one as-is retry before regrouping.
           await sleep(transientRetryDelayMs(err, 0));
@@ -1086,6 +1087,8 @@ export function createAISDKModule(config: AISDKModuleConfig): TranslationModule 
                 ...extractSafeErrorMetadata(err2),
               });
               rethrowIfAuthOrRateLimit(err2);
+              // Whoever held it back decides how the whole batch goes on.
+              if (toErrorMessage(err2) === REQUEST_WITHHELD_MESSAGE) throw err2;
             }
           }
         }
