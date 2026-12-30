@@ -34,7 +34,7 @@
     "reasoningEffort": "Upaya penalaran",
     "modulePlaceholder": "Pilih modul…",
     "noModules": "Tidak ada modul berkemampuan AI yang aktif — aktifkan satu di Konfigurasi Global untuk membuat draf AI.",
-    "freewayHint": "NARN Freeway memilih model gratis untuk setiap proses — tidak perlu memilih model atau upaya penalaran."
+    "freewayHint": "NARN Freeway memilih model gratis untuk setiap putaran — tidak perlu memilih model atau upaya penalaran."
   },
   "settings": {
     "label": "Pengaturan peninjauan",

@@ -1,6 +1,6 @@
 {
   "exportTitle": "Ekspor data Anda",
-  "exportDescription": "Unduh semua proyek, terjemahan, glosarium, templat dan pengaturan Anda sebagai satu berkas JSON. Kredensial brankas dan cadangan Anda tidak disertakan.",
+  "exportDescription": "Unduh semua proyek, terjemahan, glosarium, templat dan pengaturan Anda sebagai satu file JSON. Kredensial brankas dan cadangan Anda tidak disertakan.",
   "exportButton": "Ekspor data saya",
   "deleteTitle": "Hapus akun",
   "deleteDescription": "Musnahkan akun Anda beserta seluruh data terkait secara permanen. Tindakan ini tidak dapat diurungkan. Kami akan mengirimi Anda kode sekali pakai lewat email untuk mengonfirmasi.",
@@ -91,7 +91,7 @@
     },
     "runFailed": {
       "title": "{{type}} gagal",
-      "body": "Proses berhenti: {{cause}}."
+      "body": "Putaran berhenti: {{cause}}."
     },
     "collabDigest": {
       "title": "Aktivitas kolaborator",

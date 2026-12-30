@@ -75,7 +75,7 @@
   "chatProposalApplyNotAllowed": "Hanya pemilik proyek yang bisa menerapkan ini — Anda tidak dapat menyunting bahasa ini.",
   "chatQuickCurrent": "Teks saat ini:",
   "chatNoProposalHint": "Balasan itu tidak memuat teks yang bisa diterapkan.",
-  "chatNoProposalRetryButton": "Coba ulang sebagai suntingan langsung",
+  "chatNoProposalRetryButton": "Coba ulang sebagai pengeditan langsung",
   "chatNoProposalRetry": "Tulis ulang {{field}} ({{lang}}) dan balas dengan tepat satu blok usulan tanpa teks lain.",
   "chatQuickActions": {
     "improve": "Perbaiki",

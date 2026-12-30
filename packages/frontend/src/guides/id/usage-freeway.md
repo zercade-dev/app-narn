@@ -2,7 +2,7 @@
 
 ## Ikhtisar
 
-**NARN Freeway** adalah kumpulan bersama model AI tingkat gratis yang aplikasi salurkan pekerjaannya secara otomatis — tanpa perlu kartu kredit. Kunci penyedia tetap Anda yang menyediakan; yang ditambahkan Freeway adalah pembukuannya. Ia melacak sisa kuota gratis tiap penyedia, memilih model untuk setiap batch, dan berpindah ke yang lain ketika sebuah model terkena batas laju atau habis untuk hari itu.
+**NARN Freeway** adalah kumpulan bersama model AI paket gratis yang aplikasi salurkan pekerjaannya secara otomatis — tanpa perlu kartu kredit. Kunci penyedia tetap Anda yang menyediakan; yang ditambahkan Freeway adalah pembukuannya. Ia melacak sisa kuota gratis tiap penyedia, memilih model untuk setiap batch, dan berpindah ke yang lain ketika sebuah model terkena batas laju atau habis untuk hari itu.
 
 Arahkan penyaluran ke Freeway dan Anda tidak perlu memilih model lagi: pekerjaan Freeway tidak punya setelan model maupun upaya penalaran, sebab pilihannya dibuat per batch, per bahasa, dari apa pun yang bisa dilayani kumpulan itu saat itu juga.
 
@@ -16,7 +16,7 @@ Dua hal harus siap lebih dulu: setidaknya satu penyedia gratis punya kunci tersi
 
 ## Penyedia mana yang dipakai
 
-Freeway memanfaatkan tingkat gratis penyedia yang sudah Anda konfigurasikan sebagai modul. Saat ini ia tahu cara memakai:
+Freeway memanfaatkan paket gratis penyedia yang sudah Anda konfigurasikan sebagai modul. Saat ini ia tahu cara memakai:
 
 * **Gemini** — jatah gratis terbesar, dan sumber sebagian besar model terkuat di kumpulan ini.
 * **Groq** — cepat, dengan jumlah permintaan harian yang longgar.
@@ -29,7 +29,7 @@ Freeway memanfaatkan tingkat gratis penyedia yang sudah Anda konfigurasikan seba
 
 <!-- /local-only -->
 
-Penyedia yang belum Anda beri kunci cukup dilewati. Menambah satu kunci lagi memperluas kumpulan dan memperkecil kemungkinan sebuah proses harus menunggu.
+Penyedia yang belum Anda beri kunci cukup dilewati. Menambah satu kunci lagi memperluas kumpulan dan memperkecil kemungkinan sebuah putaran harus menunggu.
 
 ## Menghindari biaya
 
@@ -61,13 +61,13 @@ Status sebuah model adalah salah satu dari:
 
 ## Ketika kuota gratis habis
 
-Proses yang menghabiskan kumpulan itu tidak gagal. Ia berpindah ke **Menunggu kuota gratis**, menyimpan pasangan yang belum dikerjakan, dan melanjut sendiri begitu jatah salah satu penyedia direset — Anda bisa meninggalkannya lalu kembali nanti.
+Putaran yang menghabiskan kumpulan itu tidak gagal. Ia berpindah ke **Menunggu kuota gratis**, menyimpan pasangan yang belum dikerjakan, dan melanjut sendiri begitu jatah salah satu penyedia direset — Anda bisa meninggalkannya lalu kembali nanti.
 
-Kalau Anda tidak mau menunggu, buka prosesnya di tab [Aktivitas](guide:usage-activity) lalu gunakan **Lanjutkan sekarang dengan…** untuk menyelesaikan sisa pasangan dengan penyedia berbayar, atau **Coba ulang kumpulan gratis** untuk mencoba kumpulan itu lagi seketika.
+Kalau Anda tidak mau menunggu, buka putarannya di tab [Aktivitas](guide:usage-activity) lalu gunakan **Lanjutkan sekarang dengan…** untuk menyelesaikan sisa pasangan dengan penyedia berbayar, atau **Coba ulang kumpulan gratis** untuk mencoba kumpulan itu lagi seketika.
 
 ## Ketika hanya model yang lebih lemah yang tersisa
 
-Sebagian teks membutuhkan model yang lebih kuat daripada yang masih gratis. Ketika model yang tersisa berada di bawah kualitas yang dibutuhkan sebuah proses, proses itu **dijeda** dan kartunya di tab [Aktivitas](guide:usage-activity) menyatakannya, dengan menyebut model terbaik yang tersisa dan, bila bisa diketahui, kira-kira kapan model yang lebih baik kembali tersedia. Anda bisa terus menunggu, **Batalkan proses**, atau memilih **Lanjutkan…** untuk menyelesaikannya dengan model berkualitas lebih rendah; pilihan itu berlaku untuk sisa proses tersebut, dan string yang dihasilkannya diberi tanda agar bisa Anda temukan dan tinjau nanti. Aktifkan **Selalu lanjutkan dengan model berkualitas lebih rendah** di panel Freeway untuk melewati jeda — proses lalu selesai tanpa bertanya, dan string itu tetap diberi tanda.
+Sebagian teks membutuhkan model yang lebih kuat daripada yang masih gratis. Ketika model yang tersisa berada di bawah kualitas yang dibutuhkan sebuah putaran, putaran itu **dijeda** dan kartunya di tab [Aktivitas](guide:usage-activity) menyatakannya, dengan menyebut model terbaik yang tersisa dan, bila bisa diketahui, kira-kira kapan model yang lebih baik kembali tersedia. Anda bisa terus menunggu, **Batalkan putaran**, atau memilih **Lanjutkan…** untuk menyelesaikannya dengan model berkualitas lebih rendah; pilihan itu berlaku untuk sisa putaran tersebut, dan string yang dihasilkannya diberi tanda agar bisa Anda temukan dan tinjau nanti. Aktifkan **Selalu lanjutkan dengan model berkualitas lebih rendah** di panel Freeway untuk melewati jeda — putaran lalu selesai tanpa bertanya, dan string itu tetap diberi tanda.
 
 ## Tingkat kualitas, dan menaikkan hanya yang perlu
 

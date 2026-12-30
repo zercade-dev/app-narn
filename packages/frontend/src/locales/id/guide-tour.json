@@ -78,7 +78,7 @@
       "sourceWhat": "Pilih bahasa sumber: bahasa yang dipakai untuk menulis teks game Anda.",
       "targetsWhat": "Centang bahasa target terjemahan yang diinginkan, atau gunakan Pilih semua.",
       "saveWhat": "Simpan bahasa.",
-      "importWhat": "Pilih berkas CSV yang diekspor dari editor game Anda.",
+      "importWhat": "Pilih file CSV yang diekspor dari editor game Anda.",
       "confirmWhat": "Periksa ringkasannya, lalu konfirmasi impor."
     },
     "translate": {
@@ -137,9 +137,9 @@
     },
     "export": {
       "title": "Ekspor",
-      "why": "Editor game Anda dapat mengimpor berkas ini untuk memasukkan terjemahan ke dalam game.",
-      "openWhat": "Kembali ke tab tempat berkas diimpor.",
-      "downloadWhat": "Unduh berkas hasil terjemahan untuk editor game Anda."
+      "why": "Editor game Anda dapat mengimpor file ini untuk memasukkan terjemahan ke dalam game.",
+      "openWhat": "Kembali ke tab tempat file diimpor.",
+      "downloadWhat": "Unduh file hasil terjemahan untuk editor game Anda."
     },
     "closing": {
       "title": "Semua sudah siap",
@@ -190,7 +190,7 @@
       "summary": "Sekilas 30 detik tentang cara NARN memilih siapa yang menerjemahkan apa."
     },
     "routing-advanced": {
-      "name": "Aturan perutean lanjutan",
+      "name": "Aturan penyaluran lanjutan",
       "summary": "Aturan yang mengirim setiap bahasa atau jenis teks ke penyedia pilihan Anda."
     },
     "quality": {
@@ -260,7 +260,7 @@
       "generate": {
         "title": "Biarkan AI menyarankan istilah",
         "what": "Minta penyedia AI mencari calon istilah di teks Anda.",
-        "why": "Anda tidak perlu membaca seluruh berkas untuk menemukannya. Anda yang meninjau dan menerima usulannya."
+        "why": "Anda tidak perlu membaca seluruh file untuk menemukannya. Anda yang meninjau dan menerima usulannya."
       }
     },
     "quality": {
@@ -292,7 +292,7 @@
       "target": {
         "title": "Pilih bahasa",
         "what": "Pilih bahasa yang ditampilkan di samping teks sumber.",
-        "why": "Tinjau satu bahasa dalam satu waktu, baris demi baris, dan sunting sambil jalan."
+        "why": "Tinjau satu bahasa dalam satu waktu, baris demi baris, dan edit sambil jalan."
       },
       "reference": {
         "title": "Tambahkan bahasa rujukan",
@@ -316,13 +316,13 @@
         "why": "Ia menemukan kesalahan dan susunan kata yang janggal yang tidak terdeteksi pemeriksaan otomatis, sehingga bisa Anda perbaiki sebelum dirilis."
       },
       "start": {
-        "title": "Tinjau proses terakhir",
-        "what": "Mulai peninjauan atas proses terjemahan terbaru.",
+        "title": "Tinjau putaran terakhir",
+        "what": "Mulai peninjauan atas putaran terjemahan terbaru.",
         "why": "Meninjau hanya yang baru diterjemahkan membuat biaya dan waktu tunggu tetap kecil."
       },
       "all": {
         "title": "Tinjau semuanya",
-        "what": "Tinjau semua terjemahan dalam proyek, bukan hanya proses terakhir.",
+        "what": "Tinjau semua terjemahan dalam proyek, bukan hanya putaran terakhir.",
         "why": "Gunakan sebelum rilis, atau setelah Anda mengubah glosarium atau penyaluran."
       }
     }
@@ -385,7 +385,7 @@
     "import": {
       "title": "Impor / Ekspor",
       "what": "Simpan aturan sebagai file JSON, atau muat aturan dari file.",
-      "why": "Pakai perutean yang sama di proyek lain."
+      "why": "Pakai penyaluran yang sama di proyek lain."
     },
     "back": {
       "title": "Kembali ke Sederhana",
@@ -399,7 +399,7 @@
     "compare": {
       "title": "Bandingkan",
       "what": "Teks sumber di samping satu bahasa target, baris demi baris, dengan bahasa rujukan opsional.",
-      "why": "Tinjau dan sunting satu bahasa dengan teliti, bahkan bahasa yang tidak Anda baca."
+      "why": "Tinjau dan edit satu bahasa dengan teliti, bahkan bahasa yang tidak Anda baca."
     },
     "routing": {
       "title": "Penyaluran",
@@ -409,7 +409,7 @@
     "stage-details": {
       "title": "Detail Stage",
       "what": "Nama, detail gameplay, dan deskripsi sebuah stage, beserta terjemahannya.",
-      "why": "Terjemahkan teks yang menjelaskan sebuah level, di luar berkas string Anda."
+      "why": "Terjemahkan teks yang menjelaskan sebuah level, di luar file string Anda."
     },
     "quality": {
       "title": "Kualitas",
@@ -423,7 +423,7 @@
     },
     "review-manual": {
       "title": "Tinjauan Manual",
-      "what": "Antrean terjemahan yang perlu ditinjau, untuk disetujui, disunting, atau disisihkan satu per satu.",
+      "what": "Antrean terjemahan yang perlu ditinjau, untuk disetujui, diedit, atau disisihkan satu per satu.",
       "why": "Selesaikan terjemahan yang meragukan dengan cepat, memakai pintasan keyboard."
     },
     "glossary": {
@@ -444,7 +444,7 @@
     "orphans": {
       "title": "Entri Yatim",
       "what": "Entri yang hilang pada impor berikutnya, disimpan beserta terjemahannya.",
-      "why": "Tidak ada yang hilang saat berkas Anda berubah: tinjau setiap entri, lalu terima kecocokannya atau hapus."
+      "why": "Tidak ada yang hilang saat file Anda berubah: tinjau setiap entri, lalu terima kecocokannya atau hapus."
     },
     "backup": {
       "title": "Cadangan",

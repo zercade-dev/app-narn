@@ -3,7 +3,7 @@
 ## Ringkasan
 
 Tab **Cadangan** mengemas sebuah proyek — konfigurasi, entri, dan
-glosariumnya — menjadi arsip `.zip` yang dapat diverifikasi. Setiap berkas
+glosariumnya — menjadi arsip `.zip` yang dapat diverifikasi. Setiap file
 diberi checksum, dan checksum-nya diverifikasi sebelum apa pun ditulis
 kembali saat dipulihkan.
 
@@ -36,7 +36,7 @@ cadangan yang lebih lama dari itu dipangkas.
 1. Di **Pemulihan dari cadangan**, pilih sebuah `.zip` (atau pilih salah
    satu cadangan tersimpan).
 2. Aplikasi memverifikasi checksum dan menampilkan pratinjau (proyek,
-   berkas, waktu pembuatan).
+   file, waktu pembuatan).
 3. Konfirmasi. Memulihkan menimpa konfigurasi, entri, dan glosarium proyek
    saat ini — tindakan ini tidak dapat diurungkan, jadi buat cadangan baru
    dulu jika ragu.

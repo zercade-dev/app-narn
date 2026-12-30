@@ -2,7 +2,7 @@
 
 ## Ringkasan
 
-Kunci API penyedia tidak pernah disimpan dalam berkas konfigurasi biasa
+Kunci API penyedia tidak pernah disimpan dalam file konfigurasi biasa
 atau variabel lingkungan. Kunci itu berada di **brankas kredensial** —
 simpanan terenkripsi yang harus dibuka kuncinya sebelum penerjemahan atau
 tinjauan AI apa pun bisa memakai sebuah kredensial. Anda membuka kuncinya
@@ -11,7 +11,7 @@ sekali per sesi browser; kredensial hanya didekripsi dalam memori.
 <!-- local-only -->
 ## Brankas kata sandi (mandiri)
 
-Pada instalasi mandiri, brankasnya adalah berkas lokal terenkripsi. Pembukaan kunci pertama membuatnya: kata sandi yang Anda pilih menjadi kata sandi brankas, dan setiap kredensial yang Anda simpan mengenkripsi ulang berkasnya. Kata sandi harus terdiri dari minimal 12 karakter dan mencakup huruf besar, huruf kecil, angka, dan karakter khusus. Kata sandinya sendiri tidak pernah disimpan — tanpanya, berkas itu tidak bisa didekripsi. Buka kuncinya dari **Konfigurasi Global**, atau dari kartu *Brankas terkunci* mana pun.
+Pada instalasi mandiri, brankasnya adalah file lokal terenkripsi. Pembukaan kunci pertama membuatnya: kata sandi yang Anda pilih menjadi kata sandi brankas, dan setiap kredensial yang Anda simpan mengenkripsi ulang filenya. Kata sandi harus terdiri dari minimal 12 karakter dan mencakup huruf besar, huruf kecil, angka, dan karakter khusus. Kata sandinya sendiri tidak pernah disimpan — tanpanya, file itu tidak bisa didekripsi. Buka kuncinya dari **Konfigurasi Global**, atau dari kartu *Brankas terkunci* mana pun.
 <!-- /local-only -->
 
 ## Brankas terikat perangkat (cloud)

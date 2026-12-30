@@ -11,14 +11,14 @@ modul yang tepat dan diterjemahkan bersama dalam konteks yang sama.
 ## Menelusuri kategori
 
 Tab **Kategori** mendaftar kategori Anda saat ini beserta jumlah entrinya
-masing-masing. Pilih satu untuk melihat entrinya dan menyunting
+masing-masing. Pilih satu untuk melihat entrinya dan mengedit
 **deskripsinya** — catatan singkat yang menjelaskan apa yang dikelompokkan
 kategori tersebut.
 
 ## Menugaskan kategori
 
 * Tugaskan kategori ke entri satu per satu dari tab **Terjemahan**
-  (klik-kanan sebuah baris → *Sunting kategori*), atau secara massal dengan
+  (klik-kanan sebuah baris → *Edit kategori*), atau secara massal dengan
   memilih baris di sana.
 * Atau buat secara otomatis (lihat di bawah).
 
