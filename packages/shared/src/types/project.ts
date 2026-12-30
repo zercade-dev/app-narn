@@ -218,12 +218,10 @@ export interface WorkspaceSettings {
    */
   maxOutputTokens?: number;
   /**
-   * Per-provider Freeway routing override, keyed by BASE module id -> instance
-   * id. Absent or unresolvable ⇒ automatic candidate resolution (see
-   * `freewayCandidateIds` in the server's M32 bucket-source). A stale entry —
-   * naming an instance that was renamed, deleted, disabled, or lost its
-   * credentials — is never honoured; Freeway falls through to the automatic
-   * order rather than taking the provider offline.
+   * The instance somebody chose for a provider in the Freeway panel, keyed by
+   * BASE module id. Freeway uses that one and no other, and leaves the provider
+   * out while it can't, also after it was deleted. Absent ⇒ Freeway picks one
+   * (see `resolveDispatchModuleId` in the server's M32 bucket-source).
    */
   freewayInstanceOverrides?: Record<string, string>;
   /**

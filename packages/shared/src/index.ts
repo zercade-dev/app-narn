@@ -16,6 +16,7 @@ export {
   applyKeyInfo,
   readKeyInfo,
 } from './types/key-info.js';
+export type { FreewayLeftOutReason, FreewayStatusProvider } from './types/freeway-status.js';
 export type {
   StageDetailFieldId,
   StageDetailTranslation,

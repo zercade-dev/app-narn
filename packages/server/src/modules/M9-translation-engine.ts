@@ -67,7 +67,6 @@ import {
   type ModuleRegistry,
 } from './M6-module-registry.js';
 import type {
-  FreewayBucketState,
   GlobalConfigStore,
   ProjectStore,
   RunStore,
@@ -151,19 +150,18 @@ import {
   type BucketSourceDeps,
   bucketRateLimits,
   coolBucket,
-  defaultInstanceIdsFor,
-  defaultModuleStatus,
   freewayBucketBaseModuleId,
   freewayBucketModelId,
-  freewayCredentialKey,
   freewayModuleOverrides,
+  freewayModuleStatusOf,
+  freewayProbeCredential,
   loadBucketViews,
+  loadFreewayPicks,
+  markFreewayCredentialBad,
   recordDispatch,
   recordGateOutcomes,
   recordSpeedOutcome,
   resetBucketFlap,
-  resolveDispatchModuleId,
-  resolveFreewayProbeCredential,
 } from './M32/bucket-source.js';
 import {
   badCredentialModule,
@@ -3944,70 +3942,28 @@ export class TranslationEngine {
             ? { credentialed: true, enabled }
             : undefined;
         }
-        const metadata = this.moduleRegistry.getMetadata(moduleId, sessionId, false, global);
-        if (!metadata) return undefined;
-        return { credentialed: metadata.credentialStatus === 'ok', enabled };
+        const metadata = this.moduleRegistry.getMetadata(moduleId, sessionId, true, global);
+        return metadata && freewayModuleStatusOf(metadata, enabled);
       },
     };
   }
 
   /**
-   * Reads a Freeway probe's credential (DeepL/OpenRouter) by its manifest
-   * env-var name, scoped to this run's session — the only way `syncAuthoritativeUsage`
-   * is allowed to see a credential (never `process.env`). `moduleId` here is
-   * always the snapshot's base module id (see {@link syncAuthoritativeUsage}'s
-   * callers), but the credential the probe needs may live on whichever
-   * instance Freeway actually dispatches through: instance credentials are
-   * vault-keyed under a DERIVED name, not the bare env var. Delegates to
-   * {@link resolveFreewayProbeCredential} for the actual vault walk, but
-   * FIRST computes `dispatchModuleId` via {@link resolveDispatchModuleId} —
-   * the same enablement- and credential-mark-aware algorithm `loadBucketViews`
-   * uses (fed the SAME `deps.moduleStatus`/`deps.instanceIdsFor` and
-   * `bucketStates` snapshot `resolveFreewayGroups` also hands
-   * `loadBucketViews`, and the SAME `instanceOverrides[moduleId]`) — and
-   * hands THAT resolved id, not the raw override, to the vault walk. This
-   * matters with or without an override set: `resolveFreewayProbeCredential`
-   * on its own walks candidates by credential PRESENCE only, so an instance
-   * that is disabled or credential-marked but still holds a vaulted key
-   * (e.g. `<base>:default` after the workspace was pointed at another
-   * instance, or simply left disabled) would otherwise be probed even though
-   * dispatch skips it. Seeding the walk with `dispatchModuleId` instead
-   * guarantees the probe always reads the SAME account dispatch actually
-   * uses — whether that id came from a live override, a stale override that
-   * fell back to automatic, or no override at all. When no candidate is
-   * usable, `dispatchModuleId` is `undefined` and the walk degrades to its
-   * own automatic order, matching prior behaviour. `instanceOverrides` is
-   * the workspace's saved `WorkspaceSettings.freewayInstanceOverrides` map
-   * (base module id -> instance id).
+   * The key the check of the used quota asks a provider with: the one this
+   * run's requests go out with, or none. The answer replaces the count the run
+   * goes by, so another account's answer would be wrong for it.
    */
-  private credentialForFreewayProbe(
+  private async credentialForFreewayProbe(
     sessionId: string | undefined,
     deps: BucketSourceDeps,
-    bucketStates: readonly FreewayBucketState[],
-    instanceOverrides: Record<string, string> | undefined,
-  ): (moduleId: string, envVar: string) => string | undefined {
-    const moduleStatus = deps.moduleStatus ?? defaultModuleStatus;
-    const instanceIdsFor = deps.instanceIdsFor ?? defaultInstanceIdsFor;
-    const stateByKey = new Map(bucketStates.map((s) => [s.bucketKey, s]));
-    const credentialBad = (id: string): boolean =>
-      stateByKey.get(freewayCredentialKey(id))?.disabledReason !== undefined;
-
-    return (moduleId: string, envVar: string) => {
-      const { dispatchModuleId } = resolveDispatchModuleId(
-        moduleId,
-        instanceIdsFor(moduleId),
-        moduleStatus,
-        credentialBad,
-        instanceOverrides?.[moduleId],
+  ): Promise<(moduleId: string, envVar: string) => string | undefined> {
+    const picks = new Map(
+      (await loadFreewayPicks(deps)).filter((p) => !p.disabled).map((p) => [p.moduleId, p.pick]),
+    );
+    return (moduleId, envVar) =>
+      freewayProbeCredential(picks.get(moduleId) ?? {}, envVar, (vaultKey) =>
+        credentialStore.getOptional(vaultKey, sessionId),
       );
-      return resolveFreewayProbeCredential(
-        moduleId,
-        envVar,
-        (vaultKey) => credentialStore.getOptional(vaultKey, sessionId),
-        instanceIdsFor,
-        dispatchModuleId,
-      );
-    };
   }
 
   /**
@@ -4049,11 +4005,13 @@ export class TranslationEngine {
     const priority = freewayPriorityOf(args.global);
     const now = Date.now();
     const deps = this.freewayBucketDeps(args.global, args.projectEntries, args.sessionId);
-    // Read once, ahead of both the probe and `loadBucketViews` below: the
-    // probe's override gating needs the SAME credential-mark state
-    // `loadBucketViews` will use, or the two could resolve a base module's
-    // dispatch id differently (see `credentialForFreewayProbe`).
+    // Read once for both, so that the check below asks about the account that
+    // `loadBucketViews` sends the requests through.
     const bucketStates = await (deps.ledger ?? getFreewayLedgerStore()).listBuckets();
+    const credentialFor = await this.credentialForFreewayProbe(args.sessionId, {
+      ...deps,
+      bucketStates,
+    });
     // Best-effort, time-bounded correction against provider-authoritative
     // usage (DeepL/OpenRouter) before reading the ledger for this run's
     // resolution — never lets a slow/unreachable provider stall run start,
@@ -4067,12 +4025,7 @@ export class TranslationEngine {
         syncAuthoritativeUsage(now, {
           ledger: deps.ledger,
           signal: probeAbort.signal,
-          credentialFor: this.credentialForFreewayProbe(
-            args.sessionId,
-            deps,
-            bucketStates,
-            args.global.settings?.freewayInstanceOverrides,
-          ),
+          credentialFor,
         }),
       ],
       1500,
@@ -4450,28 +4403,6 @@ export class TranslationEngine {
     } catch (err) {
       this.logger.warn('translation:freeway-ledger-write-failed', {
         bucketKey,
-        error: toErrorMessage(err),
-      });
-    }
-  }
-
-  /**
-   * Mark the dispatch candidate's credential bad after an auth failure. Keyed
-   * on the module id, not the bucket: a stale key on one instance must not
-   * disable buckets a sibling instance could still serve. Cleared when that
-   * module's credential is next written (see clearFreewayCredentialMarks).
-   * Never fails the batch.
-   */
-  private async markFreewayCredentialBad(moduleId: string, deps: BucketSourceDeps): Promise<void> {
-    try {
-      await (deps.ledger ?? getFreewayLedgerStore()).setDisabled(
-        freewayCredentialKey(moduleId),
-        'bad credentials',
-      );
-      this.logger.warn('translation:freeway-credential-disabled', { moduleId });
-    } catch (err) {
-      this.logger.warn('translation:freeway-ledger-write-failed', {
-        moduleId,
         error: toErrorMessage(err),
       });
     }
@@ -5368,7 +5299,7 @@ export class TranslationEngine {
             };
           }
           if (!rateLimited) {
-            await this.markFreewayCredentialBad(state.moduleId, deps);
+            await markFreewayCredentialBad(state.moduleId, deps);
             const buckets = await loadBucketViews(strikeAt, deps);
             const revalidated = revalidateGroup(
               { decisions, bucketKey: state.bucketKey, batchSize: jobs.length },
@@ -5424,7 +5355,7 @@ export class TranslationEngine {
             reason: 'provider-error',
           });
         } else {
-          await this.markFreewayCredentialBad(state.moduleId, deps);
+          await markFreewayCredentialBad(state.moduleId, deps);
         }
         // Unpack on deviation: a mixed-target chunk lives and dies on its
         // planned bucket. The re-validation below derives ONE band and ONE
@@ -5582,13 +5513,12 @@ export class TranslationEngine {
           }
         } else if (authFailure) {
           batchBudget.hopUsed = true;
-          // 'keep' after an auth failure normally means a SIBLING candidate now
-          // resolves this same bucket: loadBucketViews skips any candidate
-          // under a live credential mark, so the id that just failed does not
-          // eligibly re-resolve to itself. (The one exception: markFreeway-
-          // CredentialBad swallows ledger write failures, so if the mark never
-          // landed the same id can come back — the guard below then sees
-          // freshModuleId === state.moduleId and this hop simply retries it.)
+          // 'keep' after an auth failure normally means another instance now
+          // serves this same bucket: where nobody chose one, Freeway goes on with
+          // an instance that runs on the global key. (The one exception:
+          // markFreewayCredentialBad swallows ledger write failures, so if the
+          // note never landed the same id can come back — the guard below then
+          // sees freshModuleId === state.moduleId and this hop simply retries it.)
           // Retrying `state.module` unchanged would just replay the same bad
           // credential and burn the batch's only failover hop for nothing —
           // rebuild against the fresh dispatch id instead.
@@ -6583,16 +6513,16 @@ export class TranslationEngine {
           // results persisted.
           if (moduleResult?.error) {
             // A Freeway credential belongs to ONE module, not the bucket it's
-            // dispatching: mark that module's credential and let the run
-            // continue on a sibling instance instead of cancelling. Read the
-            // LIVE dispatch id off currentFreewayState (not the outer
-            // moduleId, which this call can race — see its declaration).
+            // dispatching: mark that module's credential and let the run go on
+            // without it instead of cancelling. Read the LIVE dispatch id off
+            // currentFreewayState (not the outer moduleId, which this call can
+            // race — see its declaration).
             if (
               bucketKey !== undefined &&
               freewayDeps &&
               isRunCancellingAuthError(moduleResult.error)
             ) {
-              await this.markFreewayCredentialBad(
+              await markFreewayCredentialBad(
                 currentFreewayState?.moduleId ?? moduleId,
                 freewayDeps,
               );
@@ -8053,7 +7983,7 @@ export class TranslationEngine {
         const moduleId = singleStop.moduleId ?? prepared[0]?.decision.moduleId ?? null;
         if (deps && args.servingBucketKey !== undefined) {
           // A Freeway credential belongs to one module: sideline it, the run goes on.
-          if (moduleId) await this.markFreewayCredentialBad(moduleId, deps);
+          if (moduleId) await markFreewayCredentialBad(moduleId, deps);
         } else if (await this.maybeCancelForAuth(runId, moduleId, authError)) {
           return;
         }

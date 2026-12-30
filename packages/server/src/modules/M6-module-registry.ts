@@ -164,6 +164,30 @@ export interface StaticModuleEntry {
   factory: (config: unknown) => TranslationModule;
 }
 
+interface ModuleKey {
+  vaultKey: string;
+  keySource: 'own' | 'global';
+  value: string;
+}
+
+/**
+ * The key a module runs on: an instance's own one, else the base one. What a
+ * run is handed, what is reported as available, what is said about the key and
+ * whose used quota Freeway asks for all come from here.
+ */
+export function findModuleKey(
+  baseKey: string,
+  ownKey: string | undefined,
+  lookup: (vaultKey: string) => string | undefined,
+): ModuleKey | undefined {
+  if (ownKey !== undefined) {
+    const value = lookup(ownKey);
+    if (value !== undefined) return { vaultKey: ownKey, keySource: 'own', value };
+  }
+  const value = lookup(baseKey);
+  return value === undefined ? undefined : { vaultKey: baseKey, keySource: 'global', value };
+}
+
 export class ModuleRegistry {
   private readonly modules = new Map<string, LoadedModule>();
   /**
@@ -293,22 +317,13 @@ export class ModuleRegistry {
     return baseVars.map((v) => deriveInstanceCredentialKey(v, slug));
   }
 
-  /**
-   * The key a module runs on: an instance's own one, else the base one. What a
-   * run is handed, what is reported as available and what is said about the key
-   * all come from here. Nothing is found without a session.
-   */
+  /** {@link findModuleKey} in a session's vault. Nothing is found without a session. */
   private findKey(
     baseKey: string,
     ownKey: string | undefined,
     sessionId: string | undefined,
-  ): { vaultKey: string; keySource: 'own' | 'global'; value: string } | undefined {
-    if (ownKey !== undefined) {
-      const value = credentialStore.getOptional(ownKey, sessionId);
-      if (value !== undefined) return { vaultKey: ownKey, keySource: 'own', value };
-    }
-    const value = credentialStore.getOptional(baseKey, sessionId);
-    return value === undefined ? undefined : { vaultKey: baseKey, keySource: 'global', value };
+  ): ModuleKey | undefined {
+    return findModuleKey(baseKey, ownKey, (key) => credentialStore.getOptional(key, sessionId));
   }
 
   /**

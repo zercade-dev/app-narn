@@ -404,3 +404,6 @@ export { drainProjectRuns, type DrainLogger } from './modules/run-drain.js';
 // the cloud side — a static import of this barrel from a cloud route module
 // runs `applyRegisteredRoutes(app)` too early; see account-routes.ts.
 export { nudgeQuotaResumes } from './modules/quota-resume-nudge.js';
+// The same goes for this one, for a handler that saves keys: a replaced key is
+// no longer the one the provider rejected.
+export { clearFreewayCredentialMarks } from './modules/M32/bucket-source.js';

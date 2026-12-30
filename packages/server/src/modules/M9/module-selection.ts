@@ -22,10 +22,11 @@ import { resolveEffectiveModuleConfig } from '../M19-global-config-store.js';
 import { selectBackgroundBucket } from '../M32/background-select.js';
 import {
   freewayModuleOverrides,
+  freewayModuleStatusOf,
   loadBucketViews,
   type BucketSourceDeps,
 } from '../M32/bucket-source.js';
-import type { BucketView, DifficultyBand } from '../M32/types.js';
+import type { BucketView, DifficultyBand, FreewayModuleStatus } from '../M32/types.js';
 
 /** Cheapest-first ordering used to rank enabled modules when none is requested. */
 export const COST_TIER_ORDER: Record<CostTier, number> = { free: 0, low: 1, medium: 2, high: 3 };
@@ -209,21 +210,18 @@ function backgroundModuleStatus(
   project: Project,
   global: GlobalConfig,
   sessionId: string | undefined,
-): (moduleId: string) => { credentialed: boolean; enabled: boolean } | undefined {
+): (moduleId: string) => FreewayModuleStatus | undefined {
   const projectEntries = project.moduleConfigs as Record<
     string,
     ProjectModuleConfigEntry | undefined
   >;
   // One registry sweep for the whole resolution rather than one per candidate.
-  const metadata = new Map(registry.listModules(sessionId).map((m) => [m.id, m]));
+  const metadata = new Map(registry.listModules(sessionId, true).map((m) => [m.id, m]));
   return (moduleId: string) => {
     const meta = metadata.get(moduleId);
     if (!meta) return undefined;
     const effective = resolveEffectiveModuleConfig(moduleId, global, projectEntries[moduleId]);
-    return {
-      credentialed: meta.credentialStatus === 'ok',
-      enabled: effective.enabled && effective.active !== false,
-    };
+    return freewayModuleStatusOf(meta, effective.enabled && effective.active !== false);
   };
 }
 

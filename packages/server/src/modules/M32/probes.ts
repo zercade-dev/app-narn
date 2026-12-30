@@ -118,9 +118,8 @@ async function probeProvider(
  * DeepL: `GET https://api-free.deepl.com/v2/usage` with
  * `Authorization: DeepL-Auth-Key <key>` → `{ character_count, character_limit }`,
  * overwriting the provider's single `monthly_chars`-governed model bucket.
- * The free-endpoint host is used unconditionally — a paid-shape key (no
- * `:fx` suffix) simply won't have a free bucket to correct, so the call is
- * still best-effort and a non-2xx response is just skipped.
+ * Only the free-endpoint host is needed: Freeway leaves out a billed key (one
+ * without the `:fx` suffix), so none gets here. A non-2xx response is skipped.
  */
 async function probeDeepL(
   provider: FreeTierProvider,
