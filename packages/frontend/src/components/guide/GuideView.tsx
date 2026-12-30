@@ -19,14 +19,13 @@ export function GuideView() {
   const { language } = useUiSettings();
   const cloudManaged = useVaultStore((s) => s.cloudManaged ?? false);
 
-  // In cloud mode, drop entirely-local topics and any group left empty. A shared project
-  // has only the topics about editing by hand.
-  // Local/open-core mode renders GUIDE_GROUPS exactly as-is.
+  // Without the topics of the other version, and without any group left empty. A shared
+  // project has only the topics about editing by hand.
   const visibleGroups = useMemo(() => {
-    if (!cloudManaged && canUseAi) return GUIDE_GROUPS;
+    const other = cloudManaged ? 'localOnly' : 'cloudOnly';
     return GUIDE_GROUPS.map((group) => ({
       ...group,
-      topics: group.topics.filter((topic) => !topic.localOnly && (canUseAi || topic.byHand)),
+      topics: group.topics.filter((topic) => !topic[other] && (canUseAi || topic.byHand)),
     })).filter((group) => group.topics.length > 0);
   }, [cloudManaged]);
 

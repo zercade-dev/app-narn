@@ -1,8 +1,8 @@
 /**
  * Simple/Advanced mode rules for navigation. Simple shows only the tabs a
- * first translation needs (and Backups, to undo a test, and the Translation AI
- * review, to check the result) and hides the workspace-wide Global Config and
- * Translation Memory views; Advanced shows everything the caller's access
+ * first translation needs (and Sharing, the Translation AI review to check the
+ * result, and Backups to undo a test) and hides the workspace-wide Global Config
+ * and Translation Memory views; Advanced shows everything the caller's access
  * allows. Tab access rules stay in `tab-gating.ts` — this narrows them.
  */
 import { useMemo } from 'react';
@@ -18,7 +18,7 @@ import type { ShellView, Tab } from '../stores/view-store.js';
 export type { NavTarget };
 
 export const SIMPLE_TABS: readonly Tab[] = canUseAi
-  ? ['config', 'data', 'strings', 'runs', 'review-translation-ai', 'backup']
+  ? ['config', 'data', 'sharing', 'strings', 'runs', 'review-translation-ai', 'backup']
   : // Without AI, the Manual review is where to check the result.
     ['strings', 'review-manual'];
 export const SIMPLE_HIDDEN_VIEWS: readonly ShellView[] = ['global-config', 'translation-memory'];

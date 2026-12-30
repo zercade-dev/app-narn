@@ -65,6 +65,7 @@
     "genericTitle": "Notification",
     "viewInActivity": "Voir dans l'activité",
     "openProject": "Ouvrir le projet",
+    "openSharing": "Ouvrir l’onglet Partage",
     "inProject": "Projet : {{project}}",
     "aCollaborator": "Un collaborateur",
     "theProvider": "le fournisseur d'IA",
@@ -105,6 +106,18 @@
       "both_one": "{{name}} a modifié {{edits}} et traduit {{count}} texte.",
       "both_other": "{{name}} a modifié {{edits}} et traduit {{count}} textes.",
       "translatedLanguages": "Traduit en {{languages}}."
+    },
+    "accessKeyOpened": {
+      "title": "Le lien pour {{name}} a été ouvert",
+      "body": "Si ce n’était pas {{name}}, mettez tout de suite fin à l’accès."
+    },
+    "accessKeyEnding": {
+      "title": "L’accès accordé à {{name}} prend bientôt fin",
+      "body": "Il prend fin le {{date}}. Si {{name}} a besoin de plus de temps, modifiez la date de fin."
+    },
+    "accessKeyLocked": {
+      "title": "L’accès accordé à {{name}} est verrouillé",
+      "body": "Un mot de passe incorrect a été saisi trop de fois. Pour redonner accès à {{name}}, créez un nouveau lien."
     }
   },
   "signOut": "Se déconnecter"

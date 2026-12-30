@@ -35,12 +35,10 @@ export async function getGuideContent(slug: string, locale: string): Promise<str
 export type GuideTopic = {
   slug: string;
   labelKey: string;
-  /**
-   * When true, this topic is entirely local-only (self-hosted/open-core
-   * only) and is hidden from the Guide's topic list in cloud mode
-   * (`cloudManaged`). Undefined/false topics are cloud-safe and always shown.
-   */
+  /** About something only the local version has, so cloud mode (`cloudManaged`) hides it. */
   localOnly?: boolean;
+  /** The other way round: about something only cloud mode has. */
+  cloudOnly?: boolean;
   /** For people who edit a shared project by hand. They see no other topics. */
   byHand?: boolean;
 };
@@ -67,6 +65,7 @@ export const GUIDE_GROUPS: GuideGroup[] = [
       { slug: 'usage-faq', labelKey: 'guide.topicFaq' },
       { slug: 'usage-vault', labelKey: 'guide.topicVault' },
       { slug: 'usage-config', labelKey: 'guide.topicConfig' },
+      { slug: 'usage-share-project', labelKey: 'guide.topicShareProject', cloudOnly: true },
       { slug: 'usage-docker', labelKey: 'guide.topicDocker', localOnly: true },
       { slug: 'usage-freeway', labelKey: 'guide.topicFreeway' },
       { slug: 'configure-copilot', labelKey: 'guide.topicCopilot', localOnly: true },

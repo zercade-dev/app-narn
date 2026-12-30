@@ -30,6 +30,7 @@ import { LegalView } from '../legal/LegalView.js';
 import { ChangelogView } from '../page/ChangelogView.js';
 import { AboutNarnView } from '../page/AboutNarnView.js';
 import { SettingsView } from '../settings/SettingsView.js';
+import { AccessKeyLinkDialog } from '../sharing/AccessKeyLinkDialog.js';
 import { JoinProjectView } from '../collab/JoinProjectView.js';
 import { VaultUnlockDialog } from '../vault/VaultUnlockDialog.js';
 import { VaultEditorDialog } from '../vault/VaultEditorDialog.js';
@@ -895,6 +896,7 @@ export function AppShell() {
             focusKey={vaultFocusKey}
           />
           <AdvancedOnlyDialog />
+          <AccessKeyLinkDialog />
           <WebSearchDialog />
           <Toaster
             position="bottom-right"

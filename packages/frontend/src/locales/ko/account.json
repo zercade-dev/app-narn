@@ -64,6 +64,7 @@
     "genericTitle": "알림",
     "viewInActivity": "활동에서 보기",
     "openProject": "프로젝트 열기",
+    "openSharing": "공유 탭 열기",
     "inProject": "프로젝트: {{project}}",
     "aCollaborator": "공동 작업자",
     "theProvider": "AI 제공업체",
@@ -98,6 +99,18 @@
       "translated_other": "{{name}}님이 {{count}}개를 번역했어요.",
       "both_other": "{{name}}님이 {{edits}}을(를) 편집하고 {{count}}개를 번역했어요.",
       "translatedLanguages": "번역 언어: {{languages}}."
+    },
+    "accessKeyOpened": {
+      "title": "{{name}} 님의 링크가 열렸어요",
+      "body": "{{name}} 님이 연 것이 아니라면 바로 접근을 종료하세요."
+    },
+    "accessKeyEnding": {
+      "title": "{{name}} 님의 접근이 곧 종료돼요",
+      "body": "{{date}}에 종료돼요. {{name}} 님에게 시간이 더 필요하면 종료일을 변경하세요."
+    },
+    "accessKeyLocked": {
+      "title": "{{name}} 님의 접근이 잠겼어요",
+      "body": "잘못된 비밀번호가 너무 여러 번 입력됐어요. {{name}} 님이 다시 들어올 수 있게 하려면 새 링크를 만드세요."
     }
   },
   "signOut": "로그아웃"
