@@ -98,7 +98,7 @@
   "workspaceSettingsTitle": "Çalışma alanı ayarları",
   "workspaceSettingsDescription": "Çalışma alanının tamamına uygulanan genel ayarlar.",
   "maxBackupsLabel": "Proje başına en fazla yedek",
-  "maxBackupsDescription": "En eskiler budanmadan önce proje başına kaç yedek tutulacağı. Varsayılanı (10) kullanmak için boş bırakın.",
+  "maxBackupsDescription": "En eskiler budanmadan önce proje başına kaç yedek tutulacağı. Varsayılanı (20) kullanmak için boş bırakın.",
   "autoSaveSaving": "Kaydediliyor…",
   "autoSaveSaved": "Kaydedildi",
   "autoSaveError": "Kaydedilemedi: {{message}}",

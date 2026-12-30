@@ -17,7 +17,7 @@
  * `streamPlainTextResponse` swallows errors (it has to — headers may already be
  * committed), so a route-level try/catch would never see them.
  */
-import type { ChatKindLabel } from '@zercade-dev/narn-shared';
+import { toErrorMessage, type ChatKindLabel } from '@zercade-dev/narn-shared';
 import { logger } from '../modules/M15-console-logger.js';
 import { startChatTurn, finishChatTurn, type ChatTurnOutcome } from './chat-usage.js';
 
@@ -149,7 +149,7 @@ export async function* instrumentChatTurn(
     // An abort surfaces as a thrown AbortError; classify it as a cancel so a
     // user closing the tab is not recorded as a provider failure.
     outcome = meta.signal.aborted ? 'cancelled' : 'failed';
-    errorMessage = err instanceof Error ? err.message : String(err);
+    errorMessage = toErrorMessage(err);
     throw err;
   } finally {
     const usage = usageRef.current ?? { inputTokens: 0, outputTokens: 0 };

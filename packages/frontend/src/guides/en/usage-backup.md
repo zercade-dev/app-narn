@@ -18,7 +18,7 @@ The app also takes safety snapshots for you, listed alongside manual backups:
 * **Before a CSV import** — a restore point from just before the import.
 * **Before a re-translation** — a restore point from just before entries were overwritten.
 
-Global Config sets **Max backups per project** (default 10); older backups are pruned beyond that.
+Global Config sets **Max backups per project** (default 20); older backups are pruned beyond that.
 
 ## Restoring
 

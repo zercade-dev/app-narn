@@ -35,6 +35,7 @@ import {
   type BatchGroupingDimension,
   carryIgnored,
   checkableWarnings,
+  hasRunDetailsKind,
   isOptionalVersion,
   openIssues,
   suggestionDropsFormatting,
@@ -79,6 +80,7 @@ import {
 } from './M9/run-engine.js';
 import { assertRunCapacity } from './M9/run-capacity.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
+import { assertStillWritable } from './M9/still-writable.js';
 
 /**
  * The automatic checks for a version the AI offers, which nobody has stored.
@@ -417,8 +419,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     const sourceRun = sourceRunId ? await this.runStore.getRun(projectId, sourceRunId) : null;
     if (sourceRunId) {
       if (!sourceRun) throw new JudgeNotPossibleError('source run not found');
-      if (sourceRun.kind === 'judge') {
-        throw new JudgeNotPossibleError('cannot judge an AI-review run');
+      if (!hasRunDetailsKind(sourceRun.kind)) {
+        throw new JudgeNotPossibleError('this run wrote no translations');
       }
     }
 
@@ -687,6 +689,10 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         if (override?.checkWarnings && override.pairs && !items.some((item) => item.warnings)) {
           throw new JudgeNotPossibleError('this translation has no warnings to check');
         }
+        await assertStillWritable(
+          projectId,
+          items.map((item) => item.targetLanguage),
+        );
         return { items, entriesById };
       },
       summary: {
