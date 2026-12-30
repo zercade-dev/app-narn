@@ -14,6 +14,7 @@ import {
   wrapTag,
 } from '../../lib/color-text.js';
 import { clampSizePx, type TagKind } from '../../lib/style-tags.js';
+import { canUseAi } from '../../lib/shared-project.js';
 import { useColorTextStore, type ColorTextMode } from '../../stores/color-text-store.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import { AssistantPanel } from './AssistantPanel.js';
@@ -425,7 +426,9 @@ export function ColorTextView() {
       <div className="min-w-0 flex-1 space-y-4">
         <header className="space-y-1">
           <h2 className="text-lg font-semibold">{t('title')}</h2>
-          <p className="text-sm text-muted-foreground">{t('description')}</p>
+          <p className="text-sm text-muted-foreground">
+            {t(canUseAi ? 'description' : 'descriptionByHand')}
+          </p>
         </header>
 
         <section className="space-y-3 rounded-md border bg-card p-3">
@@ -505,9 +508,11 @@ export function ColorTextView() {
         <PreviewPanel value={value} onCopy={handleCopy} />
       </div>
 
-      <div className="w-full shrink-0 lg:w-80">
-        <AssistantPanel onApplySuggestion={handleApplySuggestion} />
-      </div>
+      {canUseAi && (
+        <div className="w-full shrink-0 lg:w-80">
+          <AssistantPanel onApplySuggestion={handleApplySuggestion} />
+        </div>
+      )}
     </div>
   );
 }

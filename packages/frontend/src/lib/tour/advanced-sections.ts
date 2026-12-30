@@ -6,6 +6,7 @@
  */
 import type { ProjectAccessInfo } from '@/stores/project-store';
 import { SIMPLE_HIDDEN_VIEWS, SIMPLE_TABS } from '../mode-gating.js';
+import { sharedKeyId } from '../shared-project.js';
 import { availableTabs } from '../tab-gating.js';
 import type { Tour, TourStep } from './types.js';
 
@@ -29,10 +30,12 @@ function sectionStep(section: string, anchor: string): TourStep {
  */
 export function advancedSectionsTour(access: ProjectAccessInfo, cloudManaged: boolean): Tour {
   const tabs = availableTabs(access, cloudManaged).filter((tab) => !SIMPLE_TABS.includes(tab));
+  // The sidebar of a shared project has none of them.
+  const views = sharedKeyId === null ? SIMPLE_HIDDEN_VIEWS : [];
   return {
     id: ADVANCED_SECTIONS_TOUR_ID,
     steps: [
-      ...SIMPLE_HIDDEN_VIEWS.map((view) => sectionStep(view, `sidebar-${view}`)),
+      ...views.map((view) => sectionStep(view, `sidebar-${view}`)),
       ...tabs.map((tab) => sectionStep(tab, `tab-${tab}`)),
     ],
   };

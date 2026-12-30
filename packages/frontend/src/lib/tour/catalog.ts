@@ -11,6 +11,7 @@ import { OrphansTourController } from '@/components/tour/OrphansTourController';
 import { useGuideStore } from '@/stores/guide-store';
 import type { Tab } from '@/stores/view-store';
 import { visibleTabs } from '../mode-gating.js';
+import { canUseAi } from '../shared-project.js';
 import { ADVANCED_SECTIONS_TOUR_ID, advancedSectionsTour } from './advanced-sections.js';
 import { AREA_TOURS, type AreaTourId } from './area-tours.js';
 import { FIRST_RUN_TOUR_ID, firstRunTourFor } from './first-run.js';
@@ -140,6 +141,10 @@ export function listedTours(
 ): readonly CatalogTour[] {
   const tabs = visibleTabs(access, cloudManaged, 'advanced');
   return TOUR_CATALOG.filter(
-    (tour) => !tourHidden(tour.id) && (tour.tab === undefined || tabs.includes(tour.tab)),
+    (tour) =>
+      !tourHidden(tour.id) &&
+      (tour.tab === undefined || tabs.includes(tour.tab)) &&
+      // It explains what glossaries do for AI.
+      (canUseAi || tour.id !== GLOSSARIES_TOUR_ID),
   );
 }

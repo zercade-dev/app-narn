@@ -1,6 +1,7 @@
 {
   "title": "Estilizador de texto",
   "description": "Estilize o texto com tags de cor, negrito, itálico e tamanho — selecione o texto, clique em uma cor ou em um formato, ou peça ao assistente de IA para estilizar para você.",
+  "descriptionByHand": "Estilize o texto com tags de cor, negrito, itálico e tamanho — selecione o texto e depois clique em uma cor ou em um formato.",
   "modeRaw": "Bruto",
   "modeRich": "Formatado",
   "formatBold": "Negrito",

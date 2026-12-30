@@ -350,6 +350,7 @@
   "mobile": {
     "desktopOnlyTitle": "Khung này được thiết kế cho máy tính để bàn",
     "desktopOnlyBody": "Hãy mở NARN trên màn hình lớn hơn để dùng khung này. Trên điện thoại, bạn có thể theo dõi tiến độ các lần chạy và xem các mục ở chế độ chỉ đọc.",
+    "desktopOnlyByHand": "Hãy mở NARN trên màn hình lớn hơn để dùng khung này. Trên điện thoại, bạn chỉ có thể đọc văn bản.",
     "searchPlaceholder": "Tìm văn bản…",
     "untranslatedOnly": "Chỉ mục chưa dịch",
     "untranslated": "Chưa được dịch"

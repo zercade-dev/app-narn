@@ -96,7 +96,11 @@
     "joinButton": "Projeye katıl",
     "joining": "Katılınıyor…",
     "joinSuccess": "Projeye katıldınız.",
-    "refreshFailed": "Katıldınız — ancak proje listesi yenilenemedi; proje birazdan görünecek."
+    "refreshFailed": "Katıldınız — ancak proje listesi yenilenemedi; proje birazdan görünecek.",
+    "accessKeyLine": "Size davet kodu yerine bir bağlantı veya erişim anahtarı mı geldi? Bunun için hesap gerekmez.",
+    "accessKeyLink": "Paylaşılan bir projeyi açın",
+    "isAccessKey": "Bu bir davet kodu değil, erişim anahtarı. Projeyi doğrudan açar, bu yüzden katılmanız gerekmez.",
+    "openAccessKey": "Projeyi aç"
   },
   "routing": {
     "scopeNote": "Bu yönlendirme kuralları yalnızca size aittir ve sizinle paylaşılan her projede geçerlidir — kendi yapay zekâ örneklerinizde çalışır.",
@@ -108,7 +112,8 @@
     "readOnlyLanguage": "Bu projede {{lang}} dili için salt okuma erişiminiz var.",
     "compareTargetsScoped": "Yazma hedefi seçimleri yazılabilir dillerinizle sınırlıdır; her dil karşılaştırma için okunabilir kalır.",
     "reviewLanguagesScoped": "İnceleme kuyruğu yazılabilir dillerinizle sınırlıdır.",
-    "glossaryEditScoped": "Yazılabilir dilleriniz için terim çevirilerini düzenleyebilirsiniz. Terim ekleme, silme ve üretme işlemleri proje sahibi erişimi gerektirir."
+    "glossaryEditScoped": "Yazılabilir dilleriniz için terim çevirilerini düzenleyebilirsiniz. Terim ekleme, silme ve üretme işlemleri proje sahibi erişimi gerektirir.",
+    "glossaryByHand": "Kendi dillerinizdeki terim çevirilerini düzenleyebilirsiniz. Yalnızca proje sahibi terim ekleyebilir veya silebilir."
   },
   "errors": {
     "invalid_invite": "Bu davet kodu geçersiz veya süresi dolmuş.",

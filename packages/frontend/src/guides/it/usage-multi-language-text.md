@@ -3,9 +3,13 @@
 ## Panoramica
 
 La scheda **Traduzioni** è la griglia principale delle voci: ogni voce di
-origine con una colonna per ogni lingua di destinazione. È qui che leggi,
-modifichi, filtri, categorizzi e **selezioni** le voci da tradurre. La
-tabella è paginata (25/50/100/200 righe per pagina).
+origine con una colonna per ogni lingua di destinazione. La tabella è
+paginata (25/50/100/200 righe per pagina).
+
+<!-- with-ai -->
+È qui che leggi, modifichi, filtri, categorizzi e **selezioni** le voci da
+tradurre.
+<!-- /with-ai -->
 
 ## Modifica
 
@@ -24,6 +28,7 @@ Usa la barra degli strumenti per restringere la tabella:
 - Filtra per **lingua**, etichetta di **origine** o **categoria**, e mostra
   o nascondi le colonne.
 
+<!-- with-ai -->
 ## Selezione e traduzione
 
 Seleziona le righe con le caselle di controllo (oppure seleziona un intero
@@ -41,3 +46,4 @@ Fai clic con il tasto destro su una riga (o usa le sue azioni) per
 **modificare le categorie** o scegliere quali **glossari** sono attivi per
 quella voce durante la traduzione. Le categorie possono anche essere
 generate in blocco dalla scheda **Categoria**.
+<!-- /with-ai -->

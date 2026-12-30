@@ -12,6 +12,7 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { scoped } from '../lib/shared-project.js';
 
 interface StageAssistantStore {
   instanceId: string | null;
@@ -58,6 +59,6 @@ export const useStageAssistantStore = create<StageAssistantStore>()(
       // a property of the selected provider.
       setVerbose: (verbose) => set({ verbose }),
     }),
-    { name: 'narn-stage-assistant' },
+    { name: scoped('narn-stage-assistant') },
   ),
 );

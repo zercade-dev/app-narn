@@ -10,6 +10,8 @@
 import { useTranslation } from 'react-i18next';
 import { languageLabel } from '@/lib/language-name';
 import { type StringEntry } from '@zercade-dev/narn-shared';
+import { canUseAi } from '@/lib/shared-project';
+import { cn } from '@/lib/utils';
 import { Checkbox } from '../ui/checkbox';
 import { ComparisonRow, type ComparisonRowProps } from './ComparisonRow.js';
 import { HEADER_HEIGHT, type ReviewStats } from './comparison-tab-types.js';
@@ -53,18 +55,23 @@ export function ComparisonGrid({
           minWidth: gridMinWidth,
         }}
       >
-        <div className="sticky left-0 z-30 bg-muted flex items-center justify-center border-r border-border">
-          <Checkbox
-            checked={allPageSelected}
-            indeterminate={somePageSelected && !allPageSelected}
-            onCheckedChange={(checked) => onPageSelectedChange(pageIds, checked === true)}
-            aria-label={t('compare.selectPage')}
-            className="cursor-pointer"
-            data-testid="comparison-select-all"
-          />
-        </div>
+        {canUseAi && (
+          <div className="sticky left-0 z-30 bg-muted flex items-center justify-center border-r border-border">
+            <Checkbox
+              checked={allPageSelected}
+              indeterminate={somePageSelected && !allPageSelected}
+              onCheckedChange={(checked) => onPageSelectedChange(pageIds, checked === true)}
+              aria-label={t('compare.selectPage')}
+              className="cursor-pointer"
+              data-testid="comparison-select-all"
+            />
+          </div>
+        )}
         <div
-          className="sticky left-9 z-30 bg-muted flex items-center px-3 text-xs font-semibold border-r border-border min-w-0 overflow-hidden"
+          className={cn(
+            'sticky z-30 bg-muted flex items-center px-3 text-xs font-semibold border-r border-border min-w-0 overflow-hidden',
+            canUseAi ? 'left-9' : 'left-0',
+          )}
           data-testid="comparison-header-source"
         >
           {t('runs.detailsSourceColumn')} (

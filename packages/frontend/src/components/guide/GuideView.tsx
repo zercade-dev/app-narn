@@ -6,10 +6,11 @@ import { useVaultStore } from '../../stores/vault-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { GUIDE_GROUPS, getGuideContent } from './guides-registry.js';
 import { renderMarkdown } from './markdown.js';
-import { stripLocalOnly } from './strip-local-only.js';
+import { stripAi, stripLocalOnly } from './strip-local-only.js';
 import { Button } from '@/components/ui/button';
 import { GuideToursList } from './GuideToursList.js';
 import { TOURS_SLUG } from '../../lib/guide-slugs.js';
+import { canUseAi } from '../../lib/shared-project.js';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 
@@ -18,13 +19,14 @@ export function GuideView() {
   const { language } = useUiSettings();
   const cloudManaged = useVaultStore((s) => s.cloudManaged ?? false);
 
-  // In cloud mode, drop entirely-local topics and any group left empty.
+  // In cloud mode, drop entirely-local topics and any group left empty. A shared project
+  // has only the topics about editing by hand.
   // Local/open-core mode renders GUIDE_GROUPS exactly as-is.
   const visibleGroups = useMemo(() => {
-    if (!cloudManaged) return GUIDE_GROUPS;
+    if (!cloudManaged && canUseAi) return GUIDE_GROUPS;
     return GUIDE_GROUPS.map((group) => ({
       ...group,
-      topics: group.topics.filter((topic) => !topic.localOnly),
+      topics: group.topics.filter((topic) => !topic.localOnly && (canUseAi || topic.byHand)),
     })).filter((group) => group.topics.length > 0);
   }, [cloudManaged]);
 
@@ -114,8 +116,8 @@ export function GuideView() {
   const loadedForCurrent = loadedGuide && loadedGuide.key === currentGuideKey ? loadedGuide : null;
   const hasLoadError = loadedForCurrent?.status === 'error';
   const rawContent = loadedForCurrent?.status === 'ready' ? loadedForCurrent.content : null;
-  const content =
-    rawContent === null ? null : cloudManaged ? stripLocalOnly(rawContent) : rawContent;
+  const forThisVersion = rawContent && cloudManaged ? stripLocalOnly(rawContent) : rawContent;
+  const content = forThisVersion && !canUseAi ? stripAi(forThisVersion) : forThisVersion;
   const rendered =
     content === null
       ? null

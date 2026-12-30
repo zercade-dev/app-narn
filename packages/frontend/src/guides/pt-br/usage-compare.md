@@ -19,6 +19,7 @@ traduzir com base em um idioma em que você já confia, em vez de só a origem.
 
 - Edite qualquer célula de destino diretamente; **Desfazer** é oferecido
   depois de salvar.
+<!-- with-ai -->
 - **Retraduza** uma única linha sob demanda.
 - **+ Contexto** anexa o contexto do tradutor a uma entrada (personagem, tom,
   notas situacionais) que os módulos recebem na próxima tradução.
@@ -36,6 +37,7 @@ visualização atual:
 - Defina o **agrupamento de lote** para a execução e, opcionalmente,
   **desative a memória de tradução** para que toda entrada seja traduzida do
   zero.
+<!-- /with-ai -->
 
 ## Ajudas de revisão
 

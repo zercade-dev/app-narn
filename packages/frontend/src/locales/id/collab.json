@@ -96,7 +96,11 @@
     "joinButton": "Gabung proyek",
     "joining": "Bergabung…",
     "joinSuccess": "Anda sudah bergabung ke proyek ini.",
-    "refreshFailed": "Bergabung — tetapi daftar proyek tidak bisa disegarkan; sebentar lagi akan muncul."
+    "refreshFailed": "Bergabung — tetapi daftar proyek tidak bisa disegarkan; sebentar lagi akan muncul.",
+    "accessKeyLine": "Anda menerima tautan atau kunci akses, bukan kode? Untuk itu Anda tidak perlu akun.",
+    "accessKeyLink": "Buka proyek yang dibagikan",
+    "isAccessKey": "Ini kunci akses, bukan kode undangan. Kunci ini langsung membuka proyeknya, jadi Anda tidak perlu bergabung.",
+    "openAccessKey": "Buka proyek"
   },
   "routing": {
     "scopeNote": "Aturan penyaluran ini milik Anda sendiri dan berlaku untuk setiap proyek yang dibagikan kepada Anda — semuanya berjalan pada instans AI Anda sendiri.",
@@ -108,7 +112,8 @@
     "readOnlyLanguage": "Akses Anda ke {{lang}} pada proyek ini hanya-baca.",
     "compareTargetsScoped": "Pilihan target tulis dibatasi pada bahasa yang dapat Anda edit; setiap bahasa tetap bisa dibaca untuk perbandingan.",
     "reviewLanguagesScoped": "Antrean tinjauan dibatasi pada bahasa yang dapat Anda edit.",
-    "glossaryEditScoped": "Anda dapat menyunting terjemahan istilah untuk bahasa yang dapat Anda edit. Menambah, menghapus dan membuat istilah memerlukan akses pemilik."
+    "glossaryEditScoped": "Anda dapat menyunting terjemahan istilah untuk bahasa yang dapat Anda edit. Menambah, menghapus dan membuat istilah memerlukan akses pemilik.",
+    "glossaryByHand": "Anda dapat mengedit terjemahan istilah dalam bahasa Anda. Hanya pemilik proyek yang dapat menambah atau menghapus istilah."
   },
   "errors": {
     "invalid_invite": "Kode undangan itu tidak valid atau sudah kedaluwarsa.",

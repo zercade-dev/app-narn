@@ -355,6 +355,7 @@
   "mobile": {
     "desktopOnlyTitle": "Questa vista è pensata per il desktop",
     "desktopOnlyBody": "Apri NARN su uno schermo più grande per usare questa vista. Da telefono puoi seguire l'avanzamento delle esecuzioni e sfogliare le tue voci in sola lettura.",
+    "desktopOnlyByHand": "Apri NARN su uno schermo più grande per usare questa vista. Da telefono puoi solo leggere i testi.",
     "searchPlaceholder": "Cerca nel testo…",
     "untranslatedOnly": "Solo non tradotte",
     "untranslated": "Non ancora tradotta"

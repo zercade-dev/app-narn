@@ -10,5 +10,6 @@
   "noRoute": {
     "title": "Yönlendirme gerekli",
     "body": "{{languages}} ile eşleşen bir yönlendirme kuralı yok. Önce yönlendirmeyi ayarlayın — bu çalıştırma hiçbir şeyi çevirmez."
-  }
+  },
+  "copyRefused": "Tarayıcınız kopyalamaya izin vermedi. Metin şimdi seçili, kendiniz kopyalayabilirsiniz."
 }

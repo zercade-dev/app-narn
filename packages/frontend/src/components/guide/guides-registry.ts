@@ -41,6 +41,8 @@ export type GuideTopic = {
    * (`cloudManaged`). Undefined/false topics are cloud-safe and always shown.
    */
   localOnly?: boolean;
+  /** For people who edit a shared project by hand. They see no other topics. */
+  byHand?: boolean;
 };
 
 export type GuideGroup = {
@@ -81,8 +83,8 @@ export const GUIDE_GROUPS: GuideGroup[] = [
   {
     titleKey: 'guide.groupTranslate',
     topics: [
-      { slug: 'usage-multi-language-text', labelKey: 'guide.topicMultiLanguage' },
-      { slug: 'usage-compare', labelKey: 'guide.topicCompare' },
+      { slug: 'usage-multi-language-text', labelKey: 'guide.topicMultiLanguage', byHand: true },
+      { slug: 'usage-compare', labelKey: 'guide.topicCompare', byHand: true },
       { slug: 'usage-routing', labelKey: 'guide.topicRouting' },
       { slug: 'usage-activity', labelKey: 'guide.topicActivity' },
       { slug: 'usage-pseudo-test', labelKey: 'guide.topicPseudoTest' },

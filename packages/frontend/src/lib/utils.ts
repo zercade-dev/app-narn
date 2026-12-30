@@ -69,6 +69,13 @@ function httpStatus(error: unknown): number | undefined {
 }
 
 /**
+ * The session of a shared project has ended and couldn't be renewed, because the server
+ * didn't answer. Whoever works there has nothing to sign in to.
+ */
+const isShareSessionOver = (error: unknown): boolean =>
+  error instanceof Error && error.message === 'share-session-ended';
+
+/**
  * True for the shape `fetch` throws when the network is unreachable — a
  * `TypeError` (no `status`, so {@link httpStatus} can't classify it) — while
  * the browser confirms there's genuinely no connection via
@@ -101,6 +108,7 @@ export function errorMessage(
   t?: (key: string) => string,
 ): string {
   if (t) {
+    if (isShareSessionOver(error)) return t('shared:problem.unreachable');
     const status = httpStatus(error);
     if (status !== undefined) {
       const key = HTTP_ERROR_KEYS[status] ?? (status >= 500 ? 'errors:http.server' : undefined);

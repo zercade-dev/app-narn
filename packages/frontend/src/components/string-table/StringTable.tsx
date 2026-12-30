@@ -53,6 +53,7 @@ import {
   type GlossarySummary,
 } from '@zercade-dev/narn-shared';
 import { Skeleton } from '@/components/ui/skeleton';
+import { canUseAi, scoped } from '../../lib/shared-project.js';
 
 type TranslateStartOptions = Parameters<
   React.ComponentProps<typeof TranslateRunDialog>['onStart']
@@ -219,7 +220,7 @@ export function StringTable() {
   const [presorting, setPresorting] = useState(false);
   const [orderMeta, setOrderMeta] = useState<ReviewOrderMeta | null>(null);
   const [reTranslate, setReTranslate] = useState(
-    () => localStorage.getItem('translator-bulk-re-translate') === 'true',
+    () => localStorage.getItem(scoped('translator-bulk-re-translate')) === 'true',
   );
   // "Retranslate below tier N" bulk action's own threshold select — independent
   // of the "Served below tier N" filter's store state (a different control with
@@ -229,7 +230,7 @@ export function StringTable() {
 
   // Load the "last sorted" meta when the active project changes.
   useEffect(() => {
-    if (!activeProjectId) return;
+    if (!activeProjectId || !canUseAi) return;
     fetchReviewOrder(activeProjectId)
       .then(setOrderMeta)
       .catch(() => setOrderMeta(null));
@@ -254,7 +255,7 @@ export function StringTable() {
 
   // Persist re-translate preference
   useEffect(() => {
-    localStorage.setItem('translator-bulk-re-translate', String(reTranslate));
+    localStorage.setItem(scoped('translator-bulk-re-translate'), String(reTranslate));
   }, [reTranslate]);
 
   const entries = useMemo(() => {
@@ -890,7 +891,8 @@ export function StringTable() {
   const sourceColWidth = 280;
   const typeColWidth = 110;
   const sourcesColWidth = 180;
-  const checkboxColWidth = 40;
+  // Without AI there is nothing to do with a selection.
+  const checkboxColWidth = canUseAi ? 40 : 0;
   const classificationColWidth = typeColWidth + sourcesColWidth;
   const totalWidth =
     checkboxColWidth + classificationColWidth + sourceColWidth + columns.length * colWidth;

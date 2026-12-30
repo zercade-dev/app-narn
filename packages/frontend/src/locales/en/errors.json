@@ -10,5 +10,6 @@
   "noRoute": {
     "title": "Routing needed",
     "body": "No routing rule matches {{languages}}. Set up routing first — the run would translate nothing."
-  }
+  },
+  "copyRefused": "Your browser didn't allow copying. The text is selected now, so you can copy it yourself."
 }

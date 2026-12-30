@@ -1,4 +1,5 @@
 import type { StringEntry } from '@zercade-dev/narn-shared';
+import { scoped } from '../lib/shared-project.js';
 
 export const STRING_SYNC_CHANNEL = 'narn-strings';
 
@@ -26,7 +27,7 @@ function getChannel(): BroadcastChannel | null {
   if (typeof BroadcastChannel === 'undefined') return null;
   if (!channel) {
     try {
-      channel = new BroadcastChannel(STRING_SYNC_CHANNEL);
+      channel = new BroadcastChannel(scoped(STRING_SYNC_CHANNEL));
     } catch {
       // Some contexts (e.g. opaque origins) refuse the constructor: sync is
       // best-effort, so the store keeps working without it.

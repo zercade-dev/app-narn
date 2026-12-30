@@ -13,6 +13,7 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { scoped } from '../lib/shared-project.js';
 
 export type ColorTextMode = 'raw' | 'rich';
 
@@ -124,7 +125,7 @@ export const useColorTextStore = create<ColorTextState>()(
         set((s) => ({ assistant: { ...s.assistant, reasoningEffort } })),
     }),
     {
-      name: 'translator-color-text',
+      name: scoped('translator-color-text'),
       version: 2,
       migrate: (persistedState, version) => {
         const state = (persistedState ?? {}) as Record<string, unknown>;

@@ -6,6 +6,7 @@
  * allows. Tab access rules stay in `tab-gating.ts` — this narrows them.
  */
 import { useMemo } from 'react';
+import { canUseAi, sharedKeyId } from './shared-project.js';
 import { availableTabs } from './tab-gating.js';
 import { goTo, useModeGate, type NavTarget } from '../stores/mode-gate-store.js';
 import { useUiSettings, type UiMode } from '../stores/ui-settings-store.js';
@@ -16,15 +17,19 @@ import type { ShellView, Tab } from '../stores/view-store.js';
 
 export type { NavTarget };
 
-export const SIMPLE_TABS: readonly Tab[] = [
-  'config',
-  'data',
-  'strings',
-  'runs',
-  'review-translation-ai',
-  'backup',
-];
+export const SIMPLE_TABS: readonly Tab[] = canUseAi
+  ? ['config', 'data', 'strings', 'runs', 'review-translation-ai', 'backup']
+  : // Without AI, the Manual review is where to check the result.
+    ['strings', 'review-manual'];
 export const SIMPLE_HIDDEN_VIEWS: readonly ShellView[] = ['global-config', 'translation-memory'];
+/** About an account, all of its projects or AI. Somebody with an access key has none of it. */
+const NOT_IN_SHARED_PROJECTS: readonly ShellView[] = [
+  'global-config',
+  'translation-memory',
+  'account',
+  'join-project',
+  'welcome',
+];
 
 export function visibleTabs(
   access: ProjectAccessInfo,
@@ -44,6 +49,7 @@ export function firstVisibleTab(
 }
 
 export function isViewVisible(view: ShellView, mode: UiMode): boolean {
+  if (sharedKeyId !== null && NOT_IN_SHARED_PROJECTS.includes(view)) return false;
   return mode !== 'simple' || !SIMPLE_HIDDEN_VIEWS.includes(view);
 }
 
@@ -110,7 +116,20 @@ export const SIMPLE_HIDDEN_CONTROLS: readonly GatedControl[] = [
   'project-expert-settings',
 ];
 
+/** Controls about AI: they start its runs, find what those have made, or sort texts for them. */
+const AI_CONTROLS: readonly GatedControl[] = [
+  'bulk-operations',
+  'bulk-ai-generation',
+  'retranslate-below-tier',
+  'filter-freeway-tier',
+  'filter-run',
+  'string-order',
+  'translate-advanced-options',
+  'translate-memory-options',
+];
+
 export function isControlVisible(control: GatedControl, mode: UiMode): boolean {
+  if (!canUseAi && AI_CONTROLS.includes(control)) return false;
   return mode !== 'simple' || !SIMPLE_HIDDEN_CONTROLS.includes(control);
 }
 

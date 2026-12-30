@@ -24,6 +24,7 @@ import { writableSubset } from '@/lib/collab-locks';
 import { toast } from '@/lib/toast';
 import { cn, errorMessage } from '@/lib/utils';
 import { awaitsOrphanReview } from '@/lib/filter-entries';
+import { canUseAi } from '@/lib/shared-project';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import {
@@ -1372,16 +1373,18 @@ function ProjectReview({ projectId }: Readonly<ReviewTabProps>) {
                 {t('flag')}
               </Button>
             )}
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => void handleRetranslate()}
-              disabled={retranslateRun !== null}
-              data-testid="review-retranslate"
-            >
-              <RefreshCw className={cn('size-4', retranslateRun && 'animate-spin')} aria-hidden />
-              {t('retranslate')}
-            </Button>
+            {canUseAi && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void handleRetranslate()}
+                disabled={retranslateRun !== null}
+                data-testid="review-retranslate"
+              >
+                <RefreshCw className={cn('size-4', retranslateRun && 'animate-spin')} aria-hidden />
+                {t('retranslate')}
+              </Button>
+            )}
             {/* The AI answers in the source language here, and a collaborator may
                 only have it write their own languages. */}
             {!isCollaborator && (
