@@ -26,6 +26,7 @@ All four are under the SIL Open Font License 1.1, see `LICENSE.txt`.
 - Letters, and Chinese, Japanese and Korean punctuation: they belong with the font of the
   language around them. The two wave dashes (U+301C and U+FF5E) are the exception.
 - Characters that are colour emoji by default, such as U+2B50. They come from the computer.
+- The arrows U+2191 and U+2193. Geist has these two, so they look a bit different from the others.
 - Box drawing characters (U+2500 to U+259F). Geist Mono has them.
 
 ## Adding a symbol
@@ -37,7 +38,7 @@ All four are under the SIL Open Font License 1.1, see `LICENSE.txt`.
    ```sh
    pyftsubset MPLUS1p-Regular.ttf --unicodes="U+2021, U+2023, ..." \
      --flavor=woff2 --layout-features= --no-hinting --no-notdef-outline --no-bidi-closure \
-     --name-IDs=0,1,2,3,4,5,6,13,14 --output-file=m-plus-1p.woff2
+     --drop-tables+=MATH --name-IDs=0,1,2,3,4,5,6,13,14 --output-file=m-plus-1p.woff2
    ```
 
    Noto Sans Symbols is a variable font, so make a regular one out of it first:
@@ -45,3 +46,8 @@ All four are under the SIL Open Font License 1.1, see `LICENSE.txt`.
    ```sh
    fonttools varLib.instancer "NotoSansSymbols[wght].ttf" wght=400 -o NotoSansSymbols-Regular.ttf
    ```
+
+3. Update what describes the files: the number of symbols at the top of this page, and the date in
+   `VENDORED` in `packages/frontend/build/licenses.mjs`. For a newer source font, also the table
+   above and the one in `THIRD-PARTY-NOTICES.md`. A fifth font needs its copyright line in
+   `LICENSE.txt` and in the notices, too.
