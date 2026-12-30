@@ -247,7 +247,7 @@
     "instanceOverrideSaveFailed": "Không cập nhật được thực thể cho {{provider}}: {{message}}",
     "instanceOverridesLoadFailed": "Không tải được cài đặt thực thể Freeway: {{message}}",
     "alwaysContinue": "Luôn tiếp tục với mô hình chất lượng thấp hơn",
-    "alwaysContinueHelp": "Tắt: lượt chạy tạm dừng và hỏi bạn. Bật: lượt chạy kết thúc không cần hỏi và các chuỗi đó vẫn được đánh dấu.",
+    "alwaysContinueHelp": "Tắt: lần chạy tạm dừng và hỏi bạn. Bật: lần chạy kết thúc không cần hỏi và các chuỗi đó vẫn được đánh dấu.",
     "alwaysContinueSaveFailed": "Không thể lưu cài đặt: {{message}}",
     "priority": {
       "label": "Ưu tiên",
@@ -400,7 +400,7 @@
     "regexModeMustMatch": "Phải khớp",
     "regexModeMustNotMatch": "Không được khớp",
     "regexRemove": "Gỡ khẳng định",
-    "lengthLimitNote": "Giới hạn cứng do trình soạn của trò chơi áp đặt (không cấu hình được). Bản dịch vượt quá một trong hai mức đều bị báo vấn đề.",
+    "lengthLimitNote": "Giới hạn cứng do trình chỉnh sửa trò chơi áp đặt (không cấu hình được). Bản dịch vượt quá một trong hai mức đều bị báo vấn đề.",
     "lengthLimitValue": "{{chars}} ký tự / {{bytes}} byte",
     "lengthLimitNone": "Không giới hạn",
     "lengthLimitSource": "Ngôn ngữ nguồn — không kiểm tra",
@@ -417,7 +417,7 @@
       },
       "length-limit": {
         "name": "Giới hạn độ dài",
-        "description": "Báo vấn đề với những bản dịch vượt quá giới hạn ký tự hoặc byte UTF-8 của từng ngôn ngữ do trình soạn trò chơi đặt ra."
+        "description": "Báo vấn đề với những bản dịch vượt quá giới hạn ký tự hoặc byte UTF-8 của từng ngôn ngữ do trình chỉnh sửa trò chơi đặt ra."
       },
       "glossary-adherence": {
         "name": "Tuân thủ bảng thuật ngữ",

@@ -91,7 +91,7 @@
     },
     "runFailed": {
       "title": "{{type}} thất bại",
-      "body": "Lượt chạy đã dừng: {{cause}}."
+      "body": "Lần chạy đã dừng: {{cause}}."
     },
     "collabDigest": {
       "title": "Hoạt động của cộng tác viên",

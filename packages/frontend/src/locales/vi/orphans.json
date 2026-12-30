@@ -34,7 +34,7 @@
     "reasoningEffort": "Mức độ suy luận",
     "modulePlaceholder": "Chọn một mô-đun…",
     "noModules": "Chưa bật mô-đun nào dùng được AI — hãy bật một mô-đun ở Cấu hình chung để tạo bản nháp AI.",
-    "freewayHint": "NARN Freeway tự chọn một mô hình miễn phí cho mỗi lượt chạy — không cần chọn mô hình hay mức độ suy luận."
+    "freewayHint": "NARN Freeway tự chọn một mô hình miễn phí cho mỗi lần chạy — không cần chọn mô hình hay mức độ suy luận."
   },
   "settings": {
     "label": "Cài đặt rà soát",

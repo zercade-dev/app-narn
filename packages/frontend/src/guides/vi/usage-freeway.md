@@ -67,7 +67,7 @@ Nếu không muốn chờ, hãy mở lần chạy đó ở tab [Hoạt động](
 
 ## Khi chỉ còn các mô hình yếu hơn
 
-Một số văn bản cần mô hình mạnh hơn những mô hình vẫn còn miễn phí. Khi các mô hình còn lại thấp hơn chất lượng mà một lần chạy cần, lần chạy đó sẽ **tạm dừng** và thẻ của nó trong tab [Hoạt động](guide:usage-activity) cho biết điều này, nêu tên mô hình tốt nhất còn lại và, khi biết được, khoảng khi nào các mô hình tốt hơn sẽ rảnh. Bạn có thể tiếp tục chờ, **Hủy lượt chạy**, hoặc chọn **Tiếp tục…** để hoàn tất bằng các mô hình chất lượng thấp hơn; lựa chọn này áp dụng cho phần còn lại của lần chạy đó, và các chuỗi do nó tạo ra được đánh dấu để bạn tìm và xem lại sau. Bật **Luôn tiếp tục với mô hình chất lượng thấp hơn** trong bảng Freeway để bỏ qua bước tạm dừng — các lần chạy khi đó hoàn tất mà không hỏi, và những chuỗi đó vẫn được đánh dấu.
+Một số văn bản cần mô hình mạnh hơn những mô hình vẫn còn miễn phí. Khi các mô hình còn lại thấp hơn chất lượng mà một lần chạy cần, lần chạy đó sẽ **tạm dừng** và thẻ của nó trong tab [Hoạt động](guide:usage-activity) cho biết điều này, nêu tên mô hình tốt nhất còn lại và, khi biết được, khoảng khi nào các mô hình tốt hơn sẽ rảnh. Bạn có thể tiếp tục chờ, **Hủy lần chạy**, hoặc chọn **Tiếp tục…** để hoàn tất bằng các mô hình chất lượng thấp hơn; lựa chọn này áp dụng cho phần còn lại của lần chạy đó, và các chuỗi do nó tạo ra được đánh dấu để bạn tìm và xem lại sau. Bật **Luôn tiếp tục với mô hình chất lượng thấp hơn** trong bảng Freeway để bỏ qua bước tạm dừng — các lần chạy khi đó hoàn tất mà không hỏi, và những chuỗi đó vẫn được đánh dấu.
 
 ## Bậc chất lượng, và chỉ nâng cấp phần thật sự cần
 

@@ -270,7 +270,7 @@
       },
       "title": {
         "title": "Kiểm tra chất lượng tự động",
-        "what": "Mọi bản dịch đều được kiểm tra theo các quy tắc như thiếu thẻ, trình giữ chỗ bị đổi và giới hạn độ dài.",
+        "what": "Mọi bản dịch đều được kiểm tra theo các quy tắc như thiếu thẻ, phần giữ chỗ bị đổi và giới hạn độ dài.",
         "why": "Những lỗi có thể làm hỏng trò chơi của bạn hiện ở đây, thay vì đợi đến lúc chơi thử."
       },
       "overview": {
@@ -316,13 +316,13 @@
         "why": "AI tìm ra lỗi và cách diễn đạt gượng mà kiểm tra tự động không phát hiện được, để bạn sửa trước khi phát hành."
       },
       "start": {
-        "title": "Rà soát lượt chạy gần nhất",
-        "what": "Bắt đầu rà soát lượt chạy dịch gần đây nhất.",
+        "title": "Rà soát lần chạy gần nhất",
+        "what": "Bắt đầu rà soát lần chạy dịch gần đây nhất.",
         "why": "Chỉ rà soát phần vừa dịch giúp chi phí và thời gian chờ ở mức thấp."
       },
       "all": {
         "title": "Rà soát tất cả",
-        "what": "Rà soát mọi bản dịch trong dự án, không chỉ lượt chạy mới nhất.",
+        "what": "Rà soát mọi bản dịch trong dự án, không chỉ lần chạy mới nhất.",
         "why": "Dùng trước khi phát hành, hoặc sau khi bạn đổi bảng thuật ngữ hoặc điều phối."
       }
     }
