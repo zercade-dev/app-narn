@@ -403,15 +403,16 @@ export function AppShell() {
   // Whoever adds a saved key again there replaces it and loses its name, so the
   // unlock form comes first.
   const openVaultEditor = useCallback(async (focusKey?: string) => {
-    // Right after the start the app doesn't know yet whether the vault is locked.
-    // If the server doesn't answer, saving fails as well and says so.
-    if (useVaultStore.getState().loading) {
-      await useVaultStore
-        .getState()
+    const vault = useVaultStore.getState;
+    // "No vault" may only mean that the app hasn't heard of it yet: right after the
+    // start, or because the server didn't answer then. If it still doesn't, saving
+    // fails as well and says so.
+    if (!vault().hasVault && !vault().cloudManaged) {
+      await vault()
         .refresh({ background: true })
         .catch(() => {});
     }
-    const { cloudManaged, hasVault, unlocked } = useVaultStore.getState();
+    const { cloudManaged, hasVault, unlocked } = vault();
     if (hasVault && !unlocked && !cloudManaged) {
       waitingEditorRef.current = { focusKey };
       setVaultDialogOpen(true);
