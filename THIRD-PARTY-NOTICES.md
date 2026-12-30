@@ -465,11 +465,12 @@ pnpm -r licenses list --prod       # add --json for machine-readable output
 
 Measured on 2026-12-22 on a linux-x64 host, that command reported **256** packages: 221
 MIT (among them `@github/copilot-sdk` and `@base-ui/react`), 15 Apache-2.0, 11 ISC, 6
-OFL-1.1 — the six font families, see _Fonts_ — 1 BSD-2-Clause, 1 BSD-3-Clause, and 1
-`(AFL-2.1 OR BSD-3-Clause)`. Every package in that frame names an SPDX identifier. The two
-entries pnpm previously reported as `Unknown` were `@github/copilot` and the platform
-binary it pulled in, whose manifests pointed at a licence file instead; both left the tree
-when SDK 1.0.13 dropped the CLI dependency. No copyleft licence appears in that list.
+OFL-1.1 — the six installed font families, see _Fonts_ — 1 BSD-2-Clause, 1 BSD-3-Clause,
+and 1 `(AFL-2.1 OR BSD-3-Clause)`. Every package in that frame names an SPDX identifier.
+The two entries pnpm previously reported as `Unknown` were `@github/copilot` and the
+platform binary it pulled in, whose manifests pointed at a licence file instead; both left
+the tree when SDK 1.0.13 dropped the CLI dependency. No copyleft licence appears in that
+list.
 
 The host matters to what that list names. At least two of them are platform-specific —
 `@github/copilot-sdk-linux-x64` and `@koromix/koffi-linux-x64`, both MIT — so running the
@@ -480,7 +481,8 @@ dependencies.
 ### What that command does not cover
 
 `--prod` excludes development dependencies, so the list above is not by itself a complete
-picture of what NARN redistributes. Three things fall outside it:
+picture of what NARN redistributes. Apart from the symbol font, three things fall outside
+it:
 
 - **CSS from an MIT development dependency** bundled into the built stylesheet:
   `tailwindcss`. It ships its own licence file in the installed tree.
@@ -492,13 +494,14 @@ picture of what NARN redistributes. Three things fall outside it:
   code shipping in the output — the same category as the CSS above.
 
 All three are generated, injected or vendored-inline rather than a redistributed installed
-file, which is what distinguishes them from the fonts. The six font families were on this
-list too, for the same reason, until they were moved to production dependencies precisely
-so that `--prod` would report them; they are in the census above, as `OFL-1.1`. The first
-bullet is covered by the licence file the build emits — `tailwindcss` is in
-`dist/LICENSES.txt`, marked `[stylesheet]`; the second is covered by the reproduced notice
-in this file instead; the polyfill in the third is not covered by either, because it
-belongs to no bundled package directory. See _Notices and the built frontend_.
+file, which is what distinguishes them from the fonts. The six installed font families
+were on this list too, for the same reason, until they were moved to production
+dependencies precisely so that `--prod` would report them; they are in the census above,
+as `OFL-1.1`. The first bullet is covered by the licence file the build emits —
+`tailwindcss` is in `dist/LICENSES.txt`, marked `[stylesheet]`; the second is covered by
+the reproduced notice in this file instead; the polyfill in the third is not covered by
+either, because it belongs to no bundled package directory. See _Notices and the built
+frontend_.
 
 The symbol font is not an installed package, so the command does not list it either. It is
 covered by _Symbol font_ above and by its own entry in `dist/LICENSES.txt`.
