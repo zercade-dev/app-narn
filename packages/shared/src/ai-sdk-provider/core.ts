@@ -49,6 +49,7 @@ import {
   PROVIDER_COST_PATTERNS,
 } from './model-factory.js';
 import { validateBaseURL } from './config-coerce.js';
+import { REFUSED_KEY_RE } from '../error-utils.js';
 import {
   chunkArray,
   toErrorMessage,
@@ -293,19 +294,40 @@ export function toRateLimitError(err: unknown): RateLimitError | undefined {
  * Message patterns that signal an HTTP 401 (invalid/missing credential) when no
  * structured status is available — common provider phrasings ("Unauthorized",
  * OpenAI's "Incorrect API key provided", Anthropic's "authentication_error",
- * DeepL's "Authorization failed"). The qualifier before key/token/credential
- * keeps it from matching benign mentions of "key"/"token". Mirrored by the
- * engine's `isAuthError` in M9/errors.ts.
+ * DeepL's "Authorization failed", and Google's in {@link REFUSED_KEY_RE}). The
+ * word beside key/token/credential keeps it from matching benign mentions of
+ * "key"/"token". Mirrored by the engine's `isAuthError` in M9/errors.ts.
  */
-export const AUTH_401_MESSAGE_RE =
-  /\b401\b|unauthorized|authentication[\s_-]*(?:error|failed|required)|authoriz(?:ation|ed)[\s_-]*(?:error|failed)|(?:invalid|incorrect|expired|revoked|missing|bad)[\s_-]*(?:(?:x-)?api[\s_-]*key|access[\s_-]*key|api[\s_-]*token|token|credential|key\b)/i;
+export const AUTH_401_MESSAGE_RE = new RegExp(
+  [
+    /\b401\b|unauthorized|authentication[\s_-]*(?:error|failed|required)|authoriz(?:ation|ed)[\s_-]*(?:error|failed)|(?:invalid|incorrect|expired|revoked|missing|bad)[\s_-]*(?:(?:x-)?api[\s_-]*key|access[\s_-]*key|api[\s_-]*token|token|credential|key\b)/,
+    REFUSED_KEY_RE,
+  ]
+    .map((re) => re.source)
+    .join('|'),
+  'i',
+);
+
+/**
+ * Google's reason for refusing a key, in the body of its answer. The wording
+ * beside it has changed before. With the quotes, a text to translate that a
+ * provider quotes back can't look like it.
+ */
+const KEY_INVALID_REASON_RE = /"reason"\s*:\s*"API_KEY_INVALID"/;
+
+function givesKeyAsReason(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false;
+  const { responseBody } = err as { responseBody?: unknown };
+  return typeof responseBody === 'string' && KEY_INVALID_REASON_RE.test(responseBody);
+}
 
 /**
  * Recasts a provider error as a shared AuthError when it is a 401 (invalid
  * credential) or 403 (forbidden) failure. Auth failures are not retryable and
  * affect every job using the credential, so the engine cancels the whole run
  * rather than letting each entry fail in turn. Detection uses the provider's
- * HTTP status when available and falls back to the error message text.
+ * HTTP status when available and falls back to the error message text. A key
+ * that Google refuses comes as a 400 and counts as a 401.
  * Returns undefined for other errors.
  * @internal exported for unit-testing
  */
@@ -313,11 +335,12 @@ export function toAuthError(err: unknown): AuthError | undefined {
   if (err instanceof AuthError) return err;
   // Same AI_RetryError unwrap as toRateLimitError: a 401/403 that exhausted
   // the SDK's internal retries hides its status on the wrapped error.
-  const meta = extractSafeErrorMetadata(unwrapRetryError(err));
+  const cause = unwrapRetryError(err);
+  const meta = extractSafeErrorMetadata(cause);
   const status = String(meta.providerStatus ?? '');
   const message = toErrorMessage(err);
   const is403 = status === '403' || /\b403\b|forbidden|permission[\s_-]*denied/i.test(message);
-  const is401 = status === '401' || AUTH_401_MESSAGE_RE.test(message);
+  const is401 = status === '401' || AUTH_401_MESSAGE_RE.test(message) || givesKeyAsReason(cause);
   if (!is401 && !is403) return undefined;
   return new AuthError(message, is403 && !is401 ? 403 : 401);
 }

@@ -35,6 +35,13 @@ function redactSensitive(value: string): string {
 }
 
 /**
+ * A provider saying that it refused the API key, whatever stands between the
+ * words. Google does that with a 400, so there the status doesn't show it.
+ * `API_KEY_INVALID` is the reason it gives in the body.
+ */
+export const REFUSED_KEY_RE = /api[\s_-]*key[\s_-]*(?:not[\s_-]*(?:valid|found)|expired|invalid)/i;
+
+/**
  * Coerce an unknown thrown value into a human-readable string. Preserves
  * `Error.message` when present, otherwise falls back to `String(err)`.
  * Redacts URLs and API-key-like patterns before returning.
