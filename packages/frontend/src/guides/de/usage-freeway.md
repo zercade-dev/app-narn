@@ -2,7 +2,7 @@
 
 ## Überblick
 
-**NARN Freeway** ist ein gemeinsamer Pool von KI-Modellen aus kostenlosen Kontingenten, an den die App Arbeit automatisch verteilt — ohne Kreditkarte. Die Anbieterschlüssel bringst weiterhin du mit; was Freeway hinzufügt, ist die Buchhaltung. Es verfolgt, wie viel kostenloses Kontingent jeder Anbieter noch hat, wählt für jeden Stapel ein Modell und wechselt weiter, sobald eines rate-limitiert oder für den Tag aufgebraucht ist.
+**NARN Freeway** ist ein gemeinsamer Pool von KI-Modellen aus Gratis-Tarifen, an den die App Arbeit automatisch verteilt — ohne Kreditkarte. Die Anbieterschlüssel bringst weiterhin du mit; was Freeway hinzufügt, ist die Buchhaltung. Es verfolgt, wie viel kostenloses Kontingent jeder Anbieter noch hat, wählt für jeden Stapel ein Modell und wechselt weiter, sobald eines rate-limitiert oder für den Tag aufgebraucht ist.
 
 Richte das Routing auf Freeway, und du wählst nie wieder ein Modell: Für Freeway-Arbeit gibt es weder Modell- noch Denkaufwand-Einstellung, weil die Wahl pro Stapel und pro Sprache aus dem getroffen wird, was der Pool gerade liefern kann.
 
@@ -16,7 +16,7 @@ Zwei Dinge müssen vorher stimmen: Mindestens ein kostenloser Anbieter braucht e
 
 ## Welche Anbieter genutzt werden
 
-Freeway greift auf die kostenlosen Kontingente der Anbieter zu, die du bereits als Module eingerichtet hast. Heute kann es nutzen:
+Freeway greift auf die Gratis-Tarife der Anbieter zu, die du bereits als Module eingerichtet hast. Heute kann es nutzen:
 
 * **Gemini** — das größte kostenlose Kontingent und die Quelle der meisten starken Modelle im Pool.
 * **Groq** — schnell, mit einer großzügigen Tages-Anfragezahl.
@@ -33,21 +33,27 @@ Ein Anbieter ohne hinterlegten Schlüssel wird schlicht übersprungen. Jeder zus
 
 ## Kosten vermeiden
 
-Freeway nutzt die kostenlosen Tarife der Anbieter, aber der Schlüssel entscheidet, ob Kosten anfallen. Mit einem Gemini-Schlüssel aus einem Google-Cloud-Projekt mit aktivierter Abrechnung fallen Kosten an, ebenso mit einem Groq-Schlüssel aus einem Konto mit kostenpflichtigem Tarif.
+Freeway nutzt die Gratis-Tarife der Anbieter, aber der Schlüssel entscheidet, ob Kosten anfallen. Mit einem Gemini-Schlüssel aus einem Google-Cloud-Projekt mit aktivierter Abrechnung fallen Kosten an, ebenso mit einem Groq-Schlüssel aus einem Konto mit kostenpflichtigem Tarif. Bei DeepL sind nur Schlüssel kostenlos, die auf „:fx“ enden.
 
 1. Den Anbieter in **Globale Konfiguration** öffnen und auf **Instanz hinzufügen** klicken.
-2. Den Schlüssel für den kostenlosen Tarif in der neuen Instanz hinterlegen.
+2. Den Schlüssel für den Gratis-Tarif in der neuen Instanz hinterlegen.
 3. Im Panel **NARN Freeway** diese Instanz in der Auswahlliste des Anbieters auswählen.
 
-Vorsicht, Freeway kann auf eine andere Instanz desselben Anbieters wechseln, zum Beispiel wenn der Schlüssel fehlt oder abgelehnt wird, und für diese können Kosten anfallen. Wer nie etwas bezahlen möchte, darf bei diesem Anbieter gar keinen kostenpflichtigen Schlüssel hinterlegen.
+Freeway nutzt nur die Instanz, die du ausgewählt hast. Wenn ihr Schlüssel fehlt oder abgelehnt wurde, lässt Freeway den Anbieter aus, und das Panel sagt dir, warum.
+
+Du kannst außerdem jeden Schlüssel im Zugangsdaten-Tresor als **Gratis-Tarif** oder **Kostenpflichtig** markieren. Kostenpflichtige Schlüssel rührt Freeway nicht an. OpenRouter ist die Ausnahme, weil Freeway dort nur die kostenlosen Modelle nutzt, und die kosten mit keinem Schlüssel etwas.
 
 ## Den Pool im Blick behalten
 
-Das Panel **NARN Freeway** auf dem Konfigurationsbildschirm zeigt den ganzen Pool auf einen Blick: den Schlüsselstatus jedes Anbieters und pro Modell dessen **Zustand**, das **Verbleibend**e Kontingent, den **Nächsten Reset** und drei Bewertungen von 0 bis 100 — **Übersetzung** (Qualität), **Geschwindigkeit** und **Gesamt** —, gefolgt von der jüngsten **Bestehensquote** je Sprache. Ein Modell, das für Batch-Arbeit zu langsam ist, zeigt statt einer Geschwindigkeitsbewertung **Zu langsam**, und **Nicht gemessen** bedeutet, dass NARN dazu noch keine Daten hat.
+Das Panel **NARN Freeway** auf dem Konfigurationsbildschirm zeigt den ganzen Pool auf einen Blick: den Schlüssel jedes Anbieters und pro Modell dessen **Zustand**, das **Verbleibend**e Kontingent, den **Nächsten Reset** und drei Bewertungen von 0 bis 100 — **Übersetzung** (Qualität), **Geschwindigkeit** und **Gesamt** —, gefolgt von der jüngsten **Bestehensquote** je Sprache. Ein Modell, das für Batch-Arbeit zu langsam ist, zeigt statt einer Geschwindigkeitsbewertung **Zu langsam**, und **Nicht gemessen** bedeutet, dass NARN dazu noch keine Daten hat.
 
 Über der Anbieterliste stehen zwei Einstellungen. **Priorisieren** legt fest, wie der Pool Qualität und Geschwindigkeit gegeneinander abwägt: **Qualität** bevorzugt die Übersetzungsqualität und zieht die Geschwindigkeit nur bei Gleichstand heran, **Ausgewogen** (Standard) meidet langsame Modelle, solange ein gutes schnelleres verfügbar ist, und **Geschwindigkeit** bevorzugt schnellere Modelle, schützt dabei aber weiterhin die Übersetzungsqualität. **Immer mit Modellen geringerer Qualität fortfahren** steuert, was passiert, wenn nur noch schwächere Modelle übrig sind — siehe unten.
 
-Jeder Anbieter hat daneben außerdem eine Auswahlliste, die steuert, wie Freeway ihn nutzt: **Automatisch** lässt den Pool wie gewohnt wählen, eine benannte Instanz bevorzugt das zugehörige Konto, und **Deaktiviert** nimmt den Anbieter ganz aus dem Pool — ohne das Modul selbst anderswo abzuschalten. Die Auswahlliste beeinflusst nur die automatische Auswahl des Pools und ist eine Einstellung des eigenen Kontos: Eine Routing-Regel, die den Anbieter direkt benennt, nutzt ihn weiterhin, und wer sonst noch mit eigenem Routing an denselben Projekten arbeitet, folgt den eigenen Freeway-Einstellungen. Ein bereits laufender Übersetzungsdurchlauf nutzt einen neu deaktivierten Anbieter ab dem nächsten Batch nicht mehr; andere schon gestartete Durchläufe beenden ihre Arbeit möglicherweise noch mit dem Modell, mit dem sie begonnen haben. Schaltest du einen deaktivierten Anbieter wieder auf Automatisch (oder eine benannte Instanz), macht er genau dort weiter, wo er aufgehört hat.
+Die Zeile jedes Anbieters zeigt den Schlüssel, den Freeway nutzt, mit seinem Namen oder als **Globaler Schlüssel** oder **Eigener Schlüssel**, und ob er **Gratis-Tarif** oder **Kostenpflichtig** ist. Der globale Schlüssel eines Anbieters gilt für alle seine Instanzen, die keinen eigenen haben. Freeway nutzt auch einen Schlüssel ohne Markierung, deshalb fragt dich die Zeile, was für einer es ist. **Tresor öffnen** bringt dich zu diesem Schlüssel.
+
+Jeder Anbieter hat daneben außerdem eine Auswahlliste, die steuert, wie Freeway ihn nutzt. Wählst du eine Instanz, nutzt Freeway diese und keine andere. **Automatisch** nimmt zuerst die Standardinstanz des Anbieters, dann die Instanzen, die den globalen Schlüssel nutzen, und nie eine andere mit eigenem Schlüssel. **Deaktiviert** nimmt den Anbieter ganz aus dem Pool — ohne das Modul selbst anderswo abzuschalten. Die Auswahlliste beeinflusst nur die automatische Auswahl des Pools und ist eine Einstellung des eigenen Kontos: Eine Routing-Regel, die den Anbieter direkt benennt, nutzt ihn weiterhin, und wer sonst noch mit eigenem Routing an denselben Projekten arbeitet, folgt den eigenen Freeway-Einstellungen. Ein bereits laufender Übersetzungsdurchlauf nutzt einen neu deaktivierten Anbieter ab dem nächsten Batch nicht mehr; andere schon gestartete Durchläufe beenden ihre Arbeit möglicherweise noch mit dem Modell, mit dem sie begonnen haben. Schaltest du einen deaktivierten Anbieter wieder auf Automatisch (oder eine benannte Instanz), macht er genau dort weiter, wo er aufgehört hat.
+
+Im **einfachen Modus** gibt es das Panel nicht. Dort zeigt die Karte **Übersetzungsanbieter** im Tab **Konfiguration**, welche Anbieter Freeway nutzt und warum es einen Schlüssel nicht nutzen kann.
 
 Der Zustand eines Modells ist einer von:
 
@@ -57,7 +63,8 @@ Der Zustand eines Modells ist einer von:
 * **Modul deaktiviert** — der Schlüssel liegt vor, aber das Modul ist ausgeschaltet. Das Panel bietet an, es einzuschalten.
 * **Für Freeway deaktiviert** — du hast diesen Anbieter über seine Auswahlliste für den Pool abgeschaltet; alles andere am Modul bleibt unberührt.
 * **Kein Schlüssel** — für diesen Anbieter liegt noch nichts im Tresor.
-* **Zugangsdaten ungültig** — der Schlüssel wurde abgelehnt. Lege einen funktionierenden Schlüssel im Tresor ab, um die Markierung zu löschen.
+* **Zugangsdaten ungültig** — der Schlüssel wurde abgelehnt. Ersetze ihn oder klicke auf **Erneut versuchen**.
+* **Ausgelassen** — Freeway kann den Schlüssel dieses Anbieters nicht nutzen. Den Grund nennt die Zeile des Anbieters.
 
 ## Wenn das kostenlose Kontingent ausgeht
 
@@ -73,7 +80,7 @@ Manche Texte brauchen ein stärkeres Modell, als noch kostenlos verfügbar ist. 
 
 Kostenlose Modelle sind nicht gleich gut, deshalb trägt jedes eine **Qualitätsstufe** von 1 bis 4, wobei 4 das stärkste ist. Jede Übersetzung merkt sich die Stufe des Modells, das sie erzeugt hat. Damit wird aus „erst mal alles kostenlos übersetzen“ ein brauchbarer erster Durchgang:
 
-1. Starte eine Freeway-Übersetzung mit ausgewählten Schlüsseln für den kostenlosen Tarif.
+1. Starte eine Freeway-Übersetzung mit ausgewählten Schlüsseln für den Gratis-Tarif.
 2. Filtere im Tab **Übersetzungen** nach **Unter Stufe**, um zu sehen, was ein schwächeres Modell erledigt hat.
 3. Wähle diese Einträge aus und nutze **Unter Stufe neu übersetzen**, um genau sie mit einem besseren Anbieter zu wiederholen.
 
@@ -81,4 +88,4 @@ Eine kostenpflichtige Neuübersetzung beschränkt sich so auf die Einträge, bei
 
 ## Wo Freeway sonst noch wirkt
 
-Freeway ist nicht nur fürs Übersetzen da. Es steht ebenso als Modul für **KI-Review**, **Quelltext-Review** sowie **Glossar-** und **Kategorie-Generierung** bereit — jeweils wählt es das beste kostenlose Modell für die Aufgabe und blendet Modell- und Denkaufwand-Einstellungen aus, weil es nichts zu wählen gibt. Siehe [KI-Review](guide:usage-ai-review), [Glossar](guide:usage-glossary) und [Kategorie](guide:usage-category).
+Freeway ist nicht nur fürs Übersetzen da. Es steht ebenso als Modul für **KI-Review**, **Quelltext-Review** sowie **Glossar-** und **Kategorie-Generierung** bereit — jeweils wählt es das beste kostenlose Modell für die Aufgabe und blendet Modell- und Denkaufwand-Einstellungen aus, weil es nichts zu wählen gibt. Lässt Freeway den Schlüssel aus, den es dafür bräuchte, sagt dir der Dialog, warum. Siehe [KI-Review](guide:usage-ai-review), [Glossar](guide:usage-glossary) und [Kategorie](guide:usage-category).

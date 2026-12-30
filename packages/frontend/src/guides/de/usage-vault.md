@@ -19,10 +19,16 @@ In der Cloud-Version ist der Tresor **verschlüsselt auf dem Server** gespeicher
 
 Beim Entsperren reisen beide Faktoren über die verschlüsselte Verbindung und werden serverseitig kombiniert, um den Entschlüsselungsschlüssel **nur im Arbeitsspeicher, nur für diese Sitzung** abzuleiten. Weder die Faktoren noch der abgeleitete Schlüssel werden je in den Serverspeicher geschrieben — gespeichert wird nur der verschlüsselte Tresor selbst. Serverseitig gespeicherte Daten allein können die eigenen Zugangsdaten also nicht preisgeben, und ein durchgesickertes Passwort allein reicht ebenfalls nicht: Zum Entsperren wird außerdem eines der registrierten Geräte gebraucht.
 
-Zeigt die Globale Konfiguration einen Button **Zur Tresor-Seite wechseln** statt einer Passwortabfrage, läuft der gerätegebundene Tresor — die Tresor-Seite übernimmt Einrichtung, Geräteregistrierung, Entsperren, das Bearbeiten von Zugangsdaten und Passwortänderungen.
+Zeigt die Globale Konfiguration einen Button **Zur Tresor-Seite wechseln** statt einer Passwortabfrage, läuft der gerätegebundene Tresor — die Tresor-Seite übernimmt Einrichtung, Geräteregistrierung, Entsperren, das Bearbeiten von Zugangsdaten und Passwortänderungen. Sie zeigt, welchen Schlüssel jede Instanz nutzt, und Schlüssel lassen sich direkt dort hinzufügen, umbenennen und entfernen.
+
+## Namen und Markierungen
+
+Jeder Schlüssel kann einen Namen bekommen, zum Beispiel um zwei Schlüssel desselben Anbieters auseinanderzuhalten. Die Markierung sagt, ob er **Gratis-Tarif** oder **Kostenpflichtig** ist. NARN fragt danach, wenn ein Schlüssel hinzugefügt wird. Name und Markierung lassen sich später ändern, ohne den Schlüssel noch einmal einzugeben. DeepL-Schlüssel brauchen keine Markierung: Die kostenlosen enden auf „:fx“, und danach richtet sich NARN.
+
+[NARN Freeway](guide:usage-freeway) rührt Schlüssel mit der Markierung **Kostenpflichtig** nicht an. OpenRouter ist die Ausnahme, weil Freeway dort nur die kostenlosen Modelle nutzt, und die kosten mit keinem Schlüssel etwas.
 
 ## Gut zu wissen
 
 - Ein noch nie verwendetes Gerät muss zuerst auf der Tresor-Seite **registriert** werden, bevor es entsperren kann.
-- Geht das Passwort verloren (oder, in der Cloud, jedes registrierte Gerät), lässt sich der Tresorinhalt nicht wiederherstellen — der Tresor muss neu eingerichtet und die Anbieter-Schlüssel müssen erneut eingegeben werden.
+- Geht das Passwort verloren (oder, in der Cloud, jedes registrierte Gerät), lässt sich der Tresorinhalt nicht wiederherstellen — der Tresor muss neu eingerichtet und die Anbieter-Schlüssel müssen erneut eingegeben werden. In der Cloud ist auch ein Neuanfang auf nur einem Gerät möglich. Die anderen Geräte behalten ihre Schlüssel.
 - Alles, was die App protokolliert, durchläuft eine Schwärzung, sodass Zugangsdaten-Werte nie in Logs erscheinen.

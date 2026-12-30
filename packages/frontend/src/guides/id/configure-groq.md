@@ -20,9 +20,7 @@ sandi.
 3. Di bagian **Aktifkan sebuah modul**, pilih **Groq**. Jika kunci yang
    diperlukan belum ada, editor brankas otomatis terbuka pada kunci yang
    tepat — jika tidak, klik **Kelola brankas kredensial**.
-4. Di editor brankas, tambahkan kredensial: pilih kunci `GROQ_API_KEY`,
-   tempelkan kunci Anda sebagai nilainya, masukkan **kata sandi brankas**
-   Anda, lalu klik **Simpan**.
+4. Di editor brankas, tambahkan kredensial: pilih kunci `GROQ_API_KEY`, tempelkan kunci Anda sebagai nilainya, pilih **Paket gratis** atau **Berbayar**, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
 
 Jika sebuah kartu kemudian menampilkan *Brankas terkunci*, klik
 **Buka kunci brankas** sebelum menerjemahkan.
@@ -44,9 +42,10 @@ yang menangani tiap bahasa.
 4. Buat kunci API baru lalu salin — kunci ini diawali dengan `gsk_`.
 5. Tempelkan ke nilai `GROQ_API_KEY` di editor brankas.
 
-Paket gratis Groq menerapkan batas harian per model (tidak ada angka
-pasti di sini — periksa konsol Anda untuk batas terkini), dan sesuai
-ketentuan Groq, data API tidak digunakan untuk melatih model. Setelah
-kunci Anda ditambahkan, **NARN Freeway** otomatis menyertakan paket gratis
-Groq saat menyebarkan pekerjaan terjemahan ke seluruh kuota gratis
-penyedia yang terhubung dengan Anda — tanpa penyiapan tambahan.
+Paket gratis Groq menerapkan batas harian per model (tidak ada angka pasti
+di sini — periksa konsol Anda untuk batas terkini), dan sesuai ketentuan
+Groq, data API tidak digunakan untuk melatih model. Setelah kunci Anda
+ditambahkan dan ditandai sebagai **Paket gratis**, **NARN Freeway** otomatis
+menyertakan paket gratis Groq saat menyebarkan pekerjaan terjemahan ke
+seluruh kuota gratis penyedia yang terhubung dengan Anda — tanpa penyiapan
+tambahan.

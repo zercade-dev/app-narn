@@ -20,9 +20,7 @@ volta per sessione con una password.
    chiave richiesta, l'editor della cassaforte si apre automaticamente sulla
    chiave giusta — altrimenti fai clic su **Gestisci la cassaforte delle
    credenziali**.
-4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave
-   `GITHUB_TOKEN`, incolla il tuo token come valore, inserisci la tua
-   **password della cassaforte** e fai clic su **Salva**.
+4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave `GITHUB_TOKEN`, incolla il tuo token come valore, scegli **Piano gratuito** o **A pagamento**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 Se l'elenco dei modelli mostra *Nessun modello disponibile*, il token manca,
 non è valido oppure la cassaforte è bloccata — sblocca la cassaforte o

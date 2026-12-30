@@ -19,10 +19,16 @@ On the cloud version the vault is stored **encrypted on the server**, and decryp
 
 When you unlock, both factors travel over the encrypted connection and are combined server-side to derive the decryption key **in memory, for your session only**. Neither factor nor the derived key is ever written to server storage — what's stored is only the encrypted vault itself. So stored server data alone can't reveal your credentials, and a leaked password alone isn't enough either: unlocking also requires one of your enrolled devices.
 
-If Global Config shows a **Go to the vault page** button instead of a password prompt, you're on the device-bound vault — the Vault page handles setup, device enrollment, unlocking, credential edits, and password changes.
+If Global Config shows a **Go to the vault page** button instead of a password prompt, you're on the device-bound vault — the Vault page handles setup, device enrollment, unlocking, credential edits, and password changes. It shows which key every instance uses, and you add, rename and remove keys right there.
+
+## Names and marks
+
+You can give every key a name, for example to tell two keys of the same provider apart. Its mark says whether it is **Free tier** or **Billed**. NARN asks for it when you add a key. You can change the name and the mark later without entering the key again. DeepL keys need no mark: the free ones end in ":fx", and NARN goes by that.
+
+[NARN Freeway](guide:usage-freeway) leaves keys marked as **Billed** alone. OpenRouter is the exception, because Freeway only uses its free models, which cost nothing with any key.
 
 ## Good to know
 
 - A device you've never used before must be **enrolled** on the Vault page before it can unlock.
-- If you lose your password (or, on cloud, every enrolled device), the vault contents cannot be recovered — you'll have to set the vault up again and re-enter your provider keys.
+- If you lose your password (or, on cloud, every enrolled device), the vault contents cannot be recovered — you'll have to set the vault up again and re-enter your provider keys. On cloud, you can also start over on only one device. The other devices keep their keys.
 - Anything the app logs passes through redaction, so credential values never appear in logs.

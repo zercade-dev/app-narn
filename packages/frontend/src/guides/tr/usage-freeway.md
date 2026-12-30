@@ -33,21 +33,27 @@ Anahtar vermediğiniz bir sağlayıcı yalnızca atlanır. Bir anahtar daha ekle
 
 ## Ücretlerden kaçınmak
 
-Freeway sağlayıcıların ücretsiz katmanlarını kullanır, ancak ödeme yapıp yapmayacağınızı anahtarınız belirler. Faturalandırması açık bir Google Cloud projesinin Gemini anahtarı ücretlendirilir, ücretli plandaki bir hesabın Groq anahtarı da öyle.
+Freeway sağlayıcıların ücretsiz katmanlarını kullanır, ancak ödeme yapıp yapmayacağınızı anahtarınız belirler. Faturalandırması açık bir Google Cloud projesinin Gemini anahtarı ücretlendirilir, ücretli plandaki bir hesabın Groq anahtarı da öyle. DeepL'de yalnızca “:fx” ile biten anahtarlar ücretsizdir.
 
 1. Sağlayıcıyı **Genel yapılandırma** bölümünde açın ve **Örnek ekle** düğmesine tıklayın.
 2. Ücretsiz katman anahtarını yeni örneğe ekleyin.
 3. **NARN Freeway** panelinde, sağlayıcının açılır menüsünden bu örneği seçin.
 
-Dikkatli olun, anahtarın eksik olması veya reddedilmesi gibi durumlarda Freeway aynı sağlayıcının başka bir örneğine geçebilir ve o örnek ücretli olabilir. Hiç ödeme yapmak istemiyorsanız o sağlayıcıya hiçbir ücretli anahtar eklemeyin.
+Freeway yalnızca seçtiğiniz örneği kullanır. O örneğin anahtarı eksikse veya reddedilirse Freeway sağlayıcıyı atlar ve panel size nedenini söyler.
+
+Ayrıca kimlik bilgisi kasasında her anahtarı **Ücretsiz katman** veya **Ücretli** olarak işaretleyebilirsiniz. Freeway ücretli anahtarlara dokunmaz. OpenRouter istisnadır, çünkü Freeway onun yalnızca ücretsiz modellerini kullanır ve bunların hiçbir anahtarla maliyeti olmaz.
 
 ## Havuzu izlemek
 
-Yapılandırma ekranındaki **NARN Freeway** paneli bütün havuzu tek bakışta gösterir: her sağlayıcının anahtar durumu ve her modelin **Durum**u, **Kalan** kotası, **Sonraki sıfırlama**sı ve 0–100 arası üç puanı — **Çeviri** kalitesi, **Hız** ve **Genel** — ardından dil bazında son **Geçme oranı**. Toplu iş için fazla yavaş olan bir model, hız puanı yerine **Çok yavaş** gösterir; **Ölçülmedi** ise NARN'ın henüz o model için verisi olmadığı anlamına gelir.
+Yapılandırma ekranındaki **NARN Freeway** paneli bütün havuzu tek bakışta gösterir: her sağlayıcının anahtarı ve her modelin **Durum**u, **Kalan** kotası, **Sonraki sıfırlama**sı ve 0–100 arası üç puanı — **Çeviri** kalitesi, **Hız** ve **Genel** — ardından dil bazında son **Geçme oranı**. Toplu iş için fazla yavaş olan bir model, hız puanı yerine **Çok yavaş** gösterir; **Ölçülmedi** ise NARN'ın henüz o model için verisi olmadığı anlamına gelir.
 
 Sağlayıcı listesinin üstünde iki ayar bulunur. **Önceliklendir**, havuzun kalite ile hızı nasıl dengeleyeceğini seçer: **Kalite** çeviri kalitesini öne alır ve hızı yalnızca eşitlik bozmak için kullanır, **Dengeli** (varsayılan) daha hızlı ve iyi bir model varken yavaş modellerden kaçınır, **Hız** ise çeviri kalitesini korumaya devam ederek daha hızlı modelleri öne alır. **Her zaman daha düşük kaliteli modellerle devam et** ise yalnızca daha zayıf modeller kaldığında ne olacağını belirler — aşağıya bakın.
 
-Her sağlayıcının yanında, Freeway'in onu nasıl kullanacağını denetleyen bir açılır menü de vardır: **Otomatik** havuzun her zamanki gibi seçmesini sağlar, adlandırılmış bir örnek seçmek o hesaba öncelik verir, **Devre dışı** ise sağlayıcıyı havuzdan tamamen çıkarır — modülü başka hiçbir yerde kapatmadan. Bu açılır menü yalnızca havuzun otomatik seçimlerini etkiler ve kendi hesabınızın bir ayarıdır: sağlayıcıyı doğrudan adıyla belirten bir yönlendirme kuralı onu kullanmayı sürdürür, projelerinizde kendi yönlendirmeleriyle çalışan başkaları da kendi Freeway ayarlarına uyar. Sürmekte olan bir çeviri, yeni devre dışı bırakılan bir sağlayıcıdan bir sonraki yığında ayrılır; zaten başlamış olan diğer çalıştırmalar ise başladıkları modelle tamamlanabilir. Devre dışı bir sağlayıcıyı yeniden Otomatik'e (ya da adlandırılmış bir örneğe) çevirmek, kaldığı yerden devam eder.
+Her sağlayıcının satırı, Freeway'in kullandığı anahtarı adıyla ya da **Genel anahtar** veya **Kendi anahtarı** olarak gösterir ve **Ücretsiz katman** mı **Ücretli** mi olduğunu belirtir. Bir sağlayıcının genel anahtarı, kendi anahtarı olmayan bütün örneklerinde geçerlidir. Freeway işareti olmayan bir anahtarı da kullanır, bu yüzden satır size onun hangi türden olduğunu sorar. **Kasayı aç** sizi o anahtara götürür.
+
+Her sağlayıcının yanında, Freeway'in onu nasıl kullanacağını denetleyen bir açılır menü de vardır. Bir örnek seçerseniz Freeway onu kullanır, başka hiçbirini kullanmaz. **Otomatik** önce sağlayıcının varsayılan örneğini, sonra genel anahtarı kullanan örnekleri kullanır; kendi anahtarı olan başka bir örneği asla kullanmaz. **Devre dışı** ise sağlayıcıyı havuzdan tamamen çıkarır — modülü başka hiçbir yerde kapatmadan. Bu açılır menü yalnızca havuzun otomatik seçimlerini etkiler ve kendi hesabınızın bir ayarıdır: sağlayıcıyı doğrudan adıyla belirten bir yönlendirme kuralı onu kullanmayı sürdürür, projelerinizde kendi yönlendirmeleriyle çalışan başkaları da kendi Freeway ayarlarına uyar. Sürmekte olan bir çeviri, yeni devre dışı bırakılan bir sağlayıcıdan bir sonraki yığında ayrılır; zaten başlamış olan diğer çalıştırmalar ise başladıkları modelle tamamlanabilir. Devre dışı bir sağlayıcıyı yeniden Otomatik'e (ya da adlandırılmış bir örneğe) çevirmek, kaldığı yerden devam eder.
+
+**Basit modda** panel yoktur. Orada **Yapılandırma** sekmesindeki **Çeviri sağlayıcısı** kartı, Freeway'in hangi sağlayıcıları kullandığını ve bir anahtarı neden kullanamadığını gösterir.
 
 Bir modelin durumu şunlardan biridir:
 
@@ -57,7 +63,8 @@ Bir modelin durumu şunlardan biridir:
 * **Modül devre dışı** — anahtar saklı ama modül kapalı. Panel açmayı önerir.
 * **Freeway için devre dışı** — bu sağlayıcıyı açılır menüsünden havuz için devre dışı bıraktınız; modülün geri kalanı etkilenmez.
 * **Anahtar yok** — bu sağlayıcı için kasada henüz bir şey yok.
-* **Kimlik bilgileri hatalı** — anahtar reddedildi. İşareti kaldırmak için kasaya çalışan bir anahtar yazın.
+* **Kimlik bilgileri hatalı** — anahtar reddedildi. Anahtarı değiştirin veya **Yeniden dene** düğmesine tıklayın.
+* **Atlandı** — Freeway bu sağlayıcının anahtarını kullanamıyor. Nedeni sağlayıcının satırında yazar.
 
 ## Ücretsiz kota bittiğinde
 
@@ -81,4 +88,4 @@ Böylece ücretli yeniden çeviriyi yalnızca gereken girdilerle sınırlarsın�
 
 ## Freeway başka nerede çalışır
 
-Freeway yalnızca çeviri için değildir. **Yapay zekâ incelemesi**, **kaynak incelemesi** ve **sözlükçe** ile **kategori üretimi** için de modül olarak kullanılabilir — her durumda iş için en iyi ücretsiz modeli kendi seçer, seçilecek bir şey kalmadığından model ve akıl yürütme çabası ayarlarını gizler. Bkz. [Yapay zekâ incelemesi](guide:usage-ai-review), [Sözlükçe](guide:usage-glossary) ve [Kategori](guide:usage-category).
+Freeway yalnızca çeviri için değildir. **Yapay zekâ incelemesi**, **kaynak incelemesi** ve **sözlükçe** ile **kategori üretimi** için de modül olarak kullanılabilir — her durumda iş için en iyi ücretsiz modeli kendi seçer, seçilecek bir şey kalmadığından model ve akıl yürütme çabası ayarlarını gizler. Freeway bunun için gereken anahtarı atlarsa iletişim penceresi size nedenini söyler. Bkz. [Yapay zekâ incelemesi](guide:usage-ai-review), [Sözlükçe](guide:usage-glossary) ve [Kategori](guide:usage-category).

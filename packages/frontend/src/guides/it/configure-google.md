@@ -19,9 +19,7 @@ volta per sessione con una password.
    una chiave richiesta, l'editor della cassaforte si apre automaticamente
    sulla chiave giusta — altrimenti fai clic su **Gestisci la cassaforte
    delle credenziali**.
-4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave
-   `GOOGLE_API_KEY`, incolla la tua chiave come valore, inserisci la tua
-   **password della cassaforte** e fai clic su **Salva**.
+4. Nell'editor della cassaforte, aggiungi una credenziale: scegli la chiave `GOOGLE_API_KEY`, incolla la tua chiave come valore, scegli **Piano gratuito** o **A pagamento**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 Se una scheda mostra in seguito *Cassaforte bloccata*, fai clic su **Sblocca
 la cassaforte** prima di tradurre.

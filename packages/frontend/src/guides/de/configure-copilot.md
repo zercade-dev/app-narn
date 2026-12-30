@@ -11,7 +11,7 @@ Zugangsdaten von Anbietern liegen in einem verschlüsselten **Zugangsdaten-Treso
 1. **Globale Konfiguration** in der Seitenleiste öffnen.
 2. Falls der Tresor noch nicht eingerichtet ist: einrichten — ein Tresor-Passwort wählen (das du in jeder Sitzung wiederverwendest) und entsperren.
 3. Unter **Modul aktivieren** **GitHub Copilot** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls auf **Zugangsdaten-Tresor verwalten** klicken.
-4. Im Tresor-Editor eine Zugangsdaten hinzufügen: den Schlüssel `GITHUB_TOKEN` auswählen, das eigene Token als Wert einfügen, das **Tresor-Passwort** eingeben und auf **Speichern** klicken.
+4. Im Tresor-Editor eine Zugangsdaten hinzufügen: den Schlüssel `GITHUB_TOKEN` auswählen, das eigene Token als Wert einfügen, **Gratis-Tarif** oder **Kostenpflichtig** wählen, das **Tresor-Passwort** eingeben und auf **Speichern** klicken.
 
 Zeigt die Modellliste *Keine Modelle verfügbar*, fehlt das Token, ist es ungültig, oder der Tresor ist gesperrt — den Tresor entsperren oder das GitHub-Token prüfen und die Karte neu öffnen.
 

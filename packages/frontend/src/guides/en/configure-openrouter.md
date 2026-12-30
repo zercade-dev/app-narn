@@ -11,7 +11,7 @@ Provider credentials live in an encrypted **credential vault**, not in plain con
 1. Open **Global Config** from the sidebar.
 2. If you haven't set up the vault yet, create it: choose a vault password (you will reuse it each session) and unlock it.
 3. Under **Enable a module**, select **OpenRouter**. When a required key is missing, the vault editor opens on the right key automatically — otherwise click **Manage credential vault**.
-4. In the vault editor, add a credential: pick the key `OPENROUTER_API_KEY`, paste your key as the value, enter your **vault password**, and click **Save**.
+4. In the vault editor, add a credential: pick the key `OPENROUTER_API_KEY`, paste your key as the value, choose **Free tier** or **Billed**, enter your **vault password**, and click **Save**.
 
 If a card later shows *Vault is locked*, click **Unlock vault** before translating.
 

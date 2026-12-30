@@ -11,7 +11,7 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
 3. **Bir modül etkinleştir** altında **Gemini** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Kasa düzenleyicisinde bir kimlik bilgisi ekleyin: `GOOGLE_API_KEY` anahtarını seçin, anahtarınızı değer olarak yapıştırın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
+4. Kasa düzenleyicisinde bir kimlik bilgisi ekleyin: `GOOGLE_API_KEY` anahtarını seçin, anahtarınızı değer olarak yapıştırın, **Ücretsiz katman** veya **Ücretli** seçeneğini seçin, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
 Bir kart daha sonra *Kasa kilitli* gösterirse çeviri yapmadan önce **Kasanın kilidini aç** düğmesine tıklayın.
 

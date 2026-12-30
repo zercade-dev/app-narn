@@ -33,21 +33,27 @@ A provider you haven't given a key to is simply skipped. Adding one more key wid
 
 ## Avoiding charges
 
-Freeway uses the free tiers of the providers, but your key decides whether you pay. A Gemini key from a Google Cloud project with billing enabled is charged, and so is a Groq key from an account on a paid plan.
+Freeway uses the free tiers of the providers, but your key decides whether you pay. A Gemini key from a Google Cloud project with billing enabled is charged, and so is a Groq key from an account on a paid plan. At DeepL only keys that end in ":fx" are free.
 
 1. Open the provider in **Global Config** and click **Add instance**.
 2. Add the free-tier key to the new instance.
 3. In the **NARN Freeway** panel, select that instance in the provider's dropdown.
 
-Be careful, Freeway can switch to another instance of the same provider, for example when the key is missing or rejected, and that one may be billed. If you never want to pay, don't add a billed key to that provider at all.
+Freeway only uses the instance you selected. If its key is missing or rejected, Freeway leaves the provider out, and the panel tells you why.
+
+You can also mark every key as **Free tier** or **Billed** in the credential vault. Freeway leaves billed keys alone. OpenRouter is the exception, because Freeway only uses its free models, which cost nothing with any key.
 
 ## Watching the pool
 
-The **NARN Freeway** panel on the Config screen shows the whole pool at a glance: each provider's key status, and each model's **state**, **remaining** quota, **next reset**, and three 0–100 scores — **Translation** quality, **Speed** and **Overall** — followed by its recent **pass rate**. A model that is too slow for batch work shows **Too slow** instead of a speed score, and **Not measured** means NARN has no data for it yet.
+The **NARN Freeway** panel on the Config screen shows the whole pool at a glance: the key of each provider, and each model's **state**, **remaining** quota, **next reset**, and three 0–100 scores — **Translation** quality, **Speed** and **Overall** — followed by its recent **pass rate**. A model that is too slow for batch work shows **Too slow** instead of a speed score, and **Not measured** means NARN has no data for it yet.
 
 Two settings sit above the provider list. **Prioritize** chooses how the pool trades quality against speed: **Quality** favors translation quality and uses speed only to break ties, **Balanced** (the default) avoids slow models when a good faster one is available, and **Speed** favors faster models while still protecting translation quality. **Always continue with lower-quality models** controls what happens when only weaker models are left — see below.
 
-Each provider also has a dropdown next to it that controls how Freeway uses it: **Automatic** lets the pool pick as usual, choosing a named instance makes it the preferred account, and **Disabled** takes the provider out of the pool entirely — without switching off the module itself anywhere else. The dropdown only steers the pool's automatic picks and is a setting of your own account: a routing rule that names the provider directly keeps using it, and anyone else who works on your projects with their own routing follows their own Freeway settings. A translation already in progress moves off a newly disabled provider at its next batch; other runs that have already started may finish on the model they began with. Switching a disabled provider back to Automatic (or a named instance) picks up right where it left off.
+Each provider's row shows the key that Freeway uses, by its name or as **Global key** or **Own key**, and whether it is **Free tier** or **Billed**. The global key of a provider works for all of its instances that don't have their own. Freeway also uses a key without a mark, so the row asks you which kind it is. **Open vault** takes you to that key.
+
+Each provider also has a dropdown next to it that controls how Freeway uses it. If you choose an instance, Freeway uses that one and no other. **Automatic** takes the provider's default instance first, then the instances that use the global key, and never another one with its own key. **Disabled** takes the provider out of the pool entirely — without switching off the module itself anywhere else. The dropdown only steers the pool's automatic picks and is a setting of your own account: a routing rule that names the provider directly keeps using it, and anyone else who works on your projects with their own routing follows their own Freeway settings. A translation already in progress moves off a newly disabled provider at its next batch; other runs that have already started may finish on the model they began with. Switching a disabled provider back to Automatic (or a named instance) picks up right where it left off.
+
+In **Simple mode** there is no panel. There, the **Translation provider** card on the **Config** tab shows which providers Freeway uses, and why it can't use a key.
 
 A model's state is one of:
 
@@ -57,7 +63,8 @@ A model's state is one of:
 * **Module disabled** — the key is stored but the module is switched off. The panel offers to enable it.
 * **Disabled for Freeway** — you turned this provider off for the pool from its dropdown; everything else about the module is untouched.
 * **No key** — nothing stored in the vault for this provider yet.
-* **Bad credentials** — the key was rejected. Write a working key into the vault to clear the mark.
+* **Bad credentials** — the key was rejected. Replace it, or press **Try again**.
+* **Left out** — Freeway can't use this provider's key. The provider's row says why.
 
 ## When the free quota runs out
 
@@ -81,4 +88,4 @@ Paid re-translation is then limited to the entries that need it.
 
 ## Where else Freeway works
 
-Freeway is not only for translation. It is available as the module for **AI review**, **source review**, and **glossary** and **category generation** too — in each case it picks the best free model for the job and hides the model and reasoning-effort settings, since there is nothing to choose. See [AI Review](guide:usage-ai-review), [Glossary](guide:usage-glossary), and [Category](guide:usage-category).
+Freeway is not only for translation. It is available as the module for **AI review**, **source review**, and **glossary** and **category generation** too — in each case it picks the best free model for the job and hides the model and reasoning-effort settings, since there is nothing to choose. If Freeway leaves out the key it would need, the dialog tells you why. See [AI Review](guide:usage-ai-review), [Glossary](guide:usage-glossary), and [Category](guide:usage-category).

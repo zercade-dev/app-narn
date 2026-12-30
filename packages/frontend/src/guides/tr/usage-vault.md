@@ -19,10 +19,16 @@ Bulut sürümünde kasa **sunucuda şifrelenmiş** olarak saklanır ve kilidini 
 
 Kilidini açtığınızda her iki etken de şifreli bağlantı üzerinden gider ve şifre çözme anahtarını **yalnızca bellekte, yalnızca oturumunuz için** türetmek üzere sunucu tarafında birleştirilir. Ne etkenlerden biri ne de türetilen anahtar hiçbir zaman sunucu depolamasına yazılmaz — saklanan tek şey şifrelenmiş kasanın kendisidir. Bu yüzden yalnızca sunucuda saklanan veriler kimlik bilgilerinizi ortaya çıkaramaz ve sızdırılmış bir parola tek başına da yeterli değildir: kilidi açmak, kayıtlı cihazlarınızdan birini de gerektirir.
 
-Genel yapılandırma bir parola istemi yerine bir **Kasa sayfasına git** düğmesi gösteriyorsa cihaza bağlı kasadasınız demektir — Kasa sayfası kurulumu, cihaz kaydını, kilit açmayı, kimlik bilgisi düzenlemelerini ve parola değişikliklerini yönetir.
+Genel yapılandırma bir parola istemi yerine bir **Kasa sayfasına git** düğmesi gösteriyorsa cihaza bağlı kasadasınız demektir — Kasa sayfası kurulumu, cihaz kaydını, kilit açmayı, kimlik bilgisi düzenlemelerini ve parola değişikliklerini yönetir. Her örneğin hangi anahtarı kullandığını gösterir; anahtarları doğrudan orada ekleyebilir, yeniden adlandırabilir ve kaldırabilirsiniz.
+
+## Adlar ve işaretler
+
+Her anahtara bir ad verebilirsiniz, örneğin aynı sağlayıcının iki anahtarını ayırt etmek için. İşareti, anahtarın **Ücretsiz katman** mı **Ücretli** mi olduğunu söyler. NARN bunu anahtar eklerken sorar. Adı ve işareti daha sonra, anahtarı yeniden girmeden değiştirebilirsiniz. DeepL anahtarları için işaret gerekmez: ücretsiz olanlar “:fx” ile biter ve NARN buna bakar.
+
+[NARN Freeway](guide:usage-freeway), **Ücretli** olarak işaretlenmiş anahtarlara dokunmaz. OpenRouter istisnadır, çünkü Freeway onun yalnızca ücretsiz modellerini kullanır ve bunların hiçbir anahtarla maliyeti olmaz.
 
 ## Bilmekte fayda var
 
 - Daha önce hiç kullanmadığınız bir cihazın kilidi açabilmesi için önce Kasa sayfasında **kaydedilmesi** gerekir.
-- Parolanızı (ya da bulutta, kayıtlı her cihazınızı) kaybederseniz kasanın içeriği kurtarılamaz — kasayı yeniden kurup sağlayıcı anahtarlarınızı yeniden girmeniz gerekir.
+- Parolanızı (ya da bulutta, kayıtlı her cihazınızı) kaybederseniz kasanın içeriği kurtarılamaz — kasayı yeniden kurup sağlayıcı anahtarlarınızı yeniden girmeniz gerekir. Bulutta yalnızca tek bir cihazda da baştan başlayabilirsiniz. Diğer cihazlar anahtarlarını korur.
 - Uygulamanın günlüğe kaydettiği her şey karartmadan geçer, bu yüzden kimlik bilgisi değerleri hiçbir zaman günlüklerde görünmez.

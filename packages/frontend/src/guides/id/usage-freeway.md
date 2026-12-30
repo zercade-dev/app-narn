@@ -33,21 +33,27 @@ Penyedia yang belum Anda beri kunci cukup dilewati. Menambah satu kunci lagi mem
 
 ## Menghindari biaya
 
-Freeway memakai paket gratis dari penyedia, tetapi kunci Anda yang menentukan apakah Anda membayar. Kunci Gemini dari proyek Google Cloud dengan penagihan aktif dikenai biaya, begitu juga kunci Groq dari akun dengan paket berbayar.
+Freeway memakai paket gratis dari penyedia, tetapi kunci Anda yang menentukan apakah Anda membayar. Kunci Gemini dari proyek Google Cloud dengan penagihan aktif dikenai biaya, begitu juga kunci Groq dari akun dengan paket berbayar. Di DeepL, hanya kunci yang berakhiran “:fx” yang gratis.
 
 1. Buka penyedia di **Konfigurasi Global** lalu klik **Tambah instans**.
 2. Tambahkan kunci paket gratis ke instans baru itu.
 3. Di panel **NARN Freeway**, pilih instans tersebut di menu tarik-turun penyedia.
 
-Hati-hati, Freeway bisa beralih ke instans lain dari penyedia yang sama, misalnya ketika kuncinya tidak ada atau ditolak, dan instans itu bisa dikenai biaya. Jika Anda tidak ingin membayar sama sekali, jangan tambahkan kunci berbayar apa pun ke penyedia itu.
+Freeway hanya memakai instans yang Anda pilih. Jika kuncinya tidak ada atau ditolak, Freeway melewati penyedia itu, dan panel memberi tahu Anda alasannya.
+
+Anda juga bisa menandai setiap kunci sebagai **Paket gratis** atau **Berbayar** di brankas kredensial. Freeway tidak menyentuh kunci berbayar. OpenRouter adalah pengecualian, karena Freeway hanya memakai model gratisnya, yang tidak dikenai biaya dengan kunci apa pun.
 
 ## Memantau kumpulan
 
-Panel **NARN Freeway** di layar konfigurasi menampilkan seluruh kumpulan sekilas: status kunci tiap penyedia, dan untuk tiap model **Status**-nya, **Sisa** kuota, **Reset berikutnya**, serta tiga skor 0–100 — kualitas **Terjemahan**, **Kecepatan**, dan **Keseluruhan** — diikuti **Tingkat lulus** terkini per bahasa. Model yang terlalu lambat untuk pekerjaan batch menampilkan **Terlalu lambat** sebagai ganti skor kecepatan, dan **Belum diukur** berarti NARN belum punya data untuknya.
+Panel **NARN Freeway** di layar konfigurasi menampilkan seluruh kumpulan sekilas: kunci tiap penyedia, dan untuk tiap model **Status**-nya, **Sisa** kuota, **Reset berikutnya**, serta tiga skor 0–100 — kualitas **Terjemahan**, **Kecepatan**, dan **Keseluruhan** — diikuti **Tingkat lulus** terkini per bahasa. Model yang terlalu lambat untuk pekerjaan batch menampilkan **Terlalu lambat** sebagai ganti skor kecepatan, dan **Belum diukur** berarti NARN belum punya data untuknya.
 
 Dua pengaturan berada di atas daftar penyedia. **Prioritaskan** memilih bagaimana kumpulan menyeimbangkan kualitas dan kecepatan: **Kualitas** mengutamakan kualitas terjemahan dan memakai kecepatan hanya sebagai penentu saat seri, **Seimbang** (bawaan) menghindari model lambat bila ada model lebih cepat yang bagus, dan **Kecepatan** mengutamakan model yang lebih cepat sambil tetap menjaga kualitas terjemahan. **Selalu lanjutkan dengan model berkualitas lebih rendah** mengatur apa yang terjadi saat hanya tersisa model yang lebih lemah — lihat di bawah.
 
-Tiap penyedia juga punya menu tarik-turun di sampingnya yang mengatur cara Freeway memakainya: **Otomatis** membiarkan kumpulan itu memilih seperti biasa, memilih instans bernama akan memprioritaskan akun tersebut, dan **Dinonaktifkan** mengeluarkan penyedia itu sepenuhnya dari kumpulan — tanpa mematikan modulnya di tempat lain mana pun. Menu tarik-turun itu hanya mengarahkan pilihan otomatis kumpulan itu dan merupakan setelan akun Anda sendiri: aturan penyaluran yang menyebut penyedia itu secara langsung tetap memakainya, dan orang lain yang mengerjakan proyek Anda dengan penyalurannya sendiri akan mengikuti setelan Freeway miliknya sendiri. Terjemahan yang sedang berjalan akan berpindah dari penyedia yang baru dinonaktifkan pada batch berikutnya; putaran lain yang sudah dimulai mungkin akan selesai dengan model yang dipakainya sejak awal. Mengembalikan penyedia yang dinonaktifkan ke Otomatis (atau ke instans bernama) akan melanjutkan persis dari titik ia berhenti.
+Baris tiap penyedia menampilkan kunci yang dipakai Freeway, dengan namanya atau sebagai **Kunci global** atau **Kunci sendiri**, dan apakah kunci itu **Paket gratis** atau **Berbayar**. Kunci global sebuah penyedia berlaku untuk semua instansnya yang tidak punya kunci sendiri. Freeway juga memakai kunci tanpa tanda, jadi baris itu menanyakan kepada Anda jenis kuncinya. **Buka brankas** membawa Anda ke kunci itu.
+
+Tiap penyedia juga punya menu tarik-turun di sampingnya yang mengatur cara Freeway memakainya. Jika Anda memilih sebuah instans, Freeway memakai instans itu dan tidak memakai yang lain. **Otomatis** lebih dulu memakai instans bawaan penyedia, lalu instans yang memakai kunci global, dan tidak pernah instans lain yang punya kunci sendiri. **Dinonaktifkan** mengeluarkan penyedia itu sepenuhnya dari kumpulan — tanpa mematikan modulnya di tempat lain mana pun. Menu tarik-turun itu hanya mengarahkan pilihan otomatis kumpulan itu dan merupakan setelan akun Anda sendiri: aturan penyaluran yang menyebut penyedia itu secara langsung tetap memakainya, dan orang lain yang mengerjakan proyek Anda dengan penyalurannya sendiri akan mengikuti setelan Freeway miliknya sendiri. Terjemahan yang sedang berjalan akan berpindah dari penyedia yang baru dinonaktifkan pada batch berikutnya; putaran lain yang sudah dimulai mungkin akan selesai dengan model yang dipakainya sejak awal. Mengembalikan penyedia yang dinonaktifkan ke Otomatis (atau ke instans bernama) akan melanjutkan persis dari titik ia berhenti.
+
+Di **mode Sederhana** tidak ada panel. Di sana, kartu **Penyedia terjemahan** di tab **Konfigurasi** menunjukkan penyedia mana yang dipakai Freeway, dan mengapa Freeway tidak bisa memakai sebuah kunci.
 
 Status sebuah model adalah salah satu dari:
 
@@ -57,7 +63,8 @@ Status sebuah model adalah salah satu dari:
 * **Modul dinonaktifkan** — kuncinya tersimpan tetapi modulnya dimatikan. Panel menawarkan untuk mengaktifkannya.
 * **Dinonaktifkan untuk Freeway** — Anda menonaktifkan penyedia ini untuk kumpulan lewat menu tarik-turunnya; bagian modul yang lain tidak terpengaruh.
 * **Tidak ada kunci** — belum ada apa pun di brankas untuk penyedia ini.
-* **Kredensial tidak valid** — kuncinya ditolak. Tulis kunci yang berfungsi ke brankas untuk menghapus tandanya.
+* **Kredensial tidak valid** — kuncinya ditolak. Ganti kuncinya, atau klik **Coba lagi**.
+* **Dilewati** — Freeway tidak bisa memakai kunci penyedia ini. Alasannya ada di baris penyedia itu.
 
 ## Ketika kuota gratis habis
 
@@ -81,4 +88,4 @@ Dengan begitu, terjemahan ulang berbayar terbatas pada entri yang membutuhkannya
 
 ## Di mana lagi Freeway bekerja
 
-Freeway bukan hanya untuk terjemahan. Ia juga tersedia sebagai modul untuk **tinjauan AI**, **tinjauan sumber**, serta pembuatan **glosarium** dan **kategori** — pada tiap kasus ia memilih model gratis terbaik untuk tugas itu dan menyembunyikan setelan model dan upaya penalaran, sebab tidak ada yang perlu dipilih. Lihat [Tinjauan AI](guide:usage-ai-review), [Glosarium](guide:usage-glossary), dan [Kategori](guide:usage-category).
+Freeway bukan hanya untuk terjemahan. Ia juga tersedia sebagai modul untuk **tinjauan AI**, **tinjauan sumber**, serta pembuatan **glosarium** dan **kategori** — pada tiap kasus ia memilih model gratis terbaik untuk tugas itu dan menyembunyikan setelan model dan upaya penalaran, sebab tidak ada yang perlu dipilih. Jika Freeway melewati kunci yang diperlukannya untuk itu, dialognya memberi tahu Anda alasannya. Lihat [Tinjauan AI](guide:usage-ai-review), [Glosarium](guide:usage-glossary), dan [Kategori](guide:usage-category).

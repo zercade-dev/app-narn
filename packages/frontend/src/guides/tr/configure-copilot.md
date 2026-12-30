@@ -11,7 +11,7 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
 3. **Bir modül etkinleştir** altında **GitHub Copilot** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Kasa düzenleyicisinde bir kimlik bilgisi ekleyin: `GITHUB_TOKEN` anahtarını seçin, belirtecinizi değer olarak yapıştırın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
+4. Kasa düzenleyicisinde bir kimlik bilgisi ekleyin: `GITHUB_TOKEN` anahtarını seçin, belirtecinizi değer olarak yapıştırın, **Ücretsiz katman** veya **Ücretli** seçeneğini seçin, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
 Model listesi *Kullanılabilir model yok* gösterirse belirteç eksik, geçersiz veya kasa kilitlidir — kasanın kilidini açın veya GitHub belirtecinizi kontrol edin, ardından kartı yeniden açın.
 

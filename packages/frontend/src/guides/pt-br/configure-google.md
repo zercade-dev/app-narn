@@ -19,9 +19,7 @@ sessão com uma senha.
    uma chave necessária, o editor do cofre abre direto na chave
    correspondente — caso contrário, clique em **Gerenciar o cofre de
    credenciais**.
-4. No editor do cofre, adicione uma credencial: escolha a chave
-   `GOOGLE_API_KEY`, cole sua chave como valor, digite a sua **senha do
-   cofre** e clique em **Salvar**.
+4. No editor do cofre, adicione uma credencial: escolha a chave `GOOGLE_API_KEY`, cole sua chave como valor, escolha **Plano gratuito** ou **Paga**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 Se um cartão mais tarde mostrar *Cofre bloqueado*, clique em **Desbloquear
 cofre** antes de traduzir.
