@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useFocusLost } from '../../hooks/use-focus-lost.js';
 import type { FreewayStatus } from '../../hooks/use-freeway-usable.js';
 import { providersWithKeys } from '../../hooks/use-provider-setup.js';
@@ -68,17 +69,18 @@ export function FreeKeyList({
   const unlocked = useVaultStore((s) => s.unlocked);
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
-  const { simpleProvider, pendingProviders, enabledProviders, switchedOffNoticed } =
+  const { simpleProvider, pendingProviders, enabledProviders, switchedOffNoticed, stayedOff } =
     useGuideStore();
 
-  // Simple mode turns on the module of a new key by itself. Until that is done the
-  // server says that it is off, which would only frighten somebody.
+  // Simple mode turns on the module of a new key by itself. Until that is done or has
+  // failed the server says that it is off, which would only frighten somebody.
   const isBeingSetUp = (base: string) => {
     const id = providerInstanceId(base);
     return (
       providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders).includes(base) &&
       !enabledProviders.includes(id) &&
-      !switchedOffNoticed.includes(id)
+      !switchedOffNoticed.includes(id) &&
+      !stayedOff.includes(id)
     );
   };
 
@@ -109,7 +111,9 @@ export function FreeKeyList({
       onlyBilled: status.leftOut === 'billed',
       note: asksTier ? t('freeway.askTier') : note,
       inAdvanced,
-      keyToMark: asksTier ? (status.keyName ?? key) : undefined,
+      asksTier,
+      isRejected: hasKey && !status.disabled && status.leftOut === 'rejected',
+      keyName: status.keyName ?? key,
     };
   });
   const hasNoFreeKey = rows.every((row) => !row.used && (!row.hasKey || row.onlyBilled));
@@ -117,56 +121,71 @@ export function FreeKeyList({
   return (
     <>
       <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-        {rows.map(({ key, base, hasKey, used, note, inAdvanced, keyToMark }) => (
-          <li
-            key={key}
-            className={note ? 'w-full' : undefined}
-            data-testid={`provider-card-free-key-${key}`}
-            data-saved={used}
-          >
-            <span className="flex items-center gap-1">
-              {used ? (
-                <Check className="size-3 text-status-pass" aria-hidden="true" />
-              ) : (
-                <X className="size-3 text-muted-foreground" aria-hidden="true" />
+        {rows.map(
+          ({ key, base, hasKey, used, note, inAdvanced, asksTier, isRejected, keyName }) => (
+            <li
+              key={key}
+              className={note ? 'w-full' : undefined}
+              data-testid={`provider-card-free-key-${key}`}
+              data-saved={used}
+            >
+              <span className="flex items-center gap-1">
+                {used ? (
+                  <Check className="size-3 text-status-pass" aria-hidden="true" />
+                ) : (
+                  <X className="size-3 text-muted-foreground" aria-hidden="true" />
+                )}
+                <span className={used ? undefined : 'text-muted-foreground'}>
+                  {providerName(base)}
+                </span>
+                <span className="sr-only">
+                  {hasKey ? t('providerCard.keySaved') : t('providerCard.noKey')}
+                </span>
+              </span>
+              {/* Always there, since a screen reader only reads out what changes inside. */}
+              <div
+                role="status"
+                className={cn('pl-4', asksTier ? 'text-muted-foreground' : 'text-status-warn')}
+              >
+                {note && <p>{note}</p>}
+              </div>
+              {inAdvanced && (
+                <div className="mt-1 pl-4">
+                  <RowButton
+                    label={t('providerCard.openAdvanced')}
+                    name={providerName(base)}
+                    onFocusLost={onFocusLost}
+                    onPress={() =>
+                      navigateOrOffer({ kind: 'view', view: 'global-config' }, () =>
+                        useViewStore.getState().openFreeway('global-config'),
+                      )
+                    }
+                  />
+                </div>
               )}
-              <span className={used ? undefined : 'text-muted-foreground'}>
-                {providerName(base)}
-              </span>
-              <span className="sr-only">
-                {hasKey ? t('providerCard.keySaved') : t('providerCard.noKey')}
-              </span>
-            </span>
-            {/* Always there, since a screen reader only reads out what changes inside. */}
-            <div role="status" className="pl-4 text-status-warn">
-              {note && <p>{note}</p>}
-            </div>
-            {inAdvanced && (
-              <div className="mt-1 pl-4">
-                <RowButton
-                  label={t('providerCard.openAdvanced')}
-                  name={providerName(base)}
-                  onFocusLost={onFocusLost}
-                  onPress={() =>
-                    navigateOrOffer({ kind: 'view', view: 'global-config' }, () =>
-                      useViewStore.getState().openFreeway('global-config'),
-                    )
-                  }
-                />
-              </div>
-            )}
-            {keyToMark && (
-              <div className="mt-1 pl-4">
-                <RowButton
-                  label={t('freeway.openVault')}
-                  name={providerName(base)}
-                  onFocusLost={onFocusLost}
-                  onPress={() => openKey(keyToMark, cloud, { guided, showSaved: true })}
-                />
-              </div>
-            )}
-          </li>
-        ))}
+              {asksTier && (
+                <div className="mt-1 pl-4">
+                  <RowButton
+                    label={t('freeway.openVault')}
+                    name={providerName(base)}
+                    onFocusLost={onFocusLost}
+                    onPress={() => openKey(keyName, cloud, { guided, showSaved: true })}
+                  />
+                </div>
+              )}
+              {isRejected && (
+                <div className="mt-1 pl-4">
+                  <RowButton
+                    label={t('freeway.replaceKey')}
+                    name={providerName(base)}
+                    onFocusLost={onFocusLost}
+                    onPress={() => openKey(keyName, cloud, { guided })}
+                  />
+                </div>
+              )}
+            </li>
+          ),
+        )}
       </ul>
       <div role="status">
         {hasNoFreeKey && <p className="text-xs text-status-warn">{t('providerCard.noFreeKey')}</p>}

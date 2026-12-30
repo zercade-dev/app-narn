@@ -103,7 +103,11 @@ export function providerName(moduleId: string): string {
 /** Providers billed per use to the person's own account. */
 const PAID_PROVIDERS = new Set(['anthropic', 'openai', 'deepseek', 'copilot']);
 
-/** A key of a provider with free keys that is billed all the same. Never true for OpenRouter. */
+/**
+ * A key of a provider with free keys that is billed, so NARN Freeway can't use it.
+ * Never true for OpenRouter, where Freeway only uses models that cost nothing with
+ * any key. Whether one's own provider costs money is {@link isPaidProvider}.
+ */
 export function isBilledKey(key: string, keyInfo: KeyInfoMap): boolean {
   const { base, freeWithAnyKey } = keyFacts(key);
   if (base === undefined || !isFreeKeyProvider(base) || freeWithAnyKey) return false;
@@ -116,8 +120,9 @@ export function hasUsableFreeKey(keys: readonly string[], keyInfo: KeyInfoMap): 
 }
 
 /**
- * Whether translating with this provider costs the person money, as far as is
- * known. An instance with a key of its own goes by that one, also if it has no mark.
+ * Whether translating with this provider on its own, without Freeway, costs the
+ * person money, as far as is known. An instance with a key of its own goes by that
+ * one, also if it has no mark.
  */
 export function isPaidProvider(
   moduleId: string,
@@ -126,7 +131,7 @@ export function isPaidProvider(
 ): boolean {
   if (PAID_PROVIDERS.has(moduleId.split(':')[0])) return true;
   const key = keyInUse(moduleId, keys);
-  return key !== undefined && isBilledKey(key, keyInfo);
+  return key !== undefined && keyInfo[key]?.tier === 'billed';
 }
 
 /** Whether this provider is one of the free-key providers NARN Freeway pools. */
@@ -138,7 +143,7 @@ export function isFreeKeyProvider(moduleId: string): boolean {
 /**
  * The first offered provider whose key is in `keys` and costs money, for a vault
  * that holds such a key and none that Freeway can use. A provider with free keys
- * only counts if its key is billed: any other already makes Freeway usable.
+ * only counts if Freeway can't use its key: any other already makes it usable.
  *
  * `routed` is the own provider the project already routes to (a module id),
  * if any. It is the only one offered, so the guide never offers to replace
@@ -157,7 +162,8 @@ export function foundOwnProviderKey(
   return (
     ownProviderChoices(cloud).find((base) => {
       const key = PROVIDER_KEYS[base];
-      return key !== undefined && keys.includes(key) && isPaidProvider(base, keyInfo);
+      if (key === undefined || !keys.includes(key)) return false;
+      return !isFreeKeyProvider(base) || isBilledKey(key, keyInfo);
     }) ?? null
   );
 }

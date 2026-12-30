@@ -88,6 +88,7 @@ export function providersWithKeys(
  * switched it off themselves it stays off, and they are told once.
  */
 async function enableOne(base: string, t: TFunction<'guide-tour'>): Promise<void> {
+  const instance = providerInstanceId(base);
   try {
     const id = await enableProvider(base);
     const guide = useGuideStore.getState();
@@ -95,11 +96,12 @@ async function enableOne(base: string, t: TFunction<'guide-tour'>): Promise<void
       guide.markProviderEnabled(id);
       return;
     }
-    const instance = providerInstanceId(base);
+    guide.markStayedOff(instance);
     if (guide.switchedOffNoticed.includes(instance)) return;
     guide.markSwitchedOffNoticed(instance);
     toast.warning(t('providerChoice.switchedOff', { provider: providerName(base) }));
   } catch (err) {
+    useGuideStore.getState().markStayedOff(instance);
     toast.error(
       t('providerChoice.failed', { provider: providerName(base), message: getErrorMessage(err) }),
     );

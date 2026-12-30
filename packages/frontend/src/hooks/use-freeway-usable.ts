@@ -6,7 +6,7 @@ import { useVaultStore } from '../stores/vault-store.js';
 import { apiRequest } from './use-api.js';
 
 interface FreewayStatusLike {
-  buckets?: Array<{ state?: string }>;
+  buckets?: Array<{ moduleId?: string; state?: string }>;
   providers?: FreewayStatusProvider[];
 }
 
@@ -18,11 +18,14 @@ export interface FreewayStatus {
   usable: boolean;
   /** The answer is about the keys as they are now. False while it loads and when it can't be read. */
   loaded: boolean;
+  /** The vault is locked, so nobody knows what Freeway could use. */
+  locked: boolean;
   providers: FreewayStatusProvider[];
   /**
-   * While nothing is usable: the first provider with a key that Freeway leaves
-   * out. DeepL never counts, since it can only translate, and neither does a
-   * provider or module that was switched off on purpose.
+   * While no provider that can write is usable: the first one with a key that
+   * Freeway leaves out. DeepL is never named and doesn't count as usable here,
+   * since it can only translate. A provider or module that was switched off on
+   * purpose isn't named either.
    */
   leftOut?: FreewayStatusProvider;
 }
@@ -32,21 +35,21 @@ interface Answer extends Omit<FreewayStatus, 'loaded'> {
   setup: string;
 }
 
-const NOTHING_YET: FreewayStatus = { usable: false, loaded: false, providers: [] };
+const NOTHING_YET: FreewayStatus = { usable: false, loaded: false, locked: false, providers: [] };
 
-const saysWhy = ({ disabled, hasAnyKey, leftOut, moduleId }: FreewayStatusProvider): boolean => {
+const canWrite = (moduleId: string): boolean => {
   const key = providerKeyFor(moduleId);
-  return (
-    !disabled &&
-    hasAnyKey &&
-    leftOut !== undefined &&
-    leftOut !== 'locked' &&
-    leftOut !== 'no-key' &&
-    leftOut !== 'off' &&
-    key !== undefined &&
-    isAiProviderKey(key)
-  );
+  return key !== undefined && isAiProviderKey(key);
 };
+
+const saysWhy = ({ disabled, hasAnyKey, leftOut, moduleId }: FreewayStatusProvider): boolean =>
+  !disabled &&
+  hasAnyKey &&
+  leftOut !== undefined &&
+  leftOut !== 'locked' &&
+  leftOut !== 'no-key' &&
+  leftOut !== 'off' &&
+  canWrite(moduleId);
 
 /**
  * What NARN Freeway can use for this user right now. It is read again whenever a
@@ -70,14 +73,18 @@ export function useFreewayStatus(options?: { enabled?: boolean }): FreewayStatus
         if (cancelled) return;
         const buckets = Array.isArray(res?.buckets) ? res.buckets : [];
         const providers = Array.isArray(res?.providers) ? res.providers : [];
-        const usable = buckets.some((b) => b.state !== 'uncredentialed' && b.state !== 'disabled');
-        const leftOut = usable ? undefined : providers.find(saysWhy);
+        const serving = buckets.filter(
+          (b) => b.state !== 'uncredentialed' && b.state !== 'disabled',
+        );
+        const usable = serving.length > 0;
+        const writes = serving.some((b) => b.moduleId === undefined || canWrite(b.moduleId));
+        const leftOut = writes ? undefined : providers.find(saysWhy);
         const locked = providers.some((p) => p.leftOut === 'locked');
         setAnswer((before) =>
           // A locked vault hides its keys. They are still the ones known before.
           locked && before !== null
-            ? { ...before, providers, setup }
-            : { usable, providers, setup, ...(leftOut && { leftOut }) },
+            ? { ...before, locked, providers, setup }
+            : { usable, locked, providers, setup, ...(leftOut && { leftOut }) },
         );
       })
       .catch(() => {

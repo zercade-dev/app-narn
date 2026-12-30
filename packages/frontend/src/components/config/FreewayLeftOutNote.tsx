@@ -13,10 +13,7 @@ export function FreewayLeftOutNote({
   freeway,
 }: Readonly<{ moduleId: string; freeway: FreewayStatus }>): React.JSX.Element {
   const { t } = useTranslation('config');
-  const leftOut =
-    moduleId === FREEWAY_MODULE_ID && freeway.loaded && !freeway.usable
-      ? freeway.leftOut
-      : undefined;
+  const leftOut = moduleId === FREEWAY_MODULE_ID && freeway.loaded ? freeway.leftOut : undefined;
   const reason = leftOut && leftOutReason(t, leftOut);
   return (
     // Always there, since a screen reader only reads out what changes inside.

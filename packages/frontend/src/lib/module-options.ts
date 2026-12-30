@@ -11,6 +11,7 @@
  */
 import { FREEWAY_MODULE_ID, type CostTier } from '@zercade-dev/narn-shared';
 import type { FreewayStatus } from '../hooks/use-freeway-usable.js';
+import { isFreeKeyProvider } from './simple-provider.js';
 
 /** Minimal module shape this predicate needs. */
 export interface OfferableModuleShape {
@@ -73,15 +74,18 @@ export const COST_TIER_ORDER: Record<CostTier, number> = { free: 0, low: 1, medi
 
 /**
  * What a picker starts with until somebody chooses: NARN Freeway if it can be used
- * or leaves a key out, else the first module. In the second case the picker says
+ * or leaves a key out, else the first module. If it leaves one out, the picker says
  * why (`FreewayLeftOutNote`). It must not move on to a module that costs money
- * without a word.
+ * without a word. So it also starts with Freeway while nobody knows how that stands
+ * and the first module may run on a billed key of a provider with free ones.
  */
 export function defaultModuleId(
   modules: readonly { id: string }[],
-  freeway: Pick<FreewayStatus, 'usable' | 'leftOut'>,
+  freeway: FreewayStatus,
 ): string {
   const offered = modules.some((m) => m.id === FREEWAY_MODULE_ID);
-  if (offered && (freeway.usable || freeway.leftOut)) return FREEWAY_MODULE_ID;
-  return modules[0]?.id ?? '';
+  const first = modules[0]?.id ?? '';
+  const mayBeBilled = (!freeway.loaded || freeway.locked) && isFreeKeyProvider(first);
+  if (offered && (freeway.usable || freeway.leftOut || mayBeBilled)) return FREEWAY_MODULE_ID;
+  return first;
 }
