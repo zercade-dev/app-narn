@@ -83,7 +83,7 @@ per mettere a punto una lingua che puoi valutare personalmente:
 - Dato che stai procedendo voce per voce, qui va bene anche un modello
   economico o gratuito — per esempio una chiave Gemini gratuita (vedi la
   guida *Gemini*), aggiunta come propria **istanza del modulo**
-  con il routing puntato temporaneamente su di essa. Il livello gratuito ha
+  con il routing puntato temporaneamente su di essa. Il piano gratuito ha
   un limite giornaliero, quindi preferisci richieste raggruppate.
 - Soddisfatto dei risultati? Traduci l'intero batch una volta con le stesse
   impostazioni per confermare che il risultato regge anche in blocco.

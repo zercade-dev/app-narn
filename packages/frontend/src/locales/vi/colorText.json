@@ -1,7 +1,7 @@
 {
   "title": "Tạo kiểu văn bản",
-  "description": "Tạo kiểu cho văn bản bằng thẻ màu, in đậm, in nghiêng và cỡ chữ — hãy chọn văn bản rồi bấm một màu hoặc một kiểu, hoặc nhờ trợ lý AI tạo kiểu giúp bạn.",
-  "descriptionByHand": "Tạo kiểu cho văn bản bằng thẻ màu, in đậm, in nghiêng và cỡ chữ — hãy chọn văn bản rồi bấm một màu hoặc một kiểu.",
+  "description": "Tạo kiểu cho văn bản bằng thẻ màu, in đậm, in nghiêng và cỡ chữ — hãy chọn văn bản rồi nhấn một màu hoặc một kiểu, hoặc nhờ trợ lý AI tạo kiểu giúp bạn.",
+  "descriptionByHand": "Tạo kiểu cho văn bản bằng thẻ màu, in đậm, in nghiêng và cỡ chữ — hãy chọn văn bản rồi nhấn một màu hoặc một kiểu.",
   "modeRaw": "Thô",
   "modeRich": "Có định dạng",
   "formatBold": "In đậm",
@@ -19,7 +19,7 @@
   "unbalancedTags": "Thẻ màu trong phần đã chọn không cân đối",
   "noColorTags": "Không có thẻ màu nào trong phần đã chọn",
   "nothingToMerge": "Không có gì để gộp",
-  "editorPlaceholder": "Gõ hoặc dán văn bản vào đây, chọn một phần, rồi bấm một màu…",
+  "editorPlaceholder": "Gõ hoặc dán văn bản vào đây, chọn một phần, rồi nhấn một màu…",
   "groupDarkBg": "Nền tối",
   "groupLightBg": "Nền sáng",
   "groupElements": "Nguyên tố",

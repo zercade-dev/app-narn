@@ -12,7 +12,7 @@ Aplikasi ini dikirim sebagai image Docker ditambah `docker-compose.yml` yang men
 
 ## Menjalankan
 
-Dari folder yang berisi `docker-compose.yml` — [salinan hasil unduhan](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml) dari satu berkas itu saja sudah cukup, atau tingkat teratas sumber NARN:
+Dari folder yang berisi `docker-compose.yml` — [salinan hasil unduhan](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml) dari satu file itu saja sudah cukup, atau tingkat teratas sumber NARN:
 
 ```
 docker compose up
@@ -23,7 +23,7 @@ Compose menjalankan Postgres lebih dulu, menunggu pemeriksaan kesehatannya, lalu
 Stack ini memakai dua volume bernama sehingga data Anda tetap ada setelah dimulai ulang:
 
 * **`translator-db`** — direktori data Postgres, tempat **proyek** dan **memori terjemahan** Anda berada.
-* **`translator-data`** — berkas brankas lokal ditambah cadangan dan snapshot otomatis per proyek.
+* **`translator-data`** — file brankas lokal ditambah cadangan dan snapshot otomatis per proyek.
 
 Postgres tidak mempublikasikan port host apa pun dan berada di jaringan Docker internal, sehingga hanya bisa dijangkau oleh kontainer aplikasi.
 
@@ -40,7 +40,7 @@ Perintah pertama mengunduh versi terbaru, perintah kedua menjalankannya. Proyek 
 
 ## Mengubah port host
 
-Kontainernya selalu mendengarkan pada port **3001** di dalam Docker. Berkas compose memetakannya ke port yang sama di komputer Anda:
+Kontainernya selalu mendengarkan pada port **3001** di dalam Docker. File compose memetakannya ke port yang sama di komputer Anda:
 
 ```
 ports:

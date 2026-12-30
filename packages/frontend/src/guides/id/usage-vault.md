@@ -2,16 +2,16 @@
 
 ## Ringkasan
 
-Kunci API penyedia tidak pernah disimpan dalam berkas konfigurasi biasa
+Kunci API penyedia tidak pernah disimpan dalam file konfigurasi biasa
 atau variabel lingkungan. Kunci itu berada di **brankas kredensial** —
 simpanan terenkripsi yang harus dibuka kuncinya sebelum penerjemahan atau
 tinjauan AI apa pun bisa memakai sebuah kredensial. Anda membuka kuncinya
-sekali per sesi peramban; kredensial hanya didekripsi dalam memori.
+sekali per sesi browser; kredensial hanya didekripsi dalam memori.
 
 <!-- local-only -->
 ## Brankas kata sandi (mandiri)
 
-Pada instalasi mandiri, brankasnya adalah berkas lokal terenkripsi. Pembukaan kunci pertama membuatnya: kata sandi yang Anda pilih menjadi kata sandi brankas, dan setiap kredensial yang Anda simpan mengenkripsi ulang berkasnya. Kata sandi harus terdiri dari minimal 12 karakter dan mencakup huruf besar, huruf kecil, angka, dan karakter khusus. Kata sandinya sendiri tidak pernah disimpan — tanpanya, berkas itu tidak bisa didekripsi. Buka kuncinya dari **Konfigurasi Global**, atau dari kartu *Brankas terkunci* mana pun.
+Pada instalasi mandiri, brankasnya adalah file lokal terenkripsi. Pembukaan kunci pertama membuatnya: kata sandi yang Anda pilih menjadi kata sandi brankas, dan setiap kredensial yang Anda simpan mengenkripsi ulang filenya. Kata sandi harus terdiri dari minimal 12 karakter dan mencakup huruf besar, huruf kecil, angka, dan karakter khusus. Kata sandinya sendiri tidak pernah disimpan — tanpanya, file itu tidak bisa didekripsi. Buka kuncinya dari **Konfigurasi Global**, atau dari kartu *Brankas terkunci* mana pun.
 <!-- /local-only -->
 
 ## Brankas terikat perangkat (cloud)
@@ -21,7 +21,7 @@ mendekripsinya memerlukan dua faktor:
 
 - **Kata sandi** Anda — tidak pernah disimpan di mana pun, baik di server
   maupun di perangkat.
-- **Kunci per perangkat** — dibuat di peramban Anda saat Anda mendaftarkan
+- **Kunci per perangkat** — dibuat di browser Anda saat Anda mendaftarkan
   sebuah perangkat dan hanya disimpan di perangkat itu.
 
 Saat Anda membuka kunci, kedua faktor itu dikirim lewat koneksi
@@ -36,7 +36,7 @@ perangkat terdaftar Anda.
 Jika Konfigurasi Global menampilkan tombol **Buka halaman brankas**
 alih-alih permintaan kata sandi, berarti Anda memakai brankas terikat
 perangkat — halaman Brankas menangani penyiapan, pendaftaran perangkat,
-pembukaan kunci, penyuntingan kredensial, dan perubahan kata sandi.
+pembukaan kunci, pengeditan kredensial, dan perubahan kata sandi.
 
 ## Yang perlu diketahui
 

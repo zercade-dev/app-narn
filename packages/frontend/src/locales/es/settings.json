@@ -42,7 +42,7 @@
   "themes": {
     "default": { "name": "Clásico", "description": "El aspecto clásico de NARN." },
     "pixel": { "name": "Pixel", "description": "Aire retro de consola de 8 bits." },
-    "techno": { "name": "Tecno", "description": "Terminal ciberpunk de neón." },
-    "minimal": { "name": "Minimal", "description": "Plano, sobrio y monocromo." }
+    "techno": { "name": "Techno", "description": "Terminal ciberpunk de neón." },
+    "minimal": { "name": "Minimalista", "description": "Plano, sobrio y monocromo." }
   }
 }

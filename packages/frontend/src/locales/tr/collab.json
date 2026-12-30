@@ -122,10 +122,10 @@
       "languages": "En az bir dil seçin.",
       "day": "Yarın ile üç ay sonrası arasında bir gün seçin.",
       "projectFull": "Bu projede başka kişiler için yer yok. Önce birini kaldırın.",
-      "languagesChanged": "Bu projenin dilleri değişmiş görünüyor. Sayfayı yeniden yükleyip tekrar deneyin.",
+      "languagesChanged": "Bu projenin dilleri değişmiş görünüyor. Sayfayı yenileyip yeniden deneyin.",
       "ended": "Bu erişim siz işlem yaparken sona erdi. Yeni bir anahtar oluşturabilirsiniz.",
-      "failed": "İşlem başarısız oldu. Lütfen tekrar deneyin.",
-      "noAnswer": "NARN yanıt vermedi ama işlem yine de tamamlanmış olabilir. Tekrar denemeden önce listeyi kontrol edin."
+      "failed": "İşlem başarısız oldu. Lütfen yeniden deneyin.",
+      "noAnswer": "NARN yanıt vermedi ama işlem yine de tamamlanmış olabilir. Yeniden denemeden önce listeyi kontrol edin."
     }
   },
   "invites": {
@@ -208,7 +208,7 @@
     "project_full": "Bu proje ortak çalışan sınırına ulaştı.",
     "cannot_join_own_project": "Zaten sahibi olduğunuz bir projeye katılamazsınız.",
     "too_many_pending_invites": "Bu proje için bekleyen çok fazla davet var.",
-    "join_failed": "Projeye katılınamadı. Lütfen tekrar deneyin.",
-    "unknown_error": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+    "join_failed": "Projeye katılınamadı. Lütfen yeniden deneyin.",
+    "unknown_error": "Bir şeyler ters gitti. Lütfen yeniden deneyin."
   }
 }

@@ -6,9 +6,9 @@ Jawaban singkat untuk pertanyaan yang paling sering muncul, masing-masing menunj
 
 ## Apa yang diterjemahkan
 
-### Entri mana yang diterjemahkan sebuah proses, dan mana yang dilewati?
+### Entri mana yang diterjemahkan sebuah putaran, dan mana yang dilewati?
 
-Hanya yang masih memerlukannya. Untuk setiap entri dan setiap bahasa tujuan yang Anda pilih, proses menerjemahkan pasangan itu bila belum ada terjemahannya — atau bila Anda secara eksplisit meminta **terjemahkan ulang**. Pasangan yang sudah punya teks dibiarkan apa adanya, jadi menjalankan ulang terjemahan tidak pernah menimpa pekerjaan yang sudah Anda selesaikan atau tinjau.
+Hanya yang masih memerlukannya. Untuk setiap entri dan setiap bahasa tujuan yang Anda pilih, putaran menerjemahkan pasangan itu bila belum ada terjemahannya — atau bila Anda secara eksplisit meminta **terjemahkan ulang**. Pasangan yang sudah punya teks dibiarkan apa adanya, jadi menjalankan ulang terjemahan tidak pernah menimpa pekerjaan yang sudah Anda selesaikan atau tinjau.
 
 Sebuah entri, atau satu pasangan entri-dan-bahasa, dikecualikan bila salah satu dari ini benar:
 
@@ -23,7 +23,7 @@ Entri yang diisi dari [Memori Terjemahan](guide:usage-translation-memory) juga t
 
 ### Bisakah saya menerjemahkan ulang sesuatu yang sudah diterjemahkan?
 
-Bisa, tetapi Anda harus memintanya, karena proses melewati pasangan yang sudah selesai secara bawaan. Centang **terjemahkan ulang** di dialog *Terjemahkan…* untuk satu batch, atau gunakan **Terjemahkan ulang** pada satu baris di tab [Bandingkan](guide:usage-compare) atau di antrean tinjauan manual.
+Bisa, tetapi Anda harus memintanya, karena putaran melewati pasangan yang sudah selesai secara bawaan. Centang **terjemahkan ulang** di dialog *Terjemahkan…* untuk satu batch, atau gunakan **Terjemahkan ulang** pada satu baris di tab [Bandingkan](guide:usage-compare) atau di antrean tinjauan manual.
 
 ### Mengapa sebuah entri kembali dengan teks sumber yang tidak berubah?
 
@@ -47,17 +47,17 @@ Bisa. Alihkan tab [Penyaluran](guide:usage-routing) ke **Lanjutan** lalu tambahk
 
 ### Terjemahan tidak mau mulai dan menyebut tidak ada aturan penyaluran. Sekarang bagaimana?
 
-Sebuah proses baru mulai kalau setiap bahasa di dalamnya punya tujuan. Jika sebuah bahasa tujuan tidak cocok dengan aturan mana pun, proses ditolak sebelum apa pun dikirim dan pesannya menyebut bahasa tersebut. Buka tab [Penyaluran](guide:usage-routing) lalu tambahkan aturan yang mencakupnya — pemilih penyedia yang sederhana mencakup semua bahasa sekaligus — kemudian mulai lagi. Proyek tanpa aturan sama sekali tidak pernah ditolak karena alasan ini: proyek memakai NARN Freeway sampai Anda menambahkan aturan.
+Sebuah putaran baru mulai kalau setiap bahasa di dalamnya punya tujuan. Jika sebuah bahasa tujuan tidak cocok dengan aturan mana pun, putaran ditolak sebelum apa pun dikirim dan pesannya menyebut bahasa tersebut. Buka tab [Penyaluran](guide:usage-routing) lalu tambahkan aturan yang mencakupnya — pemilih penyedia yang sederhana mencakup semua bahasa sekaligus — kemudian mulai lagi. Proyek tanpa aturan sama sekali tidak pernah ditolak karena alasan ini: proyek memakai NARN Freeway sampai Anda menambahkan aturan.
 
-## Proses, kegagalan, dan pemulihan
+## Putaran, kegagalan, dan pemulihan
 
 ### Beberapa string gagal. Apakah saya harus menjalankan semuanya lagi?
 
-Tidak. Gunakan **Coba ulang yang gagal** pada proses itu di tab [Aktivitas](guide:usage-activity): hanya pasangan entri-dan-bahasa yang error yang dijalankan ulang, sementara semua yang berhasil dibiarkan.
+Tidak. Gunakan **Coba ulang yang gagal** pada putaran itu di tab [Aktivitas](guide:usage-activity): hanya pasangan entri-dan-bahasa yang error yang dijalankan ulang, sementara semua yang berhasil dibiarkan.
 
 ### Mengapa saya harus membuka brankas lagi?
 
-[Brankas kredensial](guide:usage-vault) dibuka per sesi, bukan selamanya, dan ia juga mengunci diri sendiri setelah beberapa lama tanpa aktivitas. Buka kuncinya lalu lanjutkan. Kalau ada proses yang sedang berjalan saat brankas mengunci, sesudahnya gunakan **Coba ulang yang gagal** pada proses tersebut.
+[Brankas kredensial](guide:usage-vault) dibuka per sesi, bukan selamanya, dan ia juga mengunci diri sendiri setelah beberapa lama tanpa aktivitas. Buka kuncinya lalu lanjutkan. Kalau ada putaran yang sedang berjalan saat brankas mengunci, sesudahnya gunakan **Coba ulang yang gagal** pada putaran tersebut.
 
 ### Saya mengimpor ulang CSV dan sebagian terjemahan hilang. Apakah hilang selamanya?
 

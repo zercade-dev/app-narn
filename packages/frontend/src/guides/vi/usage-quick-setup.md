@@ -9,7 +9,7 @@ Lần đầu dùng NARN? Lộ trình ngắn dưới đây đưa bạn từ con s
 1. **Tạo mật khẩu cho kho bảo mật.** Khóa nhà cung cấp của bạn được mã hóa bằng mật khẩu này — xem hướng dẫn [Kho bảo mật](guide:usage-vault). Ở phiên bản đám mây, bước 1 và 2 được làm cùng nhau trên trang kho bảo mật.
 2. **Thêm một khóa miễn phí.** Khóa API Gemini là cách bắt đầu dễ nhất — lấy tại [aistudio.google.com/apikey](https://aistudio.google.com/apikey), hoặc chọn **Dùng nhà cung cấp của riêng tôi**. Sau đó [NARN Freeway](guide:usage-freeway) chọn các mô hình miễn phí cho bạn.
 3. **Tạo dự án và nhập văn bản.** Tạo một dự án, rồi ở tab **Dữ liệu** chọn ngôn ngữ nguồn và các ngôn ngữ cần dịch sang, và dùng **Nhập CSV**.
-4. **Dịch.** Trong **Bản dịch**, chọn tất cả các mục rồi bấm **Dịch**. NARN Freeway chọn các mô hình miễn phí cho bạn; theo dõi tiến độ ở **Hoạt động**.
+4. **Dịch.** Trong **Bản dịch**, chọn tất cả các mục rồi nhấn **Dịch**. NARN Freeway chọn các mô hình miễn phí cho bạn; theo dõi tiến độ ở **Hoạt động**.
 5. **Xuất.** Tải tệp đã dịch xuống từ dự án.
 
 Người dùng mới bắt đầu ở **chế độ Đơn giản**, chỉ hiện những gì cần cho bản dịch đầu tiên. Bạn có thể chuyển giữa **Đơn giản** và **Nâng cao** bất cứ lúc nào từ thanh trên cùng hoặc trong Cài đặt.
@@ -20,7 +20,7 @@ Các bước này giúp nâng chất lượng hoặc cho bạn kiểm soát chi 
 
 ## Thêm nhà cung cấp và thông tin xác thực
 
-1. Mở **Cấu hình chung** và **bật một mô-đun** cho mỗi nhà cung cấp bạn muốn dùng (Claude, OpenAI, DeepL, v.v.) từ danh sách **Bật một mô-đun**, nơi mỗi nhà cung cấp chỉ xuất hiện một lần. Chọn một nhà cung cấp sẽ thiết lập nó, hoặc bật lại thực thể của nó nếu bạn đã tắt. Một mô-đun có thể có nhiều **thực thể có tên riêng** — hữu ích khi bạn cần hai cấu hình của cùng một nhà cung cấp với khóa hoặc mặc định khác nhau. Để thêm một thực thể nữa, hãy chọn nhà cung cấp bạn đang dùng (có ghi *thêm một cái nữa*) hoặc nhấp **Thêm thực thể** (+) trên thẻ của nó.
+1. Mở **Cấu hình chung** và **bật một mô-đun** cho mỗi nhà cung cấp bạn muốn dùng (Claude, OpenAI, DeepL, v.v.) từ danh sách **Bật một mô-đun**, nơi mỗi nhà cung cấp chỉ xuất hiện một lần. Chọn một nhà cung cấp sẽ thiết lập nó, hoặc bật lại thực thể của nó nếu bạn đã tắt. Một mô-đun có thể có nhiều **thực thể có tên riêng** — hữu ích khi bạn cần hai cấu hình của cùng một nhà cung cấp với khóa hoặc mặc định khác nhau. Để thêm một thực thể nữa, hãy chọn nhà cung cấp bạn đang dùng (có ghi *thêm một cái nữa*) hoặc nhấn **Thêm thực thể** (+) trên thẻ của nó.
 2. Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo mật** đã mã hóa — thiết lập ở lần dùng đầu tiên và mở khóa một lần mỗi phiên. Xem hướng dẫn *Kho bảo mật* để biết cách nó hoạt động.
 3. Chọn một **mô hình** (và **mức độ suy luận** tùy chọn) cho mỗi mô-đun hoặc thực thể. Mô hình rẻ hơn dịch kém hơn, nên hãy chuẩn bị tinh thần thử-sai để tìm điểm cân bằng của bạn. Chú ý **mức độ suy luận** — ở các mô hình biết suy nghĩ, nó có thể nhân chi phí lên nhanh chóng.
 

@@ -10,7 +10,7 @@ Baru di NARN? Jalur singkat di bawah membawa Anda dari nol hingga terjemahan yan
 2. **Tambahkan satu kunci gratis.** Kunci API Gemini adalah awal yang paling mudah — dapatkan di [aistudio.google.com/apikey](https://aistudio.google.com/apikey), atau pilih **Gunakan penyedia saya sendiri**. [NARN Freeway](guide:usage-freeway) lalu memilihkan model gratis untuk Anda.
 3. **Buat proyek dan impor teks Anda.** Buat proyek, lalu di tab **Data** pilih bahasa sumber dan bahasa tujuan terjemahan, dan gunakan **Impor CSV**.
 4. **Terjemahkan.** Di **Terjemahan**, pilih semua entri lalu klik **Terjemahkan**. NARN Freeway memilihkan model gratis untuk Anda; pantau kemajuan di **Aktivitas**.
-5. **Ekspor.** Unduh berkas terjemahan Anda dari proyek.
+5. **Ekspor.** Unduh file terjemahan Anda dari proyek.
 
 Pengguna baru memulai dalam **mode Sederhana**, yang hanya menampilkan apa yang diperlukan untuk terjemahan pertama. Beralihlah antara **Sederhana** dan **Lanjutan** dari bilah atas atau di Pengaturan kapan saja.
 
@@ -45,7 +45,7 @@ Di tab **Glosarium**, aktifkan glosarium yang berlaku untuk proyek Anda.
 Terapan otomatisnya mencocokkan istilah sebagai **kata utuh, tanpa peduli
 huruf besar/kecil** — bentuk berimbuhan (jamak, konjugasi) tidak akan
 tertangkap. Menerjemahkan dengan **DeepL**? Kirim glosarium ke sana dengan
-**Kirim ke DeepL** (kanan atas), dan kirim ulang setelah menyunting.
+**Kirim ke DeepL** (kanan atas), dan kirim ulang setelah mengedit.
 
 ## Siapkan penyaluran
 
@@ -56,7 +56,7 @@ kategori, atau panjang entri? Beralih ke **Lanjutan** dan tambahkan **aturan
 penyaluran** di sana. Pilihan Anda tersimpan otomatis apa pun caranya. Proyek
 tanpa aturan sama sekali mengirim semuanya lewat NARN Freeway, jadi langkah
 ini opsional di awal. Setelah proyek punya aturan, entri yang tidak cocok
-dengan satu pun gagal diterjemahkan dengan galat *“tidak ada rute”*.
+dengan satu pun gagal diterjemahkan dengan galat *“tidak ada aturan penyaluran”*.
 
 ## *(Optional)* Bangun glosarium dari konten Anda sendiri
 
@@ -79,7 +79,7 @@ menyempurnakan satu bahasa yang bisa Anda nilai sendiri:
 - Karena Anda menyempurnakan entri demi entri, model murah atau gratis
   sudah cukup di sini — misalnya kunci Gemini gratis (lihat panduan
   *Gemini*), ditambahkan sebagai **instans modul**-nya sendiri
-  dengan penyaluran diarahkan ke sana untuk sementara. Tingkat gratisnya
+  dengan penyaluran diarahkan ke sana untuk sementara. Paket gratisnya
   punya batas harian, jadi lebih baik kelompokkan permintaannya.
 - Puas dengan hasilnya? Terjemahkan seluruh batch sekali dengan pengaturan
   yang sama untuk memastikan hasilnya tetap bagus dalam jumlah besar.

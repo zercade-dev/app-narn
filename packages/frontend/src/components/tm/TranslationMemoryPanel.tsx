@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { LangCode } from '@/components/ui/lang-code-chip';
 
 /**
  * A single source-text group: a (clampable) source header followed by its
@@ -66,11 +67,8 @@ function TmSourceGroup({
               className="flex items-center gap-3 text-sm sm:grid sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-start"
               data-testid="tm-variant-row"
             >
-              <Badge
-                variant="outline"
-                className="w-fit shrink-0 font-mono text-xs uppercase tracking-wide"
-              >
-                {segment.targetLanguage}
+              <Badge variant="outline" className="w-fit shrink-0 font-mono text-xs tracking-wide">
+                <LangCode code={segment.targetLanguage} />
               </Badge>
               <span className="min-w-0 flex-1 break-words leading-relaxed sm:pt-0.5">
                 {variant.translatedText}

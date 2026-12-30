@@ -56,7 +56,7 @@
     },
     "key": {
       "title": "Thêm khóa để bắt đầu dịch",
-      "why": "Bạn có thể đổi nhà cung cấp sau trong thẻ Cấu hình của dự án.",
+      "why": "Bạn có thể đổi nhà cung cấp sau trong tab Cấu hình của dự án.",
       "choiceWhat": "Chọn một nhà cung cấp và thêm khóa của họ. Để thử nhanh, hãy chọn nhà cung cấp có gói miễn phí.",
       "pasteWhat": "Dán khóa vào đây, chọn Gói miễn phí hoặc Bị tính phí, nhập mật khẩu kho bảo mật bên dưới, rồi lưu.",
       "pasteOnlyWhat": "Dán khóa vào đây, nhập mật khẩu kho bảo mật bên dưới, rồi lưu."
@@ -72,14 +72,14 @@
       "why": "Nhấn Quay lại để đóng bảng này và tiếp tục với hướng dẫn."
     },
     "project": {
-      "title": "Nhập văn bản của game",
+      "title": "Nhập văn bản của trò chơi",
       "openWhat": "Mở danh sách dự án.",
       "newWhat": "Tạo một dự án mới.",
       "createWhat": "Đặt tên cho dự án, rồi tạo.",
       "sourceWhat": "Chọn ngôn ngữ nguồn: ngôn ngữ mà văn bản trò chơi của bạn được viết.",
       "targetsWhat": "Đánh dấu các ngôn ngữ bạn muốn dịch sang, hoặc dùng Chọn tất cả.",
       "saveWhat": "Lưu các ngôn ngữ.",
-      "importWhat": "Chọn tệp CSV bạn đã xuất từ trình chỉnh sửa game.",
+      "importWhat": "Chọn tệp CSV bạn đã xuất từ trình chỉnh sửa trò chơi.",
       "confirmWhat": "Xem lại bản tóm tắt, rồi xác nhận nhập."
     },
     "translate": {
@@ -138,9 +138,9 @@
     },
     "export": {
       "title": "Xuất",
-      "why": "Trình chỉnh sửa game có thể nhập tệp này để đưa bản dịch vào game.",
+      "why": "Trình chỉnh sửa trò chơi có thể nhập tệp này để đưa bản dịch vào trò chơi.",
       "openWhat": "Quay lại tab nơi bạn đã nhập tệp.",
-      "downloadWhat": "Tải tệp đã dịch xuống cho trình chỉnh sửa game."
+      "downloadWhat": "Tải tệp đã dịch xuống cho trình chỉnh sửa trò chơi."
     },
     "closing": {
       "title": "Mọi thứ đã sẵn sàng",
@@ -164,7 +164,7 @@
     "cancel": "Hủy",
     "failed": "Không thể thiết lập {{provider}}: {{message}}",
     "switchedOff": "{{provider}} đang tắt trong Nâng cao nên không được dùng. Hãy bật lại trong Cấu hình chung, hoặc chọn nhà cung cấp khác.",
-    "waitingForKey": "Kho bảo mật của bạn chưa có khóa {{provider}}, nên tạm thời NARN Freeway sẽ dịch. Hãy thêm khóa của nó, hoặc chọn NARN Freeway trong thẻ Cấu hình của dự án.",
+    "waitingForKey": "Kho bảo mật của bạn chưa có khóa {{provider}}, nên tạm thời NARN Freeway sẽ dịch. Hãy thêm khóa của nó, hoặc chọn NARN Freeway trong tab Cấu hình của dự án.",
     "applied": "{{provider}} giờ sẽ dịch {{project}}.",
     "appliedCollab": "{{provider}} giờ sẽ dịch các dự án được chia sẻ với bạn."
   },
@@ -180,7 +180,7 @@
     },
     "advanced-sections": {
       "name": "Các mục nâng cao",
-      "summary": "Công dụng của từng thẻ và chế độ xem mà chế độ nâng cao thêm vào."
+      "summary": "Công dụng của từng tab và chế độ xem mà chế độ nâng cao thêm vào."
     },
     "glossaries": {
       "name": "Bảng thuật ngữ",
@@ -271,8 +271,8 @@
       },
       "title": {
         "title": "Kiểm tra chất lượng tự động",
-        "what": "Mọi bản dịch đều được kiểm tra theo các quy tắc như thiếu thẻ, trình giữ chỗ bị đổi và giới hạn độ dài.",
-        "why": "Những lỗi có thể làm hỏng game của bạn hiện ở đây, thay vì đợi đến lúc chơi thử."
+        "what": "Mọi bản dịch đều được kiểm tra theo các quy tắc như thiếu thẻ, phần giữ chỗ bị đổi và giới hạn độ dài.",
+        "why": "Những lỗi có thể làm hỏng trò chơi của bạn hiện ở đây, thay vì đợi đến lúc chơi thử."
       },
       "overview": {
         "title": "Tỷ lệ đạt của bạn",
@@ -317,13 +317,13 @@
         "why": "AI tìm ra lỗi và cách diễn đạt gượng mà kiểm tra tự động không phát hiện được, để bạn sửa trước khi phát hành."
       },
       "start": {
-        "title": "Rà soát lượt chạy gần nhất",
-        "what": "Bắt đầu rà soát lượt chạy dịch gần đây nhất.",
+        "title": "Rà soát lần chạy gần nhất",
+        "what": "Bắt đầu rà soát lần chạy dịch gần đây nhất.",
         "why": "Chỉ rà soát phần vừa dịch giúp chi phí và thời gian chờ ở mức thấp."
       },
       "all": {
         "title": "Rà soát tất cả",
-        "what": "Rà soát mọi bản dịch trong dự án, không chỉ lượt chạy mới nhất.",
+        "what": "Rà soát mọi bản dịch trong dự án, không chỉ lần chạy mới nhất.",
         "why": "Dùng trước khi phát hành, hoặc sau khi bạn đổi bảng thuật ngữ hoặc điều phối."
       }
     }
@@ -513,12 +513,12 @@
     "offer": {
       "title": "Thử với một mục mồ côi tập dượt",
       "what": "Hướng dẫn có thể biến một mục của bạn thành mồ côi trong chốc lát, rồi đưa nó trở lại. Không có gì bị mất: mục vẫn giữ bản dịch và trở về đúng chỗ.",
-      "why": "Thấy một mục mồ côi thật giúp bạn dùng thẻ này dễ hơn về sau. Hoặc để hướng dẫn chỉ giải thích."
+      "why": "Thấy một mục mồ côi thật giúp bạn dùng tab này dễ hơn về sau. Hoặc để hướng dẫn chỉ giải thích."
     },
     "backup": {
       "title": "Sao lưu trước",
       "what": "Một bản sao lưu dự án được tạo trước khi tạo mục mồ côi tập dượt. Dù chọn thế nào cũng không mất gì: hướng dẫn sẽ đưa mục trở lại.",
-      "why": "Có bản sao lưu, bạn luôn có thể quay về đúng trạng thái này từ thẻ “Sao lưu”."
+      "why": "Có bản sao lưu, bạn luôn có thể quay về đúng trạng thái này từ tab “Sao lưu”."
     },
     "simulating": {
       "title": "Đang tạo mục mồ côi tập dượt",
@@ -527,7 +527,7 @@
     },
     "practice-row": {
       "title": "Mục mồ côi tập dượt của bạn",
-      "what": "Mục này giờ là mục mồ côi. Nó không còn hiện trong thẻ “Bản dịch”, và bản dịch của nó vẫn được giữ cùng với nó.",
+      "what": "Mục này giờ là mục mồ côi. Nó không còn hiện trong tab “Bản dịch”, và bản dịch của nó vẫn được giữ cùng với nó.",
       "why": "Sau một lần nhập, mục mồ côi chờ trong hàng đợi này, được nhóm theo nội dung đã đổi, cho đến khi bạn quyết định xử lý từng mục."
     },
     "practice-options": {
@@ -548,7 +548,7 @@
     "done": {
       "title": "Đó là mục mồ côi",
       "what": "Mục mồ côi giữ các mục và bản dịch mà lần nhập gần nhất bỏ sót, cho đến khi bạn chấp nhận hoặc xóa chúng.",
-      "why": "Hãy xem thẻ này sau mỗi lần nhập “Thay thế toàn bộ”."
+      "why": "Hãy xem tab này sau mỗi lần nhập “Thay thế toàn bộ”."
     },
     "explain-list": {
       "title": "Hàng đợi mục mồ côi",
@@ -576,10 +576,10 @@
       "switchProject": "Chuyển dự án"
     },
     "notices": {
-      "alreadyRecovered": "Mục mồ côi tập dượt đã trở lại thẻ “Bản dịch”.",
-      "alreadyDeleted": "Mục mồ côi tập dượt đã bị xóa, nên hướng dẫn không thể đưa nó trở lại. Nếu đã sao lưu, bạn có thể khôi phục từ thẻ “Sao lưu”.",
+      "alreadyRecovered": "Mục mồ côi tập dượt đã trở lại tab “Bản dịch”.",
+      "alreadyDeleted": "Mục mồ côi tập dượt đã bị xóa, nên hướng dẫn không thể đưa nó trở lại. Nếu đã sao lưu, bạn có thể khôi phục từ tab “Sao lưu”.",
       "otherProject": "Một mục mồ côi tập dượt của hướng dẫn này vẫn còn ở dự án khác. Hãy chuyển sang dự án đó để đưa nó trở lại trước.",
-      "leftOut": "Mục mồ côi tập dượt vẫn ở thẻ “Mục mồ côi”. Nhấn “Đưa trở lại” ở đó để khôi phục nó."
+      "leftOut": "Mục mồ côi tập dượt vẫn ở tab “Mục mồ côi”. Nhấn “Đưa trở lại” ở đó để khôi phục nó."
     },
     "blocked": {
       "noEntries": "Chưa có mục nào để tập dượt, nên hướng dẫn chỉ giải thích.",
@@ -591,13 +591,13 @@
     "errors": {
       "backup": "Không tạo được bản sao lưu. Không có gì bị thay đổi.",
       "simulate": "Không tạo được mục mồ côi tập dượt. Không có gì bị thay đổi.",
-      "recover": "Chưa đưa mục trở lại được. Mục vẫn an toàn trong thẻ “Mục mồ côi”; hãy thử lại.",
-      "recoverRefused": "Hướng dẫn không thể đưa mục này trở lại mà không thay đổi các mục khác, nên không có gì bị thay đổi. Để chuyển bản dịch của nó, hãy chọn một mục cho nó trong thẻ “Mục mồ côi” rồi chấp nhận, hoặc khôi phục bản sao lưu nếu bạn đã tạo.",
+      "recover": "Chưa đưa mục trở lại được. Mục vẫn an toàn trong tab “Mục mồ côi”; hãy thử lại.",
+      "recoverRefused": "Hướng dẫn không thể đưa mục này trở lại mà không thay đổi các mục khác, nên không có gì bị thay đổi. Để chuyển bản dịch của nó, hãy chọn một mục cho nó trong tab “Mục mồ côi” rồi chấp nhận, hoặc khôi phục bản sao lưu nếu bạn đã tạo.",
       "load": "Không kiểm tra được mục mồ côi tập dượt. Nhấn “Đưa trở lại” để thử lại."
     },
     "banner": {
-      "text": "Đây là mục mồ côi tập dượt của phần hướng dẫn. Hãy đưa nó trở lại để nó quay về thẻ “Bản dịch” cùng bản dịch.",
-      "recovered": "Mục mồ côi tập dượt đã trở lại thẻ “Bản dịch”."
+      "text": "Đây là mục mồ côi tập dượt của phần hướng dẫn. Hãy đưa nó trở lại để nó quay về tab “Bản dịch” cùng bản dịch.",
+      "recovered": "Mục mồ côi tập dượt đã trở lại tab “Bản dịch”."
     }
   }
 }

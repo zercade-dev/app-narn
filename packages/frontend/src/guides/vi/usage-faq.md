@@ -17,7 +17,7 @@ Một mục, hoặc một cặp mục-và-ngôn-ngữ cụ thể, sẽ bị lo�
 * **Nó đã mồ côi** — nó biến mất khỏi lần nhập CSV gần nhất và đang chờ ở tab [Mục mồ côi](guide:usage-orphans).
 * **Nó được nhập với `Muốn dịch chứ? = FALSE`.**
 * **Đích chính là ngôn ngữ nguồn.** Một mục không bao giờ được dịch sang chính ngôn ngữ nguồn của nó, kể cả khi bạn chọn ngôn ngữ đó làm đích.
-* **Không có gì để dịch.** Văn bản rỗng, một con số như `3.14` hay `100%`, một mã màu như `#ff8800`, hoặc một chuỗi chỉ gồm thẻ và chỗ giữ chỗ như `<b>{count}</b>` đều được sao chép nguyên vẹn, không gọi tới nhà cung cấp nào.
+* **Không có gì để dịch.** Văn bản rỗng, một con số như `3.14` hay `100%`, một mã màu như `#ff8800`, hoặc một chuỗi chỉ gồm thẻ và phần giữ chỗ như `<b>{count}</b>` đều được sao chép nguyên vẹn, không gọi tới nhà cung cấp nào.
 
 Một mục được điền từ [Bộ nhớ dịch](guide:usage-translation-memory) cũng không bao giờ đến tay nhà cung cấp — bản dịch đã lưu được dùng lại. Nó vẫn được tính là đã dịch.
 

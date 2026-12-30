@@ -31,7 +31,7 @@ Buat satu kunci untuk setiap komputer, agar masing-masing bisa dihapus secara te
 Membaca selalu diizinkan. Selebihnya Anda tentukan saat membuat kunci:
 
 * **Menerjemahkan teks** — menulis dan memperbaiki terjemahan.
-* **Menyunting glosarium dan konteks** — menambahkan istilah dan mencatat hal yang perlu diketahui tentang sebuah teks.
+* **Mengedit glosarium dan konteks** — menambahkan istilah dan mencatat hal yang perlu diketahui tentang sebuah teks.
 * **Membuat proyek dan mengimpor teks** — juga mengubah pengaturan proyek.
 * **Menyetujui terjemahan** — untuk teks yang Anda tinjau di komputer Anda. Alat-alat NARN tidak pernah mengizinkan agen menyetujui teks yang ditulis oleh agen.
 
@@ -75,8 +75,8 @@ Untuk setiap teks, agen Anda menerima konteks yang Anda catat dan istilah yang c
 
 Orang lain hanya bisa membuka proyek di versi web. Jadi, proyek Anda harus ada di sana dulu:
 
-1. Di komputer Anda, buka tab **Cadangan** di proyek itu, klik **Buat cadangan**, lalu unduh berkasnya. NARN akan meminta kata sandi [brankas](guide:usage-vault) Anda. Jika belum punya, buat dulu kata sandinya.
-2. Di versi web, buka tab **Cadangan**, pilih berkas itu di bagian **Pemulihan dari cadangan**, lalu klik **Pulihkan**. Jika bagian itu tidak ada, beralihlah dulu ke **Lanjutan**. Di sana Anda bisa [membagikan proyeknya](guide:usage-share-project).
+1. Di komputer Anda, buka tab **Cadangan** di proyek itu, klik **Buat cadangan**, lalu unduh filenya. NARN akan meminta kata sandi [brankas](guide:usage-vault) Anda. Jika belum punya, buat dulu kata sandinya.
+2. Di versi web, buka tab **Cadangan**, pilih file itu di bagian **Pemulihan dari cadangan**, lalu klik **Pulihkan**. Jika bagian itu tidak ada, beralihlah dulu ke **Lanjutan**. Di sana Anda bisa [membagikan proyeknya](guide:usage-share-project).
 3. Di komputer Anda, klik **Ambil salinan** untuk proyek itu di halaman **Hubungkan Agen**.
 
 Setelah itu, bekerjalah di salinannya. Di samping namanya ada ikon awan kecil. Proyek lama Anda masih ada di komputer dengan nama yang sama. Hapus saja jika sudah tidak diperlukan.

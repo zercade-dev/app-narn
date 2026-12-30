@@ -4,7 +4,7 @@
 
 **NARN Freeway** è un pool condiviso di modelli IA su piano gratuito a cui l'app instrada il lavoro automaticamente — senza carta di credito. Le chiavi dei provider restano le tue; quello che aggiunge Freeway è la contabilità. Tiene traccia di quanta quota gratuita resta a ciascun provider, sceglie un modello per ogni lotto e passa a un altro quando uno è limitato in frequenza o esaurito per la giornata.
 
-Punta il routing su Freeway e non sceglierai mai più un modello: per il lavoro Freeway non esiste impostazione di modello né di sforzo di ragionamento, perché la scelta viene fatta lotto per lotto, lingua per lingua, tra ciò che il pool riesce a servire in quel momento.
+Punta il routing su Freeway e non sceglierai mai più un modello: per il lavoro Freeway non esiste impostazione di modello né di livello di ragionamento, perché la scelta viene fatta lotto per lotto, lingua per lingua, tra ciò che il pool riesce a servire in quel momento.
 
 ## Come attivarlo
 
@@ -81,4 +81,4 @@ La ritraduzione a pagamento si limita così alle voci che ne hanno bisogno.
 
 ## Dove altro funziona Freeway
 
-Freeway non serve solo a tradurre. È disponibile come modulo anche per la **revisione IA**, la **revisione della fonte** e la generazione di **glossari** e **categorie** — in ogni caso sceglie il miglior modello gratuito per il compito e nasconde le impostazioni di modello e sforzo di ragionamento, dato che non c'è nulla da scegliere. Vedi [Revisione IA](guide:usage-ai-review), [Glossario](guide:usage-glossary) e [Categoria](guide:usage-category).
+Freeway non serve solo a tradurre. È disponibile come modulo anche per la **revisione IA**, la **revisione della fonte** e la generazione di **glossari** e **categorie** — in ogni caso sceglie il miglior modello gratuito per il compito e nasconde le impostazioni di modello e livello di ragionamento, dato che non c'è nulla da scegliere. Vedi [Revisione IA](guide:usage-ai-review), [Glossario](guide:usage-glossary) e [Categoria](guide:usage-category).

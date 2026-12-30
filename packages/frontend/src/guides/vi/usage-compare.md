@@ -19,7 +19,7 @@ Tab **So sánh** là một không gian làm việc tập trung, xử lý từng 
 
 ## Dịch hàng loạt
 
-Bấm **Dịch…** để mở hộp thoại dịch theo lô cho khung nhìn hiện tại:
+Nhấn **Dịch…** để mở hộp thoại dịch theo lô cho khung nhìn hiện tại:
 
 * Dịch các mục **đã chọn** hoặc **toàn bộ** mục trong khung nhìn hiện tại.
 * **Chỉ điền vào các mục chưa dịch**, hoặc **dịch lại** các mục hiện có.

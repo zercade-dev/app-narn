@@ -163,8 +163,8 @@
     "credentialsEvicted": "Kredensial tersimpan Anda dibersihkan dari memori server."
   },
   "orphan": {
-    "detected": "Ditemukan {{count}} entri yang sudah tidak ada di berkas sumber.",
-    "detected_other": "Ditemukan {{count}} entri yang sudah tidak ada di berkas sumber.",
+    "detected": "Ditemukan {{count}} entri yang sudah tidak ada di file sumber.",
+    "detected_other": "Ditemukan {{count}} entri yang sudah tidak ada di file sumber.",
     "linked": "Sebuah entri yatim dihubungkan.",
     "deleted": "Sebuah entri yatim dihapus.",
     "accepted": "Sebuah entri yatim diterima.",

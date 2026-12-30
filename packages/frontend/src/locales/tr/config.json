@@ -61,7 +61,7 @@
   "exportTargetEditor": "Oyun düzenleyicisi",
   "exportTargetSpreadsheet": "Excel veya Sheets",
   "exportTargetSpreadsheetNote": "E-tabloda görüntülemek içindir. = + - veya @ ile başlayan hücrelerin önüne kesme işareti ekler, bu yüzden bu dosya düzenleyiciye geri gönderilmemelidir.",
-  "protectForSpreadsheetsClientWarning": "Bu istemci betiği dosyasını yeniden içe aktarmayın ve düzenleyiciye göndermeyin. Kesme işaretleri metinde kalır; yeniden içe aktarma satırları değiştirir ve eskilerini öksüz bırakır.",
+  "protectForSpreadsheetsClientWarning": "Bu istemci betiği dosyasını yeniden içe aktarmayın ve düzenleyiciye göndermeyin. Kesme işaretleri metinde kalır; yeniden içe aktarma satırları değiştirir ve eskilerini yetim bırakır.",
   "formulaGuardRemovedNotice": "Hücre başlarından kaldırılan e-tablo kesme işaretleri: {{cells}}",
   "formulaGuardKeptNotice": "= + - veya @ önünde kesme işareti olan hücreler: {{cells}}. Oldukları gibi korunur, bu yüzden kontrol edin: işareti önceki korumalı bir dışa aktarma eklemiş olabilir.",
   "exportLanguages": "Diller",
@@ -266,7 +266,7 @@
     "instanceOverrideSaveFailed": "“{{provider}}” için örnek güncellenemedi: {{message}}",
     "instanceOverridesLoadFailed": "Freeway örnek ayarları yüklenemedi: {{message}}",
     "alwaysContinue": "Her zaman daha düşük kaliteli modellerle devam et",
-    "alwaysContinueHelp": "Kapalı: İşlemler duraklar ve size sorar. Açık: İşlemler sormadan tamamlanır ve bu dizeler işaretli kalır.",
+    "alwaysContinueHelp": "Kapalı: Çalıştırmalar duraklar ve size sorar. Açık: Çalıştırmalar sormadan tamamlanır ve bu dizeler işaretli kalır.",
     "alwaysContinueSaveFailed": "Ayar kaydedilemedi: {{message}}",
     "priority": {
       "label": "Önceliklendir",

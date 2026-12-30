@@ -18,7 +18,7 @@ percayai, bukan hanya terhadap sumbernya saja.
 
 ## Mengerjakan terjemahan
 
-* Sunting sel target mana pun secara langsung; **Urungkan** ditawarkan
+* Edit sel target mana pun secara langsung; **Urungkan** ditawarkan
   setelah disimpan.
 <!-- with-ai -->
 * **Terjemahkan ulang** satu baris sesuai kebutuhan.

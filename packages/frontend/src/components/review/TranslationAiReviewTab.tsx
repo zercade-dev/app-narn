@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { LangCode } from '@/components/ui/lang-code-chip';
 import { RunProgressCard } from '@/components/common/RunProgressCard';
 import {
   Dialog,
@@ -410,9 +411,7 @@ function JudgeVerdictCard({
         >
           {v.verdict === 'pass' ? t('runs.judgeVerdictPass') : t('runs.judgeVerdictFail')}
         </Badge>
-        <span className="font-mono text-[10px] uppercase text-muted-foreground">
-          {v.targetLanguage}
-        </span>
+        <LangCode code={v.targetLanguage} className="font-mono text-[10px] text-muted-foreground" />
       </div>
 
       {/* Source and current translation side by side for comparison */}

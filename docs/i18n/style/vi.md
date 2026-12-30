@@ -280,6 +280,10 @@ does not have it. `ja`, `ko` and `zh-hans` are at 1,879 for the same reason.
   Vietnamese syllable occurs somewhere in a shipped namespace, so a citation can be wrong in
   every word and still pass. **Check a citation against the file, not against the guard.**
 
+- **One word per thing, and the game's where it has one.** To click is "nhấn", as in the game, never
+  "bấm" or "nhấp". The game is "trò chơi" ("máy chơi game", a console, is a word of its own). A tab
+  is "tab"; "thẻ" is a color tag or a card.
+
 ## Surface names shipped so far
 
 Repeat these verbatim; every later batch inherits them. `strings:tabs.*` is the authority for

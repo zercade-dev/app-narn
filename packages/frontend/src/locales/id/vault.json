@@ -57,7 +57,7 @@
   "delete": "Hapus",
   "discard": "Buang",
   "undoRemove": "Urungkan",
-  "passwordHelp": "Masukkan kata sandi brankas Anda untuk mengenkripsi ulang berkasnya.",
+  "passwordHelp": "Masukkan kata sandi brankas Anda untuk mengenkripsi ulang filenya.",
   "passwordRequired": "Kata sandi wajib diisi untuk menyimpan.",
   "cancel": "Batal",
   "save": "Simpan",

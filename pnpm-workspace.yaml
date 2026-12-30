@@ -21,15 +21,15 @@ catalog:
   globals: 17.15.1
   eslint-config-prettier: 10.2.0
   eslint-plugin-react-hooks: 7.1.1
-  '@typescript-eslint/eslint-plugin': 8.77.0
-  '@typescript-eslint/parser': 8.77.0
+  '@typescript-eslint/eslint-plugin': 8.79.0
+  '@typescript-eslint/parser': 8.79.0
 
   # Module dependencies
   '@github/copilot-sdk': 1.0.34
   deepl-node: 2.2.0
 
   # AI SDK dependencies
-  ai: 7.1.21
+  ai: 7.1.22
   '@ai-sdk/google': 4.0.149
   '@ai-sdk/deepseek': 3.0.105
   '@ai-sdk/openai': 4.0.145
@@ -62,7 +62,7 @@ catalog:
 
   # Frontend runtime
   '@base-ui/react': 1.10.0
-  '@tanstack/react-virtual': 3.15.4
+  '@tanstack/react-virtual': 3.15.5
   class-variance-authority: 0.7.1
   clsx: 2.1.1
   lucide-react: 1.96.0
