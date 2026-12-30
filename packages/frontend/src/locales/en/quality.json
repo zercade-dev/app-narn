@@ -62,7 +62,10 @@
     "printf-escape-mismatch": "Percent escape mismatch",
     "end-punctuation-mismatch": "End punctuation mismatch",
     "mask-mismatch": "Mask mismatch",
-    "large-rewrite": "Large rewrite"
+    "large-rewrite": "Large rewrite",
+    "agent-note": "Note from the agent",
+    "agent-report": "Reported by the agent",
+    "wrong-language": "Wrong language"
   },
   "checkDetails": {
     "times": " ({{times}} times)",
@@ -97,7 +100,10 @@
     "maskUnknown": "unknown {{token}}",
     "maskDuplicate": "duplicate {{token}}",
     "maskPairMoved": "tag pair {{token}} encloses different placeholders than in the source",
-    "maskPairEmptied": "tag pair {{token}} lost its text content"
+    "maskPairEmptied": "tag pair {{token}} lost its text content",
+    "maskExtra": "not in the source: {{token}}",
+    "nameMissing": "the name \"{{name}}\" is missing in the translation",
+    "wrongScript": "not written in the script of {{language}}"
   },
   "byLanguage": {
     "title": "Pass rate by language",

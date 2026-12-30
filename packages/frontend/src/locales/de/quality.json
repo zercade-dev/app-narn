@@ -62,7 +62,10 @@
     "printf-escape-mismatch": "Prozent-Escape-Abweichung",
     "end-punctuation-mismatch": "Schlusszeichen-Abweichung",
     "mask-mismatch": "Masken-Abweichung",
-    "large-rewrite": "Stark umgeschrieben"
+    "large-rewrite": "Stark umgeschrieben",
+    "agent-note": "Anmerkung des Agenten",
+    "agent-report": "Vom Agenten gemeldet",
+    "wrong-language": "Falsche Sprache"
   },
   "checkDetails": {
     "times": " (×{{times}})",
@@ -97,7 +100,10 @@
     "maskUnknown": "{{token}} ist unbekannt",
     "maskDuplicate": "{{token}} ist doppelt",
     "maskPairMoved": "das Tag-Paar {{token}} umschließt andere Platzhalter als im Quelltext",
-    "maskPairEmptied": "das Tag-Paar {{token}} hat seinen Text verloren"
+    "maskPairEmptied": "das Tag-Paar {{token}} hat seinen Text verloren",
+    "maskExtra": "nicht im Quelltext: {{token}}",
+    "nameMissing": "der Name „{{name}}“ fehlt in der Übersetzung",
+    "wrongScript": "die Schrift der Übersetzung passt nicht zu {{language}}"
   },
   "byLanguage": {
     "title": "Bestehensquote nach Sprache",

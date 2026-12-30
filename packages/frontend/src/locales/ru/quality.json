@@ -62,7 +62,10 @@
     "printf-escape-mismatch": "Несовпадение экранирования процента",
     "end-punctuation-mismatch": "Несовпадение конечной пунктуации",
     "mask-mismatch": "Несовпадение масок",
-    "large-rewrite": "Сильно переписан"
+    "large-rewrite": "Сильно переписан",
+    "agent-note": "Примечание агента",
+    "agent-report": "Проблема, найденная агентом",
+    "wrong-language": "Неверный язык"
   },
   "checkDetails": {
     "times": " (×{{times}})",
@@ -97,7 +100,10 @@
     "maskUnknown": "неизвестно: {{token}}",
     "maskDuplicate": "повторяется {{token}}",
     "maskPairMoved": "пара тегов {{token}} охватывает не те подстановки, что в исходном тексте",
-    "maskPairEmptied": "пара тегов {{token}} потеряла свой текст"
+    "maskPairEmptied": "пара тегов {{token}} потеряла свой текст",
+    "maskExtra": "нет в исходном тексте: {{token}}",
+    "nameMissing": "имени «{{name}}» нет в переводе",
+    "wrongScript": "письменность перевода не подходит для языка «{{language}}»"
   },
   "byLanguage": {
     "title": "Доля прохождения по языкам",

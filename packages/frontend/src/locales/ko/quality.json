@@ -62,7 +62,10 @@
     "printf-escape-mismatch": "퍼센트 이스케이프 불일치",
     "end-punctuation-mismatch": "끝 문장 부호 불일치",
     "mask-mismatch": "마스크 불일치",
-    "large-rewrite": "대폭 수정"
+    "large-rewrite": "대폭 수정",
+    "agent-note": "에이전트 메모",
+    "agent-report": "에이전트가 보고한 문제",
+    "wrong-language": "잘못된 언어"
   },
   "checkDetails": {
     "times": " (×{{times}})",
@@ -97,7 +100,10 @@
     "maskUnknown": "알 수 없는 {{token}}",
     "maskDuplicate": "{{token}} 중복",
     "maskPairMoved": "태그 쌍 {{token}} 안의 자리 표시자가 원문과 달라요",
-    "maskPairEmptied": "태그 쌍 {{token}} 안의 텍스트가 사라졌어요"
+    "maskPairEmptied": "태그 쌍 {{token}} 안의 텍스트가 사라졌어요",
+    "maskExtra": "원문에 없음: {{token}}",
+    "nameMissing": "이름 “{{name}}”이(가) 번역에 없어요",
+    "wrongScript": "번역이 {{language}} 문자로 쓰이지 않았어요"
   },
   "byLanguage": {
     "title": "언어별 통과율",

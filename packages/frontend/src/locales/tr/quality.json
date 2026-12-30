@@ -62,7 +62,10 @@
     "printf-escape-mismatch": "Yüzde kaçışı uyuşmazlığı",
     "end-punctuation-mismatch": "Bitiş noktalaması uyuşmazlığı",
     "mask-mismatch": "Maske uyuşmazlığı",
-    "large-rewrite": "Kapsamlı yeniden yazım"
+    "large-rewrite": "Kapsamlı yeniden yazım",
+    "agent-note": "Aracının notu",
+    "agent-report": "Aracının bildirdiği sorun",
+    "wrong-language": "Yanlış dil"
   },
   "checkDetails": {
     "times": " (×{{times}})",
@@ -97,7 +100,10 @@
     "maskUnknown": "{{token}} bilinmiyor",
     "maskDuplicate": "{{token}} yinelenmiş",
     "maskPairMoved": "{{token}} etiket çifti kaynaktakinden farklı yer tutucular içeriyor",
-    "maskPairEmptied": "{{token}} etiket çiftinin metni kaybolmuş"
+    "maskPairEmptied": "{{token}} etiket çiftinin metni kaybolmuş",
+    "maskExtra": "kaynakta yok: {{token}}",
+    "nameMissing": "“{{name}}” adı çeviride eksik",
+    "wrongScript": "çeviri {{language}} alfabesiyle yazılmamış"
   },
   "byLanguage": {
     "title": "Dile göre geçme oranı",
