@@ -123,8 +123,8 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   };
 
   const disabled = busy || translationsInProgress;
-  // Never one that is saved: its editor would replace it.
-  const missingFreeKey = FREE_KEYS.find((key) => !keySaved(key));
+  // Never one that is saved, or could be: its editor would replace it.
+  const missingFreeKey = vaultLocked ? undefined : FREE_KEYS.find((key) => !keySaved(key));
   const scope = role === 'collaborator' ? t('providerCard.scopeCollab') : t('providerCard.scope');
 
   let body: React.ReactNode;
@@ -195,16 +195,14 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
                   onFocusLost={() => titleRef.current?.focus()}
                 />
               )}
-              {missingFreeKey && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  data-testid="provider-card-add-free-key"
-                  onClick={() => openKey(missingFreeKey, cloud, { guided: guideActive })}
-                >
-                  {t('providerCard.addFreeKey')}
-                </Button>
-              )}
+              <Button
+                variant="outline"
+                size="sm"
+                data-testid="provider-card-add-free-key"
+                onClick={() => openKey(missingFreeKey, cloud, { guided: guideActive })}
+              >
+                {t('providerCard.addFreeKey')}
+              </Button>
             </div>
           )}
         </div>
