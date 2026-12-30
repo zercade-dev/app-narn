@@ -12,6 +12,7 @@ import { glossaryAdherenceCheck } from '../modules/M10/content-checks.js';
 import { needsTranslation } from '../modules/trivial-matchers.js';
 import { recordAgentWork, type AgentSavedPair } from '../services/agent-runs.js';
 import { getStringStore } from '../storage/registry.js';
+import { settleWithNewTexts } from '../sync/local/conflicts.js';
 import { takeTurns } from '../utils/take-turns.js';
 import type { AgentContext } from './agent.js';
 import {
@@ -305,6 +306,14 @@ export async function saveAgentTexts(input: {
   if (ready.length === 0) return outcome;
 
   const stored = await storeTexts(project, agent, ready);
+  const written = [...stored.keys()].map(({ entry, language, text }) => ({
+    entryId: entry.id,
+    language,
+    text,
+  }));
+  await settleWithNewTexts(project.id, written, ({ entryId, language }, setAside) =>
+    known.has(entryId, language, knownText(setAside)),
+  );
   for (const one of ready) {
     const { language } = one;
     const ref = { entryId: one.entry.id, language };

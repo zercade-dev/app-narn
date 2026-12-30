@@ -8,6 +8,7 @@ import { runEndpointTypeMigration } from './modules/M27b-endpoint-type-migration
 import { getGlobalConfigStore, getMigrationPool, runMigrations } from './storage/index.js';
 import { NoTenantContextError, runWithTenant } from './storage/pg/tenant-context.js';
 import { hasLegacyTrustCfClientIp } from './config/env.js';
+import { startSync } from './sync/local/engine.js';
 
 /** The single tenant this local app runs as (mirrors the test harness default). */
 const LOCAL_TENANT = 'local';
@@ -122,4 +123,9 @@ export async function startupSequence(): Promise<void> {
   }
   await runMigrations(getMigrationPool()); // superuser DDL connection; falls back to DATABASE_URL if MIGRATION_DATABASE_URL unset
   await loadModulesAndInstances();
+  if (!isCloudMode()) {
+    await runWithTenant({ userId: LOCAL_TENANT }, startSync).catch(
+      rethrowMissingTenant('Copies of web projects are not synced'),
+    );
+  }
 }

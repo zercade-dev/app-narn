@@ -131,6 +131,16 @@ const keyOf = (agentId: string, projectId: string) => `${agentId}:${projectId}`;
 const digestOf = (...value: string[]) =>
   createHash('sha256').update(value.join('\0')).digest().toString('base64url', 0, 12);
 
+export function digestsOf(agentId: string, projectId: string): Digests {
+  const digests: Digests = { own: [], read: [], news: [] };
+  const memory = memories.get(keyOf(agentId, projectId));
+  for (const [digest, since] of memory?.values ?? []) {
+    if (since === 0) digests.own.push(digest);
+    else (memory!.news.has(digest) ? digests.news : digests.read).push(digest);
+  }
+  return digests;
+}
+
 /** Takes over what an agent knows from the other version. What it was told here stays no news. */
 export function learn(
   agentId: string,

@@ -31,10 +31,12 @@ import { freewayRouter } from './routes/freeway.js';
 import { lqaRouter } from './routes/lqa.js';
 import { tmRouter } from './routes/tm.js';
 import { notificationsRouter } from './routes/notifications.js';
+import { webConnectionRouter } from './routes/web-connection.js';
 import { mountMcp } from './mcp/endpoint.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { identityMiddleware } from './middleware/session.js';
 import { requireUnlockedVault } from './middleware/require-vault.js';
+import { copyGuard } from './middleware/copy-guard.js';
 import { csrfGuard } from './middleware/csrf-guard.js';
 import { rateLimiter } from './middleware/rate-limiter.js';
 import { hostGuard } from './middleware/host-guard.js';
@@ -130,6 +132,10 @@ app.use('/api/vault', vaultRouter);
 app.use('/api', healthRouter);
 
 // Routes
+if (!isCloudMode()) {
+  app.use('/api/web-connection', webConnectionRouter);
+  app.use('/api/projects/:projectId', copyGuard);
+}
 app.use('/api', backupRouter);
 app.use('/api/projects', projectsRouter);
 // Ungated: the router does its own per-route assertProjectAccess call

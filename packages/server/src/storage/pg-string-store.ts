@@ -63,7 +63,7 @@ const CLIENT_ID_START = CLIENT_ENTRY_ID_PREFIX.length + ID_START;
  *
  * Transcribed verbatim from M3 (M3:21-35) — only the persistence layer changed.
  */
-function withTranslationHistory(
+export function withTranslationHistory(
   prev: TranslationRecord | undefined,
   next: TranslationRecord,
 ): TranslationRecord {
@@ -127,7 +127,7 @@ function stripPreviousVersions(record: TranslationRecord): TranslationRecord {
  *  D. `approvedIn` says that an agent approved the record, so it goes as soon as
  *     anybody else approves or writes the text, or it isn't approved any more.
  */
-function normalizeReviewFlags(
+export function normalizeReviewFlags(
   patch: Partial<TranslationRecord> | undefined,
   merged: TranslationRecord,
 ): TranslationRecord {
@@ -331,10 +331,16 @@ export class PgStringStore implements StringStore {
   // clobber the other's update — the same guarantee M3's lock gave the file store.
   // DEPLOY INVARIANT: in-process only — correct at exactly ONE server replica.
   // See the KeyedAsyncLock doc (utils/keyed-lock.ts) before scaling out.
-  private readonly writeLock = new KeyedAsyncLock();
+  private readonly writeLock = new KeyedAsyncLock((projectId) => this.onWritten?.(projectId));
+
+  onWritten: ((projectId: string) => void) | undefined;
 
   constructor(db: Queryable) {
     this.db = db;
+  }
+
+  writeTogether<T>(projectId: string, work: (tx: Queryable) => Promise<T>): Promise<T> {
+    return this.writeLock.withLock(projectId, () => withTransaction(this.db, work));
   }
 
   async load(projectId: string): Promise<StringEntry[]> {
@@ -522,6 +528,7 @@ export class PgStringStore implements StringStore {
     opts?: {
       recordManualEdits?: boolean | readonly string[];
       seedHistory?: Record<string, TranslationVersion[]>;
+      seen?: Readonly<Record<string, readonly string[]>>;
     },
   ): Promise<StringEntry> {
     return this.writeLock.withLock(projectId, () =>
@@ -532,6 +539,10 @@ export class PgStringStore implements StringStore {
         }
 
         const updated = mergeEntry(current, partial, opts?.seedHistory);
+        if (opts?.seen) {
+          // For the trigger that notes the changes in a copy.
+          await tx.query(`select set_config('app.seen', $1, true)`, [JSON.stringify(opts.seen)]);
+        }
         await this.updateOne(projectId, id, updated, tx);
         const audit = opts?.recordManualEdits;
         if (audit) {
