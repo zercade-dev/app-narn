@@ -91,6 +91,7 @@
     "addContext": "+ Çevirmen bağlamı",
     "editContext": "Çevirmen bağlamını düzenle",
     "contextPlaceholder": "Çevirmen bağlamı ekleyin (kaydetmek için Enter, yeni satır için Shift+Enter, iptal için Esc)…",
+    "contextLabel": "Çevirmen bağlamı:",
     "addTone": "+ Ton",
     "editTone": "Tonu düzenle",
     "tonePlaceholder": "Ton ekleyin (kaydetmek için Enter, yeni satır için Shift+Enter, iptal için Esc)…",
@@ -206,7 +207,8 @@
     "ignoreAction": "Girdiyi yok say",
     "unignoreAction": "Girdiyi yeniden dahil et",
     "new": "Yeni",
-    "newTooltip": "En son CSV içe aktarmasıyla eklendi — “Yeni işaretlerini temizle” ile kaldırın"
+    "newTooltip": "En son CSV içe aktarmasıyla eklendi — “Yeni işaretlerini temizle” ile kaldırın",
+    "newTooltipShort": "En son CSV içe aktarmasıyla eklendi"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} satır seçildi",
@@ -258,6 +260,7 @@
     "presortFailed": "Girdiler sıralanamadı"
   },
   "contextMenu": {
+    "categories": "Kategoriler",
     "editCategories": "Kategorileri düzenle",
     "editCategoriesDescription": "Bu girdi için kategori ekleyin veya kaldırın.",
     "noCategories": "Henüz kategori yok.",
@@ -273,7 +276,8 @@
     "saving": "Kaydediliyor…",
     "clearNeedsReview": "“inceleme gerekli” işaretini temizle",
     "clearReviewed": "“incelendi” durumunu temizle",
-    "updateFailed": "Bu girdi güncellenemedi"
+    "updateFailed": "Bu girdi güncellenemedi",
+    "changedMeanwhile": "Çeviri bu sırada değişti ve olduğu gibi bırakıldı."
   },
   "editor": {
     "sourceReadOnly": "Kaynak metin (salt okunur)",
@@ -288,7 +292,9 @@
     "delete": "Girdiyi sil",
     "deleteConfirm": "Bu girdi silinsin mi? Bu işlem kaynak metni ve tüm çevirileri kalıcı olarak kaldırır.",
     "deleteConfirmYes": "Evet, sil",
-    "cancel": "İptal"
+    "cancel": "İptal",
+    "gone": "Bu girdi artık projede yok",
+    "goneText": "{{language}} için yazdığınız metin kaydedilemedi:"
   },
   "warnings": {
     "ignore": "Yok say",
@@ -332,6 +338,8 @@
     "topicFaq": "Sorular ve Yanıtlar",
     "topicFreeway": "NARN Freeway",
     "topicVault": "Kimlik bilgisi kasası",
+    "topicShareProject": "Proje paylaşma",
+    "topicConnectAgent": "Yapay zekâ aracısı bağlama",
     "topicDocker": "Docker",
     "topicRouting": "Yönlendirme sekmesi",
     "topicMultiLanguage": "Çeviriler sekmesi",
@@ -349,6 +357,7 @@
   "mobile": {
     "desktopOnlyTitle": "Bu görünüm masaüstü için tasarlandı",
     "desktopOnlyBody": "Bu görünümü kullanmak için NARN'ı daha büyük bir ekranda açın. Telefonda çalıştırma ilerlemesini izleyebilir ve girdilerinize salt okunur göz atabilirsiniz.",
+    "desktopOnlyByHand": "Bu görünümü kullanmak için NARN'ı daha büyük bir ekranda açın. Telefonda metinleri yalnızca okuyabilirsiniz.",
     "searchPlaceholder": "Metin arayın…",
     "untranslatedOnly": "Yalnızca çevrilmemiş",
     "untranslated": "Henüz çevrilmedi"
@@ -514,8 +523,18 @@
     "retryFailed_other": "{{count}} başarısız girdiyi yeniden dene",
     "retryStarted": "Başarısız girdiler yeniden deneniyor",
     "revert": "Geri döndür",
+    "revertTitle": "Bu çalıştırma geri döndürülsün mü?",
+    "revertBody": "Bu çalıştırmanın tüm metinleri, biri onları sonradan değiştirmiş veya onaylamış olsa bile çalıştırmadan önceki hâline döner. Yalnızca bir yapay zekâ aracısının sonradan kaydettikleri olduğu gibi kalır.",
+    "revertAgentBody": "Aracının bu çalıştırmada kaydettiği tüm metinler çalıştırmadan önceki hâline döner, verdiği onaylar da geri alınır. Birinin sonradan değiştirdiği veya onayladığı metinler olduğu gibi kalır.",
+    "revertAgentOthers": "Aracının diğer değişiklikleri kalır.",
+    "revertConfirm": "Geri döndür",
+    "reverting": "Geri döndürülüyor…",
     "revertSuccess_one": "{{count}} çeviri geri döndürüldü",
     "revertSuccess_other": "{{count}} çeviri geri döndürüldü",
+    "revertPartly_one": "{{total}} metinden {{reverted}} tanesi geri döndürüldü, diğeri sonradan değiştirilmiş veya onaylanmış",
+    "revertPartly_other": "{{total}} metinden {{reverted}} tanesi geri döndürüldü, diğerleri sonradan değiştirilmiş veya onaylanmış",
+    "revertNothing": "Hiçbir metin geri döndürülmedi. Bu çalıştırmanın tüm metinleri sonradan değiştirilmiş veya onaylanmış.",
+    "revertGone": "Hiçbir metin geri döndürülmedi. Bu çalıştırmadan önceki metinler artık NARN'da yok.",
     "revertedBadge": "Geri döndürüldü",
     "detailsShow": "Ayrıntıları göster",
     "sourceReviewDetailsShow": "Kaynak incelemesini göster",
@@ -529,6 +548,7 @@
     "typeRelinkRetranslate": "Yeniden bağlamada yapay zekâ ile yeniden çeviri",
     "typeOrphanAiDraft": "Yetimler için yapay zekâ taslakları",
     "typeStageDetailsTranslation": "Aşama ayrıntıları çevirisi",
+    "typeAgentTranslation": "Yapay zekâ aracısı",
     "typeChatTextStyler": "Asistan sohbeti (Metin biçimlendirici)",
     "typeChatStageDetails": "Asistan sohbeti (Aşama ayrıntıları)",
     "typeChatGeneric": "Asistan sohbeti",
@@ -537,6 +557,18 @@
     "perMillionNote": "Maliyetler, her modelin 1 milyon token başına fiyatından tahmin edilir.",
     "detailsTitle": "Çalıştırma ayrıntısı",
     "detailsDescription": "Bu çalıştırmanın neyi çevirdiği, yapılan yeniden denemeler ve karakter kullanımı (yeniden denemeler dahil).",
+    "agentDetailsDescription": "Bir yapay zekâ aracısının bu çalıştırmada yaptıkları.",
+    "agentApproved": "Onaylanan metin: {{amount}}",
+    "agentStrings": "İçe aktarılan girdi: {{amount}}",
+    "agentNotes": "Not ve kategori: {{amount}}",
+    "agentTerms": "Sözlükçe terimi: {{amount}}",
+    "agentStageDetails": "Aşama ayrıntısı: {{amount}}",
+    "agentSettings": "Proje ayarı: {{amount}}",
+    "agentWarnings": "Yok sayılan uyarı: {{amount}}",
+    "agentApprovedHeading": "Onaylanan metinler",
+    "agentChangedHeading": "Diğer değişiklikler",
+    "agentChangedHint": "“Geri döndür” bunlara dokunmaz.",
+    "restoreBackup": "Bunları geri almak için çalıştırmadan önceki bir yedeği geri yükleyin.",
     "detailsLoading": "Çalıştırma ayrıntısı yükleniyor…",
     "detailsEmpty": "Bu çalıştırma için ayrıntı kaydedilmemiş.",
     "detailsNoEntries": "Bu çalıştırmada hiçbir girdi çevrilmedi.",
@@ -610,6 +642,7 @@
   },
   "origin": {
     "manual": "elle",
-    "imported": "elle (CSV)"
+    "imported": "elle (CSV)",
+    "agent": "aracı"
   }
 }

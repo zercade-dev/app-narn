@@ -124,7 +124,7 @@ export class ReadOnlyGlossaryError extends Error {
  */
 export class ForbiddenError extends Error {
   readonly statusCode = 403;
-  constructor(capability: string) {
+  constructor(readonly capability: string) {
     super(`forbidden: ${capability}`);
     this.name = 'ForbiddenError';
   }
@@ -145,6 +145,14 @@ export class BackupIntegrityError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'BackupIntegrityError';
+  }
+}
+
+/** A project has so many texts that a backup of it could not be restored. */
+export class BackupTooBigError extends BackupIntegrityError {
+  constructor(projectId: string) {
+    super(`Project ${projectId} exceeds the 100 MB limit of a backup`);
+    this.name = 'BackupTooBigError';
   }
 }
 

@@ -15,6 +15,9 @@ kembali saat dipulihkan.
 4. Arsip baru muncul di **Cadangan tersimpan**, tempat Anda bisa
    **Unduh**.
 
+Satu cadangan bisa memuat hingga 100 MB. Jika proyek Anda lebih besar dari itu,
+NARN tidak menyertakan rincian putaran terlama di **Aktivitas**.
+
 ## Cadangan otomatis
 
 Aplikasi ini juga mengambil snapshot pengaman untuk Anda, terdaftar
@@ -23,8 +26,9 @@ bersama cadangan manual:
 * **Sebelum impor CSV** — titik pemulihan tepat sebelum impornya.
 * **Sebelum penerjemahan ulang** — titik pemulihan tepat sebelum entri
   ditimpa.
+* **Sebelum perubahan oleh agen** — titik pemulihan dari sebelum [agen Anda](guide:usage-connect-agent) mengimpor teks atau mengubah glosarium, konteks, atau pengaturan.
 
-Konfigurasi Global mengatur **Maksimum cadangan per proyek** (bawaan 10);
+Konfigurasi Global mengatur **Maksimum cadangan per proyek** (bawaan 20);
 cadangan yang lebih lama dari itu dipangkas.
 
 ## Memulihkan
@@ -36,6 +40,8 @@ cadangan yang lebih lama dari itu dipangkas.
 3. Konfirmasi. Memulihkan menimpa konfigurasi, entri, dan glosarium proyek
    saat ini — tindakan ini tidak dapat diurungkan, jadi buat cadangan baru
    dulu jika ragu.
+
+Ini juga bisa dilakukan saat tidak ada proyek yang terbuka. Jika proyeknya belum ada, NARN akan membuatnya. Dengan cara ini, Anda bisa memindahkan proyek ke NARN lain.
 
 ## Menghapus
 

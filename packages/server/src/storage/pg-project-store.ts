@@ -5,7 +5,7 @@ import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { slugify } from '../utils/slugify.js';
 import type { Queryable } from './pg/pool.js';
 import { withTransaction } from './pg/pool.js';
-import type { ProjectStore } from './types.js';
+import type { ProjectChange, ProjectStore } from './types.js';
 import {
   normalizeLoadedProject,
   normalizeProjectRouting,
@@ -17,7 +17,7 @@ import {
  * Project ids are global across tenants, so the timestamp alone isn't enough:
  * two same-named projects created in one millisecond would collide.
  */
-function generateProjectId(name: string): string {
+export function generateProjectId(name: string): string {
   return `${slugify(name)}-${Date.now()}-${randomBytes(4).toString('hex')}`;
 }
 
@@ -101,10 +101,12 @@ export class PgProjectStore implements ProjectStore {
 
   async updateProject(
     id: string,
-    partial: Partial<Omit<Project, 'id' | 'createdAt'>>,
+    change: ProjectChange | ((current: Project) => ProjectChange | undefined),
   ): Promise<Project> {
     return this.writeLock.withLock(id, async () => {
       const existing = await this.loadProject(id);
+      const partial = typeof change === 'function' ? change(existing) : change;
+      if (!partial) return existing;
       const updated: Project = {
         ...existing,
         ...partial,
@@ -158,6 +160,8 @@ export class PgProjectStore implements ProjectStore {
         await tx.query('delete from glossaries where project_id = $1', [id]);
         await tx.query('delete from glossary_overrides where project_id = $1', [id]);
         await tx.query('delete from strings where project_id = $1', [id]);
+        await tx.query('delete from web_copies where project_id = $1', [id]);
+        await tx.query('delete from web_copy_texts where project_id = $1', [id]);
         await tx.query('delete from review_order where project_id = $1', [id]);
         // Runs are execution log, not project config. Cascade-delete the run
         // sidecars first (FK-less, so order is by hand) then the runs themselves.

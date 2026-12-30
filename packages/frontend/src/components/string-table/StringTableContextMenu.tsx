@@ -59,6 +59,9 @@ export function StringTableContextMenu({
   // read view and loses only the controls that write.
   const access = useProjectStore((s) => accessFor(s, projectId));
   const isCollaborator = access.role === 'collaborator';
+  const categoriesTitle = t(
+    isCollaborator ? 'contextMenu.categories' : 'contextMenu.editCategories',
+  );
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [glossariesOpen, setGlossariesOpen] = useState(false);
   const [newCategory, setNewCategory] = useState('');
@@ -67,11 +70,9 @@ export function StringTableContextMenu({
   const [savingGlossaries, setSavingGlossaries] = useState(false);
 
   const updateEntry = useStringStore((s) => s.updateEntry);
-  const setEntries = useStringStore.setState;
-
-  const replaceEntryInStore = (next: StringEntry) => {
-    setEntries((s) => ({ entries: s.entries.map((e) => (e.id === next.id ? next : e)) }));
-  };
+  const changeCategory = useStringStore((s) => s.changeCategory);
+  const bulkUpdate = useStringStore((s) => s.bulkUpdate);
+  const refreshChangedEntries = useStringStore((s) => s.refreshChangedEntries);
 
   // Shared error-toast tail for the entry mutations below. `t` is passed
   // through so a recognised status names itself — notably the 403 a grant
@@ -96,23 +97,16 @@ export function StringTableContextMenu({
     if (!value) return;
     if ((entry.categories ?? []).includes(value)) return;
     try {
-      const updated = await apiRequest<StringEntry>(
-        `/projects/${projectId}/strings/${entry.id}/categories`,
-        { method: 'POST', body: JSON.stringify({ category: value }) },
-      );
-      replaceEntryInStore(updated);
+      await changeCategory(projectId, entry.id, value, 'add');
     } catch (err) {
+      setNewCategory((typed) => typed || value);
       reportError(err);
     }
   };
 
   const handleRemoveCategory = async (category: string) => {
     try {
-      const updated = await apiRequest<StringEntry>(
-        `/projects/${projectId}/strings/${entry.id}/categories/${encodeURIComponent(category)}`,
-        { method: 'DELETE' },
-      );
-      replaceEntryInStore(updated);
+      await changeCategory(projectId, entry.id, category, 'remove');
     } catch (err) {
       reportError(err);
     }
@@ -130,27 +124,21 @@ export function StringTableContextMenu({
     }
   };
 
-  const handleClearNeedsReview = async () => {
+  /** Only for the text on the screen: one that has replaced it was not looked at. */
+  const changeMark = async (mark: Pick<Partial<TranslationRecord>, 'needsReview' | 'status'>) => {
     if (!reviewStatus?.record) return;
+    const { targetLanguage, record } = reviewStatus;
     try {
-      await updateEntry(projectId, entry.id, {
-        translations: {
-          [reviewStatus.targetLanguage]: { ...reviewStatus.record, needsReview: false },
-        },
-      });
-    } catch (err) {
-      reportError(err);
-    }
-  };
-
-  const handleClearReviewed = async () => {
-    if (!reviewStatus?.record) return;
-    try {
-      await updateEntry(projectId, entry.id, {
-        translations: {
-          [reviewStatus.targetLanguage]: { ...reviewStatus.record, status: 'translated' },
-        },
-      });
+      const changed = await bulkUpdate(
+        projectId,
+        [entry.id],
+        { translations: { [targetLanguage]: mark } },
+        { timestamps: { [entry.id]: record.timestamp } },
+      );
+      if (changed > 0) return;
+      toast.warning(t('contextMenu.changedMeanwhile'));
+      // It would come by itself, too, only later.
+      await refreshChangedEntries(projectId).catch(() => {});
     } catch (err) {
       reportError(err);
     }
@@ -163,7 +151,7 @@ export function StringTableContextMenu({
         <ContextMenuContent>
           <ContextMenuItem onClick={() => setCategoriesOpen(true)}>
             <Tag className="mr-2 h-3.5 w-3.5" />
-            {t('contextMenu.editCategories')}
+            {categoriesTitle}
           </ContextMenuItem>
           <ContextMenuSeparator />
           <ContextMenuItem onClick={() => void handleOpenGlossaries()}>
@@ -175,7 +163,7 @@ export function StringTableContextMenu({
               <ContextMenuSeparator />
               <ContextMenuItem
                 disabled={reviewStatus.record?.needsReview !== true}
-                onClick={() => void handleClearNeedsReview()}
+                onClick={() => void changeMark({ needsReview: false })}
                 data-testid="context-clear-needs-review"
               >
                 <EyeOff className="mr-2 h-3.5 w-3.5" />
@@ -183,7 +171,7 @@ export function StringTableContextMenu({
               </ContextMenuItem>
               <ContextMenuItem
                 disabled={reviewStatus.record?.status !== 'reviewed'}
-                onClick={() => void handleClearReviewed()}
+                onClick={() => void changeMark({ status: 'translated' })}
                 data-testid="context-clear-reviewed"
               >
                 <RotateCcw className="mr-2 h-3.5 w-3.5" />
@@ -198,8 +186,10 @@ export function StringTableContextMenu({
       <Sheet open={categoriesOpen} onOpenChange={setCategoriesOpen}>
         <SheetContent side="right">
           <SheetHeader>
-            <SheetTitle>{t('contextMenu.editCategories')}</SheetTitle>
-            <SheetDescription>{t('contextMenu.editCategoriesDescription')}</SheetDescription>
+            <SheetTitle>{categoriesTitle}</SheetTitle>
+            {!isCollaborator && (
+              <SheetDescription>{t('contextMenu.editCategoriesDescription')}</SheetDescription>
+            )}
           </SheetHeader>
           <div className="flex flex-col gap-3 p-4">
             <div className="flex flex-wrap gap-1.5">
@@ -266,7 +256,9 @@ export function StringTableContextMenu({
         <SheetContent side="right">
           <SheetHeader>
             <SheetTitle>{t('contextMenu.enabledGlossaries')}</SheetTitle>
-            <SheetDescription>{t('contextMenu.enabledGlossariesDescription')}</SheetDescription>
+            {!isCollaborator && (
+              <SheetDescription>{t('contextMenu.enabledGlossariesDescription')}</SheetDescription>
+            )}
           </SheetHeader>
           <div className="flex flex-col gap-2 p-4">
             {glossaries.length === 0 ? (

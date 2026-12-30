@@ -1,6 +1,7 @@
 {
   "title": "Text-Styler",
   "description": "Text mit Farb-, Fett-, Kursiv- und Größen-Tags gestalten — Text auswählen und auf eine Farbe oder ein Format klicken oder den KI-Assistenten bitten, ihn für dich zu gestalten.",
+  "descriptionByHand": "Text mit Farb-, Fett-, Kursiv- und Größen-Tags gestalten — Text auswählen und dann auf eine Farbe oder ein Format klicken.",
   "modeRaw": "Rohtext",
   "modeRich": "Rich-Text",
   "formatBold": "Fett",

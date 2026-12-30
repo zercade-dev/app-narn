@@ -9,7 +9,7 @@ import {
   type StringEntry,
 } from '@zercade-dev/narn-shared';
 import { Button } from '@/components/ui/button';
-import { canWriteLanguage } from '@/lib/collab-locks';
+import { beyondTranslations, canWriteLanguage } from '@/lib/collab-locks';
 import { isBlockingIssue, issueName, matchAnswers, splitIssues } from '@/lib/lqa';
 import { issueDetail } from '@/lib/lqa-detail';
 import { toast } from '@/lib/toast';
@@ -140,7 +140,8 @@ export function LqaIssueRows({
   const { open, ignored } = splitIssues(entry, language);
   if (open.length === 0 && ignored.length === 0) return null;
 
-  const canEdit = !readOnly && projectId !== null && canWriteLanguage(access, language);
+  const canEdit =
+    !readOnly && projectId !== null && canWriteLanguage(beyondTranslations(access), language);
   const ignorable = canEdit ? open.filter(canBeIgnored) : [];
   const stored = entry.lqaResults[language].issues;
   const answerTo = matchAnswers([...open, ...ignored], answers ?? []);

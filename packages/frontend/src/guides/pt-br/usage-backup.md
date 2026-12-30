@@ -15,6 +15,9 @@ ser gravada na restauração.
 4. O novo arquivo aparece em **Backups salvos**, onde você pode **Baixar** o
    arquivo.
 
+Um backup pode ter até 100 MB. Se o seu projeto for maior, o NARN deixa de fora
+os detalhes das execuções mais antigas em **Atividade**.
+
 ## Backups automáticos
 
 O app também tira instantâneos (snapshots) de segurança para você,
@@ -24,8 +27,9 @@ listados junto com os backups manuais:
   da importação.
 - **Antes de uma retradução** — um ponto de restauração de logo antes de as
   entradas serem sobrescritas.
+- **Antes das alterações de um agente** — um ponto de restauração de antes de [seu agente](guide:usage-connect-agent) importar textos ou alterar o glossário, o contexto ou as configurações.
 
-A Configuração global define o **Máximo de backups por projeto** (padrão 10);
+A Configuração global define o **Máximo de backups por projeto** (padrão 20);
 backups mais antigos são removidos além desse limite.
 
 ## Restaurando
@@ -37,6 +41,8 @@ backups mais antigos são removidos além desse limite.
 3. Confirme. Restaurar sobrescreve a configuração, as entradas e o glossário
    atuais do projeto — isso não pode ser desfeito, então crie um backup novo
    primeiro se tiver dúvida.
+
+Isso também funciona quando nenhum projeto está aberto. Se o projeto ainda não existir, o NARN o cria. Assim, você pode levar um projeto para outro NARN.
 
 ## Excluindo
 

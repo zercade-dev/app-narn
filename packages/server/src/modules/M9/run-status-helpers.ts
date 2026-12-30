@@ -7,7 +7,7 @@
  * bodies live here once and each engine keeps a thin delegating wrapper (so all
  * existing call sites and signatures compile unchanged).
  */
-import type { FailureCode, LanguageProgress, RunStatus } from '@zercade-dev/narn-shared';
+import type { FailureCode, FoundText, LanguageProgress, RunStatus } from '@zercade-dev/narn-shared';
 
 /** The subset of a logger these helpers need (matches the engines' `LoggerLike`). */
 interface ProgressLogger {
@@ -113,7 +113,7 @@ export function recordRunCompleted(
  */
 export function recordRunFailure(
   status: RunStatus,
-  ref: { entryId: string; targetLanguage?: string },
+  ref: { entryId: string; targetLanguage?: string; found?: FoundText | null },
   message: string,
   code?: FailureCode,
 ): LanguageProgress | null {
@@ -124,6 +124,21 @@ export function recordRunFailure(
     message,
     timestamp: Date.now(),
     ...(code !== undefined ? { code } : {}),
+    ...(ref.found !== undefined ? { found: ref.found } : {}),
   });
   return bumpLanguage(status, ref.targetLanguage, 'failed', false);
+}
+
+/**
+ * Take a pair out of the run that is no longer its to do, so it counts as neither
+ * completed nor failed. Returns the language's progress if the pairs left in it have
+ * all settled by then (see {@link recordRunCompleted}).
+ */
+export function removeRunPair(status: RunStatus, targetLanguage: string): LanguageProgress | null {
+  status.total--;
+  const progress = status.languageProgress?.[targetLanguage];
+  if (!progress || progress.total === 0) return null;
+  progress.total--;
+  const isSettled = progress.completed + progress.failed === progress.total;
+  return isSettled && progress.total > 0 ? { ...progress } : null;
 }

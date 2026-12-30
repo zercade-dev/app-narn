@@ -5,6 +5,8 @@ import { PROJECT_ICONS, DEFAULT_PROJECT_ICON, type Project } from '@zercade-dev/
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { displayName, rowTintClass } from '../../lib/project-display.js';
 import { JoinProjectForm } from '../collab/JoinProjectForm.js';
+import { allProjectsPath } from '../shared/SharedFrame.js';
+import { useSavedKeys } from '../shared/use-saved-keys.js';
 import { useUiSettings } from '../../stores/ui-settings-store.js';
 import { useViewStore, type Tab } from '../../stores/view-store.js';
 import { useTemplateStore } from '../../stores/template-store.js';
@@ -16,7 +18,9 @@ import { routedModuleOf, routingGroupsOf } from '../../lib/provider-choice.js';
 import { VaultUnlockDialog } from '../vault/VaultUnlockDialog.js';
 import { ConfirmSheet } from '../ui/confirm-sheet';
 import { apiRequest } from '../../hooks/use-api.js';
-import { visibleTabs as visibleTabsFor } from '../../lib/mode-gating.js';
+import { isViewVisible, visibleTabs as visibleTabsFor } from '../../lib/mode-gating.js';
+import { otherProjects } from '../../lib/share-storage.js';
+import { sharedKeyId, sharedProjectPath } from '../../lib/shared-project.js';
 import { useUiMode } from '../../hooks/use-ui-mode.js';
 import { useGuideFacts } from '../../hooks/use-guide-facts.js';
 import { useOrphanCount } from '../../hooks/use-orphan-count.js';
@@ -55,15 +59,18 @@ import {
   Archive,
   BookMarked,
   BookOpen,
+  Bot,
   Check,
   ChevronsUpDown,
   ClipboardCheck,
+  Cloud,
   Columns2,
   Database,
   FileSearch,
   FileSpreadsheet,
   Gauge,
   Folder,
+  FolderOpen,
   Info,
   KeyRound,
   Map,
@@ -215,6 +222,7 @@ export function Sidebar() {
     activeProjectId,
     loading,
     fetchProjects,
+    refreshProjects,
     activateProject,
     createProject,
     updateProject,
@@ -224,6 +232,7 @@ export function Sidebar() {
     selfNickname,
     setActiveProjectId,
   } = useProjectStore();
+  const language = useUiSettings((s) => s.language);
   const projectIcons = useUiSettings((s) => s.projectIcons);
   const setProjectIcon = useUiSettings((s) => s.setProjectIcon);
   const [selectorOpen, setSelectorOpen] = useState(false);
@@ -295,8 +304,13 @@ export function Sidebar() {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [pickerOpenFor]);
 
+  // Projects this browser opens with an access key: next to the account's own, or in
+  // one of them all the others.
+  const { keys: accessKeys } = useSavedKeys(selectorOpen && cloudManaged);
+
   const handleSelectorOpenChange = (open: boolean) => {
     setSelectorOpen(open);
+    if (open) void refreshProjects();
     if (!open) {
       setPickerOpenFor(null);
       setSearch('');
@@ -419,6 +433,10 @@ export function Sidebar() {
   const sharedProjects = cloudManaged
     ? filteredProjects.filter((p) => accessFor({ access }, p.id).role === 'collaborator')
     : [];
+  const listedIds = projects.map((p) => p.id);
+  const openableKeys = otherProjects(accessKeys, listedIds).filter((key) =>
+    key.project.toLowerCase().includes(query),
+  );
   const uiMode = useUiMode();
   const simple = uiMode === 'simple';
   // `sidebar-primary` is redefined by every theme in both light and dark, so
@@ -432,8 +450,10 @@ export function Sidebar() {
     total: MAJOR_STEP_COUNT,
   });
   const allowedTabs = visibleTabsFor(accessFor({ access }, activeProjectId), cloudManaged, uiMode);
-  // No request at all when the Orphans tab is not offered here.
-  const orphanCount = useOrphanCount(allowedTabs.includes('orphans') ? activeProjectId : null);
+  // No request at all when the Orphans tab is not offered here, or as long as that isn't known.
+  const orphanCount = useOrphanCount(
+    activeProject && allowedTabs.includes('orphans') ? activeProject.id : null,
+  );
 
   const handleConfirmLeave = async () => {
     const target = leaveTarget;
@@ -484,6 +504,7 @@ export function Sidebar() {
     const icon = project.icon ?? projectIcons[project.id] ?? DEFAULT_ICON;
     const isPickerOpen = pickerOpenFor === project.id;
     const role = shared ? 'collaborator' : 'owner';
+    const isCopy = accessFor({ access }, project.id).isCopy;
     const label = displayName({
       name: project.name,
       role,
@@ -531,8 +552,19 @@ export function Sidebar() {
             <Check className="size-4 shrink-0 text-primary" aria-hidden />
           )}
         </button>
+        {isCopy && (
+          <span
+            role="img"
+            aria-label={t('connect:webCopy.sign')}
+            title={t('connect:webCopy.sign')}
+            className="absolute top-1/2 right-1 flex aspect-square w-5 -translate-y-1/2 items-center justify-center text-muted-foreground"
+          >
+            <Cloud className="size-3" />
+          </span>
+        )}
         {shared ? (
-          !isMobile && (
+          !isMobile &&
+          sharedKeyId === null && (
             <button
               type="button"
               aria-label={t('collab:leaveProject')}
@@ -543,7 +575,7 @@ export function Sidebar() {
               <LogOut className="size-3" />
             </button>
           )
-        ) : (
+        ) : isCopy ? null : (
           <>
             {!isMobile && (
               <button
@@ -722,7 +754,7 @@ export function Sidebar() {
                 <li className="px-2 py-1 text-xs text-muted-foreground">{t('noProjects')}</li>
               )}
 
-              {projects.length > 0 && filteredProjects.length === 0 && (
+              {projects.length > 0 && filteredProjects.length + openableKeys.length === 0 && (
                 <li className="px-2 py-1 text-xs text-muted-foreground">{t('noMatches')}</li>
               )}
 
@@ -739,7 +771,7 @@ export function Sidebar() {
                       {ownProjects.map((project) => renderProjectRow(project, false))}
                     </>
                   )}
-                  {sharedProjects.length > 0 && (
+                  {sharedProjects.length + openableKeys.length > 0 && (
                     <>
                       <li
                         className="px-2 pt-1.5 pb-0.5 text-[11px] font-medium text-muted-foreground"
@@ -748,6 +780,26 @@ export function Sidebar() {
                         {t('collab:sharedWithYou')}
                       </li>
                       {sharedProjects.map((project) => renderProjectRow(project, true))}
+                      {openableKeys.map((key) => (
+                        <li key={key.id}>
+                          <a
+                            href={`${sharedProjectPath(key.id, '/translate/strings')}?lang=${language}`}
+                            className={`flex w-full items-center gap-2 rounded-md p-2 text-sm transition-colors ${rowTintClass('collaborator')}`}
+                            data-testid={`open-shared-${key.id}`}
+                          >
+                            <KeyRound className="size-4 shrink-0" aria-hidden />
+                            <span className="min-w-0 flex-1 break-words">
+                              {displayName({
+                                name: key.project,
+                                role: 'collaborator',
+                                ownerNickname: key.owner,
+                                selfNickname,
+                                cloudManaged,
+                              })}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
                     </>
                   )}
                 </>
@@ -755,7 +807,19 @@ export function Sidebar() {
                 filteredProjects.map((project) => renderProjectRow(project, false))
               )}
             </ul>
-            {!isMobile && (
+            {sharedKeyId !== null && (
+              <div className="border-t border-border p-1">
+                <a
+                  href={allProjectsPath(language)}
+                  data-testid="all-shared-projects"
+                  className="flex w-full items-center gap-2 rounded-md p-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                >
+                  <FolderOpen className="size-4 shrink-0" aria-hidden />
+                  <span className="truncate">{t('shared:allProjects')}</span>
+                </a>
+              </div>
+            )}
+            {!isMobile && sharedKeyId === null && (
               <div className="border-t border-border p-1">
                 <button
                   type="button"
@@ -776,7 +840,8 @@ export function Sidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {simple ? (
+              {/* These are about AI or about all projects of an account. */}
+              {sharedKeyId !== null ? null : simple ? (
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     data-testid="sidebar-provider-keys"
@@ -825,6 +890,22 @@ export function Sidebar() {
                   </SidebarMenuItem>
                 </>
               )}
+              {isViewVisible('connect', uiMode) && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    data-testid="sidebar-connect"
+                    isActive={view === 'connect'}
+                    onClick={() => {
+                      setView('connect');
+                      closeMobileNav();
+                    }}
+                    tooltip={t('connectAgent')}
+                  >
+                    <Bot className="size-4 shrink-0" />
+                    <span className="truncate">{t('connectAgent')}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
               {showContinueSetup && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
@@ -856,7 +937,7 @@ export function Sidebar() {
                   <span className="truncate">{t('guide')}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              {cloudManaged && (
+              {cloudManaged && isViewVisible('account', uiMode) && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     data-testid="sidebar-account"

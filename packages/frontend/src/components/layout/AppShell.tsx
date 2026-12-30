@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useMemo, useRef, lazy, Suspense } fro
 import { useTranslation } from 'react-i18next';
 import { RestartBanners } from './RestartBanners.js';
 import { SlotRibbon } from './SlotRibbon.js';
+import { SharedProjectBar } from '../shared/SharedProjectBar.js';
 import { Sidebar } from './Sidebar.js';
 import { ModeSwitch } from './ModeSwitch.js';
 import { useUiMode } from '../../hooks/use-ui-mode.js';
@@ -29,16 +30,22 @@ import { LegalView } from '../legal/LegalView.js';
 import { ChangelogView } from '../page/ChangelogView.js';
 import { AboutNarnView } from '../page/AboutNarnView.js';
 import { SettingsView } from '../settings/SettingsView.js';
+import { ConnectView } from '../connect/ConnectView.js';
+import { CopyBar } from '../connect/CopyBar.js';
+import { CreateKeyDialog } from '../connect/CreateKeyDialog.js';
+import { AccessKeyLinkDialog } from '../sharing/AccessKeyLinkDialog.js';
 import { JoinProjectView } from '../collab/JoinProjectView.js';
 import { VaultUnlockDialog } from '../vault/VaultUnlockDialog.js';
 import { VaultEditorDialog } from '../vault/VaultEditorDialog.js';
 import { WebSearchDialog } from './WebSearchDialog.js';
 import { useSystemStatusStore } from '@/stores/system-status-store.js';
 import { useNotificationStore } from '@/stores/notification-store.js';
+import { useStringStore } from '../../stores/string-store.js';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { firstVisibleTab, isViewVisible, visibleTabs } from '../../lib/mode-gating.js';
+import { canUseAi, sharedKeyId } from '../../lib/shared-project.js';
 import { AdvancedOnlyDialog } from './AdvancedOnlyDialog.js';
 import { useIsMobile } from '../../hooks/use-mobile-viewport.js';
 import { isShellViewMobileOk, isTabMobileOk } from '../../lib/mobile-gating.js';
@@ -83,6 +90,9 @@ const OrphansTab = lazy(() =>
 );
 const BackupTab = lazy(() =>
   import('../backup/BackupTab.js').then((m) => ({ default: m.BackupTab })),
+);
+const BackupWithoutProject = lazy(() =>
+  import('../backup/BackupTab.js').then((m) => ({ default: m.BackupWithoutProject })),
 );
 const SourceAiReviewTab = lazy(() =>
   import('../review/SourceAiReviewTab.js').then((m) => ({ default: m.SourceAiReviewTab })),
@@ -174,21 +184,39 @@ export function RoutingTabContent({
     [availableModules, tConfig],
   );
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
+  // Those of the project before are not offered in another one.
+  const [prevProjectId, setPrevProjectId] = useState(projectId);
+  if (prevProjectId !== projectId) {
+    setPrevProjectId(projectId);
+    setAvailableCategories([]);
+  }
   const runs = useRunStore((s) => s.runs);
   const startPolling = useRunStore((s) => s.startPolling);
   const isCollaborator = role === 'collaborator';
+  const isCopy = useProjectStore((s) => accessFor(s, projectId).isCopy);
 
   const translationsInProgress = runs.some(
     (r) => r.status === RunStatusCode.Pending || r.status === RunStatusCode.Running,
   );
 
   useEffect(() => {
+    let stale = false;
     void apiRequest<string[]>(`/projects/${projectId}/categories`)
-      .then((cats) => setAvailableCategories(cats))
-      .catch(() => {
-        /* non-critical */
+      .catch(() => [])
+      .then((cats) => {
+        if (!stale) setAvailableCategories(cats);
       });
+    return () => {
+      stale = true;
+    };
   }, [projectId]);
+
+  // The editor offers the source labels and tones of the texts.
+  const loadedProjectId = useStringStore((s) => s.loadedProjectId);
+  const fetchEntries = useStringStore((s) => s.fetchEntries);
+  useEffect(() => {
+    if (loadedProjectId !== projectId) void fetchEntries(projectId);
+  }, [loadedProjectId, projectId, fetchEntries]);
 
   // Collaborators: load the per-user routing doc once on mount (independent
   // of the project — see collabRoutingBackend above). Owners keep using the
@@ -287,7 +315,9 @@ export function RoutingTabContent({
     <div className="space-y-6">
       {isCollaborator && (
         <Card data-testid="collab-routing-scope-note" className="p-4">
-          <p className="text-xs text-muted-foreground">{t('collab:routing.scopeNote')}</p>
+          <p className="text-xs text-muted-foreground">
+            {t(isCopy ? 'connect:webCopy.routing' : 'collab:routing.scopeNote')}
+          </p>
         </Card>
       )}
       {isCollaborator && collabLoadState === 'loading' && (
@@ -337,7 +367,9 @@ export function AppShell() {
   // localStorage once, before anything else can write it — see
   // shouldShowThemeChooser's doc comment for why the check must be a
   // one-time, storage-only signal.
-  const [showThemeChooser, setShowThemeChooser] = useState(() => shouldShowThemeChooser());
+  const [showThemeChooser, setShowThemeChooser] = useState(
+    () => sharedKeyId === null && shouldShowThemeChooser(),
+  );
   const [consolePanelOpen, setConsolePanelOpen] = useState(false);
   const [vaultDialogOpen, setVaultDialogOpen] = useState(false);
   const [vaultEditorOpen, setVaultEditorOpen] = useState(false);
@@ -455,6 +487,7 @@ export function AppShell() {
   const appliedWelcomeViewRef = useRef(false);
   useEffect(() => {
     if (!setupRequired || !modeKnown || appliedWelcomeViewRef.current) return;
+    if (!isViewVisible('welcome', 'advanced')) return;
     appliedWelcomeViewRef.current = true;
     // The guide does not run on phone widths, so Welcome still shows there.
     if (!firstRunActive || isMobile) setView('welcome');
@@ -470,6 +503,7 @@ export function AppShell() {
   // (a fresh unlock may accompany a different config).
   const [copilotGloballyEnabled, setCopilotGloballyEnabled] = useState(false);
   useEffect(() => {
+    if (!canUseAi) return;
     void apiRequest<{ moduleConfigs?: Record<string, { enabled?: boolean }> }>('/global-config')
       .then((cfg) => setCopilotGloballyEnabled(cfg.moduleConfigs?.copilot?.enabled === true))
       .catch(() => {
@@ -506,7 +540,8 @@ export function AppShell() {
     // so it runs for the whole app session regardless of which view is active.
     const { start: startNotifications, stop: stopNotifications } = useNotificationStore.getState();
     start();
-    startNotifications();
+    // They are about an account.
+    if (sharedKeyId === null) startNotifications();
     return () => {
       stop();
       stopNotifications();
@@ -526,9 +561,11 @@ export function AppShell() {
 
           {/* Main content */}
           <SidebarInset className="overflow-hidden h-full min-h-0">
-            {/* Restart banners live INSIDE the content column (not full-width above
+            {/* These banners live INSIDE the content column (not full-width above
                 the shell) so their text starts to the right of the sidebar and is
                 never hidden behind it. */}
+            <SharedProjectBar />
+            <CopyBar />
             <RestartBanners />
             <header className="flex items-center gap-1 px-2 py-1 border-b border-border">
               <SidebarTrigger data-testid="sidebar-trigger" />
@@ -583,6 +620,10 @@ export function AppShell() {
               ) : view === 'settings' ? (
                 <div className="flex-1 overflow-auto p-4">
                   <SettingsView />
+                </div>
+              ) : view === 'connect' ? (
+                <div className="flex-1 overflow-auto p-4">
+                  <ConnectView />
                 </div>
               ) : view === 'join-project' ? (
                 <div className="flex-1 overflow-auto p-4">
@@ -746,13 +787,13 @@ export function AppShell() {
                   )}
                   {activeTab === 'backup' && (
                     <div className="flex-1 overflow-auto p-4">
-                      {activeProject ? (
-                        <Suspense fallback={<TabFallback />}>
+                      <Suspense fallback={<TabFallback />}>
+                        {activeProject ? (
                           <BackupTab projectId={activeProject.id} />
-                        </Suspense>
-                      ) : (
-                        <NoProjectEmptyState message={t('tabPlaceholder.backup')} />
-                      )}
+                        ) : (
+                          <BackupWithoutProject />
+                        )}
+                      </Suspense>
                     </div>
                   )}
                   {activeTab === 'routing' && (
@@ -836,8 +877,9 @@ export function AppShell() {
               <AreaTourOffer />
             </div>
 
-            {/* Console panel footer — desktop-only (mobile is read-only; the log console is an operator surface) */}
-            {!isMobile && (
+            {/* Console panel footer — desktop-only (mobile is read-only; the log console is an operator surface).
+                Shared projects have none, because its log stream can't carry their marker. */}
+            {!isMobile && sharedKeyId === null && (
               <ConsolePanel
                 open={consolePanelOpen}
                 onToggle={() => setConsolePanelOpen((v) => !v)}
@@ -888,6 +930,8 @@ export function AppShell() {
             focusKey={vaultFocusKey}
           />
           <AdvancedOnlyDialog />
+          <CreateKeyDialog />
+          <AccessKeyLinkDialog />
           <WebSearchDialog />
           <Toaster
             position="bottom-right"

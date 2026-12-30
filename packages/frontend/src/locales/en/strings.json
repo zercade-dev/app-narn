@@ -91,6 +91,7 @@
     "addContext": "+ Context",
     "editContext": "Edit translator context",
     "contextPlaceholder": "Add translator context (Enter to save, Shift+Enter for a new line, Esc to cancel)…",
+    "contextLabel": "Context:",
     "addTone": "+ Tone",
     "editTone": "Edit tone",
     "tonePlaceholder": "Add tone (Enter to save, Shift+Enter for a new line, Esc to cancel)…",
@@ -206,7 +207,8 @@
     "ignoreAction": "Ignore entry",
     "unignoreAction": "Unignore entry",
     "new": "New",
-    "newTooltip": "Added by the most recent CSV import — dismiss via \"Clear new flags\""
+    "newTooltip": "Added by the most recent CSV import — dismiss via \"Clear new flags\"",
+    "newTooltipShort": "Added by the most recent CSV import"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} row selected",
@@ -258,6 +260,7 @@
     "presortFailed": "Could not sort entries"
   },
   "contextMenu": {
+    "categories": "Categories",
     "editCategories": "Edit categories",
     "editCategoriesDescription": "Add or remove categories for this entry.",
     "noCategories": "No categories yet.",
@@ -273,7 +276,8 @@
     "saving": "Saving…",
     "clearNeedsReview": "Clear \"needs review\" flag",
     "clearReviewed": "Clear \"reviewed\" status",
-    "updateFailed": "Couldn't update this entry"
+    "updateFailed": "Couldn't update this entry",
+    "changedMeanwhile": "The translation has changed in the meantime and was left as it is."
   },
   "editor": {
     "sourceReadOnly": "Source text (read-only)",
@@ -288,7 +292,9 @@
     "delete": "Delete entry",
     "deleteConfirm": "Delete this entry? This will permanently remove the source text and all translations.",
     "deleteConfirmYes": "Yes, delete",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "gone": "This entry is no longer in the project",
+    "goneText": "What you typed in {{language}} couldn't be saved:"
   },
   "warnings": {
     "ignore": "Ignore",
@@ -332,6 +338,8 @@
     "topicFaq": "Questions & Answers",
     "topicFreeway": "NARN Freeway",
     "topicVault": "Credential Vault",
+    "topicShareProject": "Share a Project",
+    "topicConnectAgent": "Connect an Agent",
     "topicDocker": "Docker",
     "topicRouting": "Routing Tab",
     "topicMultiLanguage": "Translations Tab",
@@ -349,6 +357,7 @@
   "mobile": {
     "desktopOnlyTitle": "This view is designed for desktop",
     "desktopOnlyBody": "Open NARN on a larger screen to use this view. On a phone you can follow run progress and browse your entries read-only.",
+    "desktopOnlyByHand": "Open NARN on a larger screen to use this view. On a phone you can only read the texts.",
     "searchPlaceholder": "Search text…",
     "untranslatedOnly": "Untranslated only",
     "untranslated": "Not translated yet"
@@ -514,8 +523,18 @@
     "retryFailed_other": "Retry {{count}} failed",
     "retryStarted": "Retrying failed entries",
     "revert": "Revert",
+    "revertTitle": "Revert this run?",
+    "revertBody": "Every text of this run goes back to what it was before the run, even if somebody has changed or approved it since. Only what an agent saved after the run stays.",
+    "revertAgentBody": "Every text the agent saved in this run goes back to what it was before, and its approvals are taken back. Texts that somebody changed or approved after the run stay as they are.",
+    "revertAgentOthers": "The agent's other changes stay.",
+    "revertConfirm": "Revert",
+    "reverting": "Reverting…",
     "revertSuccess_one": "Reverted {{count}} translation",
     "revertSuccess_other": "Reverted {{count}} translations",
+    "revertPartly_one": "{{reverted}} of {{total}} texts restored, the other one was changed or approved after the run",
+    "revertPartly_other": "{{reverted}} of {{total}} texts restored, the others were changed or approved after the run",
+    "revertNothing": "Nothing was restored. All texts of this run were changed or approved after it.",
+    "revertGone": "Nothing was restored. NARN no longer has the texts from before this run.",
     "revertedBadge": "Reverted",
     "detailsShow": "Show details",
     "sourceReviewDetailsShow": "Show source review",
@@ -529,6 +548,7 @@
     "typeRelinkRetranslate": "Relink AI re-translate",
     "typeOrphanAiDraft": "Orphan AI drafts",
     "typeStageDetailsTranslation": "Stage details translation",
+    "typeAgentTranslation": "Agent",
     "typeChatTextStyler": "Assistant chat (Text Styler)",
     "typeChatStageDetails": "Assistant chat (Stage details)",
     "typeChatGeneric": "Assistant chat",
@@ -537,6 +557,18 @@
     "perMillionNote": "Costs are estimated from each model's price per 1M tokens.",
     "detailsTitle": "Run detail",
     "detailsDescription": "What this run translated, retries made, and character usage (including retries).",
+    "agentDetailsDescription": "What an agent did in this run.",
+    "agentApproved": "Approved texts: {{amount}}",
+    "agentStrings": "Imported entries: {{amount}}",
+    "agentNotes": "Notes and categories: {{amount}}",
+    "agentTerms": "Glossary terms: {{amount}}",
+    "agentStageDetails": "Stage details: {{amount}}",
+    "agentSettings": "Project settings: {{amount}}",
+    "agentWarnings": "Ignored warnings: {{amount}}",
+    "agentApprovedHeading": "Approved texts",
+    "agentChangedHeading": "Other changes",
+    "agentChangedHint": "Revert leaves these as they are.",
+    "restoreBackup": "To undo them, restore a backup from before the run.",
     "detailsLoading": "Loading run detail…",
     "detailsEmpty": "No detail recorded for this run.",
     "detailsNoEntries": "No entries were translated in this run.",
@@ -610,6 +642,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (CSV)"
+    "imported": "manual (CSV)",
+    "agent": "agent"
   }
 }

@@ -12,7 +12,7 @@
 
 ## 執行
 
-在包含 `docker-compose.yml` 的資料夾中——下載那一個檔案的副本即可，或使用 NARN 原始碼的最上層目錄：
+在包含 `docker-compose.yml` 的資料夾中——[下載那一個檔案的副本](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml)即可，或使用 NARN 原始碼的最上層目錄：
 
 ```
 docker compose up
@@ -26,6 +26,17 @@ Compose 會先啟動 Postgres，等待它的健康檢查通過，再啟動 app�
 * **`translator-data`**——本機的保險庫檔案，以及各專案的備份與自動快照。
 
 Postgres 不會發布任何主機連接埠，只存在於 Docker 的內部網路中，因此只有 app 容器能連線到它。
+
+## 更新
+
+在同一個資料夾中：
+
+```
+docker compose pull
+docker compose up
+```
+
+第一個指令會下載最新版本，第二個指令會啟動它。您的專案都會保留。
 
 ## 變更主機連接埠
 

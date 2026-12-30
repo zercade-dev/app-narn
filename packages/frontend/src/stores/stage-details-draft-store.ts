@@ -22,6 +22,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { StageDetailFieldId } from '@zercade-dev/narn-shared';
+import { scoped } from '../lib/shared-project.js';
 
 export interface StageDetailsDraftConfig {
   moduleId: string;
@@ -66,6 +67,6 @@ export const useStageDetailsDraftStore = create<StageDetailsDraftStore>()(
           },
         })),
     }),
-    { name: 'narn-stage-details-draft' },
+    { name: scoped('narn-stage-details-draft') },
   ),
 );

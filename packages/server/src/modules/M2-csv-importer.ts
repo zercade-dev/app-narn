@@ -12,6 +12,8 @@ import {
   DEFAULT_OVERFLOW_RATIO,
   buildCsvColumnMap,
   findRawNewlineLanguages,
+  parseGameCSVByLine,
+  MAX_CSV_COLUMNS,
   type CsvCollection,
   type StringEntry,
   type TranslationRecord,
@@ -19,7 +21,6 @@ import {
 import { atomicWriteText } from '../utils/fs.js';
 import { generateClientEntryId, generateEntryId } from '../utils/entry-id.js';
 import {
-  parseGameCSV,
   serializeGameCSV,
   findRoundTripUnsafeCells,
   type FormulaGuardMode,
@@ -28,6 +29,7 @@ import { hasFormulaGuard, stripFormulaGuard } from '../utils/formula-guard.js';
 import { ValidationError } from '../types/errors.js';
 import type { ProjectStore, StringStore } from '../storage/types.js';
 import { getProjectStore, getStringStore } from '../storage/registry.js';
+import { runInTurns, takeTurns } from '../utils/take-turns.js';
 
 export interface ImportDiff {
   newEntries: StringEntry[];
@@ -43,6 +45,10 @@ export interface ImportDiff {
 export interface ImportResult {
   /** Which collection the file belongs to, from its headers. */
   collection: CsvCollection;
+  /** Whether the file has the column that says where in the game a string is used. */
+  hasSourceColumn: boolean;
+  /** Whether the file has the column that says if a string is to be translated. */
+  hasNeedsTranslationColumn: boolean;
   entries: StringEntry[];
   diff: ImportDiff;
   unrecognizedHeaders: string[];
@@ -92,6 +98,8 @@ export interface ExportOptions {
   pseudoAs?: string;
   discardUntranslatable?: boolean;
   collection?: CsvCollection;
+  /** Leave out main strings that have left the project. Client exports never have them. */
+  skipOrphans?: boolean;
   /** Apostrophe-guard formula-trigger cells for opening in a spreadsheet. */
   protectForSpreadsheets?: boolean;
 }
@@ -105,6 +113,10 @@ function exportGuardMode(options?: ExportOptions): FormulaGuardMode {
 
 // Constant for import limits
 const MAX_CSV_ROWS = 200000; // 200k rows default
+/** Rows times columns. A row takes memory for every column, however short it is in the file. */
+const MAX_CSV_CELLS = 5_000_000;
+/** Far longer than any text of the game. Every check of a translation goes through both texts. */
+const MAX_CELL_LENGTH = 20_000;
 
 export class CSVImporter {
   // Resolve the project store lazily so a later setProjectStore() (e.g. per-test
@@ -141,18 +153,22 @@ export class CSVImporter {
     const project = await this.ps.loadProject(projectId);
     const sourceLanguageCode = project.sourceLanguage;
 
-    const maxRows = opts?.maxRows ?? MAX_CSV_ROWS;
-
     // Game-dialect parse (optional quotes, literal inner quotes — see
     // utils/game-csv.ts) with a row limit to prevent memory exhaustion;
     // maxRows + 1 lets us detect overflow.
-    const parsed = parseGameCSV(csvContent, { maxRows: maxRows + 1 });
+    const { headers } = await runInTurns(parseGameCSVByLine(csvContent, { maxRows: 0 }));
+    if (headers.length > MAX_CSV_COLUMNS) {
+      throw new ValidationError(`CSV exceeds maximum column limit of ${MAX_CSV_COLUMNS}`);
+    }
+    const mostRows = opts?.maxRows ?? MAX_CSV_ROWS;
+    const maxRows = Math.min(mostRows, Math.floor(MAX_CSV_CELLS / headers.length));
+    const parsed = await runInTurns(parseGameCSVByLine(csvContent, { maxRows: maxRows + 1 }));
 
     if (parsed.rows.length > maxRows) {
-      throw new Error(`CSV exceeds maximum row limit of ${maxRows}`);
+      const reason = maxRows < mostRows ? ` for a file with ${headers.length} columns` : '';
+      throw new ValidationError(`CSV exceeds maximum row limit of ${maxRows}${reason}`);
     }
 
-    const headers = parsed.headers;
     const collection = detectCsvCollection(headers);
     const keyColName =
       collection === 'client'
@@ -195,10 +211,18 @@ export class CSVImporter {
 
     let rowIndex = 0;
     let formulaGuardCells = 0;
+    const nextTurn = takeTurns();
     for (const row of parsed.rows) {
+      await nextTurn();
       for (const header of headers) {
         const cell = row[header];
         if (!cell) continue;
+        if (cell.length > MAX_CELL_LENGTH && recognisedHeaders.has(header)) {
+          throw new ValidationError(
+            `The column "${header}" has a text with ${cell.length} characters, and the most is ${MAX_CELL_LENGTH}. ` +
+              `It begins with "${cell.slice(0, 60)}". Maybe a quotation mark is missing.`,
+          );
+        }
         // Main ids hash source text and older exports carry the guard, so main
         // strips it. Client text is kept exactly; the count lets the user check it.
         if (collection === 'client') {
@@ -279,6 +303,8 @@ export class CSVImporter {
 
     return {
       collection,
+      hasSourceColumn: sourceMetaColName !== undefined,
+      hasNeedsTranslationColumn: needsTransColName !== undefined,
       entries: imported,
       diff,
       unrecognizedHeaders,
@@ -484,18 +510,23 @@ export class CSVImporter {
   }
 
   /**
-   * Like {@link exportCSVString} but also reports cells that will not survive a
-   * re-import because their content mis-splits on the game dialect's
-   * unescaped-quote ambiguity (see {@link findRoundTripUnsafeCells}). The export
-   * still succeeds — the warning is advisory so the caller can surface it.
+   * Like {@link exportCSVString} but also counts the strings and reports cells
+   * that will not survive a re-import because their content mis-splits on the
+   * game dialect's unescaped-quote ambiguity (see {@link findRoundTripUnsafeCells}).
+   * The export still succeeds — the warning is advisory so the caller can surface it.
    */
   async exportCSVWithWarnings(
     projectId: string,
     options?: ExportOptions,
-  ): Promise<{ csv: string; roundTripWarnings: { count: number; columns: string[] } }> {
+  ): Promise<{
+    csv: string;
+    rowCount: number;
+    roundTripWarnings: { count: number; columns: string[] };
+  }> {
     const { headerOrder, rows } = await this.buildExportRows(projectId, options);
     return {
       csv: serializeGameCSV(headerOrder, rows, { formulaGuard: exportGuardMode(options) }),
+      rowCount: rows.length,
       roundTripWarnings: findRoundTripUnsafeCells(headerOrder, rows),
     };
   }
@@ -559,9 +590,11 @@ export class CSVImporter {
     const allEntries = await this.ss.load(projectId);
     const isClient = options?.collection === 'client';
     // Orphaned client rows are superseded or removed strings; dropping them
-    // keeps a key from appearing twice. Main export keeps orphans as before.
-    const inCollection = allEntries.filter((e) =>
-      isClient ? entryCollection(e) === 'client' && !e.orphanedAt : entryCollection(e) === 'main',
+    // keeps a key from appearing twice. Main export keeps orphans unless told otherwise.
+    const skipOrphans = isClient || options?.skipOrphans === true;
+    const inCollection = allEntries.filter(
+      (e) =>
+        entryCollection(e) === (isClient ? 'client' : 'main') && !(skipOrphans && e.orphanedAt),
     );
     const entries =
       options?.discardUntranslatable === true

@@ -15,12 +15,17 @@
  * caller proceeds — `teardownTenant`'s convergence loop is the backstop for any
  * straggler write. It never throws.
  */
+import { RunStatusCode } from '@zercade-dev/narn-shared';
+import { getRunStore } from '../storage/registry.js';
 import { backgroundRunEngines } from './run-engines.js';
 
 /** Minimal logger surface (the app logger and `console` both satisfy it). */
 export interface DrainLogger {
   warn(message: string, metadata?: Record<string, unknown>): void;
 }
+
+/** How long a request may wait for runs to stop, when it takes access or a project away. */
+export const STOP_RUNS_MS = 5_000;
 
 /** Default overall drain budget — generous enough for a normal settle, short
  * enough that account deletion never noticeably stalls. */
@@ -33,7 +38,7 @@ const DEFAULT_DRAIN_TIMEOUT_MS = 15_000;
  */
 export async function drainProjectRuns(
   projectIds: string[],
-  opts?: { timeoutMs?: number; logger?: DrainLogger },
+  opts?: { timeoutMs?: number; logger?: DrainLogger; startedBy?: string },
 ): Promise<{ drained: number; timedOut: boolean }> {
   const timeoutMs = opts?.timeoutMs ?? DEFAULT_DRAIN_TIMEOUT_MS;
   const logger = opts?.logger;
@@ -45,7 +50,10 @@ export async function drainProjectRuns(
   const perEngine = backgroundRunEngines.flatMap((engine) =>
     projectIds.map(async (projectId) => {
       try {
-        return await engine.cancelAllForProject(projectId, { timeoutMs });
+        return await engine.cancelAllForProject(projectId, {
+          timeoutMs,
+          ...(opts?.startedBy === undefined ? {} : { startedBy: opts.startedBy }),
+        });
       } catch {
         // Defensive: cancelAllForProject is contracted not to throw, but a drain
         // failure must never abort account deletion.
@@ -78,4 +86,38 @@ export async function drainProjectRuns(
     logger?.warn('run-drain:timeout', { projects: projectIds.length, drained, timeoutMs });
   }
   return { drained, timedOut };
+}
+
+const FINISHED = new Set<RunStatusCode>([
+  RunStatusCode.Completed,
+  RunStatusCode.Failed,
+  RunStatusCode.Cancelled,
+]);
+
+/**
+ * End the runs one person started in a project, when they lose access to it.
+ * Call it as somebody who still has that access, usually the owner: the status
+ * of the runs is written on behalf of the current tenant.
+ *
+ * Runs no engine holds any more (paused before a restart, say) are ended in the
+ * store. Same bounds and contract as {@link drainProjectRuns}.
+ */
+export async function cancelRunsStartedBy(
+  projectId: string,
+  userId: string,
+  opts?: { timeoutMs?: number; logger?: DrainLogger },
+): Promise<{ drained: number; timedOut: boolean }> {
+  const result = await drainProjectRuns([projectId], { ...opts, startedBy: userId });
+  try {
+    for (const run of await getRunStore().listRuns(projectId)) {
+      if (run.createdBy === userId && !FINISHED.has(run.status)) {
+        await getRunStore().forceCancel(projectId, run.runId);
+      }
+    }
+  } catch (err) {
+    opts?.logger?.warn('run-drain:stored-runs-failed', {
+      error: err instanceof Error ? err.name : 'unknown',
+    });
+  }
+  return result;
 }

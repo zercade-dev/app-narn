@@ -91,6 +91,7 @@
     "addContext": "+ Konteks",
     "editContext": "Sunting konteks penerjemah",
     "contextPlaceholder": "Tambahkan konteks penerjemah (Enter untuk menyimpan, Shift+Enter untuk baris baru, Esc untuk membatalkan)…",
+    "contextLabel": "Konteks:",
     "addTone": "+ Nada",
     "editTone": "Sunting nada",
     "tonePlaceholder": "Tambahkan nada (Enter untuk menyimpan, Shift+Enter untuk baris baru, Esc untuk membatalkan)…",
@@ -205,7 +206,8 @@
     "ignoreAction": "Abaikan entri",
     "unignoreAction": "Jangan abaikan entri",
     "new": "Baru",
-    "newTooltip": "Ditambahkan oleh impor CSV terakhir — hilangkan lewat “Hapus tanda baru”"
+    "newTooltip": "Ditambahkan oleh impor CSV terakhir — hilangkan lewat “Hapus tanda baru”",
+    "newTooltipShort": "Ditambahkan oleh impor CSV terakhir"
   },
   "bulk": {
     "rowsSelected_other": "{{count}} baris dipilih",
@@ -253,6 +255,7 @@
     "presortFailed": "Tidak bisa mengurutkan entri"
   },
   "contextMenu": {
+    "categories": "Kategori",
     "editCategories": "Sunting kategori",
     "editCategoriesDescription": "Tambah atau hapus kategori untuk entri ini.",
     "noCategories": "Belum ada kategori.",
@@ -268,7 +271,8 @@
     "saving": "Menyimpan…",
     "clearNeedsReview": "Hapus tanda “perlu ditinjau”",
     "clearReviewed": "Hapus status “ditinjau”",
-    "updateFailed": "Tidak bisa memperbarui entri ini"
+    "updateFailed": "Tidak bisa memperbarui entri ini",
+    "changedMeanwhile": "Terjemahan ini sudah berubah sementara itu dan dibiarkan apa adanya."
   },
   "editor": {
     "sourceReadOnly": "Teks sumber (hanya-baca)",
@@ -283,7 +287,9 @@
     "delete": "Hapus entri",
     "deleteConfirm": "Hapus entri ini? Tindakan ini menghapus permanen teks sumber dan seluruh terjemahannya.",
     "deleteConfirmYes": "Ya, hapus",
-    "cancel": "Batal"
+    "cancel": "Batal",
+    "gone": "Entri ini sudah tidak ada di proyek",
+    "goneText": "Teks bahasa {{language}} yang Anda ketik tidak dapat disimpan:"
   },
   "warnings": {
     "ignore": "Abaikan",
@@ -327,6 +333,8 @@
     "topicFaq": "Tanya Jawab",
     "topicFreeway": "NARN Freeway",
     "topicVault": "Brankas Kredensial",
+    "topicShareProject": "Berbagi Proyek",
+    "topicConnectAgent": "Menghubungkan Agen",
     "topicDocker": "Docker",
     "topicRouting": "Tab Penyaluran",
     "topicMultiLanguage": "Tab Terjemahan",
@@ -344,6 +352,7 @@
   "mobile": {
     "desktopOnlyTitle": "Tampilan ini dirancang untuk desktop",
     "desktopOnlyBody": "Buka NARN di layar yang lebih besar untuk memakai tampilan ini. Di ponsel Anda bisa mengikuti kemajuan putaran dan menelusuri entri secara hanya-baca.",
+    "desktopOnlyByHand": "Buka NARN di layar yang lebih besar untuk memakai tampilan ini. Di ponsel Anda hanya bisa membaca teksnya.",
     "searchPlaceholder": "Cari teks…",
     "untranslatedOnly": "Hanya yang belum diterjemahkan",
     "untranslated": "Belum diterjemahkan"
@@ -505,7 +514,16 @@
     "retryFailed_other": "Coba ulang {{count}} yang gagal",
     "retryStarted": "Mencoba ulang entri yang gagal",
     "revert": "Kembalikan",
+    "revertTitle": "Kembalikan putaran ini?",
+    "revertBody": "Setiap teks dari putaran ini dikembalikan ke isinya sebelum putaran dimulai, meskipun setelah putaran ini sudah diubah atau disetujui seseorang. Hanya yang disimpan agen setelah putaran ini yang tetap ada.",
+    "revertAgentBody": "Setiap teks yang disimpan agen dalam putaran ini dikembalikan ke isinya sebelum putaran dimulai, dan persetujuan oleh agen dicabut. Teks yang diubah atau disetujui seseorang setelah itu tetap seperti sekarang.",
+    "revertAgentOthers": "Perubahan lain dari agen tetap ada.",
+    "revertConfirm": "Kembalikan",
+    "reverting": "Mengembalikan…",
     "revertSuccess_other": "{{count}} terjemahan dikembalikan",
+    "revertPartly_other": "{{reverted}} dari {{total}} teks dikembalikan, sisanya sudah diubah atau disetujui setelah putaran ini",
+    "revertNothing": "Tidak ada yang dikembalikan. Semua teks dari putaran ini sudah diubah atau disetujui setelah itu.",
+    "revertGone": "Tidak ada yang dikembalikan. NARN tidak lagi menyimpan teks dari sebelum putaran ini.",
     "revertedBadge": "Dikembalikan",
     "detailsShow": "Tampilkan rincian",
     "sourceReviewDetailsShow": "Tampilkan tinjauan sumber",
@@ -519,6 +537,7 @@
     "typeRelinkRetranslate": "Terjemah ulang AI (hubung ulang)",
     "typeOrphanAiDraft": "Draf AI entri yatim",
     "typeStageDetailsTranslation": "Terjemahan Detail Stage",
+    "typeAgentTranslation": "Agen",
     "typeChatTextStyler": "Obrolan asisten (Penata Teks)",
     "typeChatStageDetails": "Obrolan asisten (Detail Stage)",
     "typeChatGeneric": "Obrolan asisten",
@@ -526,6 +545,18 @@
     "perMillionNote": "Biaya diperkirakan dari harga tiap model per 1 juta token.",
     "detailsTitle": "Rincian putaran",
     "detailsDescription": "Apa yang diterjemahkan putaran ini, percobaan ulang yang dilakukan, dan pemakaian karakter (termasuk percobaan ulang).",
+    "agentDetailsDescription": "Yang dikerjakan agen dalam putaran ini.",
+    "agentApproved": "Teks yang disetujui: {{amount}}",
+    "agentStrings": "Entri yang diimpor: {{amount}}",
+    "agentNotes": "Catatan dan kategori: {{amount}}",
+    "agentTerms": "Istilah glosarium: {{amount}}",
+    "agentStageDetails": "Detail Stage: {{amount}}",
+    "agentSettings": "Konfigurasi proyek: {{amount}}",
+    "agentWarnings": "Peringatan yang diabaikan: {{amount}}",
+    "agentApprovedHeading": "Teks yang disetujui",
+    "agentChangedHeading": "Perubahan lain",
+    "agentChangedHint": "“Kembalikan” tidak menyentuh perubahan ini.",
+    "restoreBackup": "Untuk mengurungkannya, pulihkan cadangan dari sebelum putaran ini.",
     "detailsLoading": "Memuat rincian putaran…",
     "detailsEmpty": "Tidak ada rincian yang tercatat untuk putaran ini.",
     "detailsNoEntries": "Tidak ada entri yang diterjemahkan pada putaran ini.",
@@ -596,6 +627,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (dari CSV)"
+    "imported": "manual (dari CSV)",
+    "agent": "agen"
   }
 }

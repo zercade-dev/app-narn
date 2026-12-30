@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { isCloudMode } from '../identity/registry.js';
 import {
-  getGlossaryStore,
   getMemberStore,
   getProjectStore,
   getRunStore,
+  getWebCopyStore,
 } from '../storage/registry.js';
 import { languageConfig } from '../modules/M4-language-config.js';
 import { validateBody } from '../middleware/validate.js';
@@ -17,11 +18,14 @@ import {
 import { assertProjectAccess } from '../middleware/authz.js';
 import { logger } from '../modules/M15-console-logger.js';
 import { translationEngine } from '../modules/M9-translation-engine.js';
+import { drainProjectRuns, STOP_RUNS_MS } from '../modules/run-drain.js';
+import { createNewProject } from '../services/new-project.js';
 import { asyncHandler } from '../http/index.js';
 import { projectIdParam } from '../middleware/path-params.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { reviewOrderService } from '../modules/review-order.js';
 import { requireTenant } from '../storage/pg/tenant-context.js';
+import { readableProject } from '../utils/readable-project.js';
 import {
   PROJECT_ICONS,
   BATCH_GROUPING_DIMENSIONS,
@@ -55,15 +59,19 @@ const promptOptionsSchema = z
   })
   .optional();
 
+// A run compares every text with every rule, and with everything in its lists.
+const MAX_RULES = 1_000;
+const ruleListSchema = z.array(z.string()).max(500).optional();
+
 /** Shared with the templates router (template snapshots store routing rules). */
 export const routingRuleSchema = z.object({
   id: z.string(),
   name: z.string().optional(),
-  sources: z.array(z.string()).optional(),
-  categories: z.array(z.string()).optional(),
-  tones: z.array(z.string()).optional(),
+  sources: ruleListSchema,
+  categories: ruleListSchema,
+  tones: ruleListSchema,
   achievementTypes: z.array(z.enum(['name', 'description'])).optional(),
-  targetLanguages: z.array(z.string()).optional(),
+  targetLanguages: ruleListSchema,
   targetLanguage: z.string().optional(),
   maxLength: z.number().int().nonnegative().optional(),
   moduleId: z.string(),
@@ -111,7 +119,7 @@ export const updateProjectSchema = z.object({
       reasoningEffort: z.string().min(1).optional(),
     })
     .optional(),
-  routingRules: z.array(routingRuleSchema).optional(),
+  routingRules: z.array(routingRuleSchema).max(MAX_RULES).optional(),
   moduleConfigs: z.record(z.string(), moduleConfigEntrySchema).optional(),
   forcedGlossaryIds: z.array(z.string()).optional(),
   lqaConfig: lqaConfigSchema.optional(),
@@ -145,6 +153,7 @@ projectsRouter.get(
     const byProject = new Map(memberships.map((m) => [m.projectId, m]));
     const counts = await getMemberStore().countMembersByProject();
     const foreignRunProjects = new Set(await getRunStore().listProjectsWithForeignRuns());
+    const copies = isCloudMode() ? [] : await getWebCopyStore().listCopies();
     const access = Object.fromEntries(
       projects.map((p) => {
         const m = byProject.get(p.id);
@@ -156,17 +165,14 @@ projectsRouter.get(
             writableLanguages: m?.writableLanguages ?? [],
             sharedEver:
               role === 'owner' && ((counts[p.id] ?? 1) > 1 || foreignRunProjects.has(p.id)),
+            ...(copies.some(({ projectId }) => projectId === p.id) && { isCopy: true }),
           },
         ];
       }),
     );
     const selfUserId = requireTenant().userId;
-    // Strip `format: 'password'` module-config values before serializing: this
-    // list is visible to every MEMBER of a project (RLS), including read-only
-    // collaborators, and a legacy project row can still hold a credential under
-    // such a key. See utils/module-config-secrets.ts.
     res.json({
-      projects: projects.map((p) => redactModuleConfigSecrets(p)),
+      projects: projects.map((p) => readableProject(p, access[p.id]!.role)),
       activeId,
       access,
       selfUserId,
@@ -180,29 +186,7 @@ projectsRouter.post(
   requireUnlockedVault,
   validateBody(createProjectSchema),
   asyncHandler(async (req, res) => {
-    const { name, sourceLanguage, activeLanguages, icon } = req.body as z.infer<
-      typeof createProjectSchema
-    >;
-    try {
-      languageConfig.validateCode(sourceLanguage);
-      for (const code of activeLanguages) languageConfig.validateCode(code);
-    } catch (err) {
-      res.status(400).json({ error: (err as Error).message });
-      return;
-    }
-    const project = await getProjectStore().createProject(
-      name,
-      sourceLanguage,
-      activeLanguages,
-      icon,
-    );
-    // Auto-create a Default glossary folder for every new project
-    try {
-      await getGlossaryStore().createGlossary(project.id, 'Default');
-    } catch {
-      // Non-fatal: glossary creation failure should not block project creation
-    }
-    logger.info('Project created', { projectId: project.id, name });
+    const project = await createNewProject(req.body as z.infer<typeof createProjectSchema>);
     res.status(201).json(project);
   }),
 );
@@ -212,11 +196,8 @@ projectsRouter.get(
   '/:id',
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
-    const project = await getProjectStore().loadProject(projectId);
-    // Same redaction as the list route: membership RLS alone decides visibility
-    // here, so a read-only collaborator must not receive the owner's legacy
-    // password-format module config.
-    res.json(redactModuleConfigSecrets(project));
+    const { role } = await assertProjectAccess(projectId, { type: 'read' });
+    res.json(readableProject(await getProjectStore().loadProject(projectId), role));
   }),
 );
 
@@ -291,6 +272,8 @@ projectsRouter.delete(
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
     await assertProjectAccess(projectId, { type: 'manage' });
+    // They would go on using up their starter's AI quota for a project that's gone.
+    await drainProjectRuns([projectId], { timeoutMs: STOP_RUNS_MS, logger });
     await getProjectStore().deleteProject(projectId);
     logger.info('Project deleted', { projectId: req.params.id });
     res.status(204).send();
@@ -300,14 +283,14 @@ projectsRouter.delete(
 // POST /api/projects/:id/activate
 projectsRouter.post(
   '/:id/activate',
-  requireUnlockedVault,
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
     // `switchProject` only writes the caller's own `active_project` pointer
     // (per-tenant, i.e. per-user) — it touches no shared project data, so a
     // collaborator switching to a project they're a member of needs plain
     // membership, not the owner-only `manage` capability the other mutating
-    // routes on this router require.
+    // routes on this router require. Nothing here uses a key, so the vault may
+    // stay locked.
     await assertProjectAccess(projectId, { type: 'read' });
     await getProjectStore().switchProject(projectId);
     res.json({ activeId: req.params.id });
@@ -361,15 +344,16 @@ projectsRouter.get('/registry/languages', (_req, res) => {
 // Also reused verbatim by routes/collab-routing.ts (per-user collab routing)
 // — exported so that route imports it rather than duplicating the schema.
 export const routingRulesBodySchema = z.object({
-  rules: z.array(routingRuleSchema),
+  rules: z.array(routingRuleSchema).max(MAX_RULES),
   groups: z
     .array(
       z.object({
         id: z.string().min(1),
         name: z.string().min(1),
-        rules: z.array(routingRuleSchema),
+        rules: z.array(routingRuleSchema).max(MAX_RULES),
       }),
     )
+    .max(1_000)
     .optional(),
   activeGroupId: z.string().min(1).optional(),
 });

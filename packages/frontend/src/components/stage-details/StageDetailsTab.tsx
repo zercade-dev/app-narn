@@ -22,7 +22,8 @@ import {
 } from '@zercade-dev/narn-shared';
 import { Languages, MessageSquare, XCircle } from 'lucide-react';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
-import { writableSubset } from '@/lib/collab-locks';
+import { beyondTranslations, writableSubset } from '@/lib/collab-locks';
+import { canUseAi } from '@/lib/shared-project';
 import {
   useStageDetailsStore,
   type StageDetailsPatchBody,
@@ -80,8 +81,8 @@ export function StageDetailsTab(): React.JSX.Element | null {
     if (activeProjectId) startPolling(activeProjectId);
   }, [activeProjectId, startPolling]);
 
-  const modules = useModules();
-  const configuredModels = useConfiguredModels();
+  const modules = useModules({ enabled: canUseAi });
+  const configuredModels = useConfiguredModels({ enabled: canUseAi });
 
   // Translate popover state. moduleId/model/reasoningEffort/currentOnly/
   // staleOnly/checkedFields are a per-project draft persisted in
@@ -288,11 +289,11 @@ export function StageDetailsTab(): React.JSX.Element | null {
   // Owners: every target language. Collaborators: only their granted subset —
   // and the translate request MUST always carry an explicit `languages` list
   // for them (an omitted list requires `manage`, which they lack).
-  const writableLanguages = writableSubset(access, languages);
+  const writableLanguages = writableSubset(beyondTranslations(access), languages);
   const translatableLanguages = isCollaborator ? writableLanguages : languages;
   // Hide the Translate affordance entirely for a collaborator with no writable
   // languages (there's nothing they could legally translate).
-  const canTranslate = !isCollaborator || translatableLanguages.length > 0;
+  const canTranslate = canUseAi && (!isCollaborator || translatableLanguages.length > 0);
   const requestLanguages =
     currentOnly && effectiveLang && translatableLanguages.includes(effectiveLang)
       ? [effectiveLang]
@@ -414,19 +415,21 @@ export function StageDetailsTab(): React.JSX.Element | null {
                 </Button>
               </>
             )}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
-              aria-label={t('chatToggle')}
-              data-testid="stage-details-chat-toggle"
-              aria-expanded={chatOpen}
-              onClick={() => setChatOpen(!chatOpen)}
-            >
-              <MessageSquare className="size-4" />
-              {t('chat')}
-            </Button>
+            {canUseAi && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                aria-label={t('chatToggle')}
+                data-testid="stage-details-chat-toggle"
+                aria-expanded={chatOpen}
+                onClick={() => setChatOpen(!chatOpen)}
+              >
+                <MessageSquare className="size-4" />
+                {t('chat')}
+              </Button>
+            )}
             {!isMobile && canTranslate && (
               <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                 <PopoverTrigger
@@ -527,9 +530,10 @@ export function StageDetailsTab(): React.JSX.Element | null {
         <div className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-6 lg:space-y-0 lg:grid-rows-[auto_auto_auto_auto]">
           <section className="space-y-4 lg:grid lg:grid-rows-subgrid lg:row-span-4 lg:space-y-0">
             <h3 className="text-sm font-medium text-muted-foreground">{t('sourceHeading')}</h3>
+            {/* Keyed by project: an unsaved text belongs to the one it was typed in. */}
             {STAGE_DETAIL_FIELD_IDS.map((fieldId) => (
               <SourceFieldEditor
-                key={fieldId}
+                key={`${activeProjectId}:${fieldId}`}
                 fieldId={fieldId}
                 field={stageDetails[fieldId]}
                 isMobile={isMobile}
@@ -540,6 +544,7 @@ export function StageDetailsTab(): React.JSX.Element | null {
           </section>
 
           <TranslationsPanel
+            key={activeProjectId}
             languages={languages}
             selectedLang={effectiveLang}
             onSelectLang={setSelectedLang}

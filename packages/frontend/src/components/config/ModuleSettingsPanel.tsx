@@ -887,7 +887,7 @@ export function ModuleSettingsPanel({
                     className="group flex min-w-0 flex-1 cursor-pointer items-start gap-2 text-left"
                     data-testid={`module-card-toggle-${mod.id}`}
                   >
-                    <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+                    <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-panel-open:rotate-180" />
                     {/* Container-driven layout: stacked (name / instance tag /
                         status chips, one per line) in narrow contexts like the
                         global-config grid columns; collapsed onto a single row

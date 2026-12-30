@@ -10,5 +10,6 @@
   "noRoute": {
     "title": "Falta enrutamiento",
     "body": "Ninguna regla de enrutamiento coincide con {{languages}}. Configura el enrutamiento primero: la ejecución no traduciría nada."
-  }
+  },
+  "copyRefused": "Tu navegador no permitió copiar. El texto ya está seleccionado, así que puedes copiarlo a mano."
 }

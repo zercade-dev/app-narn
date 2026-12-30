@@ -351,7 +351,7 @@
     },
     "module": {
       "title": "Elige su proveedor",
-      "what": "En Módulo, elige el proveedor para estos idiomas. Para usar otro modelo del mismo proveedor, abre Ajustes del agente más abajo.",
+      "what": "En Módulo, elige el proveedor para estos idiomas. Para usar otro modelo del mismo proveedor, abre Ajustes de IA más abajo.",
       "why": "Tus cambios se guardan solos."
     },
     "done": {
@@ -451,11 +451,6 @@
       "title": "Copia de seguridad",
       "what": "Empaqueta el proyecto en un archivo que puedes descargar y restaurar.",
       "why": "Vuelve a un estado anterior si una importación o un cambio masivo sale mal."
-    },
-    "sharing": {
-      "title": "Compartir",
-      "what": "Invita a colaboradores y elige qué idiomas puede editar cada uno.",
-      "why": "Los traductores trabajan en sus propios idiomas, con sus propios proveedores de IA."
     },
     "global-config": {
       "title": "Configuración global",

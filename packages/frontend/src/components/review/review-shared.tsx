@@ -138,9 +138,9 @@ export function SubmitButton({
 /**
  * Fetch the project's full glossaries (summaries, then each full glossary in
  * parallel). Best-effort: the reference panels just show nothing when glossaries
- * don't exist yet. Returns the list plus a `loading` flag that flips back to
- * true (during render) whenever the project changes, so callers don't run a
- * synchronous setState inside an effect.
+ * don't exist yet. Returns the list plus a `loading` flag. Whenever the project
+ * changes, the list is empty and the flag true again (during render), so callers
+ * don't run a synchronous setState inside an effect.
  */
 export function useFullGlossaries(projectId: string): {
   glossaries: Glossary[];
@@ -151,6 +151,7 @@ export function useFullGlossaries(projectId: string): {
   const [prevProjectId, setPrevProjectId] = useState(projectId);
   if (prevProjectId !== projectId) {
     setPrevProjectId(projectId);
+    setGlossaries([]);
     setLoading(true);
   }
   useEffect(() => {
@@ -192,6 +193,8 @@ export function useReviewShortcuts(keys: ShortcutMap, enabled = true): void {
     if (!enabled) return;
     const handler = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Only moving may repeat: a key held too long would judge texts nobody has read.
+      if (e.repeat && !e.key.startsWith('Arrow')) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&

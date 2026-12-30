@@ -104,7 +104,16 @@ export interface RunRequest {
 export interface RunEntryLanguagePair {
   entryId: string;
   targetLanguage: string;
+  /**
+   * The text the run found for a pair that waits or has failed, `null` if there was
+   * none. When the pair gets its next turn, any other text was written in between.
+   * Missing in runs of older versions.
+   */
+  found?: FoundText | null;
 }
+
+/** Enough of a stored translation to notice that somebody has written or approved it since. */
+export type FoundText = Pick<TranslationRecord, 'timestamp' | 'status'>;
 
 /**
  * Error details for a single item within a translation run.
@@ -137,6 +146,8 @@ export interface RunErrorEntry {
   targetLang?: string;
   message: string;
   timestamp: number;
+  /** See {@link RunEntryLanguagePair.found}. */
+  found?: FoundText | null;
 }
 
 /**
@@ -223,12 +234,30 @@ export interface ChatRunSummary {
   turns: number;
 }
 
+/** What an agent can change besides translations. Undoing its run leaves that alone. */
+export type AgentChange = 'strings' | 'notes' | 'terms' | 'stageDetails' | 'settings' | 'warnings';
+
+/** Whose work a run is: an agent with an API key, or the one on this computer. */
+export interface AgentRunSummary {
+  /** Id of the API key. A fixed one for the agent on this computer. */
+  id: string;
+  /** Name of the API key, kept here because a key can be deleted. */
+  name?: string;
+  /** How many of its texts a person typed and the edit history has, too. */
+  edits?: number;
+  /** How many texts it approved. They aren't part of the run's `total`. */
+  approved?: number;
+  /** How much else it changed, only for its person to see. */
+  changed?: Partial<Record<AgentChange, number>>;
+}
+
 /**
  * Discriminator for a run's kind. Absent (legacy) means a translation run.
  * `judge` reviews existing translations; `source-review` reviews source text;
  * `glossary-gen` suggests glossaries from the source text; `chat` aggregates
  * an AI-assistant chat session's per-turn token usage (never queued/cancellable).
  * `orphan-draft` makes AI drafts for the orphan review and writes no translation.
+ * `agent` collects what a person's own agent did; it is completed from the start.
  */
 export type RunKind =
   | 'translate'
@@ -239,7 +268,8 @@ export type RunKind =
   | 'relink-retranslate'
   | 'orphan-draft'
   | 'stage-details'
-  | 'chat';
+  | 'chat'
+  | 'agent';
 
 /**
  * User-facing run "type" surfaced in the Activity tab, derived from {@link RunKind}.
@@ -252,7 +282,8 @@ export type RunType =
   | 'category-generation'
   | 'relink-retranslate'
   | 'orphan-ai-draft'
-  | 'stage-details-translation';
+  | 'stage-details-translation'
+  | 'agent-translation';
 
 /**
  * Whether a run kind produced translations. Allowlist by design: a run is a
@@ -271,11 +302,32 @@ export function isTranslationRunKind(kind: RunKind | undefined): boolean {
  * Whether a run of this kind persists a `details-<runId>.json` sidecar
  * (entries / chars / previousValues) and therefore supports the Activity
  * tab's "Show details" and "Revert" affordances. Allowlist by design, like
- * {@link isTranslationRunKind}: translation runs (M9) and relink-retranslate
- * runs (M30) capture details; every other kind does not.
+ * {@link isTranslationRunKind}: translation runs (M9), relink-retranslate
+ * runs (M30) and agent runs capture details; every other kind does not.
  */
 export function hasRunDetailsKind(kind: RunKind | undefined): boolean {
-  return isTranslationRunKind(kind) || kind === 'relink-retranslate';
+  return isTranslationRunKind(kind) || kind === 'relink-retranslate' || kind === 'agent';
+}
+
+/**
+ * The later run that has to be reverted before `run`, because it may have
+ * written over the same texts. Agent runs never have to wait and nothing waits
+ * for them: whatever an agent has saved since stays when an older run is reverted.
+ */
+export function laterRunToRevertFirst(
+  run: RunStatus,
+  runs: readonly RunStatus[],
+): RunStatus | undefined {
+  if (run.kind === 'agent') return undefined;
+  return runs.find(
+    (other) =>
+      other.runId !== run.runId &&
+      other.kind !== 'agent' &&
+      hasRunDetailsKind(other.kind) &&
+      other.status === RunStatusCode.Completed &&
+      !other.reverted &&
+      other.startedAt > run.startedAt,
+  );
 }
 
 /** Maps a run's {@link RunKind} to its user-facing {@link RunType}. */
@@ -295,6 +347,8 @@ export function runTypeLabel(kind: RunKind | undefined): RunType {
       return 'orphan-ai-draft';
     case 'stage-details':
       return 'stage-details-translation';
+    case 'agent':
+      return 'agent-translation';
     default:
       return 'translation';
   }
@@ -384,6 +438,15 @@ export interface RunDetailPreviousValue {
   entryId: string;
   targetLanguage: string;
   previousValue: TranslationRecord | null;
+  /** Agent runs only: what the run had replaced here before that, the oldest first. */
+  earlier?: (TranslationRecord | null)[];
+}
+
+/** A text that an agent approved in its run. */
+export interface RunDetailApproval extends RunDetailEntry {
+  /** Whether it was waiting for a review before that, and where from. */
+  needsReview?: boolean;
+  reviewSource?: TranslationRecord['reviewSource'];
 }
 
 /**
@@ -403,6 +466,8 @@ export interface RunDetails {
    * shipped. Backs the Activity tab's "Revert" action.
    */
   previousValues?: RunDetailPreviousValue[];
+  /** Agent runs only: the texts of others that the agent approved. */
+  approved?: RunDetailApproval[];
   /**
    * Human-readable "why routed" log for a Freeway-managed run: one line per
    * resolution assignment, reroute, escalation, or quota deferral, in the
@@ -548,6 +613,8 @@ export interface RunStatus {
   relinkRetranslateSummary?: RelinkRetranslateRunSummary;
   /** For chat-session runs (kind `'chat'`): per-session turn/usage aggregation. */
   chatSummary?: ChatRunSummary;
+  /** For agent runs: the key the work was done with. */
+  agentSummary?: AgentRunSummary;
   /**
    * For translation runs: average score (0–100) of the most recent completed
    * AI review of this run. Presence means the run was already reviewed.
@@ -563,6 +630,11 @@ export interface RunStatus {
   reverted?: boolean;
   /** Epoch ms when the run was reverted. Absent unless `reverted` is true. */
   revertedAt?: number;
+  /**
+   * Only in the run list of a collaborator: somebody else's run, which they
+   * can't see, would have to be reverted before this one.
+   */
+  waitsForOthers?: true;
   /**
    * Set while a translation run is re-attempting strings that failed the
    * quality gate on the first pass (one batched pass at the end of the run).

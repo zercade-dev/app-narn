@@ -11,6 +11,8 @@
     "start": "Đang dịch một mục sang {{language}}…",
     "done": "Đã dịch một mục sang {{language}}.",
     "doneFromMemory": "Đã dùng lại một bản dịch đã lưu cho {{language}}.",
+    "kept": "{{count}} bản dịch sang {{language}} đã thay đổi trong lúc đó nên được giữ nguyên.",
+    "kept_other": "{{count}} bản dịch sang {{language}} đã thay đổi trong lúc đó nên được giữ nguyên.",
     "languageDone": "Đã xong {{language}} — đã dịch {{translated}} mục.",
     "languageDoneReview": "Đã xong {{language}} — đã dịch {{translated}} mục, {{count}} mục cần duyệt.",
     "languageDoneReview_other": "Đã xong {{language}} — đã dịch {{translated}} mục, {{count}} mục cần duyệt.",

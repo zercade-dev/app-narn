@@ -11,6 +11,8 @@
     "start": "エントリを{{language}}に翻訳中…",
     "done": "エントリを{{language}}に翻訳しました。",
     "doneFromMemory": "{{language}}の保存済みの翻訳を再利用しました。",
+    "kept": "{{language}}への翻訳{{count}}件は、その間に変更されたため、そのままにしました。",
+    "kept_other": "{{language}}への翻訳{{count}}件は、その間に変更されたため、そのままにしました。",
     "languageDone": "{{language}}の翻訳が完了しました。翻訳済み{{translated}}件。",
     "languageDoneReview": "{{language}}の翻訳が完了しました。翻訳済み{{translated}}件、要レビュー{{count}}件。",
     "languageDoneReview_other": "{{language}}の翻訳が完了しました。翻訳済み{{translated}}件、要レビュー{{count}}件。",

@@ -11,6 +11,8 @@
     "start": "正在把一个条目翻译为 {{language}}…",
     "done": "已把一个条目翻译为 {{language}}。",
     "doneFromMemory": "已复用 {{language}} 的一条已保存译文。",
+    "kept": "{{count}} 条 {{language}} 译文在此期间已被更改，因此未作改动。",
+    "kept_other": "{{count}} 条 {{language}} 译文在此期间已被更改，因此未作改动。",
     "languageDone": "{{language}} 已完成——已翻译 {{translated}} 个。",
     "languageDoneReview": "{{language}} 已完成——已翻译 {{translated}} 个，待审校 {{count}} 个。",
     "languageDoneReview_other": "{{language}} 已完成——已翻译 {{translated}} 个，待审校 {{count}} 个。",

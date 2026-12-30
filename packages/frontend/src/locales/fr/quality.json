@@ -62,7 +62,10 @@
     "printf-escape-mismatch": "Échappement de pourcentage différent",
     "end-punctuation-mismatch": "Discordance de ponctuation finale",
     "mask-mismatch": "Discordance de masque",
-    "large-rewrite": "Réécriture importante"
+    "large-rewrite": "Réécriture importante",
+    "agent-note": "Note de l’agent",
+    "agent-report": "Signalé par l’agent",
+    "wrong-language": "Mauvaise langue"
   },
   "checkDetails": {
     "times": " (×{{times}})",
@@ -97,7 +100,10 @@
     "maskUnknown": "{{token}} inconnu",
     "maskDuplicate": "{{token}} en double",
     "maskPairMoved": "la paire de balises {{token}} contient d’autres variables que dans la source",
-    "maskPairEmptied": "la paire de balises {{token}} a perdu son texte"
+    "maskPairEmptied": "la paire de balises {{token}} a perdu son texte",
+    "maskExtra": "absent de la source : {{token}}",
+    "nameMissing": "le nom « {{name}} » manque dans la traduction",
+    "wrongScript": "la traduction n’est pas dans l’écriture de la langue « {{language}} »"
   },
   "byLanguage": {
     "title": "Taux de réussite par langue",

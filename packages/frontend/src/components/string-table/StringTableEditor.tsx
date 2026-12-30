@@ -4,6 +4,8 @@ import type { TranslationRecord } from '@zercade-dev/narn-shared';
 import { toast } from '@/lib/toast';
 import { errorMessage } from '@/lib/utils';
 import { canWriteLanguage } from '@/lib/collab-locks';
+import { reportUnsaved } from '@/lib/typed-text';
+import { useTypedText } from '../../hooks/use-typed-text.js';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { Button } from '@/components/ui/button';
@@ -37,6 +39,7 @@ export function StringTableEditor({
   const { t } = useTranslation('strings');
   const activeProjectId = useProjectStore((s) => s.activeProjectId);
   const access = useProjectStore((s) => accessFor(s, activeProjectId));
+  const isCollaborator = access.role === 'collaborator';
   const entries = useStringStore((s) => s.entries);
   const updateEntry = useStringStore((s) => s.updateEntry);
   const deleteEntry = useStringStore((s) => s.deleteEntry);
@@ -49,13 +52,18 @@ export function StringTableEditor({
         : (entry.translations[selection.language]?.text ?? '')
       : '';
   const [draft, setDraft] = useState(initial);
+  // The text that the draft replaces. A newer one that is stored while the person types
+  // stays out of the editor, so they don't mean that one.
+  const [over, setOver] = useState(initial);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  // Re-derive editor state during render. Two distinct cases must NOT be
+  // Re-derive editor state during render. Distinct cases must NOT be
   // conflated: (1) the user selected a different cell — always adopt the new
   // cell's text; (2) the store text changed under the same cell (e.g. a
   // background batch-translate refetch) — only adopt it if the draft is still
-  // pristine, otherwise the user's in-progress edit would be silently clobbered.
+  // pristine, otherwise the user's in-progress edit would be silently clobbered;
+  // (3) the row was removed — forget the draft, or it would be back with the row.
   const [prevSelection, setPrevSelection] = useState(selection);
   const [prevInitial, setPrevInitial] = useState(initial);
   if (prevSelection !== selection) {
@@ -63,11 +71,30 @@ export function StringTableEditor({
     setPrevInitial(initial);
     setDraft(initial);
     setConfirmDelete(false);
+  } else if (!entry && (draft !== '' || confirmDelete)) {
+    setPrevInitial(initial);
+    setDraft(initial);
+    setConfirmDelete(false);
   } else if (prevInitial !== initial) {
     setPrevInitial(initial);
     // Keep a dirty draft; only live-update a pristine one.
     if (draft === prevInitial) setDraft(initial);
+  } else if (draft === initial && over !== initial) {
+    setOver(initial);
   }
+
+  // Without the editor in sight, nobody could tell what the browser asks about. Who deletes
+  // the entry gives up the text as well.
+  const typed =
+    activeProjectId && entry && selection?.column === 'translation' && draft !== initial
+      ? {
+          projectId: activeProjectId,
+          entryId: entry.id,
+          language: selection.language,
+          text: draft,
+        }
+      : null;
+  useTypedText(isDeleting ? null : typed);
 
   // No cell selected → render nothing. The old always-on "Select a cell…" hint
   // bar burned a permanent row above the table; the editor panel now only
@@ -86,8 +113,8 @@ export function StringTableEditor({
   const isLanguageLocked = readOnly && selection.column === 'translation';
   const canSave = !readOnly && draft !== initial;
   const handleSave = async () => {
-    if (!canSave) return;
-    const language = selection.language as string;
+    if (!canSave || !typed) return;
+    const { language } = typed;
     const prev = entry.translations[language];
     const priorText = initial; // text shown before this edit
     // The server replaces this language's record wholesale, so the edit starts
@@ -110,14 +137,14 @@ export function StringTableEditor({
     // Send only the edited language; the server merges per-language and
     // preserves the untouched siblings (avoids replaying history over every
     // language on each save).
+    setOver(draft);
     try {
-      await updateEntry(activeProjectId, entry.id, {
-        translations: { [language]: record },
-      });
+      const translations = { [language]: record };
+      await updateEntry(activeProjectId, entry.id, { translations }, { over });
     } catch (err: unknown) {
       // A non-2xx from the store throws; surface it instead of an unhandled
       // rejection, and do not offer to undo a save that never landed.
-      toast.error(errorMessage(err, 'Failed to save'));
+      reportUnsaved(err, typed, 'Failed to save');
       return;
     }
     // Offer to undo back to the prior record (only when text actually changed
@@ -129,23 +156,27 @@ export function StringTableEditor({
         action: {
           label: t('editor.undo'),
           onClick: () => {
-            void updateEntry(activeProjectId, entry.id, {
-              translations: { [language]: { ...prev, timestamp: Date.now() } },
-            }).catch((err: unknown) => {
-              toast.error(errorMessage(err, 'Failed to undo'));
-            });
+            const translations = { [language]: { ...prev, timestamp: Date.now() } };
+            updateEntry(activeProjectId, entry.id, { translations }, { over: draft }).catch(
+              (err: unknown) => {
+                toast.error(errorMessage(err, 'Failed to undo'));
+              },
+            );
           },
         },
       });
     }
   };
   const handleDelete = async () => {
+    setIsDeleting(true);
     try {
       await deleteEntry(activeProjectId, entry.id);
     } catch (err: unknown) {
       // Keep the editor open on a failed delete so the UI doesn't go stale.
       toast.error(errorMessage(err, 'Failed to delete'));
       return;
+    } finally {
+      setIsDeleting(false);
     }
     onClear();
   };
@@ -202,57 +233,65 @@ export function StringTableEditor({
           className="-m-1 max-h-40 overflow-y-auto p-1"
         />
       )}
-      <div className="flex gap-2 justify-between">
-        <div className="flex gap-2 items-center">
-          {confirmDelete ? (
-            <>
-              <span className="text-xs text-destructive">{t('editor.deleteConfirm')}</span>
+      <div className="flex gap-2">
+        {/* The server lets only the owner delete an entry or ignore its overflow. */}
+        {isCollaborator && entry.ignoreOverflow && (
+          <span className="self-center text-xs text-muted-foreground">
+            {t('editor.overflowIgnored')}
+          </span>
+        )}
+        {!isCollaborator && (
+          <div className="flex gap-2 items-center">
+            {confirmDelete ? (
+              <>
+                <span className="text-xs text-destructive">{t('editor.deleteConfirm')}</span>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  data-testid="string-table-delete-confirm-btn"
+                  onClick={handleDelete}
+                >
+                  {t('editor.deleteConfirmYes')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  data-testid="string-table-delete-cancel-btn"
+                  onClick={() => setConfirmDelete(false)}
+                >
+                  {t('editor.cancel')}
+                </Button>
+              </>
+            ) : (
               <Button
                 type="button"
-                variant="destructive"
+                variant="ghost"
                 size="sm"
-                data-testid="string-table-delete-confirm-btn"
-                onClick={handleDelete}
+                className="text-destructive hover:text-destructive"
+                data-testid="string-table-delete-btn"
+                onClick={() => setConfirmDelete(true)}
               >
-                {t('editor.deleteConfirmYes')}
+                <Trash2 className="w-3 h-3 mr-1" />
+                {t('editor.delete')}
               </Button>
+            )}
+            {(hasOverflow || entry.ignoreOverflow) && (
               <Button
                 type="button"
-                variant="outline"
+                variant={entry.ignoreOverflow ? 'secondary' : 'ghost'}
                 size="sm"
-                data-testid="string-table-delete-cancel-btn"
-                onClick={() => setConfirmDelete(false)}
+                className={entry.ignoreOverflow ? 'text-muted-foreground' : 'text-status-warn'}
+                data-testid="string-table-ignore-overflow-btn"
+                onClick={handleToggleIgnoreOverflow}
               >
-                {t('editor.cancel')}
+                {entry.ignoreOverflow ? t('editor.overflowIgnored') : t('editor.ignoreOverflow')}
               </Button>
-            </>
-          ) : (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-destructive hover:text-destructive"
-              data-testid="string-table-delete-btn"
-              onClick={() => setConfirmDelete(true)}
-            >
-              <Trash2 className="w-3 h-3 mr-1" />
-              {t('editor.delete')}
-            </Button>
-          )}
-          {(hasOverflow || entry.ignoreOverflow) && (
-            <Button
-              type="button"
-              variant={entry.ignoreOverflow ? 'secondary' : 'ghost'}
-              size="sm"
-              className={entry.ignoreOverflow ? 'text-muted-foreground' : 'text-status-warn'}
-              data-testid="string-table-ignore-overflow-btn"
-              onClick={handleToggleIgnoreOverflow}
-            >
-              {entry.ignoreOverflow ? t('editor.overflowIgnored') : t('editor.ignoreOverflow')}
-            </Button>
-          )}
-        </div>
-        <div className="flex gap-2 justify-end">
+            )}
+          </div>
+        )}
+        <div className="ml-auto flex gap-2">
           <Button
             type="button"
             variant="outline"

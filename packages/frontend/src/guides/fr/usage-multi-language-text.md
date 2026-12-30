@@ -2,7 +2,11 @@
 
 ## Aperçu
 
-L’onglet **Traductions** est la grille principale des entrées : chaque entrée source avec une colonne par langue cible. C’est ici que vous lisez, modifiez, filtrez, catégorisez et **sélectionnez** des entrées à traduire. Le tableau est paginé (25/50/100/200 lignes par page).
+L’onglet **Traductions** est la grille principale des entrées : chaque entrée source avec une colonne par langue cible. Le tableau est paginé (25/50/100/200 lignes par page).
+
+<!-- with-ai -->
+C’est ici que vous lisez, modifiez, filtrez, catégorisez et **sélectionnez** des entrées à traduire.
+<!-- /with-ai -->
 
 ## Modifier
 
@@ -16,6 +20,7 @@ Utilisez la barre d’outils pour restreindre le tableau :
 * Filtres de **statut** : non traduit seulement, échecs LQA seulement, dépassement seulement, à réviser, des orphelins, identique à la source, incompatibilité de variables.
 * Filtrez par **langue**, libellé **source**, ou **catégorie**, et affichez ou masquez des colonnes.
 
+<!-- with-ai -->
 ## Sélectionner et traduire
 
 Sélectionnez des lignes avec les cases à cocher (ou sélectionnez tout un ensemble filtré). Avec une sélection, vous pouvez :
@@ -27,3 +32,4 @@ Sélectionnez des lignes avec les cases à cocher (ou sélectionnez tout un ense
 ## Catégories et glossaires par entrée
 
 Faites un clic droit sur une ligne (ou utilisez ses actions) pour **modifier les catégories** ou choisir quels **glossaires** sont activés pour cette entrée pendant la traduction. Les catégories peuvent aussi être générées en bloc depuis l’onglet **Catégorie**.
+<!-- /with-ai -->

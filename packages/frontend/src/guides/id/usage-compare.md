@@ -20,6 +20,7 @@ percayai, bukan hanya terhadap sumbernya saja.
 
 * Sunting sel target mana pun secara langsung; **Urungkan** ditawarkan
   setelah disimpan.
+<!-- with-ai -->
 * **Terjemahkan ulang** satu baris sesuai kebutuhan.
 * **+ Konteks** melampirkan konteks penerjemah ke sebuah entri (karakter,
   nada, catatan situasional) yang diterima modul pada penerjemahan
@@ -38,6 +39,7 @@ saat ini:
 * Atur **pengelompokan batch** untuk putaran ini, dan opsional
   **nonaktifkan memori terjemahan** agar setiap entri diterjemahkan baru
   seluruhnya.
+<!-- /with-ai -->
 
 ## Bantuan tinjauan
 

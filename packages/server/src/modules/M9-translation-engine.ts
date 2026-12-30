@@ -21,6 +21,7 @@ import {
   type ControlledFailureReason,
   controlledFailureHint,
   type FailureCode,
+  type FoundText,
   FREEWAY_MODULE_ID,
   PSEUDO_MODULE_ID,
   type StringEntry,
@@ -29,6 +30,7 @@ import {
   TM_MODULE_ID,
   type TranslationJob,
   type TranslationModule,
+  type TranslationRecord,
   type TranslationResult,
   type RunStatus,
   type LanguageProgress,
@@ -102,7 +104,7 @@ import {
   maskDiagnosticsToIssues,
 } from './M17-translation-masker.js';
 import { resolveEffectiveModuleConfig } from './M19-global-config-store.js';
-import { needsTranslation, runTrivialMatchers } from './trivial-matchers.js';
+import { matchGlossaryTerm, needsTranslation, runTrivialMatchers } from './trivial-matchers.js';
 import { metricsCollector } from './metrics-collector.js';
 import {
   buildTmFingerprint,
@@ -119,6 +121,7 @@ import {
   initLanguageProgress,
   recordRunCompleted,
   recordRunFailure,
+  removeRunPair,
 } from './M9/run-status-helpers.js';
 import { classifyFailure } from './M9/failure-code.js';
 import { RunSlowdownTracker } from './M9/provider-slowdown.js';
@@ -192,9 +195,11 @@ import {
   glossaryEntryKey,
   isExcludedFromTranslation,
   jobReference,
+  mayReplace,
   rateLimitConfig,
 } from './M9/engine-helpers.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
+import { assertStillWritable } from './M9/still-writable.js';
 import {
   accumulateUsage,
   defaultPricingProvider,
@@ -202,6 +207,7 @@ import {
   type PricingProvider,
 } from './M9/usage-pricing.js';
 import { getFreewayMaxConcurrency, getTranslationConcurrency } from '../config/env.js';
+import { takeTurns } from '../utils/take-turns.js';
 
 export type { PricingProvider } from './M9/usage-pricing.js';
 
@@ -244,6 +250,12 @@ interface CorrectionRunState {
   outstanding: number;
 }
 
+/** A start that brings waiting pairs back into a run that is still going. */
+interface MidRunStart {
+  /** Gets the pairs that are no longer the run's to do. They stay out of it even if the start fails. */
+  left: Set<RunEntryLanguagePair>;
+}
+
 interface LoggerLike {
   info(message: string, metadata?: Record<string, unknown>): void;
   warn(message: string, metadata?: Record<string, unknown>): void;
@@ -253,7 +265,12 @@ interface LoggerLike {
 /** What a run reads from and writes to the string store. */
 type EngineStringStore = Pick<
   StringStore,
-  'load' | 'getById' | 'updateEntry' | 'setTranslation' | 'setTranslationStatus' | 'mutateLqaResult'
+  | 'load'
+  | 'getById'
+  | 'updateEntry'
+  | 'setTranslation'
+  | 'setTranslationStatuses'
+  | 'mutateLqaResult'
 >;
 
 export interface TranslationEngineDeps {
@@ -908,6 +925,12 @@ interface RunDetailsAcc {
    */
   previousValues: Map<string, RunDetailPreviousValue>;
   /**
+   * The texts the run found when it started, keyed by {@link detailKey}. A pair that
+   * has to wait or fails takes its own along (see {@link RunEntryLanguagePair.found}).
+   * In-memory only.
+   */
+  found: Map<string, FoundText>;
+  /**
    * "Why routed" log for a Freeway-managed run: one line per resolution
    * assignment, reroute, escalation, or quota deferral, appended via
    * {@link TranslationEngine.recordFreewayDetail} in the order they occur.
@@ -1058,15 +1081,6 @@ export class TranslationEngine {
    * the deferred run starts. In-memory only — lost on restart, like the session.
    */
   private readonly queuedTenants = new Map<string, TenantContext | undefined>();
-  /**
-   * Failed-pairs dispatch request for a `retryFailed` that was deferred because
-   * the project was busy. The queued run's persisted `request` stays its ORIGINAL
-   * full scope (so AI review keeps judging the whole run — see {@link retryFailed}),
-   * so the retry-only request (failed pairs, `reTranslate: true`) is carried here
-   * and consumed at dequeue by {@link maybeStartNextQueued}, which dispatches it
-   * with `retry = true`. In-memory only; cleared on dequeue and on cancel.
-   */
-  private readonly queuedRetryRequests = new Map<string, RunRequest>();
   /**
    * Projects with a run currently inside `startRun`'s async loading phase.
    * The run only becomes visible to `hasActiveProjectRun` after routing, so
@@ -1297,8 +1311,9 @@ export class TranslationEngine {
    * `total`, `completed`, accumulated usage, and persisted `request` are
    * preserved — so the run stays a single judgeable unit and repeated retries
    * don't multiply into per-retry runs for AI review to wade through. A pair is
-   * re-attempted even if it now has stale text (forced via `reTranslate`), and
-   * the source run's reference language and batch settings (`batchGrouping`,
+   * re-attempted even if it now has stale text (forced via `reTranslate`), but not
+   * if somebody else has written it since: then it leaves the run. The source
+   * run's reference language and batch settings (`batchGrouping`,
    * `customBatchSize`, `ignoreBatchSizeLimit`) are reused, so by default a
    * retry re-sends the failed pairs at the SAME batch size the original run
    * used — no automatic shrinking. The provider modules no longer auto-split a
@@ -1309,11 +1324,12 @@ export class TranslationEngine {
    *
    * A CANCELLED source is retryable too — a run auto-cancels when a provider
    * rejects the credential, so "cancelled with failures" is the ordinary state
-   * a user retries from. One exception to the "original total preserved" rule
-   * applies there: a cancel drops still-pending pairs without ever counting
-   * them, so the run's total is rebased onto what it actually accounted for
-   * plus the re-attempts. Otherwise the re-dispatched run could never reach a
-   * terminal state again and would hold the project's queue open.
+   * a user retries from — and so is one that a restart of the server ended. One
+   * exception to the "original total preserved" rule applies there: the pairs
+   * that were still pending or waiting were dropped without ever being counted,
+   * so the run's total is rebased onto what it actually accounted for plus the
+   * re-attempts. Otherwise the re-dispatched run could never reach a terminal
+   * state again and would hold the project's queue open.
    *
    * Returns null when the run is unknown, is not in a terminal state (an
    * in-progress or queued run is left untouched), or recorded no retryable
@@ -1337,48 +1353,16 @@ export class TranslationEngine {
       return null;
     }
 
-    const seen = new Set<string>();
-    const pairs: RunEntryLanguagePair[] = [];
-    for (const err of source.errors) {
-      if (!err.stringId || !err.targetLang) continue;
-      const key = `${err.stringId} ${err.targetLang}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      pairs.push({ entryId: err.stringId, targetLanguage: err.targetLang });
-    }
-    if (pairs.length === 0) return null;
+    const retryRequest = this.failedRetryRequest(source);
+    if (!retryRequest) return null;
 
     // A retry is a new decision to spend on the failed entries, even though
     // retries retain the original run's identity and accumulated history.
     delete source.belowTargetAccepted;
-
-    const entryIds = [...new Set(pairs.map((p) => p.entryId))];
-    const targetLanguages = [...new Set(pairs.map((p) => p.targetLanguage))];
-    // Dispatch request: restricts this pass to exactly the failed pairs and
-    // forces re-translation. The source run's persisted `request` (its full
-    // original scope) is deliberately NOT overwritten, so AI review keeps
-    // re-deriving and judging the whole run.
-    const retryRequest: RunRequest = {
-      entryIds,
-      targetLanguages,
-      reTranslate: true,
-      pairs,
-      ...(source.request?.referenceLanguage
-        ? { referenceLanguage: source.request.referenceLanguage }
-        : {}),
-      ...(source.request?.exampleEntryIds?.length
-        ? { exampleEntryIds: source.request.exampleEntryIds }
-        : {}),
-      ...(source.request?.batchGrouping !== undefined
-        ? { batchGrouping: source.request.batchGrouping }
-        : {}),
-      ...(source.request?.customBatchSize !== undefined
-        ? { customBatchSize: source.request.customBatchSize }
-        : {}),
-      ...(source.request?.ignoreBatchSizeLimit !== undefined
-        ? { ignoreBatchSizeLimit: source.request.ignoreBatchSizeLimit }
-        : {}),
-    };
+    // What was still waiting when the run was stopped isn't part of it any more.
+    delete source.waitingForQuota;
+    delete source.pendingCorrections;
+    delete source.correctionPhase;
 
     // Make the source run the live in-memory record we mutate (it may have come
     // from disk after a restart), then re-run it in place.
@@ -1387,16 +1371,13 @@ export class TranslationEngine {
     // Per-project run guard: a retry must not jump ahead of an active/starting
     // run (that would break the one-active-run-per-project invariant and wipe the
     // live run's rate-limiter backoff via startRun's resetRateLimiters), nor sit
-    // ahead of earlier-queued runs. Defer it into the queue instead. The failed-
-    // pairs dispatch request is carried in queuedRetryRequests (consumed at
-    // dequeue with retry=true); the source run's persisted `request` stays its
-    // ORIGINAL full scope so AI review still judges the whole run.
+    // ahead of earlier-queued runs. Defer it into the queue instead. Its failures
+    // tell {@link startQueuedRun} that it is a retry, and of which pairs.
     if (
       this.hasActiveProjectRun(projectId) ||
       this.hasQueuedProjectRun(projectId) ||
       this.startingProjects.has(projectId)
     ) {
-      this.queuedRetryRequests.set(runId, retryRequest);
       source.status = RunStatusCode.Queued;
       // A fresh attempt: drop the previous stop's cause (see startRun).
       delete source.stopCause;
@@ -1426,6 +1407,42 @@ export class TranslationEngine {
   }
 
   /**
+   * The dispatch request of a retry, if a run has retryable failures: restricts
+   * the pass to exactly the failed pairs and forces re-translation. The run's
+   * persisted `request` (its full original scope) is deliberately NOT
+   * overwritten, so AI review keeps re-deriving and judging the whole run.
+   */
+  private failedRetryRequest({ errors, request }: RunStatus): RunRequest | undefined {
+    const pairs = new Map<string, RunEntryLanguagePair>();
+    for (const { stringId, targetLang, found } of errors) {
+      if (!stringId || !targetLang) continue;
+      const key = detailKey(stringId, targetLang);
+      if (pairs.has(key)) continue;
+      pairs.set(key, {
+        entryId: stringId,
+        targetLanguage: targetLang,
+        ...(found !== undefined ? { found } : {}),
+      });
+    }
+    if (pairs.size === 0) return undefined;
+    return {
+      entryIds: [...new Set([...pairs.values()].map((pair) => pair.entryId))],
+      targetLanguages: [...new Set([...pairs.values()].map((pair) => pair.targetLanguage))],
+      reTranslate: true,
+      pairs: [...pairs.values()],
+      ...(request?.referenceLanguage ? { referenceLanguage: request.referenceLanguage } : {}),
+      ...(request?.exampleEntryIds?.length ? { exampleEntryIds: request.exampleEntryIds } : {}),
+      ...(request?.batchGrouping !== undefined ? { batchGrouping: request.batchGrouping } : {}),
+      ...(request?.customBatchSize !== undefined
+        ? { customBatchSize: request.customBatchSize }
+        : {}),
+      ...(request?.ignoreBatchSizeLimit !== undefined
+        ? { ignoreBatchSizeLimit: request.ignoreBatchSizeLimit }
+        : {}),
+    };
+  }
+
+  /**
    * Approves the given (entry, target language) translations. This is the ONLY
    * path that writes to the (global) translation memory — translations are no
    * longer auto-recorded during a run, so the memory holds only human-approved
@@ -1439,51 +1456,65 @@ export class TranslationEngine {
    * projects whose match policy is `disabled`, and is best-effort: a failed
    * write is logged but never undoes the review-status update. Returns the
    * number of pairs approved. Needs no vault session (no LLM calls).
+   *
+   * `remember: false` keeps the texts out of the memory, which spans all
+   * projects of a person. For callers that may only touch this one.
+   *
+   * `approvedIn` is the run of the agent that approves the texts. Without it,
+   * they count as approved by a person.
+   *
+   * `onlyIf` gets each text as it is stored right before it is approved, and
+   * one it returns `false` for stays as it is.
    */
-  async approveTranslations(
+  async approveTranslations<Pair extends RunEntryLanguagePair>(
     projectId: string,
-    pairs: RunEntryLanguagePair[],
+    pairs: Pair[],
+    {
+      remember = true,
+      approvedIn,
+      onlyIf,
+    }: {
+      remember?: boolean;
+      approvedIn?: string;
+      onlyIf?: (pair: Pair, current: TranslationRecord) => boolean;
+    } = {},
   ): Promise<{ approved: number }> {
     const project = await this.projectStore.loadProject(projectId);
     const tmPolicy: TmMatchPolicy = project.tmPolicy ?? 'disabled';
+    const entries = await this.stringStore.load(projectId);
+    const byId = new Map(entries.map((e) => [e.id, e]));
+
+    // Mark reviewed (idempotent — re-approving simply re-affirms and re-records).
+    // STATUS-ONLY: `entries` is a snapshot, so passing its records on could restore
+    // stale text (and history-fold the current text) if a concurrent edit landed
+    // since. The current stored text survives, and the TM gets that one below.
+    const approvals = pairs
+      .filter(({ entryId, targetLanguage: l }) => byId.get(entryId)?.translations[l]?.text)
+      .map((pair) => ({
+        entryId: pair.entryId,
+        targetLanguage: pair.targetLanguage,
+        patch: {
+          status: 'reviewed' as const,
+          needsReview: false,
+          ...(approvedIn && { approvedIn }),
+        },
+        onlyIf: (current: TranslationRecord) => onlyIf?.(pair, current) ?? true,
+      }));
+    const flipped = await this.stringStore.setTranslationStatuses(projectId, approvals);
+    if (!remember || tmPolicy === 'disabled') return { approved: flipped.size };
+
     // Resolve this tenant's effective routing once (owner→project rules,
     // collaborator→their collab doc) and thread it through this flow.
     const rules = await resolveRoutingRules(project);
     const availableModules = this.deriveAvailableModuleIds(rules);
-    const entries = await this.stringStore.load(projectId);
-    const byId = new Map(entries.map((e) => [e.id, e]));
     // Keyed by the run path's own `glossaryEntryKey` (see fetchGlossariesForBatch):
     // one approve request carries the whole selection x every batch target
     // language, and `glossaryProvider` is a multi-query read whose every
     // statement is its own tenant transaction.
     const constantTermsByKey = new Map<string, GlossaryTerm[]>();
-
-    let approved = 0;
-    for (const { entryId, targetLanguage } of pairs) {
-      const entry = byId.get(entryId);
-      const record = entry?.translations[targetLanguage];
-      if (!entry || !record?.text) continue;
-
-      // Mark reviewed (idempotent — re-approving simply re-affirms and re-records).
-      // Flip STATUS-ONLY under the write lock: `record` is a run-start snapshot,
-      // so passing `{ ...record }` through updateEntry could restore stale text
-      // (and history-fold the current text) if a concurrent edit landed since
-      // the snapshot. setTranslationStatus never carries text — the current
-      // stored text survives. It returns the fresh entry, from which we re-read
-      // the CURRENT text/moduleId for the TM record below (never the snapshot).
-      const flipped = await this.stringStore.setTranslationStatus(
-        projectId,
-        entryId,
-        targetLanguage,
-        {
-          status: 'reviewed',
-          needsReview: false,
-        },
-      );
-      approved++;
-
-      if (tmPolicy === 'disabled') continue;
-      const currentRecord = flipped.translations[targetLanguage] ?? record;
+    for (const [{ entryId, targetLanguage }, { translations }] of flipped) {
+      const entry = byId.get(entryId)!;
+      const currentRecord = translations[targetLanguage]!;
       try {
         const decision = this.router.route(entry, targetLanguage, rules, availableModules);
         const glossaryKey = this.glossaryEntryKey(targetLanguage, entry);
@@ -1533,7 +1564,7 @@ export class TranslationEngine {
         });
       }
     }
-    return { approved };
+    return { approved: flipped.size };
   }
 
   /**
@@ -1681,11 +1712,13 @@ export class TranslationEngine {
       : null;
 
     const unroutableLanguages: string[] = [];
+    const nextTurn = takeTurns();
     for (const targetLanguage of targetLanguages) {
       if (targetLanguage === project.sourceLanguage) continue;
       let considered = 0;
       let routable = false;
       for (const entry of entries) {
+        await nextTurn();
         if (pairAllow && !pairAllow.has(`${entry.id}\0${targetLanguage}`)) continue;
         if (!needsTranslation(entry, targetLanguage, reTranslate)) continue;
         considered++;
@@ -1743,7 +1776,9 @@ export class TranslationEngine {
       string,
       { instanceId: string; baseURL: string; model: string; endpointType: EndpointType }
     >();
+    const nextTurn = takeTurns();
     for (const entry of entries) {
+      await nextTurn();
       for (const targetLanguage of targetLanguages) {
         if (targetLanguage === project.sourceLanguage) continue;
         const decision = this.router.route(entry, targetLanguage, rules, availableModules);
@@ -1981,7 +2016,7 @@ export class TranslationEngine {
     // Re-dispatch of due parked pairs into a run that is still Running (see
     // {@link redispatchDueParks}): sibling tasks are live, so run-level setup
     // (rate-limiter reset, abort controller, details hydration) is skipped.
-    midRun = false,
+    midRun?: MidRunStart,
   ): Promise<{ runId: string; total: number; status: RunStatusCode; skipped?: true }> {
     if (midRun) {
       const midInner = async () => {
@@ -1995,7 +2030,7 @@ export class TranslationEngine {
             retry,
             moduleOverride,
             quotaResume,
-            true,
+            midRun,
           );
         } catch (err) {
           await this.failUndispatchedRun(runId, projectId);
@@ -2085,7 +2120,7 @@ export class TranslationEngine {
     retry = false,
     moduleOverride?: string,
     quotaResume = false,
-    midRun = false,
+    midRun?: MidRunStart,
   ): Promise<{ runId: string; total: number; status: RunStatusCode; skipped?: true }> {
     const {
       entryIds,
@@ -2102,8 +2137,8 @@ export class TranslationEngine {
     // caller that deliberately hands us an already-Cancelled run.
     const startedCancelled = existing?.status === RunStatusCode.Cancelled;
     // Cancel-vs-dequeue race: if a Queued run is cancelled at the exact
-    // moment maybeStartNextQueued has dequeued it (removed from queuedSessions)
-    // but not yet flipped it Running, `cancel` sets the shared `existing` status
+    // moment maybeStartNextQueued has picked it (see startQueuedRun) but not
+    // yet flipped it Running, `cancel` sets the shared `existing` status
     // object Cancelled. Without a guard, this path would then resurrect it to
     // Running (below) and re-run the whole run — double billing. The guard is
     // placed AFTER the awaits below, immediately before the Running flip, so it
@@ -2142,7 +2177,9 @@ export class TranslationEngine {
 
     // "Retry failed" restricts the run to exactly the (entry, language) pairs
     // that errored, rather than the full entryIds × targetLanguages product.
-    const pairAllow = pairs ? new Set(pairs.map((p) => `${p.entryId}\0${p.targetLanguage}`)) : null;
+    const pairAllow = pairs
+      ? new Map(pairs.map((pair) => [detailKey(pair.entryId, pair.targetLanguage), pair]))
+      : null;
 
     // Router only checks `.id`; pass a minimal projection of available module
     // ids. The set is the same for every (entry, language) pair in this run, so
@@ -2154,12 +2191,25 @@ export class TranslationEngine {
     const rules = await resolveRoutingRules(project);
     const availableModules = this.deriveAvailableModuleIds(rules);
     const decisions: RoutingDecision[] = [];
+    const found = new Map<string, FoundText>();
+    /** Pairs that got a text from somebody else since the run last had them. It stays. */
+    const kept: RunEntryLanguagePair[] = [];
+    const nextTurn = takeTurns();
     for (const entry of entries) {
+      await nextTurn();
       for (const targetLanguage of targetLanguages) {
         if (targetLanguage === project.sourceLanguage) continue;
-        if (pairAllow && !pairAllow.has(`${entry.id}\0${targetLanguage}`)) continue;
+        const key = detailKey(entry.id, targetLanguage);
+        const pair = pairAllow?.get(key);
+        if (pairAllow && !pair) continue;
+        const stored = entry.translations[targetLanguage];
+        if (pair?.found !== undefined && !mayReplace(stored, runId, pair.found)) {
+          kept.push(pair);
+          continue;
+        }
         if (!needsTranslation(entry, targetLanguage, reTranslate)) continue;
         decisions.push(this.router.route(entry, targetLanguage, rules, availableModules));
+        if (stored?.text) found.set(key, { timestamp: stored.timestamp, status: stored.status });
       }
     }
 
@@ -2179,6 +2229,11 @@ export class TranslationEngine {
         decisions[i] = rewritten;
       }
     }
+
+    await assertStillWritable(
+      projectId,
+      decisions.map((d) => d.targetLanguage),
+    );
 
     // The cancel-vs-dequeue race: a concurrent cancel during the awaits above
     // flipped this dequeued Queued run to Cancelled on its shared status
@@ -2229,45 +2284,37 @@ export class TranslationEngine {
       // (pairs that no longer route to a job — e.g. a deleted entry) stay
       // failed, so `completed + failed` still settles back to `total` once the
       // re-attempts finish and the existing finalize path fires.
-      const retryKeys = new Set(decisions.map((d) => `${d.entry.id} ${d.targetLanguage}`));
+      const selected = new Set(decisions.map((d) => detailKey(d.entry.id, d.targetLanguage)));
+      const settledSince = new Set(kept.map((p) => detailKey(p.entryId, p.targetLanguage)));
       const errorsBefore = status.errors.length;
-      status.errors = status.errors.filter(
-        (e) => !(e.stringId && e.targetLang && retryKeys.has(`${e.stringId} ${e.targetLang}`)),
-      );
+      status.errors = status.errors.filter((e) => {
+        if (!e.stringId || !e.targetLang) return true;
+        const key = detailKey(e.stringId, e.targetLang);
+        return !selected.has(key) && !settledSince.has(key);
+      });
       status.failed = Math.max(0, status.failed - (errorsBefore - status.errors.length));
-      if (quotaResume && pairs) {
-        // A selective quota resume can find entries deleted or excluded while
-        // paused. They no longer belong in the run's outstanding total.
-        const selected = new Set(decisions.map((d) => `${d.entry.id}\0${d.targetLanguage}`));
-        const skipped = pairs.filter(
-          (pair) => !selected.has(`${pair.entryId}\0${pair.targetLanguage}`),
-        );
-        status.total -= skipped.length;
-        if (midRun) {
-          // A mid-run re-dispatch keeps the attempt's per-language map (its
-          // parked pairs were already counted in their languages' totals), so
-          // the dropped pairs leave those totals here.
-          for (const pair of skipped) {
-            const progress = status.languageProgress?.[pair.targetLanguage];
-            if (!progress || progress.total === 0) continue;
-            progress.total--;
-            if (progress.completed + progress.failed === progress.total) {
-              this.announceLanguageDone(status, pair.targetLanguage, { ...progress });
-            }
-          }
+      if (quotaResume) {
+        // Neither the kept texts nor entries deleted or excluded while the pairs
+        // were waiting belong in the run's total any more.
+        for (const pair of pairs ?? []) {
+          const { entryId, targetLanguage } = pair;
+          if (selected.has(detailKey(entryId, targetLanguage))) continue;
+          const settledLanguage = removeRunPair(status, targetLanguage);
+          if (!midRun) continue;
+          midRun.left.add(pair);
+          // Only a mid-run re-dispatch goes on with the attempt's per-language map (its
+          // parked pairs were already counted in their languages' totals).
+          this.announceLanguageDone(status, targetLanguage, settledLanguage);
         }
-      }
-      if (startedCancelled) {
-        // A cancelled source leaves the accounting SHORT: pairs still queued or
-        // in flight when `cancel` fired were dropped without ever being
-        // completed or failed, so `completed + failed < total` for good.
-        // `finalizeTranslationTerminal` only settles a run once those meet, so
-        // re-dispatching under the original total would leave this run Running
-        // forever and wedge the project's queue behind it. Rebase the total
-        // onto what the run actually accounted for plus the pairs being
-        // re-attempted. This is the one case where a retry does not preserve
-        // the original total, and it is why the guard fix above is not
-        // sufficient on its own.
+      } else {
+        // A source that was cancelled or ended by a restart leaves the accounting
+        // SHORT: pairs still queued or in flight at that moment were dropped
+        // without ever being completed or failed, so `completed + failed < total`
+        // for good. `finalizeTranslationTerminal` only settles a run once those
+        // meet, so re-dispatching under the original total would leave this run
+        // Running forever and wedge the project's queue behind it. Rebase the
+        // total onto what the run actually accounted for plus the pairs being
+        // re-attempted. For a run that had completed, only the kept texts leave it.
         status.total = status.completed + status.failed + decisions.length;
       }
       status.status = RunStatusCode.Running;
@@ -2290,6 +2337,7 @@ export class TranslationEngine {
       status.status = RunStatusCode.Running;
       status.total = decisions.length;
       status.startedAt = Date.now();
+      delete status.finishedAt;
       delete status.queuePosition;
     }
     if (!midRun) {
@@ -2306,6 +2354,8 @@ export class TranslationEngine {
     // wraps it), so the ambient tenant IS the run's — capture it for the
     // request-less quota sweep.
     this.runTenants.set(runId, getCurrentTenant());
+    this.queuedSessions.delete(runId);
+    this.queuedTenants.delete(runId);
     // A retry adds to the existing run detail (entries, retry counts, character
     // totals); a fresh run starts from an empty accumulator.
     if (midRun) {
@@ -2319,6 +2369,13 @@ export class TranslationEngine {
         this.initDetails(runId);
       }
       this.controllers.set(runId, new AbortController());
+    }
+    const details = this.details.get(runId)!;
+    if (midRun) for (const [key, text] of found) details.found.set(key, text);
+    else details.found = found;
+    for (const targetLanguage of new Set(kept.map((pair) => pair.targetLanguage))) {
+      const count = kept.filter((pair) => pair.targetLanguage === targetLanguage).length;
+      this.logger.info('translation:kept', { runId, targetLanguage, count });
     }
     await this.runStore.updateRun(projectId, status);
     // Warm the pricing feed in the background so cost finalization at run
@@ -2338,8 +2395,11 @@ export class TranslationEngine {
       status.status = RunStatusCode.Completed;
       status.finishedAt = Date.now();
       this.emitProgress(runId, status);
+      // An earlier part of the run may have used an engine.
+      await finalizeUsageCosts(status, this.pricing);
       await this.persistDetails(projectId, runId);
       await this.runStore.updateRun(projectId, status);
+      this.maybeResolveSettled(runId);
       this.startNextQueued(projectId);
       return { runId, total: 0, status: RunStatusCode.Completed };
     }
@@ -2558,8 +2618,8 @@ export class TranslationEngine {
     // run-store/string-store/TM writes stay tenant-scoped regardless of which
     // run's `pump()` dequeues it (mirrors M25's dispatch). The run's own tenant
     // is the one `startRun` re-established here (`getCurrentTenant()`); the
-    // enqueue-time `queuedTenants` entry has already been consumed/cleared by
-    // `resume`/`maybeStartNextQueued` before this point.
+    // enqueue-time `queuedTenants` entry has already been cleared when the run
+    // was flipped Running.
     const tenant = this.queuedTenants.get(runId) ?? getCurrentTenant();
     for (const group of groups) {
       const body = this.trackTask(runId, makeGroupTask(group));
@@ -2770,8 +2830,6 @@ export class TranslationEngine {
     delete status.correctionPhase;
     this.queuedSessions.delete(runId);
     this.queuedTenants.delete(runId);
-    // A cancelled queued-retry must not leak its carried failed-pairs request.
-    this.queuedRetryRequests.delete(runId);
     this.emitProgress(runId, status);
     await finalizeUsageCosts(status, this.pricing);
     // Persist whatever detail accumulated before the cancel so the partial
@@ -2830,25 +2888,27 @@ export class TranslationEngine {
   }
 
   /**
-   * Cancel every non-terminal run this engine holds for `projectId` and
-   * await their REAL settlement (each run's detached jobs finishing their
-   * `finally`), bounded by `timeoutMs`. Used by cloud account deletion so no run
-   * store write lands after `teardownTenant` removes `project_members`.
+   * Cancel every non-terminal run this engine holds for `projectId` (with
+   * `startedBy`, only that person's) and await their REAL settlement (each run's
+   * detached jobs finishing their `finally`), bounded by `timeoutMs`. Used by
+   * cloud account deletion so no run store write lands after `teardownTenant`
+   * removes `project_members`.
    *
    * Cancels QUEUED runs first, then active (Running/Paused) ones: cancelling an
    * active run fires `startNextQueued`, and draining the queue first guarantees it
-   * finds no queued successor to promote into a NEW writer. Never throws: on
+   * finds no queued successor of theirs to promote into a NEW writer. Never throws: on
    * timeout it returns `timedOut: true` and leaves the straggler to teardown's
    * convergence-loop backstop.
    */
   async cancelAllForProject(
     projectId: string,
-    opts?: { timeoutMs?: number },
+    opts?: { timeoutMs?: number; startedBy?: string },
   ): Promise<{ cancelled: string[]; timedOut: boolean }> {
     const queued: string[] = [];
     const active: string[] = [];
     for (const [runId, status] of this.runs) {
       if (status.projectId !== projectId) continue;
+      if (opts?.startedBy !== undefined && status.createdBy !== opts.startedBy) continue;
       if (status.status === RunStatusCode.Queued) queued.push(runId);
       else if (status.status === RunStatusCode.Running || status.status === RunStatusCode.Paused) {
         active.push(runId);
@@ -2960,27 +3020,7 @@ export class TranslationEngine {
         if (this.hasActiveProjectRun(projectId) || this.startingProjects.has(projectId)) {
           return status;
         }
-        const sessionId = this.queuedSessions.get(runId);
-        // Re-establish THIS run's enqueue-time tenant (resume may be driven
-        // off a request, but the run's own captured tenant is authoritative).
-        const tenant = this.queuedTenants.get(runId) ?? getCurrentTenant();
-        // Mirror maybeStartNextQueued: a deferred retry stashed its failed-pairs
-        // request here; consume it so resume dispatches the failed pairs (retry
-        // = true), not the run's full original scope. Also prevents a leaked map
-        // entry when this branch (not maybeStartNextQueued) starts the run.
-        const retryReq = this.queuedRetryRequests.get(runId);
-        this.queuedSessions.delete(runId);
-        this.queuedTenants.delete(runId);
-        this.queuedRetryRequests.delete(runId);
-        await this.startRun(
-          runId,
-          projectId,
-          retryReq ?? status.request ?? { entryIds: [], targetLanguages: [], reTranslate: false },
-          sessionId,
-          status,
-          retryReq ? true : false,
-          tenant,
-        );
+        await this.startQueuedRun(status);
         return status;
       }
       return null;
@@ -3023,15 +3063,9 @@ export class TranslationEngine {
         return persisted;
       }
       this.runs.set(runId, persisted);
-      await this.startRun(
-        runId,
-        projectId,
-        persisted.request,
-        sessionId,
-        persisted,
-        false,
-        getCurrentTenant(),
-      );
+      this.queuedSessions.set(runId, sessionId);
+      this.queuedTenants.set(runId, getCurrentTenant());
+      await this.startQueuedRun(persisted);
       return persisted;
     }
     return null;
@@ -3218,9 +3252,9 @@ export class TranslationEngine {
       const due = dueOf();
       if (due.length === 0) return 0;
       this.lastQuotaResumeAttempt.set(runId, now);
-      const originalTotal = status.total;
       const park = this.detachParkedPairs(status, due);
       const request = this.parkedRetryRequest(status, due);
+      const left = new Set<RunEntryLanguagePair>();
       try {
         const started = await this.startRun(
           runId,
@@ -3232,10 +3266,9 @@ export class TranslationEngine {
           this.runTenants.get(runId) ?? getCurrentTenant(),
           undefined,
           true,
-          true,
+          { left },
         );
         if (started.skipped) {
-          status.total = originalTotal;
           if ((status.status as RunStatusCode) !== RunStatusCode.Cancelled) {
             this.reattachParkedPairs(status, park, due);
             await this.finalizeTranslationTerminal(status, projectId, runId);
@@ -3243,8 +3276,8 @@ export class TranslationEngine {
           return 0;
         }
       } catch (err) {
-        status.total = originalTotal;
-        this.reattachParkedPairs(status, park, due);
+        const waiting = due.filter((pair) => !left.has(pair));
+        if (waiting.length > 0) this.reattachParkedPairs(status, park, waiting);
         this.logger.warn('translation:quota-redispatch-failed', {
           runId,
           error: toErrorMessage(err),
@@ -3708,6 +3741,7 @@ export class TranslationEngine {
     if (availability !== 'ok') return { ok: false, reason: availability };
 
     const parked = [...waiting.pairs];
+    const originalTotal = status.total;
     const park = { ...waiting, pairs: parked };
     this.runs.set(runId, status);
     delete status.waitingForQuota;
@@ -3722,10 +3756,12 @@ export class TranslationEngine {
         true,
         this.queuedTenants.get(runId) ?? this.runTenants.get(runId) ?? getCurrentTenant(),
         moduleId,
+        true,
       );
     } catch (err) {
       // See resumeWaitingForQuota: a dispatch that threw must leave the run
       // parked, not park-less and idle.
+      status.total = originalTotal;
       await this.restoreQuotaPark(projectId, status, park);
       if (!inMemory) {
         // The adoption above put a run into memory that was not there before;
@@ -3882,13 +3918,10 @@ export class TranslationEngine {
     );
     const next = queued[0];
     if (!next) return;
-    const sessionId = this.queuedSessions.get(next.runId);
     // This drain runs OFF any request context (fired via startNextQueued
     // from the preceding run's completion). Re-establish THIS run's enqueue-time
-    // tenant for both the defensive failed-write and its startRun.
+    // tenant for the defensive failed-writes, as startQueuedRun does for the start.
     const tenant = this.queuedTenants.get(next.runId);
-    this.queuedSessions.delete(next.runId);
-    this.queuedTenants.delete(next.runId);
     if (!next.request) {
       // Defensive: a queued run without its request cannot be routed.
       next.status = RunStatusCode.Failed;
@@ -3898,23 +3931,8 @@ export class TranslationEngine {
       await this.maybeStartNextQueued(projectId);
       return;
     }
-    // A deferred `retryFailed` carries its failed-pairs dispatch request here so
-    // the run's persisted `request` (its original full scope, judged by AI review)
-    // is left untouched. When present, dispatch it with retry=true so this pass
-    // re-translates exactly the failed pairs — matching the immediate retryFailed
-    // path. Otherwise dispatch the run's own request as a normal (non-retry) start.
-    const retryReq = this.queuedRetryRequests.get(next.runId);
-    this.queuedRetryRequests.delete(next.runId);
     try {
-      await this.startRun(
-        next.runId,
-        projectId,
-        retryReq ?? next.request,
-        sessionId,
-        next,
-        retryReq ? true : false,
-        tenant,
-      );
+      await this.startQueuedRun(next);
     } catch (err) {
       this.logger.error('translation:queue-start-failed', {
         runId: next.runId,
@@ -3927,6 +3945,28 @@ export class TranslationEngine {
       await (tenant ? runWithTenant(tenant, persist) : persist());
       await this.maybeStartNextQueued(projectId);
     }
+  }
+
+  /**
+   * Starts a queued run under the session and tenant it was queued with. Only a
+   * deferred {@link retryFailed} has failures already: then exactly those pairs are
+   * translated again, not the full original scope in the run's `request`.
+   *
+   * If the start fails early, the run is still queued, and the drain at the end of
+   * {@link startRun} tries it once more in the same way.
+   */
+  private async startQueuedRun(status: RunStatus): Promise<void> {
+    const { runId, projectId, request } = status;
+    const retryRequest = this.failedRetryRequest(status);
+    await this.startRun(
+      runId,
+      projectId,
+      retryRequest ?? request ?? { entryIds: [], targetLanguages: [], reTranslate: false },
+      this.queuedSessions.get(runId),
+      status,
+      retryRequest !== undefined,
+      this.queuedTenants.get(runId) ?? getCurrentTenant(),
+    );
   }
 
   /**
@@ -4391,15 +4431,13 @@ export class TranslationEngine {
     belowTarget?: NonNullable<RunStatus['waitingForQuota']>['belowTarget'],
   ): void {
     if (pairs.length === 0) return;
-    const pendingPairs = pairs.map((pair) =>
-      reason === 'below-target'
-        ? pair
-        : {
-            ...pair,
-            quotaResumeAt: resumeAt,
-            quotaReason: reason ?? 'quota',
-          },
-    );
+    const pendingPairs = pairs.map((pair) => ({
+      ...pair,
+      ...this.foundFor(status.runId, pair.entryId, pair.targetLanguage),
+      ...(reason === 'below-target'
+        ? {}
+        : { quotaResumeAt: resumeAt, quotaReason: reason ?? 'quota' }),
+    }));
     const existing = status.waitingForQuota;
     if (!existing) {
       const slowModelIds = belowTarget ? slowModelIdsOf(pendingPairs) : [];
@@ -6494,7 +6532,7 @@ export class TranslationEngine {
           freewayTier: undefined,
           freewayBucketKey: undefined,
         };
-        await this.persistResult(
+        const isSaved = await this.persistResult(
           projectId,
           e.decision.entry,
           e.decision.targetLanguage,
@@ -6502,6 +6540,11 @@ export class TranslationEngine {
           persistDecision,
           runId,
         );
+        if (!isSaved) {
+          settled.add(settleKey(e.decision));
+          this.keepTextOfOthers(status, e.decision);
+          continue;
+        }
         const constantVerdict = await gateBatch(
           e.decision.entry,
           result,
@@ -6559,11 +6602,6 @@ export class TranslationEngine {
             targetLanguage: e.decision.targetLanguage,
             translatedText: tmRestored,
           };
-          const withIgnored = await this.storedWithIgnored(
-            projectId,
-            e.decision.entry,
-            e.decision.targetLanguage,
-          );
           // Gate BEFORE persisting: a rejected hit is demoted to a hint and
           // the entry joins the module batch.
           const tmLqaResult = await gateBatch(
@@ -6575,7 +6613,7 @@ export class TranslationEngine {
             project,
           );
           if (!tmLqaResult || tmLqaResult.passed) {
-            await this.persistResult(
+            const isSaved = await this.persistResult(
               projectId,
               e.decision.entry,
               e.decision.targetLanguage,
@@ -6591,6 +6629,11 @@ export class TranslationEngine {
               },
               runId,
             );
+            if (!isSaved) {
+              settled.add(settleKey(e.decision));
+              this.keepTextOfOthers(status, e.decision);
+              continue;
+            }
             // Persisted only when the gate passed (or had no verdict).
             this.countCompleted(status, e.decision.targetLanguage, false);
             settled.add(settleKey(e.decision));
@@ -6611,16 +6654,6 @@ export class TranslationEngine {
             targetLanguage: e.decision.targetLanguage,
             issues: tmLqaResult.issues.length,
           });
-          if (withIgnored) {
-            // The gate stored the verdict of a text that is not used. Give the
-            // text that stays its own one back, with the warnings ignored on it.
-            await this.stringStore.mutateLqaResult(
-              projectId,
-              e.decision.entry.id,
-              e.decision.targetLanguage,
-              () => withIgnored.lqaResult,
-            );
-          }
           tmLookup = {
             autoApply: null,
             hints: [
@@ -6879,7 +6912,7 @@ export class TranslationEngine {
         if (signal?.aborted || this.runs.get(runId)?.status === RunStatusCode.Cancelled) {
           return false;
         }
-        await this.persistResult(
+        const isSaved = await this.persistResult(
           projectId,
           e.decision.entry,
           e.decision.targetLanguage,
@@ -6887,6 +6920,11 @@ export class TranslationEngine {
           e.decision,
           runId,
         );
+        if (!isSaved) {
+          settled.add(settleKey(e.decision));
+          this.keepTextOfOthers(status, e.decision);
+          return false;
+        }
         const batchLqaResult = await gateBatch(
           e.decision.entry,
           result,
@@ -8532,23 +8570,27 @@ export class TranslationEngine {
         translatedText: restored,
         rawResponse: corrected.rawResponse,
       };
-      try {
-        await this.persistResult(projectId, entry, targetLanguage, result, decision, runId, {
-          text: item.record.writtenText,
+      const isSaved = await this.persistResult(
+        projectId,
+        entry,
+        targetLanguage,
+        result,
+        decision,
+        runId,
+        (stored) =>
+          stored?.status === 'translated' &&
+          stored.text === item.record.writtenText &&
+          stored.runId === runId,
+      );
+      if (!isSaved) {
+        this.logger.info('translation:lqa-correction-skipped', {
           runId,
+          entryId: entry.id,
+          targetLanguage,
+          reason: 'changed-since-first-pass',
         });
-      } catch (err) {
-        if (err instanceof StaleTranslationError) {
-          this.logger.info('translation:lqa-correction-skipped', {
-            runId,
-            entryId: entry.id,
-            targetLanguage,
-            reason: 'changed-since-first-pass',
-          });
-          this.resolveCorrection(status, item.record, 'stale', metricsModel, false);
-          return;
-        }
-        throw err;
+        this.resolveCorrection(status, item.record, 'stale', metricsModel, false);
+        return;
       }
       const correctedVerdict = await this.lqaGate(
         entry,
@@ -8636,6 +8678,11 @@ export class TranslationEngine {
     return text !== undefined && lqaResult ? { text, lqaResult } : undefined;
   }
 
+  /**
+   * @returns whether the text was saved. It isn't if somebody else has written or
+   * approved one since the run loaded `entry`, or if `mayWrite` doesn't accept the
+   * stored one.
+   */
   private async persistResult(
     projectId: string,
     entry: StringEntry,
@@ -8643,55 +8690,65 @@ export class TranslationEngine {
     result: TranslationResult,
     decision: RoutingDecision,
     runId?: string,
-    /** Write only while the stored record is still this unreviewed first-pass text. */
-    onlyIfCurrent?: { text: string; runId: string },
-  ): Promise<void> {
-    if (decision.moduleId === null) return;
+    mayWrite = (stored: TranslationRecord | undefined): boolean =>
+      mayReplace(stored, runId, entry.translations[targetLanguage]),
+  ): Promise<boolean> {
+    if (decision.moduleId === null) return true;
     const minTier = freewayMinBand(runId ? this.runs.get(runId)?.request : undefined) ?? 1;
     const belowTarget =
       decision.freewayTier !== undefined &&
       decision.freewayTier < Math.max(difficultyBand(toFreewayJob(decision)), minTier);
-    // Snapshot this pair's translation as it stood before this write, so the
-    // run's revert action can restore it later. Must happen BEFORE
-    // setTranslation below overwrites it; capturePreviousValue itself dedupes
-    // per pair so a later LQA-retry re-persist never overwrites the captured
-    // "before this run" snapshot with an in-run intermediate value.
-    this.capturePreviousValue(runId, entry, targetLanguage);
     // Use setTranslation so the read-merge-write happens atomically inside the
     // write lock. This prevents concurrent jobs for different target languages
     // on the same entry from overwriting each other's translations.
-    await this.stringStore.setTranslation(
-      projectId,
-      entry.id,
-      targetLanguage,
-      {
-        text: result.translatedText,
-        status: 'translated',
-        moduleId: decision.moduleId,
-        timestamp: Date.now(),
-        needsReview: true,
-        ...(runId ? { runId } : {}),
-        // Stamps the SERVING Freeway bucket's tier and ledger key (Addendum
-        // H) — decision.freewayTier/.freewayBucketKey are threaded through
-        // the exact same channel as moduleId/modelOverride above, kept in
-        // sync on every failover/degrade/escalation re-point, and explicitly
-        // cleared by every short-circuit persist path that never reached a
-        // bucket at all.
-        ...(decision.freewayTier !== undefined ? { freewayTier: decision.freewayTier } : {}),
-        ...(belowTarget ? { freewayBelowTarget: true as const } : {}),
-        ...(decision.freewayBucketKey !== undefined
-          ? { freewayBucketKey: decision.freewayBucketKey }
-          : {}),
-      },
-      // Preserve a human 'reviewed' verdict when this run re-produces the exact
-      // same text (re-translate / TM auto-apply). The check runs inside the
-      // write lock against the current record, so a mid-run approval survives.
-      { preserveReviewedIfSameText: true, ...(onlyIfCurrent ? { onlyIfCurrent } : {}) },
-    );
+    try {
+      await this.stringStore.setTranslation(
+        projectId,
+        entry.id,
+        targetLanguage,
+        {
+          text: result.translatedText,
+          status: 'translated',
+          moduleId: decision.moduleId,
+          timestamp: Date.now(),
+          needsReview: true,
+          ...(runId ? { runId } : {}),
+          // Stamps the SERVING Freeway bucket's tier and ledger key (Addendum
+          // H) — decision.freewayTier/.freewayBucketKey are threaded through
+          // the exact same channel as moduleId/modelOverride above, kept in
+          // sync on every failover/degrade/escalation re-point, and explicitly
+          // cleared by every short-circuit persist path that never reached a
+          // bucket at all.
+          ...(decision.freewayTier !== undefined ? { freewayTier: decision.freewayTier } : {}),
+          ...(belowTarget ? { freewayBelowTarget: true as const } : {}),
+          ...(decision.freewayBucketKey !== undefined
+            ? { freewayBucketKey: decision.freewayBucketKey }
+            : {}),
+        },
+        {
+          // Preserve a human 'reviewed' verdict when this run re-produces the exact
+          // same text (re-translate / TM auto-apply). The check runs inside the
+          // write lock against the current record, so a mid-run approval survives.
+          preserveReviewedIfSameText: true,
+          onlyIf: (stored) => {
+            const status = runId === undefined ? undefined : this.runs.get(runId)?.status;
+            // A cancel has already stored what the run replaced, so nothing may follow.
+            if (status === RunStatusCode.Cancelled || !mayWrite(stored)) return false;
+            // The last moment before this write replaces it.
+            this.capturePreviousValue(runId, entry.id, targetLanguage, stored);
+            return true;
+          },
+        },
+      );
+    } catch (err) {
+      if (err instanceof StaleTranslationError) return false;
+      throw err;
+    }
     // Every successful translation flows through here (first-pass, trivial, and
     // LQA-retry re-persist), so this is the single place to record the run's
     // translated-entry detail (deduped per entry+language).
     this.recordDetailEntry(runId, entry.id, entry.sourceText, targetLanguage);
+    return true;
   }
 
   /**
@@ -8740,6 +8797,7 @@ export class TranslationEngine {
       retries: new Map(),
       chars: { inputTotal: 0, inputSource: 0, outputTotal: 0, outputUsed: 0 },
       previousValues: new Map(),
+      found: new Map(),
       freewaySplitCaps: new Map(),
       freewayThrottled: new Set(),
       providerFailures: createProviderFailureTracker(),
@@ -8776,6 +8834,7 @@ export class TranslationEngine {
       retries,
       chars: { ...existing.chars },
       previousValues,
+      found: new Map(),
       freewaySplitCaps: new Map(),
       freewayThrottled: new Set(),
       providerFailures: createProviderFailureTracker(),
@@ -8811,25 +8870,19 @@ export class TranslationEngine {
    * lifetime (across retries too, via {@link hydrateDetails}) captures —
    * later LQA-retry re-persists for the same pair must not clobber the
    * "before this run touched it" snapshot with an in-run intermediate value.
-   * `entry` is the in-memory snapshot loaded for this job; per the single-user
-   * assumption (no concurrent editors) it reflects the true pre-run state for
-   * this (entry, language) pair.
    */
   private capturePreviousValue(
     runId: string | undefined,
-    entry: StringEntry,
+    entryId: string,
     targetLanguage: string,
+    stored: TranslationRecord | undefined,
   ): void {
     if (!runId) return;
     const acc = this.details.get(runId);
     if (!acc) return;
-    const key = detailKey(entry.id, targetLanguage);
+    const key = detailKey(entryId, targetLanguage);
     if (acc.previousValues.has(key)) return;
-    acc.previousValues.set(key, {
-      entryId: entry.id,
-      targetLanguage,
-      previousValue: entry.translations[targetLanguage] ?? null,
-    });
+    acc.previousValues.set(key, { entryId, targetLanguage, previousValue: stored ?? null });
   }
 
   /**
@@ -9101,7 +9154,6 @@ export class TranslationEngine {
     this.lastQuotaResumeAttempt.delete(runId);
     this.freewayTransientParkedPairs.delete(runId);
     this.queuedTenants.delete(runId);
-    this.queuedRetryRequests.delete(runId);
     // Resolve a dangling settled deferred before dropping it so any drain
     // still awaiting this (now-forgotten, terminal) run is never left hanging.
     this.tracker.forget(runId);
@@ -9125,8 +9177,41 @@ export class TranslationEngine {
     this.announceLanguageDone(
       status,
       targetLanguage,
-      recordRunFailure(status, { entryId, targetLanguage }, message, code),
+      recordRunFailure(
+        status,
+        { entryId, targetLanguage, ...this.foundFor(status.runId, entryId, targetLanguage) },
+        message,
+        code,
+      ),
     );
+  }
+
+  /** What a pair that waits or has failed remembers, see {@link RunEntryLanguagePair.found}. */
+  private foundFor(
+    runId: string,
+    entryId: string,
+    targetLanguage: string,
+  ): Pick<RunEntryLanguagePair, 'found'> {
+    const details = this.details.get(runId);
+    if (!details) return {};
+    return { found: details.found.get(detailKey(entryId, targetLanguage)) ?? null };
+  }
+
+  /**
+   * Somebody else has written or approved the text of this pair while the run was
+   * working on it. Theirs stays, and the pair leaves the run.
+   */
+  private keepTextOfOthers(status: RunStatus, { entry, targetLanguage }: RoutingDecision): void {
+    // Its text wasn't written because of the cancel, and the numbers stay as they were.
+    if (status.status === RunStatusCode.Cancelled) return;
+    this.announceLanguageDone(status, targetLanguage, removeRunPair(status, targetLanguage));
+    this.logger.info('translation:kept', {
+      runId: status.runId,
+      targetLanguage,
+      entryId: entry.id,
+      count: 1,
+    });
+    this.emitProgress(status.runId, status);
   }
 
   /** Count one pair completed, announcing its language if that settled it. */
@@ -9415,27 +9500,13 @@ export class TranslationEngine {
 
     for (const d of decisions) {
       const glossaryForTarget = glossaryCache.get(this.glossaryEntryKey(d.targetLanguage, d.entry));
-      let trivialHit: [string, string] | null = runTrivialMatchers(
-        d.entry.sourceText,
-        sourceLanguage,
-        d.targetLanguage,
-      );
-
-      if (trivialHit === null && glossaryForTarget) {
-        const trimmed = d.entry.sourceText.trim();
-        // A constant term counts only in its exact spelling; others ignore case.
-        const matchingTerm = glossaryForTarget.referenceTerms.find((t) =>
-          t.constant
-            ? t.source.trim() === trimmed
-            : t.source.trim().toLowerCase() === trimmed.toLowerCase(),
+      const trivialHit =
+        runTrivialMatchers(d.entry.sourceText, sourceLanguage, d.targetLanguage) ??
+        matchGlossaryTerm(
+          d.entry.sourceText,
+          glossaryForTarget?.referenceTerms ?? [],
+          d.targetLanguage,
         );
-        if (matchingTerm) {
-          const targetTranslation = matchingTerm.translations[d.targetLanguage];
-          if (targetTranslation) {
-            trivialHit = ['trivial-glossary-exact', targetTranslation];
-          }
-        }
-      }
 
       if (trivialHit !== null) {
         trivialResults.push({
@@ -9472,7 +9543,7 @@ export class TranslationEngine {
       freewayTier: undefined,
       freewayBucketKey: undefined,
     };
-    await this.persistResult(
+    const isSaved = await this.persistResult(
       projectId,
       d.entry,
       d.targetLanguage,
@@ -9480,6 +9551,10 @@ export class TranslationEngine {
       persistDecision,
       status.runId,
     );
+    if (!isSaved) {
+      this.keepTextOfOthers(status, d);
+      return;
+    }
     const verdict = await this.lqaGate(d.entry, result, projectId, d.targetLanguage, [], project);
     this.countCompleted(status, d.targetLanguage, verdict?.passed === false);
     this.logger.info('translation:done', {
@@ -9519,14 +9594,18 @@ export const translationEngine = new TranslationEngine({
       extraIssues,
       aggregateOverflow: true,
     });
-    // Pass ONLY this language's verdict. updateEntry merges it into the fresh
-    // on-disk lqaResults under the write lock, so sibling languages are
-    // preserved. Spreading the (start-of-run) `entry.lqaResults` snapshot here
-    // would let the last language to finish clobber its siblings' fresh
-    // verdicts with stale ones.
-    await getStringStore().updateEntry(projectId, entry.id, {
-      lqaResults: { [targetLanguage]: lqa },
-    });
+    // Only this language's verdict is written, and only for the text it is about:
+    // somebody may have changed that since it was saved, and a hit from the
+    // translation memory is checked before.
+    await getStringStore().mutateLqaResult(
+      projectId,
+      entry.id,
+      targetLanguage,
+      (current, stored) =>
+        stored.translations[targetLanguage]?.text === result.translatedText
+          ? carryIgnored(current, lqa)
+          : undefined,
+    );
     // The persisted result keeps every issue, but warning-severity issues must
     // never feed retryWithFeedback(), so the engine only sees blocking ones
     // when the gate failed.

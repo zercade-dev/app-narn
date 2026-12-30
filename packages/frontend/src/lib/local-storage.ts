@@ -4,11 +4,12 @@
  * best-effort: a read falls back to a default, a write is a no-op on failure.
  * Callers keep their own domain-specific shape validation on the parsed value.
  */
+import { scoped } from './shared-project.js';
 
 /** Reads and parses a JSON value from localStorage, or returns `fallback`. */
 export function readJson<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(scoped(key));
     if (raw === null) return fallback;
     return JSON.parse(raw) as T;
   } catch {
@@ -23,7 +24,7 @@ export function readJson<T>(key: string, fallback: T): T {
  */
 export function writeJson(key: string, value: unknown): boolean {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(scoped(key), JSON.stringify(value));
     return true;
   } catch {
     return false;

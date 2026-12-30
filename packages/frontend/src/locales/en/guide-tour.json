@@ -351,7 +351,7 @@
     },
     "module": {
       "title": "Choose its provider",
-      "what": "In Module, pick the provider for these languages. To use a different model of the same provider, open Agent settings further down.",
+      "what": "In Module, pick the provider for these languages. To use a different model of the same provider, open AI settings further down.",
       "why": "Your changes save by themselves."
     },
     "done": {
@@ -451,11 +451,6 @@
       "title": "Backup",
       "what": "Packs the project into an archive you can download and restore.",
       "why": "Go back to an earlier state if an import or a bulk change goes wrong."
-    },
-    "sharing": {
-      "title": "Sharing",
-      "what": "Invite collaborators and choose which languages each one may edit.",
-      "why": "Translators work on their own languages, with their own AI providers."
     },
     "global-config": {
       "title": "Global Config",

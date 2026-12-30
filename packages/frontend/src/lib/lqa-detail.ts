@@ -15,11 +15,11 @@ interface DetailPattern {
 const TIMES = String.raw`(?: \((?<times>\d+) times\))?`;
 
 /**
- * The sentences of the checks (server: `M10/`, and `maskDiagnosticsToIssues`),
- * by issue type. The stored sentence stays in English, because an ignored
- * warning and the answer of an AI review are matched by it: only what the
- * screen shows is translated. A new or changed sentence needs its pattern here;
- * without one it is shown in English.
+ * The sentences of the checks (server: `M10/`, `maskDiagnosticsToIssues`, and
+ * `mcp/check-text.ts` for the texts of agents), by issue type. The stored
+ * sentence stays in English, because an ignored warning and the answer of an AI
+ * review are matched by it: only what the screen shows is translated. A new or
+ * changed sentence needs its pattern here; without one it is shown in English.
  */
 const PATTERNS: Partial<Record<string, readonly DetailPattern[]>> = {
   'tag-mismatch': [
@@ -164,14 +164,19 @@ const PATTERNS: Partial<Record<string, readonly DetailPattern[]>> = {
     },
   ],
   'mask-mismatch': [
-    { key: 'maskMissing', pattern: /^missing (?<token>\{.+\})$/s },
+    { key: 'maskMissing', pattern: /^missing (?<token>.+)$/s },
     { key: 'maskUnknown', pattern: /^unknown (?<token>\{.+\})$/s },
     { key: 'maskDuplicate', pattern: /^duplicate (?<token>\{.+\})$/s },
     {
       key: 'maskPairMoved',
-      pattern: /^tag pair (?<token>\{.+\}) encloses different placeholders than in the source$/s,
+      pattern: /^tag pair (?<token>.+) encloses different placeholders than in the source$/s,
     },
-    { key: 'maskPairEmptied', pattern: /^tag pair (?<token>\{.+\}) lost its text content$/s },
+    { key: 'maskPairEmptied', pattern: /^tag pair (?<token>.+) lost its text content$/s },
+    { key: 'maskExtra', pattern: /^not in the source: (?<token>.+)$/s },
+    { key: 'nameMissing', pattern: /^the name "(?<name>.+)" is missing in the translation$/s },
+  ],
+  'wrong-language': [
+    { key: 'wrongScript', pattern: /^not written in the script of (?<language>.+)$/ },
   ],
 };
 

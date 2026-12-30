@@ -13,6 +13,7 @@
 ## Çeviriler üzerinde çalışma
 
 * Herhangi bir hedef hücreyi satır içinde düzenleyin; bir kayıttan sonra **Geri al** sunulur.
+<!-- with-ai -->
 * Talep üzerine bir satırı **Yeniden çevir** ile tekrar çevirin.
 * **+ Çevirmen bağlamı**, modüllerin bir sonraki çeviride alacağı çevirmen bağlamını (karakter, ton, durumsal notlar) bir girdiye ekler.
 
@@ -24,6 +25,7 @@ Geçerli görünüm için toplu çeviri iletişim kutusunu açmak üzere **Çevi
 * **Yalnızca çevrilmemiş girdileri doldur**, ya da **mevcut çevirileri yeniden çevir**.
 * Bir referans dili seçiliyken **Referans dili bağlam olarak kullan**.
 * Çalıştırma için **yığın gruplamasını** ayarlayın ve isteğe bağlı olarak her girdinin yeniden çevrilmesi için **Bu çalıştırmada çeviri belleğini devre dışı bırak** seçeneğini kullanın.
+<!-- /with-ai -->
 
 ## İnceleme yardımcıları
 

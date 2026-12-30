@@ -351,7 +351,7 @@
     },
     "module": {
       "title": "Chọn nhà cung cấp cho nó",
-      "what": "Trong Mô-đun, chọn nhà cung cấp cho các ngôn ngữ này. Để dùng một mô hình khác của cùng nhà cung cấp, hãy mở Cài đặt tác tử ở phía dưới.",
+      "what": "Trong Mô-đun, chọn nhà cung cấp cho các ngôn ngữ này. Để dùng một mô hình khác của cùng nhà cung cấp, hãy mở Cài đặt AI ở phía dưới.",
       "why": "Thay đổi của bạn tự động được lưu."
     },
     "done": {
@@ -451,11 +451,6 @@
       "title": "Sao lưu",
       "what": "Đóng gói dự án thành một tệp lưu trữ mà bạn có thể tải xuống và khôi phục.",
       "why": "Quay lại trạng thái trước nếu một lần nhập hoặc thay đổi hàng loạt gặp sự cố."
-    },
-    "sharing": {
-      "title": "Chia sẻ",
-      "what": "Mời cộng tác viên và chọn ngôn ngữ mỗi người được sửa.",
-      "why": "Người dịch làm việc trên ngôn ngữ của mình, với nhà cung cấp AI của riêng họ."
     },
     "global-config": {
       "title": "Cấu hình chung",

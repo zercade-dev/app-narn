@@ -3,6 +3,7 @@
   "subtitle": "Telusuri kategori proyek Anda, lihat entrinya, dan sunting deskripsinya. Tugaskan kategori ke entri dari tab Terjemahan.",
   "currentTitle": "Kategori saat ini",
   "loading": "Memuat kategori…",
+  "loadFailed": "Gagal memuat kategori.",
   "empty": "Belum ada kategori. Buat dengan AI, atau tugaskan kategori ke entri dari tab Terjemahan.",
   "countLabel_other": "{{count}} entri",
   "emptySource": "(teks sumber kosong)",

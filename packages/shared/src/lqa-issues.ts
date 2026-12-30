@@ -7,6 +7,14 @@ import type { StringEntry } from './types/string-entry.js';
 /** `checkId` of the issues the AI review stores on a translation. Part of the stored data. */
 export const LLM_JUDGE_CHECK_ID = 'llm-judge';
 
+/** Type and `checkId` of a remark that an agent left for the reviewer. */
+export const AGENT_NOTE = 'agent-note';
+/** Type and `checkId` of a problem that an agent reported in a text. */
+export const AGENT_REPORT = 'agent-report';
+
+/** Whose issues no automatic check has found. */
+const NOT_A_CHECK = new Set<string | undefined>([LLM_JUDGE_CHECK_ID, AGENT_NOTE, AGENT_REPORT]);
+
 /** Issue types that were blocking before issues carried an explicit severity. */
 const LEGACY_BLOCKING_TYPES = new Set(['placeholder-missing', 'tag-mismatch', 'mask-mismatch']);
 
@@ -56,9 +64,10 @@ export function openIssues(
 /**
  * The warnings of one translation that the AI review can be asked about: the
  * open ones of the automatic checks. Blocking issues are never up to the AI,
- * and its own findings aren't warnings of a check. Empty for a translation the
- * AI review never looks at: a missing or empty one, one of an entry that is
- * excluded from AI, and every pseudo-localized one.
+ * and neither its own findings nor the remarks of an agent are warnings of a
+ * check. Empty for a translation the AI review never looks at: a missing or
+ * empty one, one of an entry that is excluded from AI, and every
+ * pseudo-localized one.
  */
 export function checkableWarnings(
   entry:
@@ -69,7 +78,7 @@ export function checkableWarnings(
   if (!entry || isExcludedFromAi(entry)) return [];
   if (language === PSEUDO_LANGUAGE_CODE || !entry.translations[language]?.text) return [];
   return openIssues(entry, language)
-    .filter((issue) => !isBlockingIssue(issue) && issue.checkId !== LLM_JUDGE_CHECK_ID)
+    .filter((issue) => !isBlockingIssue(issue) && !NOT_A_CHECK.has(issue.checkId))
     .map(({ type, detail }) => ({ type, detail }));
 }
 

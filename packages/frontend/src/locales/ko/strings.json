@@ -91,6 +91,7 @@
     "addContext": "+ 참고 정보",
     "editContext": "번역 참고 정보 편집",
     "contextPlaceholder": "번역 참고 정보 추가 (Enter로 저장, Shift+Enter로 줄바꿈, Esc로 취소)…",
+    "contextLabel": "참고 정보:",
     "addTone": "+ 톤",
     "editTone": "톤 편집",
     "tonePlaceholder": "톤 추가 (Enter로 저장, Shift+Enter로 줄바꿈, Esc로 취소)…",
@@ -205,7 +206,8 @@
     "ignoreAction": "항목 무시",
     "unignoreAction": "항목 무시 해제",
     "new": "신규",
-    "newTooltip": "가장 최근 CSV 가져오기로 추가됐어요. “새 항목 표시 지우기”로 없앨 수 있어요"
+    "newTooltip": "가장 최근 CSV 가져오기로 추가됐어요. “새 항목 표시 지우기”로 없앨 수 있어요",
+    "newTooltipShort": "가장 최근 CSV 가져오기로 추가됐어요"
   },
   "bulk": {
     "rowsSelected_other": "{{count}}개 행 선택됨",
@@ -253,6 +255,7 @@
     "presortFailed": "항목을 정렬하지 못했어요"
   },
   "contextMenu": {
+    "categories": "카테고리",
     "editCategories": "카테고리 편집",
     "editCategoriesDescription": "이 항목의 카테고리를 추가하거나 제거해요.",
     "noCategories": "아직 카테고리가 없어요.",
@@ -268,7 +271,8 @@
     "saving": "저장하는 중…",
     "clearNeedsReview": "“검토 필요” 표시 지우기",
     "clearReviewed": "“검토됨” 상태 지우기",
-    "updateFailed": "이 항목을 업데이트하지 못했어요"
+    "updateFailed": "이 항목을 업데이트하지 못했어요",
+    "changedMeanwhile": "번역이 그사이 변경돼서 그대로 두었어요."
   },
   "editor": {
     "sourceReadOnly": "원문 (읽기 전용)",
@@ -283,7 +287,9 @@
     "delete": "항목 삭제",
     "deleteConfirm": "이 항목을 삭제할까요? 원문과 모든 번역이 영구적으로 사라져요.",
     "deleteConfirmYes": "네, 삭제할게요",
-    "cancel": "취소"
+    "cancel": "취소",
+    "gone": "이 항목은 더 이상 프로젝트에 없어요",
+    "goneText": "입력한 {{language}} 텍스트를 저장하지 못했어요:"
   },
   "warnings": {
     "ignore": "무시",
@@ -327,6 +333,8 @@
     "topicFaq": "자주 묻는 질문",
     "topicFreeway": "NARN Freeway",
     "topicVault": "자격 증명 보관함",
+    "topicShareProject": "프로젝트 공유",
+    "topicConnectAgent": "에이전트 연결",
     "topicDocker": "Docker",
     "topicRouting": "배정 탭",
     "topicMultiLanguage": "번역 탭",
@@ -344,6 +352,7 @@
   "mobile": {
     "desktopOnlyTitle": "이 화면은 데스크톱에 맞춰 만들어졌어요",
     "desktopOnlyBody": "이 화면을 쓰려면 더 큰 화면에서 NARN을 열어 주세요. 휴대폰에서는 실행 진행 상황을 확인하고 항목을 읽기 전용으로 둘러볼 수 있어요.",
+    "desktopOnlyByHand": "이 화면을 쓰려면 더 큰 화면에서 NARN을 열어 주세요. 휴대폰에서는 텍스트를 읽을 수만 있어요.",
     "searchPlaceholder": "텍스트 검색…",
     "untranslatedOnly": "미번역만",
     "untranslated": "아직 번역되지 않음"
@@ -505,7 +514,16 @@
     "retryFailed_other": "실패한 {{count}}건 재시도",
     "retryStarted": "실패한 항목을 다시 시도하는 중",
     "revert": "롤백",
+    "revertTitle": "이 실행을 롤백할까요?",
+    "revertBody": "이 실행의 모든 텍스트가 실행 전 상태로 돌아가요. 실행 후에 누군가 변경하거나 승인한 텍스트도 마찬가지예요. 실행 후에 에이전트가 저장한 내용만 그대로 남아요.",
+    "revertAgentBody": "이 실행에서 에이전트가 저장한 모든 텍스트가 저장 전 상태로 돌아가고, 에이전트가 한 승인도 취소돼요. 그 후에 누군가 변경하거나 승인한 텍스트는 그대로 남아요.",
+    "revertAgentOthers": "에이전트의 다른 변경 사항은 그대로 남아요.",
+    "revertConfirm": "롤백",
+    "reverting": "롤백하는 중…",
     "revertSuccess_other": "번역 {{count}}개를 롤백했어요",
+    "revertPartly_other": "텍스트 {{total}}개 중 {{reverted}}개를 롤백했고, 나머지는 실행 후에 변경되거나 승인돼서 그대로 뒀어요",
+    "revertNothing": "롤백한 텍스트가 없어요. 이 실행의 텍스트는 실행 후에 모두 변경되거나 승인됐어요.",
+    "revertGone": "롤백한 텍스트가 없어요. 이 실행 전의 텍스트가 NARN에 더 이상 남아 있지 않아요.",
     "revertedBadge": "롤백됨",
     "detailsShow": "상세 보기",
     "sourceReviewDetailsShow": "원문 검토 보기",
@@ -519,6 +537,7 @@
     "typeRelinkRetranslate": "재연결 AI 재번역",
     "typeOrphanAiDraft": "미연결 항목 AI 초안",
     "typeStageDetailsTranslation": "스테이지 상세 번역",
+    "typeAgentTranslation": "에이전트",
     "typeChatTextStyler": "어시스턴트 대화 (텍스트 스타일러)",
     "typeChatStageDetails": "어시스턴트 대화 (스테이지 상세)",
     "typeChatGeneric": "어시스턴트 대화",
@@ -526,6 +545,18 @@
     "perMillionNote": "비용은 각 모델의 100만 토큰당 가격을 기준으로 추정해요.",
     "detailsTitle": "실행 상세",
     "detailsDescription": "이 실행이 무엇을 번역했는지, 재시도는 얼마나 했는지, 문자 사용량은 얼마인지(재시도 포함) 보여 줘요.",
+    "agentDetailsDescription": "이 실행에서 에이전트가 한 작업이에요.",
+    "agentApproved": "승인한 텍스트: {{amount}}",
+    "agentStrings": "가져온 항목: {{amount}}",
+    "agentNotes": "메모와 카테고리: {{amount}}",
+    "agentTerms": "용어집 용어: {{amount}}",
+    "agentStageDetails": "스테이지 상세: {{amount}}",
+    "agentSettings": "프로젝트 설정: {{amount}}",
+    "agentWarnings": "무시한 경고: {{amount}}",
+    "agentApprovedHeading": "승인한 텍스트",
+    "agentChangedHeading": "다른 변경 사항",
+    "agentChangedHint": "롤백해도 이 변경 사항은 그대로 남아요.",
+    "restoreBackup": "되돌리려면 실행 전에 만든 백업을 복원하세요.",
     "detailsLoading": "실행 상세를 불러오는 중…",
     "detailsEmpty": "이 실행에 기록된 상세가 없어요.",
     "detailsNoEntries": "이 실행에서 번역된 항목이 없어요.",
@@ -596,6 +627,7 @@
   },
   "origin": {
     "manual": "수동",
-    "imported": "수동 (CSV)"
+    "imported": "수동 (CSV)",
+    "agent": "에이전트"
   }
 }

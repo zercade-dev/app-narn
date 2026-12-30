@@ -91,6 +91,7 @@
     "addContext": "+ Contexto",
     "editContext": "Editar contexto del traductor",
     "contextPlaceholder": "Añadir contexto para el traductor (Intro para guardar, Mayús+Intro para nueva línea, Esc para cancelar)…",
+    "contextLabel": "Contexto:",
     "addTone": "+ Tono",
     "editTone": "Editar tono",
     "tonePlaceholder": "Añadir tono (Intro para guardar, Mayús+Intro para nueva línea, Esc para cancelar)…",
@@ -206,7 +207,8 @@
     "ignoreAction": "Ignorar entrada",
     "unignoreAction": "Dejar de ignorar",
     "new": "Nuevo",
-    "newTooltip": "Añadida por la importación CSV más reciente — descártala con «Borrar marcas de nuevo»"
+    "newTooltip": "Añadida por la importación CSV más reciente — descártala con «Borrar marcas de nuevo»",
+    "newTooltipShort": "Añadida por la importación CSV más reciente"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} fila seleccionada",
@@ -258,6 +260,7 @@
     "presortFailed": "No se pudieron ordenar las entradas"
   },
   "contextMenu": {
+    "categories": "Categorías",
     "editCategories": "Editar categorías",
     "editCategoriesDescription": "Añade o elimina categorías para esta entrada.",
     "noCategories": "Aún no hay categorías.",
@@ -273,7 +276,8 @@
     "saving": "Guardando…",
     "clearNeedsReview": "Quitar la marca «necesita revisión»",
     "clearReviewed": "Quitar el estado «revisado»",
-    "updateFailed": "No se pudo actualizar esta entrada"
+    "updateFailed": "No se pudo actualizar esta entrada",
+    "changedMeanwhile": "La traducción cambió mientras tanto y se dejó como está."
   },
   "editor": {
     "sourceReadOnly": "Texto de origen (solo lectura)",
@@ -288,7 +292,9 @@
     "delete": "Eliminar entrada",
     "deleteConfirm": "¿Eliminar esta entrada? Esto eliminará permanentemente el texto fuente y todas las traducciones.",
     "deleteConfirmYes": "Sí, eliminar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "gone": "Esta entrada ya no está en el proyecto",
+    "goneText": "No se pudo guardar lo que escribiste en {{language}}:"
   },
   "warnings": {
     "ignore": "Ignorar",
@@ -332,6 +338,8 @@
     "topicFaq": "Preguntas y respuestas",
     "topicFreeway": "NARN Freeway",
     "topicVault": "Bóveda de credenciales",
+    "topicShareProject": "Compartir un proyecto",
+    "topicConnectAgent": "Conectar un agente",
     "topicDocker": "Docker",
     "topicRouting": "Pestaña Enrutamiento",
     "topicMultiLanguage": "Pestaña de traducciones",
@@ -349,6 +357,7 @@
   "mobile": {
     "desktopOnlyTitle": "Esta vista está diseñada para escritorio",
     "desktopOnlyBody": "Abre NARN en una pantalla más grande para usar esta vista. En el móvil puedes seguir el progreso de las ejecuciones y explorar tus entradas en modo de solo lectura.",
+    "desktopOnlyByHand": "Abre NARN en una pantalla más grande para usar esta vista. En el móvil solo puedes leer los textos.",
     "searchPlaceholder": "Buscar texto…",
     "untranslatedOnly": "Solo sin traducir",
     "untranslated": "Sin traducir todavía"
@@ -515,8 +524,18 @@
     "retryFailed_other": "Reintentar {{count}} fallidos",
     "retryStarted": "Reintentando las entradas fallidas",
     "revert": "Revertir",
+    "revertTitle": "¿Revertir esta ejecución?",
+    "revertBody": "Todos los textos de esta ejecución vuelven a como estaban antes de ella, aunque alguien los haya cambiado o aprobado después. Solo se conserva lo que un agente haya guardado después de la ejecución.",
+    "revertAgentBody": "Todos los textos que el agente guardó en esta ejecución vuelven a como estaban antes, y sus aprobaciones se anulan. Los textos que alguien haya cambiado o aprobado después de la ejecución se quedan como están.",
+    "revertAgentOthers": "Los demás cambios del agente se quedan.",
+    "revertConfirm": "Revertir",
+    "reverting": "Revirtiendo…",
     "revertSuccess_one": "Se revirtió {{count}} traducción",
     "revertSuccess_other": "Se revirtieron {{count}} traducciones",
+    "revertPartly_one": "Textos restaurados: {{reverted}} de {{total}}; el otro se cambió o aprobó después de la ejecución",
+    "revertPartly_other": "Textos restaurados: {{reverted}} de {{total}}; los demás se cambiaron o aprobaron después de la ejecución",
+    "revertNothing": "No se restauró nada. Todos los textos de esta ejecución se cambiaron o aprobaron más tarde.",
+    "revertGone": "No se restauró nada. NARN ya no tiene los textos anteriores a esta ejecución.",
     "revertedBadge": "Revertido",
     "detailsShow": "Ver detalles",
     "sourceReviewDetailsShow": "Ver revisión del original",
@@ -530,6 +549,7 @@
     "typeRelinkRetranslate": "Retraducción IA de reenlace",
     "typeOrphanAiDraft": "Borradores de IA de huérfanas",
     "typeStageDetailsTranslation": "Traducción de detalles del nivel",
+    "typeAgentTranslation": "Agente",
     "typeChatTextStyler": "Chat del asistente (Estilizador de texto)",
     "typeChatStageDetails": "Chat del asistente (Detalles del nivel)",
     "typeChatGeneric": "Chat del asistente",
@@ -538,6 +558,18 @@
     "perMillionNote": "Los costes se estiman a partir del precio de cada modelo por 1 M de tokens.",
     "detailsTitle": "Detalle de la ejecución",
     "detailsDescription": "Qué tradujo esta ejecución, los reintentos realizados y el uso de caracteres (incluidos los reintentos).",
+    "agentDetailsDescription": "Lo que hizo un agente en esta ejecución.",
+    "agentApproved": "Textos aprobados: {{amount}}",
+    "agentStrings": "Entradas importadas: {{amount}}",
+    "agentNotes": "Notas y categorías: {{amount}}",
+    "agentTerms": "Términos del glosario: {{amount}}",
+    "agentStageDetails": "Detalles del nivel: {{amount}}",
+    "agentSettings": "Configuración del proyecto: {{amount}}",
+    "agentWarnings": "Advertencias ignoradas: {{amount}}",
+    "agentApprovedHeading": "Textos aprobados",
+    "agentChangedHeading": "Otros cambios",
+    "agentChangedHint": "«Revertir» los deja como están.",
+    "restoreBackup": "Para deshacerlos, restaura una copia de seguridad anterior a la ejecución.",
     "detailsLoading": "Cargando el detalle de la ejecución…",
     "detailsEmpty": "No se registró ningún detalle para esta ejecución.",
     "detailsNoEntries": "No se tradujo ninguna entrada en esta ejecución.",
@@ -611,6 +643,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (desde CSV)"
+    "imported": "manual (desde CSV)",
+    "agent": "agente"
   }
 }

@@ -22,7 +22,7 @@ import { reportsRouter } from './routes/reports.js';
 import { manualEditsRouter } from './routes/manual-edits.js';
 import { backupRouter } from './routes/backup.js';
 import { vaultRouter } from './routes/vault.js';
-import { getVaultStore } from './identity/registry.js';
+import { getVaultStore, isCloudMode } from './identity/registry.js';
 import { installTestTenantProviderIfEnabled } from './identity/test-tenant-identity-provider.js';
 import { healthRouter } from './routes/health.js';
 import { systemRouter } from './routes/system.js';
@@ -31,9 +31,12 @@ import { freewayRouter } from './routes/freeway.js';
 import { lqaRouter } from './routes/lqa.js';
 import { tmRouter } from './routes/tm.js';
 import { notificationsRouter } from './routes/notifications.js';
+import { webConnectionRouter } from './routes/web-connection.js';
+import { mountMcp } from './mcp/endpoint.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { identityMiddleware } from './middleware/session.js';
 import { requireUnlockedVault } from './middleware/require-vault.js';
+import { copyGuard } from './middleware/copy-guard.js';
 import { csrfGuard } from './middleware/csrf-guard.js';
 import { rateLimiter } from './middleware/rate-limiter.js';
 import { hostGuard } from './middleware/host-guard.js';
@@ -93,6 +96,11 @@ app.use(
   }),
 );
 
+// Agents work on the computer they run on. Their endpoint asks for no key, like
+// the rest of a local NARN, so the web version must not have it. They send no
+// Origin, so it comes before the CSRF guard.
+if (!isCloudMode()) mountMcp(app);
+
 // Session + CSRF run before body parsing: csrfGuard only reads headers/method
 // and identityMiddleware resolves identity (the local provider only reads the cookie header), so a cross-origin request
 // is rejected before its (≤10mb) body is read and parsed.
@@ -124,6 +132,10 @@ app.use('/api/vault', vaultRouter);
 app.use('/api', healthRouter);
 
 // Routes
+if (!isCloudMode()) {
+  app.use('/api/web-connection', webConnectionRouter);
+  app.use('/api/projects/:projectId', copyGuard);
+}
 app.use('/api', backupRouter);
 app.use('/api/projects', projectsRouter);
 // Ungated: the router does its own per-route assertProjectAccess call
@@ -193,8 +205,8 @@ app.use('/api/lqa', lqaRouter);
 app.use('/api/tm', tmRouter);
 // Mounted ungated at the app level: the router applies requireUnlockedVault
 // itself, per-route (`POST /chat`), so it doesn't need the shared
-// gatedProjectRouters gate/limiter (this isn't a `/api/projects` route anyway).
-app.use('/api/color-text', colorTextRouter);
+// gatedProjectRouters gate (this isn't a `/api/projects` route anyway).
+app.use('/api/color-text', paidRunLimiter, colorTextRouter);
 // Ambient-tenant only, same reasoning as tmRouter above: no LLM-credential
 // dependency, so no requireUnlockedVault gate.
 app.use('/api/notifications', notificationsRouter);
@@ -396,7 +408,7 @@ export { app };
 // A cloud composition root calls this before tearing a tenant down, during
 // account deletion, to drain a tenant's in-flight background runs. Exposed via the
 // root barrel only — NOT `./storage` (storage must not import modules/engines).
-export { drainProjectRuns, type DrainLogger } from './modules/run-drain.js';
+export { cancelRunsStartedBy, drainProjectRuns, type DrainLogger } from './modules/run-drain.js';
 // A cloud composition root calls this from its own vault-unlock handler, to
 // recover runs parked on free quota whose sessions a restart dropped. Exposed
 // via the root barrel only (like drainProjectRuns above) and imported LAZILY by

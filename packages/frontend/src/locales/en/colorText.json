@@ -1,6 +1,7 @@
 {
   "title": "Text Styler",
   "description": "Style text with color, bold, italic, and size tags — select text, click a color or format, or ask the AI assistant to style it for you.",
+  "descriptionByHand": "Style text with color, bold, italic, and size tags — select text, then click a color or format.",
   "modeRaw": "Raw",
   "modeRich": "Rich",
   "formatBold": "Bold",

@@ -10,5 +10,6 @@
   "noRoute": {
     "title": "Routage requis",
     "body": "Aucune règle de routage ne correspond à {{languages}}. Configurez d’abord le routage — l’exécution ne traduirait rien."
-  }
+  },
+  "copyRefused": "Votre navigateur n’a pas autorisé la copie. Le texte est maintenant sélectionné, vous pouvez donc le copier vous-même."
 }

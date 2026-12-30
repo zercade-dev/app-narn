@@ -22,13 +22,13 @@ export interface ProjectRunEngine {
   /** Idempotent per-run cancel (no-op for unknown/terminal ids). */
   cancel(runId: string): Promise<void>;
   /**
-   * Cancel every non-terminal run for a project and await their real
-   * settlement, bounded by `timeoutMs`. Never throws; times out to
-   * `{ timedOut: true }` rather than hanging.
+   * Cancel every non-terminal run for a project (only those of one person with
+   * `startedBy`) and await their real settlement, bounded by `timeoutMs`. Never
+   * throws; times out to `{ timedOut: true }` rather than hanging.
    */
   cancelAllForProject(
     projectId: string,
-    opts?: { timeoutMs?: number },
+    opts?: { timeoutMs?: number; startedBy?: string },
   ): Promise<{ cancelled: string[]; timedOut: boolean }>;
 }
 

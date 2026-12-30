@@ -37,7 +37,7 @@ function isEnded(status: RunStatusCode | undefined): boolean {
  * Which notification (if any) a write of `run` produces, given the status the
  * stored row had before (`undefined` for a new row).
  *
- * - Chat runs never notify.
+ * - Chat and agent runs never notify.
  * - Started: the run becomes Running from anything but Running/Paused
  *   (new, pending, queued, or an ended run being retried), whatever its
  *   total (some runs learn their total after starting). Born read.
@@ -53,7 +53,7 @@ export function decideRunNotification(
   prev: RunStatusCode | undefined,
   run: RunStatus,
 ): RunNotificationDecision | null {
-  if (run.kind === 'chat') return null;
+  if (run.kind === 'chat' || run.kind === 'agent') return null;
   const make = (
     kind: RunNotificationDecision['kind'],
     severity: NotificationSeverity,

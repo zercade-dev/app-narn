@@ -13,6 +13,7 @@ Der Tab **Vergleich** ist ein fokussierter Arbeitsbereich für jeweils eine Spra
 ## An Übersetzungen arbeiten
 
 * Jede Zielzelle lässt sich inline bearbeiten; nach dem Speichern wird **Rückgängig** angeboten.
+<!-- with-ai -->
 * Eine einzelne Zeile bei Bedarf **neu übersetzen**.
 * **+ Kontext** hängt einem Eintrag Übersetzerkontext an (Figur, Tonfall, situative Hinweise), den Module bei der nächsten Übersetzung erhalten.
 
@@ -24,6 +25,7 @@ Auf **Übersetzen…** klicken, um den Dialog für Batch-Übersetzung für die a
 * **Nur unübersetzte Einträge füllen** oder vorhandene **neu übersetzen**.
 * **Referenzsprache als Kontext verwenden**, wenn eine ausgewählt ist.
 * **Batch-Gruppierung** für den Durchlauf festlegen und optional **Translation Memory für diesen Durchlauf deaktivieren**, damit jeder Eintrag frisch übersetzt wird.
+<!-- /with-ai -->
 
 ## Review-Hilfsmittel
 

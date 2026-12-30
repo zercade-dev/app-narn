@@ -8,8 +8,8 @@
  *
  *   - automatic snapshots are pruned to the newest `maxBackupsPerProject`
  *     (WorkspaceSettings, falling back to the `MAX_BACKUPS_PER_PROJECT` env
- *     var, default 20) PER TRIGGER, so aggressive auto-snapshotting cannot
- *     crowd anything out. In cloud mode retention is env-only: the workspace
+ *     var, default 20) PER TRIGGER and person, so aggressive auto-snapshotting
+ *     cannot crowd anything out. In cloud mode retention is env-only: the workspace
  *     setting is ignored so a tenant cannot raise its own backup quota;
  *   - manual backups are never auto-pruned.
  *
@@ -28,7 +28,7 @@ import { getMaxBackupsPerProject } from '../config/env.js';
 import type { BackupRecord } from '../storage/types.js';
 import { requireTenant } from '../storage/pg/tenant-context.js';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
-import { BackupIntegrityError } from '../types/errors.js';
+import { BackupTooBigError } from '../types/errors.js';
 import { sha256Hex } from '../utils/hash.js';
 import { logger } from './M15-console-logger.js';
 
@@ -98,9 +98,10 @@ export async function resolveMaxBackupsPerProject(
  * context. The insert + prune run under a per-project lock so concurrent
  * snapshots can't race the prune.
  *
- * Rejects (`BackupIntegrityError`) a snapshot larger than 100 MB uncompressed:
- * a backup that big could not be restored — the restore/download paths reject
- * it at the same ceiling — so it is refused at creation too.
+ * A backup larger than 100 MB uncompressed could not be restored: the
+ * restore/download paths reject it at that ceiling. So the details of the oldest
+ * runs are left out as needed. If the project is too big even without them, this
+ * rejects with `BackupTooBigError`.
  */
 export async function createSnapshot(
   projectId: string,
@@ -108,13 +109,11 @@ export async function createSnapshot(
 ): Promise<BackupRecord> {
   requireTenant();
   return backupCreateLock.withLock(projectId, async () => {
-    const snapshot = await dumpProject(projectId, getPool());
+    // The ceiling also counts the manifest, and the sizes in between are estimates.
+    const maxBytes = Math.floor(MAX_UNCOMPRESSED_BYTES * 0.97);
+    const snapshot = await dumpProject(projectId, getPool(), maxBytes);
     const json = Buffer.from(JSON.stringify(snapshot));
-    if (json.byteLength > MAX_UNCOMPRESSED_BYTES) {
-      throw new BackupIntegrityError(
-        `Project snapshot exceeds the 100 MB limit (${json.byteLength} bytes); cannot back up`,
-      );
-    }
+    if (json.byteLength > MAX_UNCOMPRESSED_BYTES) throw new BackupTooBigError(projectId);
 
     const record = await getBackupStore().insert({
       id: `bk_${randomUUID()}`,

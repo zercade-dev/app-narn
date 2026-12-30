@@ -22,6 +22,8 @@ export interface LQAIssue {
   severity?: LQASeverity;
   /** Set when somebody chose to ignore this warning. Has no meaning on a blocking issue. */
   ignored?: true;
+  /** Set in a copy of a web project on what an AI review there has found. */
+  fromWeb?: true;
 }
 
 export interface TagNode {

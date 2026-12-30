@@ -91,6 +91,7 @@
     "addContext": "+コンテキスト",
     "editContext": "翻訳者コンテキストを編集",
     "contextPlaceholder": "翻訳者コンテキストを入力（Enterで保存、Shift+Enterで改行、Escでキャンセル）…",
+    "contextLabel": "コンテキスト：",
     "addTone": "+トーン",
     "editTone": "トーンを編集",
     "tonePlaceholder": "トーンを入力（Enterで保存、Shift+Enterで改行、Escでキャンセル）…",
@@ -205,7 +206,8 @@
     "ignoreAction": "エントリを無視",
     "unignoreAction": "エントリの無視を解除",
     "new": "新規",
-    "newTooltip": "直近のCSVインポートで追加されました。「新規フラグを解除」で解除できます"
+    "newTooltip": "直近のCSVインポートで追加されました。「新規フラグを解除」で解除できます",
+    "newTooltipShort": "直近のCSVインポートで追加されました"
   },
   "bulk": {
     "rowsSelected_other": "{{count}}行を選択中",
@@ -253,6 +255,7 @@
     "presortFailed": "エントリを並べ替えられませんでした"
   },
   "contextMenu": {
+    "categories": "カテゴリ",
     "editCategories": "カテゴリを編集",
     "editCategoriesDescription": "このエントリにカテゴリを追加したり、外したりします。",
     "noCategories": "カテゴリはまだありません。",
@@ -268,7 +271,8 @@
     "saving": "保存中…",
     "clearNeedsReview": "「要レビュー」フラグを解除",
     "clearReviewed": "「レビュー済み」の状態を解除",
-    "updateFailed": "このエントリを更新できませんでした"
+    "updateFailed": "このエントリを更新できませんでした",
+    "changedMeanwhile": "翻訳はその間に変更されたため、そのままにしました。"
   },
   "editor": {
     "sourceReadOnly": "原文（読み取り専用）",
@@ -283,7 +287,9 @@
     "delete": "エントリを削除",
     "deleteConfirm": "このエントリを削除しますか？原文とすべての翻訳が完全に削除されます。",
     "deleteConfirmYes": "はい、削除",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "gone": "このエントリはもうプロジェクトにありません",
+    "goneText": "入力した{{language}}のテキストを保存できませんでした："
   },
   "warnings": {
     "ignore": "無視",
@@ -327,6 +333,8 @@
     "topicFaq": "よくある質問",
     "topicFreeway": "NARN Freeway",
     "topicVault": "認証情報の保管庫",
+    "topicShareProject": "プロジェクトの共有",
+    "topicConnectAgent": "エージェントの接続",
     "topicDocker": "Docker",
     "topicRouting": "振り分けタブ",
     "topicMultiLanguage": "翻訳タブ",
@@ -344,6 +352,7 @@
   "mobile": {
     "desktopOnlyTitle": "この画面はデスクトップ向けです",
     "desktopOnlyBody": "この画面を使うには、より大きな画面でNARNを開いてください。スマートフォンでは、実行の進捗を確認したり、エントリを読み取り専用で閲覧したりできます。",
+    "desktopOnlyByHand": "この画面を使うには、より大きな画面でNARNを開いてください。スマートフォンでは、テキストを読むことしかできません。",
     "searchPlaceholder": "テキストを検索…",
     "untranslatedOnly": "未翻訳のみ",
     "untranslated": "まだ翻訳されていません"
@@ -505,7 +514,16 @@
     "retryFailed_other": "失敗した{{count}}件を再試行",
     "retryStarted": "失敗したエントリを再試行しています",
     "revert": "取り消し",
-    "revertSuccess_other": "翻訳{{count}}件を取り消しました",
+    "revertTitle": "この実行の変更を元に戻しますか？",
+    "revertBody": "この実行のすべてのテキストが、実行前の状態に戻ります。実行後に誰かが変更または承認したテキストも戻ります。エージェントが実行後に保存したものだけは、そのまま残ります。",
+    "revertAgentBody": "この実行でエージェントが保存したすべてのテキストが保存前の状態に戻り、エージェントによる承認も取り消されます。その後に誰かが変更または承認したテキストは、そのまま残ります。",
+    "revertAgentOthers": "エージェントによるその他の変更は、そのまま残ります。",
+    "revertConfirm": "元に戻す",
+    "reverting": "元に戻しています…",
+    "revertSuccess_other": "翻訳{{count}}件を元に戻しました",
+    "revertPartly_other": "テキスト{{total}}件のうち{{reverted}}件を元に戻しました。残りは、実行後に変更または承認されています",
+    "revertNothing": "元に戻したテキストはありません。この実行のテキストは、実行後にすべて変更または承認されています。",
+    "revertGone": "元に戻したテキストはありません。この実行の前のテキストは、NARNにもう残っていません。",
     "revertedBadge": "取り消し済み",
     "detailsShow": "詳細を表示",
     "sourceReviewDetailsShow": "原文レビューを表示",
@@ -519,6 +537,7 @@
     "typeRelinkRetranslate": "再リンク後のAI再翻訳",
     "typeOrphanAiDraft": "孤立エントリのAI下書き",
     "typeStageDetailsTranslation": "ステージ詳細の翻訳",
+    "typeAgentTranslation": "エージェント",
     "typeChatTextStyler": "アシスタントチャット（テキスト装飾）",
     "typeChatStageDetails": "アシスタントチャット（ステージ詳細）",
     "typeChatGeneric": "アシスタントチャット",
@@ -526,6 +545,18 @@
     "perMillionNote": "費用は、各モデルの100万トークンあたりの価格から推定しています。",
     "detailsTitle": "実行の詳細",
     "detailsDescription": "この実行が翻訳した内容、行った再試行、文字数の使用量（再試行を含む）です。",
+    "agentDetailsDescription": "この実行でエージェントが行った作業です。",
+    "agentApproved": "承認したテキスト：{{amount}}",
+    "agentStrings": "インポートしたエントリ：{{amount}}",
+    "agentNotes": "メモとカテゴリ：{{amount}}",
+    "agentTerms": "用語集の用語：{{amount}}",
+    "agentStageDetails": "ステージ詳細：{{amount}}",
+    "agentSettings": "プロジェクトの設定：{{amount}}",
+    "agentWarnings": "無視した警告：{{amount}}",
+    "agentApprovedHeading": "承認したテキスト",
+    "agentChangedHeading": "その他の変更",
+    "agentChangedHint": "「取り消し」を使っても、これらは元に戻りません。",
+    "restoreBackup": "元に戻すには、実行前のバックアップを復元してください。",
     "detailsLoading": "実行の詳細を読み込み中…",
     "detailsEmpty": "この実行には詳細が記録されていません。",
     "detailsNoEntries": "この実行で翻訳されたエントリはありません。",
@@ -596,6 +627,7 @@
   },
   "origin": {
     "manual": "手動",
-    "imported": "手動（CSV）"
+    "imported": "手動（CSV）",
+    "agent": "エージェント"
   }
 }

@@ -351,7 +351,7 @@
     },
     "module": {
       "title": "Pilih penyedianya",
-      "what": "Di Modul, pilih penyedia untuk bahasa-bahasa ini. Untuk memakai model lain dari penyedia yang sama, buka Pengaturan agen di bagian bawah.",
+      "what": "Di Modul, pilih penyedia untuk bahasa-bahasa ini. Untuk memakai model lain dari penyedia yang sama, buka Pengaturan AI di bagian bawah.",
       "why": "Perubahan Anda tersimpan otomatis."
     },
     "done": {
@@ -451,11 +451,6 @@
       "title": "Cadangan",
       "what": "Mengemas proyek ke dalam arsip yang dapat Anda unduh dan pulihkan.",
       "why": "Kembali ke keadaan sebelumnya jika impor atau perubahan massal gagal."
-    },
-    "sharing": {
-      "title": "Berbagi",
-      "what": "Undang kolaborator dan pilih bahasa mana yang boleh disunting masing-masing.",
-      "why": "Penerjemah mengerjakan bahasanya sendiri, dengan penyedia AI mereka sendiri."
     },
     "global-config": {
       "title": "Konfigurasi Global",

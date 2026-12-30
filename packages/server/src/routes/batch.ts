@@ -7,6 +7,7 @@ import { asyncHandler } from '../http/index.js';
 import { projectIdParam } from '../middleware/path-params.js';
 import { getStringStore } from '../storage/registry.js';
 import { isExcludedFromTranslation } from '../modules/M9/engine-helpers.js';
+import { targetLanguagesSchema } from './shared-schemas.js';
 
 export const batchRouter: Router = Router({ mergeParams: true });
 
@@ -16,7 +17,7 @@ batchRouter.param('projectId', projectIdParam);
 
 const analyzeSchema = z.object({
   entryIds: z.array(z.string()).min(1),
-  targetLanguages: z.array(z.string()).min(1),
+  targetLanguages: targetLanguagesSchema,
 });
 
 batchRouter.post(

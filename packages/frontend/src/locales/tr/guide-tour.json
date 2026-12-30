@@ -351,7 +351,7 @@
     },
     "module": {
       "title": "Sağlayıcısını seçin",
-      "what": "Modül alanında bu diller için sağlayıcıyı seçin. Aynı sağlayıcının farklı bir modelini kullanmak için aşağıdaki Aracı ayarları’nı açın.",
+      "what": "Modül alanında bu diller için sağlayıcıyı seçin. Aynı sağlayıcının farklı bir modelini kullanmak için aşağıdaki Yapay zekâ ayarları’nı açın.",
       "why": "Değişiklikleriniz kendiliğinden kaydedilir."
     },
     "done": {
@@ -451,11 +451,6 @@
       "title": "Yedekleme",
       "what": "Projeyi indirip geri yükleyebileceğiniz bir arşive paketler.",
       "why": "Bir içe aktarma veya toplu değişiklik ters giderse önceki bir duruma dönün."
-    },
-    "sharing": {
-      "title": "Paylaşım",
-      "what": "Ortak çalışanları davet edin ve her birinin hangi dilleri düzenleyebileceğini seçin.",
-      "why": "Çevirmenler kendi dilleri üzerinde, kendi yapay zekâ sağlayıcılarıyla çalışır."
     },
     "global-config": {
       "title": "Genel yapılandırma",

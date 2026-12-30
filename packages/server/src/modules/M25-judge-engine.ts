@@ -35,6 +35,7 @@ import {
   type BatchGroupingDimension,
   carryIgnored,
   checkableWarnings,
+  hasRunDetailsKind,
   isOptionalVersion,
   openIssues,
   suggestionDropsFormatting,
@@ -79,6 +80,7 @@ import {
 } from './M9/run-engine.js';
 import { assertRunCapacity } from './M9/run-capacity.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
+import { assertStillWritable } from './M9/still-writable.js';
 
 /**
  * The automatic checks for a version the AI offers, which nobody has stored.
@@ -417,8 +419,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     const sourceRun = sourceRunId ? await this.runStore.getRun(projectId, sourceRunId) : null;
     if (sourceRunId) {
       if (!sourceRun) throw new JudgeNotPossibleError('source run not found');
-      if (sourceRun.kind === 'judge') {
-        throw new JudgeNotPossibleError('cannot judge an AI-review run');
+      if (!hasRunDetailsKind(sourceRun.kind)) {
+        throw new JudgeNotPossibleError('this run wrote no translations');
       }
     }
 
@@ -687,6 +689,10 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         if (override?.checkWarnings && override.pairs && !items.some((item) => item.warnings)) {
           throw new JudgeNotPossibleError('this translation has no warnings to check');
         }
+        await assertStillWritable(
+          projectId,
+          items.map((item) => item.targetLanguage),
+        );
         return { items, entriesById };
       },
       summary: {
@@ -1182,7 +1188,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         const item = itemByPair.get(`${answer.entryId}::${answer.targetLanguage}`);
         const verdict = await this.withCheckedVersion(project, entry, answer, item?.glossary);
         try {
-          await this.persistVerdict(projectId, entry, verdict);
+          await this.persistVerdict(projectId, entry, verdict, item?.translatedText);
         } catch (err) {
           this.recordFailure(
             status,
@@ -1261,6 +1267,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     try {
       const sourceRun = await this.runStore.getRun(status.projectId, status.sourceRunId);
       if (!sourceRun) return;
+      // An agent run can get more texts during the review, which it hasn't seen.
+      if ((sourceRun.finishedAt ?? 0) > status.startedAt) return;
       sourceRun.aiScore = score;
       await this.runStore.updateRun(status.projectId, sourceRun);
     } catch (err) {
@@ -1275,12 +1283,14 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
   /**
    * Replaces previous llm-judge issues for the (entry, language) pair with
    * the new verdict's issues. Warning severity only — the judge is
-   * report-only in v1 and never flips the gate's pass/fail.
+   * report-only in v1 and never flips the gate's pass/fail. A text that has
+   * changed since it was sent keeps what is stored for it.
    */
   private async persistVerdict(
     projectId: string,
     entry: StringEntry,
     verdict: JudgeVerdict,
+    judgedText?: string,
   ): Promise<void> {
     // Read-modify-write ONLY the judged language's verdict under the store's
     // write lock, basing the merge on the FRESH stored verdict (`current`), not
@@ -1293,7 +1303,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       projectId,
       entry.id,
       verdict.targetLanguage,
-      (current) => {
+      (current, { translations }) => {
+        if (translations[verdict.targetLanguage]?.text !== judgedText) return undefined;
         const base: LQAResult = current ?? {
           passed: true,
           issues: [],

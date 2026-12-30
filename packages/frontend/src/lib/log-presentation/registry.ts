@@ -237,6 +237,11 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
     key: (m) => (m.tmHit ? 'translation.doneFromMemory' : 'translation.done'),
     vars: (m) => ({ language: languageName(m.targetLanguage) }),
   },
+  // Somebody changed or approved a text while the run had it, so theirs stays.
+  'translation:kept': {
+    key: 'translation.kept',
+    vars: (m) => ({ count: num(m.count, 1), language: languageName(m.targetLanguage) }),
+  },
   // One line per target language as its last pair of the attempt settles.
   // `count` is the needs-review figure because i18next plurals on `count`, and
   // only the review phrase inflects ("1 needs review", "2 need review").

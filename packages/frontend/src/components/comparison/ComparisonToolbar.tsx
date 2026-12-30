@@ -9,6 +9,8 @@
  */
 import { useTranslation } from 'react-i18next';
 import { languageLabel } from '@/lib/language-name';
+import { useControlVisible } from '@/lib/mode-gating';
+import { canUseAi } from '@/lib/shared-project';
 import { Flag, Languages, Loader2, CheckCircle2, X } from 'lucide-react';
 import { RunStatusCode } from '@zercade-dev/narn-shared';
 import { Input } from '@/components/ui/input';
@@ -125,6 +127,7 @@ export function ComparisonToolbar({
 }: Readonly<ComparisonToolbarProps>): React.JSX.Element {
   const { t } = useTranslation('strings');
   const { t: tBatch } = useTranslation('batch');
+  const showOrder = useControlVisible('string-order');
 
   return (
     <div className="flex items-center gap-3 p-2 border-b border-border shrink-0 flex-wrap">
@@ -223,15 +226,17 @@ export function ComparisonToolbar({
         onEmptyContextOnlyChange={onEmptyContextOnlyChange}
       />
 
-      <label className="flex items-center gap-1 text-sm">
-        <span className="text-muted-foreground">{t('compare.run')}</span>
-        <RunFilterSelect
-          projectId={projectId}
-          value={runIdFilter}
-          onChange={onRunIdFilterChange}
-          data-testid="comparison-run-filter"
-        />
-      </label>
+      {canUseAi && (
+        <label className="flex items-center gap-1 text-sm">
+          <span className="text-muted-foreground">{t('compare.run')}</span>
+          <RunFilterSelect
+            projectId={projectId}
+            value={runIdFilter}
+            onChange={onRunIdFilterChange}
+            data-testid="comparison-run-filter"
+          />
+        </label>
+      )}
 
       <div
         className="flex items-center gap-1 ml-2"
@@ -285,76 +290,83 @@ export function ComparisonToolbar({
         {t('compare.markAllReviewed')}
       </Button>
 
-      {bulkTranslateRunId ? (
+      {canUseAi && (
         <>
-          <Loader2 className="w-3.5 h-3.5 animate-spin" data-testid="comparison-bulk-progress" />
-          {bulkTranslateProgress && (
-            // `bulkTranslateRunId` is only set while this run is in flight, so
-            // the status is hardcoded Running (neither the SSE-derived nor the
-            // run-store-fallback progress in ComparisonTab carries a status).
-            <RunProgressBar
-              completed={bulkTranslateProgress.completed}
-              failed={bulkTranslateProgress.failed}
-              total={bulkTranslateProgress.total}
-              status={RunStatusCode.Running}
-              aria-label={tBatch('progressAriaLabel', {
-                completed: bulkTranslateProgress.completed,
-                total: bulkTranslateProgress.total,
-              })}
-              className="w-32"
-            />
+          {bulkTranslateRunId ? (
+            <>
+              <Loader2
+                className="w-3.5 h-3.5 animate-spin"
+                data-testid="comparison-bulk-progress"
+              />
+              {bulkTranslateProgress && (
+                // `bulkTranslateRunId` is only set while this run is in flight, so
+                // the status is hardcoded Running (neither the SSE-derived nor the
+                // run-store-fallback progress in ComparisonTab carries a status).
+                <RunProgressBar
+                  completed={bulkTranslateProgress.completed}
+                  failed={bulkTranslateProgress.failed}
+                  total={bulkTranslateProgress.total}
+                  status={RunStatusCode.Running}
+                  aria-label={tBatch('progressAriaLabel', {
+                    completed: bulkTranslateProgress.completed,
+                    total: bulkTranslateProgress.total,
+                  })}
+                  className="w-32"
+                />
+              )}
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => void onBulkTranslateCancel()}
+                data-testid="comparison-bulk-cancel"
+              >
+                {tBatch('cancelRun')}
+              </Button>
+            </>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void onOpenTranslateDialog()}
+              disabled={!targetLang || rowsLength === 0}
+              data-testid="comparison-bulk-translate"
+              data-tour="compare-translate"
+              aria-label={t('compare.translate')}
+            >
+              <Languages className="w-3.5 h-3.5 mr-1" />
+              {t('compare.translate')}
+            </Button>
           )}
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => void onBulkTranslateCancel()}
-            data-testid="comparison-bulk-cancel"
-          >
-            {tBatch('cancelRun')}
-          </Button>
+
+          {rowsLength > 0 && effectiveSelectionSize < rowsLength && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={onSelectAllRows}
+              data-testid="comparison-select-all-rows"
+            >
+              {t('compare.selectAll', { count: rowsLength })}
+            </Button>
+          )}
+
+          {hasSelection && (
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <span data-testid="comparison-selection-count">
+                {t('compare.selectedCount', { count: effectiveSelectionSize })}
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="px-1.5 h-6"
+                onClick={onClearSelection}
+                data-testid="comparison-selection-clear"
+                aria-label={t('compare.clearSelection')}
+              >
+                <X className="w-3 h-3" />
+              </Button>
+            </span>
+          )}
         </>
-      ) : (
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => void onOpenTranslateDialog()}
-          disabled={!targetLang || rowsLength === 0}
-          data-testid="comparison-bulk-translate"
-          data-tour="compare-translate"
-          aria-label={t('compare.translate')}
-        >
-          <Languages className="w-3.5 h-3.5 mr-1" />
-          {t('compare.translate')}
-        </Button>
-      )}
-
-      {rowsLength > 0 && effectiveSelectionSize < rowsLength && (
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={onSelectAllRows}
-          data-testid="comparison-select-all-rows"
-        >
-          {t('compare.selectAll', { count: rowsLength })}
-        </Button>
-      )}
-
-      {hasSelection && (
-        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-          <span data-testid="comparison-selection-count">
-            {t('compare.selectedCount', { count: effectiveSelectionSize })}
-          </span>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="px-1.5 h-6"
-            onClick={onClearSelection}
-            data-testid="comparison-selection-clear"
-            aria-label={t('compare.clearSelection')}
-          >
-            <X className="w-3 h-3" />
-          </Button>
-        </span>
       )}
 
       <ComparisonKeyboardShortcuts />
@@ -365,30 +377,32 @@ export function ComparisonToolbar({
 
       {/* Pagination controls (mirrors string-table style) */}
       <div className="flex items-center gap-3 text-xs">
-        <div className="flex items-center gap-1.5">
-          <span className="text-muted-foreground">{t('order.label')}</span>
-          <Select
-            value={orderMode ?? 'import'}
-            onValueChange={(v) => onOrderModeChange({ orderMode: v as 'import' | 'custom' })}
-          >
-            <SelectTrigger size="sm" className="w-56 h-7 text-xs" data-testid="comparison-order">
-              {/* base-ui shows the raw value without a render-function. */}
-              <SelectValue>
-                {(value: string | null) =>
-                  value === 'custom' ? t('order.custom') : t('order.import')
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="import" className="text-xs">
-                {t('order.import')}
-              </SelectItem>
-              <SelectItem value="custom" className="text-xs">
-                {t('order.custom')}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        {showOrder && (
+          <div className="flex items-center gap-1.5">
+            <span className="text-muted-foreground">{t('order.label')}</span>
+            <Select
+              value={orderMode ?? 'import'}
+              onValueChange={(v) => onOrderModeChange({ orderMode: v as 'import' | 'custom' })}
+            >
+              <SelectTrigger size="sm" className="w-56 h-7 text-xs" data-testid="comparison-order">
+                {/* base-ui shows the raw value without a render-function. */}
+                <SelectValue>
+                  {(value: string | null) =>
+                    value === 'custom' ? t('order.custom') : t('order.import')
+                  }
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="import" className="text-xs">
+                  {t('order.import')}
+                </SelectItem>
+                <SelectItem value="custom" className="text-xs">
+                  {t('order.custom')}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <div className="flex items-center gap-1.5">
           <span className="text-muted-foreground">{t('pagination.rowsPerPage')}</span>
           <Select value={String(pageSize)} onValueChange={(v) => onPageSizeChange(Number(v))}>

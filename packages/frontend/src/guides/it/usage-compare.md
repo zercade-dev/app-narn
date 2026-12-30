@@ -20,6 +20,7 @@ anziché rispetto alla sola origine.
 
 - Modifica in linea qualsiasi cella di destinazione; **Annulla modifica**
   viene offerto dopo un salvataggio.
+<!-- with-ai -->
 - **Ritraduci** una singola riga su richiesta.
 - **+ Contesto** associa a una voce il contesto per il traduttore
   (personaggio, tono, note situazionali) che i moduli ricevono alla
@@ -39,6 +40,7 @@ la vista corrente:
 - Imposta il **raggruppamento dei batch** per l'esecuzione, ed
   eventualmente **disattiva la memoria per questa esecuzione** così ogni
   voce viene tradotta di nuovo da zero.
+<!-- /with-ai -->
 
 ## Strumenti di revisione
 
