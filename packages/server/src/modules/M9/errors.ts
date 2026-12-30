@@ -325,12 +325,12 @@ export function isRateLimitError(err: unknown): boolean {
  * back to the broad message text, since several modules surface auth failures
  * only as a downgraded `error` string.
  *
- * This is the LENIENT, message-level classifier — suitable for per-entry
- * labelling/diagnostics. It deliberately does NOT drive run cancellation: the
- * free-text `forbidden`/`permission denied` vocabulary also matches benign
- * model/content refusals ("content forbidden by safety policy"), which must fail
- * a single entry, not the whole run. Use {@link isRunCancellingAuthError} for
- * the whole-run cancel decision.
+ * This is the LENIENT, message-level classifier, for whoever only wants to rule
+ * an auth failure out. It deliberately drives neither run cancellation nor the
+ * `auth` failure code: the free-text `forbidden`/`permission denied` vocabulary
+ * also matches benign model/content refusals ("content forbidden by safety
+ * policy"), which must fail a single entry, not the whole run, and say nothing
+ * about the key. Use {@link isRunCancellingAuthError} for those two.
  */
 export function isAuthError(err: unknown): boolean {
   if (err && typeof err === 'object') {
@@ -343,9 +343,9 @@ export function isAuthError(err: unknown): boolean {
 }
 
 /**
- * STRICT auth classifier that gates whole-run cancellation. Cancelling a
- * run on an auth failure is correct only when the credential is genuinely bad
- * for every job. An error with the status of the provider's answer is judged
+ * STRICT auth classifier that gates whole-run cancellation and names a failure
+ * `auth`. Cancelling a run on an auth failure is correct only when the credential
+ * is genuinely bad for every job. An error with the status of the provider's answer is judged
  * like everywhere else, by {@link toAuthError}: a 403 for a refused text isn't
  * that, and a 400 only is if it names the API key. A batch path's downgraded
  * per-result `error` STRING, or an error made of one, has no status of its own.

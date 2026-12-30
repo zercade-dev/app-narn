@@ -335,8 +335,10 @@ const REFUSED_TEXT_TYPES: readonly unknown[] = ['content_policy_violation', 'ref
 
 /**
  * Whether the body of a 403 says that the text was refused, not the key.
- * OpenRouter answers so when a provider's moderation flags a text or its model
- * refuses it: https://openrouter.ai/docs/api_reference/errors-and-debugging
+ * OpenRouter answers so when a provider's moderation flags a text, its model
+ * refuses it or a guardrail finds one of its `patterns` in it. A spent budget is
+ * a 403 too, but it stops every text, so it stays a matter of the key:
+ * https://openrouter.ai/docs/api_reference/errors-and-debugging
  */
 function refusesText(err: unknown): boolean {
   let metadata: unknown;
@@ -352,6 +354,7 @@ function refusesText(err: unknown): boolean {
   return (
     'flagged_input' in metadata ||
     'reasons' in metadata ||
+    'patterns' in metadata ||
     REFUSED_TEXT_TYPES.includes((metadata as { error_type?: unknown }).error_type)
   );
 }

@@ -7,6 +7,7 @@ import type {
   FailureCode,
   FreewayLeftOutReason,
 } from '@zercade-dev/narn-shared';
+import { controlledFailureCode } from '../M9/failure-code.js';
 import {
   freewayBucketBaseModuleId,
   loadFreewayPicks,
@@ -24,9 +25,10 @@ export class FreewayLeftOutError extends Error {
     message: string,
     /** The instance it is about. */
     readonly moduleId: string,
-    readonly code: FailureCode,
     /** What the log names as the reason, in the words it has for translations. */
     readonly reason?: ControlledFailureReason,
+    /** All that a notification gets to know. */
+    readonly code: FailureCode = reason ? controlledFailureCode(reason) : 'unknown',
   ) {
     super(message);
     this.name = 'FreewayLeftOutError';
@@ -76,8 +78,8 @@ export async function freewayLeftOutError(
     return new FreewayLeftOutError(
       `free-tier provider ${baseModuleId} was disabled for Freeway while this run was in progress and this batch cannot move to another free-tier bucket`,
       from.moduleId,
-      'module-disabled',
       'freeway-no-buckets',
+      'module-disabled',
     );
   }
 
@@ -92,29 +94,25 @@ export async function freewayLeftOutError(
       moduleId === from.moduleId
         ? `The key or the switches of ${name} changed too often while this batch was going on.`
         : `Freeway uses ${name} instead of ${nameOf(from.moduleId)} now, but this batch can't go on there.`;
-    return new FreewayLeftOutError(why, moduleId, 'unknown');
+    return new FreewayLeftOutError(why, moduleId);
   }
   if (leftOut === 'rejected') {
     const said = moduleId === from.moduleId ? refusal : undefined;
     const message = said ?? andNoOther(WHY.rejected(name));
-    return new FreewayLeftOutError(message, moduleId, 'auth', 'freeway-bad-credentials');
+    return new FreewayLeftOutError(message, moduleId, 'freeway-bad-credentials');
   }
   const isOff = leftOut === 'instance-off' || leftOut === 'off';
   if (
     isOff &&
     (await ownLeftOutReason(from.bucketKey, moduleId, workspaceDeps)) !== 'instance-off'
   ) {
-    return new FreewayLeftOutError(
-      offInProjectMessage(name),
-      moduleId,
-      'module-disabled',
-      'freeway-off-in-project',
-    );
+    return new FreewayLeftOutError(offInProjectMessage(name), moduleId, 'freeway-off-in-project');
   }
   return new FreewayLeftOutError(
     andNoOther(WHY[leftOut](name)),
     moduleId,
-    'module-disabled',
     'freeway-no-buckets',
+    // Only a switch can be turned on again. A key that is billed or gone is no switch.
+    isOff ? 'module-disabled' : undefined,
   );
 }

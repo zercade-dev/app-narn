@@ -1,8 +1,12 @@
-import { isParseFailureMessage, type FailureCode } from '@zercade-dev/narn-shared';
 import {
-  isAuthError,
+  isParseFailureMessage,
+  type ControlledFailureReason,
+  type FailureCode,
+} from '@zercade-dev/narn-shared';
+import {
   isModelUnavailableError,
   isRateLimitError,
+  isRunCancellingAuthError,
   isTimeoutFailure,
   isTransientProviderError,
   isTransientProviderFailure,
@@ -35,12 +39,28 @@ function statusOf(err: unknown): number | undefined {
   return undefined;
 }
 
+/**
+ * The FailureCode for a controlled (pre-dispatch) failure reason. The reasons
+ * are themselves codes, except the Freeway ones: `freeway-no-buckets` (no
+ * provider could serve the pair) is fixed the same way as a missing route,
+ * `freeway-off-in-project` (only a provider that the project switched off could)
+ * by switching it on, and `freeway-bad-credentials` (only a provider whose key
+ * was rejected could) by correcting that key, like any other auth failure.
+ */
+export function controlledFailureCode(reason: ControlledFailureReason): FailureCode {
+  if (reason === 'freeway-no-buckets') return 'no-route';
+  if (reason === 'freeway-off-in-project') return 'module-disabled';
+  if (reason === 'freeway-bad-credentials') return 'auth';
+  return reason;
+}
+
 /** Map a final failure onto the closed FailureCode list. Order encodes precedence. */
 export function classifyFailure(err: unknown): FailureCode {
   const message = messageOf(err);
   const controlled = CONTROLLED_REASONS.find((c) => c === message);
   if (controlled) return controlled;
-  if (isAuthError(err)) return 'auth';
+  // A refused text can have the words of a refused key, so words alone don't count.
+  if (isRunCancellingAuthError(err)) return 'auth';
   if (isRateLimitError(err)) return 'rate-limit';
   if (isModelUnavailableError(err)) return 'model-unavailable';
   if (isTimeoutFailure(err)) return 'timeout';

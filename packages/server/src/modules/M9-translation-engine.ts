@@ -123,7 +123,7 @@ import {
   recordRunFailure,
   removeRunPair,
 } from './M9/run-status-helpers.js';
-import { classifyFailure } from './M9/failure-code.js';
+import { classifyFailure, controlledFailureCode } from './M9/failure-code.js';
 import { freewaySettingsNow, type FreewaySettings } from './M9/freeway-settings.js';
 import { RunSlowdownTracker } from './M9/provider-slowdown.js';
 import { assertRunCapacity, PROCESS_START_MS, sweepOrphanedRuns } from './M9/run-capacity.js';
@@ -425,21 +425,6 @@ function tmRejectionReason(lqa: import('@zercade-dev/narn-shared').LQAResult): s
   return types.length > 0
     ? `failed the current quality checks: ${types.join(', ')}`
     : 'failed the current quality checks';
-}
-
-/**
- * The FailureCode for a controlled (pre-dispatch) failure reason. The reasons
- * are themselves codes, except the Freeway ones: `freeway-no-buckets` (no
- * provider could serve the pair) is fixed the same way as a missing route,
- * `freeway-off-in-project` (only a provider that the project switched off could)
- * by switching it on, and `freeway-bad-credentials` (only a provider whose key
- * was rejected could) by correcting that key, like any other auth failure.
- */
-function controlledFailureCode(reason: ControlledFailureReason): FailureCode {
-  if (reason === 'freeway-no-buckets') return 'no-route';
-  if (reason === 'freeway-off-in-project') return 'module-disabled';
-  if (reason === 'freeway-bad-credentials') return 'auth';
-  return reason;
 }
 
 type GlossaryGroup = {

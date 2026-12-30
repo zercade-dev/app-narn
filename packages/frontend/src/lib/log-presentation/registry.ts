@@ -50,7 +50,10 @@ const failureVars = (meta: LogMeta) => ({
   module: str(meta.moduleId),
 });
 
-/** The engine's reason when Freeway had no provider it could use (logged with code `no-route`). */
+/**
+ * The engine's reason when Freeway had no provider it could use. The code is
+ * `no-route`, or `module-disabled` if the one of a batch was switched off meanwhile.
+ */
 export const FREEWAY_NO_PROVIDER = 'freeway-no-buckets';
 /** The one when it had some, but they are switched off in the project (logged as `module-disabled`). */
 export const FREEWAY_OFF_IN_PROJECT = 'freeway-off-in-project';
@@ -199,7 +202,9 @@ function engineRunPresenters(run: (typeof ENGINE_RUNS)[number]): Record<string, 
           unknown: 'run.batchFailedUnknown',
         }),
       vars: (m) => ({ task: task(), cause: causeText(batchCause(m), m) }),
-      groupKey: (m) => str(m.reason, failureCode(m) ?? 'unknown'),
+      // The first batch whose key is refused has no reason yet, only the code.
+      groupKey: (m) =>
+        freewayFailure(m.reason) ? str(m.reason, '') : (failureCode(m) ?? 'unknown'),
       action: batchAction,
     },
     [`${run.prefix}:batch-timed-out`]: {
