@@ -87,7 +87,7 @@
     "quotaRedispatched": "Retomando as traduções que esperavam cota dos modelos gratuitos.",
     "quotaParkAdopted": "Execuções de tradução pausadas que esperam cota foram retomadas.",
     "freewayRerouted": "O modelo gratuito {{from}} não está disponível agora — tentando {{to}} no lugar.",
-    "freewayInstanceSwapped": "Não foi possível usar {{fromModule}} — tentando o mesmo modelo por meio de {{toModule}}.",
+    "freewayInstanceSwapped": "Agora tentando o mesmo modelo por meio de {{toModule}} em vez de {{fromModule}}.",
     "freewayDeferred": "Algumas traduções estão aguardando {{model}} — elas serão tentadas de novo por volta de {{time}}.",
     "freewayDegraded": "Nenhum modelo gratuito com a capacidade de costume está disponível — tentando um mais leve para este lote.",
     "freewayEscalated": "Uma tradução para {{language}} não passou na verificação de qualidade — tentando {{to}} no lugar.",

@@ -373,7 +373,7 @@ export function AppShell() {
   const [consolePanelOpen, setConsolePanelOpen] = useState(false);
   const [vaultDialogOpen, setVaultDialogOpen] = useState(false);
   const [vaultEditorOpen, setVaultEditorOpen] = useState(false);
-  const [vaultFocusKey, setVaultFocusKey] = useState<string | undefined>(undefined);
+  const [vaultEditorAsked, setVaultEditorAsked] = useState<VaultEditorOpenDetail>({});
   const pendingRetriesRef = useRef<
     Array<{ retry: () => Promise<void>; cancel?: () => void; vaultRetryKey: string | null }>
   >([]);
@@ -434,7 +434,8 @@ export function AppShell() {
   // On a locked vault the key editor would show no keys and offer every one as new.
   // Whoever adds a saved key again there replaces it and loses its name, so the
   // unlock form comes first.
-  const openVaultEditor = useCallback(async (focusKey?: string) => {
+  const openVaultEditor = useCallback(async (asked: VaultEditorOpenDetail = {}) => {
+    if (!canUseAi) return;
     const vault = useVaultStore.getState;
     // "No vault" may only mean that the app hasn't heard of it yet: right after the
     // start, or because the server didn't answer then. If it still doesn't, saving
@@ -446,11 +447,11 @@ export function AppShell() {
     }
     const { cloudManaged, hasVault, unlocked } = vault();
     if (hasVault && !unlocked && !cloudManaged) {
-      waitingEditorRef.current = { focusKey };
+      waitingEditorRef.current = asked;
       setVaultDialogOpen(true);
       return;
     }
-    setVaultFocusKey(focusKey);
+    setVaultEditorAsked(asked);
     setVaultEditorOpen(true);
   }, []);
 
@@ -458,7 +459,7 @@ export function AppShell() {
   // vault key editor, the guide focused on the key it wants pasted.
   useEffect(() => {
     const open = (e: Event) => {
-      void openVaultEditor((e as CustomEvent<VaultEditorOpenDetail | null>).detail?.focusKey);
+      void openVaultEditor((e as CustomEvent<VaultEditorOpenDetail | null>).detail ?? undefined);
     };
     globalThis.addEventListener(VAULT_EDITOR_OPEN_EVENT, open);
     return () => globalThis.removeEventListener(VAULT_EDITOR_OPEN_EVENT, open);
@@ -583,7 +584,7 @@ export function AppShell() {
                     <GlobalConfigView
                       onUnlockVault={() => setVaultDialogOpen(true)}
                       onManageVault={() => void openVaultEditor()}
-                      onEditVaultKey={(key) => void openVaultEditor(key)}
+                      onEditVaultKey={(focusKey) => void openVaultEditor({ focusKey })}
                     />
                   </div>
                 </div>
@@ -643,7 +644,7 @@ export function AppShell() {
                           <GlobalConfigView
                             onUnlockVault={() => setVaultDialogOpen(true)}
                             onManageVault={() => void openVaultEditor()}
-                            onEditVaultKey={(key) => void openVaultEditor(key)}
+                            onEditVaultKey={(focusKey) => void openVaultEditor({ focusKey })}
                           />
                         </div>
                       ) : (
@@ -903,7 +904,7 @@ export function AppShell() {
               justUnlockedRef.current = true;
               const editor = waitingEditorRef.current;
               waitingEditorRef.current = null;
-              if (editor) void openVaultEditor(editor.focusKey);
+              if (editor) void openVaultEditor(editor);
               const retries = pendingRetriesRef.current;
               pendingRetriesRef.current = [];
               if (retries.length === 0) return;
@@ -927,7 +928,8 @@ export function AppShell() {
           <VaultEditorDialog
             open={vaultEditorOpen}
             onOpenChange={setVaultEditorOpen}
-            focusKey={vaultFocusKey}
+            focusKey={vaultEditorAsked.focusKey}
+            showSaved={vaultEditorAsked.showSaved}
           />
           <AdvancedOnlyDialog />
           <CreateKeyDialog />

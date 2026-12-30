@@ -87,7 +87,7 @@
     "quotaRedispatched": "Übersetzungen, die auf Kontingent der kostenlosen Modelle gewartet haben, werden fortgesetzt.",
     "quotaParkAdopted": "Pausierte Übersetzungsdurchläufe, die auf Kontingent warten, wurden übernommen.",
     "freewayRerouted": "Das kostenlose Modell {{from}} ist gerade nicht verfügbar — stattdessen wird {{to}} versucht.",
-    "freewayInstanceSwapped": "{{fromModule}} konnte nicht verwendet werden — dasselbe Modell wird über {{toModule}} versucht.",
+    "freewayInstanceSwapped": "Dasselbe Modell wird jetzt über {{toModule}} statt über {{fromModule}} versucht.",
     "freewayDeferred": "Einige Übersetzungen warten auf {{model}} — gegen {{time}} werden sie erneut versucht.",
     "freewayDegraded": "Kein kostenloses Modell der üblichen Stärke ist verfügbar — für diesen Batch wird ein leichteres versucht.",
     "freewayEscalated": "Eine Übersetzung für {{language}} hat die Qualitätsprüfung nicht bestanden — stattdessen wird {{to}} versucht.",

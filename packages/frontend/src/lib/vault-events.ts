@@ -81,6 +81,11 @@ export const VAULT_EDITOR_OPEN_EVENT = 'vault:open-editor';
 export interface VaultEditorOpenDetail {
   /** Key to add (or replace) and focus, e.g. `GOOGLE_API_KEY`. */
   focusKey?: string;
+  /**
+   * Leave a saved `focusKey` as it is and go to its mark, for somebody who wants
+   * to see or change that. Otherwise the editor waits for a new key right away.
+   */
+  showSaved?: boolean;
 }
 
 /** Builds the `vault:open-editor` event, optionally focused on one key. */

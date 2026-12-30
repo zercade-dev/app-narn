@@ -21,7 +21,7 @@ import {
 import { useFreewayFocus } from '../../hooks/use-freeway-focus.js';
 import { useFirstRunActive } from '../../hooks/use-guide-facts.js';
 import { useProjectProvider } from '../../hooks/use-project-provider.js';
-import { goToVaultSetup } from '../../lib/auth-redirect.js';
+import { openKey } from '../../lib/freeway-left-out.js';
 import { navigateOrOffer } from '../../lib/mode-gating.js';
 import { chooseProvider, type ProviderChoiceResult } from '../../lib/provider-choice.js';
 import {
@@ -33,21 +33,11 @@ import {
   providerName,
 } from '../../lib/simple-provider.js';
 import { getErrorMessage } from '../../lib/utils.js';
-import { vaultEditorOpenEvent } from '../../lib/vault-events.js';
 import { useGuideStore } from '../../stores/guide-store.js';
 import { useCollabRoutingStore } from '../../stores/collab-routing-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 
 const GOOGLE_KEY = 'GOOGLE_API_KEY';
-
-/**
- * Ask for `key`: the in-app key editor locally, the vault page in cloud
- * (guided while the first run is on, so the person comes back to it).
- */
-function askForKey(key: string, cloud: boolean, guided: boolean): void {
-  if (cloud) goToVaultSetup({ guided, key });
-  else globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey: key }));
-}
 
 type Notice = { kind: 'switched-off' | 'routing-kept' | 'unavailable'; base: string } | null;
 
@@ -213,7 +203,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
                 variant="outline"
                 size="sm"
                 data-testid="provider-card-add-free-key"
-                onClick={() => askForKey(GOOGLE_KEY, cloud, guideActive)}
+                onClick={() => openKey(GOOGLE_KEY, cloud, { guided: guideActive })}
               >
                 {t('providerCard.addFreeKey')}
               </Button>
@@ -282,7 +272,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
                       variant="outline"
                       size="xs"
                       data-testid="provider-card-add-key"
-                      onClick={() => askForKey(ownKey, cloud, guideActive)}
+                      onClick={() => openKey(ownKey, cloud, { guided: guideActive })}
                     >
                       {t('providerCard.addKey')}
                     </Button>

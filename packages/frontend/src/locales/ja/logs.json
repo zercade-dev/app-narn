@@ -68,7 +68,7 @@
     "quotaRedispatched": "無料モデルの無料枠を待っていた翻訳を再開しています。",
     "quotaParkAdopted": "無料枠を待っている一時停止中の翻訳の実行を引き継ぎました。",
     "freewayRerouted": "無料モデル{{from}}は現在利用できません。代わりに{{to}}を試しています。",
-    "freewayInstanceSwapped": "{{fromModule}}を使用できませんでした。同じモデルを{{toModule}}経由で試しています。",
+    "freewayInstanceSwapped": "同じモデルを、{{fromModule}}ではなく{{toModule}}経由で試しています。",
     "freewayDeferred": "一部の翻訳は{{model}}を待っています。{{time}}頃にもう一度試します。",
     "freewayDegraded": "通常の性能の無料モデルが利用できません。このバッチにはより軽いモデルを試しています。",
     "freewayEscalated": "{{language}}への翻訳が品質チェックに不合格でした。代わりに{{to}}を試しています。",

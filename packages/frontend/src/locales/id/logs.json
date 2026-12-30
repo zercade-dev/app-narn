@@ -68,7 +68,7 @@
     "quotaRedispatched": "Melanjutkan terjemahan yang menunggu kuota model gratis.",
     "quotaParkAdopted": "Mengambil alih putaran penerjemahan terjeda yang sedang menunggu kuota.",
     "freewayRerouted": "Model gratis {{from}} sedang tidak tersedia — mencoba {{to}} sebagai gantinya.",
-    "freewayInstanceSwapped": "{{fromModule}} tidak bisa digunakan — mencoba model yang sama melalui {{toModule}}.",
+    "freewayInstanceSwapped": "Sekarang mencoba model yang sama melalui {{toModule}}, bukan {{fromModule}}.",
     "freewayDeferred": "Beberapa terjemahan menunggu {{model}} — akan dicoba lagi sekitar {{time}}.",
     "freewayDegraded": "Tidak ada model gratis dengan kemampuan biasanya yang tersedia — mencoba model yang lebih ringan untuk batch ini.",
     "freewayEscalated": "Terjemahan ke {{language}} tidak lolos pemeriksaan kualitas — mencoba {{to}} sebagai gantinya.",

@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAX_KEY_NAME_LENGTH } from '@zercade-dev/narn-shared';
 import { useVaultStore } from '../../stores/vault-store.js';
-import { redirectTo } from '../../lib/auth-redirect.js';
+import { goToVaultSetup } from '../../lib/auth-redirect.js';
 import { useRefocusOnLoadingDone } from './use-refocus.js';
 import { ApiError, apiRequest } from '../../hooks/use-api.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
@@ -38,7 +38,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { useCloseOnGuideBack } from '../../lib/tour/close-form.js';
-import { focusTierChoice, TierChoice } from './TierChoice.js';
+import { TierChoice, tierChoiceInput } from './TierChoice.js';
 import {
   changesOf,
   needsTier,
@@ -48,18 +48,22 @@ import {
   savedRow,
   type VaultRow,
 } from './vault-editor-rows.js';
+import { keyFacts } from '../../lib/key-facts.js';
 
 interface VaultEditorDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Optional initial key to focus when opening (e.g. clicking a credential row). */
   focusKey?: string;
+  /** Leave a saved `focusKey` as it is and go to its mark. Without it the row waits for a new key. */
+  showSaved?: boolean;
 }
 
 export function VaultEditorDialog({
   open,
   onOpenChange,
   focusKey,
+  showSaved = false,
 }: Readonly<VaultEditorDialogProps>) {
   const { t } = useTranslation('vault');
   // The guide's Back from its paste step: closed as Cancel would.
@@ -94,14 +98,23 @@ export function VaultEditorDialog({
     keys: typeof keys;
     keyInfo: typeof keyInfo;
     focusKey: typeof focusKey;
+    showSaved: boolean;
   } | null>(null);
+  // Where the key itself tells its kind there is no mark to go to, so another key
+  // is all that can change it.
+  const goesToMark =
+    showSaved &&
+    focusKey !== undefined &&
+    keys.includes(focusKey) &&
+    keyFacts(focusKey).ask !== 'from-key';
   if (
     prevReset?.open !== open ||
     prevReset?.keys !== keys ||
     prevReset?.keyInfo !== keyInfo ||
-    prevReset?.focusKey !== focusKey
+    prevReset?.focusKey !== focusKey ||
+    prevReset?.showSaved !== showSaved
   ) {
-    setPrevReset({ open, keys, keyInfo, focusKey });
+    setPrevReset({ open, keys, keyInfo, focusKey, showSaved });
     if (open) {
       setError(null);
       setPassword('');
@@ -110,12 +123,13 @@ export function VaultEditorDialog({
       setNewPasswordVal('');
       setConfirmPasswordVal('');
       setChangePasswordError(null);
-      // A row opened via `focusKey` starts already replacing: the caller sent
-      // the user here specifically to set that key, and the sheet's initial
-      // focus targets its value input — which a disabled input would refuse.
+      // A row opened via `focusKey` starts already replacing, unless it is about
+      // the mark: the caller sent the user here specifically to set that key, and
+      // the sheet's initial focus targets its value input — which a disabled
+      // input would refuse.
       const newRows = keys.map((k) => {
         const row = savedRow(k, keyInfo[k]);
-        return focusKey === k ? replacingRow(row) : row;
+        return focusKey === k && !goesToMark ? replacingRow(row) : row;
       });
       if (focusKey && !keys.includes(focusKey)) newRows.push(newRow(focusKey));
       setRows(newRows);
@@ -208,7 +222,7 @@ export function VaultEditorDialog({
     const firstWaiting = waiting.indexOf(true);
     if (firstWaiting !== -1) {
       setRows(rows.map((row, i) => ({ ...row, tierAsked: waiting[i] })));
-      focusTierChoice(firstWaiting);
+      tierChoiceInput(firstWaiting)?.focus();
     }
     setError(password.trim() ? null : t('passwordRequired'));
     if (firstWaiting !== -1 || !password.trim()) return;
@@ -272,7 +286,13 @@ export function VaultEditorDialog({
       <SheetContent
         side="bottom"
         className="max-w-2xl mx-auto rounded-t-xl max-h-[85vh] overflow-auto"
-        initialFocus={focusKey ? focusValueInputRef : undefined}
+        initialFocus={
+          goesToMark
+            ? () => tierChoiceInput(rows.findIndex((row) => row.key === focusKey))
+            : focusKey
+              ? focusValueInputRef
+              : undefined
+        }
       >
         <SheetHeader>
           <SheetTitle data-testid="vault-editor-title">{t('editorTitle')}</SheetTitle>
@@ -285,7 +305,7 @@ export function VaultEditorDialog({
               <Button
                 type="button"
                 data-testid="vault-manage-on-page"
-                onClick={() => redirectTo('/vault')}
+                onClick={() => goToVaultSetup(focusKey ? { key: focusKey } : { stay: true })}
               >
                 {t('manageOnVaultPage')}
               </Button>

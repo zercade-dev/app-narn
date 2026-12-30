@@ -68,7 +68,7 @@
     "quotaRedispatched": "正在繼續等待免費模型額度的譯文。",
     "quotaParkAdopted": "已接手正在等待額度的已暫停翻譯執行。",
     "freewayRerouted": "免費模型 {{from}} 目前無法使用——正在改用 {{to}} 嘗試。",
-    "freewayInstanceSwapped": "無法使用 {{fromModule}}——正在透過 {{toModule}} 嘗試同一個模型。",
+    "freewayInstanceSwapped": "正在改為透過 {{toModule}}（而不是 {{fromModule}}）嘗試同一個模型。",
     "freewayDeferred": "部分譯文正在等待 {{model}}——將在約 {{time}} 再次嘗試。",
     "freewayDegraded": "沒有一般能力的免費模型可用——正在為這個批次嘗試較輕量的模型。",
     "freewayEscalated": "一則 {{language}} 譯文沒有通過品質檢查——正在改用 {{to}} 嘗試。",

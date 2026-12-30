@@ -10,9 +10,13 @@ import { needsTier, tierOfRow, type VaultRow } from './vault-editor-rows.js';
 const TIERS: readonly KeyTier[] = ['free', 'billed'];
 const TIER_LABELS: Readonly<Record<KeyTier, string>> = { free: 'tierFree', billed: 'tierBilled' };
 
-/** Puts the keyboard on the choice of row `index`. */
-export function focusTierChoice(index: number): void {
-  document.getElementById(`vault-editor-tier-${index}-free`)?.focus();
+/** Where the keyboard goes in the choice of row `index`: to what is chosen, else to the first option. */
+export function tierChoiceInput(index: number): HTMLElement | null {
+  const name = `vault-editor-tier-${index}`;
+  return (
+    document.querySelector<HTMLElement>(`input[name="${name}"]:checked`) ??
+    document.getElementById(`${name}-free`)
+  );
 }
 
 /** The sentence that says when a key of this provider is billed. */

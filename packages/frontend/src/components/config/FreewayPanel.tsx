@@ -1,29 +1,25 @@
 /**
  * FreewayPanel — Global Config section for NARN Freeway: a checklist of the
- * bundled free-tier providers (which have a key) plus a live status table of
- * every snapshot bucket (state, remaining quota, next reset, observed pass
- * rate).
+ * bundled free-tier providers (which key each one uses, or why it is left out,
+ * see {@link FreewayKeyLine}) plus a live status table of every snapshot bucket
+ * (state, remaining quota, next reset, observed pass rate).
  *
  * Collapsed by default (it otherwise dominates the Global Config page) and
  * fetches `GET /api/freeway/status` (read-only, session-aware — a locked
  * vault simply reports every bucket 'uncredentialed') only after the first
  * expand; collapsing again keeps the already-loaded data.
- *
- * Module enable/disable is deliberately NOT duplicated here: a provider whose
- * key is set but whose module is toggled off shows a hint plus a button that
- * scrolls to where the user can turn it back on — see
- * {@link scrollToEnableTarget}.
  */
 import { Checkbox } from '@/components/ui/checkbox';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, RotateCcw } from 'lucide-react';
-import type { ModuleInstance } from '@zercade-dev/narn-shared';
+import type { FreewayStatusProvider, ModuleInstance } from '@zercade-dev/narn-shared';
 import { apiRequest, ApiError } from '../../hooks/use-api.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
 import { useFreewayFocus } from '../../hooks/use-freeway-focus.js';
 import { useVaultStore } from '../../stores/vault-store.js';
-import { useViewStore } from '../../stores/view-store.js';
+import { freewayProviderName } from '../../lib/freeway-left-out.js';
+import { FreewayKeyLine } from './FreewayKeyLine.js';
 import { relativeTime } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
@@ -82,18 +78,6 @@ interface FreewayStatusBucket {
   gatePassByLanguage?: Record<string, number>;
   /** Set when this bucket shares a day-scale pool with sibling buckets; equals providerKey. */
   poolKey?: string;
-  /** The module/instance id actually serving this LIVE bucket, when it differs from `moduleId`. */
-  dispatchModuleId?: string;
-  /** For a 'disabled' missing row: the candidate id "Enable it" should scroll to / turn on. */
-  enableTargetModuleId?: string;
-  /**
-   * The Freeway candidate that actually carries the bad-credential mark, present
-   * only when `disabledReason` is the bad-credentials reason. Always paired with
-   * {@link credentialKeyName}. Pass to `POST /freeway/credential-marks/:id/clear`.
-   */
-  credentialMarkModuleId?: string;
-  /** The vault key writing would clear {@link credentialMarkModuleId}'s mark. */
-  credentialKeyName?: string;
   /** Rounded informational scores; each is absent when it has not been measured. */
   translationScore?: number;
   speedScore?: number;
@@ -106,36 +90,16 @@ type FreewayPriority = 'quality' | 'balanced' | 'speed';
 const FREEWAY_PRIORITIES: readonly FreewayPriority[] = ['quality', 'balanced', 'speed'];
 
 interface FreewayStatusResponse {
+  providers: FreewayStatusProvider[];
   buckets: FreewayStatusBucket[];
   generatedAt: number;
 }
 
 const EMPTY_STATUS: FreewayStatusResponse = {
+  providers: [],
   buckets: [],
   generatedAt: 0,
 };
-
-/** Mirrors the server's `MODULE_DISABLED_REASON` (routes/freeway.ts). */
-const MODULE_DISABLED_REASON = 'module-disabled';
-
-/** Mirrors the server's `FREEWAY_DISABLED_REASON` (routes/freeway.ts). */
-const FREEWAY_DISABLED_REASON = 'freeway-disabled';
-
-/**
- * Display names for the bundled snapshot's providers — a small, stable set;
- * falls back to the raw key for any future provider added to the snapshot.
- */
-const PROVIDER_DISPLAY_NAMES: Record<string, string> = {
-  google: 'Google',
-  openrouter: 'OpenRouter',
-  deepl: 'DeepL',
-  copilot: 'GitHub Copilot',
-  groq: 'Groq',
-};
-
-function providerDisplayName(providerKey: string): string {
-  return PROVIDER_DISPLAY_NAMES[providerKey] ?? providerKey;
-}
 
 /** Formats a bucket's (or a pool's) day-scale remaining allowance the same way for both. */
 function formatRemaining(
@@ -158,73 +122,6 @@ const STATE_BADGE_VARIANT: Record<
   uncredentialed: 'outline',
 };
 
-interface ProviderSummary {
-  providerKey: string;
-  moduleId: string;
-  /** The module/instance id actually serving this provider, when it differs from `moduleId`. */
-  dispatchModuleId?: string;
-  /** Undefined when Freeway is disabled and the server does not report credentials. */
-  keyPresent: boolean | undefined;
-  /** True only for the 'module-disabled' reason — a credentialed module the user toggled off. */
-  moduleDisabled: boolean;
-  /**
-   * The disabledReason text for a 'disabled' bucket whose reason ISN'T
-   * 'module-disabled' or 'freeway-disabled' (e.g. a ledger-recorded hard stop
-   * like bad credentials) — shown as a state chip instead of the
-   * enable-module hint, since enabling the module wouldn't fix it.
-   * 'freeway-disabled' gets no chip of its own: the per-provider selector
-   * below already shows "Disabled" for it, so a second chip here would be
-   * redundant.
-   */
-  otherDisabledReason?: string;
-  /** First non-empty `enableTargetModuleId` seen across this provider's buckets. */
-  enableTargetModuleId?: string;
-  /** First non-empty `credentialMarkModuleId`/`credentialKeyName` pair seen across this provider's buckets. */
-  credentialMarkModuleId?: string;
-  credentialKeyName?: string;
-}
-
-/** One row per distinct providerKey, in first-seen order. */
-function summarizeProviders(buckets: readonly FreewayStatusBucket[]): ProviderSummary[] {
-  const order: string[] = [];
-  const byKey = new Map<string, ProviderSummary>();
-  for (const bucket of buckets) {
-    let summary = byKey.get(bucket.providerKey);
-    if (!summary) {
-      summary = {
-        providerKey: bucket.providerKey,
-        moduleId: bucket.moduleId,
-        keyPresent: undefined,
-        moduleDisabled: false,
-      };
-      byKey.set(bucket.providerKey, summary);
-      order.push(bucket.providerKey);
-    }
-    if (bucket.disabledReason !== FREEWAY_DISABLED_REASON) {
-      if (bucket.state !== 'uncredentialed') summary.keyPresent = true;
-      else if (summary.keyPresent === undefined) summary.keyPresent = false;
-    }
-    if (bucket.state === 'disabled') {
-      if (bucket.disabledReason === MODULE_DISABLED_REASON) {
-        summary.moduleDisabled = true;
-      } else if (bucket.disabledReason && bucket.disabledReason !== FREEWAY_DISABLED_REASON) {
-        summary.otherDisabledReason = bucket.disabledReason;
-      }
-    }
-    if (!summary.enableTargetModuleId && bucket.enableTargetModuleId) {
-      summary.enableTargetModuleId = bucket.enableTargetModuleId;
-    }
-    if (!summary.dispatchModuleId && bucket.dispatchModuleId) {
-      summary.dispatchModuleId = bucket.dispatchModuleId;
-    }
-    if (!summary.credentialMarkModuleId && bucket.credentialMarkModuleId) {
-      summary.credentialMarkModuleId = bucket.credentialMarkModuleId;
-      summary.credentialKeyName = bucket.credentialKeyName;
-    }
-  }
-  return order.map((key) => byKey.get(key)!);
-}
-
 /** One status-table row: either a standalone bucket, or a pool header plus its member buckets. */
 type StatusRowItem =
   | { kind: 'bucket'; bucket: FreewayStatusBucket }
@@ -234,8 +131,7 @@ type StatusRowItem =
  * Groups buckets sharing a `poolKey` (a day-scale allowance actually shared
  * across several models, e.g. OpenRouter's free tier) into one row, so the
  * panel doesn't render the same day allowance three times over and imply
- * 3x the real headroom. First-seen order, same idiom as
- * {@link summarizeProviders}: a pool's row lands at the position of its
+ * 3x the real headroom. First-seen order: a pool's row lands at the position of its
  * FIRST member bucket, and every later bucket sharing that poolKey folds
  * into the existing group rather than starting a new row. Buckets with no
  * `poolKey` render exactly as a standalone row, unchanged.
@@ -282,30 +178,25 @@ function worstPassRates(
 }
 
 /**
- * Scroll to where the user can actually turn this module back on: its settings
- * card when one is rendered (enabled-but-inactive), else the "Enable a module"
- * selector — a disabled module renders no card at all.
- */
-function scrollToEnableTarget(moduleId: string | undefined): void {
-  const card = moduleId ? document.querySelector(`[data-testid="module-card-${moduleId}"]`) : null;
-  const target = card ?? document.querySelector('[data-testid="enable-module-selector"]');
-  target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
-/**
- * A 'disabled' bucket's badge text depends on WHY, not just that it is:
- * `module-disabled` and `freeway-disabled` each have their own label; any
- * other reason (e.g. a ledger-recorded hard stop like bad credentials) falls
- * back to "Bad credentials". Non-disabled states map straight to their own key.
+ * A 'disabled' bucket's badge says why. What the provider's row above explains in
+ * a sentence is just "Left out" here.
  */
 function bucketStateLabel(
   bucket: Pick<FreewayStatusBucket, 'state' | 'disabledReason'>,
   t: (key: string, options?: Record<string, unknown>) => string,
 ): string {
   if (bucket.state !== 'disabled') return t(`freeway.state.${bucket.state}`);
-  if (bucket.disabledReason === MODULE_DISABLED_REASON) return t('freeway.state.disabled');
-  if (bucket.disabledReason === FREEWAY_DISABLED_REASON) return t('freeway.state.freewayDisabled');
-  return t('freeway.state.badCredentials');
+  switch (bucket.disabledReason) {
+    case 'off':
+    case 'instance-off':
+      return t('freeway.state.disabled');
+    case 'freeway-disabled':
+      return t('freeway.state.freewayDisabled');
+    case 'rejected':
+      return t('freeway.state.badCredentials');
+    default:
+      return t('freeway.state.leftOut');
+  }
 }
 
 /** A 0-100 score, or "Not measured" — an absent score is never shown as a number. */
@@ -355,7 +246,7 @@ function BucketRow({
       <TableCell>
         <div className="font-mono text-xs">{bucket.modelId}</div>
         <div className="text-xs text-muted-foreground">
-          {providerDisplayName(bucket.providerKey)}
+          {freewayProviderName(bucket.providerKey)}
         </div>
       </TableCell>
       <TableCell>
@@ -408,11 +299,14 @@ export function FreewayPanel({
   refreshTrigger = 0,
   instanceableProviders = [],
   onAddInstance,
+  onEnableModule,
   toggleRef,
 }: Readonly<{
   refreshTrigger?: number;
   instanceableProviders?: readonly string[];
   onAddInstance?: (providerId: string, trigger: HTMLButtonElement) => void;
+  /** Absent until the list of modules is there. The caller refreshes the panel afterwards. */
+  onEnableModule?: (moduleId: string) => Promise<void>;
   toggleRef?: React.RefObject<HTMLButtonElement | null>;
 }> = {}): React.JSX.Element {
   const { t } = useTranslation('config');
@@ -428,7 +322,7 @@ export function FreewayPanel({
   }
   const vaultUnlocked = useVaultStore((s) => s.unlocked);
   const credentialVersion = useVaultStore((s) => s.credentialVersion);
-  const openGuide = useViewStore((s) => s.openGuide);
+  const cloud = useVaultStore((s) => s.cloudManaged || s.setupRequired === true);
 
   const {
     data: status,
@@ -438,6 +332,7 @@ export function FreewayPanel({
     (signal) =>
       hasOpened
         ? apiRequest<Partial<FreewayStatusResponse>>('/freeway/status', { signal }).then((res) => ({
+            providers: res.providers ?? [],
             buckets: res.buckets ?? [],
             generatedAt: res.generatedAt ?? 0,
           }))
@@ -449,7 +344,6 @@ export function FreewayPanel({
     },
   );
 
-  const providers = summarizeProviders(status.buckets);
   const statusRows = groupStatusRows(status.buckets);
 
   // Module instances (for the per-provider "which instance serves this"
@@ -506,6 +400,17 @@ export function FreewayPanel({
           return next;
         });
       });
+  };
+
+  const [enablingModuleId, setEnablingModuleId] = useState<string | null>(null);
+  const handleEnable = async (moduleId: string) => {
+    if (!onEnableModule || enablingModuleId !== null) return;
+    setEnablingModuleId(moduleId);
+    try {
+      await onEnableModule(moduleId);
+    } finally {
+      setEnablingModuleId(null);
+    }
   };
 
   const [alwaysContinue, setAlwaysContinue] = useState(false);
@@ -571,7 +476,10 @@ export function FreewayPanel({
   // only ever carries `freewayDisabledProviders` when leaving or entering the
   // disabled set, matching the existing convention that an unrelated field
   // is never sent in a write it didn't change.
-  const handleProviderRoutingChange = (baseModuleId: string, value: string | null) => {
+  const handleProviderRoutingChange = (
+    { providerKey, moduleId: baseModuleId }: FreewayStatusProvider,
+    value: string | null,
+  ) => {
     if (overridesState !== 'loaded') return;
     const wasDisabled = disabledProviders.has(baseModuleId);
     const body: {
@@ -609,7 +517,12 @@ export function FreewayPanel({
       )
       .then(() => reload())
       .catch((err) => {
-        toast.error(t('freeway.instanceOverrideSaveFailed', { message: (err as Error).message }));
+        toast.error(
+          t('freeway.instanceOverrideSaveFailed', {
+            provider: freewayProviderName(providerKey),
+            message: (err as Error).message,
+          }),
+        );
         reloadSettingsAfterWrites();
       });
   };
@@ -650,6 +563,67 @@ export function FreewayPanel({
         toast.error(t('freeway.alwaysContinueSaveFailed', { message: (err as Error).message }));
         reloadSettingsAfterWrites();
       });
+  };
+
+  /** What somebody chose for this provider, also if Freeway can't use it. */
+  const instanceSelect = (provider: FreewayStatusProvider) => {
+    const providerInstances = instances.filter(
+      (instance) => instance.baseModuleId === provider.moduleId,
+    );
+    const settingsLoaded = overridesState === 'loaded';
+    const isDisabled = settingsLoaded
+      ? disabledProviders.has(provider.moduleId)
+      : provider.disabled;
+    const chosenId = settingsLoaded ? overrides[provider.moduleId] : provider.chosenId;
+    const selectedValue = isDisabled
+      ? DISABLED_OVERRIDE_VALUE
+      : (chosenId ?? AUTOMATIC_OVERRIDE_VALUE);
+    const optionLabel = (value: string): string => {
+      if (value === AUTOMATIC_OVERRIDE_VALUE) return t('freeway.automaticOption');
+      if (value === DISABLED_OVERRIDE_VALUE) return t('freeway.disabledOption');
+      const instance = providerInstances.find(({ instanceId }) => instanceId === value);
+      if (instance) return instance.displayName;
+      const isGone = provider.leftOut === 'instance-gone' && provider.chosenId === value;
+      return isGone ? t('freeway.deletedInstance') : value;
+    };
+    return (
+      <Select
+        value={selectedValue}
+        onValueChange={(value) => {
+          // base-ui also calls this for the option that is chosen already.
+          if (value !== selectedValue) handleProviderRoutingChange(provider, value);
+        }}
+        disabled={!settingsLoaded}
+      >
+        <SelectTrigger
+          size="sm"
+          className="w-40"
+          data-testid={`freeway-instance-select-${provider.providerKey}`}
+          aria-label={t('freeway.instanceSelectorAria', {
+            provider: freewayProviderName(provider.providerKey),
+          })}
+          title={optionLabel(selectedValue)}
+        >
+          <SelectValue>{optionLabel}</SelectValue>
+        </SelectTrigger>
+        {/* Content sizes to the longest instance name instead of the 160px
+            trigger (`w-(--anchor-width)` in ui/select.tsx), so a descriptive
+            display name (`Name (slug)`) isn't clipped in the open list. `cn`
+            (tailwind-merge) resolves this `w-max` against the base
+            `w-(--anchor-width)` class, so it wins outright rather than stacking.
+            Bounded below by the trigger's own `w-40` and above by 22rem so one
+            pathological name can't blow out the popup. */}
+        <SelectContent className="w-max min-w-40 max-w-[22rem]">
+          <SelectItem value={AUTOMATIC_OVERRIDE_VALUE}>{t('freeway.automaticOption')}</SelectItem>
+          {providerInstances.map((instance) => (
+            <SelectItem key={instance.instanceId} value={instance.instanceId}>
+              {instance.displayName}
+            </SelectItem>
+          ))}
+          <SelectItem value={DISABLED_OVERRIDE_VALUE}>{t('freeway.disabledOption')}</SelectItem>
+        </SelectContent>
+      </Select>
+    );
   };
 
   return (
@@ -756,7 +730,7 @@ export function FreewayPanel({
 
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium">{t('freeway.sourcesTitle')}</h3>
-                  {providers.length === 0 ? (
+                  {status.providers.length === 0 ? (
                     <p
                       className="text-sm text-muted-foreground"
                       data-testid="freeway-sources-empty"
@@ -765,259 +739,27 @@ export function FreewayPanel({
                     </p>
                   ) : (
                     <ul className="space-y-2">
-                      {providers.map((provider) => {
-                        const providerInstances = instances.filter(
-                          (instance) => instance.baseModuleId === provider.moduleId,
-                        );
-                        const overrideId = overrides[provider.moduleId];
-                        // `dispatchModuleId` is absent for a "missing" bucket
-                        // (routes/freeway.ts) and for every bucket while the
-                        // vault is locked — that means "the server couldn't
-                        // tell us what it's dispatching to", not "it rejected
-                        // your override". Only demote to Automatic when the
-                        // server DID resolve a dispatch target and it names a
-                        // DIFFERENT live instance — the same usability scan
-                        // freewayCandidateIds performs server-side falling an
-                        // unusable override through to `<base>:default`, which
-                        // the selector must agree with. When dispatch is
-                        // simply unknown, fall back to the workspace's own
-                        // persisted choice (as long as it still names a live
-                        // instance) so the user can always see their own
-                        // configuration rather than a misleading "Automatic".
-                        const overrideIsLiveInstance =
-                          overrideId !== undefined &&
-                          providerInstances.some((instance) => instance.instanceId === overrideId);
-                        const isFreewayDisabled = disabledProviders.has(provider.moduleId);
-                        const selectedValue = isFreewayDisabled
-                          ? DISABLED_OVERRIDE_VALUE
-                          : provider.dispatchModuleId === undefined
-                            ? overrideIsLiveInstance
-                              ? overrideId
-                              : AUTOMATIC_OVERRIDE_VALUE
-                            : overrideId && provider.dispatchModuleId === overrideId
-                              ? overrideId
-                              : AUTOMATIC_OVERRIDE_VALUE;
-                        return (
-                          <li
-                            key={provider.providerKey}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2"
-                            data-testid={`freeway-provider-row-${provider.providerKey}`}
-                          >
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-medium">
-                                {providerDisplayName(provider.providerKey)}
-                              </span>
-                              {provider.keyPresent !== undefined && (
-                                <Badge
-                                  variant={provider.keyPresent ? 'default' : 'outline'}
-                                  data-testid={`freeway-key-status-${provider.providerKey}`}
-                                >
-                                  {provider.keyPresent
-                                    ? t('freeway.keyPresent')
-                                    : t('freeway.keyMissing')}
-                                </Badge>
-                              )}
-                              {provider.dispatchModuleId &&
-                                provider.dispatchModuleId !== `${provider.moduleId}:default` && (
-                                  <span
-                                    className="text-xs text-muted-foreground"
-                                    data-testid={`freeway-via-${provider.providerKey}`}
-                                  >
-                                    {provider.dispatchModuleId === provider.moduleId
-                                      ? t('freeway.viaLegacyBase', { module: provider.moduleId })
-                                      : t('freeway.viaInstance', {
-                                          instance: provider.dispatchModuleId,
-                                        })}
-                                  </span>
-                                )}
-                              {provider.moduleDisabled && (
-                                <span className="text-xs text-muted-foreground">
-                                  {t('freeway.enableModuleHint')}
-                                </span>
-                              )}
-                              {provider.otherDisabledReason && (
-                                <Badge
-                                  variant="destructive"
-                                  data-testid={`freeway-disabled-reason-${provider.providerKey}`}
-                                >
-                                  {t('freeway.disabledReasonChip', {
-                                    reason: provider.otherDisabledReason,
-                                  })}
-                                </Badge>
-                              )}
-                              {provider.credentialMarkModuleId && (
-                                <span
-                                  className="text-xs text-muted-foreground"
-                                  data-testid={`freeway-credential-mark-${provider.providerKey}`}
-                                >
-                                  {t('freeway.credentialMarkStatus', {
-                                    module:
-                                      instances.find(
-                                        (instance) =>
-                                          instance.instanceId === provider.credentialMarkModuleId,
-                                      )?.displayName ?? provider.credentialMarkModuleId,
-                                    key: provider.credentialKeyName,
-                                  })}
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-2">
-                              {(() => {
-                                const optionLabel = (value: string): string =>
-                                  value === AUTOMATIC_OVERRIDE_VALUE
-                                    ? t('freeway.automaticOption')
-                                    : value === DISABLED_OVERRIDE_VALUE
-                                      ? t('freeway.disabledOption')
-                                      : (providerInstances.find(
-                                          (instance) => instance.instanceId === value,
-                                        )?.displayName ?? value);
-                                return (
-                                  <Select
-                                    value={selectedValue}
-                                    onValueChange={(value) => {
-                                      // base-ui's Select calls onValueChange on every
-                                      // item commit, including re-picking the option
-                                      // already shown (no equality check upstream).
-                                      // Re-picking a displayed OVERRIDE (or Disabled)
-                                      // is a no-op PUT and skipping it is a pure
-                                      // optimization. Automatic is different: when
-                                      // `overrideId` is still persisted (the selector
-                                      // is only showing "Automatic" because the
-                                      // override's instance is currently
-                                      // disabled/unusable — see `selectedValue`
-                                      // above), picking Automatic is the ONLY way to
-                                      // clear that stale override, so the guard must
-                                      // not swallow it.
-                                      if (
-                                        value === selectedValue &&
-                                        !(
-                                          value === AUTOMATIC_OVERRIDE_VALUE &&
-                                          overrideId !== undefined
-                                        )
-                                      ) {
-                                        return;
-                                      }
-                                      handleProviderRoutingChange(provider.moduleId, value);
-                                    }}
-                                    disabled={overridesState !== 'loaded'}
-                                  >
-                                    <SelectTrigger
-                                      size="sm"
-                                      className="w-40"
-                                      data-testid={`freeway-instance-select-${provider.providerKey}`}
-                                      aria-label={t('freeway.instanceSelectorAria', {
-                                        provider: providerDisplayName(provider.providerKey),
-                                      })}
-                                      title={optionLabel(selectedValue)}
-                                    >
-                                      <SelectValue>{optionLabel}</SelectValue>
-                                    </SelectTrigger>
-                                    {/* Content sizes to the longest instance name instead of the
-                                      160px trigger (`w-(--anchor-width)` in ui/select.tsx), so a
-                                      descriptive display name (`Name (slug)`) isn't clipped in the
-                                      open list. `cn` (tailwind-merge) resolves this `w-max` against
-                                      the base `w-(--anchor-width)` class, so it wins outright rather
-                                      than stacking. Bounded below by the trigger's own `w-40` and
-                                      above by 22rem so one pathological name can't blow out the
-                                      popup. */}
-                                    <SelectContent className="w-max min-w-40 max-w-[22rem]">
-                                      <SelectItem value={AUTOMATIC_OVERRIDE_VALUE}>
-                                        {t('freeway.automaticOption')}
-                                      </SelectItem>
-                                      {providerInstances.map((instance) => (
-                                        <SelectItem
-                                          key={instance.instanceId}
-                                          value={instance.instanceId}
-                                        >
-                                          {instance.displayName}
-                                        </SelectItem>
-                                      ))}
-                                      <SelectItem value={DISABLED_OVERRIDE_VALUE}>
-                                        {t('freeway.disabledOption')}
-                                      </SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                );
-                              })()}
-                              {provider.moduleDisabled && (
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() =>
-                                    scrollToEnableTarget(provider.enableTargetModuleId)
-                                  }
-                                  data-testid={`freeway-enable-module-${provider.providerKey}`}
-                                >
-                                  {t('freeway.enableModuleButton')}
-                                </Button>
-                              )}
-                              {provider.credentialMarkModuleId && (
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() =>
-                                    handleCredentialMarkRetry(provider.credentialMarkModuleId!)
-                                  }
-                                  disabled={retryingCredentialMarkIds.has(
-                                    provider.credentialMarkModuleId,
-                                  )}
-                                  data-testid={`freeway-credential-retry-${provider.providerKey}`}
-                                >
-                                  {t('freeway.credentialRetryButton')}
-                                </Button>
-                              )}
-                            </div>
-                            {(provider.providerKey === 'google' ||
-                              provider.providerKey === 'groq') && (
-                              <p
-                                className="basis-full text-xs text-muted-foreground"
-                                data-testid={`freeway-paid-key-hint-${provider.providerKey}`}
-                              >
-                                {provider.providerKey === 'google'
-                                  ? t('freeway.paidKeyHintGoogle')
-                                  : t('freeway.paidKeyHintGroq')}{' '}
-                                {onAddInstance &&
-                                instanceableProviders.includes(provider.moduleId) ? (
-                                  <>
-                                    <button
-                                      type="button"
-                                      className="underline underline-offset-2 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
-                                      aria-label={`${t('instances.addButton')} — ${providerDisplayName(provider.providerKey)}`}
-                                      aria-describedby={
-                                        vaultUnlocked
-                                          ? undefined
-                                          : `freeway-add-locked-${provider.providerKey}`
-                                      }
-                                      disabled={!vaultUnlocked}
-                                      onClick={(event) =>
-                                        onAddInstance(provider.moduleId, event.currentTarget)
-                                      }
-                                    >
-                                      {t('instances.addButton')}
-                                    </button>
-                                    {!vaultUnlocked && (
-                                      <>
-                                        {' '}
-                                        <span id={`freeway-add-locked-${provider.providerKey}`}>
-                                          {t('freeway.unlockVaultFirst')}
-                                        </span>
-                                      </>
-                                    )}
-                                  </>
-                                ) : null}{' '}
-                                <button
-                                  type="button"
-                                  className="underline underline-offset-2 hover:text-foreground"
-                                  aria-label={`${t('freeway.paidKeyLearnMore')} — ${providerDisplayName(provider.providerKey)}`}
-                                  onClick={() => openGuide('usage-freeway')}
-                                >
-                                  {t('freeway.paidKeyLearnMore')}
-                                </button>
-                              </p>
-                            )}
-                          </li>
-                        );
-                      })}
+                      {status.providers.map((provider) => (
+                        <FreewayKeyLine
+                          key={provider.providerKey}
+                          provider={provider}
+                          cloud={cloud}
+                          retrying={
+                            provider.pickedModuleId !== undefined &&
+                            retryingCredentialMarkIds.has(provider.pickedModuleId)
+                          }
+                          enabling={!onEnableModule || enablingModuleId !== null}
+                          onEnable={(moduleId) => void handleEnable(moduleId)}
+                          onRetry={handleCredentialMarkRetry}
+                          onAddInstance={
+                            instanceableProviders.includes(provider.moduleId)
+                              ? onAddInstance
+                              : undefined
+                          }
+                        >
+                          {instanceSelect(provider)}
+                        </FreewayKeyLine>
+                      ))}
                     </ul>
                   )}
                 </div>
@@ -1069,7 +811,7 @@ export function FreewayPanel({
                               >
                                 <TableCell>
                                   <div className="text-sm font-medium">
-                                    {providerDisplayName(row.poolKey)}
+                                    {freewayProviderName(row.poolKey)}
                                   </div>
                                   <div className="text-xs text-muted-foreground">
                                     {t('freeway.sharedPoolLabel')}

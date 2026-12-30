@@ -3,7 +3,7 @@
  * Wraps fetch with base URL, JSON serialization, error parsing, and AbortController timeout.
  */
 
-import { redirectTo } from '../lib/auth-redirect.js';
+import { goToVaultSetup, redirectTo } from '../lib/auth-redirect.js';
 import { downloadBlob, randomId } from '../lib/utils.js';
 import {
   vaultLockedEvent,
@@ -309,7 +309,7 @@ export async function apiRequest<T>(
       // the cloud enrollment page. No auto-retry — enrollment is a user action.
       // Open-core never sends 428, so this is inert there.
       if (response.status === 428 && parsed && errorCode === 'device-not-enrolled') {
-        redirectTo('/vault');
+        goToVaultSetup();
         throw err;
       }
       if (response.status === 404) renewSoon();

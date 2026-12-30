@@ -68,7 +68,7 @@
     "quotaRedispatched": "Resuming translations that were waiting for free-model quota.",
     "quotaParkAdopted": "Picked up paused translation runs that are waiting for quota.",
     "freewayRerouted": "Free model {{from}} isn't available right now — trying {{to}} instead.",
-    "freewayInstanceSwapped": "{{fromModule}} couldn't be used — trying the same model through {{toModule}}.",
+    "freewayInstanceSwapped": "Now trying the same model through {{toModule}} instead of {{fromModule}}.",
     "freewayDeferred": "Some translations are on hold for {{model}} — they'll be tried again around {{time}}.",
     "freewayDegraded": "No free model of the usual strength is available — trying a lighter one for this batch.",
     "freewayEscalated": "A {{language}} translation failed the quality check — trying {{to}} instead.",

@@ -68,7 +68,7 @@
     "quotaRedispatched": "Đang tiếp tục các bản dịch đã chờ hạn mức mô hình miễn phí.",
     "quotaParkAdopted": "Đã tiếp nhận các lần chạy dịch đang tạm dừng để chờ hạn mức.",
     "freewayRerouted": "Mô hình miễn phí {{from}} hiện không dùng được — đang thử {{to}} thay thế.",
-    "freewayInstanceSwapped": "Không dùng được {{fromModule}} — đang thử cùng mô hình qua {{toModule}}.",
+    "freewayInstanceSwapped": "Đang thử cùng mô hình qua {{toModule}} thay cho {{fromModule}}.",
     "freewayDeferred": "Một số bản dịch đang chờ {{model}} — sẽ được thử lại vào khoảng {{time}}.",
     "freewayDegraded": "Không có mô hình miễn phí nào đủ mạnh như thường lệ — đang thử một mô hình nhẹ hơn cho lô này.",
     "freewayEscalated": "Một bản dịch sang {{language}} không qua được kiểm tra chất lượng — đang thử {{to}} thay thế.",
