@@ -286,9 +286,11 @@ export function resolveDispatchModuleId(
     if (!instanceIds.includes(chosenId)) return { moduleId: chosenId, leftOut: 'instance-gone' };
     const chosen = factsOf(chosenId);
     if (chosen.locked) return { leftOut: 'locked' };
+    // Before the switch: turning on an instance with a billed key wouldn't bring
+    // Freeway back. It would only let reviews and other runs spend money with it.
+    if (chosen.hasKey && chosen.billed) return { moduleId: chosenId, leftOut: 'billed' };
     if (!chosen.on) return { moduleId: chosenId, leftOut: 'instance-off' };
     if (!chosen.hasKey) return { moduleId: chosenId, leftOut: 'instance-no-key' };
-    if (chosen.billed) return { moduleId: chosenId, leftOut: 'billed' };
     if (chosen.rejected) return { moduleId: chosenId, leftOut: 'rejected' };
     return { moduleId: chosenId };
   }

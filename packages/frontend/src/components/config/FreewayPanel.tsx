@@ -59,8 +59,10 @@ const DISABLED_OVERRIDE_VALUE = 'disabled';
  * distinguishable from "the GET hasn't succeeded yet" — collapsing them would
  * let a silent load failure masquerade as an empty map, and the first edit made
  * against that empty map would overwrite every other provider's real override.
+ * While they are 'reloading', what was read before still counts, but nothing may
+ * be written.
  */
-type OverridesLoadState = 'loading' | 'loaded' | 'failed';
+type OverridesLoadState = 'loading' | 'loaded' | 'reloading' | 'failed';
 
 type FreewayBucketState = 'ready' | 'cooling' | 'exhausted' | 'disabled' | 'uncredentialed';
 
@@ -324,6 +326,9 @@ export function FreewayPanel({
   const credentialVersion = useVaultStore((s) => s.credentialVersion);
   const cloud = useVaultStore((s) => s.cloudManaged || s.setupRequired === true);
 
+  // The status that couldn't be read again. Whatever it says about a key may be
+  // wrong by now. An answer is a new object, so it is never this one.
+  const [staleStatus, setStaleStatus] = useState<FreewayStatusResponse | null>(null);
   const {
     data: status,
     loading,
@@ -340,7 +345,10 @@ export function FreewayPanel({
     [hasOpened, refreshTrigger, credentialVersion, vaultUnlocked],
     {
       initial: EMPTY_STATUS,
-      onError: (err) => toast.error(t('freeway.loadFailed', { message: (err as Error).message })),
+      onError: (err) => {
+        setStaleStatus(status);
+        toast.error(t('freeway.loadFailed', { message: (err as Error).message }));
+      },
     },
   );
 
@@ -424,8 +432,11 @@ export function FreewayPanel({
   // a reordered arrival would let an earlier, smaller payload overwrite a later one.
   const writeChainRef = useRef<Promise<void>>(Promise.resolve());
 
-  const loadOverrides = useCallback(() => {
-    setOverridesState('loading');
+  /** Says whether they could be read. */
+  const loadOverrides = useCallback((): Promise<boolean> => {
+    setOverridesState((state) =>
+      state === 'loaded' || state === 'reloading' ? 'reloading' : 'loading',
+    );
     return apiRequest<{
       freewayInstanceOverrides?: Record<string, string>;
       freewayDisabledProviders?: string[];
@@ -438,16 +449,29 @@ export function FreewayPanel({
         setOverrides(res.freewayInstanceOverrides ?? {});
         setDisabledProviders(new Set(res.freewayDisabledProviders ?? []));
         setOverridesState('loaded');
+        return true;
       })
       .catch((err) => {
         setOverridesState('failed');
         toast.error(t('freeway.instanceOverridesLoadFailed', { message: (err as Error).message }));
+        return false;
       });
   }, [t]);
 
-  const reloadSettingsAfterWrites = () => {
-    // A recovery read must follow any changes already queued behind the failed write.
-    writeChainRef.current = writeChainRef.current.then(loadOverrides);
+  const reloadSettingsAfterWrites = (thenStatus: boolean) => {
+    // It must follow any changes that are queued already, and no other may come in
+    // between: the read would take that one back on the screen.
+    setOverridesState((state) => (state === 'loaded' ? 'reloading' : state));
+    writeChainRef.current = writeChainRef.current.then(loadOverrides).then((isRead) => {
+      if (isRead && thenStatus) reload();
+    });
+  };
+
+  // Both, because a row only says something while they agree on the choice, and
+  // that may have been made in another window.
+  const handleRefresh = () => {
+    reload();
+    reloadSettingsAfterWrites(false);
   };
 
   useEffect(() => {
@@ -523,7 +547,9 @@ export function FreewayPanel({
             message: (err as Error).message,
           }),
         );
-        reloadSettingsAfterWrites();
+        // The server may have saved it all the same. If it is out of reach, what the
+        // row said before the choice is the best there is.
+        reloadSettingsAfterWrites(true);
       });
   };
 
@@ -540,7 +566,7 @@ export function FreewayPanel({
       .then(() => undefined)
       .catch((err) => {
         toast.error(t('freeway.alwaysContinueSaveFailed', { message: (err as Error).message }));
-        reloadSettingsAfterWrites();
+        reloadSettingsAfterWrites(false);
       });
   };
 
@@ -561,23 +587,26 @@ export function FreewayPanel({
       })
       .catch((err) => {
         toast.error(t('freeway.alwaysContinueSaveFailed', { message: (err as Error).message }));
-        reloadSettingsAfterWrites();
+        reloadSettingsAfterWrites(false);
       });
   };
 
-  /** What somebody chose for this provider, also if Freeway can't use it. */
+  const settingsKnown = overridesState === 'loaded' || overridesState === 'reloading';
+  /** What the status says was chosen for this provider. */
+  const choiceInStatus = ({ disabled, chosenId }: FreewayStatusProvider): string =>
+    disabled ? DISABLED_OVERRIDE_VALUE : (chosenId ?? AUTOMATIC_OVERRIDE_VALUE);
+  /** What the dropdown shows, at once after a change and also if Freeway can't use it. */
+  const choiceOf = (provider: FreewayStatusProvider): string => {
+    if (!settingsKnown) return choiceInStatus(provider);
+    if (disabledProviders.has(provider.moduleId)) return DISABLED_OVERRIDE_VALUE;
+    return overrides[provider.moduleId] ?? AUTOMATIC_OVERRIDE_VALUE;
+  };
+
   const instanceSelect = (provider: FreewayStatusProvider) => {
     const providerInstances = instances.filter(
       (instance) => instance.baseModuleId === provider.moduleId,
     );
-    const settingsLoaded = overridesState === 'loaded';
-    const isDisabled = settingsLoaded
-      ? disabledProviders.has(provider.moduleId)
-      : provider.disabled;
-    const chosenId = settingsLoaded ? overrides[provider.moduleId] : provider.chosenId;
-    const selectedValue = isDisabled
-      ? DISABLED_OVERRIDE_VALUE
-      : (chosenId ?? AUTOMATIC_OVERRIDE_VALUE);
+    const selectedValue = choiceOf(provider);
     const optionLabel = (value: string): string => {
       if (value === AUTOMATIC_OVERRIDE_VALUE) return t('freeway.automaticOption');
       if (value === DISABLED_OVERRIDE_VALUE) return t('freeway.disabledOption');
@@ -593,11 +622,12 @@ export function FreewayPanel({
           // base-ui also calls this for the option that is chosen already.
           if (value !== selectedValue) handleProviderRoutingChange(provider, value);
         }}
-        disabled={!settingsLoaded}
+        disabled={overridesState !== 'loaded'}
       >
         <SelectTrigger
           size="sm"
-          className="w-40"
+          // As a block, so that a name that is too long ends in "…".
+          className="w-40 *:data-[slot=select-value]:block"
           data-testid={`freeway-instance-select-${provider.providerKey}`}
           aria-label={t('freeway.instanceSelectorAria', {
             provider: freewayProviderName(provider.providerKey),
@@ -652,7 +682,7 @@ export function FreewayPanel({
             <Button
               size="sm"
               variant="outline"
-              onClick={() => reload()}
+              onClick={handleRefresh}
               disabled={loading}
               data-testid="freeway-refresh-button"
             >
@@ -743,6 +773,15 @@ export function FreewayPanel({
                         <FreewayKeyLine
                           key={provider.providerKey}
                           provider={provider}
+                          outdated={
+                            status === staleStatus ||
+                            choiceOf(provider) !== choiceInStatus(provider)
+                          }
+                          instanceName={
+                            instances.find(
+                              ({ instanceId }) => instanceId === provider.pickedModuleId,
+                            )?.displayName
+                          }
                           cloud={cloud}
                           retrying={
                             provider.pickedModuleId !== undefined &&

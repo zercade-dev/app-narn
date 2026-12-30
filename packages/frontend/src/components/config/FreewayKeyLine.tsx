@@ -1,6 +1,8 @@
+import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
   freewayProviderName,
   leftOutReason,
@@ -15,19 +17,41 @@ function LineButton({
   name,
   disabled = false,
   onPress,
+  onFocusLost,
 }: Readonly<{
   testId: string;
   label: string;
   name: string;
   disabled?: boolean;
   onPress: (trigger: HTMLButtonElement) => void;
+  /** The button goes away while the keyboard is on it. */
+  onFocusLost: () => void;
 }>): React.JSX.Element {
+  const ref = useRef<HTMLButtonElement>(null);
+  const onFocusLostRef = useRef(onFocusLost);
+  // A layout effect is cleaned up before its element leaves the page. Later the
+  // focus is on the page itself, and nobody could tell where it was.
+  useLayoutEffect(() => {
+    const button = ref.current;
+    const lost = onFocusLostRef.current;
+    return () => {
+      if (button !== null && button === document.activeElement) lost();
+    };
+  }, []);
   return (
     <Button
+      ref={ref}
       size="sm"
       variant="outline"
       aria-label={`${label} — ${name}`}
       disabled={disabled}
+      // A browser takes the focus away from a `:disabled` button. This one keeps it
+      // while it waits, so it has to look disabled by itself.
+      focusableWhenDisabled
+      className={cn(
+        disabled &&
+          'cursor-not-allowed opacity-50 hover:bg-background hover:text-inherit active:not-aria-[haspopup]:translate-y-0 dark:hover:bg-input/30',
+      )}
       onClick={(event) => onPress(event.currentTarget)}
       data-testid={testId}
     >
@@ -42,6 +66,8 @@ function LineButton({
  */
 export function FreewayKeyLine({
   provider,
+  outdated = false,
+  instanceName,
   cloud,
   retrying,
   enabling = false,
@@ -51,6 +77,10 @@ export function FreewayKeyLine({
   children,
 }: Readonly<{
   provider: FreewayStatusProvider;
+  /** `provider` may be about another choice or an older key, so nothing of it is shown. */
+  outdated?: boolean;
+  /** What the instance is called that `provider` is about. */
+  instanceName?: string;
   /** Keys are looked after on the vault page, not in a dialog. */
   cloud: boolean;
   retrying: boolean;
@@ -64,27 +94,49 @@ export function FreewayKeyLine({
   const { t } = useTranslation('config');
   const { providerKey, moduleId, chosenId, pickedModuleId, keyName } = provider;
   const name = freewayProviderName(providerKey);
-  // The choice next to it says "Disabled" already, and nothing else matters then.
-  const key = provider.disabled ? undefined : provider.key;
-  const leftOut = provider.disabled ? undefined : provider.leftOut;
-  const reason = leftOutReason(t, provider);
-  const asksTier = !provider.disabled && provider.needsMark;
+  // A provider that is disabled here has nothing else to say, and the choice next
+  // to it says that already.
+  const isSilent = provider.disabled || outdated;
+  const key = isSilent ? undefined : provider.key;
+  const leftOut = isSilent ? undefined : provider.leftOut;
+  const reason = isSilent ? undefined : leftOutReason(t, provider);
+  const asksTier = !isSilent && provider.needsMark;
 
-  const via =
-    leftOut !== undefined || chosenId !== undefined || provider.disabled
-      ? undefined
-      : pickedModuleId === moduleId
-        ? // A provider that can't have instances always goes by its own id.
-          onAddInstance && t('freeway.viaLegacyBase', { module: moduleId })
-        : pickedModuleId !== undefined && pickedModuleId !== `${moduleId}:default`
-          ? t('freeway.viaInstance', { instance: pickedModuleId })
-          : undefined;
+  const viaInstance = (): string | undefined => {
+    if (isSilent || chosenId !== undefined || pickedModuleId === undefined) return undefined;
+    const isProviderItself = pickedModuleId === moduleId;
+    const named = t('freeway.viaInstance', { instance: instanceName ?? pickedModuleId });
+    switch (leftOut) {
+      case undefined:
+        // A provider that can't have instances always goes by its own id.
+        if (isProviderItself) {
+          return onAddInstance && t('freeway.viaLegacyBase', { module: moduleId });
+        }
+        return pickedModuleId === `${moduleId}:default` ? undefined : named;
+      // Somebody has to choose this one, or switches it on with the button.
+      case 'own-key-elsewhere':
+      case 'off':
+        return isProviderItself ? undefined : named;
+      default:
+        return undefined;
+    }
+  };
+  const via = viaInstance();
+
+  const choiceRef = useRef<HTMLDivElement>(null);
+  const isFocusLost = useRef(false);
+  const noteFocusLost = () => {
+    isFocusLost.current = true;
+  };
+  // What is done makes its button go away. The dropdown of the row stays.
+  useLayoutEffect(() => {
+    if (!isFocusLost.current) return;
+    isFocusLost.current = false;
+    choiceRef.current?.querySelector('button')?.focus();
+  });
 
   return (
-    <li
-      className="space-y-2 rounded-md border px-3 py-2"
-      data-testid={`freeway-provider-row-${providerKey}`}
-    >
+    <li className="rounded-md border px-3 py-2" data-testid={`freeway-provider-row-${providerKey}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-sm font-medium">{name}</span>
@@ -118,12 +170,15 @@ export function FreewayKeyLine({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {children}
+          <div ref={choiceRef} className="contents">
+            {children}
+          </div>
           {(leftOut === 'no-key' || leftOut === 'instance-no-key') && (
             <LineButton
               testId={`freeway-add-key-${providerKey}`}
               label={t('freeway.addKey')}
               name={name}
+              onFocusLost={noteFocusLost}
               onPress={() => openKey(keyName, cloud)}
             />
           )}
@@ -132,6 +187,7 @@ export function FreewayKeyLine({
               testId={`freeway-enable-module-${providerKey}`}
               label={t('freeway.enableModuleButton')}
               name={name}
+              onFocusLost={noteFocusLost}
               disabled={enabling}
               onPress={() => onEnable(pickedModuleId)}
             />
@@ -141,6 +197,7 @@ export function FreewayKeyLine({
               testId={`freeway-open-vault-${providerKey}`}
               label={t('freeway.openVault')}
               name={name}
+              onFocusLost={noteFocusLost}
               onPress={() => openKey(keyName, cloud, { showSaved: true })}
             />
           )}
@@ -149,6 +206,7 @@ export function FreewayKeyLine({
               testId={`freeway-add-instance-${providerKey}`}
               label={t('instances.addButton')}
               name={name}
+              onFocusLost={noteFocusLost}
               onPress={(trigger) => onAddInstance(moduleId, trigger)}
             />
           )}
@@ -157,6 +215,7 @@ export function FreewayKeyLine({
               testId={`freeway-replace-key-${providerKey}`}
               label={t('freeway.replaceKey')}
               name={name}
+              onFocusLost={noteFocusLost}
               onPress={() => openKey(keyName, cloud)}
             />
           )}
@@ -165,27 +224,31 @@ export function FreewayKeyLine({
               testId={`freeway-credential-retry-${providerKey}`}
               label={t('freeway.credentialRetryButton')}
               name={name}
+              onFocusLost={noteFocusLost}
               disabled={retrying}
               onPress={() => onRetry(pickedModuleId)}
             />
           )}
         </div>
       </div>
-      {reason && (
-        <p className="text-sm" data-testid={`freeway-left-out-${providerKey}`}>
-          {t('freeway.leftOut.line', { reason })}
-        </p>
-      )}
-      {leftOut === 'off' && (
-        <p className="text-sm" data-testid={`freeway-off-${providerKey}`}>
-          {t('freeway.enableModuleHint')}
-        </p>
-      )}
-      {asksTier && (
-        <p className="text-sm" data-testid={`freeway-ask-tier-${providerKey}`}>
-          {t('freeway.askTier')}
-        </p>
-      )}
+      {/* Always there, because a screen reader only reads out what changes in a place it knows. */}
+      <div role="status" className="text-sm">
+        {reason && (
+          <p className="mt-2" data-testid={`freeway-left-out-${providerKey}`}>
+            {t('freeway.leftOut.line', { reason })}
+          </p>
+        )}
+        {leftOut === 'off' && (
+          <p className="mt-2" data-testid={`freeway-off-${providerKey}`}>
+            {t('freeway.enableModuleHint')}
+          </p>
+        )}
+        {asksTier && (
+          <p className="mt-2" data-testid={`freeway-ask-tier-${providerKey}`}>
+            {t('freeway.askTier')}
+          </p>
+        )}
+      </div>
     </li>
   );
 }

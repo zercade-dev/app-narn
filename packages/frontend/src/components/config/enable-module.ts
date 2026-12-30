@@ -25,8 +25,9 @@ export interface ModuleOption {
  * Switches a module on in the whole workspace, with the settings it had, and
  * asks for its key if that is missing. A provider that has instances is switched
  * on through one, because its own switch would turn it off in every project. So
- * without any instance it gets its first one. Failures surface as toasts and
- * never throw.
+ * without any instance it gets its first one, which starts with settings of its
+ * own and not with those of the provider. Failures surface as toasts and never
+ * throw.
  */
 export async function enableModule({
   t,
