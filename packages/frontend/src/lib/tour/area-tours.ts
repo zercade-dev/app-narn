@@ -96,12 +96,19 @@ const GLOSSARY_LIST_ONLY: Tour = {
   steps: AREA_TOURS.glossary.steps.filter((s) => s.id === 'list'),
 };
 
+/** Only the owner can have everything reviewed at once. */
+const AI_REVIEW_OF_RUNS: Tour = {
+  id: 'review-translation-ai',
+  steps: AREA_TOURS['review-translation-ai'].steps.filter((s) => s.id !== 'all'),
+};
+
 /**
  * The tour to run for `id`. The glossary tour drops its AI generation step
- * when no AI provider key is usable, and keeps only its list for a
- * collaborator.
+ * when no AI provider key is usable. For a collaborator, tours leave out the
+ * buttons only an owner has.
  */
 export function areaTourFor(id: AreaTourId, f: GuideFacts, collaborator = false): Tour {
+  if (id === 'review-translation-ai' && collaborator) return AI_REVIEW_OF_RUNS;
   if (id !== 'glossary') return AREA_TOURS[id];
   if (collaborator) return GLOSSARY_LIST_ONLY;
   return f.aiKeyUsable ? AREA_TOURS[id] : GLOSSARY_WITHOUT_AI;

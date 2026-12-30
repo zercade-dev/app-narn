@@ -36,7 +36,7 @@ export const GlossaryTermRow = memo(function GlossaryTermRow({
     // disabled styling supplies the visual cue too.
     return (
       <TableRow className="group">
-        {!isReadOnly && <TableCell />}
+        {!isCollaborator && <TableCell />}
         <TableCell>
           <Input
             value={editDraft.source}
@@ -102,7 +102,7 @@ export const GlossaryTermRow = memo(function GlossaryTermRow({
 
   return (
     <TableRow className="group">
-      {!isReadOnly && (
+      {!isReadOnly && !isCollaborator && (
         <TableCell>
           <Checkbox
             checked={isSelected}

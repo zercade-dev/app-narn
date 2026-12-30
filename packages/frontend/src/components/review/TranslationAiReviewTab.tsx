@@ -41,6 +41,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { canReviewRun, canWriteLanguage } from '@/lib/collab-locks';
 import { issueName, matchAnswers, splitIssues } from '@/lib/lqa';
 import { cn, errorMessage, technicalDetail } from '@/lib/utils';
 import { toast } from '@/lib/toast';
@@ -49,7 +50,7 @@ import { useAsyncAction } from '../../hooks/use-async-action.js';
 import { AiReviewDialog, type AiReviewOverride } from '../tabs/AiReviewDialog.js';
 import { judgeSummaryText, scoreTint, TINT_RED } from '../tabs/run-status-ui.js';
 import { LqaIssueRows, PastWarningAnswers } from '../lqa/LqaIssueRows.js';
-import { useProjectStore } from '../../stores/project-store.js';
+import { accessFor, useProjectStore } from '../../stores/project-store.js';
 import { useRunStore } from '../../stores/run-store.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { useViewStore, type PendingWarningCheck } from '../../stores/view-store.js';
@@ -252,6 +253,7 @@ function JudgeVerdictCard({
   variant?: 'detail' | 'compact';
 }>) {
   const { t } = useTranslation('strings');
+  const access = useProjectStore((s) => accessFor(s, projectId));
   const updateEntry = useStringStore((s) => s.updateEntry);
   const suggestVerdict = useRunStore((s) => s.suggestVerdict);
   const discardVerdictSuggestion = useRunStore((s) => s.discardVerdictSuggestion);
@@ -557,32 +559,35 @@ function JudgeVerdictCard({
                   {t('runs.judgeDiscard')}
                 </Button>
               )}
-              <Button
-                variant={v.suggestionDropsFormatting && !applied ? 'destructive' : 'outline'}
-                size="sm"
-                className="h-6 px-2 text-[10px]"
-                disabled={applying || applied}
-                onClick={applySuggestion}
-                title={
-                  v.suggestionDropsFormatting
-                    ? t('runs.judgeSuggestionFormattingWarning')
-                    : undefined
-                }
-                data-testid={`judge-apply-${cardId}`}
-              >
-                {applying ? (
-                  <Loader2 className="size-3 animate-spin" aria-hidden />
-                ) : v.suggestionDropsFormatting && !applied ? (
-                  <AlertTriangle className="size-3" aria-hidden />
-                ) : (
-                  <Check className="size-3" aria-hidden />
-                )}
-                {applied
-                  ? t('runs.judgeApplied')
-                  : v.suggestionDropsFormatting
-                    ? t('runs.judgeApplyAnyway')
-                    : t('runs.judgeApply')}
-              </Button>
+              {/* A review can be older than the languages a collaborator may write now. */}
+              {(applied || canWriteLanguage(access, v.targetLanguage)) && (
+                <Button
+                  variant={v.suggestionDropsFormatting && !applied ? 'destructive' : 'outline'}
+                  size="sm"
+                  className="h-6 px-2 text-[10px]"
+                  disabled={applying || applied}
+                  onClick={applySuggestion}
+                  title={
+                    v.suggestionDropsFormatting
+                      ? t('runs.judgeSuggestionFormattingWarning')
+                      : undefined
+                  }
+                  data-testid={`judge-apply-${cardId}`}
+                >
+                  {applying ? (
+                    <Loader2 className="size-3 animate-spin" aria-hidden />
+                  ) : v.suggestionDropsFormatting && !applied ? (
+                    <AlertTriangle className="size-3" aria-hidden />
+                  ) : (
+                    <Check className="size-3" aria-hidden />
+                  )}
+                  {applied
+                    ? t('runs.judgeApplied')
+                    : v.suggestionDropsFormatting
+                      ? t('runs.judgeApplyAnyway')
+                      : t('runs.judgeApply')}
+                </Button>
+              )}
             </div>
           </div>
           {guidanceBlock}
@@ -721,6 +726,7 @@ function JudgeVerdictDetail({
 }>) {
   const { t } = useTranslation('strings');
   const { t: tr } = useTranslation('review');
+  const access = useProjectStore((s) => accessFor(s, projectId));
   const updateEntry = useStringStore((s) => s.updateEntry);
 
   // Clamp to the current set: the parent resets the index on run change, but a
@@ -731,7 +737,10 @@ function JudgeVerdictDetail({
 
   // Apply the focused verdict's suggestion (shared with the per-card button and
   // the 'a' keyboard shortcut). Guarded against already-applied / no-suggestion.
-  const applied = current !== undefined && isApplied(current, currentEntry);
+  const canApply =
+    current !== undefined &&
+    !isApplied(current, currentEntry) &&
+    canWriteLanguage(access, current.targetLanguage);
   const applyCurrent = useCallback(async () => {
     if (!current || !offersSuggestion(current, currentEntry)) return;
     try {
@@ -748,16 +757,17 @@ function JudgeVerdictDetail({
   }, [current, currentEntry, projectId, updateEntry, t, onNext]);
 
   // Keyboard throughput, mirroring the manual review tab: ↑/↓ navigate verdicts,
-  // a applies the current suggestion (omitted once applied so it's a no-op).
+  // a applies the current suggestion (omitted where the card has no active
+  // Apply button, so it's a no-op).
   // Disabled while the quick-view dialog is open so it doesn't act on this
   // background detail view.
   const shortcuts = useMemo<ShortcutMap>(
     () => ({
       ArrowDown: onNext,
       ArrowUp: onPrev,
-      ...(applied ? {} : { a: () => void applyCurrent() }),
+      ...(canApply ? { a: () => void applyCurrent() } : {}),
     }),
-    [onNext, onPrev, applyCurrent, applied],
+    [onNext, onPrev, applyCurrent, canApply],
   );
   useReviewShortcuts(shortcuts, keyboardEnabled);
 
@@ -860,6 +870,9 @@ function JudgeVerdictDetail({
 export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
   const { t } = useTranslation('strings');
   const { t: tr } = useTranslation('review');
+
+  const access = useProjectStore((s) => accessFor(s, projectId));
+  const isCollaborator = access.role === 'collaborator';
 
   // After a switch the store keeps the other project's runs until the new list is there.
   const allRuns = useRunStore((s) => s.runs);
@@ -1007,9 +1020,12 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
         // Only translation runs are reviewable by the judge; the allowlist
         // excludes every non-translation kind (judge, source-review,
         // glossary-gen, category-gen) so none is ever fed into the judge engine.
-        .filter((r) => isTranslationRun(r) && r.status === RunStatusCode.Completed)
+        .filter(
+          (r) =>
+            isTranslationRun(r) && r.status === RunStatusCode.Completed && canReviewRun(access, r),
+        )
         .sort((a, b) => b.startedAt - a.startedAt)[0],
-    [runs],
+    [runs, access],
   );
 
   // A judge run is in flight while any judge run is still pending/queued/running;
@@ -1036,7 +1052,7 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
   // dialog flow against this run re-seeds module/model from its usage.
   const reviewedSourceRunId = selectedRun?.sourceRunId;
   const reviewedSourceRun = reviewedSourceRunId
-    ? runs.find((r) => r.runId === reviewedSourceRunId)
+    ? runs.find((r) => r.runId === reviewedSourceRunId && canReviewRun(access, r))
     : undefined;
 
   // Shared failure handler for both the per-run and "review all" judge starts:
@@ -1170,7 +1186,8 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
     (v) =>
       v.suggestion !== undefined &&
       !isOptionalVersion(v) &&
-      !isApplied(v, entriesById.get(v.entryId)),
+      !isApplied(v, entriesById.get(v.entryId)) &&
+      canWriteLanguage(access, v.targetLanguage),
   );
 
   // Splice a freshly generated suggestion into the cached verdicts so the card
@@ -1258,16 +1275,19 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
           <Sparkles className="size-4" aria-hidden />
           {tr('translationAi.runReview')}
         </Button>
-        <Button
-          variant="outline"
-          onClick={() => setReviewingAll(true)}
-          disabled={judgeInFlight}
-          data-testid="translation-ai-review-review-all"
-          data-tour="ai-review-all"
-        >
-          <Sparkles className="size-4" aria-hidden />
-          {tr('translationAi.reviewAll')}
-        </Button>
+        {/* The server lets only the owner review the whole project. */}
+        {!isCollaborator && (
+          <Button
+            variant="outline"
+            onClick={() => setReviewingAll(true)}
+            disabled={judgeInFlight}
+            data-testid="translation-ai-review-review-all"
+            data-tour="ai-review-all"
+          >
+            <Sparkles className="size-4" aria-hidden />
+            {tr('translationAi.reviewAll')}
+          </Button>
+        )}
         {judgeRuns.length > 0 && (
           <>
             <span className="text-sm font-medium">{tr('translationAi.runLabel')}</span>
@@ -1342,7 +1362,11 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
               ? tr('translationAi.emptyHintRun', {
                   date: new Date(latestTranslationRun.startedAt).toLocaleString(),
                 })
-              : tr('translationAi.emptyHintNoRun')
+              : tr(
+                  isCollaborator
+                    ? 'translationAi.emptyHintNoRunCollaborator'
+                    : 'translationAi.emptyHintNoRun',
+                )
           }
           testId="translation-ai-review-empty"
         />

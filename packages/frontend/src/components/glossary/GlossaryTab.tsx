@@ -1114,7 +1114,8 @@ export function GlossaryTab({ projectId, activeLanguages }: Readonly<GlossaryTab
                   <table className="w-full caption-bottom text-sm">
                     <TableHeader className="sticky top-0 z-20 bg-background">
                       <TableRow className="group">
-                        {!isReadOnly && (
+                        {/* Selected terms can only be marked as constant, which is for the owner. */}
+                        {!isReadOnly && !isCollaborator && (
                           <TableHead className="w-10">
                             <Checkbox
                               checked={terms.length > 0 && selectedTermIds.size === terms.length}

@@ -6,6 +6,7 @@
     "emptyTitle": "暂无译文审校",
     "emptyHintRun": "审校上次运行会对最近一次已完成的翻译运行进行评分（{{date}}）。",
     "emptyHintNoRun": "先完成一次翻译运行，或点击“审校全部译文”来审校项目中每一个已翻译的条目。",
+    "emptyHintNoRunCollaborator": "先翻译一些内容，然后点击“审校上次运行”，让 AI 进行审校。",
     "reviewAll": "审校全部译文",
     "runReview": "审校上次运行",
     "runReviewNoRun": "暂无可审校的已完成翻译运行。",
