@@ -4,7 +4,8 @@
  * Session-keyed in-memory store of decrypted credentials. The encrypted
  * source-of-truth lives in the vault file (see M18-vault) and is decrypted
  * exactly once per browser session by `routes/vault.ts`, which calls
- * `unlock(sessionId, credentials)` with the plaintext map.
+ * `unlock(sessionId, credentials, keyInfo)` with the plaintext map and what is
+ * noted about its keys.
  *
  * Until a session is unlocked, `get()` (and `validateRequiredVars()`) throw
  * a typed `VaultLockedError` mapped to HTTP 423 by the error handler.
@@ -14,7 +15,12 @@
  * masking is the caller's responsibility.
  */
 
-import { maskSecret } from '@zercade-dev/narn-shared';
+import {
+  applyKeyInfo,
+  maskSecret,
+  parseKeyInfoPatch,
+  type KeyInfoMap,
+} from '@zercade-dev/narn-shared';
 import { MissingCredentialError, VaultLockedError } from '../types/errors.js';
 import { logger } from './M15-console-logger.js';
 import { copilotClientPool } from './copilot-client-pool.js';
@@ -80,9 +86,20 @@ function isPresent(v: string | undefined): v is string {
   return v !== undefined && v !== '';
 }
 
+/**
+ * The entries of `info` that belong to one of `keys`. A map that isn't allowed
+ * counts as empty: what a vault holds about its keys must never keep it shut.
+ */
+function keyInfoFor(info: unknown, keys: readonly string[]): KeyInfoMap {
+  const known = new Set(keys);
+  const entries = Object.entries(parseKeyInfoPatch(info) ?? {}).filter(([key]) => known.has(key));
+  return applyKeyInfo({}, Object.fromEntries(entries), keys) ?? {};
+}
+
 export class CredentialStore {
   private readonly sessions = new Map<string, Map<string, string>>();
   private readonly sessionCreated = new Map<string, number>();
+  private readonly sessionKeyInfo = new Map<string, KeyInfoMap>();
   private readonly lockouts = new Map<string, LockoutState>();
   private readonly cleanupInterval: NodeJS.Timeout;
   /**
@@ -114,12 +131,13 @@ export class CredentialStore {
   }
 
   /** Install plaintext credentials for a session id (called by /api/vault/unlock). */
-  unlock(sessionId: string, credentials: Record<string, string>): void {
+  unlock(sessionId: string, credentials: Record<string, string>, keyInfo?: KeyInfoMap): void {
     const map = new Map<string, string>();
     for (const [k, v] of Object.entries(credentials)) {
       if (typeof v === 'string' && v !== '') map.set(k, v);
     }
     this.sessions.set(sessionId, map);
+    this.sessionKeyInfo.set(sessionId, keyInfoFor(keyInfo, [...map.keys()]));
     this.sessionCreated.set(sessionId, Date.now());
     this.credentialHashes = null;
   }
@@ -145,6 +163,7 @@ export class CredentialStore {
       }
     }
     this.sessions.delete(sessionId);
+    this.sessionKeyInfo.delete(sessionId);
     this.sessionCreated.delete(sessionId);
     this.credentialHashes = null;
   }
@@ -219,13 +238,28 @@ export class CredentialStore {
     return isPresent(value) ? value : undefined;
   }
 
-  /** Mutate credentials in-place for an already-unlocked session. */
-  setCredentials(sessionId: string, updates: Record<string, string | null>): void {
+  /** Names and marks of the session's keys, as a copy. Empty while locked. */
+  keyInfo(sessionId: string): KeyInfoMap {
+    const info = this.sessionKeyInfo.get(sessionId) ?? {};
+    return Object.fromEntries(Object.entries(info).map(([key, entry]) => [key, { ...entry }]));
+  }
+
+  /**
+   * Mutate credentials in-place for an already-unlocked session. `keyInfo`, if
+   * given, is the whole new map. Entries of removed keys go either way.
+   */
+  setCredentials(
+    sessionId: string,
+    updates: Record<string, string | null>,
+    keyInfo?: KeyInfoMap,
+  ): void {
     const map = this.requireSession(sessionId);
     for (const [k, v] of Object.entries(updates)) {
       if (v === null || v === '') map.delete(k);
       else map.set(k, v);
     }
+    const next = keyInfo ?? this.sessionKeyInfo.get(sessionId);
+    this.sessionKeyInfo.set(sessionId, keyInfoFor(next, [...map.keys()]));
     this.credentialHashes = null;
   }
 
@@ -309,6 +343,7 @@ export class CredentialStore {
         this.rememberSecrets(map);
         if (map) for (const v of map.values()) evictedTokens.add(v);
         this.sessions.delete(sessionId);
+        this.sessionKeyInfo.delete(sessionId);
         this.sessionCreated.delete(sessionId);
         this.credentialHashes = null;
         // `sessionId` IS the raw `translator_session` bearer token — its key name
@@ -623,6 +658,7 @@ export class CredentialStore {
   /** Test-only: reset all sessions, lockouts, and session timestamps. */
   __resetForTests(): void {
     this.sessions.clear();
+    this.sessionKeyInfo.clear();
     this.sessionCreated.clear();
     this.lockouts.clear();
     this.recentSecrets.clear();

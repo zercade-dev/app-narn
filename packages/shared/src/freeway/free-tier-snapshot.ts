@@ -11,6 +11,7 @@
  * Same lifecycle as the AI-provider pricing snapshot: static JSON shipped with
  * the package.
  */
+import type { KeyInfo, KeyTier } from '../types/key-info.js';
 import freeTierJson from './free-tier-data.json' with { type: 'json' };
 
 export type FreewayWindowKind = 'rpm' | 'rpd' | 'tpm' | 'monthly_chars';
@@ -82,6 +83,10 @@ export interface FreeTierProvider {
    * effective headroom of any bucket is the tighter of the two.
    */
   sharedLimits?: FreeTierLimit[];
+  /** The models used here are free with any key, so a billed key costs nothing on them. */
+  freeWithAnyKey?: true;
+  /** How this provider's free keys end. Where it is set, the key itself says what kind it is. */
+  freeKeySuffix?: string;
 }
 
 export interface FreeTierSnapshot {
@@ -118,4 +123,20 @@ export function freeTierModel(idOrKey: string, modelId: string): FreeTierModel |
  */
 export function hasSharedPool(provider: FreeTierProvider): boolean {
   return provider.sharedLimits?.some((limit) => limit.window === 'rpd') === true;
+}
+
+/** What kind of key `value` is: told by the key itself where it can be, else by the user's mark. */
+export function tierOfKey(
+  provider: FreeTierProvider | undefined,
+  value: string,
+  info: KeyInfo | undefined,
+): KeyTier | undefined {
+  const suffix = provider?.freeKeySuffix;
+  if (suffix === undefined) return info?.tier;
+  return value.trim().endsWith(suffix) ? 'free' : 'billed';
+}
+
+/** Whether NARN Freeway may spend a key of this kind. A key without a mark may be used. */
+export function freewayMayUse(provider: FreeTierProvider, tier: KeyTier | undefined): boolean {
+  return tier !== 'billed' || provider.freeWithAnyKey === true;
 }

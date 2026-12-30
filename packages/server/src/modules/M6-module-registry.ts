@@ -18,6 +18,7 @@ import type {
   ModuleCapability,
   CostTier,
   ProviderType,
+  KeyTier,
 } from '@zercade-dev/narn-shared';
 import {
   deriveInstanceCredentialKey,
@@ -26,6 +27,8 @@ import {
   DEFAULT_MAX_OUTPUT_TOKENS,
   coerceBoolean,
   validateBaseURL,
+  freeTierProvider,
+  tierOfKey,
 } from '@zercade-dev/narn-shared';
 import { resolveEffectiveModuleConfig } from './M19-global-config-store.js';
 import { credentialStore } from './M16-credential-store.js';
@@ -128,6 +131,12 @@ export interface ModuleMetadata {
   credentialStatus: CredentialStatus;
   /** The keys actually missing. Populated only when `credentialStatus === 'missing'`. */
   missingKeys: string[];
+  /** The vault key this module runs on now. Absent without one. */
+  vaultKey?: string;
+  /** Whether that is an instance's own key. A provider itself always has 'global'. */
+  keySource?: 'own' | 'global';
+  /** Free tier or billed, as far as it is known. */
+  keyTier?: KeyTier;
   /** Set for named module instances: the id of the base module they copy. */
   baseModuleId?: string;
   /**
@@ -418,6 +427,34 @@ export class ModuleRegistry {
   }
 
   /**
+   * Which key a module runs on: an instance's own one, else the base one, the
+   * same order as in {@link buildCredentialProvider}.
+   */
+  private keyFacts(
+    baseModuleId: string,
+    baseKey: string | undefined,
+    ownKey: string | undefined,
+    sessionId: string | undefined,
+  ): Pick<ModuleMetadata, 'vaultKey' | 'keySource' | 'keyTier'> {
+    if (!sessionId) return {};
+    for (const [vaultKey, keySource] of [
+      [ownKey, 'own'],
+      [baseKey, 'global'],
+    ] as const) {
+      if (!vaultKey) continue;
+      const value = credentialStore.getOptional(vaultKey, sessionId);
+      if (value === undefined) continue;
+      const keyTier = tierOfKey(
+        freeTierProvider(baseModuleId),
+        value,
+        credentialStore.keyInfo(sessionId)[vaultKey],
+      );
+      return { vaultKey, keySource, ...(keyTier ? { keyTier } : {}) };
+    }
+    return {};
+  }
+
+  /**
    * Build the {@link ModuleMetadata} for one resolved entry — a base module
    * (`instance` undefined) or one of its named instances. Shared by
    * {@link listModules} (mapped over every entry) and {@link getMetadata}
@@ -454,6 +491,7 @@ export class ModuleRegistry {
         enabled,
         active,
         ...this.credentialState(manifest.requiredEnvVars ?? [], sessionId, vaultFileExists),
+        ...this.keyFacts(manifest.id, manifest.requiredEnvVars?.[0], undefined, sessionId),
       };
     }
     const baseVars = manifest.requiredEnvVars ?? [];
@@ -476,6 +514,7 @@ export class ModuleRegistry {
       enabled,
       active,
       ...this.credentialState(keys, sessionId, vaultFileExists, fallbackFor),
+      ...this.keyFacts(manifest.id, baseVars[0], keys[0], sessionId),
       baseModuleId: instance.baseModuleId,
     };
   }

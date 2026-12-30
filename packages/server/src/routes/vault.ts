@@ -3,10 +3,23 @@ import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { validateBody } from '../middleware/validate.js';
 import { credentialStore } from '../modules/M16-credential-store.js';
-import { clearFreewayCredentialMarks } from '../modules/M32/bucket-source.js';
-import { maskSecret, toErrorMessage } from '@zercade-dev/narn-shared';
+import { clearFreewayCredentialMarks, loadEnvVarLookup } from '../modules/M32/bucket-source.js';
+import {
+  applyKeyInfo,
+  getFreeTierSnapshot,
+  maskSecret,
+  parseKeyInfoPatch,
+  tierOfKey,
+  toErrorMessage,
+  type KeyInfoMap,
+} from '@zercade-dev/narn-shared';
 import { validatePasswordStrength } from '../utils/password-validation.js';
-import { createEmptyVaultFile, decryptVault, encryptVault } from '../modules/M18-vault.js';
+import {
+  createEmptyVaultFile,
+  decryptVault,
+  encryptVault,
+  type VaultPayload,
+} from '../modules/M18-vault.js';
 import { getSessionId, getIdentity } from '../middleware/session.js';
 import { auditLogger } from '../services/audit-logger.js';
 import { logger } from '../modules/M15-console-logger.js';
@@ -50,7 +63,26 @@ const unlockSchema = z.object({
 });
 const credentialUpdateSchema = z.object({
   updates: z.record(z.string(), z.string().nullable()),
+  // Checked by `parseKeyInfoPatch`, and only once the password has been.
+  keyInfo: z.unknown().optional(),
 });
+
+/**
+ * The session's names and marks as a client sees them: where a key says itself
+ * what kind it is, that overrules whatever was marked.
+ */
+async function shownKeyInfo(sid: string): Promise<KeyInfoMap> {
+  const info = credentialStore.keyInfo(sid);
+  const envVarFor = await loadEnvVarLookup();
+  for (const provider of Object.values(getFreeTierSnapshot().providers)) {
+    if (provider.freeKeySuffix === undefined) continue;
+    const key = envVarFor(provider.moduleId);
+    const value = key ? credentialStore.getOptional(key, sid) : undefined;
+    if (!key || value === undefined) continue;
+    info[key] = { ...info[key], tier: tierOfKey(provider, value, info[key]) };
+  }
+  return info;
+}
 
 // Anti-password-brute-force guard shared by /unlock and /change-password. The
 // vault's own failed-unlock lockout (M16's LOCKOUT_THRESHOLD / LOCKOUT_WINDOW_MS)
@@ -117,6 +149,7 @@ vaultRouter.get(
           setupRequired: true,
           unlocked: false,
           keys: [],
+          keyInfo: {},
           // DeviceNotEnrolledError is cloud-only, so this branch is always cloud:
           // surface cloudManaged here too, keeping the SPA's cloud signal
           // consistent across every /status shape (gates the sign-out button).
@@ -130,6 +163,7 @@ vaultRouter.get(
       unlocked: sid ? credentialStore.isUnlocked(sid) : false,
       hasVault: vault !== undefined,
       keys: sid ? credentialStore.listKeys(sid) : [],
+      keyInfo: sid ? await shownKeyInfo(sid) : {},
       // In cloud mode, the SPA delegates credential-management / change-passphrase
       // to the /vault page (the open-core /api/vault/* writes target a pbkdf2
       // vault, incompatible with the device-bound argon2id envelope). A SERVER
@@ -183,10 +217,9 @@ vaultRouter.post(
       await getVaultStore().write(vault);
     }
 
-    let credentials: Record<string, string>;
+    let payload: VaultPayload;
     try {
-      const payload = await decryptVault(vault, password);
-      credentials = payload.credentials;
+      payload = await decryptVault(vault, password);
     } catch {
       const status = credentialStore.recordFailedUnlock(origin);
       res.status(401).json({
@@ -199,7 +232,7 @@ vaultRouter.post(
     credentialStore.resetFailedUnlock(origin);
 
     const sid = randomUUID();
-    credentialStore.unlock(sid, credentials);
+    credentialStore.unlock(sid, payload.credentials, payload.keyInfo);
     res.setHeader('Set-Cookie', sessionCookie(req, sid));
     res.json({ unlocked: true, keys: credentialStore.listKeys(sid), name: vault.name });
     // In local mode `sid` IS the `translator_session` bearer token — mask it in
@@ -285,13 +318,29 @@ vaultRouter.put(
       return;
     }
 
-    const { updates } = req.body as z.infer<typeof credentialUpdateSchema>;
-    credentialStore.setCredentials(sid, updates);
+    const { updates, keyInfo } = req.body as z.infer<typeof credentialUpdateSchema>;
+    // Refuse before anything changes. An entry is for a key that is there after
+    // this update; an empty value removes one.
+    const keysAfter = new Set(credentialStore.listKeys(sid));
+    for (const [key, value] of Object.entries(updates)) {
+      if (value) keysAfter.add(key);
+      else keysAfter.delete(key);
+    }
+    const patch = parseKeyInfoPatch(keyInfo);
+    const nextKeyInfo = patch && applyKeyInfo(credentialStore.keyInfo(sid), patch, [...keysAfter]);
+    if (!nextKeyInfo) {
+      res.status(400).json({ error: 'bad-key-info' });
+      return;
+    }
+    credentialStore.setCredentials(sid, updates, nextKeyInfo);
 
-    const snapshot = credentialStore.snapshot(sid);
     // Preserve the vault's existing name across re-encryption — this route
     // never changes it.
-    const newVault = await encryptVault({ credentials: snapshot }, password, existingVault.name);
+    const newVault = await encryptVault(
+      { credentials: credentialStore.snapshot(sid), keyInfo: credentialStore.keyInfo(sid) },
+      password,
+      existingVault.name,
+    );
     await getVaultStore().write(newVault);
 
     // Replacing a key is how a user recovers a Freeway candidate that was
@@ -306,7 +355,7 @@ vaultRouter.put(
       logger.warn('vault:freeway-mark-clear-failed', { error: toErrorMessage(err) });
     }
 
-    res.json({ keys: existingVaultKeys });
+    res.json({ keys: existingVaultKeys, keyInfo: await shownKeyInfo(sid) });
   }),
 );
 
@@ -350,10 +399,14 @@ vaultRouter.post(
       return;
     }
 
-    // Re-encrypt the in-memory credentials snapshot with the new password,
-    // preserving the vault's existing name (this route never changes it).
-    const snapshot = credentialStore.snapshot(sid);
-    const newVault = await encryptVault({ credentials: snapshot }, newPassword, vault.name);
+    // Re-encrypt the in-memory credentials and what is noted about them with the
+    // new password, preserving the vault's existing name (this route never
+    // changes it).
+    const newVault = await encryptVault(
+      { credentials: credentialStore.snapshot(sid), keyInfo: credentialStore.keyInfo(sid) },
+      newPassword,
+      vault.name,
+    );
     await getVaultStore().write(newVault);
     // `sid` is the local-mode bearer token — mask it (see /unlock above).
     logger.info('vault:password-changed', { sessionId: maskSecret(sid) });

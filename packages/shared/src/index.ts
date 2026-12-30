@@ -9,6 +9,8 @@ export type {
   AiRunModuleSelection,
 } from './types/project.js';
 export { BATCH_GROUPING_DIMENSIONS } from './types/project.js';
+export type { KeyTier, KeyInfo, KeyInfoMap, KeyInfoPatch } from './types/key-info.js';
+export { MAX_KEY_NAME_LENGTH, parseKeyInfoPatch, applyKeyInfo } from './types/key-info.js';
 export type {
   StageDetailFieldId,
   StageDetailTranslation,
@@ -472,6 +474,8 @@ export {
   freeTierProvider,
   freeTierModel,
   hasSharedPool,
+  tierOfKey,
+  freewayMayUse,
 } from './freeway/free-tier-snapshot.js';
 export type {
   QualityCell,
