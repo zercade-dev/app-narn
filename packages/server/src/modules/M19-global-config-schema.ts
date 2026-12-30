@@ -50,6 +50,8 @@ export const moduleInstanceSchema = z.object({
   instanceId: z.string(),
   baseModuleId: z.string(),
   displayName: z.string(),
+  vaultKey: z.string().optional(),
+  madeFor: z.literal('freeway').optional(),
 });
 
 export const globalConfigSchema = z.object({

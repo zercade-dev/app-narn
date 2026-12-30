@@ -12,6 +12,7 @@
 import type {
   CredentialProvider,
   GlobalConfig,
+  InstanceKey,
   ModuleInstance,
   ModuleManifest,
   TranslationModule,
@@ -21,8 +22,8 @@ import type {
   KeyTier,
 } from '@zercade-dev/narn-shared';
 import {
-  deriveInstanceCredentialKey,
-  parseModuleInstanceId,
+  instanceKey,
+  isModuleInstanceId,
   DEFAULT_REQUEST_TIMEOUT_MS,
   DEFAULT_MAX_OUTPUT_TOKENS,
   coerceBoolean,
@@ -164,6 +165,15 @@ export interface StaticModuleEntry {
   factory: (config: unknown) => TranslationModule;
 }
 
+/** One of a module's `requiredEnvVars`, and what an instance has instead of it. */
+interface VaultKeyNames {
+  baseKey: string;
+  own: InstanceKey | undefined;
+}
+
+/** What the key is called for whoever adds it. */
+const shownKeyName = ({ baseKey, own }: VaultKeyNames): string => own?.vaultKey ?? baseKey;
+
 interface ModuleKey {
   vaultKey: string;
   keySource: 'own' | 'global';
@@ -171,21 +181,30 @@ interface ModuleKey {
 }
 
 /**
- * The key a module runs on: an instance's own one, else the base one. What a
- * run is handed, what is reported as available, what is said about the key and
- * whose used quota Freeway asks for all come from here.
+ * The key a module runs on: the one its instance names and no other, or without
+ * such a name the instance's own one, else the base one. What a run is handed,
+ * what is reported as available, what is said about the key and whose used quota
+ * Freeway asks for all come from here. Nobody may look for the base key again
+ * when nothing was found: it could be billed.
  */
 export function findModuleKey(
   baseKey: string,
-  ownKey: string | undefined,
+  own: InstanceKey | undefined,
   lookup: (vaultKey: string) => string | undefined,
 ): ModuleKey | undefined {
-  if (ownKey !== undefined) {
-    const value = lookup(ownKey);
-    if (value !== undefined) return { vaultKey: ownKey, keySource: 'own', value };
+  const names = own ? [own.vaultKey] : [];
+  if (!own?.only) names.push(baseKey);
+  for (const vaultKey of names) {
+    const value = lookup(vaultKey);
+    if (value === undefined) continue;
+    return { vaultKey, keySource: vaultKey === baseKey ? 'global' : 'own', value };
   }
-  const value = lookup(baseKey);
-  return value === undefined ? undefined : { vaultKey: baseKey, keySource: 'global', value };
+  return undefined;
+}
+
+/** The key that has to be there for a module for which {@link findModuleKey} finds none. */
+export function neededModuleKey(baseKey: string, own: InstanceKey | undefined): string {
+  return own?.only ? own.vaultKey : baseKey;
 }
 
 export class ModuleRegistry {
@@ -275,6 +294,23 @@ export class ModuleRegistry {
     if (existing) tenantInstances.set(instanceId, { ...existing, displayName });
   }
 
+  /** Name the key a registered instance runs on (no-op when unknown). Runs that are going follow. */
+  setInstanceKey(instanceId: string, vaultKey: string): void {
+    const tenantInstances = this.tenantInstances();
+    const existing = tenantInstances.get(instanceId);
+    if (existing) tenantInstances.set(instanceId, { ...existing, vaultKey });
+  }
+
+  /**
+   * Which key an id runs on right now, for {@link findModuleKey}. Nothing for a
+   * base module. An instance that isn't registered counts as one that names no key.
+   */
+  instanceKeyOf(id: string, baseEnvVar: string): InstanceKey | undefined {
+    const instance = this.tenantInstances().get(id);
+    if (!instance && !isModuleInstanceId(id)) return undefined;
+    return instanceKey(instance ?? { instanceId: id }, baseEnvVar);
+  }
+
   listInstances(): ModuleInstance[] {
     return Array.from(this.tenantInstances().values());
   }
@@ -308,27 +344,13 @@ export class ModuleRegistry {
     return { loaded: base, instance };
   }
 
-  /**
-   * Vault keys backing an id's `requiredEnvVars`: the manifest's declared
-   * vars for base modules, per-instance derived keys (e.g.
-   * `GENERIC_API_KEY__MY-OLLAMA`) for instances.
-   */
-  private credentialKeysFor(manifest: ModuleManifest, instance?: ModuleInstance): string[] {
-    const baseVars = manifest.requiredEnvVars ?? [];
-    if (!instance) return baseVars;
-    const slug =
-      parseModuleInstanceId(instance.instanceId)?.slug ??
-      instance.instanceId.slice(instance.baseModuleId.length + 1);
-    return baseVars.map((v) => deriveInstanceCredentialKey(v, slug));
-  }
-
   /** {@link findModuleKey} in a session's vault. Nothing is found without a session. */
   private findKey(
     baseKey: string,
-    ownKey: string | undefined,
+    own: InstanceKey | undefined,
     sessionId: string | undefined,
   ): ModuleKey | undefined {
-    return findModuleKey(baseKey, ownKey, (key) => credentialStore.getOptional(key, sessionId));
+    return findModuleKey(baseKey, own, (key) => credentialStore.getOptional(key, sessionId));
   }
 
   /**
@@ -336,24 +358,30 @@ export class ModuleRegistry {
    * provider is bound to a specific browser session id so credentials resolve
    * through the unlocked vault, never `process.env`.
    *
-   * For named instances, `keyMap` maps each base-module var (e.g.
-   * `GENERIC_API_KEY`) to its per-instance derived key (e.g.
-   * `GENERIC_API_KEY__MY-OLLAMA`). Instances SHARE the base module's
-   * credentials by default: a lookup first tries the derived per-instance key
-   * and falls back to the base key when the derived key is not present in the
-   * vault. The throw-on-truly-missing behaviour of `credentialStore.get` is
-   * preserved — the fallback only resolves the base key, which itself throws
-   * `MissingCredentialError` if it too is absent.
+   * For a named instance {@link findModuleKey} says which key that is. The
+   * instance is looked up again at every call, because somebody can give it
+   * another key during a run, and its key could be billed. That happens in the
+   * tenant of now, since a run may ask from outside of it. One that was deleted
+   * meanwhile keeps the key it had last, or none.
    */
   private buildCredentialProvider(
     sessionId: string | undefined,
-    keyMap?: Map<string, string>,
+    instance?: ModuleInstance,
   ): CredentialProvider {
+    const tenant = this.currentTenantId();
+    let latest = instance;
     return {
-      // With neither key there, `get` says why.
-      get: (key: string) =>
-        this.findKey(key, keyMap?.get(key), sessionId)?.value ??
-        credentialStore.get(key, sessionId),
+      get: (key: string) => {
+        if (latest) {
+          latest = this.instancesByTenant.get(tenant)?.get(latest.instanceId) ?? latest;
+        }
+        const own = latest && instanceKey(latest, key);
+        return (
+          this.findKey(key, own, sessionId)?.value ??
+          // Nothing was found, so this only says why.
+          credentialStore.get(neededModuleKey(key, own), sessionId)
+        );
+      },
     };
   }
 
@@ -388,12 +416,6 @@ export class ModuleRegistry {
             releaseClient: copilotClientPool.release.bind(copilotClientPool),
           }
         : config;
-    let keyMap: Map<string, string> | undefined;
-    if (instance) {
-      const baseVars = loaded.manifest.requiredEnvVars ?? [];
-      const derived = this.credentialKeysFor(loaded.manifest, instance);
-      keyMap = new Map(baseVars.map((v, i) => [v, derived[i]]));
-    }
     const requestTimeoutMs =
       getGlobalConfigStore().cachedSettings()?.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
     const maxOutputTokens =
@@ -407,7 +429,7 @@ export class ModuleRegistry {
       // instances of one base module — never share a gate. Set after the config
       // spread so persisted config cannot claim another tenant's pool.
       limiterKey: `${this.currentTenantId()}::${id}`,
-      credentials: this.buildCredentialProvider(sessionId, keyMap),
+      credentials: this.buildCredentialProvider(sessionId, instance),
     });
   }
 
@@ -421,31 +443,21 @@ export class ModuleRegistry {
   }
 
   /**
-   * Resolves the tri-state credential status for a key set. `vaultFileExists`
+   * Resolves the tri-state credential status of an id. `vaultFileExists`
    * is supplied by the caller (the vault file check is async filesystem I/O
    * owned by the routes layer); when false, a locked session with missing
    * keys reports `missing`.
    *
-   * `fallbackFor` maps a key to a fallback key that satisfies it when the
-   * primary key is absent. This mirrors the instance→base credential
-   * inheritance in `buildCredentialProvider`: a per-instance derived key is
-   * considered present when either it or its base key is set, so a migrated
-   * instance that shares the base credential reports `ok`, not `missing`.
+   * A key counts as present when {@link findModuleKey} finds one to run on. So
+   * an instance that shares the base credential reports `ok`, not `missing`.
    */
   private credentialState(
-    keys: string[],
+    keys: readonly VaultKeyNames[],
     sessionId: string | undefined,
     vaultFileExists: boolean,
-    fallbackFor?: Map<string, string>,
   ): Pick<ModuleMetadata, 'credentialsAvailable' | 'credentialStatus' | 'missingKeys'> {
-    const isPresent = (key: string): boolean => {
-      const base = fallbackFor?.get(key);
-      const found = base
-        ? this.findKey(base, key, sessionId)
-        : this.findKey(key, undefined, sessionId);
-      return found !== undefined;
-    };
-    if (keys.length === 0 || keys.every(isPresent)) {
+    const missing = keys.filter((k) => !this.findKey(k.baseKey, k.own, sessionId));
+    if (missing.length === 0) {
       return { credentialsAvailable: true, credentialStatus: 'ok', missingKeys: [] };
     }
     if (vaultFileExists && !credentialStore.isUnlocked(sessionId)) {
@@ -454,18 +466,17 @@ export class ModuleRegistry {
     return {
       credentialsAvailable: false,
       credentialStatus: 'missing',
-      missingKeys: keys.filter((k) => !isPresent(k)),
+      missingKeys: missing.map(shownKeyName),
     };
   }
 
   /** What {@link ModuleMetadata} says about the key a module runs on. */
   private keyFacts(
     baseModuleId: string,
-    baseKey: string | undefined,
-    ownKey: string | undefined,
+    key: VaultKeyNames | undefined,
     sessionId: string | undefined,
   ): Pick<ModuleMetadata, 'vaultKey' | 'keySource' | 'keyTier'> {
-    const found = baseKey ? this.findKey(baseKey, ownKey, sessionId) : undefined;
+    const found = key ? this.findKey(key.baseKey, key.own, sessionId) : undefined;
     if (!sessionId || !found) return {};
     const { vaultKey, keySource, value } = found;
     const info = credentialStore.keyInfo(sessionId)[vaultKey];
@@ -495,6 +506,15 @@ export class ModuleRegistry {
     const { enabled, active } = global
       ? resolveEffectiveModuleConfig(entryId, global, undefined)
       : { enabled: false, active: true };
+    const keys = (manifest.requiredEnvVars ?? []).map((baseKey) => ({
+      baseKey,
+      own: instance && instanceKey(instance, baseKey),
+    }));
+    const aboutKeys = {
+      requiredEnvVars: keys.map(shownKeyName),
+      ...this.credentialState(keys, sessionId, vaultFileExists),
+      ...this.keyFacts(manifest.id, keys[0], sessionId),
+    };
     if (!instance) {
       return {
         id: manifest.id,
@@ -503,21 +523,14 @@ export class ModuleRegistry {
         capabilities: manifest.capabilities,
         costTier: manifest.costTier,
         configSchema: manifest.configSchema,
-        requiredEnvVars: manifest.requiredEnvVars ?? [],
         supportsJudge: typeof loaded.instance.judgeTranslations === 'function',
         supportsAiRetranslate: typeof loaded.instance.retryWithFeedback === 'function',
         instanceable: manifest.instanceable !== false,
         enabled,
         active,
-        ...this.credentialState(manifest.requiredEnvVars ?? [], sessionId, vaultFileExists),
-        ...this.keyFacts(manifest.id, manifest.requiredEnvVars?.[0], undefined, sessionId),
+        ...aboutKeys,
       };
     }
-    const baseVars = manifest.requiredEnvVars ?? [];
-    const keys = this.credentialKeysFor(manifest, instance);
-    // Derived per-instance key → base var fallback (instances inherit the
-    // base credential when their own derived key is unset).
-    const fallbackFor = new Map(keys.map((k, i) => [k, baseVars[i]!]));
     return {
       id: instance.instanceId,
       name: instance.displayName,
@@ -525,15 +538,13 @@ export class ModuleRegistry {
       capabilities: manifest.capabilities,
       costTier: manifest.costTier,
       configSchema: manifest.configSchema,
-      requiredEnvVars: keys,
       supportsJudge: typeof loaded.instance.judgeTranslations === 'function',
       supportsAiRetranslate: typeof loaded.instance.retryWithFeedback === 'function',
       // Instances of instances are not allowed.
       instanceable: false,
       enabled,
       active,
-      ...this.credentialState(keys, sessionId, vaultFileExists, fallbackFor),
-      ...this.keyFacts(manifest.id, baseVars[0], keys[0], sessionId),
+      ...aboutKeys,
       baseModuleId: instance.baseModuleId,
     };
   }
@@ -568,9 +579,8 @@ export class ModuleRegistry {
 
   /**
    * Resolve a module/instance id + session to the (provider, apiKey, baseURL) a
-   * raw chat call needs. Reuses the existing `resolve`/`credentialKeysFor`
-   * internals so per-instance vault-key derivation (and the instance→base
-   * credential inheritance) stays a single source of truth. Throws
+   * raw chat call needs. The key comes from the same provider a module is handed,
+   * so it is the one the module would run on. Throws
    * {@link UnsupportedChatModuleError} when the id is unknown or maps to a
    * non-chat provider (deepl/pseudo/copilot); propagates `VaultLockedError` /
    * `MissingCredentialError` from the credential lookup, and a `validateBaseURL`
@@ -611,22 +621,16 @@ export class ModuleRegistry {
     }
     if (!provider) throw new UnsupportedChatModuleError(id);
 
-    const baseVars = loaded.manifest.requiredEnvVars ?? [];
-    const primaryVar = baseVars[0];
+    const primaryVar = loaded.manifest.requiredEnvVars?.[0];
     if (!primaryVar) throw new UnsupportedChatModuleError(id);
 
-    let keyMap: Map<string, string> | undefined;
-    if (instance) {
-      const derived = this.credentialKeysFor(loaded.manifest, instance);
-      keyMap = new Map(baseVars.map((v, i) => [v, derived[i]!]));
-    }
     // A local generic-ai endpoint (Ollama/LM Studio) commonly needs no key —
     // mirrors M5-content-classifier's identical openai-compatible leniency —
     // so a missing GENERIC_API_KEY is not fatal; every other provider still
     // propagates the credential error.
     let apiKey = '';
     try {
-      apiKey = this.buildCredentialProvider(sessionId, keyMap).get(primaryVar);
+      apiKey = this.buildCredentialProvider(sessionId, instance).get(primaryVar);
     } catch (err) {
       if (provider !== 'openai-compatible') throw err;
     }

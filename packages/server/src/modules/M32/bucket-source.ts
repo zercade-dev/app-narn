@@ -9,7 +9,6 @@ import type { FreeTierModel, FreeTierProvider, FreewayWindowKind } from '@zercad
 import {
   buildModuleInstanceId,
   DEFAULT_INSTANCE_SLUG,
-  deriveInstanceCredentialKey,
   freeTierModel,
   freeTierProvider,
   freewayMayUse,
@@ -29,7 +28,12 @@ import type {
 } from '../../storage/types.js';
 import { getFreewayLedgerStore, getGlobalConfigStore } from '../../storage/registry.js';
 import { isCloudMode } from '../../identity/registry.js';
-import { findModuleKey, moduleRegistry, type ModuleMetadata } from '../M6-module-registry.js';
+import {
+  findModuleKey,
+  moduleRegistry,
+  neededModuleKey,
+  type ModuleMetadata,
+} from '../M6-module-registry.js';
 import { credentialStore } from '../M16-credential-store.js';
 import { logger } from '../M15-console-logger.js';
 import { COPILOT_MODULE_ID } from '../../utils/copilot-config.js';
@@ -194,6 +198,7 @@ export function freewayModuleStatusOf(meta: ModuleMetadata, enabled: boolean): F
     credentialed: meta.credentialStatus === 'ok',
     enabled,
     ...(meta.keySource ? { keySource: meta.keySource } : {}),
+    ...(meta.vaultKey ? { vaultKey: meta.vaultKey } : {}),
     ...(meta.keyTier ? { keyTier: meta.keyTier } : {}),
     ...(meta.credentialStatus === 'vault-locked' ? { locked: true } : {}),
   };
@@ -522,17 +527,12 @@ export async function loadEnvVarLookup(): Promise<(baseModuleId: string) => stri
   return (baseModuleId) => byBaseId.get(baseModuleId);
 }
 
-/** What an instance's own key is called in the vault. The provider itself only has the global one. */
-function ownKeyName(moduleId: string, envVar: string): string | undefined {
-  const slug = parseModuleInstanceId(moduleId)?.slug;
-  return slug === undefined ? undefined : deriveInstanceCredentialKey(envVar, slug);
-}
-
 /**
  * Forgets that a key was rejected once it was saved again or removed, or Freeway
- * would never try the new one. A module's note goes if that happened to its own
- * key or to the key it runs on now. So the note of an instance with a key of its
- * own stays when only the global one is saved.
+ * would never try the new one. A module's note goes if that happened to the key
+ * it runs on now, and that of an instance which names no key also if it happened
+ * to the one with its own ID. So the note of an instance with another key stays
+ * when only the global one is saved.
  */
 export async function clearFreewayCredentialMarks(
   updatedVaultKeys: readonly string[],
@@ -555,10 +555,10 @@ export async function clearFreewayCredentialMarks(
       provider.moduleId,
       instanceIdsFor(provider.moduleId),
     )) {
-      const ownKey = ownKeyName(candidateId, envVar);
-      // With no key left it ran on the global one until that was removed.
-      const runsOn = findModuleKey(envVar, ownKey, lookup)?.vaultKey ?? envVar;
-      const changed = updated.has(runsOn) || (ownKey !== undefined && updated.has(ownKey));
+      const own = moduleRegistry.instanceKeyOf(candidateId, envVar);
+      // With no key left it ran on the one that is missing until that was removed.
+      const runsOn = findModuleKey(envVar, own, lookup)?.vaultKey ?? neededModuleKey(envVar, own);
+      const changed = updated.has(runsOn) || (own !== undefined && updated.has(own.vaultKey));
       if (!changed || cleared.has(candidateId)) continue;
       cleared.add(candidateId);
       await ledger.setDisabled(freewayCredentialKey(candidateId), null);
@@ -573,13 +573,13 @@ export function freewayProbeCredential(
   lookup: (vaultKey: string) => string | undefined,
 ): string | undefined {
   if (pick.leftOut !== undefined || pick.moduleId === undefined) return undefined;
-  return findModuleKey(envVar, ownKeyName(pick.moduleId, envVar), lookup)?.value;
+  return findModuleKey(envVar, moduleRegistry.instanceKeyOf(pick.moduleId, envVar), lookup)?.value;
 }
 
 /**
- * Every module of the provider that runs on the same key as `moduleId`: all
- * those on the global key, or only itself if it has a key of its own. Without an
- * open vault nobody knows which key it is, so then it's also only itself.
+ * Every module of the provider that runs on the same key as `moduleId`. Without
+ * an open vault, or if the key is missing, nobody knows which key it is, so then
+ * it's only itself.
  *
  * This is for writing and clearing notes, not for reading them. A note belongs
  * to the account, but every device has a vault of its own: a note about the own
@@ -588,12 +588,15 @@ export function freewayProbeCredential(
  */
 export function modulesOnSameKey(moduleId: string, deps: BucketSourceDeps = {}): string[] {
   const moduleStatus = deps.moduleStatus ?? defaultModuleStatus;
-  const onGlobalKey = (id: string): boolean => moduleStatus(id)?.keySource === 'global';
-  if (!onGlobalKey(moduleId)) return [moduleId];
+  const vaultKey = moduleStatus(moduleId)?.vaultKey;
+  if (vaultKey === undefined) return [moduleId];
   const instanceIdsFor = deps.instanceIdsFor ?? defaultInstanceIdsFor;
   const baseModuleId = parseModuleInstanceId(moduleId)?.baseModuleId ?? moduleId;
   const all = freewayCandidateIds(baseModuleId, instanceIdsFor(baseModuleId));
-  return [moduleId, ...all.filter((id) => id !== moduleId && onGlobalKey(id))];
+  return [
+    moduleId,
+    ...all.filter((id) => id !== moduleId && moduleStatus(id)?.vaultKey === vaultKey),
+  ];
 }
 
 /**

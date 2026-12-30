@@ -22,6 +22,41 @@ interface ModuleConfigRow {
   config: Record<string, unknown>;
 }
 
+interface ModuleInstanceRow {
+  instance_id: string;
+  base_module_id: string;
+  display_name: string;
+  vault_key: string | null;
+  made_for: string | null;
+}
+
+const INSTANCE_COLUMNS = 'instance_id, base_module_id, display_name, vault_key, made_for';
+
+function toInstance(row: ModuleInstanceRow): ModuleInstance {
+  return {
+    instanceId: row.instance_id,
+    baseModuleId: row.base_module_id,
+    displayName: row.display_name,
+    ...(row.vault_key !== null ? { vaultKey: row.vault_key } : {}),
+    // A newer version may know more of these.
+    ...(row.made_for === 'freeway' ? { madeFor: row.made_for } : {}),
+  };
+}
+
+async function insertInstance(db: Queryable, instance: ModuleInstance): Promise<void> {
+  await db.query(
+    `insert into module_instances (tenant_id, ${INSTANCE_COLUMNS})
+     values (current_setting('app.user_id'), $1, $2, $3, $4, $5)`,
+    [
+      instance.instanceId,
+      instance.baseModuleId,
+      instance.displayName,
+      instance.vaultKey ?? null,
+      instance.madeFor ?? null,
+    ],
+  );
+}
+
 export class PgGlobalConfigStore implements GlobalConfigStore {
   private readonly db: Queryable;
   // Per-tenant in-process cache. A singleton store instance is shared across
@@ -29,21 +64,38 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
   // cached config be returned to tenant B with no SQL — invisible to RLS. Key
   // by the request's tenant (the app.user_id GUC). One 'local' key locally.
   private readonly cache = new Map<string, GlobalConfig>();
+  /**
+   * Counts the changes of every tenant. Whoever reads or saves for a while and
+   * finds that something has changed since must not cache what it has: an
+   * instance would keep a key that somebody has just taken away from it.
+   */
+  private changes = 0;
   constructor(db: Queryable) {
     this.db = db;
+  }
+
+  private forgetChanged(): void {
+    this.changes++;
+    this.cache.delete(requireTenant().userId);
+  }
+
+  /** After a save that began at `changesBefore`. */
+  private cacheSaved(cfg: GlobalConfig, changesBefore: number): void {
+    const isLatest = this.changes === changesBefore;
+    this.forgetChanged();
+    if (isLatest) this.cache.set(requireTenant().userId, cfg);
   }
 
   async load(): Promise<GlobalConfig> {
     const key = requireTenant().userId;
     const cached = this.cache.get(key);
     if (cached) return cached;
+    const changesBefore = this.changes;
     const [cfgRows, instRows, setRows, metaRows] = await Promise.all([
       this.db.query<ModuleConfigRow>(
         'select module_id, enabled, active, config from module_configs',
       ),
-      this.db.query<{ instance_id: string; base_module_id: string; display_name: string }>(
-        'select instance_id, base_module_id, display_name from module_instances',
-      ),
+      this.db.query<ModuleInstanceRow>(`select ${INSTANCE_COLUMNS} from module_instances`),
       this.db.query<{ data: WorkspaceSettings }>('select data from workspace_settings'),
       this.db.query<{ schema_version: number | null }>(
         'select schema_version from global_config_meta',
@@ -59,16 +111,12 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
       moduleConfigs[r.module_id] = entry;
     }
     const cfg: GlobalConfig = { moduleConfigs };
-    const instances = instRows.rows.map((r) => ({
-      instanceId: r.instance_id,
-      baseModuleId: r.base_module_id,
-      displayName: r.display_name,
-    }));
+    const instances = instRows.rows.map(toInstance);
     if (instances.length > 0) cfg.moduleInstances = instances;
     if (setRows.rows[0]?.data) cfg.settings = setRows.rows[0].data;
     const sv = metaRows.rows[0]?.schema_version;
     if (sv !== null && sv !== undefined) cfg.schemaVersion = sv;
-    this.cache.set(key, cfg);
+    if (this.changes === changesBefore) this.cache.set(key, cfg);
     return cfg;
   }
 
@@ -91,6 +139,7 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
    *  store did) then reconcile every table in one transaction. */
   async save(cfg: GlobalConfig): Promise<void> {
     const parsed = globalConfigSchema.parse(cfg) as GlobalConfig;
+    const changesBefore = this.changes;
     await withTransaction(this.db, async (tx) => {
       await tx.query('delete from module_configs');
       for (const [moduleId, e] of Object.entries(parsed.moduleConfigs)) {
@@ -102,11 +151,7 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
       }
       await tx.query('delete from module_instances');
       for (const i of parsed.moduleInstances ?? []) {
-        await tx.query(
-          `insert into module_instances (tenant_id, instance_id, base_module_id, display_name)
-           values (current_setting('app.user_id'), $1, $2, $3)`,
-          [i.instanceId, i.baseModuleId, i.displayName],
-        );
+        await insertInstance(tx, i);
       }
       await tx.query(
         `insert into workspace_settings (tenant_id, data)
@@ -121,7 +166,7 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
         [parsed.schemaVersion ?? null],
       );
     });
-    this.cache.set(requireTenant().userId, parsed);
+    this.cacheSaved(parsed, changesBefore);
   }
 
   async updateModule(moduleId: string, entry: GlobalModuleConfigEntry): Promise<GlobalConfig> {
@@ -148,7 +193,7 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
          set enabled = excluded.enabled, active = excluded.active, config = excluded.config`,
       [moduleId, enabled, active, JSON.stringify(entry.config ?? {})],
     );
-    this.cache.delete(requireTenant().userId);
+    this.forgetChanged();
     return this.load();
   }
 
@@ -158,12 +203,8 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
     ]);
     if (dup.rows.length > 0)
       throw new Error(`Module instance already exists: ${instance.instanceId}`);
-    await this.db.query(
-      `insert into module_instances (tenant_id, instance_id, base_module_id, display_name)
-       values (current_setting('app.user_id'), $1, $2, $3)`,
-      [instance.instanceId, instance.baseModuleId, instance.displayName],
-    );
-    this.cache.delete(requireTenant().userId);
+    await insertInstance(this.db, instance);
+    this.forgetChanged();
     return this.load();
   }
 
@@ -171,17 +212,24 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
     instanceId: string,
     displayName: string,
   ): Promise<ModuleInstance | undefined> {
-    const existing = await this.db.query<{ base_module_id: string }>(
-      'select base_module_id from module_instances where instance_id = $1',
-      [instanceId],
+    const { rows } = await this.db.query<ModuleInstanceRow>(
+      `update module_instances set display_name = $2 where instance_id = $1
+       returning ${INSTANCE_COLUMNS}`,
+      [instanceId, displayName],
     );
-    if (existing.rows.length === 0) return undefined;
-    await this.db.query('update module_instances set display_name = $2 where instance_id = $1', [
-      instanceId,
-      displayName,
-    ]);
-    this.cache.delete(requireTenant().userId);
-    return { instanceId, baseModuleId: existing.rows[0]!.base_module_id, displayName };
+    if (!rows[0]) return undefined;
+    this.forgetChanged();
+    return toInstance(rows[0]);
+  }
+
+  async setInstanceKey(instanceId: string, vaultKey: string): Promise<boolean> {
+    const { rows } = await this.db.query(
+      'update module_instances set vault_key = $2 where instance_id = $1 returning 1',
+      [instanceId, vaultKey],
+    );
+    if (rows.length === 0) return false;
+    this.forgetChanged();
+    return true;
   }
 
   async removeModuleInstance(instanceId: string): Promise<boolean> {
@@ -192,12 +240,13 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
       if (found.rows.length === 0) return false;
       await tx.query('delete from module_instances where instance_id = $1', [instanceId]);
       await tx.query('delete from module_configs where module_id = $1', [instanceId]);
-      this.cache.delete(requireTenant().userId);
+      this.forgetChanged();
       return true;
     });
   }
 
   async updateSettings(settings: Partial<WorkspaceSettings>): Promise<GlobalConfig> {
+    const changesBefore = this.changes;
     const current = await this.load();
     // null/undefined means "clear this setting" → delete the key so the runtime
     // default applies (a literal null would fail workspaceSettingsSchema).
@@ -216,7 +265,7 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
        on conflict (tenant_id) do update set data = excluded.data`,
       [JSON.stringify(merged.settings ?? {})],
     );
-    this.cache.set(requireTenant().userId, merged);
+    this.cacheSaved(merged, changesBefore);
     return merged;
   }
 }
