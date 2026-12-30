@@ -294,6 +294,24 @@ export class ModuleRegistry {
   }
 
   /**
+   * The key a module runs on: an instance's own one, else the base one. What a
+   * run is handed, what is reported as available and what is said about the key
+   * all come from here. Nothing is found without a session.
+   */
+  private findKey(
+    baseKey: string,
+    ownKey: string | undefined,
+    sessionId: string | undefined,
+  ): { vaultKey: string; keySource: 'own' | 'global'; value: string } | undefined {
+    if (ownKey !== undefined) {
+      const value = credentialStore.getOptional(ownKey, sessionId);
+      if (value !== undefined) return { vaultKey: ownKey, keySource: 'own', value };
+    }
+    const value = credentialStore.getOptional(baseKey, sessionId);
+    return value === undefined ? undefined : { vaultKey: baseKey, keySource: 'global', value };
+  }
+
+  /**
    * Build the `CredentialProvider` adapter handed to module factories. The
    * provider is bound to a specific browser session id so credentials resolve
    * through the unlocked vault, never `process.env`.
@@ -312,16 +330,10 @@ export class ModuleRegistry {
     keyMap?: Map<string, string>,
   ): CredentialProvider {
     return {
-      get: (key: string) => {
-        const derived = keyMap?.get(key);
-        if (derived !== undefined) {
-          const perInstance = credentialStore.getOptional(derived, sessionId);
-          if (perInstance !== undefined) return perInstance;
-          // No per-instance override — inherit the base module's credential.
-          return credentialStore.get(key, sessionId);
-        }
-        return credentialStore.get(key, sessionId);
-      },
+      // With neither key there, `get` says why.
+      get: (key: string) =>
+        this.findKey(key, keyMap?.get(key), sessionId)?.value ??
+        credentialStore.get(key, sessionId),
     };
   }
 
@@ -407,11 +419,11 @@ export class ModuleRegistry {
     fallbackFor?: Map<string, string>,
   ): Pick<ModuleMetadata, 'credentialsAvailable' | 'credentialStatus' | 'missingKeys'> {
     const isPresent = (key: string): boolean => {
-      if (credentialStore.getOptional(key, sessionId) !== undefined) return true;
-      const fallback = fallbackFor?.get(key);
-      return (
-        fallback !== undefined && credentialStore.getOptional(fallback, sessionId) !== undefined
-      );
+      const base = fallbackFor?.get(key);
+      const found = base
+        ? this.findKey(base, key, sessionId)
+        : this.findKey(key, undefined, sessionId);
+      return found !== undefined;
     };
     if (keys.length === 0 || keys.every(isPresent)) {
       return { credentialsAvailable: true, credentialStatus: 'ok', missingKeys: [] };
@@ -426,32 +438,19 @@ export class ModuleRegistry {
     };
   }
 
-  /**
-   * Which key a module runs on: an instance's own one, else the base one, the
-   * same order as in {@link buildCredentialProvider}.
-   */
+  /** What {@link ModuleMetadata} says about the key a module runs on. */
   private keyFacts(
     baseModuleId: string,
     baseKey: string | undefined,
     ownKey: string | undefined,
     sessionId: string | undefined,
   ): Pick<ModuleMetadata, 'vaultKey' | 'keySource' | 'keyTier'> {
-    if (!sessionId) return {};
-    for (const [vaultKey, keySource] of [
-      [ownKey, 'own'],
-      [baseKey, 'global'],
-    ] as const) {
-      if (!vaultKey) continue;
-      const value = credentialStore.getOptional(vaultKey, sessionId);
-      if (value === undefined) continue;
-      const keyTier = tierOfKey(
-        freeTierProvider(baseModuleId),
-        value,
-        credentialStore.keyInfo(sessionId)[vaultKey],
-      );
-      return { vaultKey, keySource, ...(keyTier ? { keyTier } : {}) };
-    }
-    return {};
+    const found = baseKey ? this.findKey(baseKey, ownKey, sessionId) : undefined;
+    if (!sessionId || !found) return {};
+    const { vaultKey, keySource, value } = found;
+    const info = credentialStore.keyInfo(sessionId)[vaultKey];
+    const keyTier = tierOfKey(freeTierProvider(baseModuleId), value, info);
+    return { vaultKey, keySource, ...(keyTier ? { keyTier } : {}) };
   }
 
   /**

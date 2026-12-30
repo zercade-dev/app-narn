@@ -24,21 +24,32 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** One entry of a patch, `undefined` if it isn't allowed. An empty name is no name. */
+/** A name as it is kept, `''` for no name. `undefined` if it isn't allowed. */
+function allowedName(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const name = value.trim();
+  return name.length > MAX_KEY_NAME_LENGTH || LINE_BREAK.test(name) ? undefined : name;
+}
+
+function allowedTier(value: unknown): KeyTier | undefined {
+  return value === 'free' || value === 'billed' ? value : undefined;
+}
+
+/** One entry of a patch, `undefined` if it isn't allowed. */
 function parseEntry(value: unknown): KeyInfo | undefined {
   if (!isObject(value)) return undefined;
   const { name, tier, ...rest } = value;
   if (Object.keys(rest).length > 0) return undefined;
   const entry: KeyInfo = {};
   if (name !== undefined) {
-    if (typeof name !== 'string') return undefined;
-    const trimmed = name.trim();
-    if (trimmed.length > MAX_KEY_NAME_LENGTH || LINE_BREAK.test(trimmed)) return undefined;
-    if (trimmed) entry.name = trimmed;
+    const allowed = allowedName(name);
+    if (allowed === undefined) return undefined;
+    if (allowed) entry.name = allowed;
   }
   if (tier !== undefined) {
-    if (tier !== 'free' && tier !== 'billed') return undefined;
-    entry.tier = tier;
+    const allowed = allowedTier(tier);
+    if (allowed === undefined) return undefined;
+    entry.tier = allowed;
   }
   return entry;
 }
@@ -74,6 +85,24 @@ export function applyKeyInfo(
     const source = Object.hasOwn(patch, key) ? patch : current;
     const entry = Object.hasOwn(source, key) ? source[key] : undefined;
     if (entry && Object.keys(entry).length > 0) entries.push([key, { ...entry }]);
+  }
+  return Object.fromEntries(entries);
+}
+
+/**
+ * What a vault holds about `keys`. Of each entry the name and the mark count
+ * where they are allowed, and everything else is ignored: a vault written by a
+ * later version must not lose its marks, and nothing in it may keep it shut.
+ */
+export function readKeyInfo(stored: unknown, keys: readonly string[]): KeyInfoMap {
+  if (!isObject(stored)) return {};
+  const entries: [string, KeyInfo][] = [];
+  for (const key of new Set(keys)) {
+    const raw = Object.hasOwn(stored, key) ? stored[key] : undefined;
+    if (!isObject(raw)) continue;
+    const name = allowedName(raw.name);
+    const tier = allowedTier(raw.tier);
+    if (name || tier) entries.push([key, { ...(name ? { name } : {}), ...(tier ? { tier } : {}) }]);
   }
   return Object.fromEntries(entries);
 }

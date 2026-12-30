@@ -72,6 +72,8 @@ const credentialUpdateSchema = z.object({
  * what kind it is, that overrules whatever was marked.
  */
 async function shownKeyInfo(sid: string): Promise<KeyInfoMap> {
+  // The status is asked for often, also while locked.
+  if (credentialStore.listKeys(sid).length === 0) return {};
   const info = credentialStore.keyInfo(sid);
   const envVarFor = await loadEnvVarLookup();
   for (const provider of Object.values(getFreeTierSnapshot().providers)) {
@@ -234,7 +236,12 @@ vaultRouter.post(
     const sid = randomUUID();
     credentialStore.unlock(sid, payload.credentials, payload.keyInfo);
     res.setHeader('Set-Cookie', sessionCookie(req, sid));
-    res.json({ unlocked: true, keys: credentialStore.listKeys(sid), name: vault.name });
+    res.json({
+      unlocked: true,
+      keys: credentialStore.listKeys(sid),
+      keyInfo: await shownKeyInfo(sid),
+      name: vault.name,
+    });
     // In local mode `sid` IS the `translator_session` bearer token — mask it in
     // both log sinks (neither redaction layer catches the key `sessionId`), the
     // same `maskSecret` M16 applies to this value on eviction.

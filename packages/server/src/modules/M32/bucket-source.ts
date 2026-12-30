@@ -330,8 +330,7 @@ export function resolveDispatchModuleId(
  * `manifest.json`), so a static edge from this file would graft the entire
  * module registry onto every importer of bucket-source — M9, M25, M26,
  * M9/module-selection, routes/freeway, routes/vault — and through them onto
- * most of the server. That mapping is needed only when a credential is
- * written, so the import is paid there and nowhere else. The registry
+ * most of the server. So the import is paid only when called. The registry
  * (`moduleRegistry.getMetadata`) is NOT an alternative source here: it is
  * populated by `loadStatic` at boot, and this must also resolve manifest env
  * vars in contexts that never boot the registry.

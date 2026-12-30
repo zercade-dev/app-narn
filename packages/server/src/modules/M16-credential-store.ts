@@ -15,12 +15,7 @@
  * masking is the caller's responsibility.
  */
 
-import {
-  applyKeyInfo,
-  maskSecret,
-  parseKeyInfoPatch,
-  type KeyInfoMap,
-} from '@zercade-dev/narn-shared';
+import { maskSecret, readKeyInfo, type KeyInfoMap } from '@zercade-dev/narn-shared';
 import { MissingCredentialError, VaultLockedError } from '../types/errors.js';
 import { logger } from './M15-console-logger.js';
 import { copilotClientPool } from './copilot-client-pool.js';
@@ -86,16 +81,6 @@ function isPresent(v: string | undefined): v is string {
   return v !== undefined && v !== '';
 }
 
-/**
- * The entries of `info` that belong to one of `keys`. A map that isn't allowed
- * counts as empty: what a vault holds about its keys must never keep it shut.
- */
-function keyInfoFor(info: unknown, keys: readonly string[]): KeyInfoMap {
-  const known = new Set(keys);
-  const entries = Object.entries(parseKeyInfoPatch(info) ?? {}).filter(([key]) => known.has(key));
-  return applyKeyInfo({}, Object.fromEntries(entries), keys) ?? {};
-}
-
 export class CredentialStore {
   private readonly sessions = new Map<string, Map<string, string>>();
   private readonly sessionCreated = new Map<string, number>();
@@ -137,7 +122,7 @@ export class CredentialStore {
       if (typeof v === 'string' && v !== '') map.set(k, v);
     }
     this.sessions.set(sessionId, map);
-    this.sessionKeyInfo.set(sessionId, keyInfoFor(keyInfo, [...map.keys()]));
+    this.sessionKeyInfo.set(sessionId, readKeyInfo(keyInfo, [...map.keys()]));
     this.sessionCreated.set(sessionId, Date.now());
     this.credentialHashes = null;
   }
@@ -259,7 +244,7 @@ export class CredentialStore {
       else map.set(k, v);
     }
     const next = keyInfo ?? this.sessionKeyInfo.get(sessionId);
-    this.sessionKeyInfo.set(sessionId, keyInfoFor(next, [...map.keys()]));
+    this.sessionKeyInfo.set(sessionId, readKeyInfo(next, [...map.keys()]));
     this.credentialHashes = null;
   }
 
