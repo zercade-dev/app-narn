@@ -33,11 +33,13 @@ Ein Anbieter ohne hinterlegten Schlüssel wird schlicht übersprungen. Jeder zus
 
 ## Kosten vermeiden
 
-Freeway nutzt die kostenlosen Tarife der Anbieter. Ob Anfragen berechnet werden, hängt aber vom verwendeten Schlüssel ab. Mit einem Gemini-Schlüssel aus einem Google-Cloud-Projekt mit aktivierter Abrechnung oder einem Groq-Schlüssel aus einem Konto mit kostenpflichtigem Tarif werden die Anfragen von Freeway berechnet.
+Freeway nutzt die kostenlosen Tarife der Anbieter, aber der Schlüssel entscheidet, ob Kosten anfallen. Mit einem Gemini-Schlüssel aus einem Google-Cloud-Projekt mit aktivierter Abrechnung fallen Kosten an, ebenso mit einem Groq-Schlüssel aus einem Konto mit kostenpflichtigem Tarif.
 
-Um für Freeway einen Schlüssel für den kostenlosen Tarif zu verwenden, öffnen Sie den Anbieter in **Globale Konfiguration** und wählen Sie **Instanz hinzufügen**. Hinterlegen Sie diesen Schlüssel in der zweiten Instanz und wählen Sie diese anschließend in der Auswahlliste des Anbieters im Panel **NARN Freeway** aus. Eine Instanz ohne eigenen Schlüssel kann auch den Basisschlüssel des Anbieters übernehmen, für den Kosten anfallen können.
+1. Den Anbieter in **Globale Konfiguration** öffnen und auf **Instanz hinzufügen** klicken.
+2. Den Schlüssel für den kostenlosen Tarif in der neuen Instanz hinterlegen.
+3. Im Panel **NARN Freeway** diese Instanz in der Auswahlliste des Anbieters auswählen.
 
-Wenn die gewählte Instanz nicht verwendet werden kann, etwa weil sie im Projekt ausgeschaltet ist oder ihr Schlüssel fehlt oder abgelehnt wird, kann Freeway eine andere Instanz desselben Anbieters verwenden, für die Kosten anfallen können. Das Panel zeigt den Status des Arbeitsbereichs; bei einem solchen Wechsel kann die Auswahlliste aber weiterhin die übliche Auswahl zeigen, ohne die tatsächlich verwendete Instanz zu nennen. Auch die Projekteinstellungen können die verwendete Instanz ändern. Prüfen Sie daher, ob die gewählte Instanz in Ihrem Projekt aktiv ist. Wenn Sie sicherstellen möchten, dass Freeway für diesen Anbieter keinen kostenpflichtigen Schlüssel verwendet, hinterlegen Sie weder beim Basisanbieter noch bei einer seiner Instanzen einen solchen Schlüssel.
+Vorsicht, Freeway kann auf eine andere Instanz desselben Anbieters wechseln, zum Beispiel wenn der Schlüssel fehlt oder abgelehnt wird, und für diese können Kosten anfallen. Wer nie etwas bezahlen möchte, darf bei diesem Anbieter gar keinen kostenpflichtigen Schlüssel hinterlegen.
 
 ## Den Pool im Blick behalten
 

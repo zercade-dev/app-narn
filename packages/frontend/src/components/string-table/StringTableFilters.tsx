@@ -376,7 +376,7 @@ export function StringTableFilters() {
             <span className="text-muted-foreground">
               {activeStatusFilterCount === 0
                 ? t('filters.allStatuses')
-                : `${activeStatusFilterCount} selected`}
+                : t('filters.selectedCount', { count: activeStatusFilterCount })}
             </span>
             <span className="ml-0.5 text-muted-foreground">▾</span>
           </button>
@@ -642,7 +642,7 @@ export function StringTableFilters() {
               <span className="text-muted-foreground">
                 {filters.categories.length === 0
                   ? t('filters.allCategories')
-                  : `${filters.categories.length} selected`}
+                  : t('filters.selectedCount', { count: filters.categories.length })}
               </span>
               <span className="ml-0.5 text-muted-foreground">▾</span>
             </button>
@@ -695,7 +695,7 @@ export function StringTableFilters() {
               <span className="text-muted-foreground">
                 {filters.tones.length === 0
                   ? t('filters.allTones')
-                  : `${filters.tones.length} selected`}
+                  : t('filters.selectedCount', { count: filters.tones.length })}
               </span>
               <span className="ml-0.5 text-muted-foreground">▾</span>
             </button>
@@ -748,7 +748,7 @@ export function StringTableFilters() {
               <span className="text-muted-foreground">
                 {filters.glossaryIds.length === 0
                   ? t('filters.allGlossaries')
-                  : `${filters.glossaryIds.length} selected`}
+                  : t('filters.selectedCount', { count: filters.glossaryIds.length })}
               </span>
               <span className="ml-0.5 text-muted-foreground">▾</span>
             </button>
@@ -811,7 +811,7 @@ export function StringTableFilters() {
               <span className="truncate">
                 {filters.sources.length === 0
                   ? t('filters.allSources')
-                  : `${filters.sources.length} selected`}
+                  : t('filters.selectedCount', { count: filters.sources.length })}
               </span>
               <span className="text-muted-foreground shrink-0">▾</span>
             </button>

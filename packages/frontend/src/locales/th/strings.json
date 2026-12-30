@@ -187,7 +187,8 @@
     "matchAll": "และ",
     "matchAny": "หรือ",
     "allColumns": "ทุกคอลัมน์",
-    "allRuns": "ทุกรอบ"
+    "allRuns": "ทุกรอบ",
+    "selectedCount": "เลือกแล้ว {{count}}"
   },
   "table": {
     "selectAllAria": "เลือกทุกแถวในหน้านี้",

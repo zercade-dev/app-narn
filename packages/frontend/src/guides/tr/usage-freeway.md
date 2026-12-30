@@ -33,11 +33,13 @@ Anahtar vermediğiniz bir sağlayıcı yalnızca atlanır. Bir anahtar daha ekle
 
 ## Ücretlerden kaçınmak
 
-Freeway sağlayıcıların ücretsiz kademelerini kullanır, ancak isteklerin ücretlendirilip ücretlendirilmeyeceğini kullandığınız anahtar belirler. Faturalandırması açık bir Google Cloud projesinin Gemini anahtarı veya ücretli plandaki bir Groq hesabının anahtarı Freeway istekleri için ücretlendirilir.
+Freeway sağlayıcıların ücretsiz kademelerini kullanır, ancak ödeme yapıp yapmayacağınızı anahtarınız belirler. Faturalandırması açık bir Google Cloud projesinin Gemini anahtarı ücretlendirilir, ücretli plandaki bir hesabın Groq anahtarı da öyle.
 
-Freeway'de ücretsiz kademe anahtarı kullanmak için **Genel yapılandırma** bölümünde sağlayıcıyı açın ve **Örnek ekle** seçeneğini seçin. Ücretsiz kademe anahtarını bu ikinci örneğe ekleyin, ardından **NARN Freeway** panelinde sağlayıcının açılır menüsünden bu örneği seçin. Kendi anahtarı olmayan bir örnek, sağlayıcının ücretli olabilecek temel anahtarını da devralabilir.
+1. Sağlayıcıyı **Genel yapılandırma** bölümünde açın ve **Örnek ekle** düğmesine tıklayın.
+2. Ücretsiz kademe anahtarını yeni örneğe ekleyin.
+3. **NARN Freeway** panelinde, sağlayıcının açılır menüsünden bu örneği seçin.
 
-Seçilen örnek kullanılamıyorsa, örneğin projede kapalıysa veya anahtarı eksik ya da reddedilmişse, Freeway aynı sağlayıcının başka bir örneğini kullanabilir ve bu örnek ücretli olabilir. Panel çalışma alanı genelindeki durumu gösterir; ancak başka bir örneğe geçildiğinde açılır menü normal seçimi göstermeye devam edebilir ve kullanılan örneğin adını belirtmez. Proje ayarları da kullanılan örneği değiştirebilir, bu yüzden seçtiğiniz örneğin projenizde etkin olduğunu kontrol edin. Freeway'in bu sağlayıcı için ücretli bir anahtar kullanmadığından emin olmak istiyorsanız sağlayıcının temel ayarlarına veya örneklerinden herhangi birine ücretli anahtar eklemeyin.
+Dikkatli olun, anahtarın eksik olması veya reddedilmesi gibi durumlarda Freeway aynı sağlayıcının başka bir örneğine geçebilir ve o örnek ücretli olabilir. Hiç ödeme yapmak istemiyorsanız o sağlayıcıya hiçbir ücretli anahtar eklemeyin.
 
 ## Havuzu izlemek
 

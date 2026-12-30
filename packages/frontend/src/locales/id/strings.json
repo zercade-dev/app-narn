@@ -187,7 +187,8 @@
     "matchAll": "DAN",
     "matchAny": "ATAU",
     "allColumns": "Semua kolom",
-    "allRuns": "Semua putaran"
+    "allRuns": "Semua putaran",
+    "selectedCount": "{{count}} dipilih"
   },
   "table": {
     "selectAllAria": "Pilih semua baris di halaman ini",

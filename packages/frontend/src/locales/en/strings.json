@@ -187,7 +187,8 @@
     "matchAll": "AND",
     "matchAny": "OR",
     "allColumns": "All columns",
-    "allRuns": "All runs"
+    "allRuns": "All runs",
+    "selectedCount": "{{count}} selected"
   },
   "table": {
     "selectAllAria": "Select all rows on this page",

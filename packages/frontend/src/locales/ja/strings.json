@@ -187,7 +187,8 @@
     "matchAll": "かつ",
     "matchAny": "または",
     "allColumns": "すべての列",
-    "allRuns": "すべての実行"
+    "allRuns": "すべての実行",
+    "selectedCount": "{{count}}件を選択中"
   },
   "table": {
     "selectAllAria": "このページのすべての行を選択",

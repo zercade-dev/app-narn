@@ -187,7 +187,8 @@
     "matchAll": "并且",
     "matchAny": "或者",
     "allColumns": "全部列",
-    "allRuns": "全部运行"
+    "allRuns": "全部运行",
+    "selectedCount": "已选 {{count}} 项"
   },
   "table": {
     "selectAllAria": "选择本页全部行",

@@ -187,7 +187,8 @@
     "matchAll": "VE",
     "matchAny": "VEYA",
     "allColumns": "Tüm sütunlar",
-    "allRuns": "Tüm çalıştırmalar"
+    "allRuns": "Tüm çalıştırmalar",
+    "selectedCount": "{{count}} seçildi"
   },
   "table": {
     "selectAllAria": "Bu sayfadaki tüm satırları seç",
