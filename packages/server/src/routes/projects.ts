@@ -1,11 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import {
-  getGlossaryStore,
-  getMemberStore,
-  getProjectStore,
-  getRunStore,
-} from '../storage/registry.js';
+import { getMemberStore, getProjectStore, getRunStore } from '../storage/registry.js';
 import { languageConfig } from '../modules/M4-language-config.js';
 import { validateBody } from '../middleware/validate.js';
 import { assertSafeBaseURL, assertNoForbiddenConfigKeys } from '../utils/validate-module-config.js';
@@ -18,6 +13,7 @@ import { assertProjectAccess } from '../middleware/authz.js';
 import { logger } from '../modules/M15-console-logger.js';
 import { translationEngine } from '../modules/M9-translation-engine.js';
 import { drainProjectRuns, STOP_RUNS_MS } from '../modules/run-drain.js';
+import { createNewProject } from '../services/new-project.js';
 import { asyncHandler } from '../http/index.js';
 import { projectIdParam } from '../middleware/path-params.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
@@ -207,29 +203,7 @@ projectsRouter.post(
   requireUnlockedVault,
   validateBody(createProjectSchema),
   asyncHandler(async (req, res) => {
-    const { name, sourceLanguage, activeLanguages, icon } = req.body as z.infer<
-      typeof createProjectSchema
-    >;
-    try {
-      languageConfig.validateCode(sourceLanguage);
-      for (const code of activeLanguages) languageConfig.validateCode(code);
-    } catch (err) {
-      res.status(400).json({ error: (err as Error).message });
-      return;
-    }
-    const project = await getProjectStore().createProject(
-      name,
-      sourceLanguage,
-      activeLanguages,
-      icon,
-    );
-    // Auto-create a Default glossary folder for every new project
-    try {
-      await getGlossaryStore().createGlossary(project.id, 'Default');
-    } catch {
-      // Non-fatal: glossary creation failure should not block project creation
-    }
-    logger.info('Project created', { projectId: project.id, name });
+    const project = await createNewProject(req.body as z.infer<typeof createProjectSchema>);
     res.status(201).json(project);
   }),
 );
