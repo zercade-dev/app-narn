@@ -25,6 +25,7 @@ import {
   type ProviderChoiceResult,
   type ProviderTarget,
 } from '../../lib/provider-choice.js';
+import { keyFacts } from '../../lib/key-facts.js';
 import {
   FREE_KEY_PROVIDERS,
   foundOwnProviderKey,
@@ -162,6 +163,11 @@ const OWN_PROVIDER_COPY: Readonly<Record<string, string>> = {
 const CUSTOM_ROUTING_COPY: Readonly<Record<string, string>> = {
   // Custom routing may not use Freeway at all: no "free quota" wording.
   'firstRun.failed.quotaWhat': 'firstRun.failed.quotaWhatCustom',
+};
+
+/** For a key that says itself what kind it is: the key editor has no choice then. */
+const KEY_WITHOUT_CHOICE_COPY: Readonly<Record<string, string>> = {
+  'firstRun.key.pasteWhat': 'firstRun.key.pasteOnlyWhat',
 };
 
 /**
@@ -368,6 +374,13 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   const runQueuedBehind = stalled?.queuedBehind ?? false;
   const projectId = useProjectStore((state) => state.activeProjectId);
 
+  // The key the guide last opened the key editor at: its words fit that key.
+  const [askedKey, setAskedKey] = useState('');
+  const openKeyEditor = useCallback((focusKey: string) => {
+    setAskedKey(focusKey);
+    globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey }));
+  }, []);
+
   // What became of a provider choice, said where the person is looking.
   const onProviderChosen = useCallback(
     ({ base, result }: { base: string; result: ProviderChoiceResult }) => {
@@ -387,10 +400,10 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
         case 'needs-key':
           if (!result.vaultKey) return;
           if (cloud) goToVaultSetup({ guided: true, key: result.vaultKey });
-          else globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey: result.vaultKey }));
+          else openKeyEditor(result.vaultKey);
       }
     },
-    [cloud, tGuide],
+    [cloud, openKeyEditor, tGuide],
   );
   // A provider with a free tier: NARN Freeway translates with its key, so the
   // guide only asks for that key. An earlier own-provider choice no longer
@@ -404,7 +417,7 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
       const openKey = () => {
         if (!focusKey) return;
         if (cloud) goToVaultSetup({ guided: true, key: focusKey });
-        else globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey }));
+        else openKeyEditor(focusKey);
       };
       // Written before the key editor opens: the cloud one is a full-page
       // redirect, which would cut the write short.
@@ -424,7 +437,7 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
         )
         .finally(openKey);
     },
-    [cloud, tGuide],
+    [cloud, openKeyEditor, tGuide],
   );
   const reportChoice = useCallback(
     (base: string, pending: Promise<ProviderChoiceResult>) => {
@@ -498,7 +511,7 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
             (own ? providerKeyFor(own) : undefined) ??
             FREE_KEY_PROVIDERS.find((p) => keys.includes(p.key))?.key ??
             GOOGLE_KEY;
-          globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey }));
+          openKeyEditor(focusKey);
           break;
         }
         case 'retry':
@@ -666,7 +679,17 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
     };
     globalThis.addEventListener(FIRST_RUN_ACTION_EVENT, onAction);
     return () => globalThis.removeEventListener(FIRST_RUN_ACTION_EVENT, onAction);
-  }, [cloud, stalledRunId, runStall, runQueuedBehind, projectId, tour, reportChoice, tGuide]);
+  }, [
+    cloud,
+    stalledRunId,
+    runStall,
+    runQueuedBehind,
+    projectId,
+    tour,
+    openKeyEditor,
+    reportChoice,
+    tGuide,
+  ]);
 
   // The quick test is the position, whichever half shows: the callout's
   // choices, or Start in the dialog opened from the highlighted button (see
@@ -837,16 +860,17 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   // Who translates, for the copy and the "Translated by" line.
   const guideProvider = useGuideProvider(projectId);
   const text: TourText = useMemo(() => {
-    if (foundBase !== null) return { values: { provider: providerName(foundBase) } };
-    if (guideProvider.kind === 'custom') return { keys: CUSTOM_ROUTING_COPY };
+    const keys = keyFacts(askedKey).ask === 'from-key' ? KEY_WITHOUT_CHOICE_COPY : {};
+    if (foundBase !== null) return { keys, values: { provider: providerName(foundBase) } };
+    if (guideProvider.kind === 'custom') return { keys: { ...keys, ...CUSTOM_ROUTING_COPY } };
     if (guideProvider.kind === 'own' && guideProvider.moduleId) {
       return {
-        keys: OWN_PROVIDER_COPY,
+        keys: { ...keys, ...OWN_PROVIDER_COPY },
         values: { provider: providerName(guideProvider.moduleId) },
       };
     }
-    return {};
-  }, [foundBase, guideProvider.kind, guideProvider.moduleId]);
+    return { keys };
+  }, [askedKey, foundBase, guideProvider.kind, guideProvider.moduleId]);
 
   // A panel the guide opened is on screen: the guide's step for it.
   const sheetStep = choiceOpen ? PROVIDER_LIST_STEP : cardOpen ? PROVIDER_CARD_STEP : null;

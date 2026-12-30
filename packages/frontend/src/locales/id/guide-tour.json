@@ -58,7 +58,8 @@
       "title": "Tambahkan kunci untuk mulai menerjemahkan",
       "why": "Anda dapat mengganti penyedia nanti di tab Konfigurasi proyek.",
       "choiceWhat": "Pilih penyedia lalu tambahkan kuncinya. Untuk uji cepat, pilih yang punya paket gratis.",
-      "pasteWhat": "Tempel kunci di sini, ketik kata sandi brankas di bawahnya, lalu simpan."
+      "pasteWhat": "Tempel kunci di sini, pilih Paket gratis atau Berbayar, ketik kata sandi brankas di bawahnya, lalu simpan.",
+      "pasteOnlyWhat": "Tempel kunci di sini, ketik kata sandi brankas di bawahnya, lalu simpan."
     },
     "providerList": {
       "title": "Pilih penyedia",

@@ -58,7 +58,8 @@
       "title": "Çeviriye başlamak için bir anahtar ekleyin",
       "why": "Sağlayıcıyı daha sonra projenin Yapılandırma sekmesinden değiştirebilirsiniz.",
       "choiceWhat": "Bir sağlayıcı seçin ve anahtarını ekleyin. Hızlı bir deneme için ücretsiz katmanı olan birini seçin.",
-      "pasteWhat": "Anahtarı buraya yapıştırın, altına kasa parolanızı yazın, ardından kaydedin."
+      "pasteWhat": "Anahtarı buraya yapıştırın, Ücretsiz katman veya Ücretli'yi seçin, altına kasa parolanızı yazın, ardından kaydedin.",
+      "pasteOnlyWhat": "Anahtarı buraya yapıştırın, altına kasa parolanızı yazın, ardından kaydedin."
     },
     "providerList": {
       "title": "Bir sağlayıcı seç",

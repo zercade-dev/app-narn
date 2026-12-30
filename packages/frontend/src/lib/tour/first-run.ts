@@ -829,7 +829,7 @@ export function firstRunStepApplies(step: TourStep | undefined, f: GuideFacts): 
   return true;
 }
 
-/** The key editor's value field: on screen while the editor is open. */
+/** The asked key's value and choice in the key editor: on screen while it is open. */
 const KEY_EDITOR_ANCHOR = 'vault-editor-value';
 
 /**

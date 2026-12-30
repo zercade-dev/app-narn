@@ -5,6 +5,7 @@
  * server-side state plus transient UI flags.
  */
 import { create } from 'zustand';
+import type { KeyInfoMap, KeyInfoPatch } from '@zercade-dev/narn-shared';
 import { apiRequest, ApiError } from '../hooks/use-api.js';
 import { getPasswordPolicyMessages } from '../lib/password-policy.js';
 import { getErrorMessage } from '../lib/utils.js';
@@ -15,6 +16,8 @@ export interface VaultStatus {
   unlocked: boolean;
   hasVault: boolean;
   keys: string[];
+  /** Names and marks of the keys, by vault key. Empty while the vault is locked. */
+  keyInfo: KeyInfoMap;
   /**
    * Cloud mode: the current device has no enrolled vault row, so the user must
    * complete device enrollment on /vault instead of the open-core unlock UI.
@@ -39,7 +42,13 @@ export interface VaultStatus {
 interface UnlockResponse {
   unlocked: boolean;
   keys: string[];
+  keyInfo: KeyInfoMap;
   name?: string;
+}
+
+interface SavedKeys {
+  keys: string[];
+  keyInfo: KeyInfoMap;
 }
 
 interface VaultStore extends VaultStatus {
@@ -72,10 +81,12 @@ interface VaultStore extends VaultStatus {
    */
   checkEviction: () => Promise<void>;
   lock: () => Promise<void>;
+  /** An entry in `keyInfo` replaces the saved name and mark of its key as a whole. */
   updateCredentials: (
     updates: Record<string, string | null>,
     password: string,
-  ) => Promise<{ keys: string[] }>;
+    keyInfo?: KeyInfoPatch,
+  ) => Promise<SavedKeys>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   clearError: () => void;
 }
@@ -85,6 +96,7 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
   credentialVersion: 0,
   hasVault: false,
   keys: [],
+  keyInfo: {},
   setupRequired: false,
   cloudManaged: false,
   name: undefined,
@@ -130,6 +142,7 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
       set({
         unlocked: res.unlocked,
         keys: res.keys,
+        keyInfo: res.keyInfo,
         hasVault: true,
         ...(res.name !== undefined ? { name: res.name } : {}),
         loading: false,
@@ -185,22 +198,29 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
         // Only reflect a locked vault when the server confirmed the lock; a
         // failed request must not mask itself as success (credentials may still
         // be live).
-        set({ unlocked: false, keys: [] });
+        set({ unlocked: false, keys: [], keyInfo: {} });
       },
       { loading: true, rethrow: true },
     );
   },
 
-  updateCredentials: async (updates, password) =>
-    (await runAction<VaultStore, { keys: string[] }>(
+  updateCredentials: async (updates, password, keyInfo) =>
+    (await runAction<VaultStore, SavedKeys>(
       set,
       async () => {
-        const res = await apiRequest<{ keys: string[] }>('/vault/credentials', {
+        const res = await apiRequest<SavedKeys>('/vault/credentials', {
           method: 'PUT',
           headers: { 'x-vault-password': password },
-          body: JSON.stringify({ updates }),
+          body: JSON.stringify({ updates, keyInfo }),
+          // Waits out a locked vault: only the answer to the save that goes out
+          // again after unlocking says what the vault holds now.
+          onVaultLockedRetry: () => {},
         });
-        set((state) => ({ keys: res.keys, credentialVersion: state.credentialVersion + 1 }));
+        set((state) => ({
+          keys: res.keys,
+          keyInfo: res.keyInfo,
+          credentialVersion: state.credentialVersion + 1,
+        }));
         return res;
       },
       { loading: true, rethrow: true },

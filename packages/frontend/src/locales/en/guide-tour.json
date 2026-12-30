@@ -58,7 +58,8 @@
       "title": "Add a key to start translating",
       "why": "You can change the provider later in the project's Config tab.",
       "choiceWhat": "Choose a provider and add its key. For a quick test, pick one with a free tier.",
-      "pasteWhat": "Paste the key here, type your vault password below, then save."
+      "pasteWhat": "Paste the key here, choose Free tier or Billed, type your vault password below, then save.",
+      "pasteOnlyWhat": "Paste the key here, type your vault password below, then save."
     },
     "providerList": {
       "title": "Choose a provider",
