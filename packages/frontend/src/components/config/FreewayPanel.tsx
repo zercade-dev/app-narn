@@ -436,6 +436,8 @@ export function FreewayPanel({
   const [pendingReads, setPendingReads] = useState(0);
   const [pendingWrites, setPendingWrites] = useState(0);
   const canChange = overridesState === 'loaded' && pendingReads === 0;
+  /** By provider, the choice made last. An earlier one that is still being checked is void. */
+  const lastChoiceRef = useRef(new Map<string, symbol>());
 
   const showChoices = useCallback((choices: Record<string, string>) => {
     setOverrides(choices);
@@ -527,11 +529,19 @@ export function FreewayPanel({
     if (!canChange) return;
     const isOff = value === DISABLED_OVERRIDE_VALUE;
     const chosenId = !value || isOff || value === AUTOMATIC_OVERRIDE_VALUE ? undefined : value;
+    const choice = Symbol(baseModuleId);
+    lastChoiceRef.current.set(baseModuleId, choice);
+    const isLast = () => lastChoiceRef.current.get(baseModuleId) === choice;
     if (!isOff && mayMeetUnmarked(baseModuleId)) {
       try {
-        const change = (now: FreewaySetup) => ({ ...now, chosenId, isDisabled: false });
+        const change = (now: FreewaySetup) =>
+          isLast() ? { ...now, chosenId, isDisabled: false } : now;
         if (!(await markFirstForFreeway(baseModuleId, change))) return;
+        // A read that began meanwhile would take the choice back on the screen.
+        await settingsChainRef.current;
+        if (!isLast()) return;
       } catch (err) {
+        if (!isLast()) return;
         toast.error(
           t('freeway.instanceOverrideSaveFailed', {
             provider: providerName(providerKey),
@@ -654,8 +664,10 @@ export function FreewayPanel({
       <Select
         value={selectedValue}
         onValueChange={(value) => {
-          // base-ui also calls this for the option that is chosen already.
-          if (value !== selectedValue) void handleProviderRoutingChange(provider, value);
+          // base-ui also calls this for the option that is chosen already. Whoever goes back
+          // to it doesn't want the one that is still being checked.
+          if (value === selectedValue) lastChoiceRef.current.delete(provider.moduleId);
+          else void handleProviderRoutingChange(provider, value);
         }}
         disabled={!canChange}
       >
