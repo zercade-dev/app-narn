@@ -43,13 +43,13 @@ Am sichersten ist ein kostenloser Schlüssel, den nur Freeway nutzt. Für Gemini
 
 Freeway nutzt dann für den Anbieter nur diesen Schlüssel. Achte darauf, dass er wirklich kostenlos ist: NARN markiert ihn immer als **Gratis-Tarif** und kann das nicht prüfen.
 
-* Hast du für den Anbieter im Panel **NARN Freeway** eine Instanz ausgewählt, nutzt Freeway weiter diese. Wähle dort **Automatisch**, bevor du den Schlüssel hinzufügst.
-* Sagt NARN, dass Freeway den Schlüssel noch nicht nutzt, klicke auf **Erneut versuchen**. Ist die Meldung weg, füge den Schlüssel noch einmal hinzu. Bis das klappt, nutzt Freeway vielleicht einen anderen Schlüssel von dir.
+* Hast du für den Anbieter im Panel **NARN Freeway** eine Instanz ausgewählt, nutzt Freeway weiter diese. Wähle dort **Automatisch**, bevor du den Schlüssel hinzufügst. Bis der neue Schlüssel gespeichert ist, kann Freeway deinen Schlüssel **Default** nutzen. Ist er kostenpflichtig, markiere ihn vorher als **Kostenpflichtig**, sonst fallen Kosten an.
+* Sagt NARN, dass Freeway den Schlüssel noch nicht nutzt, klicke auf **Erneut versuchen**. Ist die Meldung weg, wähle für den Anbieter im Panel **NARN Freeway** die Instanz **NARN Freeway** aus. Gibt es sie dort nicht, füge den Schlüssel noch einmal hinzu. Bis das klappt, nutzt Freeway vielleicht einen anderen Schlüssel von dir. Ist der kostenpflichtig, aber nicht markiert, fallen Kosten an.
 * Markiere auch deine anderen Schlüssel als **Gratis-Tarif** oder **Kostenpflichtig**. Kostenpflichtige Schlüssel rührt Freeway nicht an, aber einen Schlüssel ohne Markierung kann es nutzen. OpenRouter ist die Ausnahme, weil Freeway dort nur die kostenlosen Modelle nutzt, und die kosten mit keinem Schlüssel etwas.
 
 In **Erweitert** kannst du auch eine Instanz für Freeway wählen. Klicke in **Globale Konfiguration** beim Anbieter auf **Instanz hinzufügen**, wähle im Feld **Schlüssel** den kostenlosen Schlüssel und wähle diese Instanz im Panel **NARN Freeway** in der Auswahlliste des Anbieters aus. Freeway nutzt dann nur diese Instanz. Wenn ihr Schlüssel fehlt oder abgelehnt wurde, lässt Freeway den Anbieter aus, und das Panel sagt dir, warum.
 
-Entfernst du den Schlüssel von NARN Freeway, steht der Anbieter auf allen deinen Geräten wieder auf **Automatisch**. Freeway nutzt dann meistens deinen Schlüssel **Default**, außer er ist als **Kostenpflichtig** markiert. Hat **Default** keine Markierung, ist aber kostenpflichtig, fallen Kosten an. Markiere ihn deshalb vorher. Soll Freeway den Anbieter gar nicht nutzen, wähle im Panel **Deaktiviert**.
+Entfernst du den Schlüssel von NARN Freeway, steht der Anbieter auf allen deinen Geräten wieder auf **Automatisch**. Freeway nutzt dann einen anderen deiner Schlüssel, der nicht als **Kostenpflichtig** markiert ist, meistens **Default**. Hat dieser Schlüssel keine Markierung, ist aber kostenpflichtig, fallen Kosten an. Markiere deine Schlüssel deshalb vorher. Soll Freeway den Anbieter gar nicht nutzen, wähle im Panel **Deaktiviert**.
 
 ## Den Pool im Blick behalten
 

@@ -20,8 +20,7 @@ Su un'installazione self-hosted la cassaforte è un file locale cifrato. Il prim
 Sulla versione cloud la cassaforte è conservata **cifrata sul server**, e
 decifrarla richiede due fattori:
 
-- La tua **password** — mai conservata da nessuna parte, né sul server né
-  sul dispositivo.
+- La tua **password** — mai conservata da nessuna parte, né sul server né sul dispositivo.
 - Una **seconda chiave** — generata nel tuo browser quando vi configuri la cassaforte e conservata solo in quel browser.
 
 Quando sblocchi, entrambi i fattori viaggiano sulla connessione cifrata e vengono combinati lato server per derivare la chiave di decifrazione **in memoria, solo per la tua sessione**. Né i fattori né la chiave derivata vengono mai scritti nell'archivio del server — ciò che è conservato è solo la cassaforte cifrata stessa. Quindi i dati salvati sul server da soli non possono rivelare le tue credenziali, e nemmeno una password trapelata da sola basta: lo sblocco richiede anche il browser che ha la seconda chiave.
@@ -45,11 +44,11 @@ Aggiungi, modifica o rimuovi tutte le chiavi che vuoi. Poi inserisci la tua **pa
 
 ## Quale chiave usa un'istanza
 
-**Default** è la chiave che usano tutte le istanze di un provider, a meno che tu non ne scelga un'altra per loro. Se hai una sola chiave per un provider, non devi scegliere nulla.
+**Default** è la chiave che usano tutte le istanze di un provider, a meno che tu non ne scelga un'altra per loro. Si chiama **Default** finché non le dai un altro nome. Se hai una sola chiave per un provider, non devi scegliere nulla.
 
 La chiave di un'istanza si sceglie in **Configurazione globale**, nel campo **Chiave**. Lo trovi nel modulo che si apre quando fai clic su **Aggiungi un'istanza** e, più tardi, nelle impostazioni dell'istanza. Se la chiave non è ancora nella tua cassaforte, scegli **Aggiungi una nuova chiave**. Per farlo, la cassaforte deve essere sbloccata.
 
-Se rimuovi una chiave che un'istanza usa, quell'istanza resta senza chiave finché non ne scegli un'altra. Non passa mai da sola a **Default**.
+Se rimuovi una chiave che un'istanza usa, quell'istanza resta senza chiave finché non aggiungi di nuovo la sua o non ne scegli un'altra. Non passa mai da sola a **Default**.
 
 Le istanze delle versioni precedenti conservano la chiave che avevano. Se un'istanza aveva una chiave propria, scegli quella chiave una volta nel campo **Chiave**, anche se è già selezionata. Da quel momento l'istanza usa solo quella chiave. Altrimenti può usare **Default** dove la sua chiave non è salvata, per esempio su un altro dispositivo. Se **Default** è a pagamento, paghi.
 
@@ -65,14 +64,18 @@ Le chiavi delle versioni precedenti possono non avere un contrassegno. Freeway p
 
 Nella versione cloud, ogni browser e ogni dispositivo ha una cassaforte propria, con una password propria. Una chiave è salvata solo sul dispositivo dove l'hai aggiunta. Su un nuovo dispositivo parti da una cassaforte vuota e aggiungi lì di nuovo le tue chiavi. Le tue istanze e le tue scelte per NARN Freeway sono le stesse su tutti i dispositivi.
 
-La chiave di un'istanza può quindi trovarsi su un dispositivo e non su un altro. Nel campo **Chiave** vedi allora **Manca su questo dispositivo** o **Non ancora aggiunta**. In **Avanzata**, la pagina della cassaforte nomina le istanze a cui manca la chiave propria. Fai clic su **Aggiungi chiave** e inserisci lì la chiave. Se manca la chiave di NARN Freeway, la pagina della cassaforte te lo dice e mostra **Aggiungi chiave gratuita**.
+La chiave di un'istanza può quindi trovarsi su un dispositivo e non su un altro. Nel campo **Chiave** vedi allora **Manca su questo dispositivo** o **Non ancora aggiunta**. In **Avanzata**, la pagina della cassaforte nomina le istanze a cui manca la chiave propria. Fai clic su **Aggiungi chiave** e inserisci lì la chiave.
+
+Se rimuovi la chiave propria di un'istanza su un dispositivo, l'istanza resta senza chiave anche sugli altri tuoi dispositivi, a meno che la chiave non sia salvata lì. Lì non usa più **Default**, anche se prima lo faceva.
+
+Se manca la chiave di NARN Freeway, Freeway esclude il provider su questo dispositivo. La pagina della cassaforte te lo dice e mostra **Aggiungi chiave gratuita**.
 
 Se hai dimenticato la password di un dispositivo, o il suo browser ha perso la seconda chiave, puoi ricominciare da zero su quel dispositivo:
 
 - Tutte le chiavi salvate per quel dispositivo vengono eliminate e scegli una nuova password per la cassaforte.
 - Gli altri tuoi dispositivi conservano le loro chiavi e le loro password.
 - I tuoi progetti e le tue istanze restano.
-- Le istanze delle versioni precedenti che avevano una chiave propria potrebbero usare **Default** da quel momento. Controlla il loro campo **Chiave** prima di tradurre.
+- Le istanze delle versioni precedenti che avevano una chiave propria potrebbero usare **Default** da quel momento. Controlla il loro campo **Chiave** prima di tradurre. Se **Default** è a pagamento, paghi.
 
 Il pulsante **Elimina tutte le chiavi** nella pagina della cassaforte fa un'altra cosa: elimina le tue chiavi per tutti i tuoi dispositivi.
 

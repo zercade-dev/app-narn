@@ -20,10 +20,8 @@ sfogliare e cercare i segmenti salvati.
 
 ## Come le voci entrano in memoria
 
-- **Approva in memoria** — nella scheda **Traduzioni**, seleziona le
-  traduzioni e approvale; vengono registrate come segmenti attendibili.
-- Anche le traduzioni completate vengono registrate, così un testo di
-  origine identico potrà riutilizzarle in seguito.
+- **Approva in memoria** — nella scheda **Traduzioni**, seleziona le traduzioni e approvale; vengono registrate come segmenti attendibili.
+- Anche le traduzioni completate vengono registrate, così un testo di origine identico potrà riutilizzarle in seguito.
 
 ## Politica di riutilizzo
 

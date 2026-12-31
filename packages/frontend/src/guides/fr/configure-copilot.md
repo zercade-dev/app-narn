@@ -2,7 +2,7 @@
 
 ## Aperçu
 
-Le module **Copilot** traduit via GitHub Copilot. Il s’authentifie avec un jeton GitHub provenant d’un compte disposant d’un **abonnement Copilot actif**, stocké dans le coffre de credentials sous la clé `GITHUB_TOKEN`.
+Le module **Copilot** traduit via GitHub Copilot. Il s’authentifie avec un jeton GitHub provenant d’un compte disposant d’un **abonnement Copilot actif**, stocké dans le coffre de credentials.
 
 ## Ajouter votre jeton au coffre de credentials
 
@@ -11,7 +11,7 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
 3. Sous **Activer un module**, sélectionnez **GitHub Copilot**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer** à côté de votre coffre.
-4. Ajoutez votre jeton dans le coffre : choisissez **Avancé**, collez votre jeton, choisissez **Offre gratuite** ou **Payante**, cliquez sur **Ajouter**, saisissez votre **mot de passe du coffre**, puis cliquez sur **Enregistrer**.
+4. Ajoutez votre jeton dans le coffre : choisissez **Avancé**, cliquez sur **Ajouter la clé** si aucun champ n’est ouvert, collez votre jeton, choisissez **Offre gratuite** ou **Payante**, cliquez sur **Ajouter**, saisissez votre **mot de passe du coffre**, puis cliquez sur **Enregistrer**.
 
 Si la liste des modèles affiche *Aucun modèle disponible*, c’est que le jeton est manquant, invalide, ou que le coffre est verrouillé — déverrouillez le coffre ou vérifiez votre jeton GitHub, puis rouvrez la carte.
 

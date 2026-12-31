@@ -20,8 +20,7 @@ Em uma instalação self-hosted, o cofre é um arquivo local criptografado. O pr
 Na versão em nuvem, o cofre é armazenado **criptografado no servidor**, e
 descriptografá-lo exige dois fatores:
 
-- Sua **senha** — nunca armazenada em nenhum lugar, nem no servidor, nem no
-  dispositivo.
+- Sua **senha** — nunca armazenada em nenhum lugar, nem no servidor, nem no dispositivo.
 - Uma **segunda chave** — gerada no seu navegador quando você configura o cofre nele, e mantida somente nesse navegador.
 
 Quando você desbloqueia, os dois fatores trafegam pela conexão criptografada e são combinados no lado do servidor para derivar a chave de descriptografia **em memória, só durante a sua sessão**. Nem os fatores nem a chave derivada são jamais gravados no armazenamento do servidor — o que fica armazenado é só o cofre criptografado em si. Assim, os dados armazenados no servidor sozinhos não conseguem revelar suas credenciais, e uma senha vazada sozinha também não basta: desbloquear também exige o navegador que tem a segunda chave.
@@ -45,11 +44,11 @@ Adicione, mude ou remova quantas chaves quiser. Depois digite a sua **senha do c
 
 ## Qual chave uma instância usa
 
-**Default** é a chave que todas as instâncias de um provedor usam, a menos que você escolha outra para elas. Se você só tem uma chave de um provedor, não precisa escolher nada.
+**Default** é a chave que todas as instâncias de um provedor usam, a menos que você escolha outra para elas. Ela se chama **Default** até você dar outro nome a ela. Se você só tem uma chave de um provedor, não precisa escolher nada.
 
 A chave de uma instância é escolhida na **Configuração global**, no campo **Chave**. Ele está no formulário que abre quando você clica em **Adicionar instância** e, depois, nas configurações da instância. Se a chave ainda não está no seu cofre, escolha **Adicionar uma nova chave**. Para isso, o cofre precisa estar desbloqueado.
 
-Se você remover uma chave que uma instância usa, essa instância fica sem chave até você escolher outra para ela. Ela nunca muda para **Default** sozinha.
+Se você remover uma chave que uma instância usa, essa instância fica sem chave até você adicionar a chave dela de novo ou escolher outra. Ela nunca muda para **Default** sozinha.
 
 As instâncias de versões anteriores mantêm a chave que tinham. Se uma instância tinha uma chave própria, escolha essa chave uma vez no campo **Chave**, mesmo que ela já esteja selecionada. A partir daí, a instância usa só essa chave. Sem isso, ela pode usar **Default** onde a chave própria não está salva, por exemplo em outro dispositivo. Se **Default** for paga, você paga por isso.
 
@@ -65,14 +64,18 @@ As chaves de versões anteriores podem não ter marcação. O Freeway também po
 
 Na versão em nuvem, cada navegador e cada dispositivo tem um cofre próprio, com uma senha própria. Uma chave fica salva só no dispositivo em que você a adicionou. Em um dispositivo novo, você começa com um cofre vazio e adiciona suas chaves lá de novo. Suas instâncias e suas escolhas para o NARN Freeway são iguais em todos os dispositivos.
 
-Por isso, a chave de uma instância pode estar em um dispositivo e não em outro. No campo **Chave** você vê então **Falta neste dispositivo** ou **Ainda não adicionada**. Em **Avançado**, a página do cofre diz o nome das instâncias sem a chave própria. Clique em **Adicionar chave** e digite a chave lá. Se faltar a chave do NARN Freeway, a página do cofre avisa e mostra **Adicionar chave gratuita**.
+Por isso, a chave de uma instância pode estar em um dispositivo e não em outro. No campo **Chave** você vê então **Falta neste dispositivo** ou **Ainda não adicionada**. Em **Avançado**, a página do cofre diz o nome das instâncias sem a chave própria. Clique em **Adicionar chave** e digite a chave lá.
+
+Se você remover a chave própria de uma instância em um dispositivo, a instância também fica sem chave nos seus outros dispositivos, a menos que a chave esteja salva lá. Ela não usa mais **Default** lá, mesmo que usasse antes.
+
+Se faltar a chave do NARN Freeway, o Freeway deixa o provedor de fora neste dispositivo. A página do cofre avisa e mostra **Adicionar chave gratuita**.
 
 Se você esqueceu a senha de um dispositivo, ou o navegador dele perdeu a segunda chave, você pode recomeçar do zero nesse dispositivo:
 
 - Todas as chaves salvas para esse dispositivo são excluídas, e você escolhe uma nova senha do cofre.
 - Seus outros dispositivos mantêm as chaves e as senhas deles.
 - Seus projetos e suas instâncias continuam.
-- As instâncias de versões anteriores que tinham uma chave própria podem passar a usar **Default**. Confira o campo **Chave** delas antes de traduzir.
+- As instâncias de versões anteriores que tinham uma chave própria podem passar a usar **Default**. Confira o campo **Chave** delas antes de traduzir. Se **Default** for paga, você paga por isso.
 
 O botão **Excluir todas as chaves** na página do cofre é diferente: ele exclui suas chaves de todos os seus dispositivos.
 

@@ -14,14 +14,9 @@ na **Configuração global**.
 A aba **Revisão da tradução por IA** tem um avaliador de IA que pontua as
 traduções concluídas quanto a **precisão, fluência, terminologia e tom**.
 
-- Clique em **Revisar a última execução** para avaliar a execução de tradução
-  concluída mais recente (ou comece uma revisão a partir de uma execução
-  específica na aba **Atividade**).
-- Percorra os resultados sinalizados; cada veredicto mostra a origem, a
-  tradução, uma **pontuação** e, muitas vezes, uma **sugestão**.
-- **Aplique** uma sugestão para substituir a tradução, ou **Aplicar todas as
-  sugestões** para aplicá-las de uma vez. Um aviso aparece se uma sugestão
-  fosse eliminar tags, placeholders ou quebras de linha.
+- Clique em **Revisar a última execução** para avaliar a execução de tradução concluída mais recente (ou comece uma revisão a partir de uma execução específica na aba **Atividade**).
+- Percorra os resultados sinalizados; cada veredicto mostra a origem, a tradução, uma **pontuação** e, muitas vezes, uma **sugestão**.
+- **Aplique** uma sugestão para substituir a tradução, ou **Aplicar todas as sugestões** para aplicá-las de uma vez. Um aviso aparece se uma sugestão fosse eliminar tags, placeholders ou quebras de linha.
 
 ## Verificar avisos com IA
 
@@ -40,14 +35,10 @@ Só o dono do projeto vê o botão, e não no celular. Ele não aparece para err
 A aba **Revisão da origem por IA** verifica **o próprio texto de origem** —
 é apenas informativa e nunca altera traduções.
 
-1. Escolha as verificações a executar: **erro de digitação**, **gramática**,
-   **terminologia**, **clareza** e conteúdo **impróprio**.
-2. Escolha o **módulo** e o **modelo** e, opcionalmente, o **idioma da
-   resposta** para as constatações.
-3. Clique em **Iniciar revisão**. Ela roda em segundo plano — acompanhe o
-   progresso na aba **Atividade**.
-4. Revise cada constatação e **Aprove** ou **Ignore** — uma reescrita da
-   origem sugerida pode ser copiada.
+1. Escolha as verificações a executar: **erro de digitação**, **gramática**, **terminologia**, **clareza** e conteúdo **impróprio**.
+2. Escolha o **módulo** e o **modelo** e, opcionalmente, o **idioma da resposta** para as constatações.
+3. Clique em **Iniciar revisão**. Ela roda em segundo plano — acompanhe o progresso na aba **Atividade**.
+4. Revise cada constatação e **Aprove** ou **Ignore** — uma reescrita da origem sugerida pode ser copiada.
 
 ## Revisão manual
 

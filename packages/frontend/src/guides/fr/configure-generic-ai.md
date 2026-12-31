@@ -2,7 +2,7 @@
 
 ## Aperçu
 
-Le module **Generic AI** se connecte à n’importe quelle API compatible OpenAI — un fournisseur hébergé ou un serveur exécuté localement (par exemple Ollama, LM Studio, vLLM). Sa clé est stockée dans le coffre de credentials sous `GENERIC_API_KEY`.
+Le module **Generic AI** se connecte à n’importe quelle API compatible OpenAI — un fournisseur hébergé ou un serveur exécuté localement (par exemple Ollama, LM Studio, vLLM). Sa clé est stockée dans le coffre de credentials.
 
 **La clé API est facultative.** Elle n’importe que pour les points d’accès qui exigent une authentification (la plupart des fournisseurs cloud payants). Un serveur local comme Ollama ou LM Studio n’a pas besoin de clé.
 
@@ -13,7 +13,7 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
 3. Sous **Activer un module**, sélectionnez **Generic AI**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer** à côté de votre coffre. Si vous n’avez pas besoin de clé, fermez-le simplement.
-4. Si votre point d’accès a besoin d’une clé, ajoutez-la dans le coffre : choisissez **Avancé**, collez votre clé, cliquez sur **Ajouter**, saisissez votre **mot de passe du coffre**, puis cliquez sur **Enregistrer**.
+4. Si votre point d’accès a besoin d’une clé, ajoutez-la dans le coffre : choisissez **Avancé**, cliquez sur **Ajouter la clé** si aucun champ n’est ouvert, collez votre clé, cliquez sur **Ajouter**, saisissez votre **mot de passe du coffre**, puis cliquez sur **Enregistrer**.
 
 ## Faire fonctionner plusieurs points d’accès avec des instances
 

@@ -2,7 +2,7 @@
 
 ## Aperçu
 
-Le module **Claude** traduit avec les modèles Claude d’Anthropic. Il nécessite une clé API Anthropic, stockée dans le coffre de credentials sous la clé `ANTHROPIC_API_KEY`.
+Le module **Claude** traduit avec les modèles Claude d’Anthropic. Il nécessite une clé API Anthropic, stockée dans le coffre de credentials.
 
 ## Ajouter votre clé au coffre de credentials
 
@@ -11,7 +11,7 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
 3. Sous **Activer un module**, sélectionnez **Claude**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer** à côté de votre coffre.
-4. Ajoutez votre clé dans le coffre : collez votre clé, cliquez sur **Ajouter**, saisissez votre **mot de passe du coffre**, puis cliquez sur **Enregistrer**. L’enregistrement rechiffre le coffre.
+4. Ajoutez votre clé dans le coffre : cliquez sur **Ajouter la clé** si aucun champ n’est ouvert, collez votre clé, cliquez sur **Ajouter**, saisissez votre **mot de passe du coffre**, puis cliquez sur **Enregistrer**. L’enregistrement rechiffre le coffre.
 
 Si une carte affiche ensuite *Coffre verrouillé*, cliquez sur **Déverrouiller le coffre** avant de traduire.
 

@@ -38,11 +38,11 @@ GitHub Copilot ve Generic AI yalnızca **Gelişmiş** görünümünde yer alır.
 
 ## Bir örneğin kullandığı anahtar
 
-**Default**, başka bir anahtar seçmediğiniz sürece bir sağlayıcının bütün örneklerinin kullandığı anahtardır. Bir sağlayıcı için tek anahtarınız varsa hiçbir şey seçmeniz gerekmez.
+**Default**, başka bir anahtar seçmediğiniz sürece bir sağlayıcının bütün örneklerinin kullandığı anahtardır. Siz ona başka bir ad verene kadar adı **Default** olarak kalır. Bir sağlayıcı için tek anahtarınız varsa hiçbir şey seçmeniz gerekmez.
 
 Bir örneğin anahtarını **Genel yapılandırma** bölümünde, **Anahtar** alanında seçersiniz. Bu alan, **Örnek ekle** düğmesine tıkladığınızda açılan formda, daha sonra da örneğin ayarlarında bulunur. Anahtar henüz kasanızda değilse **Yeni anahtar ekle** seçeneğini seçin. Bunun için kasanın kilidi açık olmalıdır.
 
-Bir örneğin kullandığı anahtarı kaldırırsanız, siz başka bir anahtar seçene kadar o örneğin anahtarı olmaz. Örnek kendiliğinden asla **Default** anahtarına geçmez.
+Bir örneğin kullandığı anahtarı kaldırırsanız, siz anahtarını yeniden ekleyene veya başka bir anahtar seçene kadar o örneğin anahtarı olmaz. Örnek kendiliğinden asla **Default** anahtarına geçmez.
 
 Önceki sürümlerden kalan örnekler, sahip oldukları anahtarı korur. Bir örneğin kendi anahtarı varsa, zaten seçili olsa bile o anahtarı **Anahtar** alanında bir kez seçin. O andan itibaren örnek yalnızca bu anahtarı kullanır. Bunu yapmazsanız örnek, kendi anahtarının kayıtlı olmadığı yerde, örneğin başka bir cihazda, **Default** anahtarını kullanabilir. **Default** ücretliyse bunun için ödeme yaparsınız.
 
@@ -58,14 +58,18 @@ Her anahtara bir ad verebilirsiniz, örneğin aynı sağlayıcının iki anahtar
 
 Bulut sürümünde her tarayıcının ve her cihazın kendi parolası olan ayrı bir kasası vardır. Bir anahtar yalnızca eklediğiniz cihazda kayıtlıdır. Yeni bir cihazda boş bir kasayla başlar ve anahtarlarınızı orada yeniden eklersiniz. Örnekleriniz ve NARN Freeway için yaptığınız seçimler bütün cihazlarda aynıdır.
 
-Bu yüzden bir örneğin anahtarı bir cihazda bulunup başka bir cihazda bulunmayabilir. O zaman **Anahtar** alanında **Bu cihazda yok** veya **Henüz eklenmedi** görürsünüz. **Gelişmiş** görünümünde kasa sayfası, kendi anahtarı eksik olan örnekleri adıyla belirtir. **Anahtar ekle** düğmesine tıklayın ve anahtarı orada girin. NARN Freeway'in anahtarı eksikse kasa sayfası bunu söyler ve **Ücretsiz anahtar ekle** düğmesini gösterir.
+Bu yüzden bir örneğin anahtarı bir cihazda bulunup başka bir cihazda bulunmayabilir. O zaman **Anahtar** alanında **Bu cihazda yok** veya **Henüz eklenmedi** görürsünüz. **Gelişmiş** görünümünde kasa sayfası, kendi anahtarı eksik olan örnekleri adıyla belirtir. **Anahtar ekle** düğmesine tıklayın ve anahtarı orada girin.
+
+Bir örneğin kendi anahtarını bir cihazda kaldırırsanız, anahtar orada kayıtlı olmadığı sürece örneğin diğer cihazlarınızda da anahtarı olmaz. Daha önce kullanmış olsa bile orada artık **Default** anahtarını kullanmaz.
+
+NARN Freeway'in anahtarı eksikse Freeway bu cihazda sağlayıcıyı atlar. Kasa sayfası bunu size söyler ve **Ücretsiz anahtar ekle** düğmesini gösterir.
 
 Bir cihazın parolasını unuttuysanız veya tarayıcısı ikinci anahtarı kaybettiyse o cihazda baştan başlayabilirsiniz:
 
 - O cihaz için kaydedilen bütün anahtarlar silinir ve yeni bir kasa parolası belirlersiniz.
 - Diğer cihazlarınızdaki anahtarlar ve parolalar yerinde kalır.
 - Projeleriniz ve örnekleriniz kalır.
-- Önceki sürümlerden kalan ve kendi anahtarı olan örnekler bundan sonra **Default** anahtarını kullanabilir. Çeviri yapmadan önce **Anahtar** alanlarını kontrol edin.
+- Önceki sürümlerden kalan ve kendi anahtarı olan örnekler bundan sonra **Default** anahtarını kullanabilir. Çeviri yapmadan önce **Anahtar** alanlarını kontrol edin. **Default** ücretliyse bunun için ödeme yaparsınız.
 
 Kasa sayfasındaki **Tüm anahtarları sil** düğmesi farklıdır: anahtarlarınızı bütün cihazlarınız için siler.
 

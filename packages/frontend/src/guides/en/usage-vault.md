@@ -38,11 +38,11 @@ Add, change or remove as many keys as you want. Then enter your **vault password
 
 ## Which key an instance uses
 
-**Default** is the key that all instances of a provider use, unless you choose another key for them. If you have only one key for a provider, you don't have to choose anything.
+**Default** is the key that all instances of a provider use, unless you choose another key for them. It is called **Default** until you give it another name. If you have only one key for a provider, you don't have to choose anything.
 
 You choose the key of an instance in **Global Config**, in the field **Key**. You find it in the form that opens when you click **Add instance**, and later in the settings of the instance. If the key isn't in your vault yet, choose **Add a new key**. The vault has to be unlocked for this.
 
-If you remove a key that an instance uses, this instance has no key until you choose another one for it. It never changes to **Default** by itself.
+If you remove a key that an instance uses, this instance has no key until you add its key again or choose another one. It never changes to **Default** by itself.
 
 Instances from earlier versions keep the key they had. If an instance had a key of its own, choose this key once in the field **Key**, even if it is already selected. From then on the instance uses only this key. Without this, it can use **Default** where its own key isn't saved, for example on another device. If **Default** is billed, you pay for that.
 
@@ -58,14 +58,18 @@ Keys from earlier versions can have no mark. Freeway may use them too, and if su
 
 On the cloud version, every browser and every device has a vault of its own, with its own password. A key is only saved on the device where you added it. On a new device you start with an empty vault and add your keys there again. Your instances and your choices for NARN Freeway are the same on all devices.
 
-So the key of an instance can be on one device, but not on another. In the field **Key** you then see **Missing on this device** or **Not added yet**. In **Advanced**, the vault page names an instance whose own key is missing. Click **Add key** and enter the key there. If the key of NARN Freeway is missing, the vault page tells you and shows **Add free-tier key**.
+So the key of an instance can be on one device, but not on another. In the field **Key** you then see **Missing on this device** or **Not added yet**. In **Advanced**, the vault page names an instance whose own key is missing. Click **Add key** and enter the key there.
+
+If you remove an instance's own key on one device, the instance has no key on your other devices either, unless the key is saved there. It doesn't use **Default** there any more, even if it did before.
+
+If the key of NARN Freeway is missing, Freeway leaves the provider out on this device. The vault page tells you and shows **Add free-tier key**.
 
 If you forgot the password of a device, or its browser lost the second key, you can start over on this device:
 
 - All keys saved for this device are deleted, and you choose a new vault password.
 - Your other devices keep their keys and their passwords.
 - Your projects and your instances stay.
-- Instances from earlier versions that had a key of their own may use **Default** from then on. Check their field **Key** before you translate.
+- Instances from earlier versions that had a key of their own may use **Default** from then on. Check their field **Key** before you translate. If **Default** is billed, you pay for that.
 
 The **Delete all keys** button on the vault page is different: it deletes your keys for all your devices.
 

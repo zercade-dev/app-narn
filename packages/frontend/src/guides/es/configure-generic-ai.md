@@ -2,7 +2,7 @@
 
 ## Descripción general
 
-El módulo **Generic AI** se conecta a cualquier API compatible con OpenAI: un proveedor alojado o un servidor local (por ejemplo, Ollama, LM Studio, vLLM). Su clave se almacena en la bóveda de credenciales bajo `GENERIC_API_KEY`.
+El módulo **Generic AI** se conecta a cualquier API compatible con OpenAI: un proveedor alojado o un servidor local (por ejemplo, Ollama, LM Studio, vLLM). Su clave se almacena en la bóveda de credenciales.
 
 **La clave de API es opcional.** Solo importa para extremos que exigen autenticación (la mayoría de los proveedores de pago en la nube). Un servidor local como Ollama o LM Studio no necesita clave.
 
@@ -12,8 +12,8 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
-3. En **Habilitar un módulo**, selecciona **Generic AI**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar** junto a tu bóveda. Si no necesitas ninguna clave, ciérrala sin más.
-4. Si tu extremo necesita una clave, añádela en la bóveda: elige **Avanzado**, pega tu clave, haz clic en **Añadir**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
+3. En **Habilitar un módulo**, selecciona **Generic AI**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar** junto a tu bóveda. Si no necesitas ninguna clave, ciérralo sin más.
+4. Si tu extremo necesita una clave, añádela en la bóveda: elige **Avanzado**, haz clic en **Añadir clave** si no hay ningún campo abierto, pega tu clave, haz clic en **Añadir**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
 
 ## Ejecuta más de un extremo con instancias
 

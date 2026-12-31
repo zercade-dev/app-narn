@@ -38,11 +38,11 @@ Añade, cambia o quita todas las claves que quieras. Después introduce tu **con
 
 ## Qué clave usa una instancia
 
-**Default** es la clave que usan todas las instancias de un proveedor, salvo que elijas otra para ellas. Si solo tienes una clave de un proveedor, no tienes que elegir nada.
+**Default** es la clave que usan todas las instancias de un proveedor, salvo que elijas otra para ellas. Se llama **Default** hasta que le pongas otro nombre. Si solo tienes una clave de un proveedor, no tienes que elegir nada.
 
 La clave de una instancia se elige en **Configuración global**, en el campo **Clave**. Lo encuentras en el formulario que se abre al hacer clic en **Añadir instancia** y, más tarde, en los ajustes de la instancia. Si la clave aún no está en tu bóveda, elige **Añadir una clave nueva**. Para eso, la bóveda tiene que estar desbloqueada.
 
-Si quitas una clave que usa una instancia, esa instancia no tiene clave hasta que elijas otra para ella. Nunca pasa a **Default** por sí sola.
+Si quitas una clave que usa una instancia, esa instancia no tiene clave hasta que vuelvas a añadir la suya o elijas otra. Nunca pasa a **Default** por sí sola.
 
 Las instancias de versiones anteriores conservan la clave que tenían. Si una instancia tenía una clave propia, elige esa clave una vez en el campo **Clave**, aunque ya esté seleccionada. Desde entonces la instancia usa solo esa clave. Si no lo haces, puede usar **Default** donde su propia clave no esté guardada, por ejemplo en otro dispositivo. Si **Default** es de pago, pagas por ello.
 
@@ -58,14 +58,18 @@ Las claves de versiones anteriores pueden no tener el tipo indicado. Freeway tam
 
 En la versión en la nube, cada navegador y cada dispositivo tiene su propia bóveda, con su propia contraseña. Una clave solo se guarda en el dispositivo donde la añadiste. En un dispositivo nuevo empiezas con una bóveda vacía y vuelves a añadir allí tus claves. Tus instancias y lo que elegiste para NARN Freeway son iguales en todos los dispositivos.
 
-Por eso, la clave de una instancia puede estar en un dispositivo y no en otro. En el campo **Clave** ves entonces **Falta en este dispositivo** o **Sin añadir**. En **Avanzado**, la página de la bóveda nombra las instancias cuya propia clave falta. Haz clic en **Añadir clave** e introduce la clave allí. Si falta la clave de NARN Freeway, la página de la bóveda te lo dice y muestra **Añadir clave gratuita**.
+Por eso, la clave de una instancia puede estar en un dispositivo y no en otro. En el campo **Clave** ves entonces **Falta en este dispositivo** o **Sin añadir**. En **Avanzado**, la página de la bóveda nombra las instancias cuya propia clave falta. Haz clic en **Añadir clave** e introduce la clave allí.
+
+Si quitas la clave propia de una instancia en un dispositivo, la instancia tampoco tiene clave en tus otros dispositivos, salvo que esté guardada allí. Ya no usa allí **Default**, aunque antes lo hiciera.
+
+Si falta la clave de NARN Freeway, Freeway excluye al proveedor en ese dispositivo. La página de la bóveda te lo dice y muestra **Añadir clave gratuita**.
 
 Si olvidaste la contraseña de un dispositivo, o su navegador perdió la segunda clave, puedes empezar de cero en ese dispositivo:
 
 - Se eliminan todas las claves guardadas para ese dispositivo, y eliges una nueva contraseña de la bóveda.
 - Tus otros dispositivos conservan sus claves y sus contraseñas.
 - Tus proyectos y tus instancias se quedan.
-- Las instancias de versiones anteriores que tenían una clave propia quizá usen **Default** a partir de entonces. Revisa su campo **Clave** antes de traducir.
+- Las instancias de versiones anteriores que tenían una clave propia quizá usen **Default** a partir de entonces. Revisa su campo **Clave** antes de traducir. Si **Default** es de pago, pagas por ello.
 
 El botón **Eliminar todas las claves** de la página de la bóveda es otra cosa: elimina tus claves de todos tus dispositivos.
 

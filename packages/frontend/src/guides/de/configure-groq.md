@@ -2,7 +2,7 @@
 
 ## Übersicht
 
-Das **Groq**-Modul übersetzt mit [Groq](https://groq.com) — schnelle Inferenz für offene Modelle wie Llama, Qwen und GPT-OSS, mit einem Gratis-Tarif, der sich für die tägliche Übersetzungsarbeit eignet. Es braucht einen Groq-API-Schlüssel, gespeichert im Zugangsdaten-Tresor unter dem Schlüssel `GROQ_API_KEY`.
+Das **Groq**-Modul übersetzt mit [Groq](https://groq.com) — schnelle Inferenz für offene Modelle wie Llama, Qwen und GPT-OSS, mit einem Gratis-Tarif, der sich für die tägliche Übersetzungsarbeit eignet. Es braucht einen Groq-API-Schlüssel, gespeichert im Zugangsdaten-Tresor.
 
 ## Schlüssel im Zugangsdaten-Tresor speichern
 
@@ -11,7 +11,7 @@ Zugangsdaten von Anbietern liegen in einem verschlüsselten **Zugangsdaten-Treso
 1. **Globale Konfiguration** in der Seitenleiste öffnen.
 2. Falls der Tresor noch nicht eingerichtet ist: einrichten — ein Tresor-Passwort wählen (das du in jeder Sitzung wiederverwendest) und entsperren.
 3. Unter **Modul aktivieren** **Groq** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls neben dem Tresor auf **Verwalten** klicken.
-4. Den eigenen Schlüssel im Tresor hinzufügen: den Schlüssel einfügen, **Gratis-Tarif** oder **Kostenpflichtig** wählen, auf **Hinzufügen** klicken, das **Tresor-Passwort** eingeben und auf **Speichern** klicken.
+4. Den eigenen Schlüssel im Tresor hinzufügen: auf **Schlüssel hinzufügen** klicken, falls kein Feld offen ist, den Schlüssel einfügen, **Gratis-Tarif** oder **Kostenpflichtig** wählen, auf **Hinzufügen** klicken, das **Tresor-Passwort** eingeben und auf **Speichern** klicken.
 
 Zeigt eine Karte später *Tresor gesperrt*, vor dem Übersetzen auf **Tresor entsperren** klicken.
 

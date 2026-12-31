@@ -43,13 +43,13 @@ Le plus sûr est une clé gratuite que seul Freeway utilise. Vous pouvez en ajou
 
 Freeway n’utilise alors que cette clé pour le fournisseur. Assurez-vous qu’elle est vraiment gratuite : NARN la marque toujours comme **Offre gratuite** et ne peut pas le vérifier.
 
-* Si vous avez choisi une instance pour le fournisseur dans le panneau **NARN Freeway**, Freeway continue d’utiliser celle-ci. Choisissez-y **Automatique** avant d’ajouter la clé.
-* Si NARN dit que Freeway n’utilise pas encore la clé, cliquez sur **Réessayer**. Si le message a disparu, ajoutez la clé à nouveau. Tant que cela n’a pas marché, Freeway peut utiliser une autre de vos clés.
+* Si vous avez choisi une instance pour le fournisseur dans le panneau **NARN Freeway**, Freeway continue d’utiliser celle-ci. Choisissez-y **Automatique** avant d’ajouter la clé. Tant que la nouvelle clé n’est pas enregistrée, Freeway peut utiliser votre clé **Default**. Si cette clé est payante, marquez-la d’abord comme **Payante**, sinon vous payez.
+* Si NARN dit que Freeway n’utilise pas encore la clé, cliquez sur **Réessayer**. Si le message a disparu, choisissez l’instance **NARN Freeway** pour le fournisseur dans le panneau **NARN Freeway**. Si elle n’y est pas, ajoutez la clé à nouveau. Tant que cela n’a pas marché, Freeway peut utiliser une autre de vos clés, et si celle-ci est payante mais n’est pas marquée, vous payez.
 * Marquez aussi vos autres clés comme **Offre gratuite** ou **Payante**. Freeway ne touche pas aux clés payantes, mais il peut utiliser une clé non marquée. OpenRouter est l’exception, car Freeway n’utilise que ses modèles gratuits, qui ne coûtent rien, quelle que soit la clé.
 
 Dans **Avancé**, vous pouvez aussi choisir une instance pour Freeway. Dans **Configuration globale**, cliquez sur **Ajouter une instance** chez le fournisseur, choisissez la clé gratuite dans le champ **Clé**, puis sélectionnez cette instance dans le menu déroulant du fournisseur, dans le panneau **NARN Freeway**. Freeway n’utilise alors que cette instance. Si sa clé manque ou est refusée, Freeway exclut le fournisseur et le panneau vous dit pourquoi.
 
-Si vous retirez la clé de NARN Freeway, le fournisseur repasse à **Automatique** sur tous vos appareils. En général, Freeway utilise alors votre clé **Default**, sauf si elle est marquée comme **Payante**. Si **Default** n’est pas marquée mais qu’elle est payante, vous payez : marquez-la donc avant. Si Freeway ne doit pas du tout utiliser le fournisseur, choisissez **Désactivé** dans le panneau.
+Si vous retirez la clé de NARN Freeway, le fournisseur repasse à **Automatique** sur tous vos appareils. Freeway utilise alors une autre de vos clés qui n’est pas marquée comme **Payante**, en général **Default**. Si cette clé n’est pas marquée mais qu’elle est payante, vous payez : marquez donc vos clés avant. Si Freeway ne doit pas du tout utiliser le fournisseur, choisissez **Désactivé** dans le panneau.
 
 ## Surveiller le pool
 

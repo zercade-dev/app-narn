@@ -23,11 +23,8 @@ glosarium, dan status terjemahannya.
 Gunakan bilah alat untuk mempersempit tabelnya:
 
 * **Cari** di seluruh teks sumber dan terjemahan.
-* Saringan **Status**: hanya yang belum diterjemahkan, hanya kegagalan LQA,
-  hanya luapan, perlu ditinjau, dari entri yatim, sama dengan sumber, placeholder tidak
-  cocok.
-* Saring menurut **bahasa**, label **sumber**, atau **kategori**, dan
-  tampilkan atau sembunyikan kolom.
+* Saringan **Status**: hanya yang belum diterjemahkan, hanya kegagalan LQA, hanya luapan, perlu ditinjau, dari entri yatim, sama dengan sumber, placeholder tidak cocok.
+* Saring menurut **bahasa**, label **sumber**, atau **kategori**, dan tampilkan atau sembunyikan kolom.
 
 <!-- with-ai -->
 ## Memilih dan menerjemahkan
@@ -35,11 +32,9 @@ Gunakan bilah alat untuk mempersempit tabelnya:
 Pilih baris dengan kotak centang (atau pilih seluruh kumpulan tersaring).
 Dengan sebuah pilihan Anda bisa:
 
-* Jalankan **Terjemahkan yang dipilih** dari bilah pilihan (aturan
-  penyaluran memilih modul per bahasa).
+* Jalankan **Terjemahkan yang dipilih** dari bilah pilihan (aturan penyaluran memilih modul per bahasa).
 * **Tambah** atau **hapus kategori** secara massal.
-* **Setujui ke memori** — mencatat terjemahan saat ini ke memori
-  terjemahan sebagai terpercaya.
+* **Setujui ke memori** — mencatat terjemahan saat ini ke memori terjemahan sebagai terpercaya.
 
 ## Kategori dan glosarium per entri
 

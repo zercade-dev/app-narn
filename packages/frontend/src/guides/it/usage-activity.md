@@ -22,15 +22,11 @@ token. Puoi copiare l'id di un'esecuzione come riferimento.
 
 ## Gestire la coda
 
-- **Metti in pausa** / **Riprendi** un'esecuzione, oppure **Avvia subito**
-  per far passare avanti un'esecuzione in coda.
+- **Metti in pausa** / **Riprendi** un'esecuzione, oppure **Avvia subito** per far passare avanti un'esecuzione in coda.
 - **Sposta in su** / **Sposta in giù** per riordinare la coda.
 - **Annulla** un'esecuzione in coda o in corso.
 
 ## Recuperare e revisionare
 
-- Se alcune voci non sono riuscite, **Riprova le non riuscite** ripete solo
-  quelle.
-- Su un'esecuzione di traduzione completata, avvia una **Revisione IA**
-  direttamente dall'esecuzione — scegli il modulo e il modello (per impostazione predefinita la tua ultima scelta o NARN Freeway), poi apri i
-  verdetti nella scheda **Revisione IA traduzioni**.
+- Se alcune voci non sono riuscite, **Riprova le non riuscite** ripete solo quelle.
+- Su un'esecuzione di traduzione completata, avvia una **Revisione IA** direttamente dall'esecuzione — scegli il modulo e il modello (per impostazione predefinita la tua ultima scelta o NARN Freeway), poi apri i verdetti nella scheda **Revisione IA traduzioni**.

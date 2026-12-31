@@ -16,16 +16,9 @@ provider.
 `Save changes` diventa qualcosa come `⟦Şàvé çhàñgéş~~~~⟧`. Accadono tre
 cose contemporaneamente, e ciascuna espone una diversa classe di bug:
 
-- **Lettere accentate.** Ogni lettera viene sostituita con una simile ma
-  accentata. Qualsiasi testo che continua a comparire come inglese semplice
-  nel tuo gioco non è mai stato inserito nella tabella delle stringhe — è
-  scritto nel codice, e nessun traduttore potrà mai raggiungerlo.
-- **Riempimento.** Il testo viene allungato con caratteri `~` fino a circa
-  1,4× la sua lunghezza originale, simulando lingue come il tedesco che
-  tendono ad essere più lunghe. Le etichette che vanno in overflow rispetto
-  ai loro pulsanti, vanno a capo male o spostano il layout emergono subito.
-- **Parentesi.** Il risultato viene racchiuso tra `⟦…⟧`. Se sullo schermo
-  manca una delle due parentesi, quella stringa viene troncata.
+- **Lettere accentate.** Ogni lettera viene sostituita con una simile ma accentata. Qualsiasi testo che continua a comparire come inglese semplice nel tuo gioco non è mai stato inserito nella tabella delle stringhe — è scritto nel codice, e nessun traduttore potrà mai raggiungerlo.
+- **Riempimento.** Il testo viene allungato con caratteri `~` fino a circa 1,4× la sua lunghezza originale, simulando lingue come il tedesco che tendono ad essere più lunghe. Le etichette che vanno in overflow rispetto ai loro pulsanti, vanno a capo male o spostano il layout emergono subito.
+- **Parentesi.** Il risultato viene racchiuso tra `⟦…⟧`. Se sullo schermo manca una delle due parentesi, quella stringa viene troncata.
 
 I segnaposto e i tag di formattazione nel tuo testo passano invariati,
 quindi se uno di loro esce alterato, è un bug da segnalare e non un
@@ -33,15 +26,9 @@ problema di layout.
 
 ## Usarlo
 
-1. Nella scheda **Dati**, spunta **Pseudo Test** in *Lingue di
-   destinazione* e salva.
-2. Esegui una traduzione come al solito. Le voci in Pseudo Test sono sempre
-   gestite dal generatore pseudo incorporato — non c'è nulla da attivare,
-   nessuna regola di routing da scrivere e nessun costo. I tuoi provider a
-   pagamento non vedono mai queste stringhe.
-3. Le tue traduzioni vere sono al sicuro: il testo di Pseudo Test è
-   conservato nella propria colonna e non può mai sovrascrivere un'altra
-   lingua.
+1. Nella scheda **Dati**, spunta **Pseudo Test** in *Lingue di destinazione* e salva.
+2. Esegui una traduzione come al solito. Le voci in Pseudo Test sono sempre gestite dal generatore pseudo incorporato — non c'è nulla da attivare, nessuna regola di routing da scrivere e nessun costo. I tuoi provider a pagamento non vedono mai queste stringhe.
+3. Le tue traduzioni vere sono al sicuro: il testo di Pseudo Test è conservato nella propria colonna e non può mai sovrascrivere un'altra lingua.
 
 ## Portarlo nel tuo gioco
 

@@ -43,13 +43,13 @@ Cara paling aman adalah kunci gratis yang hanya dipakai Freeway. Anda bisa menam
 
 Freeway lalu hanya memakai kunci ini untuk penyedia itu. Pastikan kuncinya memang gratis: NARN selalu menandainya sebagai **Paket gratis** dan tidak bisa memeriksanya.
 
-* Jika Anda memilih sebuah instans untuk penyedia itu di panel **NARN Freeway**, Freeway tetap memakai instans tersebut. Pilih **Otomatis** di sana sebelum menambahkan kunci.
-* Jika NARN mengatakan bahwa Freeway belum memakai kunci itu, klik **Coba lagi**. Jika pesannya sudah hilang, tambahkan kuncinya lagi. Sampai ini berhasil, Freeway mungkin memakai kunci Anda yang lain.
+* Jika Anda memilih sebuah instans untuk penyedia itu di panel **NARN Freeway**, Freeway tetap memakai instans tersebut. Pilih **Otomatis** di sana sebelum menambahkan kunci. Sampai kunci baru disimpan, Freeway bisa memakai kunci **Default** Anda. Jika kunci itu berbayar, tandai dulu sebagai **Berbayar**. Jika tidak, Anda membayar.
+* Jika NARN mengatakan bahwa Freeway belum memakai kunci itu, klik **Coba lagi**. Jika pesannya sudah hilang, pilih instans **NARN Freeway** untuk penyedia itu di panel **NARN Freeway**. Jika tidak ada di sana, tambahkan kuncinya lagi. Sampai ini berhasil, Freeway mungkin memakai kunci Anda yang lain, dan jika kunci itu berbayar tetapi tidak bertanda, Anda membayar.
 * Tandai juga kunci Anda yang lain sebagai **Paket gratis** atau **Berbayar**. Freeway tidak menyentuh kunci berbayar, tetapi bisa memakai kunci tanpa tanda. OpenRouter adalah pengecualian, karena Freeway hanya memakai model gratisnya, yang tidak dikenai biaya dengan kunci apa pun.
 
 Di **Lanjutan**, Anda juga bisa memilih sebuah instans untuk Freeway. Di **Konfigurasi Global**, klik **Tambah instans** pada penyedia itu, pilih kunci gratis di kolom **Kunci**, lalu pilih instans ini di menu tarik-turun penyedia pada panel **NARN Freeway**. Freeway lalu hanya memakai instans ini. Jika kuncinya tidak ada atau ditolak, Freeway melewati penyedia itu, dan panel memberi tahu Anda alasannya.
 
-Jika Anda menghapus kunci NARN Freeway, penyedia itu kembali ke **Otomatis** di semua perangkat Anda. Biasanya Freeway lalu memakai kunci **Default** Anda, kecuali jika kunci itu ditandai **Berbayar**. Jika **Default** tidak bertanda tetapi berbayar, Anda membayar, jadi tandai dulu. Jika Freeway sama sekali tidak boleh memakai penyedia itu, pilih **Dinonaktifkan** di panel.
+Jika Anda menghapus kunci NARN Freeway, penyedia itu kembali ke **Otomatis** di semua perangkat Anda. Freeway lalu memakai kunci Anda yang lain yang tidak ditandai **Berbayar**, biasanya **Default**. Jika kunci itu tidak bertanda tetapi berbayar, Anda membayar, jadi tandai dulu kunci Anda. Jika Freeway sama sekali tidak boleh memakai penyedia itu, pilih **Dinonaktifkan** di panel.
 
 ## Memantau kumpulan
 

@@ -5,8 +5,7 @@
 O módulo **Groq** traduz com o [Groq](https://groq.com) — inferência rápida
 para modelos abertos como Llama, Qwen e GPT-OSS, com um plano gratuito que
 atende bem ao trabalho de tradução do dia a dia. Ele precisa de uma chave de
-API do Groq, armazenada no cofre de credenciais sob a chave
-`GROQ_API_KEY`.
+API do Groq, armazenada no cofre de credenciais.
 
 ## Adicione sua chave ao cofre de credenciais
 
@@ -15,10 +14,9 @@ não em configuração em texto simples. Você desbloqueia o cofre uma vez por
 sessão com uma senha.
 
 1. Abra a **Configuração global** na barra lateral.
-2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
-   (você vai reutilizá-la a cada sessão) e desbloqueie-o.
+2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre (você vai reutilizá-la a cada sessão) e desbloqueie-o.
 3. Em **Ativar um módulo**, selecione **Groq**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre.
-4. Adicione sua chave no cofre: cole sua chave, escolha **Plano gratuito** ou **Paga**, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
+4. Adicione sua chave no cofre: clique em **Adicionar chave** se nenhum campo estiver aberto, cole sua chave, escolha **Plano gratuito** ou **Paga**, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 Se um cartão mais tarde mostrar *Cofre bloqueado*, clique em **Desbloquear
 cofre** antes de traduzir.

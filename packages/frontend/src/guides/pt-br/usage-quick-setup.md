@@ -21,14 +21,8 @@ Estes passos melhoram a qualidade ou dão um controle mais fino. A maioria fica 
 ## Adicione mais provedores e credenciais
 
 1. Abra a **Configuração global** e **ative um módulo** para cada provedor que você quiser (Claude, OpenAI, DeepL, e assim por diante) na lista **Ativar um módulo**, que mostra cada provedor uma única vez. Escolher um provedor o configura, ou reativa a instância dele se você a desativou. Um módulo pode ter várias **instâncias nomeadas** — útil para duas configurações do mesmo provedor com chaves ou padrões diferentes. Para adicionar outra, escolha um provedor que você já usa (marcado com *adicionar outra*) ou clique em **Adicionar instância** (+) no cartão dele. A nova instância usa a chave **Default**, a menos que você escolha outra no campo **Chave**.
-2. As credenciais dos provedores são armazenadas no **cofre de credenciais**
-   criptografado — configure-o no primeiro uso e desbloqueie-o uma vez por
-   sessão. Veja o guia *Cofre de credenciais* para saber como funciona.
-3. Escolha um **modelo** (e, opcionalmente, um **esforço de raciocínio**) por
-   módulo ou instância. Modelos mais baratos traduzem pior, então espere
-   alguma tentativa e erro até achar o seu ponto ideal. Fique de olho no
-   **esforço de raciocínio** — em modelos de raciocínio (thinking models) ele
-   pode multiplicar a cobrança rapidamente.
+2. As credenciais dos provedores são armazenadas no **cofre de credenciais** criptografado — configure-o no primeiro uso e desbloqueie-o uma vez por sessão. Veja o guia *Cofre de credenciais* para saber como funciona.
+3. Escolha um **modelo** (e, opcionalmente, um **esforço de raciocínio**) por módulo ou instância. Modelos mais baratos traduzem pior, então espere alguma tentativa e erro até achar o seu ponto ideal. Fique de olho no **esforço de raciocínio** — em modelos de raciocínio (thinking models) ele pode multiplicar a cobrança rapidamente.
 
 ## *(Optional)* Revise seu texto de origem primeiro
 
@@ -72,22 +66,16 @@ acumula em tudo que for traduzido depois.
 Antes de uma execução de tradução completa, use a aba **Comparação** para
 ajustar um idioma que você mesmo consegue avaliar:
 
-- Refine o **contexto** de cada entrada (personagem, tom, notas) e os
-  glossários até a tradução soar certa. O contexto é armazenado por entrada,
-  não por idioma, então o trabalho se estende automaticamente a todos os
-  outros idiomas.
+- Refine o **contexto** de cada entrada (personagem, tom, notas) e os glossários até a tradução soar certa. O contexto é armazenado por entrada, não por idioma, então o trabalho se estende automaticamente a todos os outros idiomas.
 - Como você está iterando entrada por entrada, um modelo barato ou gratuito serve bem aqui — por exemplo, uma chave gratuita do Gemini (veja o guia *Gemini*), adicionada como sua própria **instância de módulo**, com o roteamento apontado para ela temporariamente. O plano gratuito tem um limite diário, então prefira requisições agrupadas. No campo **Chave** da nova instância, escolha a chave gratuita ou **Adicionar uma nova chave**, para que ela não use uma chave paga.
-- Satisfeito com os resultados? Traduza o lote completo uma vez com as mesmas
-  configurações para confirmar que ele se sustenta em massa.
+- Satisfeito com os resultados? Traduza o lote completo uma vez com as mesmas configurações para confirmar que ele se sustenta em massa.
 
 ## Traduza em lote
 
 Duas formas de rodar a tradução de verdade:
 
-- **Traduções** — selecione entradas e **Traduzir as selecionadas** para
-  cobrir todos os idiomas de destino de uma vez.
-- **Comparação** — um idioma por vez, opcionalmente com um idioma já revisado
-  como contexto de **referência**.
+- **Traduções** — selecione entradas e **Traduzir as selecionadas** para cobrir todos os idiomas de destino de uma vez.
+- **Comparação** — um idioma por vez, opcionalmente com um idioma já revisado como contexto de **referência**.
 
 Para um projeto completo, um idioma por vez com um idioma de referência já
 revisado costuma vencer: a revisão por IA depois fica focada em um único
@@ -101,7 +89,6 @@ inteiro em uma única requisição) pode funcionar melhor com um modelo capaz.
 
 Escolha uma opção:
 
-- Dispare uma **revisão por IA** para a execução concluída pela aba
-  **Atividade**.
+- Dispare uma **revisão por IA** para a execução concluída pela aba **Atividade**.
 - Revise manualmente em **Revisão manual** ou **Comparação**.
 - Aprove tudo como está e revise depois.

@@ -19,8 +19,7 @@ Pada instalasi mandiri, brankasnya adalah file lokal terenkripsi. Pembukaan kunc
 Pada versi cloud, brankasnya disimpan **terenkripsi di server**, dan
 mendekripsinya memerlukan dua faktor:
 
-- **Kata sandi** Anda — tidak pernah disimpan di mana pun, baik di server
-  maupun di perangkat.
+- **Kata sandi** Anda — tidak pernah disimpan di mana pun, baik di server maupun di perangkat.
 - **Kunci kedua** — dibuat di browser Anda saat Anda menyiapkan brankas di sana dan hanya disimpan di browser itu.
 
 Saat Anda membuka kunci, kedua faktor itu dikirim lewat koneksi terenkripsi dan digabungkan di sisi server untuk menurunkan kunci dekripsinya **dalam memori, hanya untuk sesi Anda**. Baik faktor itu maupun kunci turunannya tidak pernah ditulis ke penyimpanan server — yang tersimpan hanya brankas terenkripsinya sendiri. Jadi data server yang tersimpan saja tidak bisa mengungkap kredensial Anda, dan kata sandi yang bocor sendirian pun tidak cukup: membuka kunci juga memerlukan browser yang menyimpan kunci kedua.
@@ -44,11 +43,11 @@ Tambahkan, ubah, atau hapus kunci sebanyak yang Anda mau. Lalu masukkan **kata s
 
 ## Kunci yang dipakai sebuah instans
 
-**Default** adalah kunci yang dipakai semua instans dari sebuah penyedia, kecuali jika Anda memilih kunci lain untuknya. Jika Anda hanya punya satu kunci untuk sebuah penyedia, Anda tidak perlu memilih apa pun.
+**Default** adalah kunci yang dipakai semua instans dari sebuah penyedia, kecuali jika Anda memilih kunci lain untuknya. Namanya **Default** sampai Anda memberinya nama lain. Jika Anda hanya punya satu kunci untuk sebuah penyedia, Anda tidak perlu memilih apa pun.
 
 Kunci sebuah instans dipilih di **Konfigurasi Global**, di kolom **Kunci**. Kolom ini ada di formulir yang terbuka saat Anda mengeklik **Tambah instans**, dan kemudian di pengaturan instans itu. Jika kuncinya belum ada di brankas Anda, pilih **Tambahkan kunci baru**. Untuk ini, brankas harus terbuka.
 
-Jika Anda menghapus kunci yang dipakai sebuah instans, instans itu tidak punya kunci sampai Anda memilih kunci lain untuknya. Instans itu tidak pernah beralih ke **Default** dengan sendirinya.
+Jika Anda menghapus kunci yang dipakai sebuah instans, instans itu tidak punya kunci sampai Anda menambahkan kuncinya lagi atau memilih kunci lain. Instans itu tidak pernah beralih ke **Default** dengan sendirinya.
 
 Instans dari versi sebelumnya tetap memakai kunci yang dimilikinya. Jika sebuah instans punya kunci sendiri, pilih kunci itu sekali di kolom **Kunci**, meskipun sudah terpilih. Sejak saat itu, instans hanya memakai kunci tersebut. Tanpa ini, instans bisa memakai **Default** di tempat yang tidak menyimpan kuncinya sendiri, misalnya di perangkat lain. Jika **Default** berbayar, Anda membayar untuk itu.
 
@@ -64,14 +63,18 @@ Kunci dari versi sebelumnya mungkin tidak bertanda. Freeway bisa memakainya juga
 
 Pada versi cloud, setiap browser dan setiap perangkat punya brankasnya sendiri, dengan kata sandinya sendiri. Sebuah kunci hanya disimpan di perangkat tempat Anda menambahkannya. Di perangkat baru, Anda mulai dengan brankas kosong dan menambahkan kunci Anda lagi di sana. Instans Anda dan pilihan Anda untuk NARN Freeway sama di semua perangkat.
 
-Jadi, kunci sebuah instans bisa ada di satu perangkat, tetapi tidak di perangkat lain. Di kolom **Kunci**, Anda lalu melihat **Tidak ada di perangkat ini** atau **Belum ditambahkan**. Di **Lanjutan**, halaman brankas menyebutkan instans yang kuncinya sendiri tidak ada. Klik **Tambahkan kunci** dan masukkan kuncinya di sana. Jika kunci NARN Freeway tidak ada, halaman brankas memberi tahu Anda dan menampilkan **Tambahkan kunci gratis**.
+Jadi, kunci sebuah instans bisa ada di satu perangkat, tetapi tidak di perangkat lain. Di kolom **Kunci**, Anda lalu melihat **Tidak ada di perangkat ini** atau **Belum ditambahkan**. Di **Lanjutan**, halaman brankas menyebutkan instans yang kuncinya sendiri tidak ada. Klik **Tambahkan kunci** dan masukkan kuncinya di sana.
+
+Jika Anda menghapus kunci milik sebuah instans di satu perangkat, instans itu juga tidak punya kunci di perangkat Anda yang lain, kecuali jika kuncinya disimpan di sana. Instans itu tidak lagi memakai **Default** di sana, meskipun sebelumnya memakainya.
+
+Jika kunci NARN Freeway tidak ada, Freeway melewati penyedia itu di perangkat ini. Halaman brankas memberi tahu Anda dan menampilkan **Tambahkan kunci gratis**.
 
 Jika Anda lupa kata sandi sebuah perangkat, atau browsernya kehilangan kunci kedua, Anda bisa memulai dari awal di perangkat itu:
 
 - Semua kunci yang disimpan untuk perangkat itu dihapus, dan Anda memilih kata sandi brankas baru.
 - Perangkat Anda yang lain tetap menyimpan kunci dan kata sandinya.
 - Proyek dan instans Anda tetap ada.
-- Instans dari versi sebelumnya yang punya kunci sendiri mungkin memakai **Default** setelah itu. Periksa kolom **Kunci**-nya sebelum menerjemahkan.
+- Instans dari versi sebelumnya yang punya kunci sendiri mungkin memakai **Default** setelah itu. Periksa kolom **Kunci**-nya sebelum menerjemahkan. Jika **Default** berbayar, Anda membayar untuk itu.
 
 Tombol **Hapus semua kunci** di halaman brankas berbeda: tombol itu menghapus kunci Anda untuk semua perangkat Anda.
 

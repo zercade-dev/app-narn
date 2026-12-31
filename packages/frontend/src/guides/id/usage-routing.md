@@ -26,8 +26,7 @@ prioritas; aturan pertama yang cocok dengan sebuah entri yang menang.
 Setiap aturan bisa mencocokkan pada:
 
 * **Sumber** — label sumber/asal entri yang diimpor.
-* **Batas panjang entri** — hanya berlaku pada entri pada atau di bawah
-  jumlah karakter tertentu.
+* **Batas panjang entri** — hanya berlaku pada entri pada atau di bawah jumlah karakter tertentu.
 * **Bahasa target** dan **kategori**.
 
 Untuk entri yang cocok, aturan mengatur **modul** (ditambah penimpaan
@@ -49,7 +48,5 @@ putaran penerjemahan, penilaian, dan tinjauan sumber.
 ## Memulai penerjemahan
 
 1. Pilih entri di tab **Terjemahan** atau **Bandingkan**.
-2. Buka dialog **Terjemahkan…** dari sana — dialog ini menawarkan opsi
-   terjemahkan ulang, memori, dan pengelompokan per putaran, lalu memulai
-   putarannya.
+2. Buka dialog **Terjemahkan…** dari sana — dialog ini menawarkan opsi terjemahkan ulang, memori, dan pengelompokan per putaran, lalu memulai putarannya.
 3. Pantau kemajuan, percobaan ulang, dan kegagalan di tab **Aktivitas**.

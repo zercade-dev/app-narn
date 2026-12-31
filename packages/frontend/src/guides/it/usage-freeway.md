@@ -10,7 +10,7 @@ Punta il routing su Freeway e non sceglierai mai più un modello: per il lavoro 
 
 Un progetto appena creato, ancora senza regole di routing, offre il pulsante **Affida tutto a NARN Freeway** nella scheda [Routing](guide:usage-routing) — un clic crea una regola generale che punta al pool gratuito. Anche senza quel clic, un progetto senza alcuna regola viene tradotto tramite Freeway finché non scegli un provider.
 
-Altrimenti scegli **NARN Freeway** come qualsiasi altro provider: nel selettore semplice della scheda Routing per mandargli l'intero progetto, oppure come modulo di una singola regola in **Avanzate** per usarlo su alcune lingue e un provider a pagamento su altre.
+Altrimenti scegli **NARN Freeway** come qualsiasi altro provider: nel selettore semplice della scheda Routing per mandargli l'intero progetto, oppure come modulo di una singola regola in **Avanzata** per usarlo su alcune lingue e un provider a pagamento su altre.
 
 Prima servono due cose: almeno un provider gratuito deve avere nella [cassaforte delle credenziali](guide:usage-vault) una chiave che Freeway può usare, e la cassaforte deve essere sbloccata — finché è bloccata, ogni provider Freeway risulta senza chiave.
 
@@ -43,13 +43,13 @@ La cosa più sicura è una chiave gratuita che usa solo Freeway. Puoi aggiungern
 
 Freeway usa quindi solo questa chiave per il provider. Assicurati che sia davvero gratuita: NARN la contrassegna sempre come **Piano gratuito** e non può verificarlo.
 
-* Se hai scelto un'istanza per il provider nel pannello **NARN Freeway**, Freeway continua a usare quella. Scegli lì **Automatico** prima di aggiungere la chiave.
-* Se NARN dice che Freeway non usa ancora la chiave, fai clic su **Riprova**. Se il messaggio non c'è più, aggiungi di nuovo la chiave. Finché non funziona, Freeway può usare un'altra delle tue chiavi.
+* Se hai scelto un'istanza per il provider nel pannello **NARN Freeway**, Freeway continua a usare quella. Scegli lì **Automatico** prima di aggiungere la chiave. Finché la nuova chiave non è salvata, Freeway può usare la tua chiave **Default**. Se quella chiave è a pagamento, contrassegnala prima come **A pagamento**, altrimenti paghi.
+* Se NARN dice che Freeway non usa ancora la chiave, fai clic su **Riprova**. Se il messaggio non c'è più, scegli l'istanza **NARN Freeway** per il provider nel pannello **NARN Freeway**. Se non c'è, aggiungi di nuovo la chiave. Finché non funziona, Freeway può usare un'altra delle tue chiavi, e se quella è a pagamento ma non ha un contrassegno, paghi.
 * Contrassegna anche le altre tue chiavi come **Piano gratuito** o **A pagamento**. Freeway non tocca le chiavi a pagamento, ma può usare una chiave senza contrassegno. OpenRouter è l'eccezione, perché Freeway usa solo i suoi modelli gratuiti, che non costano nulla, qualunque sia la chiave.
 
 In **Avanzata** puoi anche scegliere un'istanza per Freeway. In **Configurazione globale** fai clic su **Aggiungi un'istanza** nel provider, scegli la chiave gratuita nel campo **Chiave** e seleziona questa istanza nel menu a tendina del provider, nel pannello **NARN Freeway**. Freeway usa quindi solo questa istanza. Se la sua chiave manca o viene rifiutata, Freeway esclude il provider e il pannello ti dice perché.
 
-Se rimuovi la chiave di NARN Freeway, il provider torna su **Automatico** su tutti i tuoi dispositivi. Di solito Freeway usa allora la tua chiave **Default**, a meno che non sia contrassegnata come **A pagamento**. Se **Default** non ha un contrassegno ma è a pagamento, paghi, quindi contrassegnala prima. Se Freeway non deve usare affatto il provider, scegli **Disattivato** nel pannello.
+Se rimuovi la chiave di NARN Freeway, il provider torna su **Automatico** su tutti i tuoi dispositivi. Freeway usa allora un'altra delle tue chiavi che non è contrassegnata come **A pagamento**, di solito **Default**. Se quella chiave non ha un contrassegno ma è a pagamento, paghi, quindi contrassegna prima le tue chiavi. Se Freeway non deve usare affatto il provider, scegli **Disattivato** nel pannello.
 
 ## Tenere d'occhio il pool
 

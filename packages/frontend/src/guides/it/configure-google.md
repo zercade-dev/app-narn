@@ -4,7 +4,7 @@
 
 Il modulo **Gemini** traduce con i modelli Gemini di Google. Richiede una
 chiave API di Google AI Studio, conservata nella cassaforte delle
-credenziali sotto la chiave `GOOGLE_API_KEY`.
+credenziali.
 
 ## Aggiungi la tua chiave alla cassaforte delle credenziali
 
@@ -13,10 +13,9 @@ cifrata, non in una configurazione in chiaro. Sblocchi la cassaforte una
 volta per sessione con una password.
 
 1. Apri **Configurazione globale** dalla barra laterale.
-2. Se non hai ancora configurato la cassaforte, creala: scegli una password
-   della cassaforte (la riuserai a ogni sessione) e sbloccala.
+2. Se non hai ancora configurato la cassaforte, creala: scegli una password della cassaforte (la riuserai a ogni sessione) e sbloccala.
 3. In **Attiva un modulo**, seleziona **Gemini**. Quando manca una chiave richiesta, l'editor della cassaforte si apre automaticamente sulla chiave giusta — altrimenti fai clic su **Gestisci** accanto alla tua cassaforte.
-4. Aggiungi la tua chiave nella cassaforte: incolla la tua chiave, scegli **Piano gratuito** o **A pagamento**, fai clic su **Aggiungi**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
+4. Aggiungi la tua chiave nella cassaforte: fai clic su **Aggiungi chiave** se non c'è nessun campo aperto, incolla la tua chiave, scegli **Piano gratuito** o **A pagamento**, fai clic su **Aggiungi**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 Se una scheda mostra in seguito *Cassaforte bloccata*, fai clic su **Sblocca
 la cassaforte** prima di tradurre.
@@ -32,8 +31,7 @@ di costo possono sembrare alte.
 
 ## Ottieni una chiave API Google
 
-1. Visita [ai.google.dev](https://ai.google.dev) e fai clic su **Get API key**, oppure vai direttamente a
-   [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
+1. Visita [ai.google.dev](https://ai.google.dev) e fai clic su **Get API key**, oppure vai direttamente a [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
 2. Fai clic su **Create API key** e seleziona il tuo progetto.
 3. Copia la chiave generata.
 4. Incollala nella cassaforte come spiegato sopra.

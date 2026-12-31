@@ -21,16 +21,11 @@ sebagai rujukan.
 
 ## Mengelola antrean
 
-* **Jeda** / **Lanjutkan** sebuah putaran, atau **Mulai sekarang** untuk
-  melompatkan putaran yang diantrekan ke depan.
-* **Naikkan dalam antrean** / **Turunkan dalam antrean** untuk mengatur
-  ulang urutan antrean.
+* **Jeda** / **Lanjutkan** sebuah putaran, atau **Mulai sekarang** untuk melompatkan putaran yang diantrekan ke depan.
+* **Naikkan dalam antrean** / **Turunkan dalam antrean** untuk mengatur ulang urutan antrean.
 * **Batal** sebuah putaran yang sedang diantrekan atau berlangsung.
 
 ## Memulihkan dan meninjau
 
-* Jika ada teks yang gagal, **Coba ulang yang gagal** menjalankan ulang
-  hanya teks tersebut.
-* Pada putaran penerjemahan yang selesai, mulai **tinjauan AI** langsung
-  dari putarannya — pilih modul dan model (bawaannya pilihan terakhir Anda atau NARN Freeway), lalu buka putusannya di tab **Tinjauan AI
-  Terjemahan**.
+* Jika ada teks yang gagal, **Coba ulang yang gagal** menjalankan ulang hanya teks tersebut.
+* Pada putaran penerjemahan yang selesai, mulai **tinjauan AI** langsung dari putarannya — pilih modul dan model (bawaannya pilihan terakhir Anda atau NARN Freeway), lalu buka putusannya di tab **Tinjauan AI Terjemahan**.

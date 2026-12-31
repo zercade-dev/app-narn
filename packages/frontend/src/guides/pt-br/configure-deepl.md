@@ -5,8 +5,7 @@
 O módulo **DeepL** oferece tradução automática neural profissional. Ao
 contrário dos módulos de LLM, é tradução automática clássica, e ele pode
 enviar os glossários do projeto ao DeepL para manter a terminologia
-consistente. Sua chave é armazenada no cofre de credenciais sob
-`DEEPL_API_KEY`.
+consistente. Sua chave é armazenada no cofre de credenciais.
 
 ## Adicione sua chave ao cofre de credenciais
 
@@ -15,10 +14,9 @@ não em configuração em texto simples. Você desbloqueia o cofre uma vez por
 sessão com uma senha.
 
 1. Abra a **Configuração global** na barra lateral.
-2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
-   (você vai reutilizá-la a cada sessão) e desbloqueie-o.
+2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre (você vai reutilizá-la a cada sessão) e desbloqueie-o.
 3. Em **Ativar um módulo**, selecione **DeepL**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre.
-4. Adicione sua chave no cofre: cole sua chave de autenticação, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
+4. Adicione sua chave no cofre: clique em **Adicionar chave** se nenhum campo estiver aberto, cole sua chave de autenticação, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 O DeepL não é compatível com instâncias nomeadas — existe um único módulo
 DeepL.

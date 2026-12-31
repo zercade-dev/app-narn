@@ -2,7 +2,7 @@
 
 ## Übersicht
 
-Das **Generic-AI**-Modul verbindet sich mit jeder OpenAI-kompatiblen API — einem gehosteten Anbieter oder einem lokal laufenden Server (z. B. Ollama, LM Studio, vLLM). Sein Schlüssel liegt im Zugangsdaten-Tresor unter `GENERIC_API_KEY`.
+Das **Generic-AI**-Modul verbindet sich mit jeder OpenAI-kompatiblen API — einem gehosteten Anbieter oder einem lokal laufenden Server (z. B. Ollama, LM Studio, vLLM). Sein Schlüssel liegt im Zugangsdaten-Tresor.
 
 **Der API-Schlüssel ist optional.** Er ist nur für Endpunkte relevant, die eine Authentifizierung verlangen (die meisten kostenpflichtigen Cloud-Anbieter). Ein lokaler Server wie Ollama oder LM Studio braucht keinen Schlüssel.
 
@@ -13,7 +13,7 @@ Zugangsdaten von Anbietern liegen in einem verschlüsselten **Zugangsdaten-Treso
 1. **Globale Konfiguration** in der Seitenleiste öffnen.
 2. Falls der Tresor noch nicht eingerichtet ist: einrichten — ein Tresor-Passwort wählen (das du in jeder Sitzung wiederverwendest) und entsperren.
 3. Unter **Modul aktivieren** **Generic AI** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls neben dem Tresor auf **Verwalten** klicken. Wird kein Schlüssel gebraucht, den Editor einfach schließen.
-4. Braucht der Endpunkt einen Schlüssel, ihn im Tresor hinzufügen: **Erweitert** wählen, den Schlüssel einfügen, auf **Hinzufügen** klicken, das **Tresor-Passwort** eingeben und auf **Speichern** klicken.
+4. Braucht der Endpunkt einen Schlüssel, ihn im Tresor hinzufügen: **Erweitert** wählen, auf **Schlüssel hinzufügen** klicken, falls kein Feld offen ist, den Schlüssel einfügen, auf **Hinzufügen** klicken, das **Tresor-Passwort** eingeben und auf **Speichern** klicken.
 
 ## Mehrere Endpunkte mit Instanzen betreiben
 

@@ -43,13 +43,13 @@ En güvenli yol, yalnızca Freeway'in kullandığı ücretsiz bir anahtardır. G
 
 Freeway bundan sonra bu sağlayıcı için yalnızca bu anahtarı kullanır. Anahtarın gerçekten ücretsiz olduğundan emin olun: NARN onu her zaman **Ücretsiz katman** olarak işaretler ve bunu denetleyemez.
 
-* **NARN Freeway** panelinde bu sağlayıcı için bir örnek seçtiyseniz Freeway o örneği kullanmayı sürdürür. Anahtarı eklemeden önce orada **Otomatik** seçeneğini seçin.
-* NARN, Freeway'in anahtarı henüz kullanmadığını söylüyorsa **Yeniden dene** düğmesine tıklayın. İleti artık görünmüyorsa anahtarı yeniden ekleyin. Bu başarılı olana kadar Freeway başka bir anahtarınızı kullanabilir.
+* **NARN Freeway** panelinde bu sağlayıcı için bir örnek seçtiyseniz Freeway o örneği kullanmayı sürdürür. Anahtarı eklemeden önce orada **Otomatik** seçeneğini seçin. Yeni anahtar kaydedilene kadar Freeway **Default** anahtarınızı kullanabilir. O anahtar ücretliyse önce onu **Ücretli** olarak işaretleyin, yoksa ödeme yaparsınız.
+* NARN, Freeway'in anahtarı henüz kullanmadığını söylüyorsa **Yeniden dene** düğmesine tıklayın. İleti artık görünmüyorsa **NARN Freeway** panelinde sağlayıcı için **NARN Freeway** örneğini seçin. Orada yoksa anahtarı yeniden ekleyin. Bu başarılı olana kadar Freeway başka bir anahtarınızı kullanabilir; o anahtar ücretli olduğu hâlde işareti yoksa ödeme yaparsınız.
 * Diğer anahtarlarınızı da **Ücretsiz katman** veya **Ücretli** olarak işaretleyin. Freeway ücretli anahtarlara dokunmaz, ancak işareti olmayan bir anahtarı kullanabilir. OpenRouter istisnadır, çünkü Freeway onun yalnızca ücretsiz modellerini kullanır ve bunların hiçbir anahtarla maliyeti olmaz.
 
 **Gelişmiş** modda Freeway için bir örnek de seçebilirsiniz. **Genel yapılandırma** bölümünde sağlayıcının **Örnek ekle** düğmesine tıklayın, **Anahtar** alanında ücretsiz anahtarı seçin ve bu örneği **NARN Freeway** panelinde sağlayıcının açılır menüsünden seçin. Freeway bundan sonra yalnızca bu örneği kullanır. O örneğin anahtarı eksikse veya reddedilirse Freeway sağlayıcıyı atlar ve panel size nedenini söyler.
 
-NARN Freeway'in anahtarını kaldırırsanız sağlayıcı bütün cihazlarınızda **Otomatik** ayarına döner. Freeway bundan sonra genellikle **Default** anahtarınızı kullanır; **Ücretli** olarak işaretlenmişse kullanmaz. **Default** ücretli olduğu hâlde işareti yoksa ödeme yaparsınız, bu yüzden önce onu işaretleyin. Freeway sağlayıcıyı hiç kullanmasın istiyorsanız panelde **Devre dışı** seçeneğini seçin.
+NARN Freeway'in anahtarını kaldırırsanız sağlayıcı bütün cihazlarınızda **Otomatik** ayarına döner. Freeway bundan sonra **Ücretli** olarak işaretlenmemiş başka bir anahtarınızı, genellikle **Default** anahtarını kullanır. O anahtar ücretli olduğu hâlde işareti yoksa ödeme yaparsınız, bu yüzden önce anahtarlarınızı işaretleyin. Freeway sağlayıcıyı hiç kullanmasın istiyorsanız panelde **Devre dışı** seçeneğini seçin.
 
 ## Havuzu izlemek
 

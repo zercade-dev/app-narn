@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-Mô-đun **Generic AI** kết nối tới bất kỳ API tương thích OpenAI nào — một nhà cung cấp trên nền tảng đám mây hoặc một máy chủ chạy cục bộ (ví dụ Ollama, LM Studio, vLLM). Khóa của mô-đun được lưu trong kho bảo mật dưới `GENERIC_API_KEY`.
+Mô-đun **Generic AI** kết nối tới bất kỳ API tương thích OpenAI nào — một nhà cung cấp trên nền tảng đám mây hoặc một máy chủ chạy cục bộ (ví dụ Ollama, LM Studio, vLLM). Khóa của mô-đun được lưu trong kho bảo mật.
 
 **Khóa API là tùy chọn.** Nó chỉ quan trọng với những điểm cuối cần xác thực (hầu hết các nhà cung cấp đám mây trả phí). Một máy chủ cục bộ như Ollama hay LM Studio không cần khóa.
 
@@ -13,7 +13,7 @@ Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo m�
 1. Mở **Cấu hình chung** từ thanh bên.
 2. Nếu bạn chưa thiết lập kho bảo mật, hãy tạo kho: chọn một mật khẩu kho (bạn sẽ dùng lại mật khẩu này ở mỗi phiên) rồi mở khóa.
 3. Ở mục **Bật một mô-đun**, chọn **Generic AI**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý** bên cạnh kho bảo mật của bạn. Nếu không cần khóa, bạn chỉ cần đóng lại.
-4. Nếu điểm cuối của bạn cần khóa, hãy thêm khóa vào kho bảo mật: chọn **Nâng cao**, dán khóa của bạn, nhấn **Thêm**, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**.
+4. Nếu điểm cuối của bạn cần khóa, hãy thêm khóa vào kho bảo mật: chọn **Nâng cao**, nhấn **Thêm khóa** nếu chưa có trường nào mở, dán khóa của bạn, nhấn **Thêm**, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**.
 
 ## Chạy nhiều điểm cuối bằng các thực thể
 

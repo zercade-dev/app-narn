@@ -43,13 +43,13 @@ O mais seguro é uma chave gratuita que só o Freeway usa. Você pode adicionar 
 
 O Freeway então usa só essa chave para o provedor. Confira se ela é mesmo gratuita: o NARN sempre a marca como **Plano gratuito** e não tem como verificar isso.
 
-* Se você escolheu uma instância para o provedor no painel **NARN Freeway**, o Freeway continua usando essa. Escolha **Automático** lá antes de adicionar a chave.
-* Se o NARN disser que o Freeway ainda não usa a chave, clique em **Tentar novamente**. Se a mensagem sumiu, adicione a chave de novo. Até isso dar certo, o Freeway pode usar outra chave sua.
+* Se você escolheu uma instância para o provedor no painel **NARN Freeway**, o Freeway continua usando essa. Escolha **Automático** lá antes de adicionar a chave. Até a nova chave ser salva, o Freeway pode usar a sua chave **Default**. Se essa chave for paga, marque-a antes como **Paga**; caso contrário, você paga por ela.
+* Se o NARN disser que o Freeway ainda não usa a chave, clique em **Tentar novamente**. Se a mensagem sumiu, escolha a instância **NARN Freeway** para o provedor no painel **NARN Freeway**. Se ela não estiver lá, adicione a chave de novo. Até isso dar certo, o Freeway pode usar outra chave sua, e se ela for paga mas não tiver marcação, você paga.
 * Marque também as suas outras chaves como **Plano gratuito** ou **Paga**. O Freeway não mexe nas chaves pagas, mas pode usar uma chave sem marcação. O OpenRouter é a exceção, porque o Freeway só usa os modelos gratuitos dele, que não custam nada, seja qual for a chave.
 
 Em **Avançado**, você também pode escolher uma instância para o Freeway. Na **Configuração global**, clique em **Adicionar instância** no provedor, escolha a chave gratuita no campo **Chave** e selecione essa instância no menu suspenso do provedor, no painel **NARN Freeway**. O Freeway então usa só essa instância. Se a chave dela estiver ausente ou for recusada, o Freeway deixa o provedor de fora, e o painel diz por quê.
 
-Se você remover a chave do NARN Freeway, o provedor volta para **Automático** em todos os seus dispositivos. Normalmente, o Freeway usa então a sua chave **Default**, a menos que ela esteja marcada como **Paga**. Se **Default** não tiver marcação mas for paga, você paga, então marque-a antes. Se o Freeway não deve usar o provedor de jeito nenhum, escolha **Desativado** no painel.
+Se você remover a chave do NARN Freeway, o provedor volta para **Automático** em todos os seus dispositivos. O Freeway usa então outra chave sua que não esteja marcada como **Paga**, normalmente **Default**. Se essa chave não tiver marcação mas for paga, você paga por ela, então marque suas chaves antes. Se o Freeway não deve usar o provedor de jeito nenhum, escolha **Desativado** no painel.
 
 ## Acompanhando o conjunto
 

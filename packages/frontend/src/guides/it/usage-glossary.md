@@ -10,12 +10,9 @@ modello durante la traduzione.
 
 ## Glossari e termini
 
-- Crea un glossario con **Nuovo glossario**; rinominalo o eliminalo in
-  seguito.
-- **Attiva** o **disattiva** un glossario — un glossario disattivato viene
-  ignorato durante l'importazione e la traduzione.
-- Aggiungi termini con un'**origine**, una **traduzione per lingua** e
-  **note** facoltative.
+- Crea un glossario con **Nuovo glossario**; rinominalo o eliminalo in seguito.
+- **Attiva** o **disattiva** un glossario — un glossario disattivato viene ignorato durante l'importazione e la traduzione.
+- Aggiungi termini con un'**origine**, una **traduzione per lingua** e **note** facoltative.
 - Contrassegna un termine come **costante** quando deve uscire esattamente come è scritto nel glossario, come il nome di un personaggio o un marchio — vedi *Termini costanti* più sotto.
 - Un glossario ha due schede: **Termini** elenca i suoi termini e **Corrispondenze** elenca le voci che li contengono, dove puoi assegnare il glossario alle voci o toglierlo.
 
@@ -37,13 +34,8 @@ glossario di nuovo in **CSV** o **TBX**.
 
 ## Genera con l'IA
 
-- **Genera i glossari** analizza il testo di origine e propone glossari di
-  nomi ricorrenti e termini personalizzati. Viene eseguito in background —
-  seguilo nella scheda **Attività** ed esamina i suggerimenti prima di
-  crearli. Puoi passare i glossari esistenti come “già noti” così il
-  modello non li ripete.
-- **Genera le traduzioni** compila le traduzioni di destinazione per i
-  termini a cui mancano ancora.
+- **Genera i glossari** analizza il testo di origine e propone glossari di nomi ricorrenti e termini personalizzati. Viene eseguito in background — seguilo nella scheda **Attività** ed esamina i suggerimenti prima di crearli. Puoi passare i glossari esistenti come “già noti” così il modello non li ripete.
+- **Genera le traduzioni** compila le traduzioni di destinazione per i termini a cui mancano ancora.
 
 ## DeepL
 

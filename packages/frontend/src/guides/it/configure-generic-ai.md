@@ -4,8 +4,7 @@
 
 Il modulo **Generic AI** si collega a qualsiasi API compatibile con OpenAI —
 un provider ospitato o un server eseguito in locale (ad es. Ollama, LM
-Studio, vLLM). La sua chiave è conservata nella cassaforte delle credenziali
-sotto `GENERIC_API_KEY`.
+Studio, vLLM). La sua chiave è conservata nella cassaforte delle credenziali.
 
 **La chiave API è facoltativa.** Conta solo per gli endpoint che richiedono l'autenticazione (la maggior parte dei provider cloud a pagamento). Un server locale come Ollama o LM Studio non ha bisogno di una chiave.
 
@@ -16,10 +15,9 @@ cifrata, non in una configurazione in chiaro. Sblocchi la cassaforte una
 volta per sessione con una password.
 
 1. Apri **Configurazione globale** dalla barra laterale.
-2. Se non hai ancora configurato la cassaforte, creala: scegli una password
-   della cassaforte (la riuserai a ogni sessione) e sbloccala.
+2. Se non hai ancora configurato la cassaforte, creala: scegli una password della cassaforte (la riuserai a ogni sessione) e sbloccala.
 3. In **Attiva un modulo**, seleziona **Generic AI**. Quando manca una chiave richiesta, l'editor della cassaforte si apre automaticamente sulla chiave giusta — altrimenti fai clic su **Gestisci** accanto alla tua cassaforte. Se non ti serve una chiave, chiudilo e basta.
-4. Se il tuo endpoint richiede una chiave, aggiungila nella cassaforte: scegli **Avanzata**, incolla la tua chiave, fai clic su **Aggiungi**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
+4. Se il tuo endpoint richiede una chiave, aggiungila nella cassaforte: scegli **Avanzata**, fai clic su **Aggiungi chiave** se non c'è nessun campo aperto, incolla la tua chiave, fai clic su **Aggiungi**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 ## Usa più endpoint con le istanze
 

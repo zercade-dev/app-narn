@@ -2,7 +2,7 @@
 
 ## Genel bakış
 
-**Generic AI** modülü, OpenAI ile uyumlu herhangi bir API'ye bağlanır — barındırılan bir sağlayıcı veya yerelde çalışan bir sunucu (ör. Ollama, LM Studio, vLLM). Anahtarı kimlik bilgisi kasasında `GENERIC_API_KEY` altında saklanır.
+**Generic AI** modülü, OpenAI ile uyumlu herhangi bir API'ye bağlanır — barındırılan bir sağlayıcı veya yerelde çalışan bir sunucu (ör. Ollama, LM Studio, vLLM). Anahtarı kimlik bilgisi kasasında saklanır.
 
 **API anahtarı isteğe bağlıdır.** Yalnızca kimlik doğrulama gerektiren uç noktalar için önemlidir (çoğu ücretli bulut sağlayıcısı). Ollama veya LM Studio gibi yerel bir sunucunun anahtara ihtiyacı yoktur.
 
@@ -13,7 +13,7 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
 3. **Bir modül etkinleştir** altında **Generic AI** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde kasanızın yanındaki **Yönet** düğmesine tıklayın. Anahtara ihtiyacınız yoksa düzenleyiciyi kapatmanız yeterlidir.
-4. Uç noktanız bir anahtar gerektiriyorsa onu kasaya ekleyin: **Gelişmiş** görünümünü seçin, anahtarınızı yapıştırın, **Ekle** düğmesine tıklayın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
+4. Uç noktanız bir anahtar gerektiriyorsa onu kasaya ekleyin: **Gelişmiş** görünümünü seçin, açık bir alan yoksa **Anahtar ekle** düğmesine tıklayın, anahtarınızı yapıştırın, **Ekle** düğmesine tıklayın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
 ## Örneklerle birden fazla uç nokta çalıştırma
 

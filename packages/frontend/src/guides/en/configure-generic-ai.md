@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **Generic AI** module connects to any OpenAI-compatible API — a hosted provider or a locally-run server (e.g. Ollama, LM Studio, vLLM). Its key is stored in the credential vault under `GENERIC_API_KEY`.
+The **Generic AI** module connects to any OpenAI-compatible API — a hosted provider or a locally-run server (e.g. Ollama, LM Studio, vLLM). Its key is stored in the credential vault.
 
 **The API key is optional.** It only matters for endpoints that require authentication (most paid cloud providers). A local server such as Ollama or LM Studio needs no key.
 
@@ -13,7 +13,7 @@ Provider credentials live in an encrypted **credential vault**, not in plain con
 1. Open **Global Config** from the sidebar.
 2. If you haven't set up the vault yet, create it: choose a vault password (you will reuse it each session) and unlock it.
 3. Under **Enable a module**, select **Generic AI**. When a required key is missing, the vault editor opens on the right key automatically — otherwise click **Manage** next to your vault. If you need no key, just close it.
-4. If your endpoint needs a key, add it in the vault: choose **Advanced**, paste your key, click **Add**, enter your **vault password**, and click **Save**.
+4. If your endpoint needs a key, add it in the vault: choose **Advanced**, click **Add key** if no field is open, paste your key, click **Add**, enter your **vault password**, and click **Save**.
 
 ## Run more than one endpoint with instances
 

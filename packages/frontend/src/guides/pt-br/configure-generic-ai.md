@@ -4,8 +4,7 @@
 
 O módulo **Generic AI** se conecta a qualquer API compatível com a OpenAI — um
 provedor hospedado ou um servidor rodando localmente (por exemplo, Ollama, LM
-Studio, vLLM). Sua chave é armazenada no cofre de credenciais sob
-`GENERIC_API_KEY`.
+Studio, vLLM). Sua chave é armazenada no cofre de credenciais.
 
 **A chave de API é opcional.** Ela só importa para endpoints que exigem autenticação (a maioria dos provedores pagos na nuvem). Um servidor local como o Ollama ou o LM Studio não precisa de chave.
 
@@ -16,10 +15,9 @@ não em configuração em texto simples. Você desbloqueia o cofre uma vez por
 sessão com uma senha.
 
 1. Abra a **Configuração global** na barra lateral.
-2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
-   (você vai reutilizá-la a cada sessão) e desbloqueie-o.
+2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre (você vai reutilizá-la a cada sessão) e desbloqueie-o.
 3. Em **Ativar um módulo**, selecione **Generic AI**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre. Se você não precisa de chave, é só fechá-lo.
-4. Se o seu endpoint precisa de uma chave, adicione-a no cofre: escolha **Avançado**, cole sua chave, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
+4. Se o seu endpoint precisa de uma chave, adicione-a no cofre: escolha **Avançado**, clique em **Adicionar chave** se nenhum campo estiver aberto, cole sua chave, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 ## Rode mais de um endpoint com instâncias
 

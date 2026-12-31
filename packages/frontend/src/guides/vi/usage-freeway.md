@@ -43,13 +43,13 @@ Cách an toàn nhất là một khóa miễn phí mà chỉ Freeway dùng. Bạn
 
 Từ đó, Freeway chỉ dùng khóa này cho nhà cung cấp ấy. Hãy chắc chắn rằng khóa thật sự miễn phí: NARN luôn đánh dấu khóa này là **Gói miễn phí** và không thể kiểm tra điều đó.
 
-* Nếu bạn đã chọn một thực thể cho nhà cung cấp này trong bảng **NARN Freeway**, Freeway vẫn tiếp tục dùng thực thể đó. Hãy chọn **Tự động** ở đó trước khi thêm khóa.
-* Nếu NARN báo rằng Freeway chưa dùng khóa, hãy nhấn **Thử lại**. Nếu thông báo không còn nữa, hãy thêm lại khóa. Cho đến khi thành công, Freeway có thể dùng một khóa khác của bạn.
+* Nếu bạn đã chọn một thực thể cho nhà cung cấp này trong bảng **NARN Freeway**, Freeway vẫn tiếp tục dùng thực thể đó. Hãy chọn **Tự động** ở đó trước khi thêm khóa. Cho đến khi khóa mới được lưu, Freeway có thể dùng khóa **Default** của bạn. Nếu khóa đó bị tính phí, hãy đánh dấu khóa là **Bị tính phí** trước, nếu không bạn phải trả tiền.
+* Nếu NARN báo rằng Freeway chưa dùng khóa, hãy nhấn **Thử lại**. Nếu thông báo không còn nữa, hãy chọn thực thể **NARN Freeway** cho nhà cung cấp trong bảng **NARN Freeway**. Nếu không có ở đó, hãy thêm lại khóa. Cho đến khi thành công, Freeway có thể dùng một khóa khác của bạn, và nếu khóa đó bị tính phí nhưng chưa được đánh dấu, bạn phải trả tiền.
 * Hãy đánh dấu cả các khóa khác của bạn là **Gói miễn phí** hoặc **Bị tính phí**. Freeway không đụng đến khóa bị tính phí, nhưng có thể dùng khóa chưa được đánh dấu. OpenRouter là ngoại lệ, vì ở đó Freeway chỉ dùng các mô hình miễn phí, dùng khóa nào cũng không mất phí.
 
 Trong **Nâng cao**, bạn cũng có thể chọn một thực thể cho Freeway. Trong **Cấu hình chung**, nhấn **Thêm thực thể** ở nhà cung cấp, chọn khóa miễn phí ở trường **Khóa**, rồi chọn thực thể này ở menu thả xuống của nhà cung cấp trong bảng **NARN Freeway**. Từ đó, Freeway chỉ dùng thực thể này. Nếu khóa của thực thể đó bị thiếu hoặc bị từ chối, Freeway bỏ qua nhà cung cấp đó, và bảng cho bạn biết lý do.
 
-Nếu bạn gỡ khóa của NARN Freeway, nhà cung cấp trở lại **Tự động** trên mọi thiết bị của bạn. Khi đó Freeway thường dùng khóa **Default** của bạn, trừ khi khóa đó được đánh dấu **Bị tính phí**. Nếu **Default** chưa được đánh dấu nhưng bị tính phí, bạn phải trả tiền, vì vậy hãy đánh dấu khóa trước. Nếu bạn không muốn Freeway dùng nhà cung cấp này nữa, hãy chọn **Đã tắt** trong bảng.
+Nếu bạn gỡ khóa của NARN Freeway, nhà cung cấp trở lại **Tự động** trên mọi thiết bị của bạn. Khi đó Freeway dùng một khóa khác của bạn không được đánh dấu **Bị tính phí**, thường là **Default**. Nếu khóa đó chưa được đánh dấu nhưng bị tính phí, bạn phải trả tiền, vì vậy hãy đánh dấu các khóa của bạn trước. Nếu bạn không muốn Freeway dùng nhà cung cấp này nữa, hãy chọn **Đã tắt** trong bảng.
 
 ## Theo dõi kho
 

@@ -43,13 +43,13 @@ Lo más seguro es una clave gratuita que solo use Freeway. Puedes añadir una pa
 
 Freeway usa entonces solo esa clave para el proveedor. Asegúrate de que de verdad sea gratuita: NARN siempre la marca como **Tier gratuita** y no puede comprobarlo.
 
-* Si elegiste una instancia para el proveedor en el panel **NARN Freeway**, Freeway sigue usando esa. Elige allí **Automático** antes de añadir la clave.
-* Si NARN dice que Freeway todavía no usa la clave, haz clic en **Reintentar**. Si el mensaje ya no está, añade la clave otra vez. Hasta que funcione, Freeway puede usar otra de tus claves.
+* Si elegiste una instancia para el proveedor en el panel **NARN Freeway**, Freeway sigue usando esa. Elige allí **Automático** antes de añadir la clave. Hasta que la clave nueva esté guardada, Freeway puede usar tu clave **Default**. Si esa clave es de pago, márcala antes como **De pago**; si no, pagas por ella.
+* Si NARN dice que Freeway todavía no usa la clave, haz clic en **Reintentar**. Si el mensaje ya no está, elige la instancia **NARN Freeway** para el proveedor en el panel **NARN Freeway**. Si no aparece, añade la clave otra vez. Hasta que funcione, Freeway puede usar otra de tus claves, y si esa es de pago pero no está marcada, pagas por ella.
 * Marca también tus otras claves como **Tier gratuita** o **De pago**. Freeway no toca las claves de pago, pero puede usar una clave sin marcar. OpenRouter es la excepción, porque Freeway solo usa sus modelos gratuitos, que no cuestan nada, sea cual sea la clave.
 
 En **Avanzado** también puedes elegir una instancia para Freeway. Haz clic en **Añadir instancia** en el proveedor, en **Configuración global**, elige la clave gratuita en el campo **Clave** y selecciona esa instancia en el desplegable del proveedor, en el panel **NARN Freeway**. Freeway usa entonces solo esa instancia. Si su clave falta o se rechaza, Freeway excluye al proveedor y el panel te dice por qué.
 
-Si quitas la clave de NARN Freeway, el proveedor vuelve a **Automático** en todos tus dispositivos. Normalmente, Freeway usa entonces tu clave **Default**, salvo que esté marcada como **De pago**. Si **Default** no está marcada pero es de pago, pagas por ello, así que márcala antes. Si Freeway no debe usar el proveedor en absoluto, elige **Desactivado** en el panel.
+Si quitas la clave de NARN Freeway, el proveedor vuelve a **Automático** en todos tus dispositivos. Freeway usa entonces otra de tus claves que no esté marcada como **De pago**, normalmente **Default**. Si esa clave no está marcada pero es de pago, pagas por ella, así que marca antes tus claves. Si Freeway no debe usar el proveedor en absoluto, elige **Desactivado** en el panel.
 
 ## Cómo vigilar el conjunto
 

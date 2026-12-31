@@ -15,15 +15,9 @@ Tab **Tinjauan AI Terjemahan** memakai AI penilai untuk menilai terjemahan
 yang sudah selesai dari sisi **ketepatan, kelancaran, terminologi, dan
 nada**.
 
-* Klik **Tinjau putaran terakhir** untuk menilai putaran penerjemahan
-  selesai yang paling baru (atau mulai tinjauan dari putaran tertentu di
-  tab **Aktivitas**).
-* Telusuri hasil yang ditandai satu per satu; setiap putusan menampilkan
-  sumber, terjemahan, sebuah **skor**, dan sering kali sebuah **saran**.
-* **Terapkan** sebuah saran untuk mengganti terjemahannya, atau
-  **Terapkan semua saran** untuk menerapkan semuanya sekaligus. Sebuah
-  peringatan muncul jika sebuah saran akan menghilangkan tag, placeholder,
-  atau pemisah baris.
+* Klik **Tinjau putaran terakhir** untuk menilai putaran penerjemahan selesai yang paling baru (atau mulai tinjauan dari putaran tertentu di tab **Aktivitas**).
+* Telusuri hasil yang ditandai satu per satu; setiap putusan menampilkan sumber, terjemahan, sebuah **skor**, dan sering kali sebuah **saran**.
+* **Terapkan** sebuah saran untuk mengganti terjemahannya, atau **Terapkan semua saran** untuk menerapkan semuanya sekaligus. Sebuah peringatan muncul jika sebuah saran akan menghilangkan tag, placeholder, atau pemisah baris.
 
 ## Pemeriksaan peringatan dengan AI
 
@@ -42,14 +36,10 @@ Hanya pemilik proyek yang melihat tombol ini, dan tidak di ponsel. Tombol ini ti
 Tab **Tinjauan AI Sumber** memeriksa **teks sumber itu sendiri** — hasilnya
 hanya laporan dan tidak pernah mengubah terjemahan.
 
-1. Pilih pemeriksaan yang akan dijalankan: **salah ketik**, **tata bahasa**,
-   **terminologi**, **kejelasan**, dan konten **tidak aman**.
-2. Pilih **modul** dan **model**, dan opsional **bahasa balasan** untuk
-   temuannya.
-3. Klik **Mulai tinjauan**. Ini berjalan di latar belakang — pantau
-   kemajuannya di tab **Aktivitas**.
-4. Tinjau setiap temuan dan **Setujui** atau **Abaikan**; usulan penulisan
-   ulang sumber bisa disalin.
+1. Pilih pemeriksaan yang akan dijalankan: **salah ketik**, **tata bahasa**, **terminologi**, **kejelasan**, dan konten **tidak aman**.
+2. Pilih **modul** dan **model**, dan opsional **bahasa balasan** untuk temuannya.
+3. Klik **Mulai tinjauan**. Ini berjalan di latar belakang — pantau kemajuannya di tab **Aktivitas**.
+4. Tinjau setiap temuan dan **Setujui** atau **Abaikan**; usulan penulisan ulang sumber bisa disalin.
 
 ## Tinjauan Manual
 

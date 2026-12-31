@@ -43,13 +43,13 @@ The safest way is a free-tier key that only Freeway uses. You can add one for Ge
 
 Freeway then uses only this key for the provider. Make sure that it really is free: NARN always marks it as **Free tier** and can't check it.
 
-* If you chose an instance for the provider in the **NARN Freeway** panel, Freeway keeps using that one. Choose **Automatic** there before you add the key.
-* If NARN says that Freeway doesn't use the key yet, click **Try again**. If the message is gone, add the key again. Until this works, Freeway may use another key of yours.
+* If you chose an instance for the provider in the **NARN Freeway** panel, Freeway keeps using that one. Choose **Automatic** there before you add the key. Until the new key is saved, Freeway can use your key **Default**. If that key is billed, mark it as **Billed** first, or you pay for it.
+* If NARN says that Freeway doesn't use the key yet, click **Try again**. If the message is gone, choose the instance **NARN Freeway** for the provider in the **NARN Freeway** panel. If it isn't there, add the key again. Until this works, Freeway may use another key of yours, and if that one is billed but has no mark, you pay for it.
 * Mark your other keys as **Free tier** or **Billed** too. Freeway leaves billed keys alone, but it may use a key without a mark. OpenRouter is the exception, because Freeway only uses its free models, which cost nothing with any key.
 
 In **Advanced** you can also choose an instance for Freeway. Click **Add instance** at the provider in **Global Config**, choose the free-tier key in the field **Key**, and select this instance in the provider's dropdown in the **NARN Freeway** panel. Freeway then uses only this instance. If its key is missing or rejected, Freeway leaves the provider out, and the panel tells you why.
 
-If you remove the key of NARN Freeway, the provider goes back to **Automatic** on all your devices. Freeway then usually uses your key **Default**, unless it is marked as **Billed**. If **Default** has no mark but is billed, you pay for it, so mark it first. If Freeway shouldn't use the provider at all, choose **Disabled** in the panel.
+If you remove the key of NARN Freeway, the provider goes back to **Automatic** on all your devices. Freeway then uses another key of yours that isn't marked as **Billed**, usually **Default**. If that key has no mark but is billed, you pay for it, so mark your keys first. If Freeway shouldn't use the provider at all, choose **Disabled** in the panel.
 
 ## Watching the pool
 

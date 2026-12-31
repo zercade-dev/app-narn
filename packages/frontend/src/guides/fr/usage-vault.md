@@ -38,11 +38,11 @@ Ajoutez, modifiez ou retirez autant de clés que vous voulez. Saisissez ensuite 
 
 ## Quelle clé une instance utilise
 
-**Default** est la clé que toutes les instances d’un fournisseur utilisent, sauf si vous en choisissez une autre pour elles. Si vous n’avez qu’une clé pour un fournisseur, vous n’avez rien à choisir.
+**Default** est la clé que toutes les instances d’un fournisseur utilisent, sauf si vous en choisissez une autre pour elles. Elle s’appelle **Default** tant que vous ne lui donnez pas un autre nom. Si vous n’avez qu’une clé pour un fournisseur, vous n’avez rien à choisir.
 
 La clé d’une instance se choisit dans **Configuration globale**, dans le champ **Clé**. Vous le trouvez dans le formulaire qui s’ouvre quand vous cliquez sur **Ajouter une instance**, puis dans les paramètres de l’instance. Si la clé n’est pas encore dans votre coffre, choisissez **Ajouter une nouvelle clé**. Pour cela, le coffre doit être déverrouillé.
 
-Si vous retirez une clé qu’une instance utilise, cette instance n’a plus de clé tant que vous n’en choisissez pas une autre pour elle. Elle ne passe jamais d’elle-même à **Default**.
+Si vous retirez une clé qu’une instance utilise, cette instance n’a plus de clé tant que vous n’ajoutez pas la sienne à nouveau ou n’en choisissez pas une autre. Elle ne passe jamais d’elle-même à **Default**.
 
 Les instances des versions précédentes gardent la clé qu’elles avaient. Si une instance avait sa propre clé, choisissez cette clé une fois dans le champ **Clé**, même si elle est déjà sélectionnée. À partir de là, l’instance n’utilise que cette clé. Sinon, elle peut utiliser **Default** là où sa propre clé n’est pas enregistrée, par exemple sur un autre appareil. Si **Default** est payante, vous payez.
 
@@ -58,14 +58,18 @@ Le type des clés des versions précédentes n’est pas toujours indiqué. Free
 
 Sur la version cloud, chaque navigateur et chaque appareil a son propre coffre, avec son propre mot de passe. Une clé n’est enregistrée que sur l’appareil où vous l’avez ajoutée. Sur un nouvel appareil, vous partez d’un coffre vide et y ajoutez à nouveau vos clés. Vos instances et vos choix pour NARN Freeway sont les mêmes sur tous les appareils.
 
-La clé d’une instance peut donc se trouver sur un appareil et pas sur un autre. Le champ **Clé** affiche alors **Absente de cet appareil** ou **Pas encore ajoutée**. Dans **Avancé**, la page du coffre nomme les instances dont la propre clé manque. Cliquez sur **Ajouter la clé** et saisissez la clé à cet endroit. Si la clé de NARN Freeway manque, la page du coffre vous le dit et affiche **Ajouter une clé gratuite**.
+La clé d’une instance peut donc se trouver sur un appareil et pas sur un autre. Le champ **Clé** affiche alors **Absente de cet appareil** ou **Pas encore ajoutée**. Dans **Avancé**, la page du coffre nomme les instances dont la propre clé manque. Cliquez sur **Ajouter la clé** et saisissez la clé à cet endroit.
+
+Si vous retirez la propre clé d’une instance sur un appareil, l’instance n’a pas non plus de clé sur vos autres appareils, sauf si la clé y est enregistrée. Elle n’y utilise plus **Default**, même si elle le faisait avant.
+
+Si la clé de NARN Freeway manque, Freeway exclut le fournisseur sur cet appareil. La page du coffre vous le dit et affiche **Ajouter une clé gratuite**.
 
 Si vous avez oublié le mot de passe d’un appareil, ou si son navigateur a perdu la seconde clé, vous pouvez repartir de zéro sur cet appareil :
 
 - Toutes les clés enregistrées pour cet appareil sont supprimées, et vous choisissez un nouveau mot de passe pour le coffre.
 - Vos autres appareils gardent leurs clés et leurs mots de passe.
 - Vos projets et vos instances restent.
-- Les instances des versions précédentes qui avaient leur propre clé utiliseront peut-être **Default** à partir de là. Vérifiez leur champ **Clé** avant de traduire.
+- Les instances des versions précédentes qui avaient leur propre clé utiliseront peut-être **Default** à partir de là. Vérifiez leur champ **Clé** avant de traduire. Si **Default** est payante, vous payez.
 
 Le bouton **Supprimer toutes les clés** de la page du coffre fait autre chose : il supprime vos clés pour tous vos appareils.
 

@@ -38,11 +38,11 @@ Hãy thêm, thay đổi hoặc gỡ bao nhiêu khóa tùy ý. Sau đó nhập **
 
 ## Thực thể dùng khóa nào
 
-**Default** là khóa mà mọi thực thể của một nhà cung cấp dùng, trừ khi bạn chọn khóa khác cho chúng. Nếu bạn chỉ có một khóa cho một nhà cung cấp, bạn không cần chọn gì.
+**Default** là khóa mà mọi thực thể của một nhà cung cấp dùng, trừ khi bạn chọn khóa khác cho chúng. Khóa này tên là **Default** cho đến khi bạn đặt tên khác cho nó. Nếu bạn chỉ có một khóa cho một nhà cung cấp, bạn không cần chọn gì.
 
 Bạn chọn khóa của một thực thể trong **Cấu hình chung**, ở trường **Khóa**. Trường này có trong biểu mẫu mở ra khi bạn nhấn **Thêm thực thể**, và sau đó có trong phần cài đặt của thực thể. Nếu khóa chưa có trong kho bảo mật, hãy chọn **Thêm khóa mới**. Để làm việc này, kho bảo mật phải được mở khóa.
 
-Nếu bạn gỡ một khóa mà một thực thể đang dùng, thực thể đó sẽ không có khóa cho đến khi bạn chọn khóa khác cho nó. Nó không bao giờ tự chuyển sang **Default**.
+Nếu bạn gỡ một khóa mà một thực thể đang dùng, thực thể đó sẽ không có khóa cho đến khi bạn thêm lại khóa của nó hoặc chọn khóa khác. Nó không bao giờ tự chuyển sang **Default**.
 
 Thực thể từ các phiên bản trước vẫn giữ khóa mà chúng đã có. Nếu một thực thể có khóa riêng, hãy chọn khóa đó một lần ở trường **Khóa**, kể cả khi khóa đã được chọn sẵn. Từ đó, thực thể chỉ dùng khóa này. Nếu không, thực thể có thể dùng **Default** ở nơi không lưu khóa riêng của nó, ví dụ trên thiết bị khác. Nếu **Default** bị tính phí, bạn phải trả tiền.
 
@@ -58,14 +58,18 @@ Khóa từ các phiên bản trước có thể chưa được đánh dấu. Fre
 
 Trên phiên bản đám mây, mỗi trình duyệt và mỗi thiết bị có kho bảo mật riêng, với mật khẩu riêng. Một khóa chỉ được lưu trên thiết bị nơi bạn đã thêm nó. Trên thiết bị mới, bạn bắt đầu với kho trống và thêm lại các khóa ở đó. Các thực thể và lựa chọn của bạn cho NARN Freeway giống nhau trên mọi thiết bị.
 
-Vì vậy, khóa của một thực thể có thể có trên thiết bị này nhưng không có trên thiết bị khác. Khi đó, trường **Khóa** hiện **Không có trên thiết bị này** hoặc **Chưa thêm**. Trong **Nâng cao**, trang kho bảo mật nêu tên các thực thể thiếu khóa riêng. Hãy nhấn **Thêm khóa** và nhập khóa ở đó. Nếu thiếu khóa của NARN Freeway, trang kho bảo mật cho bạn biết và hiện **Thêm khóa miễn phí**.
+Vì vậy, khóa của một thực thể có thể có trên thiết bị này nhưng không có trên thiết bị khác. Khi đó, trường **Khóa** hiện **Không có trên thiết bị này** hoặc **Chưa thêm**. Trong **Nâng cao**, trang kho bảo mật nêu tên các thực thể thiếu khóa riêng. Hãy nhấn **Thêm khóa** và nhập khóa ở đó.
+
+Nếu bạn gỡ khóa riêng của một thực thể trên một thiết bị, thực thể đó cũng không có khóa trên các thiết bị khác của bạn, trừ khi khóa được lưu ở đó. Nó không còn dùng **Default** ở đó nữa, kể cả khi trước đây có dùng.
+
+Nếu thiếu khóa của NARN Freeway, Freeway bỏ qua nhà cung cấp đó trên thiết bị này. Trang kho bảo mật cho bạn biết và hiện **Thêm khóa miễn phí**.
 
 Nếu bạn quên mật khẩu của một thiết bị, hoặc trình duyệt của thiết bị đó mất khóa thứ hai, bạn có thể bắt đầu lại từ đầu trên thiết bị đó:
 
 - Tất cả khóa đã lưu cho thiết bị đó bị xóa, và bạn chọn mật khẩu kho bảo mật mới.
 - Khóa và mật khẩu trên các thiết bị khác của bạn vẫn còn.
 - Dự án và thực thể của bạn vẫn còn.
-- Thực thể từ các phiên bản trước từng có khóa riêng có thể dùng **Default** kể từ đó. Hãy kiểm tra trường **Khóa** của chúng trước khi dịch.
+- Thực thể từ các phiên bản trước từng có khóa riêng có thể dùng **Default** kể từ đó. Hãy kiểm tra trường **Khóa** của chúng trước khi dịch. Nếu **Default** bị tính phí, bạn phải trả tiền.
 
 Nút **Xóa tất cả khóa** trên trang kho bảo mật thì khác: nút này xóa khóa của bạn trên mọi thiết bị.
 

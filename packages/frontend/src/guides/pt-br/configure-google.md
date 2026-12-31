@@ -3,8 +3,7 @@
 ## Visão geral
 
 O módulo **Gemini** traduz com os modelos Gemini do Google. Ele precisa de
-uma chave de API do Google AI Studio, armazenada no cofre de credenciais sob
-a chave `GOOGLE_API_KEY`.
+uma chave de API do Google AI Studio, armazenada no cofre de credenciais.
 
 ## Adicione sua chave ao cofre de credenciais
 
@@ -13,10 +12,9 @@ não em configuração em texto simples. Você desbloqueia o cofre uma vez por
 sessão com uma senha.
 
 1. Abra a **Configuração global** na barra lateral.
-2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
-   (você vai reutilizá-la a cada sessão) e desbloqueie-o.
+2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre (você vai reutilizá-la a cada sessão) e desbloqueie-o.
 3. Em **Ativar um módulo**, selecione **Gemini**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre.
-4. Adicione sua chave no cofre: cole sua chave, escolha **Plano gratuito** ou **Paga**, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
+4. Adicione sua chave no cofre: clique em **Adicionar chave** se nenhum campo estiver aberto, cole sua chave, escolha **Plano gratuito** ou **Paga**, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 Se um cartão mais tarde mostrar *Cofre bloqueado*, clique em **Desbloquear
 cofre** antes de traduzir.
@@ -32,9 +30,7 @@ podem parecer altas.
 
 ## Obtenha uma chave de API do Google
 
-1. Acesse [ai.google.dev](https://ai.google.dev) e clique em **Get API key**,
-   ou vá direto para
-   [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
+1. Acesse [ai.google.dev](https://ai.google.dev) e clique em **Get API key**, ou vá direto para [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
 2. Clique em **Create API key** e selecione seu projeto.
 3. Copie a chave gerada.
 4. Cole-a no cofre como explicado acima.

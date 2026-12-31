@@ -26,8 +26,7 @@ priorità; la prima che corrisponde a una voce vince. Ogni regola può fare
 corrispondere:
 
 - **Origini** — le etichette di origine delle voci importate.
-- **Limite di lunghezza della voce** — si applica solo alle voci con un
-  numero di caratteri pari o inferiore a un dato limite.
+- **Limite di lunghezza della voce** — si applica solo alle voci con un numero di caratteri pari o inferiore a un dato limite.
 - **Lingua di destinazione** e **categorie**.
 
 Per le voci corrispondenti la regola imposta il **modulo** (con
@@ -50,7 +49,5 @@ dell'origine.
 ## Avviare una traduzione
 
 1. Seleziona le voci nella scheda **Traduzioni** o **Confronto**.
-2. Apri da lì la finestra **Traduci…** — offre opzioni di ritraduzione,
-   memoria e raggruppamento per singola esecuzione, poi avvia l'esecuzione.
-3. Segui l'avanzamento, i tentativi ripetuti e gli errori nella scheda
-   **Attività**.
+2. Apri da lì la finestra **Traduci…** — offre opzioni di ritraduzione, memoria e raggruppamento per singola esecuzione, poi avvia l'esecuzione.
+3. Segui l'avanzamento, i tentativi ripetuti e gli errori nella scheda **Attività**.
