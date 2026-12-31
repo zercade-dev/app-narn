@@ -2,7 +2,7 @@
  * The lower edge of the vault dialog, which saves: what would be saved, the password for
  * it, and what a save before left undone.
  */
-import { useId, useLayoutEffect, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -71,6 +71,12 @@ function PasswordForm() {
   const problem = useVaultEditorStore((s) => s.problem);
   const isBusy = useVaultEditorStore((s) => s.isBusy);
   const { save, undoAll } = useVaultEditorStore.getState();
+  const problemRef = useRef<HTMLDivElement>(null);
+  // In large letters it can be below the edge, and whoever presses "Save" again has to have
+  // seen it. Later than the dialog moves the keyboard, because that scrolls too.
+  useEffect(() => {
+    if (problem) problemRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [problem]);
   return (
     <form
       noValidate
@@ -119,6 +125,7 @@ function PasswordForm() {
         </Button>
       </div>
       <div
+        ref={problemRef}
         id={`${id}-problem`}
         role="alert"
         className="text-sm text-destructive"
