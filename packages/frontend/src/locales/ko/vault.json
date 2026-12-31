@@ -104,6 +104,7 @@
     "needsFree": "Freeway는 무료 플랜 키로만 번역해요. 다른 키가 유료라면 여기에 무료 키를 추가하세요. 그러면 Freeway는 그 키만 써요.",
     "needsMark": "Freeway는 무료 플랜 키로만 번역해요. 먼저 “{{key}}” 키가 무료 플랜인지 유료인지 고르세요.",
     "isRejected": "“{{key}}” 키가 거부되어서 Freeway가 {{provider}} 사용을 멈췄어요. 그 키를 교체하거나 여기에 무료 키를 추가하세요.",
+    "instanceHasNoKey": "{{instance}} 인스턴스의 키가 여기에 없어서 Freeway가 {{provider}} 사용을 멈췄어요. 이 인스턴스의 키를 추가하거나 Freeway 전용 무료 키를 추가하세요.",
     "notUsed": "지금은 NARN Freeway가 이 키를 쓰지 않아요. 이유는 글로벌 설정의 Freeway 설정에 나와 있어요.",
     "choiceHasNoKey": "NARN Freeway용으로 선택한 인스턴스에 키가 없어요.",
     "choiceGone": "NARN Freeway용으로 선택한 인스턴스는 더 이상 없어요. 글로벌 설정에서 다른 인스턴스를 선택하거나 여기에 무료 키를 추가하세요.",

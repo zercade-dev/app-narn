@@ -110,6 +110,7 @@
     "needsFree": "O Freeway só traduz com chaves do plano gratuito. Se sua outra chave é paga, adicione uma gratuita aqui, e o Freeway vai usar só essa.",
     "needsMark": "O Freeway só traduz com chaves do plano gratuito. Escolha antes se sua chave “{{key}}” é do plano gratuito ou paga.",
     "isRejected": "O Freeway não usa {{provider}}, porque sua chave “{{key}}” foi recusada. Substitua essa chave ou adicione uma gratuita aqui.",
+    "instanceHasNoKey": "O Freeway não usa {{provider}}, porque a instância {{instance}} não tem chave aqui. Adicione uma para ela ou uma gratuita só para o Freeway.",
     "notUsed": "O NARN Freeway não está usando esta chave agora. As configurações dele na configuração global dizem por quê.",
     "choiceHasNoKey": "A instância que você escolheu para o NARN Freeway não tem chave.",
     "choiceGone": "A instância que você escolheu para o NARN Freeway não existe mais. Escolha outra na configuração global ou adicione uma chave gratuita aqui.",

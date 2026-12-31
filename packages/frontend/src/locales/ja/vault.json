@@ -104,6 +104,7 @@
     "needsFree": "Freewayは無料枠のキーだけで翻訳します。もう一方のキーが課金対象の場合は、ここに無料のキーを追加してください。Freewayはそのキーだけを使います。",
     "needsMark": "Freewayは無料枠のキーだけで翻訳します。先に、キー「{{key}}」が無料枠か課金対象かを選んでください。",
     "isRejected": "キー「{{key}}」が拒否されたため、Freewayは{{provider}}を使っていません。そのキーを置き換えるか、ここに無料のキーを追加してください。",
+    "instanceHasNoKey": "インスタンス{{instance}}のキーがここにないため、Freewayは{{provider}}を使っていません。このインスタンスのキーか、Freeway専用の無料のキーを追加してください。",
     "notUsed": "現在、NARN Freewayはこのキーを使っていません。理由はグローバル設定のFreeway設定で確認できます。",
     "choiceHasNoKey": "NARN Freeway用に選んだインスタンスにはキーがありません。",
     "choiceGone": "NARN Freeway用に選んだインスタンスはもう存在しません。グローバル設定で別のインスタンスを選ぶか、ここに無料のキーを追加してください。",

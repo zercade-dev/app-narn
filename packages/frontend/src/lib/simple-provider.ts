@@ -123,8 +123,9 @@ export type FreewayChoices = Readonly<Record<string, string>>;
 /**
  * What NARN Freeway does at a provider on "Automatic", as far as the app knows without
  * asking it: `onAutomatic` has the rule. The guide switches the default instance on by
- * itself as soon as there is a key, so that counts as on, whatever the module list says.
- * A key that was rejected isn't known here.
+ * itself as soon as its key is there, so that counts as on then, whatever the module list
+ * says. Without its key the list is right: one that is off doesn't keep Freeway from
+ * another instance. A key that was rejected isn't known here.
  */
 function automaticHere(
   base: string,
@@ -150,12 +151,13 @@ function automaticHere(
           vaultKey,
           keys,
         );
+    const hasKey = keys.includes(runsOn);
     return {
       id,
       vaultKey: runsOn,
-      hasKey: keys.includes(runsOn),
+      hasKey,
       namesKey: linkedKey !== undefined,
-      isOn: id === defaultId || switchedOn.includes(id),
+      isOn: (id === defaultId && hasKey) || switchedOn.includes(id),
       tier: keyInfo[runsOn]?.tier,
       isRejected: false,
     };

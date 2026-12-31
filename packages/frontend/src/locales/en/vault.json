@@ -105,6 +105,7 @@
     "needsFree": "Freeway only translates with free-tier keys. If your other key is billed, add a free one here, and Freeway uses only that one.",
     "needsMark": "Freeway only translates with free-tier keys. First choose whether your key \"{{key}}\" is free tier or billed.",
     "isRejected": "Freeway leaves out {{provider}}, because your key \"{{key}}\" was rejected. Replace that one, or add a free one here.",
+    "instanceHasNoKey": "Freeway leaves out {{provider}}, because the instance {{instance}} has no key here. Add a key for it, or add a free one only for Freeway.",
     "notUsed": "NARN Freeway isn't using this key right now. Its settings in Global Config say why.",
     "choiceHasNoKey": "The instance you chose for NARN Freeway has no key.",
     "choiceGone": "The instance you chose for NARN Freeway no longer exists. Choose another one in Global Config, or add a free-tier key here.",

@@ -109,6 +109,7 @@
     "needsFree": "Freeway übersetzt nur mit Schlüsseln aus dem Gratis-Tarif. Ist dein anderer Schlüssel kostenpflichtig, füge hier einen kostenlosen hinzu. Freeway nutzt dann nur diesen.",
     "needsMark": "Freeway übersetzt nur mit Schlüsseln aus dem Gratis-Tarif. Wähle zuerst, ob dein Schlüssel „{{key}}“ aus dem Gratis-Tarif oder kostenpflichtig ist.",
     "isRejected": "Freeway lässt {{provider}} aus, weil dein Schlüssel „{{key}}“ abgelehnt wurde. Ersetze ihn oder füge hier einen kostenlosen hinzu.",
+    "instanceHasNoKey": "Freeway lässt {{provider}} aus, weil die Instanz {{instance}} hier keinen Schlüssel hat. Füge einen für sie hinzu oder einen kostenlosen nur für Freeway.",
     "notUsed": "NARN Freeway nutzt diesen Schlüssel gerade nicht. Warum, steht in der globalen Konfiguration in den Freeway-Einstellungen.",
     "choiceHasNoKey": "Die Instanz, die du für NARN Freeway gewählt hast, hat keinen Schlüssel.",
     "choiceGone": "Die Instanz, die du für NARN Freeway gewählt hast, gibt es nicht mehr. Wähle in der globalen Konfiguration eine andere oder füge hier einen kostenlosen Schlüssel hinzu.",

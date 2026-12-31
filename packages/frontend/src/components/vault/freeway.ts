@@ -68,9 +68,23 @@ export function automaticAfter(
   ]);
 }
 
+/** The key that Freeway uses on "Automatic". While it leaves the provider out, that is none. */
+const usedOf = ({ leftOut, vaultKey }: Automatic) => (leftOut === undefined ? vaultKey : undefined);
+
+/** The key that Freeway only uses on "Automatic" once this is saved, whatever it is set to. */
+function newOnAutomatic(
+  overview: VaultOverview,
+  entry: KeyList,
+  changes: Changes,
+): string | undefined {
+  const next = usedOf(automaticAfter(overview, entry, changes));
+  return next === usedOf(automaticAfter(overview, entry)) ? undefined : next;
+}
+
 /**
- * The key that Freeway goes on with on "Automatic", if what is saved now takes it away from
- * the one it uses: that key is removed, or marked as billed.
+ * The key that Freeway goes on with on "Automatic" after this save, if it doesn't use that
+ * one now. The one it uses can be removed or marked as billed. Or it uses none, and the save
+ * ends that: the default instance missed the key picked for it, and gets a billed one.
  */
 export function movesTo(
   overview: VaultOverview,
@@ -78,10 +92,7 @@ export function movesTo(
   changes: Changes,
 ): string | undefined {
   if (!overview.complete || !entry.isOnAutomatic) return undefined;
-  const now = automaticAfter(overview, entry);
-  const next = automaticAfter(overview, entry, changes);
-  if (now.leftOut !== undefined || next.leftOut !== undefined) return undefined;
-  return next.vaultKey === now.vaultKey ? undefined : next.vaultKey;
+  return newOnAutomatic(overview, entry, changes);
 }
 
 const tierAfter = (overview: VaultOverview, changes: Changes, vaultKey: string) =>
@@ -104,27 +115,36 @@ export function withoutMarkForFreeway(overview: VaultOverview, changes: Changes)
 
 /**
  * The keys without a mark that Freeway could go on with, as long as the instances aren't
- * known: at each provider where a saved key becomes a billed one. A removal needs none of
- * this: a default instance keeps the name of its key, and Freeway only hears that its own
- * is gone once the instances are known.
+ * known or Freeway couldn't be asked. Those that `withoutMarkForFreeway` names have to get
+ * their mark anyway.
+ *
+ * Without the instances that is each one at a provider where a key becomes a billed one, or
+ * a billed one is added: a default instance may have missed just that key. A removal needs
+ * none of this: a default instance keeps the name of its key, and Freeway only hears that
+ * its own is gone once the instances are known.
  */
 export function unmarkedUnseen(overview: VaultOverview, changes: Changes): string[] {
-  if (overview.complete) return [];
+  if (overview.complete && overview.freewayKnown) return [];
   const next = afterSaving(overview, changes);
-  return overview.providers.flatMap(({ keys }) => {
-    const saved = keys.filter(isSavedKey);
-    const isBilledNow = saved.some(
-      ({ vaultKey, tier }) =>
-        isLeftAlone(vaultKey, next.get(vaultKey)?.tier) && !isLeftAlone(vaultKey, tier),
-    );
+  const named = withoutMarkForFreeway(overview, changes);
+  const isOpen = (vaultKey: string) =>
+    !named.includes(vaultKey) && couldCostMoney(vaultKey, tierAfter(overview, changes, vaultKey));
+  return overview.providers.flatMap((entry) => {
+    if (overview.complete) {
+      // An instance made for Freeway doesn't mean that Freeway is still set to it.
+      const vaultKey = newOnAutomatic(overview, entry, changes);
+      return vaultKey !== undefined && isOpen(vaultKey) ? [vaultKey] : [];
+    }
+    const isBilledNow = [...next].some(([vaultKey, { tier }]) => {
+      const { entry: owner, key } = placeOf(overview, vaultKey);
+      const wasBilled = isSavedKey(key) && isLeftAlone(vaultKey, key.tier);
+      return owner === entry && isLeftAlone(vaultKey, tier) && !wasBilled;
+    });
     if (!isBilledNow) return [];
-    return saved
+    return entry.keys
+      .filter((key) => isSavedKey(key) && next.get(key.vaultKey)?.isSaved !== false)
       .map(({ vaultKey }) => vaultKey)
-      .filter(
-        (vaultKey) =>
-          next.get(vaultKey)?.isSaved !== false &&
-          couldCostMoney(vaultKey, tierAfter(overview, changes, vaultKey)),
-      );
+      .filter(isOpen);
   });
 }
 
@@ -191,12 +211,18 @@ export function withoutOwnKey(
   return thenSentences(overview, changes, entry, then);
 }
 
-/** What Freeway goes on with on "Automatic" if the key it uses is removed or marked as billed. */
+/**
+ * What Freeway goes on with on "Automatic" if the key it uses is removed or marked as billed.
+ * If it uses none now, only a key without a mark is worth a word: a free one costs nothing.
+ */
 export function goesOn(overview: VaultOverview, entry: KeyList, changes: Changes): Sentence[] {
   const next = movesTo(overview, entry, changes);
   if (next === undefined) return [];
   const isOpen = couldCostMoney(next, tierAfter(overview, changes, next));
-  if (!isOpen && entry.freewayBox?.says === 'switched-off') return [];
+  const usesNone =
+    ['switched-off', 'choice-gone'].includes(entry.freewayBox?.says ?? '') ||
+    usedOf(automaticAfter(overview, entry)) === undefined;
+  if (!isOpen && usesNone) return [];
   return thenSentences(overview, changes, entry, {
     says: isOpen ? 'unmarked' : 'uses',
     keys: [next],
@@ -240,11 +266,13 @@ function boxSentences(
   const nameNow = (vaultKey: string) => nameOf(entry, placeOf(overview, vaultKey).key);
   /** What is missing, or was if this is saved. */
   const missing = (): Sentence[] => {
+    const now = automaticAfter(overview, entry);
+    const after = automaticAfter(overview, entry, onlyRemoved);
     const {
       says: what,
       keys,
       instance,
-    } = sayNow(automaticAfter(overview, entry, onlyRemoved), main.vaultKey);
+    } = sayNow(after, main.vaultKey, entry.keys.some(isSavedKey));
     const values = { provider: provider.name, key: nameNow(keys[0] ?? main.vaultKey) };
     switch (what) {
       case 'needs-mark':
@@ -257,6 +285,14 @@ function boxSentences(
         ];
       case 'rejected':
         return [sentence('freeway.isRejected', values)];
+      case 'instance-no-key': {
+        // It still has it until this is saved, also if Freeway doesn't use it.
+        const isMissingNow = now.leftOut === what && now.moduleId === after.moduleId;
+        if (goes || !isMissingNow) return [sentence('freeway.thenNothing', values)];
+        return [
+          sentence('freeway.instanceHasNoKey', { ...values, instance: titleOf(entry, instance) }),
+        ];
+      }
       default:
         return [sentence('freeway.needsFree')];
     }
