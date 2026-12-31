@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import {
   defaultKeyNow,
   keysOf,
@@ -33,6 +34,7 @@ interface ListedKey extends ProviderKey {
   label: string;
   /** Nobody picked it, and an instance may be fine without it. */
   isOptional?: boolean;
+  isDefault: boolean;
 }
 
 interface KeyPickerProps {
@@ -89,19 +91,29 @@ function keysToPick(
   return all
     .filter(({ vaultKey }) => !isRefused(vaultKey))
     .sort((a, b) => place(a) - place(b))
-    .map((key) => ({ ...key, label: names.get(key.vaultKey) ?? '' }));
+    .map((key) => ({
+      ...key,
+      label: names.get(key.vaultKey) ?? '',
+      isDefault: key.vaultKey === defaultKey,
+    }));
 }
 
 function KeyLabel({ keyShown }: Readonly<{ keyShown: ListedKey }>) {
   const { t } = useTranslation('config');
-  const { label, isSaved, isOptional, tier } = keyShown;
+  const { label, isSaved, isOptional, isDefault, tier } = keyShown;
   return (
     <>
       {/* In a narrow card the mark gives way first. The name of a missing key is short. */}
       <span className={isSaved ? 'min-w-0 truncate' : 'shrink-0'}>{label}</span>
       {!isSaved && !isOptional && (
-        <span className="ml-auto min-w-0 truncate text-xs text-status-warn">
-          {t('keyPicker.missing')}
+        <span
+          className={cn(
+            'ml-auto min-w-0 truncate text-xs',
+            isDefault ? 'text-muted-foreground' : 'text-status-warn',
+          )}
+        >
+          {/* Whoever never had a default key misses nothing. */}
+          {t(isDefault ? 'keyPicker.notAdded' : 'keyPicker.missing')}
         </span>
       )}
       {isSaved && tier && (

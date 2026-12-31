@@ -186,6 +186,8 @@ export function GlobalConfigView({
   const [ignoreBatchSizeLimit, setIgnoreBatchSizeLimit] = useState(false);
   const [availableModules, setAvailableModules] = useState<ModuleOption[]>([]);
   const [panelRefreshKey, setPanelRefreshKey] = useState(0);
+  // The vault dialog makes and deletes the instance for Freeway's own key.
+  const freewayKeyVersion = useModuleNamesStore((s) => s.freewayKeyVersion);
   const [enablingModule, setEnablingModule] = useState(false);
   const [enabledIds, setEnabledIds] = useState<Set<string>>(new Set());
   const [freewayRefreshKey, setFreewayRefreshKey] = useState(0);
@@ -317,7 +319,7 @@ export function GlobalConfigView({
   };
 
   // Module list + global config are both re-fetched whenever the panel reports
-  // module-list changes (instance CRUD), so they load together in one pass.
+  // module-list changes (instance CRUD) or Freeway's own key changes, so they load together in one pass.
   // `allSettled` keeps the two fetches independent: a failure in one must not
   // blank the other's state (e.g. a transient /global-config error should still
   // leave the module list populated).
@@ -346,7 +348,7 @@ export function GlobalConfigView({
         setEnabledIds(ids);
       }
     });
-  }, [panelRefreshKey]);
+  }, [panelRefreshKey, freewayKeyVersion]);
 
   useEffect(() => {
     void apiRequest<{

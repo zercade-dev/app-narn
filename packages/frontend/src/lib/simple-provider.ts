@@ -7,12 +7,27 @@ import { ApiError, apiRequest } from '../hooks/use-api.js';
 import { resolveDefaultReasoningEffort } from './default-reasoning-effort.js';
 import type { KeyInfoMap, RoutingRule, RoutingRuleGroup } from '@zercade-dev/narn-shared';
 import { keyFacts } from './key-facts.js';
+import { onAutomatic, type Automatic } from './freeway-automatic.js';
 import { defaultKeyNow } from './key-names.js';
-import { keyInUse, PROVIDER_KEYS, type KeyUser } from './provider-keys.js';
+import {
+  keyInUse,
+  keyOfModule,
+  PROVIDER_KEYS,
+  providerName,
+  type KeyUser,
+} from './provider-keys.js';
 import { useModuleNamesStore } from '../stores/module-names-store.js';
 import { makeSimpleRule } from './routing-mode.js';
 
-export { keyInUse, providerKeyFor, providerOfKey, type KeyUser } from './provider-keys.js';
+export {
+  GOOGLE_KEY_URL,
+  keyInUse,
+  providerKeyFor,
+  providerKeyUrl,
+  providerName,
+  providerOfKey,
+  type KeyUser,
+} from './provider-keys.js';
 
 /** The key that each instance names, for those that name one. */
 export type LinkedKeys = Readonly<Record<string, string>>;
@@ -24,25 +39,6 @@ export const FREE_KEYS = [
   'OPENROUTER_API_KEY',
   'DEEPL_API_KEY',
 ] as const;
-
-export const GOOGLE_KEY_URL = 'https://aistudio.google.com/apikey';
-
-/** Where each offered provider's API keys are made. */
-const PROVIDER_KEY_URLS: Readonly<Record<string, string>> = {
-  google: GOOGLE_KEY_URL,
-  groq: 'https://console.groq.com/keys',
-  openrouter: 'https://openrouter.ai/keys',
-  deepl: 'https://www.deepl.com/your-account/keys',
-  anthropic: 'https://console.anthropic.com/settings/keys',
-  openai: 'https://platform.openai.com/api-keys',
-  deepseek: 'https://platform.deepseek.com/api_keys',
-  copilot: 'https://github.com/settings/tokens',
-};
-
-/** The page where `moduleId`'s provider makes API keys; Google's when unknown. */
-export function providerKeyUrl(moduleId: string): string {
-  return PROVIDER_KEY_URLS[moduleId.split(':')[0]] ?? GOOGLE_KEY_URL;
-}
 
 /** Providers that work from an API key alone and have no instance layer. */
 const NON_INSTANCEABLE = new Set(['deepl']);
@@ -101,28 +97,6 @@ export const FREE_KEY_PROVIDERS: ReadonlyArray<{ key: (typeof FREE_KEYS)[number]
     { key: 'DEEPL_API_KEY', base: 'deepl' },
   ];
 
-/**
- * Display names of the offered providers, the same as their module manifests'
- * `name`, so a label never falls back to a raw id while the module list loads.
- * Product names: not translated.
- */
-const PROVIDER_NAMES: Readonly<Record<string, string>> = {
-  anthropic: 'Claude',
-  openai: 'OpenAI',
-  deepseek: 'DeepSeek',
-  openrouter: 'OpenRouter',
-  groq: 'Groq',
-  google: 'Gemini',
-  deepl: 'DeepL',
-  copilot: 'GitHub Copilot',
-};
-
-/** The provider's name for a base module or instance id; the base id when unknown. */
-export function providerName(moduleId: string): string {
-  const base = moduleId.split(':')[0];
-  return PROVIDER_NAMES[base] ?? base;
-}
-
 /** Providers billed per use to the person's own account. */
 const PAID_PROVIDERS = new Set(['anthropic', 'openai', 'deepseek', 'copilot']);
 
@@ -147,20 +121,75 @@ function isNotThere(id: string): boolean {
 export type FreewayChoices = Readonly<Record<string, string>>;
 
 /**
- * The key that NARN Freeway uses at a provider with free keys, also if that isn't there:
- * the one of the chosen instance, or on "Automatic" the one of the default instance. If
- * it is missing or billed, Freeway leaves the provider out, and also if the chosen
- * instance is gone: then there is no key.
+ * What NARN Freeway does at a provider on "Automatic", as far as the app knows without
+ * asking it: `onAutomatic` has the rule. The guide switches the default instance on by
+ * itself as soon as there is a key, so that counts as on, whatever the module list says.
+ * A key that was rejected isn't known here.
+ */
+function automaticHere(
+  base: string,
+  keys: readonly string[],
+  keyInfo: KeyInfoMap,
+  linkedKeys: LinkedKeys,
+): Automatic {
+  const vaultKey = PROVIDER_KEYS[base];
+  const { names, switchedOn, freewayInstances } = useModuleNamesStore.getState();
+  const defaultId = providerInstanceId(base);
+  const isInstance = (id: string) => id.startsWith(`${base}:`) && !freewayInstances.includes(id);
+  const ids = new Set([
+    ...[defaultId, ...Object.keys(names), ...Object.keys(linkedKeys)].filter(isInstance),
+    base,
+  ]);
+  const candidates = [...ids].map((id) => {
+    const isProvider = id === base;
+    const linkedKey = isProvider ? undefined : linkedKeys[id];
+    const runsOn = isProvider
+      ? vaultKey
+      : keyOfModule(
+          id === defaultId ? keyUserFor(id, linkedKeys) : { id, linkedKey },
+          vaultKey,
+          keys,
+        );
+    return {
+      id,
+      vaultKey: runsOn,
+      hasKey: keys.includes(runsOn),
+      namesKey: linkedKey !== undefined,
+      isOn: id === defaultId || switchedOn.includes(id),
+      tier: keyInfo[runsOn]?.tier,
+      isRejected: false,
+    };
+  });
+  return onAutomatic({ id: base, vaultKey }, candidates);
+}
+
+/**
+ * The key that NARN Freeway uses at a provider with free keys, also if that is missing or
+ * billed, so that Freeway leaves the provider out: the one of the chosen instance, or on
+ * "Automatic" the one that Freeway picks itself. If the chosen instance is gone, there is
+ * no key.
  */
 export function freewayKey(
   base: string,
   keys: readonly string[],
+  keyInfo: KeyInfoMap = {},
   linkedKeys: LinkedKeys = {},
   choices: FreewayChoices = {},
 ): string | undefined {
   const chosen = choices[base];
-  if (chosen !== undefined && isNotThere(chosen)) return undefined;
-  return runningKey(chosen ?? base, linkedKeys, keys);
+  if (chosen !== undefined) {
+    return isNotThere(chosen) ? undefined : runningKey(chosen, linkedKeys, keys);
+  }
+  return (
+    automaticHere(base, keys, keyInfo, linkedKeys).vaultKey ?? runningKey(base, linkedKeys, keys)
+  );
+}
+
+interface FreeKey {
+  key: string;
+  base: string;
+  /** The instance or provider that Freeway uses the key through. */
+  moduleId: string;
 }
 
 /**
@@ -172,11 +201,17 @@ export function usableFreeKeys(
   keyInfo: KeyInfoMap,
   linkedKeys: LinkedKeys = {},
   choices: FreewayChoices = {},
-): { key: string; base: string }[] {
-  return FREE_KEY_PROVIDERS.flatMap(({ base }) => {
-    const key = freewayKey(base, keys, linkedKeys, choices);
+): FreeKey[] {
+  return FREE_KEY_PROVIDERS.flatMap(({ base }): FreeKey[] => {
+    const chosen = choices[base];
+    if (chosen === undefined) {
+      const { moduleId, leftOut, vaultKey } = automaticHere(base, keys, keyInfo, linkedKeys);
+      const isUsed = leftOut === undefined && moduleId !== undefined && vaultKey !== undefined;
+      return isUsed ? [{ key: vaultKey, base, moduleId }] : [];
+    }
+    const key = freewayKey(base, keys, keyInfo, linkedKeys, choices);
     return key !== undefined && keys.includes(key) && !isBilledKey(key, keyInfo)
-      ? [{ key, base }]
+      ? [{ key, base, moduleId: chosen }]
       : [];
   });
 }

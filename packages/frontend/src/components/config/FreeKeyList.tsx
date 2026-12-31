@@ -96,7 +96,7 @@ export function FreeKeyList({
     const isAnswered = freeway.loaded && !freeway.locked;
     const status = isAnswered ? freeway.providers.find((p) => p.moduleId === base) : undefined;
     if (status === undefined) {
-      const inUse = freewayKey(base, keys, linkedKeys, freewayChoices);
+      const inUse = freewayKey(base, keys, keyInfo, linkedKeys, freewayChoices);
       const hasKey = unlocked && inUse !== undefined && keys.includes(inUse);
       const billed = inUse !== undefined && isBilledKey(inUse, keyInfo);
       return { key, base, hasKey, used: hasKey && !billed, onlyBilled: billed };

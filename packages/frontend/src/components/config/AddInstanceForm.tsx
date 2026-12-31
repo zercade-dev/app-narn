@@ -207,7 +207,7 @@ export function AddInstanceForm({
     if (key === null) return t('keyPicker.addNewHelp');
     const isNeeded = picked !== undefined || !mayNeedNoKey({ id: baseModule.id });
     if (isNeeded && key !== undefined && !existingKeys.includes(key)) {
-      return t('keyPicker.missingHelp');
+      return t(key === defaultNow ? 'keyPicker.addNewHelp' : 'keyPicker.missingHelp');
     }
     return t('keyPicker.help', { provider: baseModule.name });
   };
