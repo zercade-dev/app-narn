@@ -375,6 +375,8 @@ export function ModuleSettingsPanel({
   const { t } = useTranslation('config');
   const { t: tCommon } = useTranslation('common');
   const vaultUnlocked = useVaultStore((s) => s.unlocked);
+  // With it goes an instance that is made or deleted a moment after the key.
+  const freewayKeyVersion = useModuleNamesStore((s) => s.freewayKeyVersion);
   const vaultKeys = useVaultStore((s) => s.keys);
   // Derived primitive so a credential save (which updates the vault `keys`
   // array) re-fires the data-load effect and clears stale "credential missing"
@@ -573,7 +575,15 @@ export function ModuleSettingsPanel({
     return () => {
       cancelled = true;
     };
-  }, [mode, projectId, vaultUnlocked, vaultKeysSignature, refreshTrigger, localRefresh]);
+  }, [
+    mode,
+    projectId,
+    vaultUnlocked,
+    vaultKeysSignature,
+    freewayKeyVersion,
+    refreshTrigger,
+    localRefresh,
+  ]);
 
   /** Re-fetch after the module list itself changed (instance CRUD). */
   const requestModulesRefresh = () => {

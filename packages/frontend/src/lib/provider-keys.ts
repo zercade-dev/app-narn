@@ -17,6 +17,47 @@ export const PROVIDER_KEYS: Readonly<Record<string, string>> = {
   copilot: 'GITHUB_TOKEN',
 };
 
+/**
+ * Display names of the offered providers, the same as their module manifests'
+ * `name`, so a label never falls back to a raw id while the module list loads.
+ * Product names: not translated.
+ */
+const PROVIDER_NAMES: Readonly<Record<string, string>> = {
+  anthropic: 'Claude',
+  openai: 'OpenAI',
+  deepseek: 'DeepSeek',
+  openrouter: 'OpenRouter',
+  groq: 'Groq',
+  google: 'Gemini',
+  deepl: 'DeepL',
+  copilot: 'GitHub Copilot',
+};
+
+/** The provider's name for a base module or instance id; the base id when unknown. */
+export function providerName(moduleId: string): string {
+  const base = moduleId.split(':')[0];
+  return PROVIDER_NAMES[base] ?? base;
+}
+
+export const GOOGLE_KEY_URL = 'https://aistudio.google.com/apikey';
+
+/** Where each offered provider's API keys are made. */
+const PROVIDER_KEY_URLS: Readonly<Record<string, string>> = {
+  google: GOOGLE_KEY_URL,
+  groq: 'https://console.groq.com/keys',
+  openrouter: 'https://openrouter.ai/keys',
+  deepl: 'https://www.deepl.com/your-account/keys',
+  anthropic: 'https://console.anthropic.com/settings/keys',
+  openai: 'https://platform.openai.com/api-keys',
+  deepseek: 'https://platform.deepseek.com/api_keys',
+  copilot: 'https://github.com/settings/tokens',
+};
+
+/** The page where `moduleId`'s provider makes API keys; Google's when unknown. */
+export function providerKeyUrl(moduleId: string): string {
+  return PROVIDER_KEY_URLS[moduleId.split(':')[0]] ?? GOOGLE_KEY_URL;
+}
+
 /** The vault key behind a base module or instance id (`openai`, `openai:default`), if known. */
 export function providerKeyFor(moduleId: string): string | undefined {
   return PROVIDER_KEYS[moduleId.split(':')[0]];

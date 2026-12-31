@@ -321,6 +321,8 @@ export function FreewayPanel({
   }
   const vaultUnlocked = useVaultStore((s) => s.unlocked);
   const credentialVersion = useVaultStore((s) => s.credentialVersion);
+  // The vault dialog gives Freeway a key of its own, or takes it away.
+  const freewayKeyVersion = useModuleNamesStore((s) => s.freewayKeyVersion);
   const cloud = useVaultStore((s) => s.cloudManaged || s.setupRequired === true);
 
   // The status that couldn't be read again. Whatever it says about a key may be
@@ -339,7 +341,7 @@ export function FreewayPanel({
             generatedAt: res.generatedAt ?? 0,
           }))
         : Promise.resolve(EMPTY_STATUS),
-    [hasOpened, refreshTrigger, credentialVersion, vaultUnlocked],
+    [hasOpened, refreshTrigger, credentialVersion, vaultUnlocked, freewayKeyVersion],
     {
       initial: EMPTY_STATUS,
       onError: (err) => {
@@ -362,7 +364,7 @@ export function FreewayPanel({
             signal,
           }).then((res) => res.instances ?? [])
         : Promise.resolve([]),
-    [hasOpened, refreshTrigger],
+    [hasOpened, refreshTrigger, freewayKeyVersion],
     {
       initial: [],
       // Without this, a failure here silently empties the instance list —
@@ -502,7 +504,7 @@ export function FreewayPanel({
     // cascading render that the rule guards against.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (hasOpened) queueRead();
-  }, [hasOpened, queueRead]);
+  }, [hasOpened, queueRead, freewayKeyVersion]);
 
   // Persists a per-provider routing choice: a specific instance, "Automatic"
   // (clears the override), or "Disabled" (excludes the provider from

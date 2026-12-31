@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FreewayStatusProvider } from '@zercade-dev/narn-shared';
 import { isAiProviderKey, providerKeyFor } from '../lib/simple-provider.js';
 import { useGuideStore } from '../stores/guide-store.js';
+import { useModuleNamesStore } from '../stores/module-names-store.js';
 import { useVaultStore } from '../stores/vault-store.js';
 import { apiRequest } from './use-api.js';
 
@@ -53,17 +54,19 @@ const saysWhy = ({ disabled, hasAnyKey, leftOut, moduleId }: FreewayStatusProvid
 
 /**
  * What NARN Freeway can use for this user right now. It is read again whenever a
- * key is saved or removed, when the vault is unlocked or locked, and when the app
- * has turned on a module by itself. Until the new answer is there `loaded` is
- * false and the rest stays as it was, so that what a dialog has picked because of
- * it doesn't jump.
+ * key is saved or removed, when Freeway gets or loses a key of its own, when the
+ * vault is unlocked or locked, and when the app has turned on a module by itself.
+ * Until the new answer is there `loaded` is false and the rest stays as it was, so
+ * that what a dialog has picked because of it doesn't jump.
  */
 export function useFreewayStatus(options?: { enabled?: boolean }): FreewayStatus {
   const enabled = options?.enabled ?? true;
   const vault = useVaultStore((s) => `${s.credentialVersion}:${s.unlocked}`);
   // Simple mode turns on the module of a new key a moment after the key is there.
   const enabledProviders = useGuideStore((s) => s.enabledProviders.join(','));
-  const setup = `${vault}:${enabledProviders}`;
+  // The key of its own is linked a moment after it was saved, too.
+  const freewayKeyVersion = useModuleNamesStore((s) => s.freewayKeyVersion);
+  const setup = `${vault}:${enabledProviders}:${freewayKeyVersion}`;
   const [answer, setAnswer] = useState<Answer | null>(null);
   useEffect(() => {
     if (!enabled) return;

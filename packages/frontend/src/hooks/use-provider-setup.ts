@@ -59,8 +59,8 @@ export function resetProviderNotices(): void {
  * The base modules to enable for the keys in the vault: the chosen provider's
  * once its key is saved (else every free provider with a key), plus pending
  * choices whose key has arrived. A billed key is never enabled unless its owner
- * chose the provider: other runs could then spend money with it. The key made for
- * NARN Freeway doesn't count, since the default instance doesn't run on it. Without
+ * chose the provider: other runs could then spend money with it. A key that Freeway only
+ * uses through another instance doesn't count, since the default one doesn't run on it. Without
  * `linkedKeys` nobody knows the keys, and nothing is enabled.
  */
 export function providersWithKeys(
@@ -79,7 +79,9 @@ export function providersWithKeys(
   const bases = [
     ...(simpleProvider && ownKeySaved
       ? [simpleProvider]
-      : usableFreeKeys(keys, keyInfo, linkedKeys).map((p) => p.base)),
+      : usableFreeKeys(keys, keyInfo, linkedKeys)
+          .filter(({ base, moduleId }) => moduleId === providerInstanceId(base))
+          .map((p) => p.base)),
     ...Object.values(pendingProviders).filter(withKey),
   ].map((id) => id.split(':')[0]);
   return [...new Set(bases)];
