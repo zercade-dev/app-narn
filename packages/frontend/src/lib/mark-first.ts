@@ -179,12 +179,16 @@ export interface FreewaySetup {
   isDisabled: boolean;
 }
 
-/** The key that Freeway uses then, whether or not it has its mark. */
+/**
+ * The key that Freeway uses then, whether or not it has its mark. While the instance that
+ * somebody chose is off, that is none, unless `alsoIfOff`.
+ */
 function freewayKeyThen(
   base: string,
   defaultKey: string,
   { modules, chosenId, isDisabled }: FreewaySetup,
   rejectedKeys: readonly string[],
+  { alsoIfOff = false } = {},
 ): string | undefined {
   if (isDisabled) return undefined;
   const vault = useVaultStore.getState();
@@ -206,9 +210,12 @@ function freewayKeyThen(
       };
     });
   if (chosenId !== undefined) {
-    // Also if it is off or was rejected: nobody chooses it again when that changes.
     const chosen = candidates.find(({ id }) => id === chosenId);
-    const isUsed = chosen?.hasKey && freewayMayUse(keyFacts(defaultKey), chosen.tier);
+    // Also if it was rejected: nobody is asked when that changes.
+    const isUsed =
+      chosen?.hasKey &&
+      (chosen.isOn || alsoIfOff) &&
+      freewayMayUse(keyFacts(defaultKey), chosen.tier);
     return isUsed ? chosen.vaultKey : undefined;
   }
   const { leftOut, vaultKey } = onAutomatic(
@@ -244,8 +251,9 @@ async function isNewToFreeway(
   id: string,
   vaultKey: string,
 ): Promise<boolean> {
-  if (isOnlyUsedIfChosen({ id: base, vaultKey: defaultKey }, { id, vaultKey })) return false;
   const { now, rejectedKeys } = await freewayNow(base);
+  const isOwnKey = isOnlyUsedIfChosen({ id: base, vaultKey: defaultKey }, { id, vaultKey });
+  if (isOwnKey && now.chosenId !== id) return false;
   return freewayKeyThen(base, defaultKey, now, rejectedKeys) !== vaultKey;
 }
 
@@ -275,7 +283,11 @@ export async function markFirstForFreeway(
   const { now: everywhere, rejectedKeys } = await freewayNow(base);
   const now = { ...everywhere, modules: everywhere.modules.map(inProject) };
   const nextKey = (): string | undefined => {
-    const next = freewayKeyThen(base, defaultKey, change(now), rejectedKeys);
+    const then = change(now);
+    // Somebody who chooses an instance that is off is asked right away: it can be on in
+    // a project.
+    const alsoIfOff = now.isDisabled || then.chosenId !== now.chosenId;
+    const next = freewayKeyThen(base, defaultKey, then, rejectedKeys, { alsoIfOff });
     return next === freewayKeyThen(base, defaultKey, now, rejectedKeys) ? undefined : next;
   };
   if (nextKey() === undefined) return true;
