@@ -35,7 +35,10 @@ export interface Automatic {
   leftOut?: FreewayLeftOutReason;
   /** The key that `moduleId` runs on, if it's there. */
   vaultKey?: string;
-  /** Nothing at the provider is switched on. */
+  /**
+   * Nothing at the provider is switched on, and it could all be switched on: a default
+   * instance without the key somebody picked for it would keep Freeway out then.
+   */
   isAllOff: boolean;
   /** What has a free key and would be used if somebody switched on only that. */
   switchedOff?: { id: string; vaultKey: string };
@@ -73,6 +76,7 @@ export function onAutomatic(
     id !== defaultId && id !== provider.id && vaultKey !== provider.vaultKey;
 
   const picked = instances.find(({ id, namesKey }) => id === defaultId && namesKey);
+  const missing = picked?.hasKey === false ? picked : undefined;
   // Once somebody picked a key for the default instance, nothing goes on with the
   // default key through the provider itself.
   const withKey = all.filter(({ id, hasKey }) => hasKey && !(picked && id === provider.id));
@@ -82,21 +86,24 @@ export function onAutomatic(
   const on = allowed.filter(({ isOn }) => isOn);
 
   // Also what is off now: nobody is asked again when it's switched on. Without instances
-  // that is the provider itself, and with them its own switch isn't shown any more.
+  // that is the provider itself, and with them its own switch isn't shown any more. The same
+  // for what only counts while the default instance is off, as it can be in a single project.
   const unmarked = allowed.filter(
     ({ vaultKey, tier, isRejected }) => !isRejected && couldCostMoney(vaultKey, tier),
   );
   const known = {
-    isAllOff: !all.some(({ id, isOn }) => isOn && (id !== provider.id || instances.length === 0)),
+    isAllOff:
+      !missing &&
+      !all.some(({ id, isOn }) => isOn && (id !== provider.id || instances.length === 0)),
     unmarked: [...new Set(unmarked.map(({ vaultKey }) => vaultKey))],
   };
 
-  const usable = on.find((one) => !isBilled(one) && !one.isRejected);
+  // Nobody said to go on with the default key through another instance then.
+  const usable = missing?.isOn ? undefined : on.find((one) => !isBilled(one) && !one.isRejected);
   if (usable) return { moduleId: usable.id, vaultKey: usable.vaultKey, ...known };
 
   const elsewhere = withKey.filter(isOwn);
   const freeElsewhere = elsewhere.filter((one) => !isBilled(one));
-  const missing = picked?.hasKey === false ? picked : undefined;
   const reasons: [FreewayLeftOutReason, FreewayCandidate | undefined][] = [
     ['instance-no-key', missing?.isOn ? missing : undefined],
     ['rejected', on.find(({ isRejected }) => isRejected)],
