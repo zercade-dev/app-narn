@@ -16,7 +16,7 @@ Pada instalasi mandiri, brankasnya adalah file lokal terenkripsi. Pembukaan kunc
 
 ## Brankas terikat perangkat (cloud)
 
-Pada versi cloud, brankasnya disimpan **terenkripsi di server**, dan
+Di versi web, brankasnya disimpan **terenkripsi di server**, dan
 mendekripsinya memerlukan dua faktor:
 
 - **Kata sandi** Anda — tidak pernah disimpan di mana pun, baik di server maupun di perangkat.
@@ -61,7 +61,7 @@ Kunci dari versi sebelumnya mungkin tidak bertanda. Freeway bisa memakainya juga
 
 ## Beberapa perangkat (cloud)
 
-Pada versi cloud, setiap browser dan setiap perangkat punya brankasnya sendiri, dengan kata sandinya sendiri. Sebuah kunci hanya disimpan di perangkat tempat Anda menambahkannya. Di perangkat baru, Anda mulai dengan brankas kosong dan menambahkan kunci Anda lagi di sana. Instans Anda dan pilihan Anda untuk NARN Freeway sama di semua perangkat.
+Di versi web, setiap browser dan setiap perangkat punya brankasnya sendiri, dengan kata sandinya sendiri. Sebuah kunci hanya disimpan di perangkat tempat Anda menambahkannya. Di perangkat baru, Anda mulai dengan brankas kosong dan menambahkan kunci Anda lagi di sana. Instans Anda dan pilihan Anda untuk NARN Freeway sama di semua perangkat.
 
 Jadi, kunci sebuah instans bisa ada di satu perangkat, tetapi tidak di perangkat lain. Di kolom **Kunci**, Anda lalu melihat **Tidak ada di perangkat ini** atau **Belum ditambahkan**. Di **Lanjutan**, halaman brankas menyebutkan instans yang kuncinya sendiri tidak ada. Klik **Tambahkan kunci** dan masukkan kuncinya di sana.
 
@@ -80,5 +80,5 @@ Tombol **Hapus semua kunci** di halaman brankas berbeda: tombol itu menghapus ku
 
 ## Yang perlu diketahui
 
-- Tidak ada yang bisa memulihkan kata sandi brankas yang hilang. Anda harus menyiapkan brankasnya lagi dan menambahkan kunci Anda lagi. Pada versi cloud, ini hanya berlaku untuk perangkat yang kata sandinya hilang.
+- Tidak ada yang bisa memulihkan kata sandi brankas yang hilang. Anda harus menyiapkan brankasnya lagi dan menambahkan kunci Anda lagi. Di versi web, ini hanya berlaku untuk perangkat yang kata sandinya hilang.
 - Apa pun yang dicatat aplikasi melewati penyamaran, jadi nilai kredensial tidak pernah muncul di log.

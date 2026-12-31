@@ -2,7 +2,7 @@
 
 ## Descripción general
 
-El módulo **Groq** traduce con [Groq](https://groq.com) — inferencia rápida para modelos abiertos como Llama, Qwen y GPT-OSS, con una tier gratuita que se ajusta al trabajo de traducción cotidiano. Necesita una clave de API de Groq, almacenada en la bóveda de credenciales.
+El módulo **Groq** traduce con [Groq](https://groq.com) — inferencia rápida para modelos abiertos como Llama, Qwen y GPT-OSS, con una tier gratuita. Necesita una clave de API de Groq, almacenada en la bóveda de credenciales.
 
 ## Añade tu clave a la bóveda de credenciales
 
@@ -27,4 +27,4 @@ En la pestaña **Configuración** de un proyecto, elige un modelo del catálogo 
 4. Crea una nueva clave de API y cópiala — empieza con `gsk_`.
 5. Pégala en la bóveda como se explica arriba.
 
-La tier gratuita de Groq aplica límites diarios por modelo (sin cifras fijas aquí — consulta tu consola para ver los límites actuales), y según los términos de Groq, los datos de la API no se usan para entrenar modelos. Una vez añadida tu clave y marcada como **Tier gratuita**, **NARN Freeway** incluye automáticamente la tier gratuita de Groq al repartir el trabajo de traducción entre las cuotas gratuitas de tus proveedores conectados — sin configuración adicional.
+La tier gratuita de Groq aplica límites diarios por modelo (sin cifras fijas aquí — consulta tu consola para ver los límites actuales), y según los términos de Groq, los datos de la API no se usan para entrenar modelos. Una vez añadida tu clave y marcada como **Tier gratuita**, **NARN Freeway** incluye automáticamente la tier gratuita de Groq al repartir el trabajo de traducción entre las cuotas gratuitas de tus proveedores conectados.

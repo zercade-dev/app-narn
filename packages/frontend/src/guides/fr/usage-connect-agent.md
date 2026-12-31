@@ -30,10 +30,10 @@ Créez une clé par ordinateur, pour pouvoir les supprimer séparément.
 
 Une clé permet toujours de lire. Pour le reste, c’est vous qui décidez en la créant :
 
-* **Traduire des textes** — écrire et corriger des traductions.
-* **Modifier le glossaire et le contexte** — ajouter des termes et noter ce qu’il faut savoir sur un texte.
-* **Créer des projets et importer des textes** — et aussi modifier les paramètres d’un projet.
-* **Approuver des traductions** — pour les textes que vous révisez sur votre ordinateur. Les outils de NARN ne permettent jamais à un agent d’approuver ce qu’un agent a écrit.
+* **Traduire des textes** : écrire et corriger des traductions.
+* **Modifier le glossaire et le contexte** : ajouter des termes et noter ce qu’il faut savoir sur un texte.
+* **Créer des projets et importer des textes** : modifier aussi les paramètres d’un projet.
+* **Approuver des traductions** : pour les textes que vous révisez sur votre ordinateur. Les outils de NARN ne permettent jamais à un agent d’approuver ce qu’un agent a écrit.
 
 Dans un projet que quelqu’un partage avec vous, une clé ne permet rien de plus que ce que vous pouvez y faire vous-même.
 

@@ -30,10 +30,10 @@ Crea una chiave per ogni computer, così potrai eliminarle separatamente.
 
 Permette sempre di leggere. Il resto lo decidi tu quando la crei:
 
-* **Tradurre testi** — scrivere e correggere traduzioni.
-* **Modificare glossario e contesto** — aggiungere termini e annotare ciò che è utile sapere su un testo.
-* **Creare progetti e importare testi** — e anche cambiare le impostazioni di un progetto.
-* **Approvare traduzioni** — per i testi che revisioni sul tuo computer. Gli strumenti di NARN non permettono mai a un agente di approvare ciò che ha scritto un agente.
+* **Tradurre testi**: scrivere e correggere traduzioni.
+* **Modificare glossario e contesto**: aggiungere termini e annotare ciò che è utile sapere su un testo.
+* **Creare progetti e importare testi**: anche cambiare le impostazioni di un progetto.
+* **Approvare traduzioni**: per i testi che revisioni sul tuo computer. Gli strumenti di NARN non permettono mai a un agente di approvare ciò che ha scritto un agente.
 
 In un progetto che qualcuno condivide con te, una chiave non permette di fare più di quanto puoi fare tu.
 

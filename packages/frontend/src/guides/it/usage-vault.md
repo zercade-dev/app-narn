@@ -17,7 +17,7 @@ Su un'installazione self-hosted la cassaforte è un file locale cifrato. Il prim
 
 ## Cassaforte legata al dispositivo (cloud)
 
-Sulla versione cloud la cassaforte è conservata **cifrata sul server**, e
+Nella versione web la cassaforte è conservata **cifrata sul server**, e
 decifrarla richiede due fattori:
 
 - La tua **password** — mai conservata da nessuna parte, né sul server né sul dispositivo.
@@ -62,7 +62,7 @@ Le chiavi delle versioni precedenti possono non avere un contrassegno. Freeway p
 
 ## Più dispositivi (cloud)
 
-Nella versione cloud, ogni browser e ogni dispositivo ha una cassaforte propria, con una password propria. Una chiave è salvata solo sul dispositivo dove l'hai aggiunta. Su un nuovo dispositivo parti da una cassaforte vuota e aggiungi lì di nuovo le tue chiavi. Le tue istanze e le tue scelte per NARN Freeway sono le stesse su tutti i dispositivi.
+Nella versione web, ogni browser e ogni dispositivo ha una cassaforte propria, con una password propria. Una chiave è salvata solo sul dispositivo dove l'hai aggiunta. Su un nuovo dispositivo parti da una cassaforte vuota e aggiungi lì di nuovo le tue chiavi. Le tue istanze e le tue scelte per NARN Freeway sono le stesse su tutti i dispositivi.
 
 La chiave di un'istanza può quindi trovarsi su un dispositivo e non su un altro. Nel campo **Chiave** vedi allora **Manca su questo dispositivo** o **Non ancora aggiunta**. In **Avanzata**, la pagina della cassaforte nomina le istanze a cui manca la chiave propria. Fai clic su **Aggiungi chiave** e inserisci lì la chiave.
 
@@ -81,5 +81,5 @@ Il pulsante **Elimina tutte le chiavi** nella pagina della cassaforte fa un'altr
 
 ## Cose utili da sapere
 
-- Nessuno può recuperare una password della cassaforte persa. Devi configurare di nuovo la cassaforte e aggiungere di nuovo le tue chiavi. Nella versione cloud questo riguarda solo il dispositivo di cui hai perso la password.
+- Nessuno può recuperare una password della cassaforte persa. Devi configurare di nuovo la cassaforte e aggiungere di nuovo le tue chiavi. Nella versione web questo riguarda solo il dispositivo di cui hai perso la password.
 - Tutto ciò che l'app registra nei log passa attraverso la redazione, così i valori delle credenziali non compaiono mai nei log.

@@ -30,10 +30,10 @@ Erstelle für jeden Computer einen eigenen Schlüssel, damit du sie einzeln lös
 
 Lesen erlaubt ein Schlüssel immer. Alles andere legst du fest, wenn du ihn erstellst:
 
-* **Texte übersetzen** — Übersetzungen schreiben und korrigieren.
-* **Glossar und Kontext bearbeiten** — Begriffe hinzufügen und festhalten, was man über einen Text wissen sollte.
-* **Projekte erstellen und Texte importieren** — auch die Einstellungen eines Projekts ändern.
-* **Übersetzungen freigeben** — für die Texte, die du auf deinem Computer prüfst. Mit den Werkzeugen von NARN kann ein Agent nie freigeben, was ein Agent geschrieben hat.
+* **Texte übersetzen**: Übersetzungen schreiben und korrigieren.
+* **Glossar und Kontext bearbeiten**: Begriffe hinzufügen und festhalten, was man über einen Text wissen sollte.
+* **Projekte erstellen und Texte importieren**: auch die Einstellungen eines Projekts ändern.
+* **Übersetzungen freigeben**: für die Texte, die du auf deinem Computer prüfst. Mit den Werkzeugen von NARN kann ein Agent nie freigeben, was ein Agent geschrieben hat.
 
 In einem Projekt, das jemand mit dir teilt, erlaubt ein Schlüssel nicht mehr, als du dort selbst darfst.
 

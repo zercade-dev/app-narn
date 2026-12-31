@@ -30,10 +30,10 @@ Hãy tạo một khóa cho mỗi máy tính để có thể xóa riêng từng k
 
 Khóa luôn cho phép đọc. Phần còn lại do bạn quyết định khi tạo khóa:
 
-* **Dịch văn bản** — viết và sửa bản dịch.
-* **Sửa bảng thuật ngữ và bối cảnh** — thêm thuật ngữ và ghi lại những điều cần biết về một văn bản.
-* **Tạo dự án và nhập văn bản** — kể cả thay đổi cài đặt của dự án.
-* **Chấp thuận bản dịch** — dành cho những văn bản bạn duyệt trên máy tính của mình. Các công cụ của NARN không bao giờ cho phép tác tử chấp thuận văn bản do tác tử viết.
+* **Dịch văn bản**: viết và sửa bản dịch.
+* **Sửa bảng thuật ngữ và bối cảnh**: thêm thuật ngữ và ghi lại những điều cần biết về một văn bản.
+* **Tạo dự án và nhập văn bản**: kể cả thay đổi cài đặt của dự án.
+* **Chấp thuận bản dịch**: dành cho những văn bản bạn duyệt trên máy tính của mình. Các công cụ của NARN không bao giờ cho phép tác tử chấp thuận văn bản do tác tử viết.
 
 Trong dự án mà người khác chia sẻ với bạn, khóa không cho phép làm gì hơn những việc chính bạn làm được ở đó.
 

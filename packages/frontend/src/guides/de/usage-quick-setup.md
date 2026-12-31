@@ -6,7 +6,7 @@ Neu bei NARN? Der kurze Weg unten führt in fünf Schritten von null zu einer ex
 
 ## Der kurze Weg
 
-1. **Tresor-Passwort erstellen.** Deine Anbieter-Schlüssel werden damit verschlüsselt — siehe den Guide [Zugangsdaten-Tresor](guide:usage-vault). In der Cloud-Version erfolgen die Schritte 1 und 2 gemeinsam auf der Tresor-Seite.
+1. **Tresor-Passwort erstellen.** Deine Anbieter-Schlüssel werden damit verschlüsselt — siehe den Guide [Zugangsdaten-Tresor](guide:usage-vault). In der Webversion erfolgen die Schritte 1 und 2 gemeinsam auf der Tresor-Seite.
 2. **Einen kostenlosen Schlüssel hinzufügen.** Ein Gemini-API-Schlüssel ist der einfachste Einstieg — unter [aistudio.google.com/apikey](https://aistudio.google.com/apikey) erhältlich, oder **Eigenen Anbieter verwenden** wählen. [NARN Freeway](guide:usage-freeway) wählt dann kostenlose Modelle für dich aus.
 3. **Projekt erstellen und Text importieren.** Ein Projekt erstellen, dann im Tab **Daten** die Quellsprache und die Zielsprachen wählen und **CSV-Import** verwenden.
 4. **Übersetzen.** Unter **Übersetzungen** alle Einträge auswählen und **Übersetzen** klicken. NARN Freeway wählt kostenlose Modelle für dich aus; den Fortschritt im Tab **Aktivität** verfolgen.

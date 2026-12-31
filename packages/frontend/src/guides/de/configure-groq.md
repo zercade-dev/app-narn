@@ -2,7 +2,7 @@
 
 ## Übersicht
 
-Das **Groq**-Modul übersetzt mit [Groq](https://groq.com) — schnelle Inferenz für offene Modelle wie Llama, Qwen und GPT-OSS, mit einem Gratis-Tarif, der sich für die tägliche Übersetzungsarbeit eignet. Es braucht einen Groq-API-Schlüssel, gespeichert im Zugangsdaten-Tresor.
+Das **Groq**-Modul übersetzt mit [Groq](https://groq.com) — schnelle Inferenz für offene Modelle wie Llama, Qwen und GPT-OSS, mit einem Gratis-Tarif. Es braucht einen Groq-API-Schlüssel, gespeichert im Zugangsdaten-Tresor.
 
 ## Schlüssel im Zugangsdaten-Tresor speichern
 
@@ -27,4 +27,4 @@ Im Tab **Konfiguration** eines Projekts ein Modell aus dem aktuellen Groq-Katalo
 4. Einen neuen API-Schlüssel erstellen und kopieren — er beginnt mit `gsk_`.
 5. Wie oben beschrieben in den Tresor einfügen.
 
-Groqs Gratis-Tarif wendet Tageslimits pro Modell an (hier keine festen Zahlen — aktuelle Limits in der eigenen Konsole prüfen), und gemäß Groqs Nutzungsbedingungen werden API-Daten nicht zum Trainieren von Modellen verwendet. Sobald der Schlüssel hinzugefügt und als **Gratis-Tarif** markiert ist, bezieht **NARN Freeway** Groqs Gratis-Tarif automatisch mit ein, wenn die Übersetzungsarbeit auf die kostenlosen Kontingente der verbundenen Anbieter verteilt wird — ohne zusätzliche Einrichtung.
+Groqs Gratis-Tarif wendet Tageslimits pro Modell an (hier keine festen Zahlen — aktuelle Limits in der eigenen Konsole prüfen), und gemäß Groqs Nutzungsbedingungen werden API-Daten nicht zum Trainieren von Modellen verwendet. Sobald der Schlüssel hinzugefügt und als **Gratis-Tarif** markiert ist, bezieht **NARN Freeway** Groqs Gratis-Tarif automatisch mit ein, wenn die Übersetzungsarbeit auf die kostenlosen Kontingente der verbundenen Anbieter verteilt wird.

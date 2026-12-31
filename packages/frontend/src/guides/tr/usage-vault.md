@@ -12,7 +12,7 @@ Kendi barındırdığınız bir kurulumda kasa, şifrelenmiş bir yerel dosyadı
 
 ## Cihaza bağlı kasa (bulut)
 
-Bulut sürümünde kasa **sunucuda şifrelenmiş** olarak saklanır ve kilidini açmak iki etken gerektirir:
+Web sürümünde kasa **sunucuda şifrelenmiş** olarak saklanır ve kilidini açmak iki etken gerektirir:
 
 - **Parolanız** — sunucuda veya cihazda hiçbir yerde saklanmaz.
 - **İkinci bir anahtar** — kasayı bir tarayıcıda kurduğunuzda o tarayıcıda oluşturulur ve yalnızca orada tutulur.
@@ -56,7 +56,7 @@ Her anahtara bir ad verebilirsiniz, örneğin aynı sağlayıcının iki anahtar
 
 ## Birden fazla cihaz (bulut)
 
-Bulut sürümünde her tarayıcının ve her cihazın kendi parolası olan ayrı bir kasası vardır. Bir anahtar yalnızca eklediğiniz cihazda kayıtlıdır. Yeni bir cihazda boş bir kasayla başlar ve anahtarlarınızı orada yeniden eklersiniz. Örnekleriniz ve NARN Freeway için yaptığınız seçimler bütün cihazlarda aynıdır.
+Web sürümünde her tarayıcının ve her cihazın kendi parolası olan ayrı bir kasası vardır. Bir anahtar yalnızca eklediğiniz cihazda kayıtlıdır. Yeni bir cihazda boş bir kasayla başlar ve anahtarlarınızı orada yeniden eklersiniz. Örnekleriniz ve NARN Freeway için yaptığınız seçimler bütün cihazlarda aynıdır.
 
 Bu yüzden bir örneğin anahtarı bir cihazda bulunup başka bir cihazda bulunmayabilir. O zaman **Anahtar** alanında **Bu cihazda yok** veya **Henüz eklenmedi** görürsünüz. **Gelişmiş** görünümünde kasa sayfası, kendi anahtarı eksik olan örnekleri adıyla belirtir. **Anahtar ekle** düğmesine tıklayın ve anahtarı orada girin.
 
@@ -75,5 +75,5 @@ Kasa sayfasındaki **Tüm anahtarları sil** düğmesi farklıdır: anahtarları
 
 ## Bilmekte fayda var
 
-- Kaybolan bir kasa parolasını kimse kurtaramaz. Kasayı yeniden kurmanız ve anahtarlarınızı yeniden eklemeniz gerekir. Bulut sürümünde bu yalnızca parolasını kaybettiğiniz cihaz için geçerlidir.
+- Kaybolan bir kasa parolasını kimse kurtaramaz. Kasayı yeniden kurmanız ve anahtarlarınızı yeniden eklemeniz gerekir. Web sürümünde bu yalnızca parolasını kaybettiğiniz cihaz için geçerlidir.
 - Uygulamanın günlüğe kaydettiği her şey karartmadan geçer, bu yüzden kimlik bilgisi değerleri hiçbir zaman günlüklerde görünmez.

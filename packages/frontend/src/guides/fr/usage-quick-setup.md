@@ -6,7 +6,7 @@ Nouveau sur NARN ? Le parcours court ci-dessous vous mène de zéro à une tradu
 
 ## Le parcours court
 
-1. **Créez le mot de passe de votre coffre.** Vos clés de fournisseur sont chiffrées avec lui — voir le guide [Coffre de credentials](guide:usage-vault). Sur la version cloud, les étapes 1 et 2 se font ensemble sur la page du coffre.
+1. **Créez le mot de passe de votre coffre.** Vos clés de fournisseur sont chiffrées avec lui — voir le guide [Coffre de credentials](guide:usage-vault). Dans la version web, les étapes 1 et 2 se font ensemble sur la page du coffre.
 2. **Ajoutez une clé gratuite.** Une clé API Gemini est le moyen le plus simple de démarrer — obtenez-en une sur [aistudio.google.com/apikey](https://aistudio.google.com/apikey), ou choisissez **Utiliser mon propre fournisseur**. [NARN Freeway](guide:usage-freeway) choisit ensuite des modèles gratuits pour vous.
 3. **Créez un projet et importez votre texte.** Créez un projet, puis dans l’onglet **Données** choisissez la langue source et les langues cibles, et utilisez **Importer CSV**.
 4. **Traduisez.** Dans **Traductions**, sélectionnez toutes les entrées et cliquez sur **Traduire**. NARN Freeway choisit des modèles gratuits pour vous ; suivez la progression dans **Activité**.

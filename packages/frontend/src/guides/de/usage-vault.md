@@ -12,7 +12,7 @@ Bei einer selbst gehosteten Installation ist der Tresor eine verschlüsselte lok
 
 ## Gerätegebundener Tresor (Cloud)
 
-In der Cloud-Version ist der Tresor **verschlüsselt auf dem Server** gespeichert, und das Entschlüsseln braucht zwei Faktoren:
+In der Webversion ist der Tresor **verschlüsselt auf dem Server** gespeichert, und das Entschlüsseln braucht zwei Faktoren:
 
 - Das eigene **Passwort** — nirgends gespeichert, weder auf dem Server noch auf dem Gerät.
 - Einen **zweiten Schlüssel** — im Browser erzeugt, wenn der Tresor dort eingerichtet wird, und nur in diesem Browser aufbewahrt.
@@ -56,7 +56,7 @@ Schlüssel aus früheren Versionen haben vielleicht keine Markierung. Freeway ka
 
 ## Mehrere Geräte (Cloud)
 
-In der Cloud-Version hat jeder Browser und jedes Gerät einen eigenen Tresor mit eigenem Passwort. Ein Schlüssel ist nur auf dem Gerät gespeichert, auf dem du ihn hinzugefügt hast. Auf einem neuen Gerät fängst du mit einem leeren Tresor an und fügst deine Schlüssel dort noch einmal hinzu. Deine Instanzen und deine Auswahl für NARN Freeway sind auf allen Geräten gleich.
+In der Webversion hat jeder Browser und jedes Gerät einen eigenen Tresor mit eigenem Passwort. Ein Schlüssel ist nur auf dem Gerät gespeichert, auf dem du ihn hinzugefügt hast. Auf einem neuen Gerät fängst du mit einem leeren Tresor an und fügst deine Schlüssel dort noch einmal hinzu. Deine Instanzen und deine Auswahl für NARN Freeway sind auf allen Geräten gleich.
 
 Der Schlüssel einer Instanz kann also auf einem Gerät gespeichert sein und auf einem anderen nicht. Im Feld **Schlüssel** steht dann **Fehlt auf diesem Gerät** oder **Noch nicht hinzugefügt**. In **Erweitert** nennt die Tresor-Seite die Instanzen, deren eigener Schlüssel fehlt. Klicke auf **Schlüssel hinzufügen** und gib den Schlüssel dort ein.
 
@@ -75,5 +75,5 @@ Der Button **Alle Schlüssel löschen** auf der Tresor-Seite ist etwas anderes: 
 
 ## Gut zu wissen
 
-- Ein verlorenes Tresor-Passwort kann niemand wiederherstellen. Der Tresor muss dann neu eingerichtet und die Schlüssel müssen neu hinzugefügt werden. In der Cloud-Version betrifft das nur das Gerät, dessen Passwort verloren ist.
+- Ein verlorenes Tresor-Passwort kann niemand wiederherstellen. Der Tresor muss dann neu eingerichtet und die Schlüssel müssen neu hinzugefügt werden. In der Webversion betrifft das nur das Gerät, dessen Passwort verloren ist.
 - Alles, was die App protokolliert, durchläuft eine Schwärzung, sodass Zugangsdaten-Werte nie in Logs erscheinen.

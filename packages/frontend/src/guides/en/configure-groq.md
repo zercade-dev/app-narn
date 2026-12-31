@@ -27,4 +27,4 @@ In a project's **Config** tab, pick a model from the live Groq catalog, or inher
 4. Create a new API key and copy it — it starts with `gsk_`.
 5. Paste it into the vault as described above.
 
-Groq's free tier applies per-model daily limits (no fixed numbers here — check your console for current limits), and per Groq's terms, API data isn't used to train models. Once your key is added and marked as **Free tier**, **NARN Freeway** automatically includes Groq's free plan when spreading translation work across your connected providers' free quotas — no extra setup needed.
+Groq's free tier applies per-model daily limits (no fixed numbers here — check your console for current limits), and per Groq's terms, API data isn't used to train models. Once your key is added and marked as **Free tier**, **NARN Freeway** automatically includes Groq's free plan when spreading translation work across your connected providers' free quotas.

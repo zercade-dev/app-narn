@@ -6,8 +6,8 @@ Orang lain bisa mengerjakan proyek Anda bersama Anda. Anda memilih bahasa yang d
 
 Buka tab **Berbagi** di proyek Anda. Ada dua cara untuk memberi seseorang akses:
 
-* **Orang yang punya akun NARN** — kirim kode undangan kepadanya, lalu dia bergabung dengan akunnya sendiri. Dia menerjemahkan secara manual atau dengan penyedia AI miliknya sendiri, tidak pernah dengan penyedia Anda.
-* **Orang yang tidak punya akun NARN** — kirim tautan dengan kunci akses kepadanya. Tautan itu hanya membuka proyek ini, dan Anda yang menentukan kapan aksesnya berakhir. Dia mengedit terjemahan secara manual, tanpa AI, jadi dia tidak memerlukan kunci penyedia.
+* **Orang yang punya akun NARN**: kirim kode undangan kepadanya, lalu dia bergabung dengan akunnya sendiri. Dia menerjemahkan secara manual atau dengan penyedia AI miliknya sendiri, tidak pernah dengan penyedia Anda.
+* **Orang yang tidak punya akun NARN**: kirim tautan dengan kunci akses kepadanya. Tautan itu hanya membuka proyek ini, dan Anda yang menentukan kapan aksesnya berakhir. Dia mengedit terjemahan secara manual, tanpa AI, jadi dia tidak memerlukan kunci penyedia.
 
 ## Dengan kode undangan
 

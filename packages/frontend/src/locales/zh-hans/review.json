@@ -28,7 +28,7 @@
     "findingClarity": "清晰度",
     "batchSize": "批次大小",
     "replyLanguage": "回复语言",
-    "replyLanguageHint": "AI 撰写发现项时使用的语言。默认为用户界面的语言；审校逻辑不受影响。",
+    "replyLanguageHint": "AI 用此语言撰写发现项。默认为用户界面的语言。",
     "start": "开始审校",
     "startSuccess": "原文审校已开始",
     "startFailed": "无法开始原文审校",

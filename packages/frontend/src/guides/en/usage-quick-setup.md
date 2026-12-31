@@ -6,7 +6,7 @@ New to NARN? The short path below takes you from nothing to an exported translat
 
 ## The short path
 
-1. **Create your vault password.** Your provider keys are encrypted with it — see the [Credential Vault](guide:usage-vault) guide. On the cloud version, steps 1 and 2 happen together on the vault page.
+1. **Create your vault password.** Your provider keys are encrypted with it — see the [Credential Vault](guide:usage-vault) guide. In the web version, steps 1 and 2 happen together on the vault page.
 2. **Add one free key.** A Gemini API key is the easiest start — get one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey), or choose **Use my own provider**. [NARN Freeway](guide:usage-freeway) then picks free models for you.
 3. **Create a project and import your text.** Create a project, then in the **Data** tab choose the source language and the languages to translate into, and use **Import CSV**.
 4. **Translate.** In **Translations**, select all entries and click **Translate**. NARN Freeway picks free models for you; follow progress in **Activity**.

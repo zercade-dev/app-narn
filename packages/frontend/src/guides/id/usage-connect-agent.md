@@ -30,10 +30,10 @@ Buat satu kunci untuk setiap komputer, agar masing-masing bisa dihapus secara te
 
 Membaca selalu diizinkan. Selebihnya Anda tentukan saat membuat kunci:
 
-* **Menerjemahkan teks** — menulis dan memperbaiki terjemahan.
-* **Mengedit glosarium dan konteks** — menambahkan istilah dan mencatat hal yang perlu diketahui tentang sebuah teks.
-* **Membuat proyek dan mengimpor teks** — juga mengubah pengaturan proyek.
-* **Menyetujui terjemahan** — untuk teks yang Anda tinjau di komputer Anda. Alat-alat NARN tidak pernah mengizinkan agen menyetujui teks yang ditulis oleh agen.
+* **Menerjemahkan teks**: menulis dan memperbaiki terjemahan.
+* **Mengedit glosarium dan konteks**: menambahkan istilah dan mencatat hal yang perlu diketahui tentang sebuah teks.
+* **Membuat proyek dan mengimpor teks**: juga mengubah pengaturan proyek.
+* **Menyetujui terjemahan**: untuk teks yang Anda tinjau di komputer Anda. Alat-alat NARN tidak pernah mengizinkan agen menyetujui teks yang ditulis oleh agen.
 
 Di proyek yang dibagikan seseorang kepada Anda, kunci tidak mengizinkan lebih dari yang bisa Anda lakukan sendiri di sana.
 

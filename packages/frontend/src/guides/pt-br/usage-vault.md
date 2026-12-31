@@ -17,7 +17,7 @@ Em uma instalação self-hosted, o cofre é um arquivo local criptografado. O pr
 
 ## Cofre vinculado ao dispositivo (nuvem)
 
-Na versão em nuvem, o cofre é armazenado **criptografado no servidor**, e
+Na versão web, o cofre é armazenado **criptografado no servidor**, e
 descriptografá-lo exige dois fatores:
 
 - Sua **senha** — nunca armazenada em nenhum lugar, nem no servidor, nem no dispositivo.
@@ -62,7 +62,7 @@ As chaves de versões anteriores podem não ter marcação. O Freeway também po
 
 ## Vários dispositivos (nuvem)
 
-Na versão em nuvem, cada navegador e cada dispositivo tem um cofre próprio, com uma senha própria. Uma chave fica salva só no dispositivo em que você a adicionou. Em um dispositivo novo, você começa com um cofre vazio e adiciona suas chaves lá de novo. Suas instâncias e suas escolhas para o NARN Freeway são iguais em todos os dispositivos.
+Na versão web, cada navegador e cada dispositivo tem um cofre próprio, com uma senha própria. Uma chave fica salva só no dispositivo em que você a adicionou. Em um dispositivo novo, você começa com um cofre vazio e adiciona suas chaves lá de novo. Suas instâncias e suas escolhas para o NARN Freeway são iguais em todos os dispositivos.
 
 Por isso, a chave de uma instância pode estar em um dispositivo e não em outro. No campo **Chave** você vê então **Falta neste dispositivo** ou **Ainda não adicionada**. Em **Avançado**, a página do cofre diz o nome das instâncias sem a chave própria. Clique em **Adicionar chave** e digite a chave lá.
 
@@ -81,5 +81,5 @@ O botão **Excluir todas as chaves** na página do cofre é diferente: ele exclu
 
 ## Bom saber
 
-- Ninguém pode recuperar uma senha do cofre perdida. Você precisa configurar o cofre de novo e adicionar suas chaves de novo. Na versão em nuvem, isso só vale para o dispositivo cuja senha você perdeu.
+- Ninguém pode recuperar uma senha do cofre perdida. Você precisa configurar o cofre de novo e adicionar suas chaves de novo. Na versão web, isso só vale para o dispositivo cuja senha você perdeu.
 - Qualquer coisa que o app registra em log passa por um filtro que remove dados sensíveis, então valores de credenciais nunca aparecem nos logs.

@@ -28,7 +28,7 @@
     "findingClarity": "清晰度",
     "batchSize": "批次大小",
     "replyLanguage": "回覆語言",
-    "replyLanguageHint": "AI 撰寫缺失說明時使用的語言。預設為使用者介面的語言；審閱邏輯不受影響。",
+    "replyLanguageHint": "AI 會以此語言撰寫缺失說明。預設為使用者介面的語言。",
     "start": "開始審閱",
     "startSuccess": "已開始原文審閱",
     "startFailed": "無法開始原文審閱",

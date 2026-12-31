@@ -12,7 +12,7 @@ Sur une installation auto-hébergée, le coffre est un fichier local chiffré. L
 
 ## Coffre lié à l’appareil (cloud)
 
-Sur la version cloud, le coffre est stocké **chiffré sur le serveur**, et son déchiffrement exige deux facteurs :
+Dans la version web, le coffre est stocké **chiffré sur le serveur**, et son déchiffrement exige deux facteurs :
 
 - Votre **mot de passe** — jamais stocké nulle part, ni sur le serveur ni sur l’appareil.
 - Une **seconde clé** — générée dans votre navigateur lorsque vous y configurez le coffre, et conservée uniquement dans ce navigateur.
@@ -56,7 +56,7 @@ Le type des clés des versions précédentes n’est pas toujours indiqué. Free
 
 ## Plusieurs appareils (cloud)
 
-Sur la version cloud, chaque navigateur et chaque appareil a son propre coffre, avec son propre mot de passe. Une clé n’est enregistrée que sur l’appareil où vous l’avez ajoutée. Sur un nouvel appareil, vous partez d’un coffre vide et y ajoutez à nouveau vos clés. Vos instances et vos choix pour NARN Freeway sont les mêmes sur tous les appareils.
+Dans la version web, chaque navigateur et chaque appareil a son propre coffre, avec son propre mot de passe. Une clé n’est enregistrée que sur l’appareil où vous l’avez ajoutée. Sur un nouvel appareil, vous partez d’un coffre vide et y ajoutez à nouveau vos clés. Vos instances et vos choix pour NARN Freeway sont les mêmes sur tous les appareils.
 
 La clé d’une instance peut donc se trouver sur un appareil et pas sur un autre. Le champ **Clé** affiche alors **Absente de cet appareil** ou **Pas encore ajoutée**. Dans **Avancé**, la page du coffre nomme les instances dont la propre clé manque. Cliquez sur **Ajouter la clé** et saisissez la clé à cet endroit.
 
@@ -75,5 +75,5 @@ Le bouton **Supprimer toutes les clés** de la page du coffre fait autre chose :
 
 ## Bon à savoir
 
-- Personne ne peut récupérer un mot de passe du coffre perdu. Vous devez reconfigurer le coffre et y ajouter à nouveau vos clés. Sur la version cloud, cela ne concerne que l’appareil dont vous avez perdu le mot de passe.
+- Personne ne peut récupérer un mot de passe du coffre perdu. Vous devez reconfigurer le coffre et y ajouter à nouveau vos clés. Dans la version web, cela ne concerne que l’appareil dont vous avez perdu le mot de passe.
 - Tout ce que l’application journalise passe par une rédaction automatique, donc les valeurs d’identifiants n’apparaissent jamais dans les journaux.

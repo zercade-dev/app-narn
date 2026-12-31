@@ -12,7 +12,7 @@ Trên một bản cài đặt tự lưu trữ, kho bảo mật là một tệp c
 
 ## Kho gắn với thiết bị (đám mây)
 
-Trên phiên bản đám mây, kho bảo mật được lưu **đã mã hóa trên máy chủ**, và việc giải mã nó cần hai yếu tố:
+Trong phiên bản web, kho bảo mật được lưu **đã mã hóa trên máy chủ**, và việc giải mã nó cần hai yếu tố:
 
 - **Mật khẩu** của bạn — không bao giờ được lưu ở bất cứ đâu, kể cả trên máy chủ hay thiết bị.
 - Một **khóa thứ hai** — được tạo trong trình duyệt khi bạn thiết lập kho bảo mật ở đó và chỉ được giữ trong trình duyệt ấy.
@@ -56,7 +56,7 @@ Khóa từ các phiên bản trước có thể chưa được đánh dấu. Fre
 
 ## Nhiều thiết bị (đám mây)
 
-Trên phiên bản đám mây, mỗi trình duyệt và mỗi thiết bị có kho bảo mật riêng, với mật khẩu riêng. Một khóa chỉ được lưu trên thiết bị nơi bạn đã thêm nó. Trên thiết bị mới, bạn bắt đầu với kho trống và thêm lại các khóa ở đó. Các thực thể và lựa chọn của bạn cho NARN Freeway giống nhau trên mọi thiết bị.
+Trong phiên bản web, mỗi trình duyệt và mỗi thiết bị có kho bảo mật riêng, với mật khẩu riêng. Một khóa chỉ được lưu trên thiết bị nơi bạn đã thêm nó. Trên thiết bị mới, bạn bắt đầu với kho trống và thêm lại các khóa ở đó. Các thực thể và lựa chọn của bạn cho NARN Freeway giống nhau trên mọi thiết bị.
 
 Vì vậy, khóa của một thực thể có thể có trên thiết bị này nhưng không có trên thiết bị khác. Khi đó, trường **Khóa** hiện **Không có trên thiết bị này** hoặc **Chưa thêm**. Trong **Nâng cao**, trang kho bảo mật nêu tên các thực thể thiếu khóa riêng. Hãy nhấn **Thêm khóa** và nhập khóa ở đó.
 
@@ -75,5 +75,5 @@ Nút **Xóa tất cả khóa** trên trang kho bảo mật thì khác: nút này
 
 ## Điều cần biết
 
-- Không ai có thể khôi phục mật khẩu kho bảo mật đã mất. Bạn phải thiết lập lại kho và thêm lại các khóa. Trên phiên bản đám mây, điều này chỉ áp dụng cho thiết bị mà bạn mất mật khẩu.
+- Không ai có thể khôi phục mật khẩu kho bảo mật đã mất. Bạn phải thiết lập lại kho và thêm lại các khóa. Trong phiên bản web, điều này chỉ áp dụng cho thiết bị mà bạn mất mật khẩu.
 - Mọi thứ ứng dụng ghi log đều đi qua việc ẩn thông tin nhạy cảm, nên giá trị thông tin xác thực không bao giờ xuất hiện trong log.

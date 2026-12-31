@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-Mô-đun **Groq** dịch bằng [Groq](https://groq.com) — suy luận nhanh cho các mô hình mở như Llama, Qwen và GPT-OSS, với gói miễn phí phù hợp cho công việc dịch thuật hằng ngày. Mô-đun này cần một khóa API Groq, được lưu trong kho bảo mật.
+Mô-đun **Groq** dịch bằng [Groq](https://groq.com) — suy luận nhanh cho các mô hình mở như Llama, Qwen và GPT-OSS, với gói miễn phí. Mô-đun này cần một khóa API Groq, được lưu trong kho bảo mật.
 
 ## Thêm khóa của bạn vào kho bảo mật
 
@@ -27,4 +27,4 @@ Trong tab **Cấu hình** của một dự án, chọn một mô hình từ danh
 4. Tạo một khóa API mới rồi sao chép — khóa bắt đầu bằng `gsk_`.
 5. Dán khóa vào kho bảo mật như mô tả ở trên.
 
-Gói miễn phí của Groq áp dụng giới hạn hằng ngày theo từng mô hình (không nêu con số cố định ở đây — hãy kiểm tra bảng điều khiển của bạn để biết giới hạn hiện tại), và theo điều khoản của Groq, dữ liệu API không được dùng để huấn luyện mô hình. Sau khi khóa của bạn được thêm vào và đánh dấu là **Gói miễn phí**, **NARN Freeway** sẽ tự động bao gồm gói miễn phí của Groq khi phân bổ công việc dịch thuật trên hạn ngạch miễn phí của các nhà cung cấp bạn đã kết nối — không cần thiết lập gì thêm.
+Gói miễn phí của Groq áp dụng giới hạn hằng ngày theo từng mô hình (không nêu con số cố định ở đây — hãy kiểm tra bảng điều khiển của bạn để biết giới hạn hiện tại), và theo điều khoản của Groq, dữ liệu API không được dùng để huấn luyện mô hình. Sau khi khóa của bạn được thêm vào và đánh dấu là **Gói miễn phí**, **NARN Freeway** sẽ tự động bao gồm gói miễn phí của Groq khi phân bổ công việc dịch thuật trên hạn ngạch miễn phí của các nhà cung cấp bạn đã kết nối.

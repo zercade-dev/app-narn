@@ -30,10 +30,10 @@ Crea una clave para cada equipo donde tengas NARN instalado; así podrás elimin
 
 Siempre permite leer. Lo demás lo decides tú al crearla:
 
-* **Traducir textos** — escribir y corregir traducciones.
-* **Editar glosario y contexto** — añadir términos y anotar lo que conviene saber sobre un texto.
-* **Crear proyectos e importar textos** — también permite cambiar la configuración de un proyecto.
-* **Aprobar traducciones** — para los textos que revisas en la versión local. Las herramientas de NARN nunca permiten que un agente apruebe lo que escribió un agente.
+* **Traducir textos**: escribir y corregir traducciones.
+* **Editar glosario y contexto**: añadir términos y anotar lo que conviene saber sobre un texto.
+* **Crear proyectos e importar textos**: también permite cambiar la configuración de un proyecto.
+* **Aprobar traducciones**: para los textos que revisas en la versión local. Las herramientas de NARN nunca permiten que un agente apruebe lo que escribió un agente.
 
 En un proyecto que alguien comparte contigo, una clave no permite hacer más de lo que puedes hacer tú.
 
