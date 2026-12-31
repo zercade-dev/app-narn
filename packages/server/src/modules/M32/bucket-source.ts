@@ -266,7 +266,9 @@ export function freewayCandidateIds(
  * Going on with a key nobody chose could cost its owner money. So a chosen
  * instance is used or nothing is, and without a choice the key of an instance
  * stays with that instance: only the provider's default one is used with a key
- * of its own, the others only while they run on the global key.
+ * of its own, the others only while they run on the global key. If somebody picked
+ * a key for the default instance and it isn't there, nothing is used while that
+ * instance is on.
  *
  * The provider itself stands in for a default instance without a key, unless
  * somebody has picked one for that instance ({@link withoutReplacedProviders}).
@@ -320,12 +322,14 @@ export function resolveDispatchModuleId(
     (c) => !isOwn(c) && (c.id !== baseModuleId || c.on || instanceIds.length === 0),
   );
   const switchedOn = allowed.filter((c) => c.on);
-  const usable = switchedOn.find((c) => !c.billed && !c.rejected);
+  const pickedMissing = picked?.hasKey === false ? picked : undefined;
+  // Another instance on the default key is no way out: the key somebody picked
+  // instead of that one is only missing here, and nobody said to go on without it.
+  const usable = pickedMissing?.on ? undefined : switchedOn.find((c) => !c.billed && !c.rejected);
   if (usable) return { moduleId: usable.id };
 
   const elsewhere = withKey.filter(isOwn);
   const freeElsewhere = elsewhere.filter((c) => !c.billed);
-  const pickedMissing = picked?.hasKey === false ? picked : undefined;
   const reasons: [FreewayLeftOutReason, (typeof all)[number] | undefined][] = [
     // Its key is the one somebody wanted, and adding it brings the provider back.
     ['instance-no-key', pickedMissing?.on ? pickedMissing : undefined],
