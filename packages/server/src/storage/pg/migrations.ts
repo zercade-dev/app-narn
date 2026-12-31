@@ -1382,4 +1382,15 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
       `alter table module_instances force row level security`,
     ],
   },
+  {
+    // `vault_key` is what the key an instance runs on is called in the vault, and
+    // `made_for` says that NARN made the instance itself. Rows from before have
+    // neither and go on as they did.
+    name: '0036_instance_keys',
+    statements: [
+      `alter table module_instances
+         add column if not exists vault_key text,
+         add column if not exists made_for text`,
+    ],
+  },
 ];

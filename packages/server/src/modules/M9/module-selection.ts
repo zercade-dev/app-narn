@@ -19,6 +19,7 @@ import {
 import { sanitizeLogObject } from '../M16-credential-store.js';
 import type { ModuleRegistry } from '../M6-module-registry.js';
 import { resolveEffectiveModuleConfig } from '../M19-global-config-store.js';
+import { withoutReplacedProviders } from '../unchosen-module.js';
 import { selectBackgroundBucket } from '../M32/background-select.js';
 import {
   freewayKeyReader,
@@ -77,7 +78,8 @@ export interface SelectCapableModuleOptions {
 
 /**
  * Picks a capable module/model. Precedence: an explicit `requestedId`, else the
- * cheapest enabled+active module whose built instance satisfies `capability`.
+ * cheapest enabled+active module whose built instance satisfies `capability`,
+ * leaving out what {@link withoutReplacedProviders} does.
  * Throws `notPossible(...)` when nothing qualifies.
  */
 /**
@@ -106,10 +108,11 @@ export function selectCapableModule(
   >;
   const { requestedId, requestedModel, requestedEffort, verbose, logSink, capability } = options;
   const configOverrides = options.configOverrides ?? {};
+  const modules = registry.listModules(sessionId);
+  const namesKey = (id: string) => modules.some((m) => m.id === id && m.linkedKey !== undefined);
   const candidates = requestedId
-    ? registry.listModules(sessionId).filter((m) => m.id === requestedId)
-    : registry
-        .listModules(sessionId)
+    ? modules.filter((m) => m.id === requestedId)
+    : withoutReplacedProviders(modules, namesKey)
         .filter((m) => {
           const effective = resolveEffectiveModuleConfig(m.id, global, projectEntries[m.id]);
           return effective.enabled && effective.active !== false;

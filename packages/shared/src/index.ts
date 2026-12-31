@@ -28,7 +28,7 @@ export {
   emptyStageDetails,
   isStaleTranslation,
 } from './types/stage-details.js';
-export type { ModuleInstance } from './types/module-instances.js';
+export type { InstanceKey, ModuleInstance } from './types/module-instances.js';
 export {
   MODULE_INSTANCE_SEPARATOR,
   MODULE_INSTANCE_SLUG_PATTERN,
@@ -37,6 +37,9 @@ export {
   parseModuleInstanceId,
   isModuleInstanceId,
   deriveInstanceCredentialKey,
+  instanceKey,
+  isKeyOf,
+  newVaultKey,
   DEFAULT_INSTANCE_SLUG,
   isDefaultInstanceId,
 } from './types/module-instances.js';

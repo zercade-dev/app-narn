@@ -102,6 +102,8 @@ export interface GlobalConfigStore {
     instanceId: string,
     displayName: string,
   ): Promise<ModuleInstance | undefined>;
+  /** Names the key an instance runs on. False if there is no such instance. */
+  setInstanceKey(instanceId: string, vaultKey: string): Promise<boolean>;
   removeModuleInstance(instanceId: string): Promise<boolean>;
   updateSettings(settings: Partial<WorkspaceSettings>): Promise<GlobalConfig>;
   /** Drop what is held in memory for a tenant whose data has been erased. */

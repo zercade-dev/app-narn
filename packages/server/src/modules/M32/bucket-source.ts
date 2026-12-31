@@ -9,7 +9,6 @@ import type { FreeTierModel, FreeTierProvider, FreewayWindowKind } from '@zercad
 import {
   buildModuleInstanceId,
   DEFAULT_INSTANCE_SLUG,
-  deriveInstanceCredentialKey,
   freeTierModel,
   freeTierProvider,
   freewayMayUse,
@@ -29,8 +28,14 @@ import type {
 } from '../../storage/types.js';
 import { getFreewayLedgerStore, getGlobalConfigStore } from '../../storage/registry.js';
 import { isCloudMode } from '../../identity/registry.js';
-import { findModuleKey, moduleRegistry, type ModuleMetadata } from '../M6-module-registry.js';
+import {
+  findModuleKey,
+  moduleRegistry,
+  neededModuleKey,
+  type ModuleMetadata,
+} from '../M6-module-registry.js';
 import { credentialStore } from '../M16-credential-store.js';
+import { withoutReplacedProviders } from '../unchosen-module.js';
 import { logger } from '../M15-console-logger.js';
 import { COPILOT_MODULE_ID } from '../../utils/copilot-config.js';
 import { KeyedAsyncLock } from '../../utils/keyed-lock.js';
@@ -175,8 +180,8 @@ export interface BucketSourceDeps {
    * tell whether an instance candidate has a derived key of its own — the
    * caller (`routes/vault.ts`) already reads this list via
    * `credentialStore.listKeys(sid)` for its response, so it is passed in
-   * rather than re-derived. Absent is treated as "no derived keys exist",
-   * i.e. every instance is assumed to inherit the base credential.
+   * rather than re-derived. Absent is treated as "no derived keys exist": an
+   * instance that names no key is assumed to inherit the base credential.
    */
   existingVaultKeys?: readonly string[];
   /**
@@ -194,6 +199,8 @@ export function freewayModuleStatusOf(meta: ModuleMetadata, enabled: boolean): F
     credentialed: meta.credentialStatus === 'ok',
     enabled,
     ...(meta.keySource ? { keySource: meta.keySource } : {}),
+    ...(meta.vaultKey ? { vaultKey: meta.vaultKey } : {}),
+    ...(meta.linkedKey !== undefined ? { namesKey: true } : {}),
     ...(meta.keyTier ? { keyTier: meta.keyTier } : {}),
     ...(meta.credentialStatus === 'vault-locked' ? { locked: true } : {}),
   };
@@ -259,7 +266,12 @@ export function freewayCandidateIds(
  * Going on with a key nobody chose could cost its owner money. So a chosen
  * instance is used or nothing is, and without a choice the key of an instance
  * stays with that instance: only the provider's default one is used with a key
- * of its own, the others only while they run on the global key.
+ * of its own, the others only while they run on the global key. If somebody picked
+ * a key for the default instance and it isn't there, nothing is used while that
+ * instance is on.
+ *
+ * The provider itself stands in for a default instance without a key, unless
+ * somebody has picked one for that instance ({@link withoutReplacedProviders}).
  */
 export function resolveDispatchModuleId(
   baseModuleId: string,
@@ -276,6 +288,7 @@ export function resolveDispatchModuleId(
       locked: status?.locked === true,
       on: status?.enabled === true,
       hasKey: status?.credentialed === true,
+      namesKey: status?.namesKey === true,
       onGlobalKey: status?.keySource === 'global',
       billed: !provider || !freewayMayUse(provider, status?.keyTier),
       rejected: credentialBad(id),
@@ -295,9 +308,11 @@ export function resolveDispatchModuleId(
     return { moduleId: chosenId };
   }
 
-  const all = freewayCandidateIds(baseModuleId, instanceIds).map(factsOf);
-  if (all.some((c) => c.locked)) return { leftOut: 'locked' };
   const defaultId = buildModuleInstanceId(baseModuleId, DEFAULT_INSTANCE_SLUG);
+  const candidates = freewayCandidateIds(baseModuleId, instanceIds).map(factsOf);
+  const picked = candidates.find((c) => c.id === defaultId && c.namesKey);
+  const all = withoutReplacedProviders(candidates, (id) => id === picked?.id);
+  if (all.some((c) => c.locked)) return { leftOut: 'locked' };
   const isOwn = (c: (typeof all)[number]): boolean =>
     c.id !== defaultId && c.id !== baseModuleId && !c.onGlobalKey;
   const withKey = all.filter((c) => c.hasKey);
@@ -307,12 +322,17 @@ export function resolveDispatchModuleId(
     (c) => !isOwn(c) && (c.id !== baseModuleId || c.on || instanceIds.length === 0),
   );
   const switchedOn = allowed.filter((c) => c.on);
-  const usable = switchedOn.find((c) => !c.billed && !c.rejected);
+  const pickedMissing = picked?.hasKey === false ? picked : undefined;
+  // Another instance on the default key is no way out: the key somebody picked
+  // instead of that one is only missing here, and nobody said to go on without it.
+  const usable = pickedMissing?.on ? undefined : switchedOn.find((c) => !c.billed && !c.rejected);
   if (usable) return { moduleId: usable.id };
 
   const elsewhere = withKey.filter(isOwn);
   const freeElsewhere = elsewhere.filter((c) => !c.billed);
   const reasons: [FreewayLeftOutReason, (typeof all)[number] | undefined][] = [
+    // Its key is the one somebody wanted, and adding it brings the provider back.
+    ['instance-no-key', pickedMissing?.on ? pickedMissing : undefined],
     // First what is switched on. Another key for an instance that is off
     // wouldn't bring the provider back.
     ['rejected', switchedOn.find((c) => c.rejected)],
@@ -322,6 +342,7 @@ export function resolveDispatchModuleId(
     ['own-key-elsewhere', freeElsewhere.find((c) => c.on && !c.rejected) ?? freeElsewhere[0]],
     ['off', allowed.find((c) => !c.on)],
     ['billed', elsewhere.find((c) => c.billed)],
+    ['instance-no-key', pickedMissing],
   ];
   for (const [leftOut, about] of reasons) {
     if (about) return { moduleId: about.id, leftOut };
@@ -522,17 +543,12 @@ export async function loadEnvVarLookup(): Promise<(baseModuleId: string) => stri
   return (baseModuleId) => byBaseId.get(baseModuleId);
 }
 
-/** What an instance's own key is called in the vault. The provider itself only has the global one. */
-function ownKeyName(moduleId: string, envVar: string): string | undefined {
-  const slug = parseModuleInstanceId(moduleId)?.slug;
-  return slug === undefined ? undefined : deriveInstanceCredentialKey(envVar, slug);
-}
-
 /**
  * Forgets that a key was rejected once it was saved again or removed, or Freeway
- * would never try the new one. A module's note goes if that happened to its own
- * key or to the key it runs on now. So the note of an instance with a key of its
- * own stays when only the global one is saved.
+ * would never try the new one. A module's note goes if that happened to the key
+ * it runs on now, and that of an instance which names no key also if it happened
+ * to the one with its own ID. So the note of an instance with another key stays
+ * when only the global one is saved.
  */
 export async function clearFreewayCredentialMarks(
   updatedVaultKeys: readonly string[],
@@ -555,10 +571,10 @@ export async function clearFreewayCredentialMarks(
       provider.moduleId,
       instanceIdsFor(provider.moduleId),
     )) {
-      const ownKey = ownKeyName(candidateId, envVar);
-      // With no key left it ran on the global one until that was removed.
-      const runsOn = findModuleKey(envVar, ownKey, lookup)?.vaultKey ?? envVar;
-      const changed = updated.has(runsOn) || (ownKey !== undefined && updated.has(ownKey));
+      const own = moduleRegistry.instanceKeyOf(candidateId, envVar);
+      // With no key left it ran on the one that is missing until that was removed.
+      const runsOn = findModuleKey(envVar, own, lookup)?.vaultKey ?? neededModuleKey(envVar, own);
+      const changed = updated.has(runsOn) || (own !== undefined && updated.has(own.vaultKey));
       if (!changed || cleared.has(candidateId)) continue;
       cleared.add(candidateId);
       await ledger.setDisabled(freewayCredentialKey(candidateId), null);
@@ -573,13 +589,13 @@ export function freewayProbeCredential(
   lookup: (vaultKey: string) => string | undefined,
 ): string | undefined {
   if (pick.leftOut !== undefined || pick.moduleId === undefined) return undefined;
-  return findModuleKey(envVar, ownKeyName(pick.moduleId, envVar), lookup)?.value;
+  return findModuleKey(envVar, moduleRegistry.instanceKeyOf(pick.moduleId, envVar), lookup)?.value;
 }
 
 /**
- * Every module of the provider that runs on the same key as `moduleId`: all
- * those on the global key, or only itself if it has a key of its own. Without an
- * open vault nobody knows which key it is, so then it's also only itself.
+ * Every module of the provider that runs on the same key as `moduleId`. Without
+ * an open vault, or if the key is missing, nobody knows which key it is, so then
+ * it's only itself.
  *
  * This is for writing and clearing notes, not for reading them. A note belongs
  * to the account, but every device has a vault of its own: a note about the own
@@ -588,12 +604,15 @@ export function freewayProbeCredential(
  */
 export function modulesOnSameKey(moduleId: string, deps: BucketSourceDeps = {}): string[] {
   const moduleStatus = deps.moduleStatus ?? defaultModuleStatus;
-  const onGlobalKey = (id: string): boolean => moduleStatus(id)?.keySource === 'global';
-  if (!onGlobalKey(moduleId)) return [moduleId];
+  const vaultKey = moduleStatus(moduleId)?.vaultKey;
+  if (vaultKey === undefined) return [moduleId];
   const instanceIdsFor = deps.instanceIdsFor ?? defaultInstanceIdsFor;
   const baseModuleId = parseModuleInstanceId(moduleId)?.baseModuleId ?? moduleId;
   const all = freewayCandidateIds(baseModuleId, instanceIdsFor(baseModuleId));
-  return [moduleId, ...all.filter((id) => id !== moduleId && onGlobalKey(id))];
+  return [
+    moduleId,
+    ...all.filter((id) => id !== moduleId && moduleStatus(id)?.vaultKey === vaultKey),
+  ];
 }
 
 /**

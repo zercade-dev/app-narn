@@ -11,12 +11,13 @@ export type FreewayLeftOutReason =
   // Somebody chose an instance.
   | 'instance-gone'
   | 'instance-off'
-  | 'instance-no-key'
   // Freeway picks one by itself.
   | 'own-key-elsewhere'
   | 'off'
   | 'no-key'
   // Either way.
+  /** Of the chosen instance, or of the default one if somebody picked a key for it. */
+  | 'instance-no-key'
   | 'billed'
   | 'rejected';
 
