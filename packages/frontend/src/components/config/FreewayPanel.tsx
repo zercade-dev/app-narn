@@ -517,11 +517,10 @@ export function FreewayPanel({
   // come would take back. A failed PUT means that it may have diverged from the
   // server's, so the settings are read again.
   //
-  // The two settings are independent — disabling a provider does not touch
-  // its pinned instance, so re-enabling it restores that choice — but PUT
-  // only ever carries `freewayDisabledProviders` when leaving or entering the
-  // disabled set, matching the existing convention that an unrelated field
-  // is never sent in a write it didn't change.
+  // The two settings are independent: disabling a provider does not touch its
+  // pinned instance. But whoever chooses an instance or "Automatic" wants the
+  // provider to be used, so that is always sent along: it can have been disabled
+  // in another window, and the choice would do nothing then.
   const handleProviderRoutingChange = async (
     { providerKey, moduleId: baseModuleId }: FreewayStatusProvider,
     value: string | null,
@@ -551,7 +550,6 @@ export function FreewayPanel({
         return;
       }
     }
-    const wasDisabled = disabledProviders.has(baseModuleId);
     const body: {
       freewayInstanceOverrides?: Record<string, string | null>;
       freewayDisabledProviders?: Record<string, true | null>;
@@ -567,10 +565,8 @@ export function FreewayPanel({
       else nextOverrides[baseModuleId] = chosenId;
       showChoices(nextOverrides);
       body.freewayInstanceOverrides = { [baseModuleId]: chosenId ?? null };
-      if (wasDisabled) {
-        setDisabledProviders((prev) => new Set([...prev].filter((id) => id !== baseModuleId)));
-        body.freewayDisabledProviders = { [baseModuleId]: null };
-      }
+      setDisabledProviders((prev) => new Set([...prev].filter((id) => id !== baseModuleId)));
+      body.freewayDisabledProviders = { [baseModuleId]: null };
     }
 
     queueWrite(body, {
