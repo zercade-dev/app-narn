@@ -104,15 +104,15 @@
     "onlyThis": "Freeway usa solo questa chiave.",
     "ownMissing": "NARN Freeway è impostato su una chiave che non è salvata qui, quindi non usa {{provider}}. Aggiungine una gratuita o rimuovi quella vecchia.",
     "usesFree": "Freeway usa già la tua chiave “{{key}}”, perché è del piano gratuito. Aggiungine un'altra solo se vuoi tenerle separate.",
-    "usesUnmarked": "Freeway usa già la tua chiave “{{key}}”. Aggiungine un'altra solo se vuoi tenerle separate.",
+    "usesUnmarked": "Freeway usa già la tua chiave “{{key}}”, ma non è ancora contrassegnata. Scegli se è del piano gratuito o a pagamento. Se è a pagamento, aggiungine qui una gratuita.",
     "needsFree": "Freeway traduce solo con chiavi del piano gratuito. Se l'altra tua chiave è a pagamento, aggiungine qui una gratuita e Freeway userà solo quella.",
     "needsMark": "Freeway traduce solo con chiavi del piano gratuito. Scegli prima se la tua chiave “{{key}}” è del piano gratuito o a pagamento.",
     "isRejected": "Freeway non usa {{provider}}, perché la tua chiave “{{key}}” è stata rifiutata. Sostituiscila o aggiungine qui una gratuita.",
-    "notUsed": "Al momento NARN Freeway non usa questa chiave. Le sue impostazioni in NARN dicono perché.",
+    "notUsed": "Al momento NARN Freeway non usa questa chiave. Le sue impostazioni nella configurazione globale dicono perché.",
     "choiceHasNoKey": "L'istanza che hai scelto per NARN Freeway non ha una chiave.",
     "switchedOff": "{{provider}} è disattivato nelle impostazioni di NARN Freeway.",
-    "switchOn": "{{provider}} è disattivato in NARN. Attivalo lì e Freeway userà la tua chiave “{{key}}”.",
-    "switchOnInstance": "L'istanza {{instance}} è disattivata in NARN. Attivala lì e Freeway userà la tua chiave “{{key}}”.",
+    "switchOn": "{{provider}} è disattivato. Attivalo nella configurazione globale e Freeway userà la tua chiave “{{key}}”.",
+    "switchOnInstance": "L'istanza {{instance}} è disattivata. Attivala nella configurazione globale e Freeway userà la tua chiave “{{key}}”.",
     "thenUses": "NARN Freeway userà quindi la tua chiave “{{key}}”.",
     "thenBilled": "NARN Freeway non userà più {{provider}}, perché la tua chiave “{{key}}” è a pagamento.",
     "thenRejected": "NARN Freeway non userà più {{provider}}, perché la tua chiave “{{key}}” è stata rifiutata.",
@@ -122,7 +122,9 @@
     "thenUnmarked": "NARN Freeway potrebbe quindi usare la tua chiave “{{key}}”. Scegli prima se è del piano gratuito o a pagamento.",
     "removeTitle": "Rimuovere la chiave {{provider}} di NARN Freeway?",
     "removeAgain": "Salva le modifiche, poi premi di nuovo “Rimuovi”.",
-    "addKey": "Aggiungi chiave gratuita"
+    "addKey": "Aggiungi chiave gratuita",
+    "title": "Che cos'è NARN Freeway?",
+    "about": "Traduce con i piani gratuiti di più provider. NARN sceglie il modello per te e passa a un altro quando uno raggiunge il suo limite. Non usa mai una chiave contrassegnata come “A pagamento”. Solo OpenRouter accetta qualsiasi chiave, perché lì Freeway usa solo modelli gratuiti."
   },
   "key": {
     "saved": "Salvata",
@@ -175,6 +177,7 @@
     "removed_many": "{{count}} da rimuovere",
     "removed_other": "{{count}} da rimuovere",
     "inUse": "La chiave {{provider}} “{{key}}” è ancora in uso. Usata da: {{users}}.",
+    "instanceKeyGone": "Senza questa chiave, un'istanza resta senza finché non gliene dai un'altra.",
     "freewayKeyGoes": "NARN Freeway non avrà più una chiave {{provider}} tutta sua.",
     "usersChanged": "È appena cambiato chi usa le chiavi che rimuovi.",
     "removeAnyway": "Premi di nuovo “Salva” se vuoi rimuoverle comunque.",
@@ -189,12 +192,14 @@
     "noPassword": "Scrivi la password della cassaforte.",
     "offline": "Non è possibile raggiungere NARN. Controlla la connessione e riprova.",
     "failed": "Non ha funzionato. Riprova tra poco.",
-    "locked": "La cassaforte è bloccata. Sbloccala, poi riprova. Quello che hai scritto resta qui.",
+    "locked": "La cassaforte è bloccata. Sbloccala, poi riprova.",
+    "typedStays": "Quello che hai scritto resta qui.",
     "changedElsewhere": "Le tue chiavi sono state modificate altrove. Ecco quelle attuali. Controlla le tue modifiche e salva di nuovo.",
     "changedNothingLeft": "Le tue chiavi sono state modificate altrove. Ecco quelle attuali."
   },
   "close": {
     "title": "Chiudere senza salvare?",
-    "text": "Le tue modifiche non sono ancora salvate."
+    "text": "Le tue modifiche non sono ancora salvate.",
+    "busy": "Un salvataggio è ancora in corso. Tra un momento potrai chiudere."
   }
 }

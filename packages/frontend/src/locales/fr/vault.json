@@ -100,15 +100,15 @@
     "onlyThis": "Freeway n’utilise que cette clé.",
     "ownMissing": "NARN Freeway est réglé sur une clé qui n’est pas enregistrée ici, il n’utilise donc pas {{provider}}. Ajoutez-en une gratuite ou retirez l’ancienne.",
     "usesFree": "Freeway utilise déjà votre clé « {{key}} », car elle relève de l’offre gratuite. N’en ajoutez une autre que si vous voulez les séparer.",
-    "usesUnmarked": "Freeway utilise déjà votre clé « {{key}} ». N’en ajoutez une autre que si vous voulez les séparer.",
+    "usesUnmarked": "Freeway utilise déjà votre clé « {{key}} », mais son type n’est pas encore indiqué. Précisez si elle relève de l’offre gratuite ou si elle est payante. Si elle est payante, ajoutez-en une gratuite ici.",
     "needsFree": "Freeway ne traduit qu’avec des clés de l’offre gratuite. Si votre autre clé est payante, ajoutez-en une gratuite ici, et Freeway n’utilisera que celle-là.",
     "needsMark": "Freeway ne traduit qu’avec des clés de l’offre gratuite. Indiquez d’abord si votre clé « {{key}} » relève de l’offre gratuite ou si elle est payante.",
     "isRejected": "Freeway n’utilise pas {{provider}}, car votre clé « {{key}} » a été refusée. Remplacez-la ou ajoutez-en une gratuite ici.",
-    "notUsed": "NARN Freeway n’utilise pas cette clé pour le moment. Ses paramètres dans NARN indiquent pourquoi.",
+    "notUsed": "NARN Freeway n’utilise pas cette clé pour le moment. Ses paramètres dans la configuration globale indiquent pourquoi.",
     "choiceHasNoKey": "L’instance que vous avez choisie pour NARN Freeway n’a pas de clé.",
     "switchedOff": "{{provider}} est désactivé dans les paramètres de NARN Freeway.",
-    "switchOn": "{{provider}} est désactivé dans NARN. Activez-le dans l’application et Freeway utilisera votre clé « {{key}} ».",
-    "switchOnInstance": "L’instance {{instance}} est désactivée dans NARN. Activez-la dans l’application et Freeway utilisera votre clé « {{key}} ».",
+    "switchOn": "{{provider}} est désactivé. Activez-le dans la configuration globale et Freeway utilisera votre clé « {{key}} ».",
+    "switchOnInstance": "L’instance {{instance}} est désactivée. Activez-la dans la configuration globale et Freeway utilisera votre clé « {{key}} ».",
     "thenUses": "NARN Freeway utilisera alors votre clé « {{key}} ».",
     "thenBilled": "NARN Freeway n’utilisera alors plus {{provider}}, car votre clé « {{key}} » est payante.",
     "thenRejected": "NARN Freeway n’utilisera alors plus {{provider}}, car votre clé « {{key}} » a été refusée.",
@@ -118,7 +118,9 @@
     "thenUnmarked": "NARN Freeway pourrait alors utiliser votre clé « {{key}} ». Indiquez d’abord si elle relève de l’offre gratuite ou si elle est payante.",
     "removeTitle": "Retirer la clé {{provider}} de NARN Freeway ?",
     "removeAgain": "Enregistrez vos modifications, puis appuyez de nouveau sur « Retirer ».",
-    "addKey": "Ajouter une clé gratuite"
+    "addKey": "Ajouter une clé gratuite",
+    "title": "Qu’est-ce que NARN Freeway ?",
+    "about": "Il traduit avec les offres gratuites de plusieurs fournisseurs. NARN choisit le modèle pour vous et passe à un autre quand l’un d’eux atteint sa limite. Il n’utilise jamais une clé marquée « Payante ». Seul OpenRouter accepte n’importe quelle clé, car Freeway n’y utilise que des modèles gratuits."
   },
   "key": {
     "saved": "Enregistrée",
@@ -171,6 +173,7 @@
     "removed_many": "{{count}} à retirer",
     "removed_other": "{{count}} à retirer",
     "inUse": "La clé {{provider}} « {{key}} » est encore utilisée. Utilisée par : {{users}}.",
+    "instanceKeyGone": "Sans elle, une instance n’a pas de clé tant que vous ne lui en donnez pas une autre.",
     "freewayKeyGoes": "NARN Freeway n’aura plus de clé {{provider}} à lui.",
     "usersChanged": "Ce qui utilise les clés que vous retirez vient de changer.",
     "removeAnyway": "Appuyez de nouveau sur « Enregistrer » si vous voulez quand même les retirer.",
@@ -185,12 +188,14 @@
     "noPassword": "Saisissez le mot de passe de votre coffre.",
     "offline": "Impossible de joindre NARN. Vérifiez votre connexion, puis réessayez.",
     "failed": "Cela n’a pas fonctionné. Réessayez dans un instant.",
-    "locked": "Le coffre est verrouillé. Déverrouillez-le, puis réessayez. Votre saisie reste ici.",
+    "locked": "Le coffre est verrouillé. Déverrouillez-le, puis réessayez.",
+    "typedStays": "Votre saisie reste ici.",
     "changedElsewhere": "Vos clés ont été modifiées ailleurs. Voici les clés actuelles. Vérifiez vos modifications et enregistrez à nouveau.",
     "changedNothingLeft": "Vos clés ont été modifiées ailleurs. Voici les clés actuelles."
   },
   "close": {
     "title": "Fermer sans enregistrer ?",
-    "text": "Vos modifications ne sont pas encore enregistrées."
+    "text": "Vos modifications ne sont pas encore enregistrées.",
+    "busy": "Un enregistrement est encore en cours. Vous pourrez fermer dans un instant."
   }
 }

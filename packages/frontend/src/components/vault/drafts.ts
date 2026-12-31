@@ -175,6 +175,17 @@ function edits(overview: VaultOverview, { drafts, removed }: Changes): Edit[] {
   });
 }
 
+/**
+ * Whether somebody typed or chose something in the open fields, also if a save wouldn't
+ * take it yet, such as the name of a key that isn't there.
+ */
+export const hasTyped = (overview: VaultOverview, drafts: Drafts): boolean =>
+  [...drafts].some(([vaultKey, draft]) => {
+    const { key } = placeOf(overview, vaultKey);
+    const isMarked = draft.tier && draft.tier !== tierOf(key, { ...draft, tier: undefined });
+    return draft.value !== '' || !isSameName(draft.name, draft.start) || Boolean(isMarked);
+  });
+
 const removals = (overview: VaultOverview, removed: Removed) =>
   [...removed].filter((vaultKey) => isSavedKey(placeOf(overview, vaultKey).key));
 

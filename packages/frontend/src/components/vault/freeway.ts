@@ -13,6 +13,7 @@ import {
 } from '../../lib/freeway-automatic.js';
 import { afterSaving, NO_CHANGES, type Changes, type Drafts, type SentKeys } from './drafts.js';
 import {
+  asksForTier,
   isSavedKey,
   nameOf,
   placeOf,
@@ -89,7 +90,10 @@ const tierAfter = (overview: VaultOverview, changes: Changes, vaultKey: string) 
 export function withoutMarkForFreeway(overview: VaultOverview, changes: Changes): string[] {
   return overview.providers.flatMap((entry) => {
     if (entry.freewayBox?.isOwnChoice) return [];
-    const losesOwn = entry.keys.some((key) => key.forFreeway && changes.removed.has(key.vaultKey));
+    // A default key that isn't there is in no list, and Freeway can be set to it too.
+    const losesOwn = [...entry.keys, entry.main].some(
+      (key) => key.forFreeway && changes.removed.has(key.vaultKey),
+    );
     if (losesOwn) return automaticAfter(overview, entry, changes).unmarked;
     const next = movesTo(overview, entry, changes);
     const isOpen = next !== undefined && couldCostMoney(next, tierAfter(overview, changes, next));
@@ -172,8 +176,26 @@ export function goesOn(overview: VaultOverview, entry: KeyList, changes: Changes
   });
 }
 
+export interface BoxSays {
+  sentences: Sentence[];
+  /** The key that Freeway uses now although nobody said whether it is billed. */
+  asksAbout?: string;
+}
+
+/** What the box about Freeway says at a provider, and which key it asks about. */
+export function boxSays(
+  overview: VaultOverview,
+  entry: KeyList,
+  box: FreewayBox,
+  changes: Changes,
+): BoxSays {
+  const sentences = boxSentences(overview, entry, box, changes);
+  const asks = sentences.some(({ key }) => key === 'freeway.usesUnmarked');
+  return { sentences, ...(asks && box.key && { asksAbout: box.key.vaultKey }) };
+}
+
 /** What Freeway does at a provider, or will do once the key it uses there is removed. */
-export function boxSentences(
+function boxSentences(
   overview: VaultOverview,
   entry: KeyList,
   { says, key, isOwnChoice }: FreewayBox,
@@ -217,7 +239,7 @@ export function boxSentences(
     if (next.length > 0) return next;
     if (goes) return missing();
   }
-  if (key?.state === 'missing' && says !== 'switched-off') {
+  if (key && !isSavedKey(key) && says !== 'switched-off') {
     return [
       isOwnChoice
         ? sentence('freeway.choiceHasNoKey')
@@ -226,7 +248,12 @@ export function boxSentences(
   }
   switch (says) {
     case 'only-this':
-      return [sentence('freeway.onlyThis')];
+      return [
+        sentence('freeway.onlyThis'),
+        ...(key && asksForTier(key)
+          ? [sentence('freeway.needsMark', { key: nameOf(entry, key) })]
+          : []),
+      ];
     case 'not-used':
       return [sentence('freeway.notUsed')];
     case 'switched-off': {
@@ -236,13 +263,17 @@ export function boxSentences(
       if (!isOnAutomatic || !unmarked.includes(main.vaultKey)) return [off];
       return [off, sentence('freeway.needsMark', { key: nameNow(main.vaultKey) })];
     }
-    case 'uses-default':
-      // It also uses a key without a mark, and then nobody knows whether that is a free one.
+    case 'uses-default': {
+      if (!key) return missing();
+      const tier = tierAfter(overview, changes, key.vaultKey);
+      // Just marked, and nothing else is there that Freeway would go on with.
+      if (tier === 'billed') return [sentence('freeway.needsFree')];
       return [
-        sentence(key?.tier === 'free' ? 'freeway.usesFree' : 'freeway.usesUnmarked', {
-          key: key ? nameOf(entry, key) : '',
+        sentence(tier === 'free' ? 'freeway.usesFree' : 'freeway.usesUnmarked', {
+          key: nameOf(entry, key),
         }),
       ];
+    }
     default:
       return isOwnChoice ? [sentence('freeway.choiceHasNoKey')] : missing();
   }
@@ -256,18 +287,18 @@ const namesOfInstances = (users: VaultKey['users']) =>
 /** Who misses a key that isn't there, in a few words, and what that means. */
 export function whoMisses(
   { name }: VaultProvider,
-  { users }: Pick<VaultKey, 'users'>,
-): { who: Sentence[]; text: Sentence } {
+  { users, forFreeway }: Pick<VaultKey, 'users' | 'forFreeway'>,
+): { who: Sentence[]; text: Sentence[] } {
   const names = namesOfInstances(users);
-  if (names.length === 0) {
-    return {
-      who: [sentence('simple.freewayKey')],
-      text: sentence('freeway.ownMissing', { provider: name }),
-    };
-  }
+  const isOfInstances = names.length > 0;
   return {
-    who: names,
-    text: sentence('missing.instances', { count: names.length, instances: names }),
+    who: [...names, ...(forFreeway ? [sentence('simple.freewayKey')] : [])],
+    text: [
+      ...(isOfInstances
+        ? [sentence('missing.instances', { count: names.length, instances: names })]
+        : []),
+      ...(forFreeway ? [sentence('freeway.ownMissing', { provider: name })] : []),
+    ],
   };
 }
 
@@ -325,7 +356,14 @@ export function beforeSaving(overview: VaultOverview, changes: Changes): Sentenc
     }
     return sentences;
   });
-  return [...used, ...goingOn];
+  const isAnyWithout = [...changes.removed].some((vaultKey) =>
+    placeOf(overview, vaultKey).key.users.some(({ kind }) => kind !== 'freeway'),
+  );
+  return [
+    ...used,
+    ...(isAnyWithout && overview.complete ? [sentence('changes.instanceKeyGone')] : []),
+    ...goingOn,
+  ];
 }
 
 /** Who uses each key that is about to go away, and what Freeway does without it, to compare. */

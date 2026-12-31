@@ -900,9 +900,9 @@ export function AppShell() {
               for (const item of pendingRetriesRef.current) item.cancel?.();
               pendingRetriesRef.current = [];
               waitingEditorRef.current = null;
-              // The keys below the form can't be shown any more, unless something is typed there.
+              // The keys below the form can't be shown any more. The editor asks if something is typed there.
               if (cloudManaged) setVaultEditorOpen(false);
-              else useVaultEditorStore.getState().closeIfUntouched();
+              else useVaultEditorStore.getState().close();
             }}
             onUnlocked={async () => {
               justUnlockedRef.current = true;

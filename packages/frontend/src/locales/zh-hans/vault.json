@@ -98,15 +98,15 @@
     "onlyThis": "Freeway 只使用此密钥。",
     "ownMissing": "NARN Freeway 设置的密钥没有保存在这里，因此不会使用 {{provider}}。请添加一个免费的，或移除原来的密钥。",
     "usesFree": "Freeway 已在使用您的密钥“{{key}}”，因为它属于免费额度。只有想分开使用时，才需要再添加一个。",
-    "usesUnmarked": "Freeway 已在使用您的密钥“{{key}}”。只有想分开使用时，才需要再添加一个。",
+    "usesUnmarked": "Freeway 已在使用您的密钥“{{key}}”，但它还没有标记。请选择它属于免费额度还是收费。如果是收费的，请在这里添加一个免费的。",
     "needsFree": "Freeway 只用免费额度密钥翻译。如果您的另一个密钥是收费的，请在这里添加一个免费的，Freeway 将只使用它。",
     "needsMark": "Freeway 只用免费额度密钥翻译。请先选择您的密钥“{{key}}”属于免费额度还是收费。",
     "isRejected": "Freeway 没有使用 {{provider}}，因为您的密钥“{{key}}”被拒绝了。请替换它，或在这里添加一个免费的。",
-    "notUsed": "NARN Freeway 目前未使用此密钥。原因请查看 NARN 中的 Freeway 设置。",
+    "notUsed": "NARN Freeway 目前未使用此密钥。原因请查看全局配置中的 Freeway 设置。",
     "choiceHasNoKey": "您为 NARN Freeway 选择的实例没有密钥。",
     "switchedOff": "{{provider}} 已在 NARN Freeway 的设置中关闭。",
-    "switchOn": "{{provider}} 已在 NARN 中关闭。在那里开启后，Freeway 会使用您的密钥“{{key}}”。",
-    "switchOnInstance": "实例{{instance}}已在 NARN 中关闭。在那里开启后，Freeway 会使用您的密钥“{{key}}”。",
+    "switchOn": "{{provider}} 已关闭。在全局配置中开启后，Freeway 会使用您的密钥“{{key}}”。",
+    "switchOnInstance": "实例{{instance}}已关闭。在全局配置中开启后，Freeway 会使用您的密钥“{{key}}”。",
     "thenUses": "之后，NARN Freeway 会使用您的密钥“{{key}}”。",
     "thenBilled": "之后，NARN Freeway 不会使用 {{provider}}，因为您的密钥“{{key}}”是收费的。",
     "thenRejected": "之后，NARN Freeway 不会使用 {{provider}}，因为您的密钥“{{key}}”被拒绝了。",
@@ -116,7 +116,9 @@
     "thenUnmarked": "之后，NARN Freeway 可能会使用您的密钥“{{key}}”。请先选择它属于免费额度还是收费。",
     "removeTitle": "移除 NARN Freeway 的 {{provider}} 密钥？",
     "removeAgain": "请保存您的更改，然后再次点击“移除”。",
-    "addKey": "添加免费额度密钥"
+    "addKey": "添加免费额度密钥",
+    "title": "什么是 NARN Freeway？",
+    "about": "它使用多个服务商的免费额度翻译。NARN 会为您选择模型，并在某个模型达到限额时换用另一个。它绝不会使用标记为“收费”的密钥。只有 OpenRouter 可以使用任何密钥，因为 Freeway 在那里只使用免费模型。"
   },
   "key": {
     "saved": "已保存",
@@ -161,6 +163,7 @@
     "changed_other": "{{count}} 个已更改",
     "removed_other": "{{count}} 个待移除",
     "inUse": "{{provider}} 密钥“{{key}}”仍在使用中。使用者：{{users}}。",
+    "instanceKeyGone": "没有此密钥，实例就没有可用的密钥，直到您为它选择其他密钥。",
     "freewayKeyGoes": "NARN Freeway 将不再有自己的 {{provider}} 密钥。",
     "usersChanged": "您要移除的密钥，其使用者刚刚发生了变化。",
     "removeAnyway": "如果仍要移除，请再次点击“保存”。",
@@ -175,12 +178,14 @@
     "noPassword": "请输入您的保险库密码。",
     "offline": "无法连接到 NARN。请检查网络连接后重试。",
     "failed": "操作未成功。请稍后重试。",
-    "locked": "保险库已锁定。请先解锁，然后重试。您输入的内容会保留在这里。",
+    "locked": "保险库已锁定。请先解锁，然后重试。",
+    "typedStays": "您输入的内容会保留在这里。",
     "changedElsewhere": "您的密钥在别处被更改了。这里显示的是当前的密钥。请检查您的更改，然后再次保存。",
     "changedNothingLeft": "您的密钥在别处被更改了。这里显示的是当前的密钥。"
   },
   "close": {
     "title": "不保存就关闭？",
-    "text": "您的更改尚未保存。"
+    "text": "您的更改尚未保存。",
+    "busy": "仍在保存。请稍后再关闭。"
   }
 }

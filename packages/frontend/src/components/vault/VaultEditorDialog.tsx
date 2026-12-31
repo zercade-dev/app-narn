@@ -203,6 +203,18 @@ function QuestionDialog() {
   );
 }
 
+function AboutFreeway() {
+  const say = useSay();
+  return (
+    <details className="rounded-lg border" data-testid="vault-about-freeway">
+      <summary className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        {say('freeway.title')}
+      </summary>
+      <p className="px-3 pb-3 text-sm text-muted-foreground">{say('freeway.about')}</p>
+    </details>
+  );
+}
+
 export function VaultEditorDialog({
   open,
   onOpenChange,
@@ -216,6 +228,7 @@ export function VaultEditorDialog({
   const view = useVaultEditorStore((s) => s.view);
   const focus = useVaultEditorStore((s) => s.focus);
   const said = useVaultEditorStore((s) => s.said);
+  const isClosingLater = useVaultEditorStore((s) => s.isClosingLater);
   const contentRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -295,6 +308,10 @@ export function VaultEditorDialog({
             {t('editorTitle')}
           </SheetTitle>
           <SheetDescription>{t('editorDescription')}</SheetDescription>
+          {/* Always there, or its first text would not be read out. */}
+          <p role="status" className="text-sm" data-testid="vault-editor-busy">
+            {isClosingLater && say('close.busy')}
+          </p>
         </SheetHeader>
         {cloudManaged ? (
           <div className="px-4 py-3 space-y-3" data-testid="vault-manage-on-page-panel">
@@ -319,6 +336,7 @@ export function VaultEditorDialog({
               <ViewSwitch />
               <Notices />
               {view === 'simple' ? <ProviderCards /> : <ProviderKeys />}
+              <AboutFreeway />
               <ChangePassword />
             </div>
             <SaveBar />

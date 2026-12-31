@@ -101,7 +101,7 @@ function MissingRow({
       </span>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-56" data-testid="vault-key-missing">
-          <SmallText>{say(text)}</SmallText>
+          <SmallText>{text.map((one) => say(one)).join(' ')}</SmallText>
         </div>
         {!draft && <KeyButtons of={of} about={about} />}
       </div>

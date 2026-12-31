@@ -103,15 +103,15 @@
     "onlyThis": "Freeway nutzt nur diesen Schlüssel.",
     "ownMissing": "NARN Freeway ist auf einen Schlüssel eingestellt, der hier nicht gespeichert ist, und lässt {{provider}} deshalb aus. Füge einen kostenlosen hinzu oder entferne den alten.",
     "usesFree": "Freeway nutzt schon deinen Schlüssel „{{key}}“, weil er aus dem Gratis-Tarif ist. Füge nur dann einen weiteren hinzu, wenn du sie trennen willst.",
-    "usesUnmarked": "Freeway nutzt schon deinen Schlüssel „{{key}}“. Füge nur dann einen weiteren hinzu, wenn du sie trennen willst.",
+    "usesUnmarked": "Freeway nutzt schon deinen Schlüssel „{{key}}“, aber er hat noch keine Markierung. Wähle, ob er aus dem Gratis-Tarif oder kostenpflichtig ist. Ist er kostenpflichtig, füge hier einen kostenlosen hinzu.",
     "needsFree": "Freeway übersetzt nur mit Schlüsseln aus dem Gratis-Tarif. Ist dein anderer Schlüssel kostenpflichtig, füge hier einen kostenlosen hinzu. Freeway nutzt dann nur diesen.",
     "needsMark": "Freeway übersetzt nur mit Schlüsseln aus dem Gratis-Tarif. Wähle zuerst, ob dein Schlüssel „{{key}}“ aus dem Gratis-Tarif oder kostenpflichtig ist.",
     "isRejected": "Freeway lässt {{provider}} aus, weil dein Schlüssel „{{key}}“ abgelehnt wurde. Ersetze ihn oder füge hier einen kostenlosen hinzu.",
-    "notUsed": "NARN Freeway nutzt diesen Schlüssel gerade nicht. Warum, steht in NARN in den Freeway-Einstellungen.",
+    "notUsed": "NARN Freeway nutzt diesen Schlüssel gerade nicht. Warum, steht in der globalen Konfiguration in den Freeway-Einstellungen.",
     "choiceHasNoKey": "Die Instanz, die du für NARN Freeway gewählt hast, hat keinen Schlüssel.",
     "switchedOff": "{{provider}} ist in den Einstellungen von NARN Freeway ausgeschaltet.",
-    "switchOn": "{{provider}} ist in NARN ausgeschaltet. Schalte es dort ein, dann nutzt Freeway deinen Schlüssel „{{key}}“.",
-    "switchOnInstance": "Die Instanz {{instance}} ist in NARN ausgeschaltet. Schalte sie dort ein, dann nutzt Freeway deinen Schlüssel „{{key}}“.",
+    "switchOn": "{{provider}} ist ausgeschaltet. Schalte es in der globalen Konfiguration ein, dann nutzt Freeway deinen Schlüssel „{{key}}“.",
+    "switchOnInstance": "Die Instanz {{instance}} ist ausgeschaltet. Schalte sie in der globalen Konfiguration ein, dann nutzt Freeway deinen Schlüssel „{{key}}“.",
     "thenUses": "NARN Freeway nutzt dann deinen Schlüssel „{{key}}“.",
     "thenBilled": "NARN Freeway lässt {{provider}} dann aus, weil dein Schlüssel „{{key}}“ kostenpflichtig ist.",
     "thenRejected": "NARN Freeway lässt {{provider}} dann aus, weil dein Schlüssel „{{key}}“ abgelehnt wurde.",
@@ -121,7 +121,9 @@
     "thenUnmarked": "NARN Freeway könnte dann deinen Schlüssel „{{key}}“ nutzen. Wähle zuerst, ob der aus dem Gratis-Tarif oder kostenpflichtig ist.",
     "removeTitle": "Schlüssel von NARN Freeway für {{provider}} entfernen?",
     "removeAgain": "Speichere deine Änderungen und drücke dann noch einmal „Entfernen“.",
-    "addKey": "Kostenlosen Schlüssel hinzufügen"
+    "addKey": "Kostenlosen Schlüssel hinzufügen",
+    "title": "Was ist NARN Freeway?",
+    "about": "Es übersetzt mit den Gratis-Tarifen mehrerer Anbieter. NARN wählt das Modell für dich und nimmt ein anderes, wenn eines sein Limit erreicht. Einen Schlüssel mit der Markierung „Kostenpflichtig“ nutzt es nie. Nur bei OpenRouter geht jeder Schlüssel, weil Freeway dort nur kostenlose Modelle nutzt."
   },
   "key": {
     "saved": "Gespeichert",
@@ -170,6 +172,7 @@
     "removed_one": "{{count}} wird entfernt",
     "removed_other": "{{count}} werden entfernt",
     "inUse": "Der Schlüssel „{{key}}“ für {{provider}} wird noch genutzt. Genutzt von: {{users}}.",
+    "instanceKeyGone": "Ohne ihn hat eine Instanz keinen Schlüssel, bis du ihr einen anderen gibst.",
     "freewayKeyGoes": "NARN Freeway hat dann keinen eigenen Schlüssel für {{provider}} mehr.",
     "usersChanged": "Gerade hat sich geändert, wer die Schlüssel nutzt, die du entfernst.",
     "removeAnyway": "Drücke noch einmal „Speichern“, wenn du sie trotzdem entfernen willst.",
@@ -184,12 +187,14 @@
     "noPassword": "Bitte dein Tresor-Passwort eingeben.",
     "offline": "NARN ist nicht erreichbar. Bitte die Verbindung prüfen und erneut versuchen.",
     "failed": "Das hat nicht geklappt. Bitte in einem Moment erneut versuchen.",
-    "locked": "Der Tresor ist gesperrt. Entsperre ihn und versuche es noch einmal. Deine Eingaben bleiben hier.",
+    "locked": "Der Tresor ist gesperrt. Entsperre ihn und versuche es noch einmal.",
+    "typedStays": "Deine Eingaben bleiben hier.",
     "changedElsewhere": "Deine Schlüssel wurden woanders geändert. Hier sind die aktuellen. Bitte deine Änderungen prüfen und noch einmal speichern.",
     "changedNothingLeft": "Deine Schlüssel wurden woanders geändert. Hier sind die aktuellen."
   },
   "close": {
     "title": "Schließen, ohne zu speichern?",
-    "text": "Deine Änderungen sind noch nicht gespeichert."
+    "text": "Deine Änderungen sind noch nicht gespeichert.",
+    "busy": "Es wird noch etwas gespeichert. Gleich kannst du das hier schließen."
   }
 }

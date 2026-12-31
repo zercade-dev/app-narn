@@ -98,15 +98,15 @@
     "onlyThis": "Freeway는 이 키만 써요.",
     "ownMissing": "NARN Freeway에 설정된 키가 여기에 저장되어 있지 않아서 {{provider}} 사용을 멈췄어요. 무료 키를 추가하거나 이전 키를 제거하세요.",
     "usesFree": "Freeway가 이미 “{{key}}” 키를 쓰고 있어요. 무료 플랜 키이기 때문이에요. 따로 쓰고 싶을 때만 하나 더 추가하세요.",
-    "usesUnmarked": "Freeway가 이미 “{{key}}” 키를 쓰고 있어요. 따로 쓰고 싶을 때만 하나 더 추가하세요.",
+    "usesUnmarked": "Freeway가 이미 “{{key}}” 키를 쓰고 있지만, 아직 종류가 표시되지 않았어요. 무료 플랜인지 유료인지 고르세요. 유료라면 여기에 무료 키를 추가하세요.",
     "needsFree": "Freeway는 무료 플랜 키로만 번역해요. 다른 키가 유료라면 여기에 무료 키를 추가하세요. 그러면 Freeway는 그 키만 써요.",
     "needsMark": "Freeway는 무료 플랜 키로만 번역해요. 먼저 “{{key}}” 키가 무료 플랜인지 유료인지 고르세요.",
     "isRejected": "“{{key}}” 키가 거부되어서 Freeway가 {{provider}} 사용을 멈췄어요. 그 키를 교체하거나 여기에 무료 키를 추가하세요.",
-    "notUsed": "지금은 NARN Freeway가 이 키를 쓰지 않아요. 이유는 NARN의 Freeway 설정에 나와 있어요.",
+    "notUsed": "지금은 NARN Freeway가 이 키를 쓰지 않아요. 이유는 글로벌 설정의 Freeway 설정에 나와 있어요.",
     "choiceHasNoKey": "NARN Freeway용으로 선택한 인스턴스에 키가 없어요.",
     "switchedOff": "NARN Freeway 설정에서 {{provider}} 사용이 꺼져 있어요.",
-    "switchOn": "NARN에서 {{provider}} 사용이 꺼져 있어요. NARN에서 켜면 Freeway가 “{{key}}” 키를 써요.",
-    "switchOnInstance": "NARN에서 {{instance}} 인스턴스가 꺼져 있어요. NARN에서 켜면 Freeway가 “{{key}}” 키를 써요.",
+    "switchOn": "{{provider}} 사용이 꺼져 있어요. 글로벌 설정에서 켜면 Freeway가 “{{key}}” 키를 써요.",
+    "switchOnInstance": "{{instance}} 인스턴스가 꺼져 있어요. 글로벌 설정에서 켜면 Freeway가 “{{key}}” 키를 써요.",
     "thenUses": "그러면 NARN Freeway는 “{{key}}” 키를 써요.",
     "thenBilled": "그러면 NARN Freeway는 {{provider}} 사용을 멈춰요. “{{key}}” 키가 유료이기 때문이에요.",
     "thenRejected": "그러면 NARN Freeway는 {{provider}} 사용을 멈춰요. “{{key}}” 키가 거부됐기 때문이에요.",
@@ -116,7 +116,9 @@
     "thenUnmarked": "그러면 NARN Freeway가 “{{key}}” 키를 쓸 수 있어요. 먼저 그 키가 무료 플랜인지 유료인지 고르세요.",
     "removeTitle": "NARN Freeway 전용 {{provider}} 키를 제거할까요?",
     "removeAgain": "변경 사항을 저장한 다음 “제거”를 다시 누르세요.",
-    "addKey": "무료 플랜 키 추가"
+    "addKey": "무료 플랜 키 추가",
+    "title": "NARN Freeway란?",
+    "about": "여러 제공업체의 무료 플랜으로 번역해요. NARN이 모델을 골라 주고, 한 모델이 한도에 도달하면 다른 모델로 넘어가요. “유료”로 표시된 키는 절대 쓰지 않아요. OpenRouter만 어떤 키든 쓸 수 있어요. 거기에서는 Freeway가 무료 모델만 쓰기 때문이에요."
   },
   "key": {
     "saved": "저장됨",
@@ -161,6 +163,7 @@
     "changed_other": "변경 {{count}}개",
     "removed_other": "제거 {{count}}개",
     "inUse": "{{provider}} 키 “{{key}}”는 아직 쓰이고 있어요. 사용하는 곳: {{users}}.",
+    "instanceKeyGone": "이 키가 없으면 다른 키를 지정할 때까지 인스턴스에 키가 없어요.",
     "freewayKeyGoes": "NARN Freeway 전용 {{provider}} 키가 없어져요.",
     "usersChanged": "제거하려는 키를 사용하는 곳이 방금 바뀌었어요.",
     "removeAnyway": "그래도 제거하려면 “저장”을 다시 누르세요.",
@@ -175,12 +178,14 @@
     "noPassword": "보관함 비밀번호를 입력하세요.",
     "offline": "NARN에 연결할 수 없어요. 연결 상태를 확인한 뒤 다시 시도하세요.",
     "failed": "잘 되지 않았어요. 잠시 뒤에 다시 시도하세요.",
-    "locked": "보관함이 잠겨 있어요. 잠금을 해제한 다음 다시 시도하세요. 입력한 내용은 여기에 남아 있어요.",
+    "locked": "보관함이 잠겨 있어요. 잠금을 해제한 다음 다시 시도하세요.",
+    "typedStays": "입력한 내용은 여기에 남아 있어요.",
     "changedElsewhere": "다른 곳에서 키가 변경됐어요. 지금은 최신 키가 표시돼요. 변경 사항을 확인하고 다시 저장하세요.",
     "changedNothingLeft": "다른 곳에서 키가 변경됐어요. 지금은 최신 키가 표시돼요."
   },
   "close": {
     "title": "저장하지 않고 닫을까요?",
-    "text": "변경 사항이 아직 저장되지 않았어요."
+    "text": "변경 사항이 아직 저장되지 않았어요.",
+    "busy": "아직 저장하고 있어요. 잠시 후에 닫을 수 있어요."
   }
 }

@@ -98,15 +98,15 @@
     "onlyThis": "Freeway chỉ dùng khóa này.",
     "ownMissing": "NARN Freeway được đặt dùng một khóa không được lưu ở đây, nên bỏ qua {{provider}}. Hãy thêm một khóa miễn phí hoặc gỡ khóa cũ.",
     "usesFree": "Freeway đã dùng khóa “{{key}}” của bạn, vì khóa đó thuộc gói miễn phí. Chỉ thêm khóa khác nếu bạn muốn tách riêng.",
-    "usesUnmarked": "Freeway đã dùng khóa “{{key}}” của bạn. Chỉ thêm khóa khác nếu bạn muốn tách riêng.",
+    "usesUnmarked": "Freeway đã dùng khóa “{{key}}” của bạn, nhưng khóa đó chưa được đánh dấu. Hãy chọn khóa đó thuộc gói miễn phí hay bị tính phí. Nếu bị tính phí, hãy thêm một khóa miễn phí ở đây.",
     "needsFree": "Freeway chỉ dịch bằng khóa thuộc gói miễn phí. Nếu khóa kia của bạn bị tính phí, hãy thêm một khóa miễn phí ở đây và Freeway sẽ chỉ dùng khóa đó.",
     "needsMark": "Freeway chỉ dịch bằng khóa thuộc gói miễn phí. Trước tiên hãy chọn khóa “{{key}}” của bạn thuộc gói miễn phí hay bị tính phí.",
     "isRejected": "Freeway bỏ qua {{provider}}, vì khóa “{{key}}” của bạn bị từ chối. Hãy thay thế khóa đó hoặc thêm một khóa miễn phí ở đây.",
-    "notUsed": "Hiện NARN Freeway không dùng khóa này. Lý do có trong phần cài đặt Freeway trên NARN.",
+    "notUsed": "Hiện NARN Freeway không dùng khóa này. Lý do có trong phần cài đặt Freeway ở Cấu hình chung.",
     "choiceHasNoKey": "Thực thể bạn chọn cho NARN Freeway không có khóa.",
     "switchedOff": "{{provider}} đang tắt trong phần cài đặt của NARN Freeway.",
-    "switchOn": "{{provider}} đang tắt trong NARN. Hãy bật ở đó, rồi Freeway sẽ dùng khóa “{{key}}” của bạn.",
-    "switchOnInstance": "Thực thể {{instance}} đang tắt trong NARN. Hãy bật ở đó, rồi Freeway sẽ dùng khóa “{{key}}” của bạn.",
+    "switchOn": "{{provider}} đang tắt. Hãy bật trong Cấu hình chung, rồi Freeway sẽ dùng khóa “{{key}}” của bạn.",
+    "switchOnInstance": "Thực thể {{instance}} đang tắt. Hãy bật trong Cấu hình chung, rồi Freeway sẽ dùng khóa “{{key}}” của bạn.",
     "thenUses": "Sau đó NARN Freeway sẽ dùng khóa “{{key}}” của bạn.",
     "thenBilled": "Sau đó NARN Freeway sẽ bỏ qua {{provider}}, vì khóa “{{key}}” của bạn bị tính phí.",
     "thenRejected": "Sau đó NARN Freeway sẽ bỏ qua {{provider}}, vì khóa “{{key}}” của bạn bị từ chối.",
@@ -116,7 +116,9 @@
     "thenUnmarked": "Sau đó NARN Freeway có thể dùng khóa “{{key}}” của bạn. Trước tiên hãy chọn khóa đó thuộc gói miễn phí hay bị tính phí.",
     "removeTitle": "Gỡ khóa {{provider}} của NARN Freeway?",
     "removeAgain": "Lưu các thay đổi của bạn, rồi nhấn “Gỡ” lần nữa.",
-    "addKey": "Thêm khóa miễn phí"
+    "addKey": "Thêm khóa miễn phí",
+    "title": "NARN Freeway là gì?",
+    "about": "NARN Freeway dịch bằng gói miễn phí của nhiều nhà cung cấp. NARN chọn mô hình cho bạn và chuyển sang mô hình khác khi một mô hình chạm giới hạn. Nó không bao giờ dùng khóa được đánh dấu “Bị tính phí”. Chỉ OpenRouter nhận mọi khóa, vì ở đó Freeway chỉ dùng mô hình miễn phí."
   },
   "key": {
     "saved": "Đã lưu",
@@ -161,6 +163,7 @@
     "changed_other": "{{count}} khóa thay đổi",
     "removed_other": "{{count}} khóa sẽ bị gỡ",
     "inUse": "Khóa {{provider}} “{{key}}” vẫn đang được dùng. Được dùng bởi: {{users}}.",
+    "instanceKeyGone": "Không có khóa này, thực thể sẽ không có khóa cho đến khi bạn chọn khóa khác cho nó.",
     "freewayKeyGoes": "NARN Freeway sẽ không còn khóa {{provider}} riêng.",
     "usersChanged": "Nơi dùng các khóa bạn đang gỡ vừa thay đổi.",
     "removeAnyway": "Nhấn “Lưu” lần nữa nếu bạn vẫn muốn gỡ chúng.",
@@ -175,12 +178,14 @@
     "noPassword": "Hãy nhập mật khẩu kho bảo mật.",
     "offline": "Không kết nối được với NARN. Hãy kiểm tra kết nối rồi thử lại.",
     "failed": "Chưa thực hiện được. Hãy thử lại sau ít phút.",
-    "locked": "Kho bảo mật đang bị khóa. Hãy mở khóa kho rồi thử lại. Nội dung bạn đã nhập vẫn còn ở đây.",
+    "locked": "Kho bảo mật đang bị khóa. Hãy mở khóa kho rồi thử lại.",
+    "typedStays": "Nội dung bạn đã nhập vẫn còn ở đây.",
     "changedElsewhere": "Các khóa của bạn đã được thay đổi ở nơi khác. Đây là các khóa hiện tại. Hãy kiểm tra thay đổi của bạn rồi lưu lại.",
     "changedNothingLeft": "Các khóa của bạn đã được thay đổi ở nơi khác. Đây là các khóa hiện tại."
   },
   "close": {
     "title": "Đóng mà không lưu?",
-    "text": "Các thay đổi của bạn chưa được lưu."
+    "text": "Các thay đổi của bạn chưa được lưu.",
+    "busy": "Vẫn đang lưu. Bạn có thể đóng sau giây lát."
   }
 }

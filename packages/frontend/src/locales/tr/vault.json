@@ -103,15 +103,15 @@
     "onlyThis": "Freeway yalnızca bu anahtarı kullanır.",
     "ownMissing": "NARN Freeway, burada kayıtlı olmayan bir anahtara ayarlı, bu yüzden {{provider}} kullanmıyor. Ücretsiz bir anahtar ekleyin veya eskisini kaldırın.",
     "usesFree": "Freeway zaten “{{key}}” anahtarınızı kullanıyor, çünkü bu bir ücretsiz katman anahtarı. Yalnızca ayrı tutmak istiyorsanız başka bir tane ekleyin.",
-    "usesUnmarked": "Freeway zaten “{{key}}” anahtarınızı kullanıyor. Yalnızca ayrı tutmak istiyorsanız başka bir tane ekleyin.",
+    "usesUnmarked": "Freeway zaten “{{key}}” anahtarınızı kullanıyor, ama türü henüz belirtilmedi. Ücretsiz katman mı, ücretli mi olduğunu seçin. Ücretliyse buraya ücretsiz bir anahtar ekleyin.",
     "needsFree": "Freeway yalnızca ücretsiz katman anahtarlarıyla çeviri yapar. Diğer anahtarınız ücretliyse buraya ücretsiz bir anahtar ekleyin, Freeway yalnızca onu kullanır.",
     "needsMark": "Freeway yalnızca ücretsiz katman anahtarlarıyla çeviri yapar. Önce “{{key}}” anahtarınızın ücretsiz katman mı, ücretli mi olduğunu seçin.",
     "isRejected": "Freeway {{provider}} kullanmıyor, çünkü “{{key}}” anahtarınız reddedildi. Onu değiştirin veya buraya ücretsiz bir anahtar ekleyin.",
-    "notUsed": "NARN Freeway şu anda bu anahtarı kullanmıyor. Nedeni NARN'daki Freeway ayarlarında yazar.",
+    "notUsed": "NARN Freeway şu anda bu anahtarı kullanmıyor. Nedeni genel yapılandırmadaki Freeway ayarlarında yazar.",
     "choiceHasNoKey": "NARN Freeway için seçtiğiniz örneğin anahtarı yok.",
     "switchedOff": "{{provider}}, NARN Freeway ayarlarında kapalı.",
-    "switchOn": "{{provider}}, NARN’da kapalı. Orada açarsanız Freeway “{{key}}” anahtarınızı kullanır.",
-    "switchOnInstance": "{{instance}} örneği, NARN’da kapalı. Orada açarsanız Freeway “{{key}}” anahtarınızı kullanır.",
+    "switchOn": "{{provider}} kapalı. Genel yapılandırmada açarsanız Freeway “{{key}}” anahtarınızı kullanır.",
+    "switchOnInstance": "{{instance}} örneği kapalı. Genel yapılandırmada açarsanız Freeway “{{key}}” anahtarınızı kullanır.",
     "thenUses": "NARN Freeway bundan sonra “{{key}}” anahtarınızı kullanır.",
     "thenBilled": "NARN Freeway bundan sonra {{provider}} kullanmaz, çünkü “{{key}}” anahtarınız ücretli.",
     "thenRejected": "NARN Freeway bundan sonra {{provider}} kullanmaz, çünkü “{{key}}” anahtarınız reddedildi.",
@@ -121,7 +121,9 @@
     "thenUnmarked": "NARN Freeway bundan sonra “{{key}}” anahtarınızı kullanabilir. Önce bunun ücretsiz katman mı, ücretli mi olduğunu seçin.",
     "removeTitle": "NARN Freeway’in {{provider}} anahtarı kaldırılsın mı?",
     "removeAgain": "Değişikliklerinizi kaydedin, ardından yeniden “Kaldır” düğmesine basın.",
-    "addKey": "Ücretsiz anahtar ekle"
+    "addKey": "Ücretsiz anahtar ekle",
+    "title": "NARN Freeway nedir?",
+    "about": "Birden fazla sağlayıcının ücretsiz katmanlarıyla çeviri yapar. NARN modeli sizin için seçer ve biri sınırına ulaşınca başka bir modele geçer. “Ücretli” olarak işaretlenmiş bir anahtarı asla kullanmaz. Yalnızca OpenRouter için her anahtar olur, çünkü Freeway orada yalnızca ücretsiz modelleri kullanır."
   },
   "key": {
     "saved": "Kayıtlı",
@@ -170,6 +172,7 @@
     "removed_one": "{{count}} kaldırılacak",
     "removed_other": "{{count}} kaldırılacak",
     "inUse": "{{provider}} anahtarı “{{key}}” hâlâ kullanılıyor. Kullanan: {{users}}.",
+    "instanceKeyGone": "Bu anahtar olmadan, başka bir anahtar verene kadar örneğin anahtarı olmaz.",
     "freewayKeyGoes": "NARN Freeway’in artık kendine ait bir {{provider}} anahtarı olmaz.",
     "usersChanged": "Kaldırdığınız anahtarları kimin kullandığı az önce değişti.",
     "removeAnyway": "Yine de kaldırmak istiyorsanız yeniden “Kaydet” düğmesine basın.",
@@ -184,12 +187,14 @@
     "noPassword": "Kasa parolanızı yazın.",
     "offline": "NARN'a ulaşılamıyor. İnternet bağlantınızı kontrol edip yeniden deneyin.",
     "failed": "İşlem başarısız oldu. Birazdan yeniden deneyin.",
-    "locked": "Kasa kilitli. Kilidini açın, ardından yeniden deneyin. Yazdıklarınız burada kalır.",
+    "locked": "Kasa kilitli. Kilidini açın, ardından yeniden deneyin.",
+    "typedStays": "Yazdıklarınız burada kalır.",
     "changedElsewhere": "Anahtarlarınız başka bir yerde değiştirildi. Güncel olanlar burada. Değişikliklerinizi kontrol edip yeniden kaydedin.",
     "changedNothingLeft": "Anahtarlarınız başka bir yerde değiştirildi. Güncel olanlar burada."
   },
   "close": {
     "title": "Kaydetmeden kapatılsın mı?",
-    "text": "Değişiklikleriniz henüz kaydedilmedi."
+    "text": "Değişiklikleriniz henüz kaydedilmedi.",
+    "busy": "Hâlâ bir şey kaydediliyor. Burayı birazdan kapatabilirsiniz."
   }
 }

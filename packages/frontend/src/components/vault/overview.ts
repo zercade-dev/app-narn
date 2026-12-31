@@ -232,7 +232,9 @@ function boxOf(
   keyOf: (moduleId: string | undefined) => string | undefined,
 ): FreewayBox {
   const isSetToOwn = chosen?.forFreeway === true;
-  const key = keys.find(({ vaultKey }) => vaultKey === keyOf(chosen?.id ?? used));
+  // Its own key can be the default one too, and that one is in no list if it isn't there.
+  const known = isSetToOwn ? [...keys, main] : keys;
+  const key = known.find(({ vaultKey }) => vaultKey === keyOf(chosen?.id ?? used));
   const isOwnChoice = chosen !== undefined && !isSetToOwn;
   if (isOff) return { says: 'switched-off', ...(key && isSetToOwn && { key }), isOwnChoice };
   if (chosen === undefined) {
@@ -376,10 +378,18 @@ export function ownFreewayKey({ main, freewayBox }: KeyList): VaultKey | undefin
   return freewayBox.key.vaultKey === main.vaultKey ? undefined : freewayBox.key;
 }
 
+/** Whether the key of Freeway's own isn't there and is the default one too. */
+export const missesShared = ({ main, freewayBox }: KeyList): boolean =>
+  freewayBox?.key === main &&
+  !isSavedKey(main) &&
+  !freewayBox.isOwnChoice &&
+  freewayBox.says !== 'switched-off';
+
 /** Whether the box about Freeway has room for a new key. */
-export const takesNewKey = ({ freewayBox }: KeyList): boolean =>
-  freewayBox?.says === 'uses-default' ||
-  (freewayBox?.says === 'needs-free' && !freewayBox.isOwnChoice);
+export const takesNewKey = (entry: KeyList): boolean =>
+  entry.freewayBox?.says === 'uses-default' ||
+  (entry.freewayBox?.says === 'needs-free' && !entry.freewayBox.isOwnChoice) ||
+  missesShared(entry);
 
 /** How many saved keys Simple doesn't show. One that Freeway only uses by itself isn't shown. */
 export function furtherKeys({ provider, keys, main, freewayBox }: KeyList): number {

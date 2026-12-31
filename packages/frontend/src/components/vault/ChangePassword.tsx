@@ -1,5 +1,5 @@
 /** Changes the password of the vault. It has nothing to do with the keys above it. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/lib/toast';
 import { getPasswordPolicyMessages, translatePolicyMessage } from '../../lib/password-policy.js';
 import { useVaultStore } from '../../stores/vault-store.js';
+import { useVaultEditorStore } from './vault-editor-store.js';
 
 export function ChangePassword() {
   const { t } = useTranslation('vault');
@@ -17,6 +18,12 @@ export function ChangePassword() {
   const [confirmPasswordVal, setConfirmPasswordVal] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
   const [changePasswordError, setChangePasswordError] = useState<string | null>(null);
+
+  const isTyped =
+    changePasswordOpen && `${currentPasswordVal}${newPasswordVal}${confirmPasswordVal}` !== '';
+  useEffect(() => {
+    useVaultEditorStore.getState().noteNewPassword(isTyped);
+  }, [isTyped]);
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -19,6 +19,7 @@ import { wordFinished } from './composition.js';
 import {
   afterSaving,
   goOnFrom,
+  hasTyped,
   mayHaveArrived,
   NO_CHANGES,
   pending,
@@ -89,6 +90,10 @@ interface VaultEditorState extends Changes {
   isAsking: boolean;
   /** Something waits for the server, and everything else waits with it. */
   isBusy: boolean;
+  /** Somebody tried to close the dialog meanwhile. */
+  isClosingLater: boolean;
+  /** Something stands in the form for another vault password, which nothing here saves. */
+  hasNewPassword: boolean;
   /** The keys that can't be saved without a mark, since somebody tried. */
   wrong: ReadonlySet<string>;
   /** The keys that can't be saved under their name, since somebody tried. */
@@ -114,8 +119,7 @@ interface VaultEditorState extends Changes {
   closeNow: () => void;
   /** Asks first if something that was typed would be lost. */
   close: () => void;
-  /** The vault is locked and nobody opens it. What was typed stays. */
-  closeIfUntouched: () => void;
+  noteNewPassword: (isTyped: boolean) => void;
   answer: (yes: boolean) => void;
   setView: (view: UiMode) => void;
   openFields: (vaultKey: string, to?: 'key' | 'mark', forFreeway?: boolean) => void;
@@ -245,6 +249,10 @@ export function isUnsaved(state: Pick<State, 'overview' | 'drafts' | 'removed' |
   return added + changed + removed > 0;
 }
 
+/** Whether closing the dialog would lose something that somebody typed. */
+const wouldLose = (state: State) =>
+  isUnsaved(state) || state.hasNewPassword || hasTyped(state.overview, state.drafts);
+
 /** What a save before left undone. */
 export const unfinished = ({ tasks }: Pick<State, 'tasks'>): Sentence[] =>
   [...tasks.values()].map(({ provider, isRemoval }) =>
@@ -270,6 +278,8 @@ const NO_KEYS: Answers = { vault: { keys: [], keyInfo: {} } };
 const CLOSED = {
   isOpen: false,
   isBusy: false,
+  isClosingLater: false,
+  hasNewPassword: false,
   isAsking: false,
   ...NOTHING_UNSAVED,
   problem: undefined,
@@ -342,7 +352,11 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
     show({ notice: { sentences, isProblem: false }, focus: { to: 'title' } });
   };
 
-  const tellLocked = () => tellProblem([sentence('problem.locked')]);
+  const tellLocked = () => {
+    const { overview, drafts, hasNewPassword } = get();
+    const isTyped = hasNewPassword || hasTyped(overview, drafts);
+    tellProblem([sentence('problem.locked'), ...(isTyped ? [sentence('problem.typedStays')] : [])]);
+  };
 
   /** Does something that waits for the server. A second one isn't started meanwhile. */
   const alone = async (work: (isHere: () => boolean) => Promise<void>) => {
@@ -353,7 +367,7 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
     try {
       await work(isHere);
     } finally {
-      if (isHere()) set({ isBusy: false });
+      if (isHere()) set({ isBusy: false, isClosingLater: false });
     }
   };
 
@@ -510,18 +524,34 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
   const goOnAfterSaving = async (saved: SentKeys, vault: VaultAnswer, isHere: () => boolean) => {
     const ownChoices = await followSaved(saved, vault, isHere);
     if (!isHere()) return;
+    const { overview, drafts, hasNewPassword } = get();
+    // What this save couldn't take, such as a name without a key. Closing would lose it.
+    const rest = new Map(
+      [...drafts].filter(
+        ([vaultKey, draft]) =>
+          !saved.has(vaultKey) && hasTyped(overview, new Map([[vaultKey, draft]])),
+      ),
+    );
     const isAllDone = () => get().tasks.size + ownChoices.length === 0;
-    if (isAllDone()) return finish();
+    const isNothingLeft = rest.size === 0 && !hasNewPassword;
+    if (isAllDone() && isNothingLeft) return finish();
     const users = await askUsers();
     if (!isHere()) return;
     show({
       ...NOTHING_UNSAVED,
+      drafts: rest,
       answers: { vault, ...users },
       // Only the answer may have got lost.
       tasks: tasksNotDone(overviewOf({ vault, ...users }), get().tasks),
     });
-    if (isAllDone()) return finish();
-    tellOutcome(ownChoices);
+    if (!isAllDone()) return tellOutcome(ownChoices);
+    if (isNothingLeft) return finish();
+    const sentences = [sentence('changes.saved')];
+    show({
+      notice: { sentences, isProblem: false },
+      focus: { to: 'title' },
+      ...readOut(sentences),
+    });
   };
 
   const send = async (password: string, isHere: () => boolean) => {
@@ -737,14 +767,12 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
     closeNow,
 
     close: () => {
-      if (get().isBusy) return;
-      if (isUnsaved(get())) set({ question: { about: 'close' } });
+      if (get().isBusy) set({ isClosingLater: true });
+      else if (wouldLose(get())) set({ question: { about: 'close' } });
       else closeNow();
     },
 
-    closeIfUntouched: () => {
-      if (get().isOpen && !get().isBusy && !isUnsaved(get())) closeNow();
-    },
+    noteNewPassword: (isTyped) => set({ hasNewPassword: isTyped }),
 
     answer: (yes) => {
       const { question } = get();
@@ -908,7 +936,7 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
         if (get().tasks.size + outcome.ownChoices.length > 0) {
           return tellOutcome(outcome.ownChoices);
         }
-        if (!isUnsaved(get()) && get().drafts.size === 0) return finish();
+        if (!wouldLose(get()) && get().drafts.size === 0) return finish();
         show({ focus: { to: 'title' }, ...readOut([sentence('changes.saved')]) });
       });
       if (!question) return;

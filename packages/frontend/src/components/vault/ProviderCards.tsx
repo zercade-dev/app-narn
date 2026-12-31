@@ -8,7 +8,7 @@ import { Plus } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import type { Draft } from './drafts.js';
-import { boxSentences } from './freeway.js';
+import { boxSays } from './freeway.js';
 import { KeyFields } from './KeyFields.js';
 import {
   KeyActions,
@@ -23,6 +23,7 @@ import {
 } from './key-parts.js';
 import {
   furtherKeys,
+  missesShared,
   nameOf,
   ownFreewayKey,
   placeOf,
@@ -146,7 +147,7 @@ function FreewayKey({ entry, box, headingId }: Readonly<FreewayKeyProps>) {
   const id = useId();
   const { provider } = entry;
   const { overview, drafts, removed } = useVaultEditorStore();
-  const { add, showInAdvanced } = useVaultEditorStore.getState();
+  const { add, letGo, showInAdvanced } = useVaultEditorStore.getState();
   const { says, key, isOwnChoice } = box;
   const own = ownFreewayKey(entry);
   const isFree = takesNewKey(entry);
@@ -160,9 +161,13 @@ function FreewayKey({ entry, box, headingId }: Readonly<FreewayKeyProps>) {
       ) ?? [])
     : [];
   const about = `${id} ${headingId}`;
-  const text = boxSentences(overview, entry, box, { drafts, removed })
-    .map((one) => say(one))
-    .join(' ');
+  const { sentences, asksAbout } = boxSays(overview, entry, box, { drafts, removed });
+  const text = sentences.map((one) => say(one)).join(' ');
+  // The one beside it asks by itself.
+  const asked =
+    asksAbout === undefined || asksAbout === entry.main.vaultKey
+      ? undefined
+      : placeOf(overview, asksAbout).key;
 
   const content = (): ReactNode => {
     const draft: Draft | undefined = own && drafts.get(own.vaultKey);
@@ -176,6 +181,15 @@ function FreewayKey({ entry, box, headingId }: Readonly<FreewayKeyProps>) {
     return (
       <>
         <SmallText>{text}</SmallText>
+        {asked && (
+          <KeyActions>
+            {/* For the name of the button. The sentence above it says it to everybody else. */}
+            <span id={`${id}-asked`} hidden>
+              {nameOf(entry, asked)}
+            </span>
+            <TierOrQuestion of={asked} about={`${id}-asked ${headingId}`} />
+          </KeyActions>
+        )}
         {own && <WhyRejected of={own} provider={provider} />}
         {own && <KeyButtons of={own} about={about} forFreeway />}
         {isFree && (
@@ -189,6 +203,17 @@ function FreewayKey({ entry, box, headingId }: Readonly<FreewayKeyProps>) {
               <Plus aria-hidden="true" />
               {say('freeway.addKey')}
             </KeyButton>
+            {missesShared(entry) && (
+              <KeyButton
+                vaultKey={entry.main.vaultKey}
+                does="remove"
+                about={about}
+                variant="ghost"
+                onClick={() => letGo(entry.main.vaultKey)}
+              >
+                {say('key.remove')}
+              </KeyButton>
+            )}
           </KeyActions>
         )}
         {isOwnChoice && says !== 'switched-off' && (

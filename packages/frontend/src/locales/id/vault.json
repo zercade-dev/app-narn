@@ -98,15 +98,15 @@
     "onlyThis": "Freeway hanya memakai kunci ini.",
     "ownMissing": "NARN Freeway diatur ke kunci yang tidak tersimpan di sini, jadi {{provider}} tidak dipakai. Tambahkan kunci gratis, atau hapus yang lama.",
     "usesFree": "Freeway sudah memakai kunci Anda “{{key}}”, karena kunci itu dari paket gratis. Tambahkan yang lain hanya jika Anda ingin memisahkannya.",
-    "usesUnmarked": "Freeway sudah memakai kunci Anda “{{key}}”. Tambahkan yang lain hanya jika Anda ingin memisahkannya.",
+    "usesUnmarked": "Freeway sudah memakai kunci Anda “{{key}}”, tetapi jenisnya belum ditandai. Pilih apakah kunci itu dari paket gratis atau berbayar. Jika berbayar, tambahkan yang gratis di sini.",
     "needsFree": "Freeway hanya menerjemahkan dengan kunci paket gratis. Jika kunci Anda yang lain berbayar, tambahkan yang gratis di sini, dan Freeway hanya akan memakai kunci itu.",
     "needsMark": "Freeway hanya menerjemahkan dengan kunci paket gratis. Pilih dulu apakah kunci Anda “{{key}}” dari paket gratis atau berbayar.",
     "isRejected": "Freeway tidak memakai {{provider}}, karena kunci Anda “{{key}}” ditolak. Ganti kunci itu, atau tambahkan yang gratis di sini.",
-    "notUsed": "NARN Freeway sedang tidak memakai kunci ini. Alasannya ada di pengaturan Freeway di NARN.",
+    "notUsed": "NARN Freeway sedang tidak memakai kunci ini. Alasannya ada di pengaturan Freeway di Konfigurasi Global.",
     "choiceHasNoKey": "Instans yang Anda pilih untuk NARN Freeway tidak punya kunci.",
     "switchedOff": "{{provider}} dinonaktifkan di pengaturan NARN Freeway.",
-    "switchOn": "{{provider}} dinonaktifkan di NARN. Aktifkan di sana, lalu Freeway akan memakai kunci Anda “{{key}}”.",
-    "switchOnInstance": "Instans {{instance}} dinonaktifkan di NARN. Aktifkan di sana, lalu Freeway akan memakai kunci Anda “{{key}}”.",
+    "switchOn": "{{provider}} dinonaktifkan. Aktifkan di Konfigurasi Global, lalu Freeway akan memakai kunci Anda “{{key}}”.",
+    "switchOnInstance": "Instans {{instance}} dinonaktifkan. Aktifkan di Konfigurasi Global, lalu Freeway akan memakai kunci Anda “{{key}}”.",
     "thenUses": "NARN Freeway kemudian memakai kunci Anda “{{key}}”.",
     "thenBilled": "NARN Freeway kemudian tidak memakai {{provider}}, karena kunci Anda “{{key}}” berbayar.",
     "thenRejected": "NARN Freeway kemudian tidak memakai {{provider}}, karena kunci Anda “{{key}}” ditolak.",
@@ -116,7 +116,9 @@
     "thenUnmarked": "NARN Freeway kemudian bisa memakai kunci Anda “{{key}}”. Pilih dulu apakah kunci itu dari paket gratis atau berbayar.",
     "removeTitle": "Hapus kunci {{provider}} milik NARN Freeway?",
     "removeAgain": "Simpan perubahan Anda, lalu tekan “Hapus” lagi.",
-    "addKey": "Tambahkan kunci gratis"
+    "addKey": "Tambahkan kunci gratis",
+    "title": "Apa itu NARN Freeway?",
+    "about": "NARN Freeway menerjemahkan dengan paket gratis dari beberapa penyedia. NARN memilih model untuk Anda dan pindah ke model lain saat satu model mencapai batasnya. Kunci bertanda “Berbayar” tidak pernah dipakai. Hanya OpenRouter yang menerima kunci apa pun, karena di sana Freeway hanya memakai model gratis."
   },
   "key": {
     "saved": "Tersimpan",
@@ -161,6 +163,7 @@
     "changed_other": "{{count}} diubah",
     "removed_other": "{{count}} akan dihapus",
     "inUse": "Kunci {{provider}} “{{key}}” masih dipakai. Dipakai oleh: {{users}}.",
+    "instanceKeyGone": "Tanpa kunci ini, instans tidak punya kunci sampai Anda memberinya kunci lain.",
     "freewayKeyGoes": "NARN Freeway tidak lagi punya kunci {{provider}} sendiri.",
     "usersChanged": "Pemakai kunci yang Anda hapus baru saja berubah.",
     "removeAnyway": "Tekan “Simpan” lagi jika Anda tetap ingin menghapusnya.",
@@ -175,12 +178,14 @@
     "noPassword": "Ketik kata sandi brankas Anda.",
     "offline": "NARN tidak bisa dijangkau. Periksa koneksi Anda lalu coba lagi.",
     "failed": "Tidak berhasil. Coba beberapa saat lagi.",
-    "locked": "Brankas terkunci. Buka kuncinya, lalu coba lagi. Yang sudah Anda ketik tetap ada di sini.",
+    "locked": "Brankas terkunci. Buka kuncinya, lalu coba lagi.",
+    "typedStays": "Yang sudah Anda ketik tetap ada di sini.",
     "changedElsewhere": "Kunci Anda diubah di tempat lain. Ini kunci yang terbaru. Periksa perubahan Anda, lalu simpan lagi.",
     "changedNothingLeft": "Kunci Anda diubah di tempat lain. Ini kunci yang terbaru."
   },
   "close": {
     "title": "Tutup tanpa menyimpan?",
-    "text": "Perubahan Anda belum disimpan."
+    "text": "Perubahan Anda belum disimpan.",
+    "busy": "Masih ada yang sedang disimpan. Sebentar lagi Anda bisa menutup ini."
   }
 }
