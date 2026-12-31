@@ -104,6 +104,7 @@
     "needsFree": "Freeway chỉ dịch bằng khóa thuộc gói miễn phí. Nếu khóa kia của bạn bị tính phí, hãy thêm một khóa miễn phí ở đây và Freeway sẽ chỉ dùng khóa đó.",
     "needsMark": "Freeway chỉ dịch bằng khóa thuộc gói miễn phí. Trước tiên hãy chọn khóa “{{key}}” của bạn thuộc gói miễn phí hay bị tính phí.",
     "isRejected": "Freeway bỏ qua {{provider}}, vì khóa “{{key}}” của bạn bị từ chối. Hãy thay thế khóa đó hoặc thêm một khóa miễn phí ở đây.",
+    "instanceHasNoKey": "Freeway bỏ qua {{provider}}, vì thực thể {{instance}} không có khóa ở đây. Hãy thêm một khóa cho thực thể này, hoặc một khóa miễn phí chỉ dành cho Freeway.",
     "notUsed": "Hiện NARN Freeway không dùng khóa này. Lý do có trong phần cài đặt Freeway ở Cấu hình chung.",
     "choiceHasNoKey": "Thực thể bạn chọn cho NARN Freeway không có khóa.",
     "choiceGone": "Thực thể bạn chọn cho NARN Freeway không còn tồn tại. Hãy chọn thực thể khác trong Cấu hình chung hoặc thêm một khóa miễn phí ở đây.",

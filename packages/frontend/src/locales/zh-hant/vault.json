@@ -104,6 +104,7 @@
     "needsFree": "Freeway 只用免費額度金鑰翻譯。如果您的另一組金鑰是收費的，請在這裡新增一組免費的，Freeway 將只使用它。",
     "needsMark": "Freeway 只用免費額度金鑰翻譯。請先選擇您的金鑰「{{key}}」屬於免費額度還是收費。",
     "isRejected": "Freeway 沒有使用 {{provider}}，因為您的金鑰「{{key}}」遭拒絕。請取代它，或在這裡新增一組免費的。",
+    "instanceHasNoKey": "Freeway 沒有使用 {{provider}}，因為實例{{instance}}在這裡沒有金鑰。請為它新增一組，或新增一組僅供 Freeway 使用的免費金鑰。",
     "notUsed": "NARN Freeway 目前未使用這組金鑰。原因請查看全域設定中的 Freeway 設定。",
     "choiceHasNoKey": "您為 NARN Freeway 選擇的實例沒有金鑰。",
     "choiceGone": "您為 NARN Freeway 選擇的實例已不存在。請在全域設定中選擇其他實例，或在這裡新增一組免費的金鑰。",

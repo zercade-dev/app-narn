@@ -185,12 +185,16 @@ export function sayThen({
  * What is missing while Freeway uses no key at a provider. Somebody is only told to switch
  * something on if nothing else is in the way: the provider if every key that could be used
  * then is free, and else the one instance whose key is. `shownKey` is the one where one can
- * say what kind it is.
+ * say what kind it is. Without `isAnySaved` nobody wonders why Freeway has no key, and it
+ * doesn't matter whose is missing.
  */
 export function sayNow(
-  { leftOut, vaultKey, isAllOff, switchedOff, unmarked }: Automatic,
+  { leftOut, moduleId, vaultKey, isAllOff, switchedOff, unmarked }: Automatic,
   shownKey: string,
-): FreewaySays<'needs-mark' | 'switch-on' | 'switch-on-instance' | 'rejected' | 'needs-free'> {
+  isAnySaved: boolean,
+): FreewaySays<
+  'needs-mark' | 'switch-on' | 'switch-on-instance' | 'rejected' | 'instance-no-key' | 'needs-free'
+> {
   const isOnlyOff = leftOut === 'off' || leftOut === 'own-key-elsewhere';
   if (isOnlyOff && unmarked.includes(shownKey)) return { says: 'needs-mark', keys: [shownKey] };
   if (switchedOff) {
@@ -201,6 +205,9 @@ export function sayNow(
   }
   if (vaultKey !== undefined && leftOut === 'rejected') {
     return { says: 'rejected', keys: [vaultKey] };
+  }
+  if (leftOut === 'instance-no-key' && isAnySaved) {
+    return { says: 'instance-no-key', keys: [], instance: moduleId };
   }
   return { says: 'needs-free', keys: [] };
 }

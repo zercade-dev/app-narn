@@ -109,6 +109,7 @@
     "needsFree": "Freeway yalnızca ücretsiz katman anahtarlarıyla çeviri yapar. Diğer anahtarınız ücretliyse buraya ücretsiz bir anahtar ekleyin, Freeway yalnızca onu kullanır.",
     "needsMark": "Freeway yalnızca ücretsiz katman anahtarlarıyla çeviri yapar. Önce “{{key}}” anahtarınızın ücretsiz katman mı, ücretli mi olduğunu seçin.",
     "isRejected": "Freeway {{provider}} kullanmıyor, çünkü “{{key}}” anahtarınız reddedildi. Onu değiştirin veya buraya ücretsiz bir anahtar ekleyin.",
+    "instanceHasNoKey": "Freeway {{provider}} kullanmıyor, çünkü {{instance}} örneğinin burada anahtarı yok. Onun için bir anahtar veya yalnızca Freeway için ücretsiz bir anahtar ekleyin.",
     "notUsed": "NARN Freeway şu anda bu anahtarı kullanmıyor. Nedeni genel yapılandırmadaki Freeway ayarlarında yazar.",
     "choiceHasNoKey": "NARN Freeway için seçtiğiniz örneğin anahtarı yok.",
     "choiceGone": "NARN Freeway için seçtiğiniz örnek artık yok. Genel yapılandırmada başka bir örnek seçin veya buraya ücretsiz bir anahtar ekleyin.",
