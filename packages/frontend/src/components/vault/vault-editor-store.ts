@@ -37,6 +37,7 @@ import {
   tasksThatApply,
   tasksToAskAbout,
   tasksWithKey,
+  unmarkedUnseen,
   usersOfRemoved,
   withoutMarkForFreeway,
   withoutOwnKey,
@@ -45,6 +46,7 @@ import {
 import {
   asksForTier,
   isSavedKey,
+  nameOf,
   overviewOf,
   ownFreewayKey,
   placeOf,
@@ -250,7 +252,7 @@ export function isUnsaved(state: Pick<State, 'overview' | 'drafts' | 'removed' |
 }
 
 /** Whether closing the dialog would lose something that somebody typed. */
-const wouldLose = (state: State) =>
+export const wouldLose = (state: State) =>
   isUnsaved(state) || state.hasNewPassword || hasTyped(state.overview, state.drafts);
 
 /** What a save before left undone. */
@@ -294,7 +296,10 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
   let visit = 0;
   /** Where the keyboard goes back to from the fields of a key. */
   let openers = new Map<string, Opener>();
-  /** The removals that were told to go on although nobody could be asked who uses the keys. */
+  /**
+   * The keys that somebody was warned about because nobody could be asked who uses them: the
+   * removed ones, and the ones without a mark that NARN Freeway could go on with.
+   */
   let warned = new Set<string>();
   /** The keys that a save without an answer has removed after all. */
   let gone: SentKeys = new Map();
@@ -404,6 +409,20 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
   const unasked = (before: Answers, users: Awaited<ReturnType<typeof askUsers>>): Sentence[] => {
     if (before.modules && !users.modules) return [sentence('incomplete.instances')];
     return before.freeway && !users.freeway ? [sentence('incomplete.freeway')] : [];
+  };
+
+  /** Before keys are saved although nobody could be asked who uses them. */
+  const warningOf = (why: Sentence[], unmarked: readonly string[]): Sentence[] => {
+    if (unmarked.length === 0) return [...why, sentence('changes.removeAnyway')];
+    const { overview } = get();
+    return [
+      sentence('incomplete.instances'),
+      ...unmarked.map((vaultKey) => {
+        const { entry, key } = placeOf(overview, vaultKey);
+        return sentence('freeway.thenUnmarked', { key: nameOf(entry, key) });
+      }),
+      sentence('changes.saveAnyway'),
+    ];
   };
 
   /**
@@ -563,7 +582,8 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
     await followGone(isHere);
     if (!isHere()) return;
     if (isChanged) return showChanged(isHere);
-    if (get().removed.size > 0) {
+    const { removed } = get();
+    if (removed.size > 0 || unmarkedUnseen(get().overview, changesOf(get())).length > 0) {
       const { answers } = get();
       const users = await askAndShow(isHere);
       if (!isHere()) return;
@@ -572,11 +592,13 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
         const why = [sentence('changes.usersChanged'), sentence('changes.removeAnyway')];
         return tellProblem(why);
       }
-      const why = unasked(answers, users);
-      const isNew = [...get().removed].some((vaultKey) => !warned.has(vaultKey));
-      warned = new Set(why.length > 0 ? get().removed : []);
+      const why = removed.size > 0 ? unasked(answers, users) : [];
+      const unmarked = unmarkedUnseen(get().overview, changesOf(get()));
+      const about = [...(why.length > 0 ? removed : []), ...unmarked];
+      const isNew = about.some((vaultKey) => !warned.has(vaultKey));
+      warned = new Set(about);
       // Only once, or nobody could ever remove a key.
-      if (why.length > 0 && isNew) return tellProblem([...why, sentence('changes.removeAnyway')]);
+      if (isNew) return tellProblem(warningOf(why, unmarked));
     }
     // Nothing is left if the last save had no answer, but worked.
     if (!isUnsaved(get())) return goOnAfterSaving(new Map(), get().answers.vault, isHere);

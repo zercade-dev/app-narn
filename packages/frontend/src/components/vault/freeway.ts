@@ -14,6 +14,7 @@ import {
 import { afterSaving, NO_CHANGES, type Changes, type Drafts, type SentKeys } from './drafts.js';
 import {
   asksForTier,
+  isLeftAlone,
   isSavedKey,
   nameOf,
   placeOf,
@@ -98,6 +99,32 @@ export function withoutMarkForFreeway(overview: VaultOverview, changes: Changes)
     const next = movesTo(overview, entry, changes);
     const isOpen = next !== undefined && couldCostMoney(next, tierAfter(overview, changes, next));
     return isOpen ? [next] : [];
+  });
+}
+
+/**
+ * The keys without a mark that Freeway could go on with, as long as the instances aren't
+ * known: at each provider where a saved key becomes a billed one. A removal needs none of
+ * this: a default instance keeps the name of its key, and Freeway only hears that its own
+ * is gone once the instances are known.
+ */
+export function unmarkedUnseen(overview: VaultOverview, changes: Changes): string[] {
+  if (overview.complete) return [];
+  const next = afterSaving(overview, changes);
+  return overview.providers.flatMap(({ keys }) => {
+    const saved = keys.filter(isSavedKey);
+    const isBilledNow = saved.some(
+      ({ vaultKey, tier }) =>
+        isLeftAlone(vaultKey, next.get(vaultKey)?.tier) && !isLeftAlone(vaultKey, tier),
+    );
+    if (!isBilledNow) return [];
+    return saved
+      .map(({ vaultKey }) => vaultKey)
+      .filter(
+        (vaultKey) =>
+          next.get(vaultKey)?.isSaved !== false &&
+          couldCostMoney(vaultKey, tierAfter(overview, changes, vaultKey)),
+      );
   });
 }
 
