@@ -19,14 +19,19 @@ let pool: Queryable | undefined; // runtime connection (DATABASE_URL → narn_ap
 let migrationPool: Queryable | undefined; // schema-migration runner (MIGRATION_DATABASE_URL → superuser)
 
 /**
- * A pool that a lost connection can't end the process with. The pool closes a connection that was
- * lost while nobody used it and opens another one when it needs it, but it also emits `error`, and
- * without a listener that ends the process. Only the code goes into the log, because the message
+ * A pool that a lost connection can't end the process with. An `error` event without a listener
+ * does that. The pool listens to a client only while nobody uses it, and stops a moment before
+ * whoever asked for the client gets it. So each client has a listener of its own from the start.
+ * It does nothing: the statement that fails is what the caller hears about.
+ *
+ * The pool closes a connection that was lost while nobody used it and opens another one when it
+ * needs it, but it also emits `error` itself. Only the code goes into the log, because the message
  * can contain the address. The logger is loaded when it is needed: this file is one of the first
  * that everything else loads, and the logger brings the credentials and Copilot with it.
  */
 function createPool(options: PoolConfig): Pool {
   const created = new Pool({ ...options, keepAlive: true });
+  created.on('connect', (client) => client.on('error', () => {}));
   created.on('error', (err: Error & { code?: unknown }) => {
     const code = typeof err.code === 'string' ? err.code : 'unknown';
     void import('../../modules/M15-console-logger.js').then(({ logger }) =>
@@ -115,10 +120,6 @@ export async function withTransaction<T>(
   if (db instanceof TenantDb) return withTenantTransaction(db.pool, fn);
   if (db instanceof Pool) {
     const client = await db.connect();
-    // The pool only listens to clients that nobody uses, and an `error` event without a listener
-    // ends the process. The statement that fails with it is what the caller hears about.
-    const ignore = () => {};
-    client.on('error', ignore);
     let isBroken = false;
     try {
       await client.query('BEGIN');
@@ -131,9 +132,7 @@ export async function withTransaction<T>(
       });
       throw err;
     } finally {
-      // Afterwards the pool listens again, so there is no moment without a listener.
       client.release(isBroken);
-      client.off('error', ignore);
     }
   }
   await db.query('BEGIN');
