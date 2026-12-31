@@ -48,6 +48,8 @@ interface UnlockResponse {
 }
 
 interface SavedKeys {
+  /** `false` if the vault was locked while it was saved. Then the rest is empty. */
+  unlocked?: false;
   keys: string[];
   keyInfo: KeyInfoMap;
 }
@@ -97,11 +99,18 @@ interface VaultStore extends VaultStatus {
 }
 
 /**
- * How often the vault was unlocked. The unlock form can be used while the status
- * is still being asked for, and an answer that an unlock has overtaken would tell
- * the app that the vault is locked and holds no keys.
+ * How often the vault was unlocked, locked or saved here. That can happen while the
+ * status is still being asked for, and the answer would then bring back the keys and
+ * marks from before, or tell the app that an open vault is locked.
  */
-let unlockCount = 0;
+let changeCount = 0;
+
+/** Asks for the status. Says as well whether something has overtaken the answer. */
+async function askForStatus(): Promise<{ status: VaultStatus; isOvertaken: boolean }> {
+  const before = changeCount;
+  const status = await apiRequest<VaultStatus>('/vault/status');
+  return { status, isOvertaken: changeCount !== before };
+}
 
 export const useVaultStore = create<VaultStore>()((set, get) => ({
   unlocked: false,
@@ -121,10 +130,9 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
 
   refresh: async ({ background = false } = {}) => {
     const ask = async () => {
-      const unlocksBefore = unlockCount;
-      const res = await apiRequest<VaultStatus>('/vault/status');
-      if (unlockCount === unlocksBefore) set(res);
-      return res;
+      const { status, isOvertaken } = await askForStatus();
+      if (!isOvertaken) set(status);
+      return status;
     };
     if (background) return ask();
     set({ errorDetails: null });
@@ -151,7 +159,7 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
         // ignores it once a vault already exists.
         body: JSON.stringify(name ? { password, name } : { password }),
       });
-      unlockCount += 1;
+      changeCount += 1;
       set({
         unlocked: res.unlocked,
         keys: res.keys,
@@ -192,7 +200,8 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
   checkEviction: async () => {
     if (!get().unlocked) return;
     try {
-      const status = await apiRequest<VaultStatus>('/vault/status');
+      const { status, isOvertaken } = await askForStatus();
+      if (isOvertaken) return;
       set(status);
       if (!status.unlocked) {
         globalThis.dispatchEvent(vaultLockedEvent({}));
@@ -211,6 +220,7 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
         // Only reflect a locked vault when the server confirmed the lock; a
         // failed request must not mask itself as success (credentials may still
         // be live).
+        changeCount += 1;
         set({ unlocked: false, keys: [], keyInfo: {} });
       },
       { loading: true, rethrow: true },
@@ -228,7 +238,9 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
       // again after unlocking says what the vault holds now.
       onVaultLockedRetry: () => {},
     });
+    changeCount += 1;
     set((state) => ({
+      ...(res.unlocked === false ? { unlocked: false } : {}),
       keys: res.keys,
       keyInfo: res.keyInfo,
       credentialVersion: state.credentialVersion + 1,

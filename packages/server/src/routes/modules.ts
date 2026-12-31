@@ -24,9 +24,8 @@ import { assertSafeBaseURL, assertNoPasswordFields } from '../utils/validate-mod
 import { COPILOT_MODULE_ID, normalizeCopilotConfig } from '../utils/copilot-config.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { getCurrentTenant, requireTenant } from '../storage/pg/tenant-context.js';
-import { resolveProjectPath } from '../utils/project-path.js';
 import { PathTraversalError } from '../errors/PathTraversalError.js';
-import { modelsCacheDirOf } from '../utils/models-cache-dir.js';
+import { modelsCacheDirOf, modelsCachePathOf } from '../utils/models-cache-dir.js';
 import { assertProjectAccess } from '../middleware/authz.js';
 
 const MODELS_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -37,7 +36,7 @@ const getTenantModelsCacheDir = (): string => modelsCacheDirOf(requireTenant().u
 
 /** The cache file for an id already known to be a real module id. */
 function modelsCachePathFor(id: string): string {
-  return resolveProjectPath(getTenantModelsCacheDir(), `${id}-models-cache.json`);
+  return modelsCachePathOf(requireTenant().userId, id);
 }
 
 /**
@@ -144,20 +143,20 @@ function respondCacheStatus(res: Response, cache: ModelsCache | null): void {
   });
 }
 
+// The browser asks every time: it can't know that the list was dropped here, as
+// happens when an instance gets another key.
+const MODELS_CACHE_CONTROL = 'private, no-cache';
+
 // Serve a fresh cache hit for the two /models endpoints. Returns true when the
-// response was sent from cache (with a Cache-Control reflecting remaining TTL).
+// response was sent from cache.
 function serveFreshModelsCache(res: Response, cache: ModelsCache | null): boolean {
-  if (!cache) return false;
-  const { ageMs, fresh } = cacheAge(cache);
-  if (!fresh) return false;
-  const remainingSecs = Math.max(0, Math.floor((MODELS_CACHE_TTL_MS - ageMs) / 1000));
-  res.setHeader('Cache-Control', `private, max-age=${remainingSecs}`);
+  if (!cache || !cacheAge(cache).fresh) return false;
+  res.setHeader('Cache-Control', MODELS_CACHE_CONTROL);
   res.json(cache.models);
   return true;
 }
 
-// Persist freshly-fetched models (best-effort) and respond with a full-TTL
-// Cache-Control header.
+// Persist freshly-fetched models (best-effort) and respond.
 function persistAndRespondModels(
   res: Response,
   id: string,
@@ -168,7 +167,7 @@ function persistAndRespondModels(
     updatedAt: new Date().toISOString(),
     models,
   }).catch((err: unknown) => logger.warn(`Failed to write models cache for ${id}: ${String(err)}`));
-  res.setHeader('Cache-Control', `private, max-age=${Math.floor(MODELS_CACHE_TTL_MS / 1000)}`);
+  res.setHeader('Cache-Control', MODELS_CACHE_CONTROL);
   res.json(models);
 }
 
@@ -355,9 +354,15 @@ modulesRouter.get(
       // Create a new module instance with the configuration and sessionId.
       // This allows the module to retrieve actual credentials from an unlocked vault,
       // while also supporting self-contained config (like generic-ai with Ollama) if sessionId is not unlocked.
+      const linkedKey = moduleRegistry.getMetadata(id)?.linkedKey;
       const sessionMod = moduleRegistry.createWithConfig(id, moduleConfig, sessionId) ?? mod;
       const models = await sessionMod.listModels!();
-      persistAndRespondModels(res, id, models);
+      // The instance can have got another key meanwhile. Then the list isn't kept.
+      if (moduleRegistry.getMetadata(id)?.linkedKey === linkedKey) {
+        persistAndRespondModels(res, id, models);
+      } else {
+        res.json(models);
+      }
     } catch (err) {
       logger.error(
         `modules:/:id/models error for ${id}: ${String(err)} (name=${err && typeof err === 'object' ? (err as { name?: string }).name : 'unknown'})`,

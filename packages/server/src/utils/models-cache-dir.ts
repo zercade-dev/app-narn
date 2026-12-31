@@ -1,3 +1,4 @@
+import { promises as fsp } from 'node:fs';
 import { resolve } from 'node:path';
 import { getModelsCacheBase } from '../config/env.js';
 import { resolveProjectPath } from './project-path.js';
@@ -20,4 +21,14 @@ const MODELS_CACHE_DIR = resolve(getModelsCacheBase(), '.cache');
 export function modelsCacheDirOf(tenantId: string): string {
   // Validate `tenantId` as a single safe path segment (defense-in-depth).
   return resolveProjectPath(MODELS_CACHE_DIR, tenantId);
+}
+
+/** The file with the list of models of a module or an instance. */
+export function modelsCachePathOf(tenantId: string, id: string): string {
+  return resolveProjectPath(modelsCacheDirOf(tenantId), `${id}-models-cache.json`);
+}
+
+/** The next request asks the provider again. */
+export async function forgetModels(tenantId: string, id: string): Promise<void> {
+  await fsp.rm(modelsCachePathOf(tenantId, id), { force: true });
 }

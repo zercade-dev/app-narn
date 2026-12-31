@@ -24,6 +24,12 @@ export const moduleConfigEntrySchema = z.object({
   config: z.record(z.string(), z.unknown()),
 });
 
+/**
+ * How many providers a setting per provider may name. Far above the number of
+ * Freeway's providers, so it only keeps junk out.
+ */
+export const MAX_FREEWAY_PROVIDERS = 64;
+
 export const workspaceSettingsSchema = z.object({
   maxBackupsPerProject: z.number().int().min(1).optional(),
   overflowRatio: z.number().positive().optional(),

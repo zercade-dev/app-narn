@@ -138,6 +138,8 @@ export interface ModuleMetadata {
   keySource?: 'own' | 'global';
   /** The key an instance names, also if it isn't there. Absent if it names none. */
   linkedKey?: string;
+  /** Set for an instance that NARN made itself, to hold the key only Freeway uses. */
+  madeFor?: ModuleInstance['madeFor'];
   /** Free tier or billed, as far as it is known. */
   keyTier?: KeyTier;
   /** Set for named module instances: the id of the base module they copy. */
@@ -552,6 +554,7 @@ export class ModuleRegistry {
       active,
       ...aboutKeys,
       ...(instance.vaultKey !== undefined ? { linkedKey: instance.vaultKey } : {}),
+      ...(instance.madeFor !== undefined ? { madeFor: instance.madeFor } : {}),
       baseModuleId: instance.baseModuleId,
     };
   }

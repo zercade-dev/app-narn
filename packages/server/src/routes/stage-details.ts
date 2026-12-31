@@ -65,6 +65,8 @@ import {
 import { rateLimiter } from '../middleware/rate-limiter.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { getSessionId } from '../middleware/session.js';
+import { moduleRegistry } from '../modules/M6-module-registry.js';
+import { savedModuleNow } from '../modules/unchosen-module.js';
 import {
   stageDetailsEngine,
   type StageDetailsEngine,
@@ -275,6 +277,14 @@ export function createStageDetailsRouter(
       // RLS-invisible project; the service stays pure (no store access).
       const project = await getProjectStore().loadProject(projectId);
       const details: StageDetails = project.stageDetails ?? emptyStageDetails();
+      // The app sends what the project has saved, unless somebody picked another
+      // module for the chat.
+      const namesKey = (id: string) =>
+        moduleRegistry.listInstances().some((i) => i.instanceId === id && i.vaultKey !== undefined);
+      const instanceId =
+        body.instanceId === project.stageDetailsConfig?.moduleId
+          ? savedModuleNow(body.instanceId, namesKey)
+          : body.instanceId;
 
       const sessionId = getSessionId(res);
 
@@ -299,7 +309,7 @@ export function createStageDetailsRouter(
       // the run by, so the turn is logged but not recorded in Activity.
       const meta: ChatTurnMeta = {
         chatKind: 'stage-details',
-        instanceId: body.instanceId,
+        instanceId,
         model: body.model,
         reasoningEffort: body.reasoningEffort,
         signal: controller.signal,
@@ -316,7 +326,7 @@ export function createStageDetailsRouter(
 
       const stream = streamChat({
         sessionId: sessionId ?? '',
-        instanceId: body.instanceId,
+        instanceId,
         model: body.model,
         reasoningEffort: body.reasoningEffort,
         messages: body.messages,
