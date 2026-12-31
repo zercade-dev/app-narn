@@ -32,16 +32,8 @@
   "remainingAttemptsHint_other": "Sisa {{count}} percobaan.",
   "editorTitle": "Kelola brankas kredensial",
   "editorDescription": "Tambah, perbarui atau hapus kunci kredensial. Menyimpan berarti mengenkripsi ulang brankas dengan kata sandi Anda.",
-  "keyPlaceholder": "KEY_NAME",
-  "valuePlaceholderNew": "Nilai rahasia",
-  "valuePlaceholderExisting": "Kosongkan untuk mempertahankan yang ada",
-  "keyNameLabel": "Nama {{key}}",
-  "keyNamePlaceholder": "Nama (opsional)",
-  "tierLabel": "{{key}}: paket gratis atau berbayar?",
   "tierFree": "Paket gratis",
   "tierBilled": "Berbayar",
-  "tierUnknown": "Apakah ini kunci paket gratis atau berbayar?",
-  "tierRequired": "Tentukan apakah ini kunci paket gratis atau berbayar.",
   "billedNotForFreeway": "Freeway tidak akan memakai kunci ini.",
   "billedWhen": {
     "google": "Kunci ini berbayar jika penagihan aktif di proyek Google Cloud-nya.",
@@ -51,14 +43,8 @@
     "account": "Permintaan dengan kunci ini ditagihkan ke akun Anda.",
     "deepl": "Kunci DeepL gratis berakhiran “:fx”."
   },
-  "instanceKeyFallbackHint": "Opsional — kosongkan untuk memakai kunci modul dasarnya alih-alih kunci khusus instans ini.",
-  "noKeys": "Belum ada kredensial yang tersimpan.",
-  "addKey": "Tambah kredensial",
-  "delete": "Hapus",
   "discard": "Buang",
   "undoRemove": "Urungkan",
-  "passwordHelp": "Masukkan kata sandi brankas Anda untuk mengenkripsi ulang filenya.",
-  "passwordRequired": "Kata sandi wajib diisi untuk menyimpan.",
   "cancel": "Batal",
   "save": "Simpan",
   "changePasswordButton": "Ubah kata sandi…",
@@ -75,5 +61,131 @@
   "retryFailed": "Terbuka, tetapi tindakan yang Anda coba ulang gagal — coba sekali lagi.",
   "retryFailed_other": "Terbuka, tetapi tindakan yang Anda coba ulang gagal — coba sekali lagi.",
   "retryPartialFailed": "{{count}} dari {{total}} tindakan berhasil — coba ulang yang gagal.",
-  "replace": "Ganti"
+  "replace": "Ganti",
+  "provider": {
+    "hasFree": "Punya paket gratis"
+  },
+  "fields": {
+    "get": "Dapatkan kunci",
+    "key": "Kunci {{provider}}",
+    "freewayKey": "Kunci paket gratis untuk {{provider}}",
+    "freewayOnlyFree": "Freeway memerlukan kunci paket gratis di sini. Jika Anda mengganti kunci ini, kunci yang baru ditandai “Paket gratis”.",
+    "newKey": "Kunci baru",
+    "paste": "Tempel di sini",
+    "keep": "Kosong: tetap sama",
+    "name": "Nama",
+    "nameTaken": "Kunci {{provider}} lain sudah memakai nama ini.",
+    "optional": "(opsional)",
+    "kind": "Jenis kunci:"
+  },
+  "tier": {
+    "choose": "Pilih salah satu."
+  },
+  "view": {
+    "label": "Tampilan",
+    "more_other": "{{count}} kunci lagi hanya terlihat di tampilan Lanjutan.",
+    "toAdvanced": "Tampilkan di Lanjutan",
+    "moved": "Ada yang berubah pada {{provider}}, jadi tampilan Sederhana tidak lagi punya tempat untuk kunci ini. Anda bisa melanjutkan di sini, di tampilan Lanjutan."
+  },
+  "simple": {
+    "yourKey": "Kunci Anda",
+    "freewayKey": "Kunci untuk NARN Freeway"
+  },
+  "advanced": {
+    "note": "Di sini Anda bisa menyimpan beberapa kunci per penyedia. Dengan begitu, setiap instans bisa memakai kuncinya sendiri, misalnya satu per akun. Kunci dipilih saat Anda membuat instans atau nanti di pengaturannya. Jika Anda tidak memilih, instans memakai kunci “Default”."
+  },
+  "freeway": {
+    "onlyThis": "Freeway hanya memakai kunci ini.",
+    "ownMissing": "NARN Freeway diatur ke kunci yang tidak tersimpan di sini, jadi {{provider}} tidak dipakai. Tambahkan kunci gratis, atau hapus yang lama.",
+    "usesFree": "Freeway sudah memakai kunci Anda “{{key}}”, karena kunci itu dari paket gratis. Tambahkan yang lain hanya jika Anda ingin memisahkannya.",
+    "usesUnmarked": "Freeway sudah memakai kunci Anda “{{key}}”, tetapi jenisnya belum ditandai. Pilih apakah kunci itu dari paket gratis atau berbayar. Jika berbayar, tambahkan yang gratis di sini.",
+    "needsFree": "Freeway hanya menerjemahkan dengan kunci paket gratis. Jika kunci Anda yang lain berbayar, tambahkan yang gratis di sini, dan Freeway hanya akan memakai kunci itu.",
+    "needsMark": "Freeway hanya menerjemahkan dengan kunci paket gratis. Pilih dulu apakah kunci Anda “{{key}}” dari paket gratis atau berbayar.",
+    "isRejected": "Freeway tidak memakai {{provider}}, karena kunci Anda “{{key}}” ditolak. Ganti kunci itu, atau tambahkan yang gratis di sini.",
+    "notUsed": "NARN Freeway sedang tidak memakai kunci ini. Alasannya ada di pengaturan Freeway di Konfigurasi Global.",
+    "choiceHasNoKey": "Instans yang Anda pilih untuk NARN Freeway tidak punya kunci.",
+    "switchedOff": "{{provider}} dinonaktifkan di pengaturan NARN Freeway.",
+    "switchOn": "{{provider}} dinonaktifkan. Aktifkan di Konfigurasi Global, lalu Freeway akan memakai kunci Anda “{{key}}”.",
+    "switchOnInstance": "Instans {{instance}} dinonaktifkan. Aktifkan di Konfigurasi Global, lalu Freeway akan memakai kunci Anda “{{key}}”.",
+    "thenUses": "NARN Freeway kemudian memakai kunci Anda “{{key}}”.",
+    "thenBilled": "NARN Freeway kemudian tidak memakai {{provider}}, karena kunci Anda “{{key}}” berbayar.",
+    "thenRejected": "NARN Freeway kemudian tidak memakai {{provider}}, karena kunci Anda “{{key}}” ditolak.",
+    "thenNothing": "NARN Freeway kemudian tidak memakai {{provider}}, karena tidak punya kunci yang bisa dipakai di sana.",
+    "thenOff": "NARN Freeway kemudian tidak memakai {{provider}}, karena {{provider}} dinonaktifkan di pengaturan NARN.",
+    "thenInstanceOff": "NARN Freeway kemudian tidak memakai {{provider}}, karena instans {{instance}} dengan kunci Anda “{{key}}” dinonaktifkan di NARN.",
+    "thenUnmarked": "NARN Freeway kemudian bisa memakai kunci Anda “{{key}}”. Pilih dulu apakah kunci itu dari paket gratis atau berbayar.",
+    "removeTitle": "Hapus kunci {{provider}} milik NARN Freeway?",
+    "removeAgain": "Simpan perubahan Anda, lalu tekan “Hapus” lagi.",
+    "addKey": "Tambahkan kunci gratis",
+    "title": "Apa itu NARN Freeway?",
+    "about": "NARN Freeway menerjemahkan dengan paket gratis dari beberapa penyedia. NARN memilih model untuk Anda dan pindah ke model lain saat satu model mencapai batasnya. Kunci bertanda “Berbayar” tidak pernah dipakai. Hanya OpenRouter yang menerima kunci apa pun, karena di sana Freeway hanya memakai model gratis."
+  },
+  "key": {
+    "saved": "Tersimpan",
+    "rejected": "Ditolak",
+    "gone": "Akan dihapus",
+    "askTier": "Paket gratis atau berbayar?",
+    "whyRejected": "{{provider}} tidak menerima kunci ini lagi. Buat kunci baru, lalu ganti kunci ini.",
+    "add": "Tambahkan kunci",
+    "addThis": "Tambahkan",
+    "addAnother": "Tambahkan kunci lain",
+    "edit": "Edit",
+    "remove": "Hapus"
+  },
+  "users": {
+    "label": "Dipakai oleh: {{users}}",
+    "name": "“{{instance}}”",
+    "others": "Semua instans tanpa kunci lain",
+    "othersAndFreeway": "Semua instans tanpa kunci lain, dan NARN Freeway",
+    "onlyFreeway": "Hanya NARN Freeway",
+    "onlyInstance": "Hanya instans {{instance}}",
+    "instanceAndFreeway": "Instans {{instance}}, dan NARN Freeway",
+    "instances": "Instans {{instances}}",
+    "instancesAndFreeway": "Instans {{instances}}, dan NARN Freeway",
+    "nobody": "Belum ada",
+    "notFreeway": "Saat ini tidak ada. Kunci ini ditambahkan untuk NARN Freeway.",
+    "unknown": "Saat ini tidak diketahui"
+  },
+  "missing": {
+    "instances_other": "Instans {{instances}} tidak punya kunci di sini. Tambahkan satu, atau pilih kunci lain untuknya."
+  },
+  "unused": {
+    "title": "Kunci lain",
+    "text": "NARN tidak tahu kunci ini milik penyedia mana."
+  },
+  "incomplete": {
+    "instances": "Instans tidak bisa dimuat, jadi NARN tidak tahu siapa yang memakai kunci mana.",
+    "freeway": "NARN Freeway tidak menjawab, jadi NARN tidak tahu kunci mana yang dipakainya."
+  },
+  "changes": {
+    "password": "Kata sandi brankas",
+    "added_other": "{{count}} kunci baru",
+    "changed_other": "{{count}} diubah",
+    "removed_other": "{{count}} akan dihapus",
+    "inUse": "Kunci {{provider}} “{{key}}” masih dipakai. Dipakai oleh: {{users}}.",
+    "instanceKeyGone": "Tanpa kunci ini, instans tidak punya kunci sampai Anda memberinya kunci lain.",
+    "freewayKeyGoes": "NARN Freeway tidak lagi punya kunci {{provider}} sendiri.",
+    "usersChanged": "Pemakai kunci yang Anda hapus baru saja berubah.",
+    "removeAnyway": "Tekan “Simpan” lagi jika Anda tetap ingin menghapusnya.",
+    "saveFirst": "Simpan perubahan Anda dulu.",
+    "undoAll": "Urungkan semua",
+    "saved": "Tersimpan.",
+    "notLinked": "Kunci {{provider}} Anda tersimpan, tetapi NARN Freeway belum memakainya.",
+    "stillLinked": "Kunci {{provider}} Anda sudah dihapus, tetapi NARN Freeway masih diatur untuk memakainya.",
+    "ownChoice": "Kunci {{provider}} Anda disimpan sebagai kunci tambahan. NARN Freeway tetap memakai instans yang Anda pilih di pengaturannya."
+  },
+  "problem": {
+    "noPassword": "Ketik kata sandi brankas Anda.",
+    "offline": "NARN tidak bisa dijangkau. Periksa koneksi Anda lalu coba lagi.",
+    "failed": "Tidak berhasil. Coba beberapa saat lagi.",
+    "locked": "Brankas terkunci. Buka kuncinya, lalu coba lagi.",
+    "typedStays": "Yang sudah Anda ketik tetap ada di sini.",
+    "changedElsewhere": "Kunci Anda diubah di tempat lain. Ini kunci yang terbaru. Periksa perubahan Anda, lalu simpan lagi.",
+    "changedNothingLeft": "Kunci Anda diubah di tempat lain. Ini kunci yang terbaru."
+  },
+  "close": {
+    "title": "Tutup tanpa menyimpan?",
+    "text": "Perubahan Anda belum disimpan.",
+    "busy": "Masih ada yang sedang disimpan. Sebentar lagi Anda bisa menutup ini."
+  }
 }

@@ -497,11 +497,8 @@ Two things to carry forward from it:
   `strings:filters.matchAny` "VEYA" (en "OR") — the by-hand mapping rule above still
   applies to them, because no CSS is involved there. None of the three happens to contain
   an `i` or `ı`, so none was ever affected by the casing defect; they are listed so the
-  count in this guide is true rather than merely harmless. **The list was itself one short, and
-  the missing member is the one where the mapping bites**: `vault:keyPlaceholder`
-  “ANAHTAR_ADI” (en *KEY_NAME*), shipped by batch 4 as a translated field shape rather than a
-  literal — *adı* → *ADI* is exactly the by-hand mapping this section is about. So the class is
-  four before this batch, and **batch 5 adds the fifth, in `console`:** `console:title` (English *CONSOLE*) is “KONSOL”, rendered inside an
+  count in this guide is true rather than merely harmless. **Batch 5 adds
+  the fourth, in `console`:** `console:title` (English *CONSOLE*) is “KONSOL”, rendered inside an
   ordinary bold span with no `text-transform`, so the uppercase has to be in the value. It
   too has no `i`/`ı`, so the by-hand mapping is a formality here — but write it by hand
   anyway, because the next such value may not be so lucky.

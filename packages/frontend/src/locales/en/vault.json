@@ -32,16 +32,8 @@
   "remainingAttemptsHint_other": "{{count}} attempts remaining.",
   "editorTitle": "Manage credential vault",
   "editorDescription": "Add, update, or remove credential keys. Saving re-encrypts the vault with your password.",
-  "keyPlaceholder": "KEY_NAME",
-  "valuePlaceholderNew": "Secret value",
-  "valuePlaceholderExisting": "Leave blank to keep existing",
-  "keyNameLabel": "Name of {{key}}",
-  "keyNamePlaceholder": "Name (optional)",
-  "tierLabel": "Is {{key}} free tier or billed?",
   "tierFree": "Free tier",
   "tierBilled": "Billed",
-  "tierUnknown": "Is this key free tier or billed?",
-  "tierRequired": "Say whether this key is free tier or billed.",
   "billedNotForFreeway": "Freeway won't use this key.",
   "billedWhen": {
     "google": "It's billed if its Google Cloud project has billing switched on.",
@@ -51,17 +43,11 @@
     "account": "Requests with this key are billed to your account.",
     "deepl": "Free DeepL keys end in \":fx\"."
   },
-  "instanceKeyFallbackHint": "Optional — leave blank to use the base module's key instead of this instance-specific one.",
-  "noKeys": "No credentials stored yet.",
-  "addKey": "Add credential",
-  "delete": "Delete",
   "discard": "Discard",
   "undoRemove": "Undo",
-  "passwordHelp": "Enter your vault password to re-encrypt the file.",
-  "passwordRequired": "Password is required to save.",
   "cancel": "Cancel",
   "save": "Save",
-  "changePasswordButton": "Change password\u2026",
+  "changePasswordButton": "Change password…",
   "changePasswordTitle": "Change vault password",
   "changePasswordCurrentLabel": "Current password",
   "changePasswordNewLabel": "New password",
@@ -75,5 +61,136 @@
   "retryFailed": "Unlocked, but your retried action failed — try it again.",
   "retryFailed_other": "Unlocked, but your retried actions failed — try them again.",
   "retryPartialFailed": "{{count}} of {{total}} actions went through — retry the ones that failed.",
-  "replace": "Replace"
+  "replace": "Replace",
+  "provider": {
+    "hasFree": "Has a free tier"
+  },
+  "fields": {
+    "get": "Get a key",
+    "key": "{{provider}} key",
+    "freewayKey": "Free-tier key for {{provider}}",
+    "freewayOnlyFree": "Freeway needs a free-tier key here. If you replace this one, the new key is marked \"Free tier\".",
+    "newKey": "New key",
+    "paste": "Paste the key here",
+    "keep": "Empty: no change",
+    "name": "Name",
+    "nameTaken": "Another {{provider}} key already has this name.",
+    "optional": "(optional)",
+    "kind": "This key is"
+  },
+  "tier": {
+    "choose": "Choose one of the two."
+  },
+  "view": {
+    "label": "View",
+    "more_one": "{{count}} more key is only shown in Advanced.",
+    "more_other": "{{count}} more keys are only shown in Advanced.",
+    "toAdvanced": "Show in Advanced",
+    "moved": "Something about {{provider}} has changed, so Simple has no place for this key any more. You can go on here, in Advanced."
+  },
+  "simple": {
+    "yourKey": "Your key",
+    "freewayKey": "Key for NARN Freeway"
+  },
+  "advanced": {
+    "note": "Here you can save several keys per provider. This lets each instance use a key of its own, for example one per account. You choose the key when you create the instance or later in its settings. If you choose none, the instance uses the key \"Default\"."
+  },
+  "freeway": {
+    "onlyThis": "Freeway uses only this key.",
+    "ownMissing": "NARN Freeway is set to a key that isn't saved here, so it leaves out {{provider}}. Add a free-tier key, or remove the old one.",
+    "usesFree": "Freeway already uses your key \"{{key}}\", because it is free tier. Add another one only if you want to keep them apart.",
+    "usesUnmarked": "Freeway already uses your key \"{{key}}\", but it has no mark yet. Choose whether it's free tier or billed. If it's billed, add a free one here.",
+    "needsFree": "Freeway only translates with free-tier keys. If your other key is billed, add a free one here, and Freeway uses only that one.",
+    "needsMark": "Freeway only translates with free-tier keys. First choose whether your key \"{{key}}\" is free tier or billed.",
+    "isRejected": "Freeway leaves out {{provider}}, because your key \"{{key}}\" was rejected. Replace that one, or add a free one here.",
+    "notUsed": "NARN Freeway isn't using this key right now. Its settings in Global Config say why.",
+    "choiceHasNoKey": "The instance you chose for NARN Freeway has no key.",
+    "switchedOff": "{{provider}} is switched off in NARN Freeway's settings.",
+    "switchOn": "{{provider}} is switched off. Switch it on in Global Config, and Freeway uses your key \"{{key}}\".",
+    "switchOnInstance": "The instance {{instance}} is switched off. Switch it on in Global Config, and Freeway uses your key \"{{key}}\".",
+    "thenUses": "NARN Freeway then uses your key \"{{key}}\".",
+    "thenBilled": "NARN Freeway then leaves out {{provider}}, because your key \"{{key}}\" is billed.",
+    "thenRejected": "NARN Freeway then leaves out {{provider}}, because your key \"{{key}}\" was rejected.",
+    "thenNothing": "NARN Freeway then leaves out {{provider}}, because it has no key there that it can use.",
+    "thenOff": "NARN Freeway then leaves out {{provider}}, because {{provider}} is switched off in NARN's settings.",
+    "thenInstanceOff": "NARN Freeway then leaves out {{provider}}, because the instance {{instance}} with your key \"{{key}}\" is switched off in NARN.",
+    "thenUnmarked": "NARN Freeway could then use your key \"{{key}}\". First choose whether that one is free tier or billed.",
+    "removeTitle": "Remove NARN Freeway's {{provider}} key?",
+    "removeAgain": "Save your changes, then press \"Remove\" again.",
+    "addKey": "Add free-tier key",
+    "title": "What is NARN Freeway?",
+    "about": "It translates with the free tiers of several providers. NARN picks the model for you and moves on to another one when one reaches its limit. It never uses a key marked as \"Billed\". Only OpenRouter takes any key, because Freeway only uses free models there."
+  },
+  "key": {
+    "saved": "Saved",
+    "rejected": "Rejected",
+    "gone": "Will be removed",
+    "askTier": "Free tier or billed?",
+    "whyRejected": "{{provider}} doesn't accept this key any more. Make a new one and replace this one.",
+    "add": "Add key",
+    "addThis": "Add",
+    "addAnother": "Add another key",
+    "edit": "Edit",
+    "remove": "Remove"
+  },
+  "users": {
+    "label": "Used by: {{users}}",
+    "name": "\"{{instance}}\"",
+    "others": "All instances without another key",
+    "othersAndFreeway": "All instances without another key, and NARN Freeway",
+    "onlyFreeway": "Only NARN Freeway",
+    "onlyInstance": "Only the instance {{instance}}",
+    "instanceAndFreeway": "The instance {{instance}}, and NARN Freeway",
+    "instances": "The instances {{instances}}",
+    "instancesAndFreeway": "The instances {{instances}}, and NARN Freeway",
+    "nobody": "Nothing yet",
+    "notFreeway": "Nothing right now. It was added for NARN Freeway.",
+    "unknown": "Can't tell right now"
+  },
+  "missing": {
+    "instances_one": "The instance {{instances}} has no key here. Add one, or choose another key for it.",
+    "instances_other": "The instances {{instances}} have no key here. Add one, or choose another key for them."
+  },
+  "unused": {
+    "title": "Other keys",
+    "text": "NARN doesn't know which provider they belong to."
+  },
+  "incomplete": {
+    "instances": "The instances couldn't be loaded, so NARN can't tell who uses which key.",
+    "freeway": "NARN Freeway couldn't be asked, so NARN can't tell which keys it uses."
+  },
+  "changes": {
+    "password": "Vault password",
+    "added_one": "{{count}} new key",
+    "added_other": "{{count}} new keys",
+    "changed_one": "{{count}} changed",
+    "changed_other": "{{count}} changed",
+    "removed_one": "{{count}} to remove",
+    "removed_other": "{{count}} to remove",
+    "inUse": "The {{provider}} key \"{{key}}\" is still in use. Used by: {{users}}.",
+    "instanceKeyGone": "Without it, an instance has no key until you give it another one.",
+    "freewayKeyGoes": "NARN Freeway won't have a {{provider}} key of its own any more.",
+    "usersChanged": "Who uses the keys you're removing has just changed.",
+    "removeAnyway": "Press Save again if you still want to remove them.",
+    "saveFirst": "Save your changes first.",
+    "undoAll": "Undo all",
+    "saved": "Saved.",
+    "notLinked": "Your {{provider}} key is saved, but NARN Freeway doesn't use it yet.",
+    "stillLinked": "Your {{provider}} key is removed, but NARN Freeway is still set to it.",
+    "ownChoice": "Your {{provider}} key is saved as a further key. NARN Freeway keeps using the instance that you chose in its settings."
+  },
+  "problem": {
+    "noPassword": "Type your vault password.",
+    "offline": "NARN can't be reached. Check your connection and try again.",
+    "failed": "That didn't work. Try again in a moment.",
+    "locked": "The vault is locked. Unlock it and try again.",
+    "typedStays": "What you typed stays here.",
+    "changedElsewhere": "Your keys were changed somewhere else. Here are the current ones. Check your changes and save again.",
+    "changedNothingLeft": "Your keys were changed somewhere else. Here are the current ones."
+  },
+  "close": {
+    "title": "Close without saving?",
+    "text": "Your changes aren't saved yet.",
+    "busy": "Something is still being saved. You can close this in a moment."
+  }
 }

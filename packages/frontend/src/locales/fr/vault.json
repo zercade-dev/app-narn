@@ -32,16 +32,8 @@
   "remainingAttemptsHint_other": "{{count}} tentatives restantes.",
   "editorTitle": "Gérer le coffre de credentials",
   "editorDescription": "Ajoutez, modifiez ou supprimez des clés. L'enregistrement rechiffre le coffre avec votre mot de passe.",
-  "keyPlaceholder": "NOM_CLE",
-  "valuePlaceholderNew": "Valeur secrète",
-  "valuePlaceholderExisting": "Laissez vide pour conserver",
-  "keyNameLabel": "Nom de {{key}}",
-  "keyNamePlaceholder": "Nom (facultatif)",
-  "tierLabel": "{{key}} : offre gratuite ou payante ?",
   "tierFree": "Offre gratuite",
   "tierBilled": "Payante",
-  "tierUnknown": "Cette clé est-elle de l’offre gratuite ou payante ?",
-  "tierRequired": "Indiquez si cette clé est de l’offre gratuite ou payante.",
   "billedNotForFreeway": "Freeway n’utilisera pas cette clé.",
   "billedWhen": {
     "google": "Elle est payante si la facturation est activée sur son projet Google Cloud.",
@@ -51,23 +43,17 @@
     "account": "Les requêtes envoyées avec cette clé sont facturées sur votre compte.",
     "deepl": "Les clés DeepL gratuites se terminent par « :fx »."
   },
-  "instanceKeyFallbackHint": "Facultatif — laissez vide pour utiliser la clé du module de base au lieu de celle propre à cette instance.",
-  "noKeys": "Aucune credential stockée pour l'instant.",
-  "addKey": "Ajouter une credential",
-  "delete": "Supprimer",
   "discard": "Abandonner",
   "undoRemove": "Annuler",
-  "passwordHelp": "Saisissez votre mot de passe pour rechiffrer le fichier.",
-  "passwordRequired": "Le mot de passe est requis pour enregistrer.",
   "cancel": "Annuler",
   "save": "Enregistrer",
-  "changePasswordButton": "Modifier le mot de passe\u2026",
+  "changePasswordButton": "Modifier le mot de passe…",
   "changePasswordTitle": "Modifier le mot de passe du coffre",
   "changePasswordCurrentLabel": "Mot de passe actuel",
   "changePasswordNewLabel": "Nouveau mot de passe",
   "changePasswordConfirmLabel": "Confirmer le nouveau mot de passe",
   "changePasswordSubmit": "Modifier le mot de passe",
-  "changePasswordSuccess": "Mot de passe modifi\u00e9 avec succ\u00e8s.",
+  "changePasswordSuccess": "Mot de passe modifié avec succès.",
   "changePasswordMismatch": "Le nouveau mot de passe et la confirmation ne correspondent pas.",
   "changePasswordFieldsRequired": "Tous les champs de mot de passe sont obligatoires.",
   "retrySuccess": "Déverrouillé — votre action a abouti.",
@@ -75,5 +61,141 @@
   "retryFailed": "Déverrouillé, mais l'action relancée a échoué — réessayez.",
   "retryFailed_other": "Déverrouillé, mais les actions relancées ont échoué — réessayez.",
   "retryPartialFailed": "{{count}} actions sur {{total}} ont abouti — relancez celles qui ont échoué.",
-  "replace": "Remplacer"
+  "replace": "Remplacer",
+  "provider": {
+    "hasFree": "Avec offre gratuite"
+  },
+  "fields": {
+    "get": "Obtenir une clé",
+    "key": "Clé {{provider}}",
+    "freewayKey": "Clé de l’offre gratuite pour {{provider}}",
+    "freewayOnlyFree": "Freeway a besoin ici d’une clé de l’offre gratuite. Si vous remplacez celle-ci, la nouvelle sera marquée « Offre gratuite ».",
+    "newKey": "Nouvelle clé",
+    "paste": "Collez la clé ici",
+    "keep": "Vide : inchangée",
+    "name": "Nom",
+    "nameTaken": "Une autre clé {{provider}} porte déjà ce nom.",
+    "optional": "(facultative)",
+    "kind": "Type de clé :"
+  },
+  "tier": {
+    "choose": "Choisissez l’une des deux options."
+  },
+  "view": {
+    "label": "Affichage",
+    "more_one": "{{count}} autre clé n’est visible que dans le mode Avancé.",
+    "more_many": "{{count}} autres clés ne sont visibles que dans le mode Avancé.",
+    "more_other": "{{count}} autres clés ne sont visibles que dans le mode Avancé.",
+    "toAdvanced": "Voir dans le mode Avancé",
+    "moved": "Quelque chose a changé pour {{provider}}, et cette clé n’a plus de place dans le mode Simple. Vous pouvez continuer ici, dans le mode Avancé."
+  },
+  "simple": {
+    "yourKey": "Votre clé",
+    "freewayKey": "Clé pour NARN Freeway"
+  },
+  "advanced": {
+    "note": "Ici, vous pouvez enregistrer plusieurs clés par fournisseur. Chaque instance peut ainsi utiliser sa propre clé, par exemple une par compte. La clé se choisit à la création de l’instance ou plus tard dans ses paramètres. Si vous n’en choisissez aucune, l’instance utilise la clé « Default »."
+  },
+  "freeway": {
+    "onlyThis": "Freeway n’utilise que cette clé.",
+    "ownMissing": "NARN Freeway est réglé sur une clé qui n’est pas enregistrée ici, il n’utilise donc pas {{provider}}. Ajoutez-en une gratuite ou retirez l’ancienne.",
+    "usesFree": "Freeway utilise déjà votre clé « {{key}} », car elle relève de l’offre gratuite. N’en ajoutez une autre que si vous voulez les séparer.",
+    "usesUnmarked": "Freeway utilise déjà votre clé « {{key}} », mais son type n’est pas encore indiqué. Précisez si elle relève de l’offre gratuite ou si elle est payante. Si elle est payante, ajoutez-en une gratuite ici.",
+    "needsFree": "Freeway ne traduit qu’avec des clés de l’offre gratuite. Si votre autre clé est payante, ajoutez-en une gratuite ici, et Freeway n’utilisera que celle-là.",
+    "needsMark": "Freeway ne traduit qu’avec des clés de l’offre gratuite. Indiquez d’abord si votre clé « {{key}} » relève de l’offre gratuite ou si elle est payante.",
+    "isRejected": "Freeway n’utilise pas {{provider}}, car votre clé « {{key}} » a été refusée. Remplacez-la ou ajoutez-en une gratuite ici.",
+    "notUsed": "NARN Freeway n’utilise pas cette clé pour le moment. Ses paramètres dans la configuration globale indiquent pourquoi.",
+    "choiceHasNoKey": "L’instance que vous avez choisie pour NARN Freeway n’a pas de clé.",
+    "switchedOff": "{{provider}} est désactivé dans les paramètres de NARN Freeway.",
+    "switchOn": "{{provider}} est désactivé. Activez-le dans la configuration globale et Freeway utilisera votre clé « {{key}} ».",
+    "switchOnInstance": "L’instance {{instance}} est désactivée. Activez-la dans la configuration globale et Freeway utilisera votre clé « {{key}} ».",
+    "thenUses": "NARN Freeway utilisera alors votre clé « {{key}} ».",
+    "thenBilled": "NARN Freeway n’utilisera alors plus {{provider}}, car votre clé « {{key}} » est payante.",
+    "thenRejected": "NARN Freeway n’utilisera alors plus {{provider}}, car votre clé « {{key}} » a été refusée.",
+    "thenNothing": "NARN Freeway n’utilisera alors plus {{provider}}, car il n’y aura aucune clé utilisable.",
+    "thenOff": "NARN Freeway n’utilisera alors plus {{provider}}, car {{provider}} est désactivé dans les paramètres de NARN.",
+    "thenInstanceOff": "NARN Freeway n’utilisera alors plus {{provider}}, car l’instance {{instance}} avec votre clé « {{key}} » est désactivée dans NARN.",
+    "thenUnmarked": "NARN Freeway pourrait alors utiliser votre clé « {{key}} ». Indiquez d’abord si elle relève de l’offre gratuite ou si elle est payante.",
+    "removeTitle": "Retirer la clé {{provider}} de NARN Freeway ?",
+    "removeAgain": "Enregistrez vos modifications, puis appuyez de nouveau sur « Retirer ».",
+    "addKey": "Ajouter une clé gratuite",
+    "title": "Qu’est-ce que NARN Freeway ?",
+    "about": "Il traduit avec les offres gratuites de plusieurs fournisseurs. NARN choisit le modèle pour vous et passe à un autre quand l’un d’eux atteint sa limite. Il n’utilise jamais une clé marquée « Payante ». Seul OpenRouter accepte n’importe quelle clé, car Freeway n’y utilise que des modèles gratuits."
+  },
+  "key": {
+    "saved": "Enregistrée",
+    "rejected": "Refusée",
+    "gone": "Sera retirée",
+    "askTier": "Offre gratuite ou payante ?",
+    "whyRejected": "{{provider}} n’accepte plus cette clé. Créez-en une nouvelle et remplacez l’ancienne.",
+    "add": "Ajouter la clé",
+    "addThis": "Ajouter",
+    "addAnother": "Ajouter une autre clé",
+    "edit": "Modifier",
+    "remove": "Retirer"
+  },
+  "users": {
+    "label": "Utilisée par : {{users}}",
+    "name": "« {{instance}} »",
+    "others": "Toutes les instances sans autre clé",
+    "othersAndFreeway": "Toutes les instances sans autre clé, et NARN Freeway",
+    "onlyFreeway": "Seulement NARN Freeway",
+    "onlyInstance": "Seulement l’instance {{instance}}",
+    "instanceAndFreeway": "L’instance {{instance}}, et NARN Freeway",
+    "instances": "Les instances {{instances}}",
+    "instancesAndFreeway": "Les instances {{instances}}, et NARN Freeway",
+    "nobody": "Rien pour l’instant",
+    "notFreeway": "Rien en ce moment. Elle a été ajoutée pour NARN Freeway.",
+    "unknown": "Impossible à dire pour le moment"
+  },
+  "missing": {
+    "instances_one": "L’instance {{instances}} n’a pas de clé ici. Ajoutez-en une ou choisissez-en une autre pour elle.",
+    "instances_many": "Les instances {{instances}} n’ont pas de clé ici. Ajoutez-en une ou choisissez-en une autre pour elles.",
+    "instances_other": "Les instances {{instances}} n’ont pas de clé ici. Ajoutez-en une ou choisissez-en une autre pour elles."
+  },
+  "unused": {
+    "title": "Autres clés",
+    "text": "NARN ne sait pas à quel fournisseur elles appartiennent."
+  },
+  "incomplete": {
+    "instances": "Impossible de charger les instances. NARN ne peut donc pas dire qui utilise quelle clé.",
+    "freeway": "NARN Freeway n’a pas répondu. NARN ne peut donc pas dire quelles clés il utilise."
+  },
+  "changes": {
+    "password": "Mot de passe du coffre",
+    "added_one": "{{count}} nouvelle clé",
+    "added_many": "{{count}} de nouvelles clés",
+    "added_other": "{{count}} nouvelles clés",
+    "changed_one": "{{count}} modifiée",
+    "changed_many": "{{count}} modifiées",
+    "changed_other": "{{count}} modifiées",
+    "removed_one": "{{count}} à retirer",
+    "removed_many": "{{count}} à retirer",
+    "removed_other": "{{count}} à retirer",
+    "inUse": "La clé {{provider}} « {{key}} » est encore utilisée. Utilisée par : {{users}}.",
+    "instanceKeyGone": "Sans elle, une instance n’a pas de clé tant que vous ne lui en donnez pas une autre.",
+    "freewayKeyGoes": "NARN Freeway n’aura plus de clé {{provider}} à lui.",
+    "usersChanged": "Ce qui utilise les clés que vous retirez vient de changer.",
+    "removeAnyway": "Appuyez de nouveau sur « Enregistrer » si vous voulez quand même les retirer.",
+    "saveFirst": "Enregistrez d’abord vos modifications.",
+    "undoAll": "Tout annuler",
+    "saved": "Enregistré.",
+    "notLinked": "Votre clé {{provider}} est enregistrée, mais NARN Freeway ne l’utilise pas encore.",
+    "stillLinked": "Votre clé {{provider}} est retirée, mais NARN Freeway est encore réglé sur elle.",
+    "ownChoice": "Votre clé {{provider}} est enregistrée comme clé supplémentaire. NARN Freeway continue d’utiliser l’instance que vous avez choisie dans ses paramètres."
+  },
+  "problem": {
+    "noPassword": "Saisissez le mot de passe de votre coffre.",
+    "offline": "Impossible de joindre NARN. Vérifiez votre connexion, puis réessayez.",
+    "failed": "Cela n’a pas fonctionné. Réessayez dans un instant.",
+    "locked": "Le coffre est verrouillé. Déverrouillez-le, puis réessayez.",
+    "typedStays": "Votre saisie reste ici.",
+    "changedElsewhere": "Vos clés ont été modifiées ailleurs. Voici les clés actuelles. Vérifiez vos modifications et enregistrez à nouveau.",
+    "changedNothingLeft": "Vos clés ont été modifiées ailleurs. Voici les clés actuelles."
+  },
+  "close": {
+    "title": "Fermer sans enregistrer ?",
+    "text": "Vos modifications ne sont pas encore enregistrées.",
+    "busy": "Un enregistrement est encore en cours. Vous pourrez fermer dans un instant."
+  }
 }
