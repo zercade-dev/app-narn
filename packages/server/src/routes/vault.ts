@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { validateBody } from '../middleware/validate.js';
 import { credentialStore } from '../modules/M16-credential-store.js';
 import { clearFreewayCredentialMarks, loadEnvVarLookup } from '../modules/M32/bucket-source.js';
@@ -13,6 +14,7 @@ import {
   tierOfKey,
   toErrorMessage,
   type KeyInfoMap,
+  type KeyInfoPatch,
 } from '@zercade-dev/narn-shared';
 import { validatePasswordStrength } from '../utils/password-validation.js';
 import {
@@ -305,6 +307,49 @@ const oneVaultChange = (handler: (req: Request, res: Response) => Promise<void>)
     vaultChanges.withLock(getCurrentTenant()?.userId ?? '', () => handler(req, res)),
   );
 
+/** What is in the vault file: the keys that hold a value, and what is noted about them. */
+interface SavedKeys {
+  values: ReadonlyMap<string, string>;
+  info: KeyInfoMap;
+}
+
+/**
+ * Whether another session has changed one of the keys that this save is about since
+ * `sid` last heard of them. The save would replace that without a word: a new name
+ * comes with the old mark, and could turn a billed key into a free one.
+ *
+ * Name and mark only count where the save has an entry for them. Without one they
+ * stay as they are, or go with the old value.
+ */
+function changedElsewhere(
+  sid: string,
+  saved: SavedKeys,
+  updates: Record<string, string | null>,
+  patch: KeyInfoPatch,
+): boolean {
+  const known = credentialStore.keyInfo(sid);
+  const isOtherValue = (key: string) =>
+    credentialStore.getOptional(key, sid) !== saved.values.get(key);
+  return (
+    [...Object.keys(updates), ...Object.keys(patch)].some(isOtherValue) ||
+    Object.keys(patch).some((key) => !isDeepStrictEqual(known[key], saved.info[key]))
+  );
+}
+
+/**
+ * Has the session know what is saved, and nothing else. It stays locked if somebody
+ * has locked it meanwhile.
+ */
+function tellSession(sid: string, { values, info }: SavedKeys): void {
+  if (!credentialStore.isUnlocked(sid)) return;
+  const gone = credentialStore.listKeys(sid).filter((key) => !values.has(key));
+  credentialStore.setCredentials(
+    sid,
+    Object.fromEntries([...gone.map((key) => [key, null] as const), ...values]),
+    info,
+  );
+}
+
 vaultRouter.put(
   '/credentials',
   validateBody(credentialUpdateSchema),
@@ -359,6 +404,16 @@ vaultRouter.put(
     const keysAfter = [...after.keys()];
     const replaced = Object.keys(updates).filter((key) => updates[key] !== before.get(key));
     const patch = parseKeyInfoPatch(keyInfo);
+    const known = credentialStore.listKeys(sid);
+    const savedNow = { values: before, info: readKeyInfo(saved.keyInfo, [...before.keys()]) };
+    if (patch && changedElsewhere(sid, savedNow, updates, patch)) {
+      // The client then asks for the status, shows what has changed, and can save again.
+      // This session won't know any more which keys it had, so its instances name them first.
+      await pinInstanceKeys(known.filter((key) => !before.has(key)));
+      tellSession(sid, savedNow);
+      res.status(400).json({ error: 'bad-key-info' });
+      return;
+    }
     const nextKeyInfo =
       patch && applyKeyInfo(readKeyInfo(saved.keyInfo, keysAfter), patch, keysAfter, replaced);
     if (!nextKeyInfo) {
@@ -368,7 +423,6 @@ vaultRouter.put(
 
     // Also for a key that another session has removed: the instances of this one
     // ran on it until now. If this fails, nothing is saved.
-    const known = Object.keys(credentialStore.snapshot(sid));
     await pinInstanceKeys([...new Set([...known, ...before.keys()])].filter((k) => !after.has(k)));
 
     // Preserve the vault's existing name across re-encryption — this route
@@ -380,16 +434,7 @@ vaultRouter.put(
     );
     await getVaultStore().write(newVault);
     // Only now, or an instance would be without its key after a save that failed.
-    // The session then knows what is saved, and nothing else. It stays locked if
-    // somebody has locked it meanwhile.
-    if (credentialStore.isUnlocked(sid)) {
-      const gone = known.filter((key) => !after.has(key));
-      credentialStore.setCredentials(
-        sid,
-        Object.fromEntries([...gone.map((key) => [key, null] as const), ...after]),
-        nextKeyInfo,
-      );
-    }
+    tellSession(sid, { values: after, info: nextKeyInfo });
 
     // Replacing a key is how a user recovers a Freeway candidate that was
     // marked bad. A ledger failure must never fail the credential write.
