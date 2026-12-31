@@ -2,7 +2,7 @@
 
 ## Aperçu
 
-Le module **DeepL** fournit une traduction automatique neuronale professionnelle. Contrairement aux modules LLM, il s’agit de TA classique, et il peut envoyer les glossaires du projet à DeepL pour une terminologie cohérente. Sa clé est stockée dans le coffre de credentials sous `DEEPL_API_KEY`.
+Le module **DeepL** fournit une traduction automatique neuronale professionnelle. Contrairement aux modules LLM, il s’agit de TA classique, et il peut envoyer les glossaires du projet à DeepL pour une terminologie cohérente. Sa clé est stockée dans le coffre de credentials.
 
 ## Ajouter votre clé au coffre de credentials
 
@@ -10,8 +10,8 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
-3. Sous **Activer un module**, sélectionnez **DeepL**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer le coffre de credentials**.
-4. Ajoutez votre clé dans le coffre : choisissez `DEEPL_API_KEY` si vous voyez une liste de clés, collez votre clé d’authentification, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
+3. Sous **Activer un module**, sélectionnez **DeepL**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer** à côté de votre coffre.
+4. Ajoutez votre clé dans le coffre : cliquez sur **Ajouter la clé** si aucun champ n’est ouvert, collez votre clé d’authentification, cliquez sur **Ajouter**, saisissez votre **mot de passe du coffre**, puis cliquez sur **Enregistrer**.
 
 DeepL ne prend pas en charge les instances nommées — il n’existe qu’un seul module DeepL.
 

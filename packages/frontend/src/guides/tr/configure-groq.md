@@ -2,7 +2,7 @@
 
 ## Genel bakış
 
-**Groq** modülü, [Groq](https://groq.com) ile çeviri yapar — Llama, Qwen ve GPT-OSS gibi açık modeller için hızlı çıkarım sağlayan, günlük çeviri işleri için uygun bir ücretsiz katmana sahip bir hizmet. Bir Groq API anahtarına ihtiyaç duyar; bu anahtar kimlik bilgisi kasasında `GROQ_API_KEY` anahtarı altında saklanır.
+**Groq** modülü, [Groq](https://groq.com) ile çeviri yapar — Llama, Qwen ve GPT-OSS gibi açık modeller için hızlı çıkarım sağlayan, günlük çeviri işleri için uygun bir ücretsiz katmana sahip bir hizmet. Bir Groq API anahtarına ihtiyaç duyar; bu anahtar kimlik bilgisi kasasında saklanır.
 
 ## Anahtarınızı kimlik bilgisi kasasına ekleme
 
@@ -10,8 +10,8 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
-3. **Bir modül etkinleştir** altında **Groq** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Anahtarınızı kasaya ekleyin: bir anahtar listesi görürseniz `GROQ_API_KEY` anahtarını seçin, anahtarınızı yapıştırın, **Ücretsiz katman** veya **Ücretli** seçeneğini seçin, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
+3. **Bir modül etkinleştir** altında **Groq** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde kasanızın yanındaki **Yönet** düğmesine tıklayın.
+4. Anahtarınızı kasaya ekleyin: açık bir alan yoksa **Anahtar ekle** düğmesine tıklayın, anahtarınızı yapıştırın, **Ücretsiz katman** veya **Ücretli** seçeneğini seçin, **Ekle** düğmesine tıklayın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
 Bir kart daha sonra *Kasa kilitli* gösterirse çeviri yapmadan önce **Kasanın kilidini aç** düğmesine tıklayın.
 

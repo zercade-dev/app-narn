@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-Mô-đun **DeepL** cung cấp dịch máy nơ-ron chuyên nghiệp. Khác với các mô-đun LLM, đây là MT cổ điển, và nó có thể đẩy các bảng thuật ngữ của dự án lên DeepL để giữ thuật ngữ nhất quán. Khóa của mô-đun được lưu trong kho bảo mật dưới `DEEPL_API_KEY`.
+Mô-đun **DeepL** cung cấp dịch máy nơ-ron chuyên nghiệp. Khác với các mô-đun LLM, đây là MT cổ điển, và nó có thể đẩy các bảng thuật ngữ của dự án lên DeepL để giữ thuật ngữ nhất quán. Khóa của mô-đun được lưu trong kho bảo mật.
 
 ## Thêm khóa của bạn vào kho bảo mật
 
@@ -10,8 +10,8 @@ Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo m�
 
 1. Mở **Cấu hình chung** từ thanh bên.
 2. Nếu bạn chưa thiết lập kho bảo mật, hãy tạo kho: chọn một mật khẩu kho (bạn sẽ dùng lại mật khẩu này ở mỗi phiên) rồi mở khóa.
-3. Ở mục **Bật một mô-đun**, chọn **DeepL**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý kho bảo mật**.
-4. Thêm khóa của bạn vào kho bảo mật: chọn `DEEPL_API_KEY` nếu bạn thấy danh sách khóa, dán khóa xác thực của bạn, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**.
+3. Ở mục **Bật một mô-đun**, chọn **DeepL**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý** bên cạnh kho bảo mật của bạn.
+4. Thêm khóa của bạn vào kho bảo mật: nhấn **Thêm khóa** nếu chưa có trường nào mở, dán khóa xác thực của bạn, nhấn **Thêm**, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**.
 
 DeepL không hỗ trợ thực thể có tên riêng — chỉ có một mô-đun DeepL duy nhất.
 

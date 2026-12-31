@@ -22,15 +22,9 @@ routing e i controlli di qualità lo seguono tutti.
 
 L'importazione e l'esportazione CSV vivono anch'esse nella scheda **Dati**:
 
-- **Importazione CSV** carica le voci di origine e le eventuali traduzioni
-  già presenti nel file. Un'istantanea di sicurezza viene creata
-  automaticamente subito prima di ogni importazione, così puoi tornare
-  indietro dalla scheda **Backup**.
-- Le righe che non possono essere analizzate correttamente (una virgoletta
-  seguita immediatamente da una virgola) vengono scartate e segnalate,
-  invece di essere scritte come dati con le colonne spostate.
-- **Esportazione CSV** scarica il progetto; puoi scegliere le lingue e se
-  includere la colonna del contesto per il traduttore.
+- **Importazione CSV** carica le voci di origine e le eventuali traduzioni già presenti nel file. Un'istantanea di sicurezza viene creata automaticamente subito prima di ogni importazione, così puoi tornare indietro dalla scheda **Backup**.
+- Le righe che non possono essere analizzate correttamente (una virgoletta seguita immediatamente da una virgola) vengono scartate e segnalate, invece di essere scritte come dati con le colonne spostate.
+- **Esportazione CSV** scarica il progetto; puoi scegliere le lingue e se includere la colonna del contesto per il traduttore.
 - Le esportazioni scrivono il testo così come è salvato, senza aggiungere un apostrofo davanti alle celle che iniziano con = + - o @. In **Esporta per**, **Editor di gioco** è l'opzione predefinita. Scegli **Excel o Sheets** solo per i file da consultare in un foglio di calcolo: aggiunge quell'apostrofo, che l'editor di Miliastra Mirabilia conserva come testo, e la scelta si reimposta dopo ogni esportazione. Un file di script client esportato per Excel o Sheets non va reimportato né inviato all'editor. Le esecuzioni di traduzione saltano le righe con valore Need translation? uguale a FALSE.
 
 ### File di script client

@@ -18,9 +18,7 @@ categoria.
 
 ## Assegnare le categorie
 
-- Assegna categorie alle singole voci dalla scheda **Traduzioni** (tasto
-  destro su una riga → *Modifica le categorie*), oppure in blocco
-  selezionando più righe lì.
+- Assegna categorie alle singole voci dalla scheda **Traduzioni** (tasto destro su una riga → *Modifica le categorie*), oppure in blocco selezionando più righe lì.
 - Oppure generarle automaticamente (vedi sotto).
 
 ## Genera con l'IA
@@ -29,12 +27,9 @@ Fai clic su **Genera con l'IA** per far leggere a un modello le tue
 stringhe di origine, proporre categorie e assegnare le voci a esse.
 
 1. Scegli il **modulo** e il **modello**.
-2. Facoltativamente, lascia che assegni le voci anche alle tue categorie
-   **esistenti**.
-3. Fai clic su **Genera** — viene eseguito in background, così puoi
-   lasciare la scheda e tornare più tardi.
-4. **Suggerimenti da esaminare**: deseleziona quelli che non vuoi, poi
-   **Applica i selezionati**.
+2. Facoltativamente, lascia che assegni le voci anche alle tue categorie **esistenti**.
+3. Fai clic su **Genera** — viene eseguito in background, così puoi lasciare la scheda e tornare più tardi.
+4. **Suggerimenti da esaminare**: deseleziona quelli che non vuoi, poi **Applica i selezionati**.
 
 Non cambia nulla finché non applichi, quindi i suggerimenti dell'IA restano
 sempre da confermare.

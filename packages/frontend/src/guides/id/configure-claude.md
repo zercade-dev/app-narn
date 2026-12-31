@@ -3,8 +3,7 @@
 ## Ringkasan
 
 Modul **Claude** menerjemahkan dengan model Claude dari Anthropic. Modul ini
-memerlukan kunci API Anthropic, yang disimpan dalam brankas kredensial di
-bawah kunci `ANTHROPIC_API_KEY`.
+memerlukan kunci API Anthropic, yang disimpan dalam brankas kredensial.
 
 ## Menambahkan kunci ke brankas kredensial
 
@@ -13,12 +12,9 @@ dalam konfigurasi biasa. Anda membuka kuncinya sekali per sesi dengan kata
 sandi.
 
 1. Buka **Konfigurasi Global** dari bilah sisi.
-2. Jika Anda belum menyiapkan brankasnya, buat dulu: pilih kata sandi
-   brankas (yang akan Anda pakai lagi setiap sesi) lalu buka kuncinya.
-3. Di bagian **Aktifkan sebuah modul**, pilih **Claude**. Jika
-   kunci yang diperlukan belum ada, editor brankas otomatis terbuka pada
-   kunci yang tepat — jika tidak, klik **Kelola brankas kredensial**.
-4. Tambahkan kunci Anda di brankas: pilih `ANTHROPIC_API_KEY` jika ada daftar kunci, tempelkan kunci Anda, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**. Menyimpan berarti mengenkripsi ulang brankas.
+2. Jika Anda belum menyiapkan brankasnya, buat dulu: pilih kata sandi brankas (yang akan Anda pakai lagi setiap sesi) lalu buka kuncinya.
+3. Di bagian **Aktifkan sebuah modul**, pilih **Claude**. Jika kunci yang diperlukan belum ada, editor brankas otomatis terbuka pada kunci yang tepat — jika tidak, klik **Kelola** di sebelah brankas Anda.
+4. Tambahkan kunci Anda di brankas: klik **Tambahkan kunci** jika belum ada kolom yang terbuka, tempelkan kunci Anda, klik **Tambahkan**, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**. Menyimpan berarti mengenkripsi ulang brankas.
 
 Jika sebuah kartu kemudian menampilkan *Brankas terkunci*, klik
 **Buka kunci brankas** sebelum menerjemahkan.

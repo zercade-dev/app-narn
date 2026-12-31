@@ -25,8 +25,7 @@ prioridade; a primeira que corresponder a uma entrada vence. Cada regra pode
 combinar com:
 
 - **Origens** — os rótulos de origem/procedência das entradas importadas.
-- **Limite de comprimento da entrada** — aplica-se apenas a entradas com uma
-  contagem de caracteres igual ou menor.
+- **Limite de comprimento da entrada** — aplica-se apenas a entradas com uma contagem de caracteres igual ou menor.
 - **Idioma de destino** e **categorias**.
 
 Para entradas correspondentes, a regra define o **módulo** (e, opcionalmente,
@@ -48,8 +47,5 @@ tradução, avaliação e revisão da origem.
 ## Iniciando uma tradução
 
 1. Selecione entradas na aba **Traduções** ou **Comparação**.
-2. Abra o diálogo **Traduzir…** a partir de lá — ele oferece opções de
-   retradução, memória e agrupamento por execução, e então inicia a
-   execução.
-3. Acompanhe o progresso, as tentativas repetidas e as falhas na aba
-   **Atividade**.
+2. Abra o diálogo **Traduzir…** a partir de lá — ele oferece opções de retradução, memória e agrupamento por execução, e então inicia a execução.
+3. Acompanhe o progresso, as tentativas repetidas e as falhas na aba **Atividade**.

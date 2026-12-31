@@ -11,10 +11,8 @@ tradução.
 ## Glossários e termos
 
 - Crie um glossário com **Novo glossário**; renomeie-o ou exclua-o depois.
-- **Ative** ou **desative** um glossário — um glossário desativado é
-  ignorado durante a importação e a tradução.
-- Adicione termos com uma **origem**, uma **tradução por idioma** e
-  **observações** opcionais.
+- **Ative** ou **desative** um glossário — um glossário desativado é ignorado durante a importação e a tradução.
+- Adicione termos com uma **origem**, uma **tradução por idioma** e **observações** opcionais.
 - Marque um termo como **constante** quando ele precisar sair exatamente como está escrito no glossário, como o nome de um personagem ou uma marca — veja *Termos constantes* abaixo.
 - Um glossário tem duas abas: **Termos** lista os termos dele, e **Correspondências** lista as entradas que os contêm, onde você pode atribuir o glossário às entradas ou removê-lo.
 
@@ -36,13 +34,8 @@ Exporte o glossário de volta para **CSV** ou **TBX**.
 
 ## Gerar com IA
 
-- **Gerar glossários** analisa o texto de origem e propõe glossários de
-  nomes e termos personalizados recorrentes. A execução roda em segundo
-  plano — acompanhe na aba **Atividade** e revise as sugestões antes de
-  criá-los. Você pode passar glossários existentes como “já conhecidos”, para
-  que o modelo não os repita.
-- **Gerar traduções** preenche as traduções de destino dos termos que ainda
-  estão sem elas.
+- **Gerar glossários** analisa o texto de origem e propõe glossários de nomes e termos personalizados recorrentes. A execução roda em segundo plano — acompanhe na aba **Atividade** e revise as sugestões antes de criá-los. Você pode passar glossários existentes como “já conhecidos”, para que o modelo não os repita.
+- **Gerar traduções** preenche as traduções de destino dos termos que ainda estão sem elas.
 
 ## DeepL
 

@@ -35,13 +35,21 @@ Nhà cung cấp mà bạn chưa nhập khóa thì đơn giản là bị bỏ qua
 
 Freeway dùng gói miễn phí của các nhà cung cấp, nhưng khóa của bạn quyết định bạn có phải trả tiền hay không. Khóa Gemini từ dự án Google Cloud đã bật tính năng thanh toán sẽ bị tính phí, và khóa Groq từ tài khoản có gói trả phí cũng vậy. Với DeepL, chỉ những khóa kết thúc bằng “:fx” mới miễn phí.
 
-1. Mở nhà cung cấp trong **Cấu hình chung** rồi nhấn **Thêm thực thể**.
-2. Thêm khóa gói miễn phí vào thực thể mới.
-3. Trong bảng **NARN Freeway**, chọn thực thể đó ở menu thả xuống của nhà cung cấp.
+Cách an toàn nhất là một khóa miễn phí mà chỉ Freeway dùng. Bạn có thể thêm một khóa cho Gemini và một khóa cho Groq:
 
-Freeway chỉ dùng thực thể bạn đã chọn. Nếu khóa của thực thể đó bị thiếu hoặc bị từ chối, Freeway bỏ qua nhà cung cấp đó, và bảng cho bạn biết lý do.
+1. Mở [kho bảo mật](guide:usage-vault) rồi chọn **Đơn giản**.
+2. Ở mục **Khóa cho NARN Freeway**, nhấn **Thêm khóa miễn phí**.
+3. Dán khóa rồi nhấn **Thêm**. Sau đó nhập **mật khẩu kho bảo mật** của bạn và nhấn **Lưu**.
 
-Bạn cũng có thể đánh dấu từng khóa là **Gói miễn phí** hoặc **Bị tính phí** trong kho bảo mật. Freeway không đụng đến khóa bị tính phí. OpenRouter là ngoại lệ, vì ở đó Freeway chỉ dùng các mô hình miễn phí, dùng khóa nào cũng không mất phí.
+Từ đó, Freeway chỉ dùng khóa này cho nhà cung cấp ấy. Hãy chắc chắn rằng khóa thật sự miễn phí: NARN luôn đánh dấu khóa này là **Gói miễn phí** và không thể kiểm tra điều đó.
+
+* Nếu bạn đã chọn một thực thể cho nhà cung cấp này trong bảng **NARN Freeway**, Freeway vẫn tiếp tục dùng thực thể đó. Hãy chọn **Tự động** ở đó trước khi thêm khóa. Cho đến khi khóa mới được lưu, Freeway có thể dùng khóa **Default** của bạn. Nếu khóa đó bị tính phí, hãy đánh dấu khóa là **Bị tính phí** trước, nếu không bạn phải trả tiền.
+* Nếu NARN báo rằng Freeway chưa dùng khóa, hãy nhấn **Thử lại**. Nếu thông báo không còn nữa, hãy chọn thực thể **NARN Freeway** cho nhà cung cấp trong bảng **NARN Freeway**. Nếu không có ở đó, hãy thêm lại khóa. Cho đến khi thành công, Freeway có thể dùng một khóa khác của bạn, và nếu khóa đó bị tính phí nhưng chưa được đánh dấu, bạn phải trả tiền.
+* Hãy đánh dấu cả các khóa khác của bạn là **Gói miễn phí** hoặc **Bị tính phí**. Freeway không đụng đến khóa bị tính phí, nhưng có thể dùng khóa chưa được đánh dấu. OpenRouter là ngoại lệ, vì ở đó Freeway chỉ dùng các mô hình miễn phí, dùng khóa nào cũng không mất phí.
+
+Trong **Nâng cao**, bạn cũng có thể chọn một thực thể cho Freeway. Trong **Cấu hình chung**, nhấn **Thêm thực thể** ở nhà cung cấp, chọn khóa miễn phí ở trường **Khóa**, rồi chọn thực thể này ở menu thả xuống của nhà cung cấp trong bảng **NARN Freeway**. Từ đó, Freeway chỉ dùng thực thể này. Nếu khóa của thực thể đó bị thiếu hoặc bị từ chối, Freeway bỏ qua nhà cung cấp đó, và bảng cho bạn biết lý do.
+
+Nếu bạn gỡ khóa của NARN Freeway, nhà cung cấp trở lại **Tự động** trên mọi thiết bị của bạn. Khi đó Freeway dùng một khóa khác của bạn không được đánh dấu **Bị tính phí**, thường là **Default**. Nếu khóa đó chưa được đánh dấu nhưng bị tính phí, bạn phải trả tiền, vì vậy hãy đánh dấu các khóa của bạn trước. Nếu bạn không muốn Freeway dùng nhà cung cấp này nữa, hãy chọn **Đã tắt** trong bảng.
 
 ## Theo dõi kho
 
@@ -49,9 +57,9 @@ Bảng **NARN Freeway** trên màn hình cấu hình cho bạn thấy cả kho t
 
 Có hai thiết lập nằm phía trên danh sách nhà cung cấp. **Ưu tiên** chọn cách kho cân bằng giữa chất lượng và tốc độ: **Chất lượng** ưu tiên chất lượng bản dịch và chỉ dùng tốc độ để phân định khi bằng nhau, **Cân bằng** (mặc định) tránh các mô hình chậm khi có mô hình nhanh hơn mà vẫn tốt, còn **Tốc độ** ưu tiên các mô hình nhanh hơn nhưng vẫn bảo vệ chất lượng bản dịch. **Luôn tiếp tục với mô hình chất lượng thấp hơn** quyết định điều xảy ra khi chỉ còn các mô hình yếu hơn — xem bên dưới.
 
-Hàng của mỗi nhà cung cấp hiện khóa mà Freeway dùng, theo tên khóa hoặc là **Khóa chung** hay **Khóa riêng**, và cho biết khóa đó là **Gói miễn phí** hay **Bị tính phí**. Khóa chung của một nhà cung cấp dùng được cho mọi thực thể không có khóa riêng. Freeway cũng dùng khóa chưa được đánh dấu, nên hàng đó sẽ hỏi bạn khóa thuộc loại nào. **Mở kho bảo mật** đưa bạn đến khóa đó.
+Hàng của mỗi nhà cung cấp hiện tên khóa mà Freeway dùng, và cho biết khóa đó là **Gói miễn phí** hay **Bị tính phí**. **Default** là khóa của mọi thực thể không có khóa khác. Freeway cũng dùng khóa chưa được đánh dấu, nên hàng đó sẽ hỏi bạn khóa thuộc loại nào. **Mở kho bảo mật** đưa bạn đến khóa đó.
 
-Mỗi nhà cung cấp còn có một menu thả xuống bên cạnh để kiểm soát cách Freeway dùng nó. Nếu bạn chọn một thực thể, Freeway chỉ dùng thực thể đó, không dùng thực thể nào khác. **Tự động** dùng thực thể mặc định của nhà cung cấp trước, rồi đến các thực thể dùng khóa chung, và không bao giờ dùng thực thể khác có khóa riêng. **Đã tắt** đưa nhà cung cấp đó ra khỏi kho mô hình hoàn toàn — mà không tắt mô-đun ở bất kỳ nơi nào khác. Menu thả xuống chỉ chi phối các lựa chọn tự động của kho và là thiết lập của riêng tài khoản bạn: một quy tắc điều phối trỏ thẳng tới nhà cung cấp đó vẫn tiếp tục dùng nó, còn những người khác cùng làm việc trong dự án của bạn bằng điều phối riêng của họ thì theo thiết lập Freeway của chính họ. Một lần chạy dịch hoặc rà soát AI đang diễn ra sẽ rời khỏi nhà cung cấp vừa bị tắt ngay từ lô tiếp theo; các lần chạy khác đã bắt đầu trước đó thì có thể hoàn tất bằng chính mô hình mà chúng đã khởi đầu. Chuyển một nhà cung cấp đã tắt trở lại Tự động (hoặc một thực thể có tên) sẽ tiếp tục đúng chỗ nó dừng lại.
+Mỗi nhà cung cấp còn có một menu thả xuống bên cạnh để kiểm soát cách Freeway dùng nó. Nếu bạn chọn một thực thể, Freeway chỉ dùng thực thể đó, không dùng thực thể nào khác. **Tự động** dùng thực thể mặc định của nhà cung cấp trước, rồi đến các thực thể dùng khóa **Default**, và không bao giờ dùng thực thể khác có khóa riêng. Nếu bạn đã thêm một khóa chỉ dành cho Freeway, thực thể **NARN Freeway** được chọn ở đây. **Đã tắt** đưa nhà cung cấp đó ra khỏi kho mô hình hoàn toàn — mà không tắt mô-đun ở bất kỳ nơi nào khác. Menu thả xuống chỉ chi phối các lựa chọn tự động của kho và là thiết lập của riêng tài khoản bạn: một quy tắc điều phối trỏ thẳng tới nhà cung cấp đó vẫn tiếp tục dùng nó, còn những người khác cùng làm việc trong dự án của bạn bằng điều phối riêng của họ thì theo thiết lập Freeway của chính họ. Một lần chạy dịch hoặc rà soát AI đang diễn ra sẽ rời khỏi nhà cung cấp vừa bị tắt ngay từ lô tiếp theo; các lần chạy khác đã bắt đầu trước đó thì có thể hoàn tất bằng chính mô hình mà chúng đã khởi đầu. Chuyển một nhà cung cấp đã tắt trở lại Tự động (hoặc một thực thể có tên) sẽ tiếp tục đúng chỗ nó dừng lại.
 
 Ở **chế độ Đơn giản** không có bảng này. Ở đó, thẻ **Nhà cung cấp dịch** trong tab **Cấu hình** cho biết Freeway dùng những nhà cung cấp nào, và vì sao Freeway không thể dùng một khóa.
 

@@ -2,9 +2,9 @@
 
 ## Descripción general
 
-El módulo **Generic AI** se conecta a cualquier API compatible con OpenAI: un proveedor alojado o un servidor local (por ejemplo, Ollama, LM Studio, vLLM). Su clave se almacena en la bóveda de credenciales bajo `GENERIC_API_KEY`.
+El módulo **Generic AI** se conecta a cualquier API compatible con OpenAI: un proveedor alojado o un servidor local (por ejemplo, Ollama, LM Studio, vLLM). Su clave se almacena en la bóveda de credenciales.
 
-**La clave de API es opcional.** Solo importa para extremos que exigen autenticación (la mayoría de los proveedores de pago en la nube). Un servidor local como Ollama o LM Studio no necesita una clave real — pero la bóveda igualmente exige que el campo `GENERIC_API_KEY` no esté vacío, así que guarda cualquier valor de relleno (por ejemplo, `local`) para satisfacerlo.
+**La clave de API es opcional.** Solo importa para extremos que exigen autenticación (la mayoría de los proveedores de pago en la nube). Un servidor local como Ollama o LM Studio no necesita clave.
 
 ## Añade tu clave a la bóveda de credenciales
 
@@ -12,12 +12,12 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
-3. En **Habilitar un módulo**, selecciona **Generic AI**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
-4. Añade tu clave en la bóveda: elige `GENERIC_API_KEY` si ves una lista de claves, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**. Para un extremo de pago, pega la clave de API real como valor. Para un servidor local que no necesita autenticación, la clave es opcional — basta con guardar cualquier valor de relleno no vacío (por ejemplo, `local`).
+3. En **Habilitar un módulo**, selecciona **Generic AI**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar** junto a tu bóveda. Si no necesitas ninguna clave, ciérralo sin más.
+4. Si tu extremo necesita una clave, añádela en la bóveda: elige **Avanzado**, haz clic en **Añadir clave** si no hay ningún campo abierto, pega tu clave, haz clic en **Añadir**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
 
 ## Ejecuta más de un extremo con instancias
 
-Generic AI admite **instancias con nombre**, así que puedes registrar varios extremos (por ejemplo, un proveedor en la nube y un servidor local) uno junto a otro. Cuando Generic AI ya esté configurado, elígelo de nuevo en la lista **Habilitar un módulo** de Configuración global (marcado con *añadir otra*), o haz clic en **Añadir instancia** (+) en su tarjeta. Cada instancia obtiene su propia clave de bóveda derivada — por ejemplo, `GENERIC_API_KEY__MY-OLLAMA` — que rellenas en ese mismo editor de la bóveda.
+Generic AI admite **instancias con nombre**, así que puedes registrar varios extremos (por ejemplo, un proveedor en la nube y un servidor local) uno junto a otro. Cuando Generic AI ya esté configurado, elígelo de nuevo en la lista **Habilitar un módulo** de Configuración global (marcado con *añadir otra*), o haz clic en **Añadir instancia** (+) en su tarjeta. En el campo **Clave** eliges qué clave usa una instancia. Si un extremo necesita otra clave que el primero, elige allí **Añadir una clave nueva**. Si no, la instancia usa tu clave **Default**.
 
 ## Elige extremo y modelo
 
@@ -25,7 +25,7 @@ Define la URL base y el modelo del módulo (o de cada instancia) en sus ajustes 
 
 ## Consigue las credenciales
 
-Para un **servidor local** (Ollama, LM Studio, vLLM) no hace falta cuenta ni clave — solo la URL base (por ejemplo, `http://localhost:11434/v1`) y un valor de relleno en el campo `GENERIC_API_KEY`.
+Para un **servidor local** (Ollama, LM Studio, vLLM) no hace falta cuenta ni clave — solo la URL base (por ejemplo, `http://localhost:11434/v1`).
 
 Si NARN se ejecuta en **Docker**, `localhost` es el contenedor y no tu ordenador. Usa `http://host.docker.internal:11434/v1` en su lugar y activa **Allow insecure HTTP**. Consulta [Uso de Docker](guide:usage-docker) para ver los detalles, también para Linux.
 

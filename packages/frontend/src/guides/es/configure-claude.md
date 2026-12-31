@@ -2,7 +2,7 @@
 
 ## Descripción general
 
-El módulo **Claude** traduce con los modelos Claude de Anthropic. Necesita una clave de API de Anthropic, almacenada en la bóveda de credenciales bajo la clave `ANTHROPIC_API_KEY`.
+El módulo **Claude** traduce con los modelos Claude de Anthropic. Necesita una clave de API de Anthropic, almacenada en la bóveda de credenciales.
 
 ## Añade tu clave a la bóveda de credenciales
 
@@ -10,8 +10,8 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
-3. En **Habilitar un módulo**, selecciona **Claude**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
-4. Añade tu clave en la bóveda: elige `ANTHROPIC_API_KEY` si ves una lista de claves, pega tu clave, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**. Al guardar se vuelve a cifrar la bóveda.
+3. En **Habilitar un módulo**, selecciona **Claude**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar** junto a tu bóveda.
+4. Añade tu clave en la bóveda: haz clic en **Añadir clave** si no hay ningún campo abierto, pega tu clave, haz clic en **Añadir**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**. Al guardar se vuelve a cifrar la bóveda.
 
 Si una tarjeta muestra después *Bóveda bloqueada*, haz clic en **Desbloquear bóveda** antes de traducir.
 

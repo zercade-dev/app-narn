@@ -10,14 +10,10 @@ che traduci — se è vuoto, esegui prima una traduzione.
 
 ## Cosa mostra
 
-- **Tasso di superamento complessivo** su tutti i risultati LQA e le voci
-  che coprono.
-- **Tasso di superamento per lingua** — la qualità per ogni lingua di
-  destinazione.
-- **Anomalie per origine** — conteggi per tipo di anomalia raggruppati per
-  etichetta di origine.
-- **Qualità per modulo** — tasso di superamento e anomalie raggruppati per
-  il modulo che ha prodotto ciascuna traduzione.
+- **Tasso di superamento complessivo** su tutti i risultati LQA e le voci che coprono.
+- **Tasso di superamento per lingua** — la qualità per ogni lingua di destinazione.
+- **Anomalie per origine** — conteggi per tipo di anomalia raggruppati per etichetta di origine.
+- **Qualità per modulo** — tasso di superamento e anomalie raggruppati per il modulo che ha prodotto ciascuna traduzione.
 
 ## Approfondire
 
