@@ -18,6 +18,9 @@ export const APP_ROLE = 'app_user';
 let pool: Queryable | undefined; // runtime connection (DATABASE_URL → narn_app in cloud)
 let migrationPool: Queryable | undefined; // schema-migration runner (MIGRATION_DATABASE_URL → superuser)
 
+/** Idle connections that are lost within this time are one line in the log. */
+const LOST_TOGETHER_MS = 1_000;
+
 /**
  * A pool that a lost connection can't end the process with. An `error` event without a listener
  * does that. The pool listens to a client only while nobody uses it, and stops a moment before
@@ -25,18 +28,31 @@ let migrationPool: Queryable | undefined; // schema-migration runner (MIGRATION_
  * It does nothing: the statement that fails is what the caller hears about.
  *
  * The pool closes a connection that was lost while nobody used it and opens another one when it
- * needs it, but it also emits `error` itself. Only the code goes into the log, because the message
+ * needs it, but it also emits `error` itself. Only the codes go into the log, because the message
  * can contain the address. The logger is loaded when it is needed: this file is one of the first
  * that everything else loads, and the logger brings the credentials and Copilot with it.
  */
 function createPool(options: PoolConfig): Pool {
-  const created = new Pool({ ...options, keepAlive: true });
+  const created = new Pool({
+    ...options,
+    keepAlive: true,
+    // Without it the system waits two hours before it asks a silent connection for the first time.
+    keepAliveInitialDelayMillis: 30_000,
+  });
   created.on('connect', (client) => client.on('error', () => {}));
+  let lost: string[] = [];
+  const logLost = () => {
+    const about = { count: lost.length, codes: [...new Set(lost)] };
+    lost = [];
+    import('../../modules/M15-console-logger.js')
+      .then(({ logger }) => logger.warn('database: lost idle connections', about))
+      // Then there is no line. Without this the process would end after all.
+      .catch(() => {});
+  };
   created.on('error', (err: Error & { code?: unknown }) => {
-    const code = typeof err.code === 'string' ? err.code : 'unknown';
-    void import('../../modules/M15-console-logger.js').then(({ logger }) =>
-      logger.warn('database: lost an idle connection', { code }),
-    );
+    // A restart of the database ends all of them within a moment, and that is one line.
+    if (lost.length === 0) setTimeout(logLost, LOST_TOGETHER_MS).unref();
+    lost.push(typeof err.code === 'string' ? err.code : 'unknown');
   });
   return created;
 }
