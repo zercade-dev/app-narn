@@ -424,7 +424,7 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
     if (unmarked.length === 0) return [...why, sentence('changes.removeAnyway')];
     const { overview } = get();
     return [
-      sentence('incomplete.instances'),
+      sentence(overview.complete ? 'incomplete.freeway' : 'incomplete.instances'),
       ...unmarked.map((vaultKey) => {
         const { entry, key } = placeOf(overview, vaultKey);
         return sentence('freeway.thenUnmarked', { key: nameOf(entry, key) });
