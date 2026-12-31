@@ -9,7 +9,13 @@ interface NamedModule {
   name: string;
   linkedKey?: string;
   madeFor?: string;
+  enabled?: boolean;
+  active?: boolean;
 }
+
+/** NARN Freeway needs both switches of a module. */
+export const isSwitchedOn = ({ enabled, active }: Pick<NamedModule, 'enabled' | 'active'>) =>
+  enabled === true && active !== false;
 
 /**
  * Names and picked keys from the latest module list, keyed by module or instance
@@ -33,11 +39,17 @@ interface ModuleNamesStore {
   freewayChoices?: Readonly<Record<string, string>>;
   /** The instances that were made for NARN Freeway. */
   freewayInstances: readonly string[];
+  /** The modules and instances that were switched on when the list was read. */
+  switchedOn: readonly string[];
+  /** Goes up when NARN Freeway got a key of its own or lost it, for whoever shows its settings. */
+  freewayKeyVersion: number;
   /** The last try to read the above got no answer. */
   loadFailed: boolean;
   remember: (modules: readonly NamedModule[]) => void;
   /** An instance names another key now. The next module list says the same. */
   noteLink: (instanceId: string, vaultKey: string) => void;
+  /** A module is on now. The next module list says the same. */
+  noteSwitchedOn: (moduleId: string) => void;
 }
 
 export const useModuleNamesStore = create<ModuleNamesStore>((set) => ({
@@ -46,6 +58,8 @@ export const useModuleNamesStore = create<ModuleNamesStore>((set) => ({
   linkedKeys: canUseAi ? undefined : {},
   freewayChoices: canUseAi ? undefined : {},
   freewayInstances: [],
+  switchedOn: [],
+  freewayKeyVersion: 0,
   loadFailed: false,
   remember: (modules) => {
     const names = Object.fromEntries(modules.map((m) => [m.id, m.name]));
@@ -55,6 +69,7 @@ export const useModuleNamesStore = create<ModuleNamesStore>((set) => ({
         modules.flatMap(({ id, linkedKey }) => (linkedKey ? [[id, linkedKey]] : [])),
       ),
       freewayInstances: modules.filter((m) => m.madeFor === 'freeway').map((m) => m.id),
+      switchedOn: modules.filter(isSwitchedOn).map((m) => m.id),
       // The server forgets a choice only together with an instance made for Freeway. If
       // somebody chose another one that is gone, Freeway leaves the provider out.
       freewayChoices:
@@ -70,6 +85,8 @@ export const useModuleNamesStore = create<ModuleNamesStore>((set) => ({
     set(({ linkedKeys }) =>
       linkedKeys ? { linkedKeys: { ...linkedKeys, [instanceId]: vaultKey } } : {},
     ),
+  noteSwitchedOn: (moduleId) =>
+    set(({ switchedOn }) => ({ switchedOn: [...new Set([...switchedOn, moduleId])] })),
 }));
 
 /** The states of the vault that the links and the choices were last loaded for. */
@@ -143,4 +160,10 @@ export function outdateLinkedKeys(): void {
   if (!canUseAi) return;
   linksFor = undefined;
   choicesFor = undefined;
+}
+
+/** NARN Freeway got a key of its own, or lost it. That makes or deletes an instance, too. */
+export function noteFreewayKeyChange(): void {
+  outdateLinkedKeys();
+  useModuleNamesStore.setState((s) => ({ freewayKeyVersion: s.freewayKeyVersion + 1 }));
 }

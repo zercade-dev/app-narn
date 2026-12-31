@@ -18,6 +18,7 @@ const TRY_AGAIN_MS = 5_000;
 export function useLinkedKeys(): Readonly<Record<string, string>> | undefined {
   const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
   const credentialVersion = useVaultStore((s) => s.credentialVersion);
+  const freewayKeyVersion = useModuleNamesStore((s) => s.freewayKeyVersion);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let isGone = false;
@@ -29,7 +30,7 @@ export function useLinkedKeys(): Readonly<Record<string, string>> | undefined {
       isGone = true;
       clearTimeout(timer);
     };
-  }, [credentialVersion, attempt]);
+  }, [credentialVersion, freewayKeyVersion, attempt]);
   useEffect(() => {
     const onFocus = () => {
       outdateLinkedKeys();

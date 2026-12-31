@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useFocusLost } from '../../hooks/use-focus-lost.js';
 import { leftOutReason, openKey, type FreewayStatusProvider } from '../../lib/freeway-left-out.js';
-import { providerName } from '../../lib/simple-provider.js';
+import { keysOf, namesOf } from '../../lib/key-names.js';
+import { providerKeyFor, providerName } from '../../lib/provider-keys.js';
+import { useVaultStore } from '../../stores/vault-store.js';
 
 /** A button of one row. Every row has the same ones, so a screen reader hears the provider too. */
 function LineButton({
@@ -86,6 +88,17 @@ export function FreewayKeyLine({
   // to it says that already.
   const isSilent = provider.disabled || outdated;
   const key = isSilent ? undefined : provider.key;
+  // Names of saved keys don't depend on the instances, so there is no need for those here.
+  const savedKeys = useVaultStore((s) => s.keys);
+  const keyInfo = useVaultStore((s) => s.keyInfo);
+  const titleOf = (used: string): string | undefined => {
+    const vaultKey = providerKeyFor(moduleId);
+    if (vaultKey === undefined) return undefined;
+    const known = { id: moduleId, name, vaultKey };
+    // The status can be ahead of the vault store.
+    const keys = [...new Set([...savedKeys, used])];
+    return namesOf(known, keysOf(known, { keys, keyInfo }, [])).get(used);
+  };
   const leftOut = isSilent ? undefined : provider.leftOut;
   const reason = isSilent ? undefined : leftOutReason(t, provider);
   const asksTier = !isSilent && provider.needsMark;
@@ -134,7 +147,7 @@ export function FreewayKeyLine({
               data-testid={`freeway-key-${providerKey}`}
             >
               <span className="min-w-0 wrap-anywhere">
-                {key.name ?? t(key.source === 'own' ? 'freeway.ownKey' : 'freeway.globalKey')}
+                {key.name ?? (keyName && titleOf(keyName))}
               </span>
               {key.tier && (
                 <Badge variant={key.tier === 'free' ? 'secondary' : 'outline'}>
