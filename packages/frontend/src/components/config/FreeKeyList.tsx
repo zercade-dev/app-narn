@@ -1,3 +1,4 @@
+import { startsUnmarked } from '../../lib/mark-first.js';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, X } from 'lucide-react';
@@ -75,11 +76,18 @@ export function FreeKeyList({
   const keyInfo = useVaultStore((s) => s.keyInfo);
   const linkedKeys = useLinkedKeys();
   const freewayChoices = useModuleNamesStore((s) => s.freewayChoices);
-  const { simpleProvider, pendingProviders, enabledProviders, switchedOffNoticed, stayedOff } =
-    useGuideStore();
+  const {
+    simpleProvider,
+    pendingProviders,
+    enabledProviders,
+    switchedOffNoticed,
+    stayedOff,
+    askedForMark,
+  } = useGuideStore();
 
   // Simple mode turns on the module of a new key by itself. Until that is done or has
   // failed the server says that it is off, which would only frighten somebody.
+  const isLeftOff = (id: string) => switchedOffNoticed.includes(id) || stayedOff.includes(id);
   const isBeingSetUp = (base: string) => {
     const id = providerInstanceId(base);
     return (
@@ -87,8 +95,7 @@ export function FreeKeyList({
         base,
       ) &&
       !enabledProviders.includes(id) &&
-      !switchedOffNoticed.includes(id) &&
-      !stayedOff.includes(id)
+      !isLeftOff(id)
     );
   };
 
@@ -116,7 +123,16 @@ export function FreeKeyList({
       note = t('freeway.enableModuleHint');
       inAdvanced = true;
     }
-    const asksTier = status.needsMark && note === undefined;
+    // Simple mode turns its module on once somebody has said what kind of key it is. One
+    // that somebody turned off stays off, so there the way to Advanced is what helps.
+    const id = providerInstanceId(base);
+    const waitsForMark =
+      !status.disabled &&
+      status.leftOut === 'off' &&
+      startsUnmarked(base, status.keyName) &&
+      (isBeingSetUp(base) || (askedForMark.includes(id) && !isLeftOff(id)));
+    if (waitsForMark) inAdvanced = false;
+    const asksTier = waitsForMark || (status.needsMark && note === undefined);
     return {
       key,
       base,

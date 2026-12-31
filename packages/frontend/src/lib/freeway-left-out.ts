@@ -7,7 +7,7 @@ import type { TFunction } from 'i18next';
 import type { FreewayStatusProvider } from '@zercade-dev/narn-shared';
 import { goToVaultSetup } from './auth-redirect.js';
 import { providerName } from './simple-provider.js';
-import { vaultEditorOpenEvent } from './vault-events.js';
+import { vaultEditorOpenEvent, type VaultEditorOpenDetail } from './vault-events.js';
 
 export type { FreewayStatusProvider };
 
@@ -42,15 +42,15 @@ export function leftOutReason(t: TFunction, provider: FreewayStatusProvider): st
  * Opens the vault page or the vault dialog at this key. The dialog then waits
  * for a new key, except with `showSaved`, for somebody who comes to see the mark
  * of a saved one. The page always shows both. `guided` keeps the guided first
- * run going there.
+ * run going there. The rest is for the dialog alone: nobody comes back from the page.
  */
 export function openKey(
   keyName: string | undefined,
   cloud: boolean,
-  { guided, showSaved }: { guided?: boolean; showSaved?: boolean } = {},
+  { guided, ...how }: { guided?: boolean } & Omit<VaultEditorOpenDetail, 'focusKey'> = {},
 ): void {
   if (!cloud) {
-    globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey: keyName, showSaved }));
+    globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey: keyName, ...how }));
   } else if (keyName === undefined) {
     goToVaultSetup({ stay: true });
   } else {

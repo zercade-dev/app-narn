@@ -109,6 +109,11 @@ interface GuideState {
   /** Providers the person switched off whose "switched off" notice was shown (once each). */
   switchedOffNoticed: string[];
   /**
+   * Providers whose key had no mark when NARN wanted to turn them on, and whose owner was
+   * asked for it. That question doesn't come by itself a second time.
+   */
+  askedForMark: string[];
+  /**
    * Not persisted. Modules that stayed off when the app tried to turn them on: it
    * failed, or the person had switched them off. Nothing tries again by itself
    * before the next page load.
@@ -176,6 +181,7 @@ interface GuideState {
   markProviderEnabled: (id: string) => void;
   markSwitchedOffNoticed: (id: string) => void;
   markStayedOff: (id: string) => void;
+  noteAskedForMark: (id: string) => void;
   /** `at`: the counted step index to open at (default 0). */
   startTour: (id: string, opts?: { at?: number }) => void;
   /** The person is on counted step `counted` (0-based) of tour `id`. */
@@ -236,6 +242,7 @@ export const useGuideStore = create<GuideState>()(
       exportedOnce: false,
       enabledProviders: [],
       switchedOffNoticed: [],
+      askedForMark: [],
       stayedOff: [],
       completedTours: [],
       declinedTours: [],
@@ -304,6 +311,7 @@ export const useGuideStore = create<GuideState>()(
       markSwitchedOffNoticed: (id) =>
         set((s) => ({ switchedOffNoticed: addOnce(s.switchedOffNoticed, id) })),
       markStayedOff: (id) => set((s) => ({ stayedOff: addOnce(s.stayedOff, id) })),
+      noteAskedForMark: (id) => set((s) => ({ askedForMark: addOnce(s.askedForMark, id) })),
       startTour: (id, opts) =>
         set((s) => ({
           activeTourId: id,
@@ -335,7 +343,7 @@ export const useGuideStore = create<GuideState>()(
     {
       name: scoped('translator-guide'),
       // `quickTest`, `orphanSim`, `pendingProviders`, `pendingRoutedFrom`, `switchedOffNoticed`,
-      // `keyProvider` and `routingTourCopy` were added within v1: a state saved without them
+      // `askedForMark`, `keyProvider` and `routingTourCopy` were added within v1: a state saved without them
       // rehydrates with the default, so no version bump is needed.
       version: 1,
       // Stored fields only; the persist merge fills in the rest.
@@ -352,6 +360,7 @@ export const useGuideStore = create<GuideState>()(
         exportedOnce: state.exportedOnce,
         enabledProviders: state.enabledProviders,
         switchedOffNoticed: state.switchedOffNoticed,
+        askedForMark: state.askedForMark,
         completedTours: state.completedTours,
         declinedTours: state.declinedTours,
         tourProgress: state.tourProgress,

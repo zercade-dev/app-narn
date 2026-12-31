@@ -183,7 +183,9 @@ export const hasTyped = (overview: VaultOverview, drafts: Drafts): boolean =>
   [...drafts].some(([vaultKey, draft]) => {
     const { key } = placeOf(overview, vaultKey);
     const isMarked = draft.tier && draft.tier !== tierOf(key, { ...draft, tier: undefined });
-    return draft.value !== '' || !isSameName(draft.name, draft.start) || Boolean(isMarked);
+    // An emptied field stands for the name that is filled in.
+    const isNamed = draft.name.trim() !== '' && !isSameName(draft.name, draft.start);
+    return draft.value !== '' || isNamed || Boolean(isMarked);
   });
 
 const removals = (overview: VaultOverview, removed: Removed) =>

@@ -100,6 +100,8 @@ interface VaultEditorState extends Changes {
   wrong: ReadonlySet<string>;
   /** The keys that can't be saved under their name, since somebody tried. */
   misnamed: ReadonlySet<string>;
+  /** The key that somebody was sent to for its mark, and why. */
+  sentTo?: { vaultKey: string; why: Sentence };
   /** The keys whose fields came over from Simple by themselves. */
   moved: ReadonlySet<string>;
   /** What NARN Freeway has yet to hear, and why it hasn't. */
@@ -116,7 +118,12 @@ interface VaultEditorState extends Changes {
   /** To be read out. The same words with another `id` are read out again. */
   said?: { id: number; sentences: Sentence[] };
 
-  open: (how: { view: UiMode; focusKey?: string; showSaved?: boolean }) => Promise<void>;
+  open: (how: {
+    view: UiMode;
+    focusKey?: string;
+    showSaved?: boolean;
+    why?: Sentence;
+  }) => Promise<void>;
   /** Without a question. Whatever the server still answers is for nobody then. */
   closeNow: () => void;
   /** Asks first if something that was typed would be lost. */
@@ -283,6 +290,7 @@ const CLOSED = {
   isClosingLater: false,
   hasNewPassword: false,
   isAsking: false,
+  sentTo: undefined,
   ...NOTHING_UNSAVED,
   problem: undefined,
   notice: undefined,
@@ -755,7 +763,8 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
     tasks: new Map(),
     refusal: undefined,
 
-    open: async ({ view, focusKey, showSaved = false }) => {
+    open: async ({ view, focusKey, showSaved = false, why }) => {
+      const sentTo = focusKey !== undefined && why ? { vaultKey: focusKey, why } : undefined;
       const goToAsked = () => {
         if (focusKey === undefined) return;
         const { key } = placeOf(get().overview, focusKey);
@@ -763,14 +772,17 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
         get().openFields(focusKey, goesToMark ? 'mark' : 'key');
       };
       // Somebody asks for a key while the dialog is there. What is typed in it stays.
-      if (get().isOpen) return goToAsked();
+      if (get().isOpen) {
+        set({ sentTo });
+        return goToAsked();
+      }
       visit += 1;
       const mine = visit;
       openers = new Map();
       warned = new Set();
       gone = new Map();
       const answers = { vault: vaultNow() };
-      set({ ...CLOSED, isOpen: true, isAsking: true, view, answers });
+      set({ ...CLOSED, isOpen: true, isAsking: true, view, answers, sentTo });
       set({ overview: overviewOf(answers) });
       const users = await askUsers();
       await wordFinished();
@@ -811,8 +823,8 @@ export const useVaultEditorStore = create<VaultEditorState>()((set, get) => {
       const { overview, removed, view } = get();
       const { key } = placeOf(overview, vaultKey);
       const field = to ?? (asksForTier(key) ? 'mark' : 'key');
-      // What Freeway misses can only be a free key.
-      const forFreeway = asFreeways || (key.forFreeway && !isSavedKey(key));
+      // What only Freeway misses can only be a free key. The default instance takes billed ones too.
+      const forFreeway = asFreeways || (key.forFreeway && !key.isDefault && !isSavedKey(key));
       const drafts = new Map(get().drafts);
       if (!drafts.has(vaultKey)) {
         drafts.set(vaultKey, startDraft(overview, vaultKey, drafts, { forFreeway }));

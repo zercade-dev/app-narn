@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { newVaultKey } from '@zercade-dev/narn-shared';
 import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
-import { apiRequest } from '../../hooks/use-api.js';
-import { forgetModuleModels } from '../../hooks/use-module-models.js';
 import type { KeyInstance, KeyProvider } from '../../lib/key-names.js';
 import { keyOfModule, mayNeedNoKey } from '../../lib/provider-keys.js';
+import { keepPicked } from '../../lib/picked-key.js';
 import { areKeysKnown } from '../../lib/vault-state.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { KeyPicker } from './KeyPicker.js';
+import { linkInstanceKey } from './use-link-picked.js';
 
 interface InstanceKeyEditorProps {
   instance: KeyInstance;
@@ -50,18 +50,15 @@ export function InstanceKeyEditor({
     setSaving(true);
     setPicked({ before: instance.linkedKey, vaultKey: next });
     try {
-      await apiRequest(`/global-config/instances/${encodeURIComponent(instance.id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ vaultKey: next }),
-      });
-      return true;
+      const isLinked = await linkInstanceKey(instance, next);
+      if (!isLinked) setPicked(undefined);
+      return isLinked;
     } catch (err) {
       setPicked(undefined);
       toast.error(t('instanceKey.changeFailed', { message: (err as Error).message }));
       return false;
     } finally {
       setSaving(false);
-      forgetModuleModels(instance.id);
       onChanged();
     }
   };
@@ -84,8 +81,13 @@ export function InstanceKeyEditor({
         provider={provider}
         modules={modules}
         value={wantsNewKey ? null : vaultKey}
+        inUse={vaultKey}
         onChange={(next, name) => void pick(next, name)}
         onAddKey={() => setWantsNewKey(true)}
+        onNeedsMark={() => setWantsNewKey(false)}
+        onLeave={(next) =>
+          keepPicked({ instanceId: instance.id, vaultKey: next, before: instance.linkedKey })
+        }
         forFreeway={instance.madeFor === 'freeway'}
         isBusy={saving}
         lockedText={t('keyPicker.locked')}

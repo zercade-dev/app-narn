@@ -19,6 +19,7 @@ import { useAsyncData } from '../../hooks/use-async-data.js';
 import { useFreewayFocus } from '../../hooks/use-freeway-focus.js';
 import { outdateLinkedKeys, useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
+import { markFirstForFreeway, mayMeetUnmarked, type FreewaySetup } from '../../lib/mark-first.js';
 import { providerName } from '../../lib/simple-provider.js';
 import { FreewayKeyLine } from './FreewayKeyLine.js';
 import { relativeTime } from '@/lib/utils';
@@ -435,6 +436,8 @@ export function FreewayPanel({
   const [pendingReads, setPendingReads] = useState(0);
   const [pendingWrites, setPendingWrites] = useState(0);
   const canChange = overridesState === 'loaded' && pendingReads === 0;
+  /** By provider, the choice made last. An earlier one that is still being checked is void. */
+  const lastChoiceRef = useRef(new Map<string, symbol>());
 
   const showChoices = useCallback((choices: Record<string, string>) => {
     setOverrides(choices);
@@ -519,31 +522,53 @@ export function FreewayPanel({
   // only ever carries `freewayDisabledProviders` when leaving or entering the
   // disabled set, matching the existing convention that an unrelated field
   // is never sent in a write it didn't change.
-  const handleProviderRoutingChange = (
+  const handleProviderRoutingChange = async (
     { providerKey, moduleId: baseModuleId }: FreewayStatusProvider,
     value: string | null,
   ) => {
     if (!canChange) return;
+    const isOff = value === DISABLED_OVERRIDE_VALUE;
+    const chosenId = !value || isOff || value === AUTOMATIC_OVERRIDE_VALUE ? undefined : value;
+    const choice = Symbol(baseModuleId);
+    lastChoiceRef.current.set(baseModuleId, choice);
+    const isLast = () => lastChoiceRef.current.get(baseModuleId) === choice;
+    if (!isOff && mayMeetUnmarked(baseModuleId)) {
+      try {
+        const change = (now: FreewaySetup) =>
+          isLast() ? { ...now, chosenId, isDisabled: false } : now;
+        if (!(await markFirstForFreeway(baseModuleId, change))) return;
+        // A read that began meanwhile would take the choice back on the screen.
+        await settingsChainRef.current;
+        if (!isLast()) return;
+      } catch (err) {
+        if (!isLast()) return;
+        toast.error(
+          t('freeway.instanceOverrideSaveFailed', {
+            provider: providerName(providerKey),
+            message: (err as Error).message,
+          }),
+        );
+        return;
+      }
+    }
     const wasDisabled = disabledProviders.has(baseModuleId);
     const body: {
       freewayInstanceOverrides?: Record<string, string | null>;
       freewayDisabledProviders?: Record<string, true | null>;
     } = {};
 
-    if (value === DISABLED_OVERRIDE_VALUE) {
-      setDisabledProviders(new Set(disabledProviders).add(baseModuleId));
+    if (isOff) {
+      setDisabledProviders((prev) => new Set(prev).add(baseModuleId));
       body.freewayDisabledProviders = { [baseModuleId]: true };
     } else {
-      const chosen = !value || value === AUTOMATIC_OVERRIDE_VALUE ? null : value;
-      const nextOverrides = { ...overrides };
-      if (chosen === null) delete nextOverrides[baseModuleId];
-      else nextOverrides[baseModuleId] = chosen;
+      // Somebody may have been asked for a mark meanwhile, and the choices read again.
+      const nextOverrides = { ...(useModuleNamesStore.getState().freewayChoices ?? overrides) };
+      if (chosenId === undefined) delete nextOverrides[baseModuleId];
+      else nextOverrides[baseModuleId] = chosenId;
       showChoices(nextOverrides);
-      body.freewayInstanceOverrides = { [baseModuleId]: chosen };
+      body.freewayInstanceOverrides = { [baseModuleId]: chosenId ?? null };
       if (wasDisabled) {
-        const nextDisabled = new Set(disabledProviders);
-        nextDisabled.delete(baseModuleId);
-        setDisabledProviders(nextDisabled);
+        setDisabledProviders((prev) => new Set([...prev].filter((id) => id !== baseModuleId)));
         body.freewayDisabledProviders = { [baseModuleId]: null };
       }
     }
@@ -639,8 +664,10 @@ export function FreewayPanel({
       <Select
         value={selectedValue}
         onValueChange={(value) => {
-          // base-ui also calls this for the option that is chosen already.
-          if (value !== selectedValue) handleProviderRoutingChange(provider, value);
+          // base-ui also calls this for the option that is chosen already. Whoever goes back
+          // to it doesn't want the one that is still being checked.
+          if (value === selectedValue) lastChoiceRef.current.delete(provider.moduleId);
+          else void handleProviderRoutingChange(provider, value);
         }}
         disabled={!canChange}
       >

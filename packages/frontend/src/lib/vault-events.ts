@@ -15,6 +15,8 @@
  * contract and must stay byte-identical.
  */
 
+import type { Sentence } from '../components/vault/sentence.js';
+
 /** Window event dispatched on a 423; opens the unlock dialog and queues the retry. */
 export const VAULT_LOCKED_EVENT = 'vault:locked';
 /** Window event dispatched when a queued retry begins re-issuing its request. */
@@ -88,6 +90,10 @@ export interface VaultEditorOpenDetail {
    * to see or change that. Otherwise the editor waits for a new key right away.
    */
   showSaved?: boolean;
+  /** Said at the mark of `focusKey`: why somebody is sent there. */
+  why?: Sentence;
+  /** Called once when the editor is closed again, or when nobody opens the locked vault for it. */
+  onClosed?: () => void;
 }
 
 /** Builds the `vault:open-editor` event, optionally focused on one key. */
