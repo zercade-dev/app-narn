@@ -762,13 +762,16 @@ export function ModuleSettingsPanel({
             return !isFieldSchema(schema) || !isPasswordField(schema);
           }),
         );
+        const active = activeFlags[moduleId] ?? true;
+        const isSwitched = active !== (savedActivesRef.current[moduleId] ?? true);
+        // Without a change here the server keeps its own, which can be from another tab.
+        // That one would be switched on again otherwise, and nobody would be asked.
         const body: GlobalModuleEntry = {
           config: filteredModuleValues,
-          active: activeFlags[moduleId] ?? true,
+          ...(isSwitched && { active }),
         };
-        const wasActive = savedActivesRef.current[moduleId] ?? true;
-        if (globalMod && body.active !== wasActive) {
-          const mayChange = body.active
+        if (globalMod && isSwitched) {
+          const mayChange = active
             ? await markFirstFor(globalMod, { wantedFor: 'freeway', modules })
             : await maySwitchOff(moduleId);
           if (!mayChange) return;
@@ -777,7 +780,7 @@ export function ModuleSettingsPanel({
           method: 'PUT',
           body: JSON.stringify(body),
         });
-        savedActivesRef.current[moduleId] = body.active ?? true;
+        savedActivesRef.current[moduleId] = active;
         onModuleSaved?.();
       }
       // Persisted successfully. Reflect the normalized values back into state so
