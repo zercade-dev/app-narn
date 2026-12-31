@@ -48,6 +48,8 @@ interface ModuleNamesStore {
   remember: (modules: readonly NamedModule[]) => void;
   /** An instance names another key now. The next module list says the same. */
   noteLink: (instanceId: string, vaultKey: string) => void;
+  /** A module is on now. The next module list says the same. */
+  noteSwitchedOn: (moduleId: string) => void;
 }
 
 export const useModuleNamesStore = create<ModuleNamesStore>((set) => ({
@@ -83,6 +85,8 @@ export const useModuleNamesStore = create<ModuleNamesStore>((set) => ({
     set(({ linkedKeys }) =>
       linkedKeys ? { linkedKeys: { ...linkedKeys, [instanceId]: vaultKey } } : {},
     ),
+  noteSwitchedOn: (moduleId) =>
+    set(({ switchedOn }) => ({ switchedOn: [...new Set([...switchedOn, moduleId])] })),
 }));
 
 /** The states of the vault that the links and the choices were last loaded for. */

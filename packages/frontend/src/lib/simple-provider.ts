@@ -194,7 +194,8 @@ interface FreeKey {
 
 /**
  * The saved keys that NARN Freeway can use, with their providers. One without a mark
- * counts. A billed one is no use to it.
+ * counts. A billed one is no use to it, nor is that of a chosen instance that is off. As
+ * long as nobody has read the module list, no chosen instance is known to be on.
  */
 export function usableFreeKeys(
   keys: readonly string[],
@@ -209,6 +210,7 @@ export function usableFreeKeys(
       const isUsed = leftOut === undefined && moduleId !== undefined && vaultKey !== undefined;
       return isUsed ? [{ key: vaultKey, base, moduleId }] : [];
     }
+    if (!useModuleNamesStore.getState().switchedOn.includes(chosen)) return [];
     const key = freewayKey(base, keys, keyInfo, linkedKeys, choices);
     return key !== undefined && keys.includes(key) && !isBilledKey(key, keyInfo)
       ? [{ key, base, moduleId: chosen }]
@@ -386,6 +388,7 @@ export async function enableProvider(
     method: 'PUT',
     body: JSON.stringify({ enabled: true, config }),
   });
+  useModuleNamesStore.getState().noteSwitchedOn(id);
   return id;
 }
 

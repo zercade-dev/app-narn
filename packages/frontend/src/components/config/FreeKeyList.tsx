@@ -15,6 +15,7 @@ import {
   isBilledKey,
   providerInstanceId,
   providerName,
+  usableFreeKeys,
 } from '../../lib/simple-provider.js';
 import { useGuideStore } from '../../stores/guide-store.js';
 import { useModuleNamesStore } from '../../stores/module-names-store.js';
@@ -91,6 +92,8 @@ export function FreeKeyList({
     );
   };
 
+  // Until it is known what was chosen for Freeway, none of the keys is called a used one.
+  const usable = freewayChoices ? usableFreeKeys(keys, keyInfo, linkedKeys, freewayChoices) : [];
   const rows = FREE_KEY_PROVIDERS.map(({ key, base }) => {
     // If the vault was locked on the server without a word here, it knows of no key.
     const isAnswered = freeway.loaded && !freeway.locked;
@@ -99,7 +102,8 @@ export function FreeKeyList({
       const inUse = freewayKey(base, keys, keyInfo, linkedKeys, freewayChoices);
       const hasKey = unlocked && inUse !== undefined && keys.includes(inUse);
       const billed = inUse !== undefined && isBilledKey(inUse, keyInfo);
-      return { key, base, hasKey, used: hasKey && !billed, onlyBilled: billed };
+      const used = hasKey && usable.some((one) => one.base === base);
+      return { key, base, hasKey, used, onlyBilled: billed };
     }
     const hasKey = status.hasAnyKey;
     const reason = hasKey ? leftOutReason(t, status) : undefined;
