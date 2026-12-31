@@ -397,7 +397,25 @@
     "deleted": "인스턴스를 삭제했어요",
     "deleteFailed": "인스턴스를 삭제하지 못했어요: {{message}}",
     "nameSave": "이름 저장",
-    "renameFailed": "인스턴스 이름을 바꾸지 못했어요: {{message}}"
+    "renameFailed": "인스턴스 이름을 바꾸지 못했어요: {{message}}",
+    "deleteFreewayNote": "그러면 NARN Freeway가 “자동”으로 돌아가고 “Default” 키를 사용할 수도 있어요."
+  },
+  "keyPicker": {
+    "label": "키",
+    "help": "보관함에 있는 {{provider}} 키예요.",
+    "addNew": "새 키 추가",
+    "addNewHelp": "키는 인스턴스를 만든 뒤에 추가해요.",
+    "missing": "이 기기에 없음",
+    "missingHelp": "이 기기에는 이 키가 없어요. 인스턴스를 만든 뒤에 추가할 수 있어요.",
+    "lockedNew": "키를 선택하고 인스턴스를 만들려면 보관함의 잠금을 해제하세요. 키를 선택하지 않으면 인스턴스는 “Default” 키를 사용해요.",
+    "lockedPicked": "인스턴스가 “{{name}}” 키를 사용해요. 다른 키를 선택하려면 보관함의 잠금을 해제하세요.",
+    "locked": "키를 보거나 바꾸려면 보관함의 잠금을 해제하세요."
+  },
+  "instanceKey": {
+    "missing": "이 기기에는 이 인스턴스의 키가 없어요. 키를 추가하거나 다른 키를 선택할 때까지 이 인스턴스를 사용할 수 없어요.",
+    "changed": "이제 인스턴스가 “{{name}}” 키를 사용해요.",
+    "changeFailed": "키를 바꾸지 못했어요: {{message}}",
+    "newKeyQuestion": "인스턴스가 바로 새 키로 바뀌어요. 보관함에 추가할 때까지는 키가 없는 상태예요."
   },
   "lqa": {
     "title": "LQA 검사",

@@ -17,6 +17,7 @@ import type { FreewayStatusProvider, ModuleInstance } from '@zercade-dev/narn-sh
 import { apiRequest, ApiError } from '../../hooks/use-api.js';
 import { useAsyncData } from '../../hooks/use-async-data.js';
 import { useFreewayFocus } from '../../hooks/use-freeway-focus.js';
+import { outdateLinkedKeys, useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { providerName } from '../../lib/simple-provider.js';
 import { FreewayKeyLine } from './FreewayKeyLine.js';
@@ -433,6 +434,12 @@ export function FreewayPanel({
   const [pendingWrites, setPendingWrites] = useState(0);
   const canChange = overridesState === 'loaded' && pendingReads === 0;
 
+  const showChoices = useCallback((choices: Record<string, string>) => {
+    setOverrides(choices);
+    // The guide goes by them too.
+    useModuleNamesStore.setState({ freewayChoices: choices });
+  }, []);
+
   /** Says whether they could be read. */
   const loadOverrides = useCallback((): Promise<boolean> => {
     return apiRequest<{
@@ -444,17 +451,19 @@ export function FreewayPanel({
       .then((res) => {
         setPriority(res.freewayPriority ?? 'balanced');
         setAlwaysContinue(res.freewayAlwaysContinueBelowTarget ?? false);
-        setOverrides(res.freewayInstanceOverrides ?? {});
+        showChoices(res.freewayInstanceOverrides ?? {});
         setDisabledProviders(new Set(res.freewayDisabledProviders ?? []));
         setOverridesState('loaded');
         return true;
       })
       .catch((err) => {
         setOverridesState('failed');
+        // What the guide knows may be a choice that wasn't saved.
+        outdateLinkedKeys();
         toast.error(t('freeway.instanceOverridesLoadFailed', { message: (err as Error).message }));
         return false;
       });
-  }, [t]);
+  }, [t, showChoices]);
 
   const queueRead = useCallback(
     ({ thenStatus = false } = {}) => {
@@ -527,7 +536,7 @@ export function FreewayPanel({
       const nextOverrides = { ...overrides };
       if (chosen === null) delete nextOverrides[baseModuleId];
       else nextOverrides[baseModuleId] = chosen;
-      setOverrides(nextOverrides);
+      showChoices(nextOverrides);
       body.freewayInstanceOverrides = { [baseModuleId]: chosen };
       if (wasDisabled) {
         const nextDisabled = new Set(disabledProviders);

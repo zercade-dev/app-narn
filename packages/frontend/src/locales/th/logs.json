@@ -154,6 +154,8 @@
     "instanceCreated": "สร้างอินสแตนซ์ {{instance}} แล้ว",
     "instanceDeleted": "ลบอินสแตนซ์ {{instance}} แล้ว",
     "instanceRenamed": "เปลี่ยนชื่ออินสแตนซ์ {{instance}} แล้ว",
+    "instanceKeyChanged": "เปลี่ยนคีย์ของอินสแตนซ์ {{instance}} แล้ว",
+    "freewayOwnKeySet": "ตอนนี้ NARN Freeway ใช้คีย์ของอินสแตนซ์ {{instance}} แล้ว",
     "settingsUpdated": "บันทึกการตั้งค่าเวิร์กสเปซแล้ว",
     "updated": "บันทึกการตั้งค่าเวิร์กสเปซสำหรับ {{module}} แล้ว"
   },

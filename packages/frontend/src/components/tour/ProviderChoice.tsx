@@ -11,6 +11,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { useLinkedKeys } from '../../hooks/use-linked-keys.js';
 import {
   chooseProvider,
   effectiveProviderOf,
@@ -22,9 +23,9 @@ import {
   isBilledKey,
   isFreeKeyProvider,
   ownProviderChoices,
-  providerKeyFor,
   providerKeyUrl,
   providerName,
+  runningKey,
 } from '../../lib/simple-provider.js';
 import { getErrorMessage } from '../../lib/utils.js';
 import { toast } from '@/lib/toast';
@@ -90,8 +91,10 @@ export function ProviderChoice({
 
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
+  const linkedKeys = useLinkedKeys();
+  const keyOf = (base: string) => runningKey(base, linkedKeys, keys);
   const hasBilledKey = (base: string) => {
-    const key = providerKeyFor(base);
+    const key = keyOf(base);
     return key !== undefined && keys.includes(key) && isBilledKey(key, keyInfo);
   };
 
@@ -102,7 +105,7 @@ export function ProviderChoice({
     }
     setBusy(true);
     void chooseProvider(base, target)
-      .then((result) => onChosen({ base, vaultKey: providerKeyFor(base), result }))
+      .then((result) => onChosen({ base, vaultKey: keyOf(base), result }))
       .catch((err: unknown) =>
         toast.error(
           t('providerChoice.failed', {
@@ -124,7 +127,8 @@ export function ProviderChoice({
         variant="outline"
         className="min-w-0 flex-1 justify-start"
         data-testid={`provider-choice-${base}`}
-        disabled={busy}
+        // Whether a key is billed isn't known before, and the click depends on it.
+        disabled={busy || linkedKeys === undefined}
         aria-describedby={hasBilledKey(base) ? `provider-choice-cost-${base}` : undefined}
         onClick={() => choose(base)}
       >

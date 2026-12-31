@@ -154,6 +154,8 @@
     "instanceCreated": "Se creó la instancia {{instance}}.",
     "instanceDeleted": "Se eliminó la instancia {{instance}}.",
     "instanceRenamed": "Se cambió el nombre de la instancia {{instance}}.",
+    "instanceKeyChanged": "Se cambió la clave de la instancia {{instance}}.",
+    "freewayOwnKeySet": "NARN Freeway usa ahora la clave de la instancia {{instance}}.",
     "settingsUpdated": "Configuración del espacio de trabajo guardada.",
     "updated": "Se guardó la configuración del espacio de trabajo para {{module}}."
   },

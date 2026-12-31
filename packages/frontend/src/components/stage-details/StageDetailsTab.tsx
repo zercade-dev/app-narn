@@ -14,6 +14,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  PSEUDO_MODULE_ID,
   STAGE_DETAIL_FIELD_IDS,
   RunStatusCode,
   emptyStageDetails,
@@ -35,7 +36,12 @@ import {
 import { useRunStore } from '../../stores/run-store.js';
 import { useIsMobile } from '../../hooks/use-mobile-viewport.js';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
-import { basesWithInstances, isEnabledModule, isOfferableModule } from '@/lib/module-options';
+import {
+  basesWithInstances,
+  firstUnaskedModuleId,
+  isEnabledModule,
+  isOfferableModule,
+} from '@/lib/module-options';
 import { AiRunOptionsFields } from '../config/AiRunOptionsFields.js';
 import { SourceFieldEditor } from './SourceFieldEditor.js';
 import { TranslationsPanel } from './TranslationsPanel.js';
@@ -131,6 +137,12 @@ export function StageDetailsTab(): React.JSX.Element | null {
         isEnabledModule(m),
     );
   }, [modules]);
+  // Without a choice the server picks a module, but never one made for NARN Freeway
+  // nor the test module. If there is nothing else, it could only fail.
+  const needsChoice =
+    !moduleId &&
+    translateModules.some((m) => m.madeFor !== undefined) &&
+    firstUnaskedModuleId(translateModules.filter((m) => m.id !== PSEUDO_MODULE_ID)) === '';
 
   // Refresh-on-run-completion: the M31 engine writes translations server-side,
   // so nothing client-side updates `project.stageDetails` when a run finishes.
@@ -500,7 +512,17 @@ export function StageDetailsTab(): React.JSX.Element | null {
                       moduleLabel={t('module')}
                       modelLabel={t('model')}
                       reasoningEffortLabel={t('reasoningEffort')}
-                      modulePlaceholder={t('modulePlaceholder')}
+                      modulePlaceholder={needsChoice ? t('moduleRequired') : t('modulePlaceholder')}
+                      moduleNote={
+                        needsChoice && (
+                          <p
+                            className="text-xs text-status-warn"
+                            data-testid="stage-details-only-freeway"
+                          >
+                            {t('onlyFreewayModule')}
+                          </p>
+                        )
+                      }
                     />
                   </div>
 
@@ -508,7 +530,10 @@ export function StageDetailsTab(): React.JSX.Element | null {
                     type="button"
                     className="w-full"
                     disabled={
-                      translating || checkedFields.size === 0 || translatableLanguages.length === 0
+                      translating ||
+                      needsChoice ||
+                      checkedFields.size === 0 ||
+                      translatableLanguages.length === 0
                     }
                     data-testid="stage-details-translate-confirm"
                     onClick={() => void handleTranslate()}

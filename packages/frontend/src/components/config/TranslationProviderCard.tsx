@@ -21,6 +21,7 @@ import {
 import { useFreewayFocus } from '../../hooks/use-freeway-focus.js';
 import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
 import { useFirstRunActive } from '../../hooks/use-guide-facts.js';
+import { useLinkedKeys } from '../../hooks/use-linked-keys.js';
 import { useProjectProvider } from '../../hooks/use-project-provider.js';
 import { openKey } from '../../lib/freeway-left-out.js';
 import { navigateOrOffer } from '../../lib/mode-gating.js';
@@ -29,14 +30,16 @@ import {
   FREE_KEYS,
   isFreeKeyProvider,
   isPaidProvider,
-  keyInUse,
+  keyUserFor,
   ownProviderChoices,
-  providerKeyFor,
   providerName,
+  runningKey,
 } from '../../lib/simple-provider.js';
 import { getErrorMessage } from '../../lib/utils.js';
+import { areKeysKnown, isVaultLocked } from '../../lib/vault-state.js';
 import { useGuideStore } from '../../stores/guide-store.js';
 import { useCollabRoutingStore } from '../../stores/collab-routing-store.js';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { FreeKeyList } from './FreeKeyList.js';
 
@@ -51,10 +54,8 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   const unlocked = useVaultStore((s) => s.unlocked);
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
-  // A vault that isn't there yet has nothing to unlock.
-  const vaultLocked = useVaultStore(
-    (s) => !s.unlocked && (s.cloudManaged || s.setupRequired ? !s.setupRequired : s.hasVault),
-  );
+  const vaultLocked = useVaultStore(isVaultLocked);
+  const areKeysHere = useVaultStore(areKeysKnown);
   const pendingProviders = useGuideStore((s) => s.pendingProviders);
   const pendingRoutedFrom = useGuideStore((s) => s.pendingRoutedFrom);
   const guideActive = useFirstRunActive();
@@ -71,6 +72,9 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   const titleRef = useRef<HTMLDivElement>(null);
   useFreewayFocus(titleRef);
 
+  const linkedKeys = useLinkedKeys();
+  const linksFailed = useModuleNamesStore((s) => s.loadFailed && s.linkedKeys === undefined);
+  const keyOf = (moduleId: string) => runningKey(moduleId, linkedKeys, keys);
   const keySaved = (key: string | undefined) => unlocked && key !== undefined && keys.includes(key);
   // A choice made before its key was saved, for this project: shown as chosen
   // whenever it is not what translates now (Freeway, or another own provider).
@@ -88,7 +92,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
     pendingChoice !== undefined &&
     (routedFrom === undefined || routedFrom === currentRouted) &&
     pendingChoice.split(':')[0] !== currentBase &&
-    !keySaved(providerKeyFor(pendingChoice))
+    !keySaved(keyOf(pendingChoice))
       ? pendingChoice.split(':')[0]
       : null;
   const ownBase = pendingBase ?? currentBase;
@@ -124,11 +128,21 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
 
   const disabled = busy || translationsInProgress;
   // Never one that is saved, or could be: its editor would replace it.
-  const missingFreeKey = vaultLocked ? undefined : FREE_KEYS.find((key) => !keySaved(key));
+  const missingFreeKey = areKeysHere ? FREE_KEYS.find((key) => !keySaved(key)) : undefined;
   const scope = role === 'collaborator' ? t('providerCard.scopeCollab') : t('providerCard.scope');
 
   let body: React.ReactNode;
-  if (loadState === 'loading' || (provider === null && loadState === 'loaded')) {
+  if (linksFailed) {
+    body = (
+      <p className="text-sm text-destructive" role="status">
+        {t('connect:web.failed')}
+      </p>
+    );
+  } else if (
+    loadState === 'loading' ||
+    !linkedKeys ||
+    (provider === null && loadState === 'loaded')
+  ) {
     body = <p className="text-sm text-muted-foreground">{t('providerCard.loading')}</p>;
   } else if (loadState === 'error' || provider === null) {
     body = (
@@ -159,12 +173,13 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
       </div>
     );
   } else {
-    const ownKey = ownBase ? providerKeyFor(ownBase) : undefined;
     // The instance that translates may have a key of its own.
     const ownModuleId =
       pendingBase === null && provider.kind === 'own' ? provider.moduleId : ownBase;
-    const ownKeySaved = ownModuleId !== null && keySaved(keyInUse(ownModuleId, keys));
-    const isPaid = ownModuleId !== null && isPaidProvider(ownModuleId, keyInfo, keys);
+    const ownKey = ownModuleId === null ? undefined : keyOf(ownModuleId);
+    const ownKeySaved = keySaved(ownKey);
+    const isPaid =
+      ownModuleId !== null && isPaidProvider(keyUserFor(ownModuleId, linkedKeys), keyInfo, keys);
     body = (
       <fieldset className="space-y-3" disabled={disabled}>
         <legend className="sr-only">{t('providerCard.title')}</legend>
@@ -183,11 +198,12 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
           {!ownSelected && (
             <div className="space-y-1.5 pl-6">
               <p className="text-xs text-muted-foreground">{t('providerCard.freewayHint')}</p>
-              {vaultLocked ? (
+              {vaultLocked && (
                 <p className="text-xs text-status-warn" role="status">
                   {t('providerCard.vaultLocked')}
                 </p>
-              ) : (
+              )}
+              {areKeysHere && (
                 <FreeKeyList
                   freeway={freeway}
                   cloud={cloud}
@@ -251,7 +267,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
                   ))}
                 </SelectContent>
               </Select>
-              {ownBase !== null && (
+              {ownBase !== null && (vaultLocked || areKeysHere) && (
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span
                     data-testid="provider-card-key-status"
@@ -259,7 +275,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
                   >
                     {ownKeySaved
                       ? t('providerCard.keySaved')
-                      : unlocked
+                      : areKeysHere
                         ? t('providerCard.keyMissing', { provider: providerName(ownBase) })
                         : t('providerCard.vaultLocked')}
                   </span>
