@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **Groq** module translates with [Groq](https://groq.com) — fast inference for open models like Llama, Qwen, and GPT-OSS, with a free tier that suits everyday translation work. It needs a Groq API key, stored in the credential vault.
+The **Groq** module translates with [Groq](https://groq.com) — fast inference for open models like Llama, Qwen, and GPT-OSS, with a free tier. It needs a Groq API key, stored in the credential vault.
 
 ## Add your key to the credential vault
 

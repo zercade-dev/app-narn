@@ -6,8 +6,8 @@ Other people can work on your project with you. You choose the languages each of
 
 Open the **Sharing** tab of your project. There are two ways to let somebody in:
 
-* **They have a NARN account** — send them an invite code, and they join with their own account. They translate by hand or with their own AI providers, never with yours.
-* **They don't** — send them a link with an access key. It opens only this project and ends when you say so. They edit translations by hand, without AI, so they need no provider keys.
+* **They have a NARN account**: send them an invite code, and they join with their own account. They translate by hand or with their own AI providers, never with yours.
+* **They don't**: send them a link with an access key. It opens only this project and ends when you say so. They edit translations by hand, without AI, so they need no provider keys.
 
 ## With an invite code
 

@@ -28,7 +28,7 @@
     "findingClarity": "Clarity",
     "batchSize": "Batch size",
     "replyLanguage": "Reply language",
-    "replyLanguageHint": "Language the AI writes its findings in. Defaults to the interface language; review logic is unchanged.",
+    "replyLanguageHint": "The AI writes its findings in this language. The default is the language of your interface.",
     "start": "Start review",
     "startSuccess": "Source review started",
     "startFailed": "Could not start source review",
