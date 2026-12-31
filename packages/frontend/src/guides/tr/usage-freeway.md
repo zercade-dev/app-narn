@@ -35,13 +35,21 @@ Anahtar vermediğiniz bir sağlayıcı yalnızca atlanır. Bir anahtar daha ekle
 
 Freeway sağlayıcıların ücretsiz katmanlarını kullanır, ancak ödeme yapıp yapmayacağınızı anahtarınız belirler. Faturalandırması açık bir Google Cloud projesinin Gemini anahtarı ücretlendirilir, ücretli plandaki bir hesabın Groq anahtarı da öyle. DeepL'de yalnızca “:fx” ile biten anahtarlar ücretsizdir.
 
-1. Sağlayıcıyı **Genel yapılandırma** bölümünde açın ve **Örnek ekle** düğmesine tıklayın.
-2. Ücretsiz katman anahtarını yeni örneğe ekleyin.
-3. **NARN Freeway** panelinde, sağlayıcının açılır menüsünden bu örneği seçin.
+En güvenli yol, yalnızca Freeway'in kullandığı ücretsiz bir anahtardır. Gemini ve Groq için birer tane ekleyebilirsiniz:
 
-Freeway yalnızca seçtiğiniz örneği kullanır. O örneğin anahtarı eksikse veya reddedilirse Freeway sağlayıcıyı atlar ve panel size nedenini söyler.
+1. [Kimlik bilgisi kasasını](guide:usage-vault) açın ve **Basit** görünümünü seçin.
+2. **NARN Freeway için anahtar** altında **Ücretsiz anahtar ekle** düğmesine tıklayın.
+3. Anahtarı yapıştırın ve **Ekle** düğmesine tıklayın. Ardından **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
-Ayrıca kimlik bilgisi kasasında her anahtarı **Ücretsiz katman** veya **Ücretli** olarak işaretleyebilirsiniz. Freeway ücretli anahtarlara dokunmaz. OpenRouter istisnadır, çünkü Freeway onun yalnızca ücretsiz modellerini kullanır ve bunların hiçbir anahtarla maliyeti olmaz.
+Freeway bundan sonra bu sağlayıcı için yalnızca bu anahtarı kullanır. Anahtarın gerçekten ücretsiz olduğundan emin olun: NARN onu her zaman **Ücretsiz katman** olarak işaretler ve bunu denetleyemez.
+
+* **NARN Freeway** panelinde bu sağlayıcı için bir örnek seçtiyseniz Freeway o örneği kullanmayı sürdürür. Anahtarı eklemeden önce orada **Otomatik** seçeneğini seçin. Yeni anahtar kaydedilene kadar Freeway **Default** anahtarınızı kullanabilir. O anahtar ücretliyse önce onu **Ücretli** olarak işaretleyin, yoksa ödeme yaparsınız.
+* NARN, Freeway'in anahtarı henüz kullanmadığını söylüyorsa **Yeniden dene** düğmesine tıklayın. İleti artık görünmüyorsa **NARN Freeway** panelinde sağlayıcı için **NARN Freeway** örneğini seçin. Orada yoksa anahtarı yeniden ekleyin. Bu başarılı olana kadar Freeway başka bir anahtarınızı kullanabilir; o anahtar ücretli olduğu hâlde işareti yoksa ödeme yaparsınız.
+* Diğer anahtarlarınızı da **Ücretsiz katman** veya **Ücretli** olarak işaretleyin. Freeway ücretli anahtarlara dokunmaz, ancak işareti olmayan bir anahtarı kullanabilir. OpenRouter istisnadır, çünkü Freeway onun yalnızca ücretsiz modellerini kullanır ve bunların hiçbir anahtarla maliyeti olmaz.
+
+**Gelişmiş** modda Freeway için bir örnek de seçebilirsiniz. **Genel yapılandırma** bölümünde sağlayıcının **Örnek ekle** düğmesine tıklayın, **Anahtar** alanında ücretsiz anahtarı seçin ve bu örneği **NARN Freeway** panelinde sağlayıcının açılır menüsünden seçin. Freeway bundan sonra yalnızca bu örneği kullanır. O örneğin anahtarı eksikse veya reddedilirse Freeway sağlayıcıyı atlar ve panel size nedenini söyler.
+
+NARN Freeway'in anahtarını kaldırırsanız sağlayıcı bütün cihazlarınızda **Otomatik** ayarına döner. Freeway bundan sonra **Ücretli** olarak işaretlenmemiş başka bir anahtarınızı, genellikle **Default** anahtarını kullanabilir. O anahtar ücretli olduğu hâlde işareti yoksa ödeme yaparsınız, bu yüzden önce anahtarlarınızı işaretleyin. Freeway sağlayıcıyı hiç kullanmasın istiyorsanız panelde **Devre dışı** seçeneğini seçin.
 
 ## Havuzu izlemek
 
@@ -49,9 +57,9 @@ Yapılandırma ekranındaki **NARN Freeway** paneli bütün havuzu tek bakışta
 
 Sağlayıcı listesinin üstünde iki ayar bulunur. **Önceliklendir**, havuzun kalite ile hızı nasıl dengeleyeceğini seçer: **Kalite** çeviri kalitesini öne alır ve hızı yalnızca eşitlik bozmak için kullanır, **Dengeli** (varsayılan) daha hızlı ve iyi bir model varken yavaş modellerden kaçınır, **Hız** ise çeviri kalitesini korumaya devam ederek daha hızlı modelleri öne alır. **Her zaman daha düşük kaliteli modellerle devam et** ise yalnızca daha zayıf modeller kaldığında ne olacağını belirler — aşağıya bakın.
 
-Her sağlayıcının satırı, Freeway'in kullandığı anahtarı adıyla ya da **Genel anahtar** veya **Kendi anahtarı** olarak gösterir ve **Ücretsiz katman** mı **Ücretli** mi olduğunu belirtir. Bir sağlayıcının genel anahtarı, kendi anahtarı olmayan bütün örneklerinde geçerlidir. Freeway, işareti olmayan anahtarları da kullanır, bu yüzden satır size anahtarın hangi türden olduğunu sorar. **Kasayı aç** sizi o anahtara götürür.
+Her sağlayıcının satırı, Freeway'in kullandığı anahtarın adını gösterir ve **Ücretsiz katman** mı **Ücretli** mi olduğunu belirtir. **Default**, başka anahtarı olmayan bütün örneklerin anahtarıdır. Freeway, işareti olmayan anahtarları da kullanır, bu yüzden satır size anahtarın hangi türden olduğunu sorar. **Kasayı aç** sizi o anahtara götürür.
 
-Her sağlayıcının yanında, Freeway'in onu nasıl kullanacağını denetleyen bir açılır menü de vardır. Bir örnek seçerseniz Freeway onu kullanır, başka hiçbirini kullanmaz. **Otomatik** önce sağlayıcının varsayılan örneğini, sonra genel anahtarı kullanan örnekleri kullanır; kendi anahtarı olan başka bir örneği asla kullanmaz. **Devre dışı** ise sağlayıcıyı havuzdan tamamen çıkarır — modülü başka hiçbir yerde kapatmadan. Bu açılır menü yalnızca havuzun otomatik seçimlerini etkiler ve kendi hesabınızın bir ayarıdır: sağlayıcıyı doğrudan adıyla belirten bir yönlendirme kuralı onu kullanmayı sürdürür, projelerinizde kendi yönlendirmeleriyle çalışan başkaları da kendi Freeway ayarlarına uyar. Sürmekte olan bir çeviri veya yapay zekâ incelemesi, yeni devre dışı bırakılan bir sağlayıcıdan bir sonraki yığında ayrılır; zaten başlamış olan diğer çalıştırmalar ise başladıkları modelle tamamlanabilir. Devre dışı bir sağlayıcıyı yeniden Otomatik'e (ya da adlandırılmış bir örneğe) çevirmek, kaldığı yerden devam eder.
+Her sağlayıcının yanında, Freeway'in onu nasıl kullanacağını denetleyen bir açılır menü de vardır. Bir örnek seçerseniz Freeway onu kullanır, başka hiçbirini kullanmaz. **Otomatik** önce sağlayıcının varsayılan örneğini, sonra **Default** anahtarını kullanan örnekleri kullanır; kendi anahtarı olan başka bir örneği asla kullanmaz. Varsayılan örnek için bir anahtar seçtiyseniz ve o anahtar eksikse, siz onu ekleyene kadar Freeway sağlayıcıyı atlar. Yalnızca Freeway için bir anahtar eklediyseniz burada **NARN Freeway** örneği seçilidir. **Devre dışı** ise sağlayıcıyı havuzdan tamamen çıkarır — modülü başka hiçbir yerde kapatmadan. Bu açılır menü yalnızca havuzun otomatik seçimlerini etkiler ve kendi hesabınızın bir ayarıdır: sağlayıcıyı doğrudan adıyla belirten bir yönlendirme kuralı onu kullanmayı sürdürür, projelerinizde kendi yönlendirmeleriyle çalışan başkaları da kendi Freeway ayarlarına uyar. Sürmekte olan bir çeviri veya yapay zekâ incelemesi, yeni devre dışı bırakılan bir sağlayıcıdan bir sonraki yığında ayrılır; zaten başlamış olan diğer çalıştırmalar ise başladıkları modelle tamamlanabilir. Devre dışı bir sağlayıcıyı yeniden Otomatik'e (ya da adlandırılmış bir örneğe) çevirmek, kaldığı yerden devam eder.
 
 **Basit modda** panel yoktur. Orada **Yapılandırma** sekmesindeki **Çeviri sağlayıcısı** kartı, Freeway'in hangi sağlayıcıları kullandığını ve bir anahtarı neden kullanamadığını gösterir.
 

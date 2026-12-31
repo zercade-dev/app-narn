@@ -19,10 +19,8 @@ mencari segmen tersimpan.
 
 ## Bagaimana entri masuk ke memori
 
-* **Setujui ke memori** — di tab **Terjemahan**, pilih terjemahan lalu
-  setujui; terjemahan itu dicatat sebagai segmen terpercaya.
-* Terjemahan yang selesai juga dicatat sehingga teks sumber yang identik
-  bisa memakainya ulang nanti.
+* **Setujui ke memori** — di tab **Terjemahan**, pilih terjemahan lalu setujui; terjemahan itu dicatat sebagai segmen terpercaya.
+* Terjemahan yang selesai juga dicatat sehingga teks sumber yang identik bisa memakainya ulang nanti.
 
 ## Kebijakan pemakaian ulang
 

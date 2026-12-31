@@ -21,14 +21,9 @@ kumpulan itu.
 
 Impor dan ekspor CSV juga berada di tab **Data**:
 
-* **Impor CSV** memuat entri sumber dan terjemahan yang sudah ada. Snapshot
-  pengaman diambil otomatis tepat sebelum setiap impor, jadi Anda bisa
-  mengembalikannya dari tab **Cadangan**.
-* Baris yang tidak bisa diurai dengan bersih (tanda kutip yang langsung
-  diikuti koma) dijatuhkan dan dilaporkan, bukan ditulis sebagai data yang
-  bergeser kolom.
-* **Ekspor CSV** mengunduh proyeknya; Anda bisa memilih bahasa dan apakah
-  akan menyertakan kolom konteks penerjemah.
+* **Impor CSV** memuat entri sumber dan terjemahan yang sudah ada. Snapshot pengaman diambil otomatis tepat sebelum setiap impor, jadi Anda bisa mengembalikannya dari tab **Cadangan**.
+* Baris yang tidak bisa diurai dengan bersih (tanda kutip yang langsung diikuti koma) dijatuhkan dan dilaporkan, bukan ditulis sebagai data yang bergeser kolom.
+* **Ekspor CSV** mengunduh proyeknya; Anda bisa memilih bahasa dan apakah akan menyertakan kolom konteks penerjemah.
 * Ekspor menulis teks sesuai yang tersimpan, tanpa menambahkan apostrof di depan sel yang diawali = + - atau @. Pada **Ekspor untuk**, **Editor game** adalah pilihan default. Pilih **Excel atau Sheets** hanya untuk file yang akan dilihat di spreadsheet: pilihan ini menambahkan apostrof tersebut, yang dipertahankan editor Miliastra sebagai teks, dan pilihan direset setelah setiap ekspor. File skrip klien yang diekspor untuk Excel atau Sheets tidak boleh diimpor ulang atau dikirim ke editor. Putaran terjemahan melewati baris yang nilai Need translation?-nya FALSE.
 
 ### File skrip klien

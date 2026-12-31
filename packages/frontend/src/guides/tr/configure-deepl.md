@@ -2,7 +2,7 @@
 
 ## Genel bakış
 
-**DeepL** modülü profesyonel bir nöral makine çevirisi sağlar. LLM modüllerinin aksine klasik bir MT'dir ve tutarlı terminoloji için proje sözlükçelerini DeepL'e gönderebilir. Anahtarı kimlik bilgisi kasasında `DEEPL_API_KEY` altında saklanır.
+**DeepL** modülü profesyonel bir nöral makine çevirisi sağlar. LLM modüllerinin aksine klasik bir MT'dir ve tutarlı terminoloji için proje sözlükçelerini DeepL'e gönderebilir. Anahtarı kimlik bilgisi kasasında saklanır.
 
 ## Anahtarınızı kimlik bilgisi kasasına ekleme
 
@@ -10,8 +10,8 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
-3. **Bir modül etkinleştir** altında **DeepL** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Anahtarınızı kasaya ekleyin: bir anahtar listesi görürseniz `DEEPL_API_KEY` anahtarını seçin, kimlik doğrulama anahtarınızı yapıştırın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
+3. **Bir modül etkinleştir** altında **DeepL** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde kasanızın yanındaki **Yönet** düğmesine tıklayın.
+4. Anahtarınızı kasaya ekleyin: açık bir alan yoksa **Anahtar ekle** düğmesine tıklayın, kimlik doğrulama anahtarınızı yapıştırın, **Ekle** düğmesine tıklayın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
 DeepL adlandırılmış örnekleri desteklemez — tek bir DeepL modülü vardır.
 

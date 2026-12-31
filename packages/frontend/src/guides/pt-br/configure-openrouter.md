@@ -5,8 +5,7 @@
 O módulo **OpenRouter** traduz com o [OpenRouter](https://openrouter.ai) — uma
 única API que encaminha para modelos de muitos fornecedores (Anthropic,
 OpenAI, Google, Meta e outros). Ele precisa de uma chave de API do
-OpenRouter, armazenada no cofre de credenciais sob a chave
-`OPENROUTER_API_KEY`.
+OpenRouter, armazenada no cofre de credenciais.
 
 ## Adicione sua chave ao cofre de credenciais
 
@@ -15,12 +14,9 @@ não em configuração em texto simples. Você desbloqueia o cofre uma vez por
 sessão com uma senha.
 
 1. Abra a **Configuração global** na barra lateral.
-2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
-   (você vai reutilizá-la a cada sessão) e desbloqueie-o.
-3. Em **Ativar um módulo**, selecione **OpenRouter**. Quando falta uma chave
-   necessária, o editor do cofre abre direto na chave correspondente — caso
-   contrário, clique em **Gerenciar o cofre de credenciais**.
-4. Adicione sua chave no cofre: escolha `OPENROUTER_API_KEY` se aparecer uma lista de chaves, cole sua chave, escolha **Plano gratuito** ou **Paga**, digite a sua **senha do cofre** e clique em **Salvar**.
+2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre (você vai reutilizá-la a cada sessão) e desbloqueie-o.
+3. Em **Ativar um módulo**, selecione **OpenRouter**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre.
+4. Adicione sua chave no cofre: clique em **Adicionar chave** se nenhum campo estiver aberto, cole sua chave, escolha **Plano gratuito** ou **Paga**, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 Se um cartão mais tarde mostrar *Cofre bloqueado*, clique em **Desbloquear
 cofre** antes de traduzir.

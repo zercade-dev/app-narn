@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **OpenRouter** module translates with [OpenRouter](https://openrouter.ai) — a single API that routes to models from many vendors (Anthropic, OpenAI, Google, Meta, and more). It needs an OpenRouter API key, stored in the credential vault under the key `OPENROUTER_API_KEY`.
+The **OpenRouter** module translates with [OpenRouter](https://openrouter.ai) — a single API that routes to models from many vendors (Anthropic, OpenAI, Google, Meta, and more). It needs an OpenRouter API key, stored in the credential vault.
 
 ## Add your key to the credential vault
 
@@ -10,8 +10,8 @@ Provider credentials live in an encrypted **credential vault**, not in plain con
 
 1. Open **Global Config** from the sidebar.
 2. If you haven't set up the vault yet, create it: choose a vault password (you will reuse it each session) and unlock it.
-3. Under **Enable a module**, select **OpenRouter**. When a required key is missing, the vault editor opens on the right key automatically — otherwise click **Manage credential vault**.
-4. Add your key in the vault: pick `OPENROUTER_API_KEY` if you see a list of keys, paste your key, choose **Free tier** or **Billed**, enter your **vault password**, and click **Save**.
+3. Under **Enable a module**, select **OpenRouter**. When a required key is missing, the vault editor opens on the right key automatically — otherwise click **Manage** next to your vault.
+4. Add your key in the vault: click **Add key** if no field is open, paste your key, choose **Free tier** or **Billed**, click **Add**, enter your **vault password**, and click **Save**.
 
 If a card later shows *Vault is locked*, click **Unlock vault** before translating.
 

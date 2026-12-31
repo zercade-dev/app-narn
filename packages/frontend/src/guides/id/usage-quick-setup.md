@@ -20,15 +20,9 @@ Langkah-langkah ini meningkatkan kualitas atau memberi kontrol yang lebih halus.
 
 ## Tambahkan penyedia dan kredensial lain
 
-1. Buka **Konfigurasi Global** dan **aktifkan sebuah modul** untuk setiap penyedia yang Anda inginkan (Claude, OpenAI, DeepL, dan sebagainya) dari daftar **Aktifkan sebuah modul**, yang menampilkan setiap penyedia satu kali saja. Memilih penyedia akan menyiapkannya, atau mengaktifkan kembali instansnya jika sebelumnya Anda nonaktifkan. Sebuah modul bisa memiliki beberapa **instans bernama** — berguna untuk dua konfigurasi dari penyedia yang sama dengan kunci atau bawaan yang berbeda. Untuk menambah instans, pilih penyedia yang sudah Anda pakai (bertanda *tambah lagi*) atau klik **Tambah instans** (+) pada kartunya.
-2. Kredensial penyedia disimpan dalam **brankas kredensial** terenkripsi —
-   siapkan saat pertama kali dipakai dan buka kuncinya sekali per sesi.
-   Lihat panduan *Brankas Kredensial* untuk cara kerjanya.
-3. Pilih **model** (dan **upaya penalaran** opsional) per modul atau
-   instans. Model yang lebih murah menerjemahkan lebih buruk, jadi
-   perkirakan akan ada coba-coba untuk menemukan titik terbaik Anda.
-   Perhatikan **upaya penalaran** — pada model thinking hal ini bisa
-   melipatgandakan biaya dengan cepat.
+1. Buka **Konfigurasi Global** dan **aktifkan sebuah modul** untuk setiap penyedia yang Anda inginkan (Claude, OpenAI, DeepL, dan sebagainya) dari daftar **Aktifkan sebuah modul**, yang menampilkan setiap penyedia satu kali saja. Memilih penyedia akan menyiapkannya, atau mengaktifkan kembali instansnya jika sebelumnya Anda nonaktifkan. Sebuah modul bisa memiliki beberapa **instans bernama** — berguna untuk dua konfigurasi dari penyedia yang sama dengan kunci atau bawaan yang berbeda. Untuk menambah instans, pilih penyedia yang sudah Anda pakai (bertanda *tambah lagi*) atau klik **Tambah instans** (+) pada kartunya. Instans baru memakai kunci **Default**, kecuali jika Anda memilih kunci lain di kolom **Kunci**.
+2. Kredensial penyedia disimpan dalam **brankas kredensial** terenkripsi — siapkan saat pertama kali dipakai dan buka kuncinya sekali per sesi. Lihat panduan *Brankas Kredensial* untuk cara kerjanya.
+3. Pilih **model** (dan **upaya penalaran** opsional) per modul atau instans. Model yang lebih murah menerjemahkan lebih buruk, jadi perkirakan akan ada coba-coba untuk menemukan titik terbaik Anda. Perhatikan **upaya penalaran** — pada model thinking hal ini bisa melipatgandakan biaya dengan cepat.
 
 ## *(Optional)* Tinjau dulu teks sumber Anda
 
@@ -72,26 +66,16 @@ semua yang diterjemahkan sesudahnya.
 Sebelum putaran penerjemahan penuh, gunakan tab **Bandingkan** untuk
 menyempurnakan satu bahasa yang bisa Anda nilai sendiri:
 
-- Sempurnakan **konteks** tiap entri (karakter, nada, catatan) dan
-  glosariumnya sampai terjemahannya terasa pas. Konteks disimpan per
-  entri, bukan per bahasa, jadi hasil kerjanya otomatis terbawa ke setiap
-  bahasa lain.
-- Karena Anda menyempurnakan entri demi entri, model murah atau gratis
-  sudah cukup di sini — misalnya kunci Gemini gratis (lihat panduan
-  *Gemini*), ditambahkan sebagai **instans modul**-nya sendiri
-  dengan penyaluran diarahkan ke sana untuk sementara. Paket gratisnya
-  punya batas harian, jadi lebih baik kelompokkan permintaannya.
-- Puas dengan hasilnya? Terjemahkan seluruh batch sekali dengan pengaturan
-  yang sama untuk memastikan hasilnya tetap bagus dalam jumlah besar.
+- Sempurnakan **konteks** tiap entri (karakter, nada, catatan) dan glosariumnya sampai terjemahannya terasa pas. Konteks disimpan per entri, bukan per bahasa, jadi hasil kerjanya otomatis terbawa ke setiap bahasa lain.
+- Karena Anda menyempurnakan entri demi entri, model murah atau gratis sudah cukup di sini — misalnya kunci Gemini gratis (lihat panduan *Gemini*), ditambahkan sebagai **instans modul**-nya sendiri dengan penyaluran diarahkan ke sana untuk sementara. Paket gratisnya punya batas harian, jadi lebih baik kelompokkan permintaannya. Di kolom **Kunci** pada instans baru itu, pilih kunci gratisnya atau **Tambahkan kunci baru**, agar instans itu tidak memakai kunci berbayar.
+- Puas dengan hasilnya? Terjemahkan seluruh batch sekali dengan pengaturan yang sama untuk memastikan hasilnya tetap bagus dalam jumlah besar.
 
 ## Terjemahkan secara massal
 
 Ada dua cara menjalankan penerjemahan sungguhan:
 
-- **Terjemahan** — pilih entri dan **Terjemahkan yang dipilih** untuk
-  mencakup semua bahasa target sekaligus.
-- **Bandingkan** — satu bahasa dalam satu waktu, opsional dengan bahasa
-  yang sudah ditinjau sebagai konteks **rujukan**.
+- **Terjemahan** — pilih entri dan **Terjemahkan yang dipilih** untuk mencakup semua bahasa target sekaligus.
+- **Bandingkan** — satu bahasa dalam satu waktu, opsional dengan bahasa yang sudah ditinjau sebagai konteks **rujukan**.
 
 Untuk proyek penuh, satu bahasa dalam satu waktu dengan bahasa rujukan
 yang sudah ditinjau biasanya lebih unggul: tinjauan AI sesudahnya tetap
@@ -105,7 +89,6 @@ permintaan) bisa bekerja lebih baik dengan model yang mumpuni.
 
 Pilih salah satu:
 
-- Picu **tinjauan AI** untuk putaran yang sudah selesai dari tab
-  **Aktivitas**.
+- Picu **tinjauan AI** untuk putaran yang sudah selesai dari tab **Aktivitas**.
 - Tinjau secara manual di **Tinjauan Manual** atau **Bandingkan**.
 - Setujui semuanya apa adanya dan tinjau nanti.

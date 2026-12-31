@@ -21,15 +21,11 @@ uma execução como referência.
 
 ## Gerenciando a fila
 
-- **Pausar** / **Retomar** uma execução, ou **Iniciar agora** para adiantar
-  uma execução que está na fila.
+- **Pausar** / **Retomar** uma execução, ou **Iniciar agora** para adiantar uma execução que está na fila.
 - **Mover para cima** / **Mover para baixo** para reordenar a fila.
 - **Cancelar** uma execução que está na fila ou em andamento.
 
 ## Recuperando e revisando
 
-- Se algumas strings falharam, **Repetir com falha** executa de novo apenas
-  essas.
-- Em uma execução de tradução concluída, comece uma **revisão por IA**
-  diretamente pela execução — escolha o módulo e o modelo (por padrão, sua última escolha ou o NARN Freeway) e depois abra os veredictos na aba **Revisão da
-  tradução por IA**.
+- Se algumas strings falharam, **Repetir com falha** executa de novo apenas essas.
+- Em uma execução de tradução concluída, comece uma **revisão por IA** diretamente pela execução — escolha o módulo e o modelo (por padrão, sua última escolha ou o NARN Freeway) e depois abra os veredictos na aba **Revisão da tradução por IA**.

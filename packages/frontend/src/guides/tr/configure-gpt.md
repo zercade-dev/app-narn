@@ -2,7 +2,7 @@
 
 ## Genel bakış
 
-**OpenAI** modülü, OpenAI'nin modelleriyle çeviri yapar. Bir OpenAI API anahtarına ihtiyaç duyar; bu anahtar kimlik bilgisi kasasında `OPENAI_API_KEY` anahtarı altında saklanır.
+**OpenAI** modülü, OpenAI'nin modelleriyle çeviri yapar. Bir OpenAI API anahtarına ihtiyaç duyar; bu anahtar kimlik bilgisi kasasında saklanır.
 
 ## Anahtarınızı kimlik bilgisi kasasına ekleme
 
@@ -10,8 +10,8 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
-3. **Bir modül etkinleştir** altında **OpenAI** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Anahtarınızı kasaya ekleyin: bir anahtar listesi görürseniz `OPENAI_API_KEY` anahtarını seçin, anahtarınızı yapıştırın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
+3. **Bir modül etkinleştir** altında **OpenAI** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde kasanızın yanındaki **Yönet** düğmesine tıklayın.
+4. Anahtarınızı kasaya ekleyin: açık bir alan yoksa **Anahtar ekle** düğmesine tıklayın, anahtarınızı yapıştırın, **Ekle** düğmesine tıklayın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
 Bir kart daha sonra *Kasa kilitli* gösterirse çeviri yapmadan önce **Kasanın kilidini aç** düğmesine tıklayın.
 

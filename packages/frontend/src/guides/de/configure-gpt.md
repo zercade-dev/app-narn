@@ -2,7 +2,7 @@
 
 ## Übersicht
 
-Das **OpenAI**-Modul übersetzt mit den Modellen von OpenAI. Es braucht einen OpenAI-API-Schlüssel, gespeichert im Zugangsdaten-Tresor unter dem Schlüssel `OPENAI_API_KEY`.
+Das **OpenAI**-Modul übersetzt mit den Modellen von OpenAI. Es braucht einen OpenAI-API-Schlüssel, gespeichert im Zugangsdaten-Tresor.
 
 ## Schlüssel im Zugangsdaten-Tresor speichern
 
@@ -10,8 +10,8 @@ Zugangsdaten von Anbietern liegen in einem verschlüsselten **Zugangsdaten-Treso
 
 1. **Globale Konfiguration** in der Seitenleiste öffnen.
 2. Falls der Tresor noch nicht eingerichtet ist: einrichten — ein Tresor-Passwort wählen (das du in jeder Sitzung wiederverwendest) und entsperren.
-3. Unter **Modul aktivieren** **OpenAI** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls auf **Zugangsdaten-Tresor verwalten** klicken.
-4. Den eigenen Schlüssel im Tresor hinzufügen: `OPENAI_API_KEY` auswählen, falls eine Liste mit Schlüsseln erscheint, den Schlüssel einfügen, das **Tresor-Passwort** eingeben und auf **Speichern** klicken.
+3. Unter **Modul aktivieren** **OpenAI** auswählen. Fehlt ein erforderlicher Schlüssel, öffnet sich der Tresor-Editor automatisch beim richtigen Schlüssel — andernfalls neben dem Tresor auf **Verwalten** klicken.
+4. Den eigenen Schlüssel im Tresor hinzufügen: auf **Schlüssel hinzufügen** klicken, falls kein Feld offen ist, den Schlüssel einfügen, auf **Hinzufügen** klicken, das **Tresor-Passwort** eingeben und auf **Speichern** klicken.
 
 Zeigt eine Karte später *Tresor gesperrt*, vor dem Übersetzen auf **Tresor entsperren** klicken.
 

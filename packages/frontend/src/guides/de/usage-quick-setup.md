@@ -20,7 +20,7 @@ Diese Schritte verbessern die Qualität oder geben dir feinere Kontrolle. Die me
 
 ## Weitere Anbieter und Zugangsdaten
 
-1. **Globale Konfiguration** öffnen und für jeden gewünschten Anbieter (Claude, OpenAI, DeepL und so weiter) **ein Modul aktivieren**, und zwar über die Liste **Modul aktivieren**, in der jeder Anbieter nur einmal steht. Die Auswahl eines Anbieters richtet ihn ein oder schaltet seine Instanz wieder ein, falls du sie ausgeschaltet hast. Ein Modul kann mehrere **benannte Instanzen** haben — nützlich für zwei Konfigurationen desselben Anbieters mit unterschiedlichen Schlüsseln oder Standardwerten. Für eine weitere einen bereits genutzten Anbieter wählen (markiert mit *weitere hinzufügen*) oder auf seiner Karte **Instanz hinzufügen** (+) anklicken.
+1. **Globale Konfiguration** öffnen und für jeden gewünschten Anbieter (Claude, OpenAI, DeepL und so weiter) **ein Modul aktivieren**, und zwar über die Liste **Modul aktivieren**, in der jeder Anbieter nur einmal steht. Die Auswahl eines Anbieters richtet ihn ein oder schaltet seine Instanz wieder ein, falls du sie ausgeschaltet hast. Ein Modul kann mehrere **benannte Instanzen** haben — nützlich für zwei Konfigurationen desselben Anbieters mit unterschiedlichen Schlüsseln oder Standardwerten. Für eine weitere einen bereits genutzten Anbieter wählen (markiert mit *weitere hinzufügen*) oder auf seiner Karte **Instanz hinzufügen** (+) anklicken. Die neue Instanz nutzt den Schlüssel **Default**, außer du wählst im Feld **Schlüssel** einen anderen.
 2. Zugangsdaten von Anbietern werden im verschlüsselten **Zugangsdaten-Tresor** gespeichert — beim ersten Gebrauch einrichten und einmal pro Sitzung entsperren. Wie das funktioniert, steht im Guide *Zugangsdaten-Tresor*.
 3. Ein **Modell** (und optional **Reasoning-Aufwand**) je Modul oder Instanz wählen. Günstigere Modelle übersetzen schlechter — mit etwas Ausprobieren findet sich der eigene Sweet Spot. Beim **Reasoning-Aufwand** aufpassen — bei Thinking-Modellen kann er die Kosten schnell vervielfachen.
 
@@ -45,7 +45,7 @@ Die eigenen Glossare vor einer Massenübersetzung wachsen lassen: Begriffe manue
 Vor einem vollständigen Übersetzungsdurchlauf den Tab **Vergleich** verwenden, um eine Sprache einzustellen, die sich selbst beurteilen lässt:
 
 - Den **Kontext** jedes Eintrags (Figur, Tonfall, Notizen) und die Glossare verfeinern, bis die Übersetzung stimmig klingt. Kontext wird je Eintrag gespeichert, nicht je Sprache, die Arbeit überträgt sich also automatisch auf jede andere Sprache.
-- Da hier Eintrag für Eintrag gearbeitet wird, reicht ein günstiges oder kostenloses Modell — zum Beispiel ein kostenloser Gemini-Schlüssel (siehe den Guide *Gemini*), als eigene **Modulinstanz** hinzugefügt, mit vorübergehend darauf gerichtetem Routing. Der Gratis-Tarif hat ein Tageslimit, gebündelte Anfragen sind also vorzuziehen.
+- Da hier Eintrag für Eintrag gearbeitet wird, reicht ein günstiges oder kostenloses Modell — zum Beispiel ein kostenloser Gemini-Schlüssel (siehe den Guide *Gemini*), als eigene **Modulinstanz** hinzugefügt, mit vorübergehend darauf gerichtetem Routing. Der Gratis-Tarif hat ein Tageslimit, gebündelte Anfragen sind also vorzuziehen. Im Feld **Schlüssel** der neuen Instanz den kostenlosen Schlüssel oder **Neuen Schlüssel hinzufügen** wählen, damit sie keinen kostenpflichtigen nutzt.
 - Zufrieden mit dem Ergebnis? Den vollständigen Stapel einmal mit denselben Einstellungen übersetzen, um zu bestätigen, dass es sich auch in großem Umfang bewährt.
 
 ## Im großen Stil übersetzen

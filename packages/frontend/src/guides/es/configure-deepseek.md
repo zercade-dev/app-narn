@@ -2,7 +2,7 @@
 
 ## Descripción general
 
-El módulo **DeepSeek** traduce con la API de DeepSeek. Necesita una clave de API de DeepSeek, almacenada en la bóveda de credenciales bajo la clave `DEEPSEEK_API_KEY`.
+El módulo **DeepSeek** traduce con la API de DeepSeek. Necesita una clave de API de DeepSeek, almacenada en la bóveda de credenciales.
 
 ## Añade tu clave a la bóveda de credenciales
 
@@ -10,8 +10,8 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
-3. En **Habilitar un módulo**, selecciona **DeepSeek**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
-4. Añade tu clave en la bóveda: elige `DEEPSEEK_API_KEY` si ves una lista de claves, pega tu clave, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
+3. En **Habilitar un módulo**, selecciona **DeepSeek**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar** junto a tu bóveda.
+4. Añade tu clave en la bóveda: haz clic en **Añadir clave** si no hay ningún campo abierto, pega tu clave, haz clic en **Añadir**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
 
 Si una tarjeta muestra después *Bóveda bloqueada*, haz clic en **Desbloquear bóveda** antes de traducir.
 

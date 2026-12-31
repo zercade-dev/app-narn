@@ -11,13 +11,10 @@ penerjemahan terlebih dahulu.
 
 ## Yang ditampilkannya
 
-* **Tingkat lulus keseluruhan** di seluruh hasil LQA dan entri yang
-  dicakupnya.
+* **Tingkat lulus keseluruhan** di seluruh hasil LQA dan entri yang dicakupnya.
 * **Tingkat lulus per bahasa** — kualitas per bahasa target.
-* **Isu per sumber** — jumlah per jenis isu, dikelompokkan menurut label
-  asal sumber.
-* **Kualitas per modul** — tingkat lulus dan isu dikelompokkan menurut
-  modul yang menghasilkan tiap terjemahan.
+* **Isu per sumber** — jumlah per jenis isu, dikelompokkan menurut label asal sumber.
+* **Kualitas per modul** — tingkat lulus dan isu dikelompokkan menurut modul yang menghasilkan tiap terjemahan.
 
 ## Menelusuri lebih dalam
 
