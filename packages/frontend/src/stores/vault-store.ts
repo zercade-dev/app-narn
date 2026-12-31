@@ -230,11 +230,13 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
   // Leaves `loading` and `error` alone. The unlock form reads them, and a save on a
   // locked vault waits for just that form.
   updateCredentials: async (updates, password, keyInfo) => {
+    // Half an emoji can't be encoded. The vault was made with this character in its place.
+    const encodable = password.replace(/\p{Surrogate}/gu, '\ufffd');
     const res = await apiRequest<SavedKeys>('/vault/credentials', {
       method: 'PUT',
       // A header takes no letters outside Latin-1 and loses spaces at both ends.
       headers: {
-        'x-vault-password': encodeURIComponent(password),
+        'x-vault-password': encodeURIComponent(encodable),
         'x-vault-password-encoding': 'uri',
       },
       body: JSON.stringify({ updates, keyInfo }),
