@@ -81,17 +81,21 @@ export function savedKeyName(vaultKey: string, modules: readonly KeyInstance[] =
   return namesOf(provider, keys).get(vaultKey) ?? vaultKey;
 }
 
+const areKeysKnownNow = () => areKeysKnown(useVaultStore.getState());
+
 let asking: Promise<void> = Promise.resolve();
 
 /**
  * Says whether `vaultKey` can be used now. If its mark is missing, somebody is asked for it
- * first. `false` if they don't choose one, and in the web version always, since they leave
- * the app for it.
+ * first. `false` if they don't choose one or don't open a locked vault, and in the web
+ * version always, since they leave the app for it.
  */
 export async function markFirst(
   vaultKey: string,
   { wantedFor = 'instance', ...asked }: Asking = {},
 ): Promise<boolean> {
+  if (!needsMarks(keyFacts(vaultKey).base)) return true;
+  if (!areKeysKnownNow() && !(await openVault({ ifThereIsOne: true }))) return false;
   if (!isUnmarked(vaultKey)) return true;
   // One question at a time: a second one would take the place of the first.
   const before = asking;
@@ -99,6 +103,8 @@ export async function markFirst(
   asking = new Promise((resolve) => (isDone = resolve));
   await before;
   try {
+    // It can have been locked meanwhile.
+    if (!areKeysKnownNow()) return false;
     return !isUnmarked(vaultKey) || (await ask(vaultKey, { wantedFor, ...asked }));
   } finally {
     isDone();
@@ -148,7 +154,7 @@ export async function markFirstFor(module: KeyUser, asking?: Asking): Promise<bo
   const base = module.id.split(':')[0];
   const defaultKey = providerKeyFor(base);
   if (defaultKey === undefined || !needsMarks(base)) return true;
-  if (!areKeysKnown(useVaultStore.getState()) && !(await openVault())) return false;
+  if (!areKeysKnownNow() && !(await openVault({ ifThereIsOne: true }))) return false;
   const vaultKey = keyOfModule(module, defaultKey, useVaultStore.getState().keys);
   if (!isUnmarked(vaultKey)) return true;
   // Without an answer it could be new to Freeway.
@@ -191,21 +197,19 @@ function freewayKeyThen(
   { alsoIfOff = false } = {},
 ): string | undefined {
   if (isDisabled) return undefined;
-  const vault = useVaultStore.getState();
-  const isKnown = areKeysKnown(vault);
+  const { keys, keyInfo } = useVaultStore.getState();
   const candidates = modules
     .filter(({ id, baseModuleId }) => id === base || baseModuleId === base)
     .map((module) => {
-      const vaultKey = keyOfModule(module, defaultKey, vault.keys);
+      const vaultKey = keyOfModule(module, defaultKey, keys);
       return {
         id: module.id,
         madeFor: module.madeFor,
         vaultKey,
-        // As long as the vault is locked, any key could be there.
-        hasKey: !isKnown || vault.keys.includes(vaultKey),
+        hasKey: keys.includes(vaultKey),
         namesKey: module.linkedKey !== undefined,
         isOn: isSwitchedOn(module),
-        tier: isKnown ? vault.keyInfo[vaultKey]?.tier : undefined,
+        tier: keyInfo[vaultKey]?.tier,
         isRejected: rejectedKeys.includes(vaultKey),
       };
     });
@@ -271,6 +275,9 @@ export function mayMeetUnmarked(base: string): boolean {
  * that one has no mark, somebody is asked for it first. What Freeway uses already it may
  * go on using. Throws if there is no answer to how things are now.
  *
+ * A locked vault is opened before anything else. Until then nobody knows which key an older
+ * instance runs on, nor does the server say which keys were rejected.
+ *
  * A project can have switches of its own. `inProject` puts them in place of the global ones.
  */
 export async function markFirstForFreeway(
@@ -280,6 +287,9 @@ export async function markFirstForFreeway(
 ): Promise<boolean> {
   const defaultKey = providerKeyFor(base);
   if (defaultKey === undefined || !mayMeetUnmarked(base)) return true;
+  // It asks for the status, too: the vault can be locked without the app having heard of it.
+  if (!(await openVault({ ifThereIsOne: true }))) return false;
+  if (!mayMeetUnmarked(base)) return true;
   const { now: everywhere, rejectedKeys } = await freewayNow(base);
   const now = { ...everywhere, modules: everywhere.modules.map(inProject) };
   const nextKey = (): string | undefined => {
@@ -290,12 +300,11 @@ export async function markFirstForFreeway(
     const next = freewayKeyThen(base, defaultKey, then, rejectedKeys, { alsoIfOff });
     return next === freewayKeyThen(base, defaultKey, now, rejectedKeys) ? undefined : next;
   };
-  if (nextKey() === undefined) return true;
-  if (!areKeysKnown(useVaultStore.getState()) && !(await openVault())) return false;
   // Once one is marked as billed, Freeway would go on to the one after it.
   for (let next = nextKey(); next !== undefined && isUnmarked(next); next = nextKey()) {
     const asking = { wantedFor: 'freeway', modules: now.modules } as const;
     if (!(await markFirst(next, asking))) return false;
   }
-  return true;
+  // Locked again meanwhile, it looks as if there were no keys.
+  return areKeysKnownNow() || markFirstForFreeway(base, change, inProject);
 }
