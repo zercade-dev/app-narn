@@ -104,6 +104,7 @@
     "isRejected": "キー「{{key}}」が拒否されたため、Freewayは{{provider}}を使っていません。そのキーを置き換えるか、ここに無料のキーを追加してください。",
     "notUsed": "現在、NARN Freewayはこのキーを使っていません。理由はグローバル設定のFreeway設定で確認できます。",
     "choiceHasNoKey": "NARN Freeway用に選んだインスタンスにはキーがありません。",
+    "choiceGone": "NARN Freeway用に選んだインスタンスはもう存在しません。グローバル設定で別のインスタンスを選ぶか、ここに無料のキーを追加してください。",
     "switchedOff": "NARN Freewayの設定で{{provider}}がオフになっています。",
     "switchOn": "{{provider}}がオフになっています。グローバル設定でオンにすると、Freewayがキー「{{key}}」を使います。",
     "switchOnInstance": "インスタンス{{instance}}がオフになっています。グローバル設定でオンにすると、Freewayがキー「{{key}}」を使います。",
@@ -167,6 +168,7 @@
     "freewayKeyGoes": "NARN Freeway専用の{{provider}}のキーはなくなります。",
     "usersChanged": "削除するキーの使用先が変わりました。",
     "removeAnyway": "それでも削除する場合は、もう一度「保存」を押してください。",
+    "saveAnyway": "選ばずに保存する場合は、もう一度「保存」を押してください。",
     "saveFirst": "先に変更を保存してください。",
     "undoAll": "すべて元に戻す",
     "saved": "保存しました。",
@@ -186,6 +188,7 @@
   "close": {
     "title": "保存せずに閉じますか？",
     "text": "変更はまだ保存されていません。",
+    "unsure": "最後の変更が保存されたかどうか、NARNにはわかりません。",
     "busy": "まだ保存中です。少し待ってから閉じてください。"
   }
 }

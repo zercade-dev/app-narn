@@ -109,6 +109,7 @@
     "isRejected": "Freeway lässt {{provider}} aus, weil dein Schlüssel „{{key}}“ abgelehnt wurde. Ersetze ihn oder füge hier einen kostenlosen hinzu.",
     "notUsed": "NARN Freeway nutzt diesen Schlüssel gerade nicht. Warum, steht in der globalen Konfiguration in den Freeway-Einstellungen.",
     "choiceHasNoKey": "Die Instanz, die du für NARN Freeway gewählt hast, hat keinen Schlüssel.",
+    "choiceGone": "Die Instanz, die du für NARN Freeway gewählt hast, gibt es nicht mehr. Wähle in der globalen Konfiguration eine andere oder füge hier einen kostenlosen Schlüssel hinzu.",
     "switchedOff": "{{provider}} ist in den Einstellungen von NARN Freeway ausgeschaltet.",
     "switchOn": "{{provider}} ist ausgeschaltet. Schalte es in der globalen Konfiguration ein, dann nutzt Freeway deinen Schlüssel „{{key}}“.",
     "switchOnInstance": "Die Instanz {{instance}} ist ausgeschaltet. Schalte sie in der globalen Konfiguration ein, dann nutzt Freeway deinen Schlüssel „{{key}}“.",
@@ -176,6 +177,7 @@
     "freewayKeyGoes": "NARN Freeway hat dann keinen eigenen Schlüssel für {{provider}} mehr.",
     "usersChanged": "Gerade hat sich geändert, wer die Schlüssel nutzt, die du entfernst.",
     "removeAnyway": "Drücke noch einmal „Speichern“, wenn du sie trotzdem entfernen willst.",
+    "saveAnyway": "Drücke noch einmal „Speichern“, wenn du ohne das speichern willst.",
     "saveFirst": "Speichere zuerst deine Änderungen.",
     "undoAll": "Alles rückgängig machen",
     "saved": "Gespeichert.",
@@ -195,6 +197,7 @@
   "close": {
     "title": "Schließen, ohne zu speichern?",
     "text": "Deine Änderungen sind noch nicht gespeichert.",
+    "unsure": "NARN weiß nicht, ob deine letzten Änderungen gespeichert wurden.",
     "busy": "Es wird noch etwas gespeichert. Gleich kannst du das hier schließen."
   }
 }

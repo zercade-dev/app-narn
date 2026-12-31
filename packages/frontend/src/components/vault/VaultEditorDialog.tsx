@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/sheet';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
+import { useAskBeforeLeaving } from '../../hooks/use-ask-before-leaving.js';
 import { useUiMode } from '../../hooks/use-ui-mode.js';
 import { goToVaultSetup } from '../../lib/auth-redirect.js';
 import { useCloseOnGuideBack } from '../../lib/tour/close-form.js';
@@ -39,7 +40,7 @@ import { ProviderKeys } from './ProviderKeys.js';
 import { SaveBar } from './SaveBar.js';
 import { sentence } from './sentence.js';
 import { useSay } from './use-say.js';
-import { useVaultEditorStore, type FocusTarget } from './vault-editor-store.js';
+import { useVaultEditorStore, wouldLose, type FocusTarget } from './vault-editor-store.js';
 
 interface VaultEditorDialogProps {
   open: boolean;
@@ -157,6 +158,7 @@ function QuestionDialog() {
   const say = useSay();
   const question = useVaultEditorStore((s) => s.question);
   const answer = useVaultEditorStore((s) => s.answer);
+  const isUnsure = useVaultEditorStore((s) => s.unsure !== undefined);
   const isLetGo = question?.about === 'let-go';
   const about = isLetGo && { provider: question.provider.name };
   return (
@@ -175,7 +177,7 @@ function QuestionDialog() {
             <DialogDescription>
               {(isLetGo && about
                 ? [sentence('changes.freewayKeyGoes', about), ...question.next]
-                : [sentence('close.text')]
+                : [sentence(isUnsure ? 'close.unsure' : 'close.text')]
               )
                 .map((one) => say(one))
                 .join(' ')}
@@ -244,6 +246,7 @@ export function VaultEditorDialog({
     latest.current = { mode, onOpenChange };
   });
   const isEditing = open && !cloudManaged;
+  useAskBeforeLeaving(useVaultEditorStore(wouldLose) && isEditing);
   useEffect(() => {
     if (!isEditing) return;
     const stopWatching = watchComposition();

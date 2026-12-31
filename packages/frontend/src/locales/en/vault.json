@@ -105,6 +105,7 @@
     "isRejected": "Freeway leaves out {{provider}}, because your key \"{{key}}\" was rejected. Replace that one, or add a free one here.",
     "notUsed": "NARN Freeway isn't using this key right now. Its settings in Global Config say why.",
     "choiceHasNoKey": "The instance you chose for NARN Freeway has no key.",
+    "choiceGone": "The instance you chose for NARN Freeway no longer exists. Choose another one in Global Config, or add a free-tier key here.",
     "switchedOff": "{{provider}} is switched off in NARN Freeway's settings.",
     "switchOn": "{{provider}} is switched off. Switch it on in Global Config, and Freeway uses your key \"{{key}}\".",
     "switchOnInstance": "The instance {{instance}} is switched off. Switch it on in Global Config, and Freeway uses your key \"{{key}}\".",
@@ -172,6 +173,7 @@
     "freewayKeyGoes": "NARN Freeway won't have a {{provider}} key of its own any more.",
     "usersChanged": "Who uses the keys you're removing has just changed.",
     "removeAnyway": "Press Save again if you still want to remove them.",
+    "saveAnyway": "Press Save again if you want to save without that.",
     "saveFirst": "Save your changes first.",
     "undoAll": "Undo all",
     "saved": "Saved.",
@@ -191,6 +193,7 @@
   "close": {
     "title": "Close without saving?",
     "text": "Your changes aren't saved yet.",
+    "unsure": "NARN doesn't know whether your last changes were saved.",
     "busy": "Something is still being saved. You can close this in a moment."
   }
 }

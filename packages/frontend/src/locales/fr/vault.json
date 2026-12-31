@@ -106,6 +106,7 @@
     "isRejected": "Freeway n’utilise pas {{provider}}, car votre clé « {{key}} » a été refusée. Remplacez-la ou ajoutez-en une gratuite ici.",
     "notUsed": "NARN Freeway n’utilise pas cette clé pour le moment. Ses paramètres dans la configuration globale indiquent pourquoi.",
     "choiceHasNoKey": "L’instance que vous avez choisie pour NARN Freeway n’a pas de clé.",
+    "choiceGone": "L’instance que vous avez choisie pour NARN Freeway n’existe plus. Choisissez-en une autre dans la configuration globale ou ajoutez une clé gratuite ici.",
     "switchedOff": "{{provider}} est désactivé dans les paramètres de NARN Freeway.",
     "switchOn": "{{provider}} est désactivé. Activez-le dans la configuration globale et Freeway utilisera votre clé « {{key}} ».",
     "switchOnInstance": "L’instance {{instance}} est désactivée. Activez-la dans la configuration globale et Freeway utilisera votre clé « {{key}} ».",
@@ -177,6 +178,7 @@
     "freewayKeyGoes": "NARN Freeway n’aura plus de clé {{provider}} à lui.",
     "usersChanged": "Ce qui utilise les clés que vous retirez vient de changer.",
     "removeAnyway": "Appuyez de nouveau sur « Enregistrer » si vous voulez quand même les retirer.",
+    "saveAnyway": "Appuyez de nouveau sur « Enregistrer » si vous voulez enregistrer sans cela.",
     "saveFirst": "Enregistrez d’abord vos modifications.",
     "undoAll": "Tout annuler",
     "saved": "Enregistré.",
@@ -196,6 +198,7 @@
   "close": {
     "title": "Fermer sans enregistrer ?",
     "text": "Vos modifications ne sont pas encore enregistrées.",
+    "unsure": "NARN ne sait pas si vos dernières modifications ont été enregistrées.",
     "busy": "Un enregistrement est encore en cours. Vous pourrez fermer dans un instant."
   }
 }

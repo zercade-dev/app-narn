@@ -104,6 +104,7 @@
     "isRejected": "Freeway 沒有使用 {{provider}}，因為您的金鑰「{{key}}」遭拒絕。請取代它，或在這裡新增一組免費的。",
     "notUsed": "NARN Freeway 目前未使用這組金鑰。原因請查看全域設定中的 Freeway 設定。",
     "choiceHasNoKey": "您為 NARN Freeway 選擇的實例沒有金鑰。",
+    "choiceGone": "您為 NARN Freeway 選擇的實例已不存在。請在全域設定中選擇其他實例，或在這裡新增一組免費的金鑰。",
     "switchedOff": "{{provider}} 已在 NARN Freeway 的設定中關閉。",
     "switchOn": "{{provider}} 已關閉。在全域設定中開啟後，Freeway 會使用您的金鑰「{{key}}」。",
     "switchOnInstance": "實例{{instance}}已關閉。在全域設定中開啟後，Freeway 會使用您的金鑰「{{key}}」。",
@@ -167,6 +168,7 @@
     "freewayKeyGoes": "NARN Freeway 將不再有自己的 {{provider}} 金鑰。",
     "usersChanged": "您要移除的金鑰，其使用者剛剛有所變更。",
     "removeAnyway": "如果仍要移除，請再按一次「儲存」。",
+    "saveAnyway": "如果要不選擇就儲存，請再按一次「儲存」。",
     "saveFirst": "請先儲存您的變更。",
     "undoAll": "全部復原",
     "saved": "已儲存。",
@@ -186,6 +188,7 @@
   "close": {
     "title": "要關閉而不儲存嗎？",
     "text": "您的變更尚未儲存。",
+    "unsure": "NARN 不知道您最近的變更是否已儲存。",
     "busy": "仍在儲存。請稍後再關閉。"
   }
 }

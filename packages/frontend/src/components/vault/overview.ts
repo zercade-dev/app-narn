@@ -87,10 +87,12 @@ export interface VaultKey extends ProviderKey {
  * `not-used`: it is set to `key` and doesn't use it now: the key is missing or billed, or
  * its instance is off. Or `key` was added for Freeway, which is back on "Automatic" since.
  * `uses-default`: it picked `key` by itself. `needs-free`: it has no key it can use.
+ * `choice-gone`: the instance somebody chose was deleted, so it uses none until another one
+ * is chosen, or it gets a key of its own.
  * `switched-off`: somebody switched the provider off for Freeway.
  */
 export interface FreewayBox {
-  says: 'only-this' | 'not-used' | 'uses-default' | 'needs-free' | 'switched-off';
+  says: 'only-this' | 'not-used' | 'uses-default' | 'needs-free' | 'choice-gone' | 'switched-off';
   /** With `switched-off` only one that was added for Freeway, which is set to it. */
   key?: VaultKey;
   /** Somebody chose the instance, so nothing here changes it. */
@@ -202,6 +204,7 @@ function instancesOf(
 interface FreewayPick {
   /** The instance it is set to. One that is gone is no choice any more. */
   chosen?: RunningInstance;
+  isChoiceGone: boolean;
   /** The module whose key it uses. */
   used?: string;
   /** It leaves the provider out, and not because the key was rejected. */
@@ -213,8 +216,11 @@ function pickOf(
   { chosenId, pickedModuleId, leftOut, disabled }: FreewayStatusProvider,
   instances: readonly RunningInstance[],
 ): FreewayPick {
+  const chosen =
+    leftOut === 'instance-gone' ? undefined : instances.find(({ id }) => id === chosenId);
   return {
-    chosen: leftOut === 'instance-gone' ? undefined : instances.find(({ id }) => id === chosenId),
+    chosen,
+    isChoiceGone: chosenId !== undefined && chosen === undefined,
     used: disabled || leftOut !== undefined ? undefined : pickedModuleId,
     isBlocked: leftOut !== undefined && leftOut !== 'rejected',
     isOff: disabled,
@@ -226,7 +232,7 @@ export const takesFreewayKey = ({ offersFree, hasOneKey, vaultKey }: VaultProvid
   offersFree && !hasOneKey && !keyFacts(vaultKey).freeWithAnyKey;
 
 function boxOf(
-  { chosen, used, isBlocked, isOff }: FreewayPick,
+  { chosen, isChoiceGone, used, isBlocked, isOff }: FreewayPick,
   keys: readonly VaultKey[],
   main: VaultKey,
   keyOf: (moduleId: string | undefined) => string | undefined,
@@ -242,7 +248,7 @@ function boxOf(
     const added = keys.find((one) => one.forFreeway && one !== main && isSavedKey(one));
     if (added) return { says: 'not-used', key: added, isOwnChoice };
   }
-  if (!key) return { says: 'needs-free', isOwnChoice };
+  if (!key) return { says: isChoiceGone ? 'choice-gone' : 'needs-free', isOwnChoice };
   if (chosen === undefined) return { says: 'uses-default', key, isOwnChoice };
   return { says: isBlocked ? 'not-used' : 'only-this', key, isOwnChoice };
 }
@@ -388,6 +394,7 @@ export const missesShared = ({ main, freewayBox }: KeyList): boolean =>
 /** Whether the box about Freeway has room for a new key. */
 export const takesNewKey = (entry: KeyList): boolean =>
   entry.freewayBox?.says === 'uses-default' ||
+  entry.freewayBox?.says === 'choice-gone' ||
   (entry.freewayBox?.says === 'needs-free' && !entry.freewayBox.isOwnChoice) ||
   missesShared(entry);
 

@@ -104,6 +104,7 @@
     "isRejected": "Freeway bỏ qua {{provider}}, vì khóa “{{key}}” của bạn bị từ chối. Hãy thay thế khóa đó hoặc thêm một khóa miễn phí ở đây.",
     "notUsed": "Hiện NARN Freeway không dùng khóa này. Lý do có trong phần cài đặt Freeway ở Cấu hình chung.",
     "choiceHasNoKey": "Thực thể bạn chọn cho NARN Freeway không có khóa.",
+    "choiceGone": "Thực thể bạn chọn cho NARN Freeway không còn tồn tại. Hãy chọn thực thể khác trong Cấu hình chung hoặc thêm một khóa miễn phí ở đây.",
     "switchedOff": "{{provider}} đang tắt trong phần cài đặt của NARN Freeway.",
     "switchOn": "{{provider}} đang tắt. Hãy bật trong Cấu hình chung, rồi Freeway sẽ dùng khóa “{{key}}” của bạn.",
     "switchOnInstance": "Thực thể {{instance}} đang tắt. Hãy bật trong Cấu hình chung, rồi Freeway sẽ dùng khóa “{{key}}” của bạn.",
@@ -167,6 +168,7 @@
     "freewayKeyGoes": "NARN Freeway sẽ không còn khóa {{provider}} riêng.",
     "usersChanged": "Nơi dùng các khóa bạn đang gỡ vừa thay đổi.",
     "removeAnyway": "Nhấn “Lưu” lần nữa nếu bạn vẫn muốn gỡ chúng.",
+    "saveAnyway": "Nhấn “Lưu” lần nữa nếu bạn muốn lưu mà không chọn.",
     "saveFirst": "Hãy lưu các thay đổi của bạn trước.",
     "undoAll": "Hoàn tác tất cả",
     "saved": "Đã lưu.",
@@ -186,6 +188,7 @@
   "close": {
     "title": "Đóng mà không lưu?",
     "text": "Các thay đổi của bạn chưa được lưu.",
+    "unsure": "NARN không biết các thay đổi gần nhất của bạn đã được lưu hay chưa.",
     "busy": "Vẫn đang lưu. Bạn có thể đóng sau giây lát."
   }
 }

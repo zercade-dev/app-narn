@@ -106,6 +106,7 @@
     "isRejected": "Freeway no usa {{provider}}, porque tu clave «{{key}}» fue rechazada. Reemplázala o añade aquí una gratuita.",
     "notUsed": "NARN Freeway no está usando esta clave ahora. En sus ajustes, en la configuración global, pone por qué.",
     "choiceHasNoKey": "La instancia que elegiste para NARN Freeway no tiene clave.",
+    "choiceGone": "La instancia que elegiste para NARN Freeway ya no existe. Elige otra en la configuración global o añade aquí una clave gratuita.",
     "switchedOff": "{{provider}} está desactivado en los ajustes de NARN Freeway.",
     "switchOn": "{{provider}} está desactivado. Actívalo en la configuración global y Freeway usará tu clave «{{key}}».",
     "switchOnInstance": "La instancia {{instance}} está desactivada. Actívala en la configuración global y Freeway usará tu clave «{{key}}».",
@@ -177,6 +178,7 @@
     "freewayKeyGoes": "NARN Freeway dejará de tener una clave propia de {{provider}}.",
     "usersChanged": "Acaba de cambiar quién usa las claves que quitas.",
     "removeAnyway": "Pulsa «Guardar» de nuevo si aun así quieres quitarlas.",
+    "saveAnyway": "Pulsa «Guardar» de nuevo si quieres guardar sin eso.",
     "saveFirst": "Guarda primero tus cambios.",
     "undoAll": "Deshacer todo",
     "saved": "Guardado.",
@@ -196,6 +198,7 @@
   "close": {
     "title": "¿Cerrar sin guardar?",
     "text": "Tus cambios aún no se han guardado.",
+    "unsure": "NARN no sabe si tus últimos cambios se guardaron.",
     "busy": "Todavía se está guardando algo. Podrás cerrar esto en un momento."
   }
 }

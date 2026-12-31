@@ -104,6 +104,7 @@
     "isRejected": "Freeway tidak memakai {{provider}}, karena kunci Anda “{{key}}” ditolak. Ganti kunci itu, atau tambahkan yang gratis di sini.",
     "notUsed": "NARN Freeway sedang tidak memakai kunci ini. Alasannya ada di pengaturan Freeway di Konfigurasi Global.",
     "choiceHasNoKey": "Instans yang Anda pilih untuk NARN Freeway tidak punya kunci.",
+    "choiceGone": "Instans yang Anda pilih untuk NARN Freeway sudah tidak ada. Pilih yang lain di Konfigurasi Global, atau tambahkan kunci gratis di sini.",
     "switchedOff": "{{provider}} dinonaktifkan di pengaturan NARN Freeway.",
     "switchOn": "{{provider}} dinonaktifkan. Aktifkan di Konfigurasi Global, lalu Freeway akan memakai kunci Anda “{{key}}”.",
     "switchOnInstance": "Instans {{instance}} dinonaktifkan. Aktifkan di Konfigurasi Global, lalu Freeway akan memakai kunci Anda “{{key}}”.",
@@ -167,6 +168,7 @@
     "freewayKeyGoes": "NARN Freeway tidak lagi punya kunci {{provider}} sendiri.",
     "usersChanged": "Pemakai kunci yang Anda hapus baru saja berubah.",
     "removeAnyway": "Tekan “Simpan” lagi jika Anda tetap ingin menghapusnya.",
+    "saveAnyway": "Tekan “Simpan” lagi jika Anda ingin menyimpan tanpa itu.",
     "saveFirst": "Simpan perubahan Anda dulu.",
     "undoAll": "Urungkan semua",
     "saved": "Tersimpan.",
@@ -186,6 +188,7 @@
   "close": {
     "title": "Tutup tanpa menyimpan?",
     "text": "Perubahan Anda belum disimpan.",
+    "unsure": "NARN tidak tahu apakah perubahan terakhir Anda sudah disimpan.",
     "busy": "Masih ada yang sedang disimpan. Sebentar lagi Anda bisa menutup ini."
   }
 }

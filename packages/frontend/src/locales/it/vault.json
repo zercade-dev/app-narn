@@ -110,6 +110,7 @@
     "isRejected": "Freeway non usa {{provider}}, perché la tua chiave “{{key}}” è stata rifiutata. Sostituiscila o aggiungine qui una gratuita.",
     "notUsed": "Al momento NARN Freeway non usa questa chiave. Le sue impostazioni nella configurazione globale dicono perché.",
     "choiceHasNoKey": "L'istanza che hai scelto per NARN Freeway non ha una chiave.",
+    "choiceGone": "L'istanza che hai scelto per NARN Freeway non esiste più. Scegline un'altra nella configurazione globale o aggiungi qui una chiave gratuita.",
     "switchedOff": "{{provider}} è disattivato nelle impostazioni di NARN Freeway.",
     "switchOn": "{{provider}} è disattivato. Attivalo nella configurazione globale e Freeway userà la tua chiave “{{key}}”.",
     "switchOnInstance": "L'istanza {{instance}} è disattivata. Attivala nella configurazione globale e Freeway userà la tua chiave “{{key}}”.",
@@ -181,6 +182,7 @@
     "freewayKeyGoes": "NARN Freeway non avrà più una chiave {{provider}} tutta sua.",
     "usersChanged": "È appena cambiato chi usa le chiavi che rimuovi.",
     "removeAnyway": "Premi di nuovo “Salva” se vuoi rimuoverle comunque.",
+    "saveAnyway": "Premi di nuovo “Salva” se vuoi salvare senza farlo.",
     "saveFirst": "Salva prima le modifiche.",
     "undoAll": "Annulla tutte le modifiche",
     "saved": "Salvato.",
@@ -200,6 +202,7 @@
   "close": {
     "title": "Chiudere senza salvare?",
     "text": "Le tue modifiche non sono ancora salvate.",
+    "unsure": "NARN non sa se le tue ultime modifiche sono state salvate.",
     "busy": "Un salvataggio è ancora in corso. Tra un momento potrai chiudere."
   }
 }

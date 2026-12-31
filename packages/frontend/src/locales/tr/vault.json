@@ -109,6 +109,7 @@
     "isRejected": "Freeway {{provider}} kullanmıyor, çünkü “{{key}}” anahtarınız reddedildi. Onu değiştirin veya buraya ücretsiz bir anahtar ekleyin.",
     "notUsed": "NARN Freeway şu anda bu anahtarı kullanmıyor. Nedeni genel yapılandırmadaki Freeway ayarlarında yazar.",
     "choiceHasNoKey": "NARN Freeway için seçtiğiniz örneğin anahtarı yok.",
+    "choiceGone": "NARN Freeway için seçtiğiniz örnek artık yok. Genel yapılandırmada başka bir örnek seçin veya buraya ücretsiz bir anahtar ekleyin.",
     "switchedOff": "{{provider}}, NARN Freeway ayarlarında kapalı.",
     "switchOn": "{{provider}} kapalı. Genel yapılandırmada açarsanız Freeway “{{key}}” anahtarınızı kullanır.",
     "switchOnInstance": "{{instance}} örneği kapalı. Genel yapılandırmada açarsanız Freeway “{{key}}” anahtarınızı kullanır.",
@@ -176,6 +177,7 @@
     "freewayKeyGoes": "NARN Freeway’in artık kendine ait bir {{provider}} anahtarı olmaz.",
     "usersChanged": "Kaldırdığınız anahtarları kimin kullandığı az önce değişti.",
     "removeAnyway": "Yine de kaldırmak istiyorsanız yeniden “Kaydet” düğmesine basın.",
+    "saveAnyway": "Bunu yapmadan kaydetmek istiyorsanız yeniden “Kaydet” düğmesine basın.",
     "saveFirst": "Önce değişikliklerinizi kaydedin.",
     "undoAll": "Tümünü geri al",
     "saved": "Kaydedildi.",
@@ -195,6 +197,7 @@
   "close": {
     "title": "Kaydetmeden kapatılsın mı?",
     "text": "Değişiklikleriniz henüz kaydedilmedi.",
+    "unsure": "NARN, son değişikliklerinizin kaydedilip kaydedilmediğini bilmiyor.",
     "busy": "Hâlâ bir şey kaydediliyor. Burayı birazdan kapatabilirsiniz."
   }
 }
