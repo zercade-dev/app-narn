@@ -78,7 +78,9 @@ export const badVaultKey = (baseModuleId: string) => ({
 /** With another key a provider can have other models. The change counts also if this fails. */
 async function askForModelsAgain({ instanceId }: ModuleInstance): Promise<void> {
   try {
-    await forgetModels(requireTenant().userId, instanceId);
+    // What ends up in a file path is the registry's own string, not that of the request.
+    const registeredId = moduleRegistry.listModuleIds().find((id) => id === instanceId);
+    if (registeredId !== undefined) await forgetModels(requireTenant().userId, registeredId);
   } catch (err) {
     logger.warn(`Failed to drop the models cache for ${instanceId}: ${String(err)}`);
   }
