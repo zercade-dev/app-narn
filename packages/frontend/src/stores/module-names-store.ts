@@ -8,6 +8,7 @@ interface NamedModule {
   id: string;
   name: string;
   linkedKey?: string;
+  madeFor?: string;
 }
 
 /**
@@ -30,6 +31,8 @@ interface ModuleNamesStore {
    * "Automatic".
    */
   freewayChoices?: Readonly<Record<string, string>>;
+  /** The instances that were made for NARN Freeway. */
+  freewayInstances: readonly string[];
   /** The last try to read the above got no answer. */
   loadFailed: boolean;
   remember: (modules: readonly NamedModule[]) => void;
@@ -42,18 +45,25 @@ export const useModuleNamesStore = create<ModuleNamesStore>((set) => ({
   // Somebody with an access key can't read them, and has nothing to do with keys.
   linkedKeys: canUseAi ? undefined : {},
   freewayChoices: canUseAi ? undefined : {},
+  freewayInstances: [],
   loadFailed: false,
   remember: (modules) => {
     const names = Object.fromEntries(modules.map((m) => [m.id, m.name]));
-    set(({ freewayChoices }) => ({
+    set(({ freewayChoices, freewayInstances }) => ({
       names,
       linkedKeys: Object.fromEntries(
         modules.flatMap(({ id, linkedKey }) => (linkedKey ? [[id, linkedKey]] : [])),
       ),
-      // The server forgets a choice together with its instance.
+      freewayInstances: modules.filter((m) => m.madeFor === 'freeway').map((m) => m.id),
+      // The server forgets a choice only together with an instance made for Freeway. If
+      // somebody chose another one that is gone, Freeway leaves the provider out.
       freewayChoices:
         freewayChoices &&
-        Object.fromEntries(Object.entries(freewayChoices).filter(([, id]) => id in names)),
+        Object.fromEntries(
+          Object.entries(freewayChoices).filter(
+            ([, id]) => id in names || !freewayInstances.includes(id),
+          ),
+        ),
     }));
   },
   noteLink: (instanceId, vaultKey) =>
@@ -62,14 +72,15 @@ export const useModuleNamesStore = create<ModuleNamesStore>((set) => ({
     ),
 }));
 
-/** The state of the vault that the links were last loaded for. */
-let loadedFor: number | undefined = 0;
+/** The states of the vault that the links and the choices were last loaded for. */
+let linksFor: number | undefined = 0;
+let choicesFor: number | undefined = 0;
 let loading: Promise<void> | undefined;
 
 async function load(): Promise<void> {
   const vault = useVaultStore.getState();
   // A key that was saved in another tab too, or its link would lead to a missing one.
-  if (loadedFor === undefined && vault.unlocked) {
+  if (linksFor === undefined && vault.unlocked) {
     await vault.refresh({ background: true }).catch(() => {});
   }
   const version = useVaultStore.getState().credentialVersion;
@@ -84,16 +95,36 @@ async function load(): Promise<void> {
   const areChoicesNew = now.freewayChoices === before.freewayChoices;
   if (list.status === 'fulfilled' && isListNew) {
     now.remember(Array.isArray(list.value) ? list.value : list.value.modules);
+    linksFor = version;
   }
   if (settings.status === 'fulfilled' && areChoicesNew) {
     useModuleNamesStore.setState({
       freewayChoices: settings.value?.freewayInstanceOverrides ?? {},
     });
+    choicesFor = version;
   }
   const failed = [list, settings].find((one) => one.status === 'rejected');
   useModuleNamesStore.setState({ loadFailed: failed !== undefined });
   if (failed) throw failed.reason;
-  if (isListNew && areChoicesNew) loadedFor = version;
+}
+
+const isOutdated = (version: number | undefined) =>
+  version !== useVaultStore.getState().credentialVersion;
+const areLinksMissing = () =>
+  useModuleNamesStore.getState().linkedKeys === undefined || isOutdated(linksFor);
+const areChoicesMissing = () =>
+  useModuleNamesStore.getState().freewayChoices === undefined || isOutdated(choicesFor);
+
+/** Throws if there was no answer to what is missing. */
+async function loadWhile(isMissing: () => boolean): Promise<void> {
+  while (isMissing()) {
+    loading ??= load().finally(() => (loading = undefined));
+    try {
+      await loading;
+    } catch (err) {
+      if (isMissing()) throw err;
+    }
+  }
 }
 
 /**
@@ -101,22 +132,15 @@ async function load(): Promise<void> {
  * after a key was saved or removed, because the server writes down which instances ran
  * on a removed one.
  */
-export async function loadLinkedKeys(): Promise<void> {
-  const isMissing = () => {
-    const { linkedKeys, freewayChoices } = useModuleNamesStore.getState();
-    return (
-      linkedKeys === undefined ||
-      freewayChoices === undefined ||
-      loadedFor !== useVaultStore.getState().credentialVersion
-    );
-  };
-  while (isMissing()) {
-    loading ??= load().finally(() => (loading = undefined));
-    await loading;
-  }
-}
+export const loadLinkedKeys = (): Promise<void> =>
+  loadWhile(() => areLinksMissing() || areChoicesMissing());
+
+/** Only `linkedKeys`, for what has nothing to do with Freeway. */
+export const loadOnlyLinks = (): Promise<void> => loadWhile(areLinksMissing);
 
 /** Has the next {@link loadLinkedKeys} read them again. What is known stays until then. */
 export function outdateLinkedKeys(): void {
-  if (canUseAi) loadedFor = undefined;
+  if (!canUseAi) return;
+  linksFor = undefined;
+  choicesFor = undefined;
 }

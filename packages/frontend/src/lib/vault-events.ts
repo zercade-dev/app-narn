@@ -36,6 +36,8 @@ export interface VaultLockedDetail {
   retryId?: string;
   /** Optional caller key (e.g. `${entryId}:${lang}`) so a component can match its own retry. */
   vaultRetryKey?: string;
+  /** `retry` only lets something begin that says itself how it went. */
+  reportsItself?: boolean;
 }
 
 /** Detail payload for {@link VAULT_RETRY_STARTED_EVENT}. */

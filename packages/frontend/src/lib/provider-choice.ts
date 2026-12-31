@@ -26,7 +26,7 @@ import {
 } from './simple-provider.js';
 import { useCollabRoutingStore } from '../stores/collab-routing-store.js';
 import { useGuideStore } from '../stores/guide-store.js';
-import { loadLinkedKeys, useModuleNamesStore } from '../stores/module-names-store.js';
+import { loadOnlyLinks, useModuleNamesStore } from '../stores/module-names-store.js';
 import { accessFor, useProjectStore } from '../stores/project-store.js';
 import { useVaultStore } from '../stores/vault-store.js';
 
@@ -222,7 +222,7 @@ export async function chooseProvider(
       : { status: 'applied', moduleId: FREEWAY_MODULE_ID };
   }
 
-  await loadLinkedKeys();
+  await loadOnlyLinks();
   const { unlocked, keys } = useVaultStore.getState();
   const vaultKey = runningKey(base, useModuleNamesStore.getState().linkedKeys, keys);
   if (vaultKey !== undefined && !(unlocked && keys.includes(vaultKey))) {

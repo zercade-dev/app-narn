@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { DEFAULT_INSTANCE_SLUG } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../../hooks/use-api.js';
 import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
+import { openVault } from '../../lib/open-vault.js';
 import type { KeyInstance } from '../../lib/key-names.js';
 import { toast } from '@/lib/toast';
 import { createInstanceAndEnable } from './AddInstanceForm.js';
@@ -46,6 +47,8 @@ export async function enableModule({
     !module.baseModuleId &&
     module.instanceable !== false &&
     !modules.some((m) => m.baseModuleId === module.id);
+  // The server switches nothing on with a locked vault. Nothing may be half done then.
+  if (!(await openVault())) return;
   if (needsFirstInstance) {
     const made = await createInstanceAndEnable({
       t,

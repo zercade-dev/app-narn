@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { enableProvidersWithKeys } from '../../hooks/use-provider-setup.js';
 import { toast } from '@/lib/toast';
@@ -81,8 +81,8 @@ import { TOURS_SLUG } from '../../lib/guide-slugs.js';
 import { ProviderSheet, TranslatedByLine } from '../config/TranslatedByLine.js';
 import { RunProgressCard } from '../runs/RunProgressCard.js';
 import { ProviderChoice } from './ProviderChoice.js';
-import type { Tour } from '../../lib/tour/types.js';
-import type { TourText } from './TourCallout.js';
+import type { Tour, TourStep } from '../../lib/tour/types.js';
+import { TourCallout, type TourText } from './TourCallout.js';
 import { TourOverlay } from './TourOverlay.js';
 
 const GOOGLE_KEY = 'GOOGLE_API_KEY';
@@ -123,6 +123,7 @@ export function FirstRunTour({ suspended }: FirstRunTourProps) {
   // Without the links the guide would take a key for a usable one that isn't.
   const linkedKeys = useLinkedKeys();
   const freewayChoices = useModuleNamesStore((s) => s.freewayChoices);
+  const loadFailed = useModuleNamesStore((s) => s.loadFailed);
   const linksKnown = linkedKeys !== undefined && freewayChoices !== undefined;
 
   // The closing step points at the mode switch: flipping it to Advanced there
@@ -139,19 +140,43 @@ export function FirstRunTour({ suspended }: FirstRunTourProps) {
     guide.startTour(ADVANCED_SECTIONS_TOUR_ID);
   }, [simple, closingShown]);
 
-  if (
-    !active ||
-    areaTourRunning ||
-    suspended ||
-    isMobile ||
-    !projectsLoaded ||
-    !vaultKnown ||
-    !linksKnown ||
-    !dataReady
-  ) {
+  if (!active || areaTourRunning || suspended || isMobile || !projectsLoaded || !vaultKnown) {
     return null;
   }
+  if (!linksKnown) return loadFailed ? <GuideLoadFailed /> : null;
+  if (!dataReady) return null;
   return <ActiveFirstRunTour facts={facts} />;
+}
+
+const LOAD_FAILED_STEP: TourStep = {
+  id: 'load-failed',
+  anchor: null,
+  titleKey: 'guideTours.first-run.name',
+  whatKey: 'connect:web.failed',
+  advance: { kind: 'next' },
+};
+
+/** Stands in for the guide until the keys of the instances can be read. */
+function GuideLoadFailed() {
+  const titleId = useId();
+  return (
+    <section
+      aria-live="polite"
+      aria-labelledby={titleId}
+      data-testid="guide-load-failed"
+      className="fixed right-4 bottom-14 z-40 w-[min(24rem,calc(100vw-2rem))] rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md"
+    >
+      <TourCallout
+        step={LOAD_FAILED_STEP}
+        titleId={titleId}
+        showBack={false}
+        showNext={false}
+        onNext={() => {}}
+        onBack={() => {}}
+        onExit={() => useGuideStore.getState().dismissFirstRun()}
+      />
+    </section>
+  );
 }
 
 /** Steps that say who will translate ("Translated by <provider> · Change"). */

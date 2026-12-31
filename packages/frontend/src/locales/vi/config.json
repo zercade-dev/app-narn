@@ -407,7 +407,7 @@
     "addNewHelp": "Bạn thêm khóa sau khi thực thể đã được tạo.",
     "missing": "Không có trên thiết bị này",
     "missingHelp": "Khóa này không có trên thiết bị này. Bạn có thể thêm khóa sau khi thực thể đã được tạo.",
-    "lockedNew": "Hãy mở khóa kho bảo mật để chọn khóa. Nếu không, thực thể sẽ nhận khóa “Default”.",
+    "lockedNew": "Hãy mở khóa kho bảo mật để chọn khóa và tạo thực thể. Nếu bạn không chọn khóa, thực thể sẽ nhận khóa “Default”.",
     "lockedPicked": "Thực thể sẽ nhận khóa “{{name}}”. Hãy mở khóa kho bảo mật để chọn khóa khác.",
     "locked": "Hãy mở khóa kho bảo mật để xem hoặc đổi khóa."
   },

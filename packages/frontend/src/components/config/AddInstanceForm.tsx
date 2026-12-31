@@ -13,6 +13,7 @@ import { apiRequest } from '../../hooks/use-api.js';
 import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
 import { defaultKeyNow, type KeyInstance } from '../../lib/key-names.js';
 import { keyOfModule, mayNeedNoKey } from '../../lib/provider-keys.js';
+import { openVault } from '../../lib/open-vault.js';
 import { areKeysKnown } from '../../lib/vault-state.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { toast } from '@/lib/toast';
@@ -69,20 +70,20 @@ export function suggestInstanceSlug(baseModuleId: string, takenSlugs?: Iterable<
 }
 
 /**
- * The key for a new instance for which nobody picked one: the default one. None while
- * nobody knows which that is, and none for a provider that is fine without it, unless
- * the instance would then run on an older key that was saved for its ID.
+ * The key for a new instance for which nobody picked one: the default one. None for a
+ * provider that is fine without it, unless the instance would then run on an older key
+ * that was saved for its ID.
  */
 function keyToStartWith(
   { id, name, requiredEnvVars }: AddInstanceBaseModule,
   slug: string,
 ): string | undefined {
-  const vault = useVaultStore.getState();
+  const { keys } = useVaultStore.getState();
   const [vaultKey] = requiredEnvVars;
-  if (vaultKey === undefined || !areKeysKnown(vault)) return undefined;
-  const key = defaultKeyNow({ id, name, vaultKey }, vault.keys);
-  const found = keyOfModule({ id: buildModuleInstanceId(id, slug) }, vaultKey, vault.keys);
-  return mayNeedNoKey({ id }) && !vault.keys.includes(found) ? undefined : key;
+  if (vaultKey === undefined) return undefined;
+  const key = defaultKeyNow({ id, name, vaultKey }, keys);
+  const found = keyOfModule({ id: buildModuleInstanceId(id, slug) }, vaultKey, keys);
+  return mayNeedNoKey({ id }) && !keys.includes(found) ? undefined : key;
 }
 
 /**
@@ -90,7 +91,8 @@ function keyToStartWith(
  * immediately. Shared by the inline {@link AddInstanceForm} and the one-click
  * `default` instance in the global "Enable a module" picker. Failures surface as
  * toasts and never throw. The answer is the instance with the key it names, or nothing
- * if something else than linking that key failed.
+ * if something failed. The vault has to be open, see `openVault`: otherwise the instance
+ * would be there without being switched on, and maybe without a key.
  */
 export async function createInstanceAndEnable({
   t,
@@ -106,7 +108,7 @@ export async function createInstanceAndEnable({
   /** The key it runs on, and on no other. Without it, it gets the default one. */
   vaultKey?: string;
 }>): Promise<KeyInstance | undefined> {
-  let linkedKey = vaultKey ?? keyToStartWith(baseModule, slug);
+  const linkedKey = vaultKey ?? keyToStartWith(baseModule, slug);
   let created: { instanceId: string };
   try {
     created = await apiRequest<{ instanceId: string }>('/global-config/instances', {
@@ -136,33 +138,12 @@ export async function createInstanceAndEnable({
     await apiRequest(`/global-config/${path}`, {
       method: 'PUT',
       body: JSON.stringify({ enabled: true, config }),
-      // Waits for a locked vault to be opened.
-      onVaultLockedRetry: () => {},
     });
   } catch (err) {
     // The instance exists even if enabling failed — surface the error; the
     // caller still refreshes so the list reflects reality.
     toast.error(t('instances.createFailed', { message: (err as Error).message }));
     return undefined;
-  }
-  // The vault was locked before, so only now is it known which key is the default one.
-  if (linkedKey === undefined) {
-    try {
-      const vault = useVaultStore.getState();
-      // It was opened in another tab.
-      if (!areKeysKnown(vault)) await vault.refresh({ background: true });
-      const lateKey = keyToStartWith(baseModule, slug);
-      if (lateKey !== undefined) {
-        await apiRequest(`/global-config/instances/${path}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ vaultKey: lateKey }),
-        });
-        linkedKey = lateKey;
-      }
-    } catch (err) {
-      toast.error(t('instanceKey.changeFailed', { message: (err as Error).message }));
-      return { id: created.instanceId };
-    }
   }
   toast.success(t('instances.created'));
   return { id: created.instanceId, linkedKey };
@@ -216,6 +197,7 @@ export function AddInstanceForm({
   const [defaultKey] = baseModule.requiredEnvVars;
   const provider = defaultKey && { id: baseModule.id, name: baseModule.name, vaultKey: defaultKey };
   const isKnown = useVaultStore(areKeysKnown);
+  const cloudManaged = useVaultStore((s) => s.cloudManaged);
   // `undefined` until somebody picks one, `null` for a new one. A picked key stays the
   // picked one if the vault locks, with the name it had.
   const [picked, setPicked] = useState<{ vaultKey: string; name: string } | null>();
@@ -230,6 +212,8 @@ export function AddInstanceForm({
     return t('keyPicker.help', { provider: baseModule.name });
   };
   const lockedText = () => {
+    // Opening the vault leaves the page there, and the form with what was picked.
+    if (cloudManaged) return t('keyPicker.lockedNew');
     if (picked === null) return t('keyPicker.addNewHelp');
     return picked ? t('keyPicker.lockedPicked', { name: picked.name }) : t('keyPicker.lockedNew');
   };
@@ -242,6 +226,10 @@ export function AddInstanceForm({
 
   const handleCreate = async () => {
     setCreating(true);
+    if (!(await openVault())) {
+      setCreating(false);
+      return;
+    }
     try {
       const newKey = picked === null && defaultKey ? newVaultKey(defaultKey) : undefined;
       const made = await createInstanceAndEnable({

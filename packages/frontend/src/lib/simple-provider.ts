@@ -137,21 +137,30 @@ export function isBilledKey(key: string, keyInfo: KeyInfoMap): boolean {
   return keyInfo[key]?.tier === 'billed';
 }
 
+/** Whether the module list was read and doesn't have `id`. */
+function isNotThere(id: string): boolean {
+  const { names } = useModuleNamesStore.getState();
+  return Object.keys(names).length > 0 && !(id in names);
+}
+
 /** The instance that somebody chose for NARN Freeway, for those providers that have one. */
 export type FreewayChoices = Readonly<Record<string, string>>;
 
 /**
  * The key that NARN Freeway uses at a provider with free keys, also if that isn't there:
  * the one of the chosen instance, or on "Automatic" the one of the default instance. If
- * it is missing or billed, Freeway leaves the provider out.
+ * it is missing or billed, Freeway leaves the provider out, and also if the chosen
+ * instance is gone: then there is no key.
  */
 export function freewayKey(
   base: string,
   keys: readonly string[],
   linkedKeys: LinkedKeys = {},
   choices: FreewayChoices = {},
-): string {
-  return runningKey(choices[base] ?? base, linkedKeys, keys) ?? PROVIDER_KEYS[base];
+): string | undefined {
+  const chosen = choices[base];
+  if (chosen !== undefined && isNotThere(chosen)) return undefined;
+  return runningKey(chosen ?? base, linkedKeys, keys);
 }
 
 /**
@@ -164,10 +173,12 @@ export function usableFreeKeys(
   linkedKeys: LinkedKeys = {},
   choices: FreewayChoices = {},
 ): { key: string; base: string }[] {
-  return FREE_KEY_PROVIDERS.map(({ base }) => ({
-    key: freewayKey(base, keys, linkedKeys, choices),
-    base,
-  })).filter(({ key }) => keys.includes(key) && !isBilledKey(key, keyInfo));
+  return FREE_KEY_PROVIDERS.flatMap(({ base }) => {
+    const key = freewayKey(base, keys, linkedKeys, choices);
+    return key !== undefined && keys.includes(key) && !isBilledKey(key, keyInfo)
+      ? [{ key, base }]
+      : [];
+  });
 }
 
 /**
@@ -238,9 +249,8 @@ export function providerInstanceId(baseModuleId: string): string {
 export function keyUserFor(moduleId: string, linkedKeys: LinkedKeys): KeyUser {
   const defaultId = providerInstanceId(moduleId.split(':')[0]);
   const id = moduleId.includes(':') ? moduleId : defaultId;
-  const known = Object.keys(useModuleNamesStore.getState().names);
   // Or `enableProvider` would put it on another key than the one this was asked for.
-  const isNew = id === defaultId && known.length > 0 && !known.includes(id);
+  const isNew = id === defaultId && isNotThere(id);
   return { id, linkedKey: linkedKeys[id], ...(isNew && { isNew }) };
 }
 

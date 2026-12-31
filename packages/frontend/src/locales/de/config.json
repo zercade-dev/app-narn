@@ -414,7 +414,7 @@
     "addNewHelp": "Den Schlüssel fügst du hinzu, sobald die Instanz erstellt ist.",
     "missing": "Fehlt auf diesem Gerät",
     "missingHelp": "Dieser Schlüssel fehlt auf diesem Gerät. Du kannst ihn hinzufügen, sobald die Instanz erstellt ist.",
-    "lockedNew": "Entsperre deinen Tresor, um einen Schlüssel auszuwählen. Sonst bekommt die Instanz den Schlüssel „Default“.",
+    "lockedNew": "Entsperre deinen Tresor, um einen Schlüssel auszuwählen und die Instanz zu erstellen. Wenn du keinen auswählst, bekommt die Instanz den Schlüssel „Default“.",
     "lockedPicked": "Die Instanz bekommt den Schlüssel „{{name}}“. Entsperre deinen Tresor, um einen anderen auszuwählen.",
     "locked": "Entsperre deinen Tresor, um den Schlüssel zu sehen oder zu ändern."
   },

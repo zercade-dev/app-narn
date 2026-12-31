@@ -416,7 +416,7 @@
     "addNewHelp": "Você adiciona a chave depois que a instância é criada.",
     "missing": "Falta neste dispositivo",
     "missingHelp": "Esta chave falta neste dispositivo. Você pode adicioná-la depois que a instância é criada.",
-    "lockedNew": "Desbloqueie o seu cofre para escolher uma chave. Caso contrário, a instância recebe a chave “Default”.",
+    "lockedNew": "Desbloqueie o seu cofre para escolher uma chave e criar a instância. Se você não escolher nenhuma, a instância recebe a chave “Default”.",
     "lockedPicked": "A instância recebe a chave “{{name}}”. Desbloqueie o seu cofre para escolher outra.",
     "locked": "Desbloqueie o seu cofre para ver ou alterar a chave."
   },

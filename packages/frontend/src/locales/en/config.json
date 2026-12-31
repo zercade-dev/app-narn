@@ -414,7 +414,7 @@
     "addNewHelp": "You add the key once the instance is created.",
     "missing": "Missing on this device",
     "missingHelp": "This key is missing on this device. You can add it once the instance is created.",
-    "lockedNew": "Unlock your vault to choose a key. Otherwise the instance gets the key “Default”.",
+    "lockedNew": "Unlock your vault to choose a key and create the instance. If you don't choose one, the instance gets the key “Default”.",
     "lockedPicked": "The instance gets the key “{{name}}”. Unlock your vault to choose another one.",
     "locked": "Unlock your vault to see or change the key."
   },
