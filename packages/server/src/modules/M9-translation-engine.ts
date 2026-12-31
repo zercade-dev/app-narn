@@ -193,6 +193,7 @@ import { FREEWAY_DEGRADE_WAIT_MS } from './M32/planner.js';
 import type { Assignment, BucketView, DifficultyBand, JobGroup } from './M32/types.js';
 import { syncAuthoritativeUsage } from './M32/probes.js';
 import { maybeSweepExpiredFreewayWindows } from './freeway-minute-sweep.js';
+import { withoutReplacedProviders } from './unchosen-module.js';
 import {
   buildAchievementPairMap,
   buildAchievementPromptContext,
@@ -1940,7 +1941,8 @@ export class TranslationEngine {
   /**
    * First module that is enabled-and-active for this project, considering both
    * project overrides and global config. Used as the back-translation fallback
-   * when no routing rule matches the requested direction.
+   * when no routing rule matches the requested direction. Nobody chose it, so
+   * {@link withoutReplacedProviders} applies.
    */
   private firstEnabledModuleId(
     global: GlobalConfig,
@@ -1950,7 +1952,11 @@ export class TranslationEngine {
       ...Object.keys(global.moduleConfigs),
       ...Object.keys(projectEntries),
     ]);
-    for (const id of candidateIds) {
+    const candidates = withoutReplacedProviders(
+      Array.from(candidateIds, (id) => ({ id })),
+      (id) => this.moduleRegistry.getMetadata?.(id)?.linkedKey !== undefined,
+    );
+    for (const { id } of candidates) {
       const effective = resolveEffectiveModuleConfig(id, global, projectEntries[id]);
       if (effective.enabled && effective.active !== false && this.moduleRegistry.getModule(id)) {
         return id;

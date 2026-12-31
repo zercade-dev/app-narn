@@ -1,3 +1,4 @@
+import type { ModuleInstance } from '@zercade-dev/narn-shared';
 import { logger } from './modules/M15-console-logger.js';
 import { moduleRegistry } from './modules/M6-module-registry.js';
 import type { StaticModuleEntry } from './modules/M6-module-registry.js';
@@ -9,6 +10,7 @@ import { getGlobalConfigStore, getMigrationPool, runMigrations } from './storage
 import { NoTenantContextError, runWithTenant } from './storage/pg/tenant-context.js';
 import { hasLegacyTrustCfClientIp } from './config/env.js';
 import { startSync } from './sync/local/engine.js';
+import { InstancesUnreadableError } from './types/errors.js';
 
 /** The single tenant this local app runs as (mirrors the test harness default). */
 const LOCAL_TENANT = 'local';
@@ -34,6 +36,9 @@ export function selectActiveModules(
 // is re-thrown to become fatal in index.ts (defense-in-depth — after the
 // runWithTenant wrap below this path no longer throws it).
 export async function loadModulesAndInstances(): Promise<void> {
+  // The server listens already, and no later request reads the local tenant's
+  // instances again. Without modules there is nothing a run could pick meanwhile.
+  await waitForLocalInstances();
   const activeModules = selectActiveModules(STATIC_MODULES, isCloudMode());
   moduleRegistry.loadStatic(activeModules);
   logger.info('module:static-load-complete', {
@@ -47,6 +52,34 @@ export async function loadModulesAndInstances(): Promise<void> {
   await initTenant(LOCAL_TENANT);
 }
 
+/** How long the boot waits between its tries to read the instances, in ms. */
+const BOOT_RETRY_WAITS_MS = [1000, 2000, 4000, 8000];
+
+/** Waits until the local tenant's instances can be read, if the database is away for a moment. */
+async function waitForLocalInstances(): Promise<void> {
+  const read = () => runWithTenant({ userId: LOCAL_TENANT }, readInstances);
+  for (const waitMs of BOOT_RETRY_WAITS_MS) {
+    try {
+      await read();
+      return;
+    } catch (err) {
+      if (!(err instanceof InstancesUnreadableError)) throw err;
+    }
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+  }
+  await read();
+}
+
+async function readInstances(): Promise<ModuleInstance[]> {
+  try {
+    return await getGlobalConfigStore().listModuleInstances();
+  } catch (err) {
+    if (err instanceof NoTenantContextError) throw err;
+    logger.warn(`Failed to load module instances: ${String(err)}`);
+    throw new InstancesUnreadableError(err);
+  }
+}
+
 /**
  * Provision a single tenant: run the (idempotent) M27 instance migration + the
  * M27b endpoint-type backfill, then register the resulting `<base>:default`
@@ -58,7 +91,8 @@ export async function loadModulesAndInstances(): Promise<void> {
  * wrap supplies it. Instance/endpoint-migration failures stay warn-only
  * (behavior preserved); a missing tenant context, however, is a programming bug
  * and is re-thrown to become fatal in the caller (defense-in-depth — after the
- * wrap this path no longer throws it).
+ * wrap this path no longer throws it). Instances that can't be read are an
+ * {@link InstancesUnreadableError}: the tenant isn't provisioned then.
  *
  * Idempotent: a re-run is a no-op once M27 has stamped the tenant's
  * `schemaVersion`. Boot calls `initTenant('local')`; cloud calls it per user.
@@ -74,14 +108,7 @@ export async function initTenant(userId: string): Promise<void> {
       return name;
     }).catch(rethrowMissingTenant('Instance migration failed'));
     await runEndpointTypeMigration().catch(rethrowMissingTenant('Endpoint-type migration failed'));
-    const instances = await getGlobalConfigStore()
-      .listModuleInstances()
-      .catch((err: unknown) => {
-        if (err instanceof NoTenantContextError) throw err;
-        logger.warn(`Failed to load module instances: ${String(err)}`);
-        return [];
-      });
-    for (const instance of instances ?? []) {
+    for (const instance of await readInstances()) {
       try {
         moduleRegistry.registerInstance(instance);
       } catch (err) {
@@ -111,8 +138,9 @@ function rethrowMissingTenant(label: string): (err: unknown) => void {
 }
 
 // Schema migrations are mandatory: a failure here means the server cannot serve
-// any store correctly, so it is FATAL (not a warn). Everything after migrations
-// is best-effort and stays non-fatal inside loadModulesAndInstances.
+// any store correctly, so it is FATAL (not a warn). So is a database that goes on
+// refusing to say which instances there are. Everything else after migrations is
+// best-effort and stays non-fatal inside loadModulesAndInstances.
 export async function startupSequence(): Promise<void> {
   if (hasLegacyTrustCfClientIp()) {
     console.error(

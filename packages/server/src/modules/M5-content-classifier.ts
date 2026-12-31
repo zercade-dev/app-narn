@@ -398,7 +398,7 @@ export class ContentClassifier {
   ): Promise<GenerateCategorySuggestionsResult> {
     // Resolve through the base module id so a named instance (e.g.
     // `openai:my-key`) of a category-capable base is accepted, not just the bare
-    // base id. The instance's slug is used to derive its per-instance vault key.
+    // base id. Which key it runs on is looked up below, once the config is loaded.
     // A moduleOverride's id wins over `request.moduleId`: it's the module
     // actually resolved to do the work.
     const capabilityModuleId = opts?.moduleOverride?.moduleId ?? request.moduleId;

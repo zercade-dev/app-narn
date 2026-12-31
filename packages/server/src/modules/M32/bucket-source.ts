@@ -35,6 +35,7 @@ import {
   type ModuleMetadata,
 } from '../M6-module-registry.js';
 import { credentialStore } from '../M16-credential-store.js';
+import { withoutReplacedProviders } from '../unchosen-module.js';
 import { logger } from '../M15-console-logger.js';
 import { COPILOT_MODULE_ID } from '../../utils/copilot-config.js';
 import { KeyedAsyncLock } from '../../utils/keyed-lock.js';
@@ -179,8 +180,8 @@ export interface BucketSourceDeps {
    * tell whether an instance candidate has a derived key of its own — the
    * caller (`routes/vault.ts`) already reads this list via
    * `credentialStore.listKeys(sid)` for its response, so it is passed in
-   * rather than re-derived. Absent is treated as "no derived keys exist",
-   * i.e. every instance is assumed to inherit the base credential.
+   * rather than re-derived. Absent is treated as "no derived keys exist": an
+   * instance that names no key is assumed to inherit the base credential.
    */
   existingVaultKeys?: readonly string[];
   /**
@@ -267,9 +268,8 @@ export function freewayCandidateIds(
  * stays with that instance: only the provider's default one is used with a key
  * of its own, the others only while they run on the global key.
  *
- * The provider itself stands in for a default instance without a key. It doesn't
- * once somebody has picked a key for that instance: with the picked one missing,
- * Freeway would go on with the global key.
+ * The provider itself stands in for a default instance without a key, unless
+ * somebody has picked one for that instance ({@link withoutReplacedProviders}).
  */
 export function resolveDispatchModuleId(
   baseModuleId: string,
@@ -309,7 +309,7 @@ export function resolveDispatchModuleId(
   const defaultId = buildModuleInstanceId(baseModuleId, DEFAULT_INSTANCE_SLUG);
   const candidates = freewayCandidateIds(baseModuleId, instanceIds).map(factsOf);
   const picked = candidates.find((c) => c.id === defaultId && c.namesKey);
-  const all = picked ? candidates.filter((c) => c.id !== baseModuleId) : candidates;
+  const all = withoutReplacedProviders(candidates, (id) => id === picked?.id);
   if (all.some((c) => c.locked)) return { leftOut: 'locked' };
   const isOwn = (c: (typeof all)[number]): boolean =>
     c.id !== defaultId && c.id !== baseModuleId && !c.onGlobalKey;

@@ -221,3 +221,17 @@ export class DeviceNotEnrolledError extends Error {
     this.name = 'DeviceNotEnrolledError';
   }
 }
+
+/**
+ * The module instances of a tenant couldn't be read. Without them nobody knows
+ * which key an instance names, and work could go on with a billed default key.
+ * So the request is refused with a 503, and the next one tries again.
+ */
+export class InstancesUnreadableError extends Error {
+  readonly statusCode = 503;
+
+  constructor(cause: unknown) {
+    super('the module instances could not be read', { cause });
+    this.name = 'InstancesUnreadableError';
+  }
+}
