@@ -350,29 +350,30 @@ vaultRouter.put(
     }
 
     const { updates, keyInfo } = req.body as z.infer<typeof credentialUpdateSchema>;
+    // The update is for what is saved, not for what this session knows: another
+    // one can have saved or removed a key since this one was opened.
+    const before = new Map(Object.entries(saved.credentials).filter(([, value]) => value));
     // Refuse before anything changes. An entry is for a key that is there after
     // this update; an empty value removes one.
-    const before = credentialStore.snapshot(sid);
-    const after = new Map(Object.entries(before));
+    const after = new Map(before);
     for (const [key, value] of Object.entries(updates)) {
       if (value) after.set(key, value);
       else after.delete(key);
     }
     const keysAfter = [...after.keys()];
-    const replaced = Object.keys(updates).filter(
-      (key) => updates[key] !== credentialStore.getOptional(key, sid),
-    );
+    const replaced = Object.keys(updates).filter((key) => updates[key] !== before.get(key));
     const patch = parseKeyInfoPatch(keyInfo);
     const nextKeyInfo =
-      patch && applyKeyInfo(credentialStore.keyInfo(sid), patch, keysAfter, replaced);
+      patch && applyKeyInfo(readKeyInfo(saved.keyInfo, keysAfter), patch, keysAfter, replaced);
     if (!nextKeyInfo) {
       res.status(400).json({ error: 'bad-key-info' });
       return;
     }
 
-    // Another session can have saved a key that this one doesn't know, and this
-    // save removes it as well. If this fails, nothing is saved.
-    await pinInstanceKeys([...keysWithValue(before), ...keysWithValue(saved.credentials)]);
+    // Also for a key that another session has removed: the instances of this one
+    // ran on it until now. If this fails, nothing is saved.
+    const known = credentialStore.snapshot(sid);
+    await pinInstanceKeys([...keysWithValue(known), ...before.keys()]);
 
     // Preserve the vault's existing name across re-encryption — this route
     // never changes it.
@@ -383,7 +384,13 @@ vaultRouter.put(
     );
     await getVaultStore().write(newVault);
     // Only now, or an instance would be without its key after a save that failed.
-    credentialStore.setCredentials(sid, updates, nextKeyInfo);
+    // The session then knows what is saved, and nothing else.
+    const gone = Object.keys(known).filter((key) => !after.has(key));
+    credentialStore.setCredentials(
+      sid,
+      Object.fromEntries([...gone.map((key) => [key, null] as const), ...after]),
+      nextKeyInfo,
+    );
 
     // Replacing a key is how a user recovers a Freeway candidate that was
     // marked bad. A ledger failure must never fail the credential write.

@@ -65,6 +65,7 @@ import {
   selectCapableModule,
   selectFreewayBackgroundModule,
   type ModuleLogFn,
+  requestedOrSavedModule,
   savedTuningForRequest,
 } from './M9/module-selection.js';
 import { FREEWAY_BACKGROUND_RESERVE } from './M32/background-select.js';
@@ -354,7 +355,12 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       | { bucketKey?: undefined; bucket?: undefined; deps?: undefined }
     )
   > {
-    const requestedId = override?.moduleId ?? project.judgeConfig?.moduleId;
+    const requestedId = requestedOrSavedModule(
+      override?.moduleId,
+      project.judgeConfig,
+      this.moduleRegistry,
+      sessionId,
+    );
     const savedTuning = savedTuningForRequest(override?.moduleId, project.judgeConfig);
     const requestedModel = override?.model ?? savedTuning.model;
     const requestedEffort = override?.reasoningEffort ?? savedTuning.reasoningEffort;

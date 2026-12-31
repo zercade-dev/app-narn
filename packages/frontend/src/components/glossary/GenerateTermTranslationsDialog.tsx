@@ -23,6 +23,7 @@ import { useModules } from '../../hooks/use-modules.js';
 import {
   isOfferableModule,
   basesWithInstances,
+  firstUnaskedModuleId,
   isEnabledModule,
 } from '../../lib/module-options.js';
 import {
@@ -93,7 +94,7 @@ export function GenerateTermTranslationsDialog({
       isOfferableModule(m, baseInstanceSet) &&
       isEnabledModule(m),
   );
-  const effectiveModuleId = moduleId || translateModules[0]?.id || '';
+  const effectiveModuleId = moduleId || firstUnaskedModuleId(translateModules);
   const noModules = modules.length > 0 && translateModules.length === 0;
 
   const handleModuleChange = (next: string) => {
