@@ -232,7 +232,11 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
   updateCredentials: async (updates, password, keyInfo) => {
     const res = await apiRequest<SavedKeys>('/vault/credentials', {
       method: 'PUT',
-      headers: { 'x-vault-password': password },
+      // A header takes no letters outside Latin-1 and loses spaces at both ends.
+      headers: {
+        'x-vault-password': encodeURIComponent(password),
+        'x-vault-password-encoding': 'uri',
+      },
       body: JSON.stringify({ updates, keyInfo }),
       // Waits out a locked vault: only the answer to the save that goes out
       // again after unlocking says what the vault holds now.

@@ -350,6 +350,14 @@ function tellSession(sid: string, { values, info }: SavedKeys): void {
   );
 }
 
+/**
+ * A header can only hold Latin-1 and loses the spaces around its value, so the app sends the
+ * vault password percent-encoded and says so. Scripts and older tabs send it as it is, and
+ * there `%41` is three characters of the password.
+ */
+const isEncodedPassword = (req: Request): boolean =>
+  req.header('x-vault-password-encoding') === 'uri';
+
 vaultRouter.put(
   '/credentials',
   validateBody(credentialUpdateSchema),
@@ -361,8 +369,8 @@ vaultRouter.put(
     }
 
     // Re-encrypt with the existing password supplied in header
-    const password = req.header('x-vault-password');
-    if (!password) {
+    const sent = req.header('x-vault-password');
+    if (!sent) {
       res.status(400).json({ error: 'password-required' });
       return;
     }
@@ -377,8 +385,11 @@ vaultRouter.put(
       res.status(400).json({ error: 'no-vault' });
       return;
     }
+    let password: string;
     let saved: VaultPayload;
     try {
+      // What can't be decoded is a wrong password as well.
+      password = isEncodedPassword(req) ? decodeURIComponent(sent) : sent;
       saved = await decryptVault(existingVault, password);
     } catch {
       res.status(401).json({ error: 'invalid-password' });
