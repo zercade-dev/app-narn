@@ -36,6 +36,7 @@ import {
   runningKey,
 } from '../../lib/simple-provider.js';
 import { getErrorMessage } from '../../lib/utils.js';
+import { areKeysKnown, isVaultLocked } from '../../lib/vault-state.js';
 import { useGuideStore } from '../../stores/guide-store.js';
 import { useCollabRoutingStore } from '../../stores/collab-routing-store.js';
 import { useModuleNamesStore } from '../../stores/module-names-store.js';
@@ -53,10 +54,8 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   const unlocked = useVaultStore((s) => s.unlocked);
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
-  // A vault that isn't there yet has nothing to unlock.
-  const vaultLocked = useVaultStore(
-    (s) => !s.unlocked && (s.cloudManaged || s.setupRequired ? !s.setupRequired : s.hasVault),
-  );
+  const vaultLocked = useVaultStore(isVaultLocked);
+  const areKeysHere = useVaultStore(areKeysKnown);
   const pendingProviders = useGuideStore((s) => s.pendingProviders);
   const pendingRoutedFrom = useGuideStore((s) => s.pendingRoutedFrom);
   const guideActive = useFirstRunActive();
@@ -129,7 +128,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
 
   const disabled = busy || translationsInProgress;
   // Never one that is saved, or could be: its editor would replace it.
-  const missingFreeKey = vaultLocked ? undefined : FREE_KEYS.find((key) => !keySaved(key));
+  const missingFreeKey = areKeysHere ? FREE_KEYS.find((key) => !keySaved(key)) : undefined;
   const scope = role === 'collaborator' ? t('providerCard.scopeCollab') : t('providerCard.scope');
 
   let body: React.ReactNode;
@@ -199,11 +198,12 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
           {!ownSelected && (
             <div className="space-y-1.5 pl-6">
               <p className="text-xs text-muted-foreground">{t('providerCard.freewayHint')}</p>
-              {vaultLocked ? (
+              {vaultLocked && (
                 <p className="text-xs text-status-warn" role="status">
                   {t('providerCard.vaultLocked')}
                 </p>
-              ) : (
+              )}
+              {areKeysHere && (
                 <FreeKeyList
                   freeway={freeway}
                   cloud={cloud}
@@ -267,7 +267,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
                   ))}
                 </SelectContent>
               </Select>
-              {ownBase !== null && (
+              {ownBase !== null && (vaultLocked || areKeysHere) && (
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span
                     data-testid="provider-card-key-status"
@@ -275,7 +275,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
                   >
                     {ownKeySaved
                       ? t('providerCard.keySaved')
-                      : unlocked
+                      : areKeysHere
                         ? t('providerCard.keyMissing', { provider: providerName(ownBase) })
                         : t('providerCard.vaultLocked')}
                   </span>

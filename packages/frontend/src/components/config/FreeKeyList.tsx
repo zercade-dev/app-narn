@@ -92,7 +92,9 @@ export function FreeKeyList({
   };
 
   const rows = FREE_KEY_PROVIDERS.map(({ key, base }) => {
-    const status = freeway.loaded ? freeway.providers.find((p) => p.moduleId === base) : undefined;
+    // If the vault was locked on the server without a word here, it knows of no key.
+    const isAnswered = freeway.loaded && !freeway.locked;
+    const status = isAnswered ? freeway.providers.find((p) => p.moduleId === base) : undefined;
     if (status === undefined) {
       const inUse = freewayKey(base, keys, linkedKeys, freewayChoices);
       const hasKey = unlocked && inUse !== undefined && keys.includes(inUse);
