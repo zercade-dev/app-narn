@@ -1,10 +1,7 @@
-An open project now shows by itself what other people change in its entries and translations.
+An open project now shows what other people change in its entries and translations, without a reload.
 
-- NARN looks for changes every 15 seconds while its tab is visible, and as soon as you come back to it.
-- Your place in the list, your filters and an open editor stay as they are.
-- When somebody takes out the entry you are typing in, for example with a new import, you get your text back so you can copy it.
-- Approving leaves out a text that has changed since you read it, and tells you how many were left out.
-- New projects, names and languages show up when you come back to NARN or open the project list.
-- A run leaves a text alone that was written or approved after the run started, also when it had to wait for free quota.
-- Saving target languages, a category description or a glossary term keeps what somebody else has changed there in the meantime.
-- A glossary term you are typing stays when the languages of the project change.
+- NARN looks for changes every 15 seconds, and as soon as you come back to its tab. Your place in the list, your filters and an open editor stay as they are.
+- If somebody deletes the entry you are typing in, for example with a new import, you get your text back so you can copy it.
+- Approving leaves out texts that have changed since you read them, and tells you how many.
+- A run no longer replaces a text that somebody wrote or approved after the run started.
+- Saving target languages, a category description or a glossary term no longer undoes what somebody else changed there in the meantime.

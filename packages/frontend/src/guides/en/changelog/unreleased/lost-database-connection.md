@@ -1,3 +1,3 @@
-NARN keeps running when it loses the connection to its database for a moment.
+Fixed NARN stopping completely when it lost the connection to its database for a moment.
 
-- Before, it could stop completely. Now only what it was saving or loading at that moment fails, and you can try it again.
+- Now only what it was saving or loading at that moment fails, and you can try it again.
