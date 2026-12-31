@@ -121,7 +121,9 @@ export function FirstRunTour({ suspended }: FirstRunTourProps) {
   const [vaultKnown, setVaultKnown] = useState(vaultStatusSettled);
   if (vaultStatusSettled && !vaultKnown) setVaultKnown(true);
   // Without the links the guide would take a key for a usable one that isn't.
-  const linksKnown = useLinkedKeys() !== undefined;
+  const linkedKeys = useLinkedKeys();
+  const freewayChoices = useModuleNamesStore((s) => s.freewayChoices);
+  const linksKnown = linkedKeys !== undefined && freewayChoices !== undefined;
 
   // The closing step points at the mode switch: flipping it to Advanced there
   // ends the first run and starts the short tour of what Advanced adds. Read
@@ -532,11 +534,11 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
           }
           // The key translations are actually using: the chosen provider's, else a free one.
           const { keys, keyInfo } = useVaultStore.getState();
-          const { linkedKeys, freewayInstances } = useModuleNamesStore.getState();
+          const { linkedKeys, freewayChoices } = useModuleNamesStore.getState();
           const own = useGuideStore.getState().simpleProvider;
           const focusKey =
             (own ? keyNow(own) : undefined) ??
-            usableFreeKeys(keys, keyInfo, linkedKeys, freewayInstances)[0]?.key ??
+            usableFreeKeys(keys, keyInfo, linkedKeys, freewayChoices)[0]?.key ??
             GOOGLE_KEY;
           openKeyEditor(focusKey);
           break;

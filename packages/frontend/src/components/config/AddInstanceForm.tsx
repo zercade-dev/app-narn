@@ -1,12 +1,18 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { isValidInstanceSlug, newVaultKey, parseModuleInstanceId } from '@zercade-dev/narn-shared';
+import {
+  buildModuleInstanceId,
+  isValidInstanceSlug,
+  newVaultKey,
+  parseModuleInstanceId,
+} from '@zercade-dev/narn-shared';
 import { promptMissingCredential } from './credential-prompt.js';
 import { KeyPicker } from './KeyPicker.js';
 import { apiRequest } from '../../hooks/use-api.js';
 import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
 import { defaultKeyNow, type KeyInstance } from '../../lib/key-names.js';
+import { keyOfModule, mayNeedNoKey } from '../../lib/provider-keys.js';
 import { areKeysKnown } from '../../lib/vault-state.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { toast } from '@/lib/toast';
@@ -63,10 +69,28 @@ export function suggestInstanceSlug(baseModuleId: string, takenSlugs?: Iterable<
 }
 
 /**
+ * The key for a new instance for which nobody picked one: the default one. None while
+ * nobody knows which that is, and none for a provider that is fine without it, unless
+ * the instance would then run on an older key that was saved for its ID.
+ */
+function keyToStartWith(
+  { id, name, requiredEnvVars }: AddInstanceBaseModule,
+  slug: string,
+): string | undefined {
+  const vault = useVaultStore.getState();
+  const [vaultKey] = requiredEnvVars;
+  if (vaultKey === undefined || !areKeysKnown(vault)) return undefined;
+  const key = defaultKeyNow({ id, name, vaultKey }, vault.keys);
+  const found = keyOfModule({ id: buildModuleInstanceId(id, slug) }, vaultKey, vault.keys);
+  return mayNeedNoKey({ id }) && !vault.keys.includes(found) ? undefined : key;
+}
+
+/**
  * Create a named instance of `baseModule` and enable it so its card appears
  * immediately. Shared by the inline {@link AddInstanceForm} and the one-click
  * `default` instance in the global "Enable a module" picker. Failures surface as
- * toasts and never throw; the answer says whether everything worked.
+ * toasts and never throw. The answer is the instance with the key it names, or nothing
+ * if something else than linking that key failed.
  */
 export async function createInstanceAndEnable({
   t,
@@ -79,19 +103,26 @@ export async function createInstanceAndEnable({
   baseModule: AddInstanceBaseModule;
   slug: string;
   displayName?: string;
-  /** The key it runs on, and on no other. Without it, it runs on the one it finds. */
+  /** The key it runs on, and on no other. Without it, it gets the default one. */
   vaultKey?: string;
-}>): Promise<boolean> {
+}>): Promise<KeyInstance | undefined> {
+  let linkedKey = vaultKey ?? keyToStartWith(baseModule, slug);
   let created: { instanceId: string };
   try {
     created = await apiRequest<{ instanceId: string }>('/global-config/instances', {
       method: 'POST',
-      body: JSON.stringify({ baseModuleId: baseModule.id, slug, displayName, vaultKey }),
+      body: JSON.stringify({
+        baseModuleId: baseModule.id,
+        slug,
+        displayName,
+        vaultKey: linkedKey,
+      }),
     });
   } catch (err) {
     toast.error(t('instances.createFailed', { message: (err as Error).message }));
-    return false;
+    return undefined;
   }
+  const path = encodeURIComponent(created.instanceId);
   try {
     // First enable of a brand-new instance: no model has been chosen yet, so
     // default `reasoningEffort` to 'disabled' when the model that will end up
@@ -102,18 +133,39 @@ export async function createInstanceAndEnable({
     if (reasoningEffort) config.reasoningEffort = reasoningEffort;
     // Enable the new instance so its card appears immediately (same flow
     // as enabling any module; projects start with the instance switched off).
-    await apiRequest(`/global-config/${encodeURIComponent(created.instanceId)}`, {
+    await apiRequest(`/global-config/${path}`, {
       method: 'PUT',
       body: JSON.stringify({ enabled: true, config }),
+      // Waits for a locked vault to be opened.
+      onVaultLockedRetry: () => {},
     });
-    toast.success(t('instances.created'));
-    return true;
   } catch (err) {
     // The instance exists even if enabling failed — surface the error; the
     // caller still refreshes so the list reflects reality.
     toast.error(t('instances.createFailed', { message: (err as Error).message }));
-    return false;
+    return undefined;
   }
+  // The vault was locked before, so only now is it known which key is the default one.
+  if (linkedKey === undefined) {
+    try {
+      const vault = useVaultStore.getState();
+      // It was opened in another tab.
+      if (!areKeysKnown(vault)) await vault.refresh({ background: true });
+      const lateKey = keyToStartWith(baseModule, slug);
+      if (lateKey !== undefined) {
+        await apiRequest(`/global-config/instances/${path}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ vaultKey: lateKey }),
+        });
+        linkedKey = lateKey;
+      }
+    } catch (err) {
+      toast.error(t('instanceKey.changeFailed', { message: (err as Error).message }));
+      return { id: created.instanceId };
+    }
+  }
+  toast.success(t('instances.created'));
+  return { id: created.instanceId, linkedKey };
 }
 
 /**
@@ -160,7 +212,6 @@ export function AddInstanceForm({
   // Once the user edits the name it stops tracking the slug.
   const [nameTouched, setNameTouched] = useState(false);
   const [creating, setCreating] = useState(false);
-  const unlocked = useVaultStore((s) => s.unlocked);
   const existingKeys = useVaultStore((s) => s.keys);
   const [defaultKey] = baseModule.requiredEnvVars;
   const provider = defaultKey && { id: baseModule.id, name: baseModule.name, vaultKey: defaultKey };
@@ -168,12 +219,14 @@ export function AddInstanceForm({
   // `undefined` until somebody picks one, `null` for a new one. A picked key stays the
   // picked one if the vault locks, with the name it had.
   const [picked, setPicked] = useState<{ vaultKey: string; name: string } | null>();
-  // With a locked vault nobody knows which key is the default one, so none is sent then.
-  const keyToStartWith = provider && isKnown ? defaultKeyNow(provider, existingKeys) : undefined;
-  const key = picked === undefined ? keyToStartWith : (picked?.vaultKey ?? null);
+  const defaultNow = provider && isKnown ? defaultKeyNow(provider, existingKeys) : undefined;
+  const key = picked === undefined ? defaultNow : (picked?.vaultKey ?? null);
   const keyHelp = () => {
     if (key === null) return t('keyPicker.addNewHelp');
-    if (key !== undefined && !existingKeys.includes(key)) return t('keyPicker.missingHelp');
+    const isNeeded = picked !== undefined || !mayNeedNoKey({ id: baseModule.id });
+    if (isNeeded && key !== undefined && !existingKeys.includes(key)) {
+      return t('keyPicker.missingHelp');
+    }
     return t('keyPicker.help', { provider: baseModule.name });
   };
   const lockedText = () => {
@@ -190,17 +243,17 @@ export function AddInstanceForm({
   const handleCreate = async () => {
     setCreating(true);
     try {
-      const vaultKey = key === null && defaultKey ? newVaultKey(defaultKey) : (key ?? undefined);
-      const isDone = await createInstanceAndEnable({
+      const newKey = picked === null && defaultKey ? newVaultKey(defaultKey) : undefined;
+      const made = await createInstanceAndEnable({
         t,
         baseModule,
         slug,
         displayName: displayName.trim() || undefined,
-        vaultKey,
+        vaultKey: newKey ?? picked?.vaultKey,
       });
-      if (!isDone || vaultKey === undefined || !onEditVaultKey) return;
-      if (key === null) onEditVaultKey(vaultKey);
-      else promptMissingCredential(vaultKey, existingKeys, { unlocked, onEditVaultKey });
+      if (!made || !defaultKey || !onEditVaultKey) return;
+      if (newKey) onEditVaultKey(newKey);
+      else promptMissingCredential(made, defaultKey, onEditVaultKey);
     } finally {
       setCreating(false);
       // Close the form and refresh the module list whatever the outcome.

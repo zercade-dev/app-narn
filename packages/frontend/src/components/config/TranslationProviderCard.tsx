@@ -38,6 +38,7 @@ import {
 import { getErrorMessage } from '../../lib/utils.js';
 import { useGuideStore } from '../../stores/guide-store.js';
 import { useCollabRoutingStore } from '../../stores/collab-routing-store.js';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { FreeKeyList } from './FreeKeyList.js';
 
@@ -73,6 +74,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   useFreewayFocus(titleRef);
 
   const linkedKeys = useLinkedKeys();
+  const linksFailed = useModuleNamesStore((s) => s.loadFailed && s.linkedKeys === undefined);
   const keyOf = (moduleId: string) => runningKey(moduleId, linkedKeys, keys);
   const keySaved = (key: string | undefined) => unlocked && key !== undefined && keys.includes(key);
   // A choice made before its key was saved, for this project: shown as chosen
@@ -131,7 +133,17 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   const scope = role === 'collaborator' ? t('providerCard.scopeCollab') : t('providerCard.scope');
 
   let body: React.ReactNode;
-  if (loadState === 'loading' || !linkedKeys || (provider === null && loadState === 'loaded')) {
+  if (linksFailed) {
+    body = (
+      <p className="text-sm text-destructive" role="status">
+        {t('connect:web.failed')}
+      </p>
+    );
+  } else if (
+    loadState === 'loading' ||
+    !linkedKeys ||
+    (provider === null && loadState === 'loaded')
+  ) {
     body = <p className="text-sm text-muted-foreground">{t('providerCard.loading')}</p>;
   } else if (loadState === 'error' || provider === null) {
     body = (

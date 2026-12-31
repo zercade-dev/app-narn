@@ -414,7 +414,7 @@
     "addNewHelp": "Anahtarı örnek oluşturulduktan sonra eklersiniz.",
     "missing": "Bu cihazda yok",
     "missingHelp": "Bu anahtar bu cihazda yok. Örnek oluşturulduktan sonra ekleyebilirsiniz.",
-    "lockedNew": "Anahtar seçmek için kasanızın kilidini açın. Siz seçene kadar örnek “Default” anahtarını veya kimliği için kaydedilmiş daha eski bir anahtarı kullanır.",
+    "lockedNew": "Anahtar seçmek için kasanızın kilidini açın. Aksi takdirde örnek “Default” anahtarını alır.",
     "lockedPicked": "Örnek “{{name}}” anahtarını alır. Başka birini seçmek için kasanızın kilidini açın.",
     "locked": "Anahtarı görmek veya değiştirmek için kasanızın kilidini açın."
   },

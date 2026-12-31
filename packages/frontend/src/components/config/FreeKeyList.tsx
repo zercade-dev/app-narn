@@ -73,7 +73,7 @@ export function FreeKeyList({
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
   const linkedKeys = useLinkedKeys();
-  const freewayInstances = useModuleNamesStore((s) => s.freewayInstances);
+  const freewayChoices = useModuleNamesStore((s) => s.freewayChoices);
   const { simpleProvider, pendingProviders, enabledProviders, switchedOffNoticed, stayedOff } =
     useGuideStore();
 
@@ -94,7 +94,7 @@ export function FreeKeyList({
   const rows = FREE_KEY_PROVIDERS.map(({ key, base }) => {
     const status = freeway.loaded ? freeway.providers.find((p) => p.moduleId === base) : undefined;
     if (status === undefined) {
-      const inUse = freewayKey(base, linkedKeys, freewayInstances);
+      const inUse = freewayKey(base, keys, linkedKeys, freewayChoices);
       const hasKey = unlocked && keys.includes(inUse);
       const billed = isBilledKey(inUse, keyInfo);
       return { key, base, hasKey, used: hasKey && !billed, onlyBilled: billed };

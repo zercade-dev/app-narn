@@ -28,6 +28,7 @@ import { ModuleHealthStrip } from './ModuleHealthStrip.js';
 import { AddInstanceForm, instanceSlugsOf } from './AddInstanceForm.js';
 import { InstanceKeyEditor } from './InstanceKeyEditor.js';
 import type { KeyInstance, KeyProvider } from '../../lib/key-names.js';
+import { mayNeedNoKey } from '../../lib/provider-keys.js';
 import { ReasoningEffortSelect } from './ReasoningEffortSelect.js';
 import { ModuleReasoningEffortSelect } from './ModuleReasoningEffortSelect.js';
 import {
@@ -879,7 +880,10 @@ export function ModuleSettingsPanel({
                 ? 'bg-status-warn'
                 : 'bg-destructive';
         // Compact credential status for the collapsed summary chip (global only).
-        const credentialsMissing = mode === 'global' && !mod.credentialsAvailable;
+        const credentialsMissing =
+          mode === 'global' &&
+          !mod.credentialsAvailable &&
+          (mod.credentialStatus === 'vault-locked' || !mayNeedNoKey(mod));
         return (
           <Collapsible key={mod.id} defaultOpen={false}>
             <Card

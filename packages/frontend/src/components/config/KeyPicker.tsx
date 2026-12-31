@@ -21,12 +21,19 @@ import {
   type KeyProvider,
   type ProviderKey,
 } from '../../lib/key-names.js';
+import { mayNeedNoKey } from '../../lib/provider-keys.js';
 import { areKeysKnown } from '../../lib/vault-state.js';
 import { vaultLockedEvent } from '../../lib/vault-events.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 
 /** Can't be where a key is saved. */
 const ADD_KEY = '+';
+
+interface ListedKey extends ProviderKey {
+  label: string;
+  /** Nobody picked it, and an instance may be fine without it. */
+  isOptional?: boolean;
+}
 
 interface KeyPickerProps {
   provider: KeyProvider;
@@ -60,11 +67,16 @@ function keysToPick(
     defaultKey,
     forFreeway,
   }: { value: string | null; defaultKey: string; forFreeway: boolean },
-): (ProviderKey & { label: string })[] {
+): ListedKey[] {
   const isListed = (vaultKey: string) => keys.some((key) => key.vaultKey === vaultKey);
   const unlisted = [...new Set([defaultKey, ...(value === null ? [] : [value])])]
     .filter((vaultKey) => !isListed(vaultKey))
-    .map((vaultKey) => ({ vaultKey, isSaved: false, forFreeway: false }));
+    .map((vaultKey) => ({
+      vaultKey,
+      isSaved: false,
+      forFreeway: false,
+      isOptional: mayNeedNoKey({ id: provider.id }),
+    }));
   const all = [...keys, ...unlisted];
   const names = namesOf(provider, all);
   const place = ({ vaultKey, isSaved }: ProviderKey) => {
@@ -80,14 +92,14 @@ function keysToPick(
     .map((key) => ({ ...key, label: names.get(key.vaultKey) ?? '' }));
 }
 
-function KeyLabel({ keyShown }: Readonly<{ keyShown: ProviderKey & { label: string } }>) {
+function KeyLabel({ keyShown }: Readonly<{ keyShown: ListedKey }>) {
   const { t } = useTranslation('config');
-  const { label, isSaved, tier } = keyShown;
+  const { label, isSaved, isOptional, tier } = keyShown;
   return (
     <>
       {/* In a narrow card the mark gives way first. The name of a missing key is short. */}
       <span className={isSaved ? 'min-w-0 truncate' : 'shrink-0'}>{label}</span>
-      {!isSaved && (
+      {!isSaved && !isOptional && (
         <span className="ml-auto min-w-0 truncate text-xs text-status-warn">
           {t('keyPicker.missing')}
         </span>

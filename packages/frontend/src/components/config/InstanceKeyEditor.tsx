@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { apiRequest } from '../../hooks/use-api.js';
 import { forgetModuleModels } from '../../hooks/use-module-models.js';
 import type { KeyInstance, KeyProvider } from '../../lib/key-names.js';
-import { keyOfModule } from '../../lib/provider-keys.js';
+import { keyOfModule, mayNeedNoKey } from '../../lib/provider-keys.js';
 import { areKeysKnown } from '../../lib/vault-state.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { KeyPicker } from './KeyPicker.js';
@@ -43,7 +43,8 @@ export function InstanceKeyEditor({
   if (picked && picked.before !== instance.linkedKey) setPicked(undefined);
   const linkedKey = picked?.vaultKey ?? instance.linkedKey;
   const vaultKey = keyOfModule({ id: instance.id, linkedKey }, provider.vaultKey, keys);
-  const isMissing = isKnown && !keys.includes(vaultKey);
+  const isMissing =
+    isKnown && !keys.includes(vaultKey) && !mayNeedNoKey({ id: instance.id, linkedKey });
 
   const link = async (next: string): Promise<boolean> => {
     setSaving(true);

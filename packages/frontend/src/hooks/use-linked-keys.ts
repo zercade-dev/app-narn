@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { loadLinkedKeys, useModuleNamesStore } from '../stores/module-names-store.js';
+import {
+  loadLinkedKeys,
+  outdateLinkedKeys,
+  useModuleNamesStore,
+} from '../stores/module-names-store.js';
 import { useVaultStore } from '../stores/vault-store.js';
 
 const TRY_AGAIN_MS = 5_000;
@@ -7,8 +11,9 @@ const TRY_AGAIN_MS = 5_000;
 /**
  * Which instance names which key, for whatever says something about the key of an
  * instance. It loads them itself, since the screens that read the module list
- * anyway aren't there in Simple mode. `undefined` means that nobody knows yet, and
- * not that no instance names one.
+ * anyway aren't there in Simple mode, and again when somebody comes back to the tab:
+ * they may have changed them in another one. `undefined` means that nobody knows yet,
+ * and not that no instance names one.
  */
 export function useLinkedKeys(): Readonly<Record<string, string>> | undefined {
   const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
@@ -25,5 +30,13 @@ export function useLinkedKeys(): Readonly<Record<string, string>> | undefined {
       clearTimeout(timer);
     };
   }, [credentialVersion, attempt]);
+  useEffect(() => {
+    const onFocus = () => {
+      outdateLinkedKeys();
+      setAttempt((n) => n + 1);
+    };
+    globalThis.addEventListener('focus', onFocus);
+    return () => globalThis.removeEventListener('focus', onFocus);
+  }, []);
   return linkedKeys;
 }

@@ -27,6 +27,8 @@ export interface KeyUser {
   id: string;
   /** The key somebody picked for the instance. It then runs on no other. */
   linkedKey?: string;
+  /** It isn't there yet. It gets the default key then, and not an older one with its ID. */
+  isNew?: boolean;
 }
 
 /**
@@ -34,18 +36,28 @@ export interface KeyUser {
  * the one it names, or else the one with its own ID, or else the provider's `defaultKey`.
  */
 export function keyOfModule(
-  { id, linkedKey }: KeyUser,
+  { id, linkedKey, isNew }: KeyUser,
   defaultKey: string,
   keys: readonly string[],
 ): string {
   const { vaultKey, only } = instanceKey({ instanceId: id, vaultKey: linkedKey }, defaultKey);
-  return only || keys.includes(vaultKey) ? vaultKey : defaultKey;
+  if (only) return vaultKey;
+  const isDefaultFirst = isNew && keys.includes(defaultKey);
+  return keys.includes(vaultKey) && !isDefaultFirst ? vaultKey : defaultKey;
 }
 
 /** {@link keyOfModule} for an offered provider, whose default key the app knows. */
 export function keyInUse(module: KeyUser, keys: readonly string[]): string | undefined {
   const defaultKey = providerKeyFor(module.id);
   return defaultKey === undefined ? module.linkedKey : keyOfModule(module, defaultKey, keys);
+}
+
+/**
+ * Whether a module may be fine without any key, as a model on somebody's own computer
+ * is. Nobody may be told then that its key is missing. One that somebody picked counts.
+ */
+export function mayNeedNoKey({ id, linkedKey }: KeyUser): boolean {
+  return linkedKey === undefined && id.split(':')[0] === 'generic-ai';
 }
 
 /** The offered provider that reads `vaultKey`, also for the key of an instance (`OPENAI_API_KEY__WORK`). */

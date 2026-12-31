@@ -186,6 +186,7 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
   }
   const vaultUnlocked = useVaultStore((s) => s.unlocked);
   const hasVault = useVaultStore((s) => s.hasVault);
+  const credentialVersion = useVaultStore((s) => s.credentialVersion);
   // Unprefixed binding: errorMessage() resolves its HTTP-status keys with an
   // explicit `errors:` namespace prefix (e.g. `t('errors:http.vaultLocked')`),
   // so this doesn't need — and must not have — a namespace bound here (see
@@ -392,6 +393,15 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
       delete activeFetches[moduleId];
     }
   }, [vaultUnlocked, refetch, moduleId]);
+
+  // Another key can come with other models, and without one there are none. The kept
+  // list of the server doesn't know about it.
+  const prevCredentialVersionRef = useRef(credentialVersion);
+  useEffect(() => {
+    const isSame = prevCredentialVersionRef.current === credentialVersion;
+    prevCredentialVersionRef.current = credentialVersion;
+    if (!isSame && enabled && vaultUnlocked) refetch();
+  }, [credentialVersion, enabled, vaultUnlocked, refetch]);
 
   return { models, loading: effectiveLoading, error, errorDetail, cachedAt, refetch };
 }

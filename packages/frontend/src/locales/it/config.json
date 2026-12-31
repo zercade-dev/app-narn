@@ -416,7 +416,7 @@
     "addNewHelp": "Aggiungi la chiave dopo la creazione dell'istanza.",
     "missing": "Manca su questo dispositivo",
     "missingHelp": "Questa chiave manca su questo dispositivo. Puoi aggiungerla dopo la creazione dell'istanza.",
-    "lockedNew": "Sblocca la cassaforte per scegliere una chiave. Finché non ne scegli una, l'istanza usa la chiave “Default” o una più vecchia salvata per il suo id.",
+    "lockedNew": "Sblocca la cassaforte per scegliere una chiave. Altrimenti l'istanza riceve la chiave “Default”.",
     "lockedPicked": "L'istanza riceve la chiave “{{name}}”. Sblocca la cassaforte per sceglierne un'altra.",
     "locked": "Sblocca la cassaforte per vedere o cambiare la chiave."
   },

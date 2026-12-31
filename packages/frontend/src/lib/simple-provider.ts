@@ -8,7 +8,8 @@ import { resolveDefaultReasoningEffort } from './default-reasoning-effort.js';
 import type { KeyInfoMap, RoutingRule, RoutingRuleGroup } from '@zercade-dev/narn-shared';
 import { keyFacts } from './key-facts.js';
 import { defaultKeyNow } from './key-names.js';
-import { keyInUse, PROVIDER_KEYS, providerOfKey, type KeyUser } from './provider-keys.js';
+import { keyInUse, PROVIDER_KEYS, type KeyUser } from './provider-keys.js';
+import { useModuleNamesStore } from '../stores/module-names-store.js';
 import { makeSimpleRule } from './routing-mode.js';
 
 export { keyInUse, providerKeyFor, providerOfKey, type KeyUser } from './provider-keys.js';
@@ -69,15 +70,20 @@ export function isAiProviderKey(key: string): boolean {
 }
 
 /**
- * Whether one of `keys` unlocks an AI model: the default key of a provider, or one
- * that an instance names.
+ * Whether one of `keys` unlocks an AI model: the one that a provider runs on, or one of
+ * its other instances. `moduleIds` are those of the module list.
  */
-export function hasAiKey(keys: readonly string[], linkedKeys: LinkedKeys = {}): boolean {
-  const linked = new Set(Object.values(linkedKeys));
-  return keys.some((key) => {
-    const base = providerOfKey(key);
-    const canWrite = base !== undefined && isAiProviderKey(PROVIDER_KEYS[base]);
-    return canWrite && (key === PROVIDER_KEYS[base] || linked.has(key));
+export function hasAiKey(
+  keys: readonly string[],
+  linkedKeys: LinkedKeys = {},
+  moduleIds: readonly string[] = [],
+): boolean {
+  const ids = [...Object.keys(PROVIDER_KEYS), ...Object.keys(linkedKeys), ...moduleIds];
+  return ids.some((id) => {
+    const defaultKey = PROVIDER_KEYS[id.split(':')[0]];
+    if (defaultKey === undefined || !isAiProviderKey(defaultKey)) return false;
+    const key = runningKey(id, linkedKeys, keys);
+    return key !== undefined && keys.includes(key);
   });
 }
 
@@ -131,18 +137,21 @@ export function isBilledKey(key: string, keyInfo: KeyInfoMap): boolean {
   return keyInfo[key]?.tier === 'billed';
 }
 
+/** The instance that somebody chose for NARN Freeway, for those providers that have one. */
+export type FreewayChoices = Readonly<Record<string, string>>;
+
 /**
- * The key that NARN Freeway uses at a provider with free keys. The instance that was
- * made for Freeway replaces the default key, and so does a key that somebody picked for
- * the default instance: if that one is missing or billed, the provider is left out.
+ * The key that NARN Freeway uses at a provider with free keys, also if that isn't there:
+ * the one of the chosen instance, or on "Automatic" the one of the default instance. If
+ * it is missing or billed, Freeway leaves the provider out.
  */
 export function freewayKey(
   base: string,
+  keys: readonly string[],
   linkedKeys: LinkedKeys = {},
-  freewayInstances: readonly string[] = [],
+  choices: FreewayChoices = {},
 ): string {
-  const own = freewayInstances.find((id) => id.split(':')[0] === base);
-  return linkedKeys[own ?? providerInstanceId(base)] ?? PROVIDER_KEYS[base];
+  return runningKey(choices[base] ?? base, linkedKeys, keys) ?? PROVIDER_KEYS[base];
 }
 
 /**
@@ -153,10 +162,10 @@ export function usableFreeKeys(
   keys: readonly string[],
   keyInfo: KeyInfoMap,
   linkedKeys: LinkedKeys = {},
-  freewayInstances: readonly string[] = [],
+  choices: FreewayChoices = {},
 ): { key: string; base: string }[] {
   return FREE_KEY_PROVIDERS.map(({ base }) => ({
-    key: freewayKey(base, linkedKeys, freewayInstances),
+    key: freewayKey(base, keys, linkedKeys, choices),
     base,
   })).filter(({ key }) => keys.includes(key) && !isBilledKey(key, keyInfo));
 }
@@ -227,8 +236,12 @@ export function providerInstanceId(baseModuleId: string): string {
  * provider stands for its default instance, which is the one that translates then.
  */
 export function keyUserFor(moduleId: string, linkedKeys: LinkedKeys): KeyUser {
-  const id = moduleId.includes(':') ? moduleId : providerInstanceId(moduleId);
-  return { id, linkedKey: linkedKeys[id] };
+  const defaultId = providerInstanceId(moduleId.split(':')[0]);
+  const id = moduleId.includes(':') ? moduleId : defaultId;
+  const known = Object.keys(useModuleNamesStore.getState().names);
+  // Or `enableProvider` would put it on another key than the one this was asked for.
+  const isNew = id === defaultId && known.length > 0 && !known.includes(id);
+  return { id, linkedKey: linkedKeys[id], ...(isNew && { isNew }) };
 }
 
 /**
@@ -306,6 +319,7 @@ export async function enableProvider(
         method: 'POST',
         body: JSON.stringify({ baseModuleId, slug: 'default', vaultKey }),
       });
+      if (vaultKey) useModuleNamesStore.getState().noteLink(id, vaultKey);
     } catch (err) {
       if (!(err instanceof ApiError && err.status === 409)) throw err;
       existed = true;

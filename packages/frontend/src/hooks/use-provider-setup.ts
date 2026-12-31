@@ -136,7 +136,7 @@ export function useProviderSetup(enabled: boolean): void {
   const enabledProviders = useGuideStore((s) => s.enabledProviders);
   const pendingProviders = useGuideStore((s) => s.pendingProviders);
   const linkedKeys = useLinkedKeys();
-  const freewayInstances = useModuleNamesStore((s) => s.freewayInstances);
+  const freewayChoices = useModuleNamesStore((s) => s.freewayChoices);
   const ready = enabled && unlocked && linkedKeys !== undefined;
 
   const ownKey = simpleProvider ? runningKey(simpleProvider, linkedKeys, keys) : undefined;
@@ -146,8 +146,8 @@ export function useProviderSetup(enabled: boolean): void {
   // (a reload, or the return from the cloud vault page).
   const freeKeysSeen = useRef<string[] | null>(null);
   useEffect(() => {
-    if (!ready) return;
-    const free = usableFreeKeys(keys, keyInfo, linkedKeys, freewayInstances).map((p) => p.key);
+    if (!ready || !freewayChoices) return;
+    const free = usableFreeKeys(keys, keyInfo, linkedKeys, freewayChoices).map((p) => p.key);
     const before = freeKeysSeen.current;
     freeKeysSeen.current = free;
     if (simpleProvider === null || ownKeySaved) return;
@@ -156,7 +156,7 @@ export function useProviderSetup(enabled: boolean): void {
     if (!freeKeyArrived || waitingNoticeShown.has(simpleProvider)) return;
     waitingNoticeShown.add(simpleProvider);
     toast.warning(t('providerChoice.waitingForKey', { provider: providerName(simpleProvider) }));
-  }, [ready, keys, keyInfo, linkedKeys, freewayInstances, simpleProvider, ownKeySaved, t]);
+  }, [ready, keys, keyInfo, linkedKeys, freewayChoices, simpleProvider, ownKeySaved, t]);
 
   // Every provider with a usable key, enabled or not: the server's config is
   // the truth (it can be reset or restored), so each is checked once per page
