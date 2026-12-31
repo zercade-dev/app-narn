@@ -84,7 +84,8 @@
   },
   "tier": {
     "choose": "İkisinden birini seçin.",
-    "beforeInstance": "Önce “{{key}}” anahtarının ücretsiz katman mı, ücretli mi olduğunu seçin. Ancak bundan sonra onu bir örnek için seçebilirsiniz."
+    "beforeInstance": "Önce “{{key}}” anahtarının ücretsiz katman mı, ücretli mi olduğunu seçin. Ancak bundan sonra onu bir örnek için seçebilirsiniz.",
+    "thenAgain": "Ardından geri dönüp aynı işlemi yeniden yapın."
   },
   "view": {
     "label": "Görünüm",

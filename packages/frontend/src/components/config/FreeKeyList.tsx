@@ -1,3 +1,4 @@
+import { startsUnmarked } from '../../lib/mark-first.js';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, X } from 'lucide-react';
@@ -110,7 +111,11 @@ export function FreeKeyList({
       note = t('freeway.enableModuleHint');
       inAdvanced = true;
     }
-    const asksTier = status.needsMark && note === undefined;
+    // Simple mode turns its module on once somebody has said what kind of key it is.
+    const waitsForMark =
+      !status.disabled && status.leftOut === 'off' && startsUnmarked(base, status.keyName);
+    if (waitsForMark) inAdvanced = false;
+    const asksTier = waitsForMark || (status.needsMark && note === undefined);
     return {
       key,
       base,

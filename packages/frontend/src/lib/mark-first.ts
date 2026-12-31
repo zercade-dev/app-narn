@@ -1,0 +1,256 @@
+/**
+ * Asks whether a saved key is billed before something begins to use it. NARN Freeway takes
+ * a key as long as nobody says that it is billed, so whatever gives it one it didn't use
+ * before goes through here: an instance made, switched on or put on another key, a choice
+ * for Freeway, and an instance that goes away so that Freeway moves on to the next one.
+ */
+import { create } from 'zustand';
+import {
+  freewayMayUse,
+  isKeyOf,
+  type FreewayStatusProvider,
+  type KeyInfoMap,
+} from '@zercade-dev/narn-shared';
+import { sentence, type Sentence } from '../components/vault/sentence.js';
+import { apiRequest } from '../hooks/use-api.js';
+import { isSwitchedOn, useModuleNamesStore } from '../stores/module-names-store.js';
+import { useVaultStore } from '../stores/vault-store.js';
+import { couldCostMoney, onAutomatic } from './freeway-automatic.js';
+import { openKey } from './freeway-left-out.js';
+import { keyFacts } from './key-facts.js';
+import { keysOf, namesOf, type KeyInstance } from './key-names.js';
+import { openVault } from './open-vault.js';
+import { keyOfModule, providerKeyFor, providerName, type KeyUser } from './provider-keys.js';
+import { isFreeKeyProvider, providerInstanceId } from './simple-provider.js';
+import { areKeysKnown } from './vault-state.js';
+
+interface Question {
+  vaultKey: string;
+  why: Sentence;
+  /** What was begun is lost on the way to the vault page, so it has to be done again. */
+  isLost: boolean;
+  /** Somebody goes to the vault page. */
+  onLeave: () => void;
+  onCancel: () => void;
+}
+
+/** What `MarkFirstDialog` asks in the web version, before the way out of the app. */
+export const useMarkQuestion = create<{ question?: Question }>(() => ({}));
+
+interface KnownKeys {
+  keys: readonly string[];
+  keyInfo: KeyInfoMap;
+}
+
+interface Asking {
+  /** For what the key is wanted. */
+  wantedFor?: 'instance' | 'freeway';
+  /** The module list, for the name of the key. */
+  modules?: readonly KeyInstance[];
+  /** In the web version: keeps what was begun until somebody comes back from the vault page. */
+  onLeave?: () => void;
+}
+
+/** Whether Freeway could spend money with a key of this provider that has no mark. */
+const needsMarks = (base: string | undefined): boolean => {
+  const defaultKey = base && providerKeyFor(base);
+  return !!defaultKey && isFreeKeyProvider(base) && couldCostMoney(defaultKey, undefined);
+};
+
+/** Whether nobody said if this saved key is billed, and Freeway could spend money with it. */
+export function isUnmarked(
+  vaultKey: string,
+  { keys, keyInfo }: KnownKeys = useVaultStore.getState(),
+): boolean {
+  return (
+    keys.includes(vaultKey) &&
+    keyInfo[vaultKey]?.tier === undefined &&
+    needsMarks(keyFacts(vaultKey).base)
+  );
+}
+
+/** What a saved key is called. */
+export function savedKeyName(vaultKey: string, modules: readonly KeyInstance[] = []): string {
+  const { base } = keyFacts(vaultKey);
+  const defaultKey = base && providerKeyFor(base);
+  if (!base || !defaultKey) return vaultKey;
+  const provider = { id: base, name: providerName(base), vaultKey: defaultKey };
+  const keys = keysOf(provider, useVaultStore.getState(), modules);
+  return namesOf(provider, keys).get(vaultKey) ?? vaultKey;
+}
+
+let asking: Promise<void> = Promise.resolve();
+
+/**
+ * Says whether `vaultKey` can be used now. If its mark is missing, somebody is asked for it
+ * first. `false` if they don't choose one, and in the web version always, since they leave
+ * the app for it.
+ */
+export async function markFirst(
+  vaultKey: string,
+  { wantedFor = 'instance', modules, onLeave }: Asking = {},
+): Promise<boolean> {
+  if (!isUnmarked(vaultKey)) return true;
+  // One question at a time: a second one would take the place of the first.
+  const before = asking;
+  let isDone = () => {};
+  asking = new Promise((resolve) => (isDone = resolve));
+  await before;
+  try {
+    return !isUnmarked(vaultKey) || (await ask(vaultKey, { wantedFor, modules, onLeave }));
+  } finally {
+    isDone();
+  }
+}
+
+function ask(vaultKey: string, { wantedFor, modules, onLeave }: Asking): Promise<boolean> {
+  const why = sentence(wantedFor === 'freeway' ? 'freeway.thenUnmarked' : 'tier.beforeInstance', {
+    key: savedKeyName(vaultKey, modules),
+  });
+  return new Promise((resolve) => {
+    if (useVaultStore.getState().cloudManaged) {
+      const close = () => {
+        useMarkQuestion.setState({ question: undefined });
+        resolve(false);
+      };
+      useMarkQuestion.setState({
+        question: {
+          vaultKey,
+          why,
+          isLost: onLeave === undefined,
+          onLeave: () => {
+            onLeave?.();
+            close();
+            openKey(vaultKey, true);
+          },
+          onCancel: close,
+        },
+      });
+      return;
+    }
+    openKey(vaultKey, false, {
+      showSaved: true,
+      why,
+      // Somebody can also have removed it there.
+      onClosed: () =>
+        resolve(useVaultStore.getState().keys.includes(vaultKey) && !isUnmarked(vaultKey)),
+    });
+  });
+}
+
+/** {@link markFirst} for the key that a module runs on, before that is switched on. */
+export async function markFirstFor(module: KeyUser, asking?: Asking): Promise<boolean> {
+  const base = module.id.split(':')[0];
+  const defaultKey = providerKeyFor(base);
+  if (defaultKey === undefined || !needsMarks(base)) return true;
+  if (!areKeysKnown(useVaultStore.getState()) && !(await openVault())) return false;
+  const vaultKey = keyOfModule(module, defaultKey, useVaultStore.getState().keys);
+  return markFirst(vaultKey, asking);
+}
+
+/**
+ * Whether the default instance of a provider would be switched on with a key that has no
+ * mark. One that is on goes on with its key.
+ */
+export function startsUnmarked(base: string, vaultKey: string | undefined): boolean {
+  const { switchedOn } = useModuleNamesStore.getState();
+  const isOn = switchedOn.includes(providerInstanceId(base));
+  return !isOn && vaultKey !== undefined && isUnmarked(vaultKey);
+}
+
+export interface FreewayModule extends KeyInstance {
+  enabled?: boolean;
+  active?: boolean;
+}
+
+/** What decides which key Freeway uses at a provider. */
+export interface FreewaySetup {
+  modules: readonly FreewayModule[];
+  /** The instance somebody chose. Without one it is on "Automatic". */
+  chosenId?: string;
+  isDisabled: boolean;
+}
+
+/** The key that Freeway uses then, whether or not it has its mark. */
+function keyInUse(
+  base: string,
+  defaultKey: string,
+  { modules, chosenId, isDisabled }: FreewaySetup,
+  rejectedKeys: readonly string[],
+): string | undefined {
+  if (isDisabled) return undefined;
+  const vault = useVaultStore.getState();
+  const isKnown = areKeysKnown(vault);
+  const candidates = modules
+    .filter(({ id, baseModuleId }) => id === base || baseModuleId === base)
+    .map((module) => {
+      const vaultKey = keyOfModule(module, defaultKey, vault.keys);
+      return {
+        id: module.id,
+        madeFor: module.madeFor,
+        vaultKey,
+        // As long as the vault is locked, any key could be there.
+        hasKey: !isKnown || vault.keys.includes(vaultKey),
+        namesKey: module.linkedKey !== undefined,
+        isOn: isSwitchedOn(module),
+        tier: isKnown ? vault.keyInfo[vaultKey]?.tier : undefined,
+        isRejected: rejectedKeys.includes(vaultKey),
+      };
+    });
+  if (chosenId !== undefined) {
+    // Also if it is off or was rejected: nobody chooses it again when that changes.
+    const chosen = candidates.find(({ id }) => id === chosenId);
+    const isUsed = chosen?.hasKey && freewayMayUse(keyFacts(defaultKey), chosen.tier);
+    return isUsed ? chosen.vaultKey : undefined;
+  }
+  const { leftOut, vaultKey } = onAutomatic(
+    { id: base, vaultKey: defaultKey },
+    candidates.filter(({ madeFor }) => madeFor !== 'freeway'),
+  );
+  return leftOut === undefined ? vaultKey : undefined;
+}
+
+/** Whether a change at this provider could lead Freeway to a key without a mark. */
+export function mayMeetUnmarked(base: string): boolean {
+  const defaultKey = providerKeyFor(base);
+  if (defaultKey === undefined || !needsMarks(base)) return false;
+  const vault = useVaultStore.getState();
+  if (!areKeysKnown(vault)) return true;
+  return vault.keys.some((key) => isKeyOf(defaultKey, key) && isUnmarked(key));
+}
+
+/**
+ * Says whether a change may be made. If Freeway would go on with another key after it, and
+ * that one has no mark, somebody is asked for it first. What Freeway uses already it may
+ * go on using. Throws if there is no answer to how things are now.
+ */
+export async function markFirstForFreeway(
+  base: string,
+  change: (now: FreewaySetup) => FreewaySetup,
+): Promise<boolean> {
+  const defaultKey = providerKeyFor(base);
+  if (defaultKey === undefined || !mayMeetUnmarked(base)) return true;
+  const [list, status] = await Promise.all([
+    apiRequest<{ modules: FreewayModule[] }>('/modules'),
+    apiRequest<{ providers?: FreewayStatusProvider[] }>('/freeway/status'),
+  ]);
+  const provider = status.providers?.find(({ moduleId }) => moduleId === base);
+  const now: FreewaySetup = {
+    modules: list.modules,
+    chosenId: provider?.chosenId,
+    isDisabled: provider?.disabled === true,
+  };
+  const rejectedKeys = provider?.rejectedKeys ?? [];
+  const nextKey = (): string | undefined => {
+    const next = keyInUse(base, defaultKey, change(now), rejectedKeys);
+    return next === keyInUse(base, defaultKey, now, rejectedKeys) ? undefined : next;
+  };
+  if (nextKey() === undefined) return true;
+  if (!areKeysKnown(useVaultStore.getState()) && !(await openVault())) return false;
+  // Once one is marked as billed, Freeway would go on to the one after it.
+  for (let next = nextKey(); next !== undefined && isUnmarked(next); next = nextKey()) {
+    const asking = { wantedFor: 'freeway', modules: list.modules } as const;
+    if (!(await markFirst(next, asking))) return false;
+  }
+  return true;
+}

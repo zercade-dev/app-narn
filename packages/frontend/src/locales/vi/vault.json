@@ -80,7 +80,8 @@
   },
   "tier": {
     "choose": "Hãy chọn một trong hai.",
-    "beforeInstance": "Trước tiên hãy chọn khóa “{{key}}” thuộc gói miễn phí hay bị tính phí. Sau đó bạn mới có thể chọn khóa này cho một thực thể."
+    "beforeInstance": "Trước tiên hãy chọn khóa “{{key}}” thuộc gói miễn phí hay bị tính phí. Sau đó bạn mới có thể chọn khóa này cho một thực thể.",
+    "thenAgain": "Sau đó, hãy quay lại và làm lại như vừa rồi."
   },
   "view": {
     "label": "Chế độ xem",

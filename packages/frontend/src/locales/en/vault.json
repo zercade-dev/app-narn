@@ -80,7 +80,8 @@
   },
   "tier": {
     "choose": "Choose one of the two.",
-    "beforeInstance": "First choose whether the key \"{{key}}\" is free tier or billed. Only then can you choose it for an instance."
+    "beforeInstance": "First choose whether the key \"{{key}}\" is free tier or billed. Only then can you choose it for an instance.",
+    "thenAgain": "Then come back and do the same again."
   },
   "view": {
     "label": "View",

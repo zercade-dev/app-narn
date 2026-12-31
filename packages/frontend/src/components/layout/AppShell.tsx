@@ -36,6 +36,7 @@ import { CreateKeyDialog } from '../connect/CreateKeyDialog.js';
 import { AccessKeyLinkDialog } from '../sharing/AccessKeyLinkDialog.js';
 import { JoinProjectView } from '../collab/JoinProjectView.js';
 import { VaultUnlockDialog } from '../vault/VaultUnlockDialog.js';
+import { MarkFirstDialog } from '../vault/MarkFirstDialog.js';
 import { VaultEditorDialog } from '../vault/VaultEditorDialog.js';
 import { useVaultEditorStore } from '../vault/vault-editor-store.js';
 import { WebSearchDialog } from './WebSearchDialog.js';
@@ -378,6 +379,11 @@ export function AppShell() {
   const [vaultEditorAsked, setVaultEditorAsked] = useState<VaultEditorOpenDetail>({});
   // Whoever waits for the key editor to be closed again.
   const whenEditorClosesRef = useRef<(() => void) | undefined>(undefined);
+  const tellClosed = useCallback(() => {
+    const tell = whenEditorClosesRef.current;
+    whenEditorClosesRef.current = undefined;
+    tell?.();
+  }, []);
   const pendingRetriesRef = useRef<
     Array<{ retry: () => Promise<void>; cancel?: () => void; reportsItself: boolean }>
   >([]);
@@ -438,30 +444,36 @@ export function AppShell() {
   // On a locked vault the key editor would show no keys and offer every one as new.
   // Whoever adds a saved key again there replaces it and loses its name, so the
   // unlock form comes first.
-  const openVaultEditor = useCallback(async (asked: VaultEditorOpenDetail = {}) => {
-    if (!canUseAi) return;
-    const vault = useVaultStore.getState;
-    // "No vault" may only mean that the app hasn't heard of it yet: right after the
-    // start, or because the server didn't answer then. If it still doesn't, saving
-    // fails as well and says so.
-    if (!vault().hasVault && !vault().cloudManaged) {
-      await vault()
-        .refresh({ background: true })
-        .catch(() => {});
-    }
-    const { cloudManaged, hasVault, unlocked } = vault();
-    if (hasVault && !unlocked && !cloudManaged) {
-      waitingEditorRef.current = asked;
-      setVaultDialogOpen(true);
-      return;
-    }
-    whenEditorClosesRef.current = asked.onClosed;
-    setVaultEditorAsked(asked);
-    setVaultEditorOpen(true);
-  }, []);
+  const openVaultEditor = useCallback(
+    async (asked: VaultEditorOpenDetail = {}) => {
+      if (!canUseAi) return;
+      const vault = useVaultStore.getState;
+      // "No vault" may only mean that the app hasn't heard of it yet: right after the
+      // start, or because the server didn't answer then. If it still doesn't, saving
+      // fails as well and says so.
+      if (!vault().hasVault && !vault().cloudManaged) {
+        await vault()
+          .refresh({ background: true })
+          .catch(() => {});
+      }
+      const { cloudManaged, hasVault, unlocked } = vault();
+      if (hasVault && !unlocked && !cloudManaged) {
+        waitingEditorRef.current?.onClosed?.();
+        waitingEditorRef.current = asked;
+        setVaultDialogOpen(true);
+        return;
+      }
+      // Whoever sent somebody there before waits for an answer, and gets none from this one.
+      tellClosed();
+      whenEditorClosesRef.current = asked.onClosed;
+      setVaultEditorAsked(asked);
+      setVaultEditorOpen(true);
+    },
+    [tellClosed],
+  );
   const changeVaultEditorOpen = (open: boolean) => {
     setVaultEditorOpen(open);
-    if (!open) whenEditorClosesRef.current?.();
+    if (!open) tellClosed();
   };
 
   // Simple mode's "Provider keys" item and the guided first run ask for the
@@ -942,6 +954,7 @@ export function AppShell() {
             showSaved={vaultEditorAsked.showSaved}
             why={vaultEditorAsked.why}
           />
+          <MarkFirstDialog />
           <AdvancedOnlyDialog />
           <CreateKeyDialog />
           <AccessKeyLinkDialog />

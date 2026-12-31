@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { KeyInfoMap } from '@zercade-dev/narn-shared';
 import { toast } from '@/lib/toast';
+import { markFirst, startsUnmarked } from '../lib/mark-first.js';
 import { applyProviderTo, targetOfKey } from '../lib/provider-choice.js';
 import {
   enableProvider,
@@ -25,9 +26,15 @@ import { useLinkedKeys } from './use-linked-keys.js';
 /** Choices already told "no key yet, Freeway translates meanwhile" in this tab. */
 const waitingNoticeShown = new Set<string>();
 
+/** Providers whose key somebody was asked about in this tab. The provider card goes on asking. */
+const askedForMark = new Set<string>();
+/** Stands after a provider that can only be enabled once its key has a mark. */
+const NEEDS_MARK = '?';
+
 /** For tests: forget which notices were shown and which providers were checked (a page load). */
 export function resetProviderNotices(): void {
   waitingNoticeShown.clear();
+  askedForMark.clear();
   resetProviderChecks();
 }
 
@@ -87,6 +94,18 @@ export function providersWithKeys(
   return [...new Set(bases)];
 }
 
+/** The key that this provider would be switched on with, if it needs its mark before that. */
+function keyWithoutMark(base: string): string | undefined {
+  const { linkedKeys } = useModuleNamesStore.getState();
+  const key = runningKey(base, linkedKeys, useVaultStore.getState().keys);
+  return startsUnmarked(base, key) ? key : undefined;
+}
+
+async function askForMark(base: string): Promise<void> {
+  const key = keyWithoutMark(base);
+  if (key !== undefined) await markFirst(key, { wantedFor: 'freeway' });
+}
+
 /**
  * Enable one provider and record the outcome: marked when on; when the person
  * switched it off themselves it stays off, and they are told once.
@@ -119,13 +138,18 @@ async function enableOne(base: string, t: TFunction<'guide-tour'>): Promise<void
  * for a retry after a run found nothing able to translate. Resolves when done.
  */
 export async function enableProvidersWithKeys(t: TFunction<'guide-tour'>): Promise<void> {
-  const { keys, keyInfo, unlocked } = useVaultStore.getState();
-  if (!unlocked) return;
+  if (!useVaultStore.getState().unlocked) return;
   const { simpleProvider, pendingProviders } = useGuideStore.getState();
   // Without them nothing is enabled below, and the retry says again what is missing.
   await loadLinkedKeys().catch(() => {});
   const { linkedKeys } = useModuleNamesStore.getState();
-  const bases = providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders, linkedKeys);
+  const find = () => {
+    const { keys, keyInfo } = useVaultStore.getState();
+    return providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders, linkedKeys);
+  };
+  for (const base of find()) await askForMark(base);
+  // One that turned out to be billed isn't among them any more.
+  const bases = find().filter((base) => keyWithoutMark(base) === undefined);
   await Promise.allSettled(bases.map((base) => enableOne(base, t)));
 }
 
@@ -166,14 +190,24 @@ export function useProviderSetup(enabled: boolean): void {
   const toEnable = useMemo(
     () =>
       ready
-        ? providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders, linkedKeys).join(',')
+        ? providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders, linkedKeys)
+            .map((base) => (keyWithoutMark(base) === undefined ? base : base + NEEDS_MARK))
+            .join(',')
         : '',
     [ready, keys, keyInfo, simpleProvider, pendingProviders, linkedKeys],
   );
 
   // One attempt per provider per page load, so a failure cannot loop.
   useEffect(() => {
-    for (const base of toEnable ? toEnable.split(',') : []) {
+    for (const entry of toEnable ? toEnable.split(',') : []) {
+      const base = entry.replace(NEEDS_MARK, '');
+      if (base !== entry) {
+        // Once it has one, it comes back here without the note and is enabled.
+        if (askedForMark.has(base)) continue;
+        askedForMark.add(base);
+        void askForMark(base);
+        continue;
+      }
       // Checked already in this page load (here, or by a provider choice).
       if (providerCheckedThisLoad(base)) continue;
       markProviderChecked(base);

@@ -10,6 +10,7 @@ import {
 import { promptMissingCredential } from './credential-prompt.js';
 import { KeyPicker } from './KeyPicker.js';
 import { apiRequest } from '../../hooks/use-api.js';
+import { markFirst } from '../../lib/mark-first.js';
 import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
 import { defaultKeyNow, type KeyInstance } from '../../lib/key-names.js';
 import { keyOfModule, mayNeedNoKey } from '../../lib/provider-keys.js';
@@ -90,8 +91,9 @@ function keyToStartWith(
  * Create a named instance of `baseModule` and enable it so its card appears
  * immediately. Shared by the inline {@link AddInstanceForm} and the one-click
  * `default` instance in the global "Enable a module" picker. Failures surface as
- * toasts and never throw. The answer is the instance with the key it names, or nothing
- * if something failed. The vault has to be open, see `openVault`: otherwise the instance
+ * toasts and never throw. The answer is the instance with the key it names, `undefined`
+ * if something failed, or `null` if its key needs a mark first and nobody chose one: then
+ * nothing was made. The vault has to be open, see `openVault`: otherwise the instance
  * would be there without being switched on, and maybe without a key.
  */
 export async function createInstanceAndEnable({
@@ -100,6 +102,7 @@ export async function createInstanceAndEnable({
   slug,
   displayName,
   vaultKey,
+  modules,
 }: Readonly<{
   t: TFunction<'config'>;
   baseModule: AddInstanceBaseModule;
@@ -107,8 +110,11 @@ export async function createInstanceAndEnable({
   displayName?: string;
   /** The key it runs on, and on no other. Without it, it gets the default one. */
   vaultKey?: string;
-}>): Promise<KeyInstance | undefined> {
+  /** The module list, for the names of the keys. */
+  modules?: readonly KeyInstance[];
+}>): Promise<KeyInstance | null | undefined> {
   const linkedKey = vaultKey ?? keyToStartWith(baseModule, slug);
+  if (linkedKey !== undefined && !(await markFirst(linkedKey, { modules }))) return null;
   let created: { instanceId: string };
   try {
     created = await apiRequest<{ instanceId: string }>('/global-config/instances', {
@@ -230,22 +236,25 @@ export function AddInstanceForm({
       setCreating(false);
       return;
     }
+    let made: KeyInstance | null | undefined;
     try {
       const newKey = picked === null && defaultKey ? newVaultKey(defaultKey) : undefined;
-      const made = await createInstanceAndEnable({
+      made = await createInstanceAndEnable({
         t,
         baseModule,
         slug,
         displayName: displayName.trim() || undefined,
         vaultKey: newKey ?? picked?.vaultKey,
+        modules,
       });
       if (!made || !defaultKey || !onEditVaultKey) return;
       if (newKey) onEditVaultKey(newKey);
       else promptMissingCredential(made, defaultKey, onEditVaultKey);
     } finally {
       setCreating(false);
-      // Close the form and refresh the module list whatever the outcome.
-      onCreated();
+      // Close the form and refresh the module list whatever the outcome, unless nothing was
+      // begun: then it stays as it is.
+      if (made !== null) onCreated();
     }
   };
 

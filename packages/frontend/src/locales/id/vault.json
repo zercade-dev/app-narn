@@ -80,7 +80,8 @@
   },
   "tier": {
     "choose": "Pilih salah satu.",
-    "beforeInstance": "Pilih dulu apakah kunci “{{key}}” dari paket gratis atau berbayar. Setelah itu baru Anda dapat memilihnya untuk instans."
+    "beforeInstance": "Pilih dulu apakah kunci “{{key}}” dari paket gratis atau berbayar. Setelah itu baru Anda dapat memilihnya untuk instans.",
+    "thenAgain": "Setelah itu, kembali dan lakukan hal yang sama sekali lagi."
   },
   "view": {
     "label": "Tampilan",

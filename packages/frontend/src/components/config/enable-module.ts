@@ -3,6 +3,7 @@ import { DEFAULT_INSTANCE_SLUG } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../../hooks/use-api.js';
 import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
 import { openVault } from '../../lib/open-vault.js';
+import { markFirstFor } from '../../lib/mark-first.js';
 import type { KeyInstance } from '../../lib/key-names.js';
 import { toast } from '@/lib/toast';
 import { createInstanceAndEnable } from './AddInstanceForm.js';
@@ -55,10 +56,15 @@ export async function enableModule({
       baseModule: module,
       slug: DEFAULT_INSTANCE_SLUG,
       displayName: module.name,
+      modules,
     });
     if (made) askForMissingKey(made);
     return;
   }
+
+  // Freeway goes on with any key without a mark once its module is on.
+  const asking = { wantedFor: 'freeway', modules } as const;
+  if (!(await markFirstFor(module ?? { id: moduleId }, asking))) return;
 
   try {
     const cfg = await apiRequest<{

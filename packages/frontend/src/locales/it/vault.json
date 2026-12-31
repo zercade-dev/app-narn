@@ -84,7 +84,8 @@
   },
   "tier": {
     "choose": "Scegli una delle due opzioni.",
-    "beforeInstance": "Scegli prima se la chiave “{{key}}” è del piano gratuito o a pagamento. Solo dopo puoi sceglierla per un'istanza."
+    "beforeInstance": "Scegli prima se la chiave “{{key}}” è del piano gratuito o a pagamento. Solo dopo puoi sceglierla per un'istanza.",
+    "thenAgain": "Poi torna qui e rifai la stessa cosa."
   },
   "view": {
     "label": "Vista",

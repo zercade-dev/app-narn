@@ -50,8 +50,9 @@ export function InstanceKeyEditor({
     setSaving(true);
     setPicked({ before: instance.linkedKey, vaultKey: next });
     try {
-      await linkInstanceKey(instance.id, next);
-      return true;
+      const isLinked = await linkInstanceKey(instance, next);
+      if (!isLinked) setPicked(undefined);
+      return isLinked;
     } catch (err) {
       setPicked(undefined);
       toast.error(t('instanceKey.changeFailed', { message: (err as Error).message }));
@@ -80,6 +81,7 @@ export function InstanceKeyEditor({
         provider={provider}
         modules={modules}
         value={wantsNewKey ? null : vaultKey}
+        inUse={vaultKey}
         onChange={(next, name) => void pick(next, name)}
         onAddKey={() => setWantsNewKey(true)}
         onNeedsMark={() => setWantsNewKey(false)}
