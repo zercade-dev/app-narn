@@ -137,6 +137,8 @@ export type { ProjectSnapshot, RunSnapshot } from './project-snapshot.js';
 // authenticated request.
 // It needs the modules, which `loadModules` loads at boot.
 export { initTenant, loadModules } from '../startup.js';
+// Whoever has a vault store of its own calls this before a change to the vault.
+export { pinInstanceKeys } from '../modules/instance-keys.js';
 export {
   ensureTenantProvisioned,
   forgetTenant,

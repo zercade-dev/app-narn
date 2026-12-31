@@ -57,6 +57,7 @@ import {
   selectCapableModule,
   type ModuleLogFn,
 } from './M9/module-selection.js';
+import { savedModuleNow } from './unchosen-module.js';
 import {
   accumulateUsage,
   defaultPricingProvider,
@@ -101,6 +102,8 @@ export interface StageDetailsEngineDeps {
 /** Resolved requested module/model/effort for a run (from request, else config). */
 interface RequestedSelection {
   requestedId?: string;
+  /** Whether that is what the project has saved, see {@link savedModuleNow}. */
+  isSaved?: boolean;
   requestedModel?: string;
   requestedEffort?: string;
   keepDefault?: boolean;
@@ -168,7 +171,11 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
     const savedTuning = savedTuningForRequest(request.moduleId, saved);
     const requested: RequestedSelection = {
       ...((request.moduleId ?? saved?.moduleId) !== undefined
-        ? { requestedId: request.moduleId ?? saved?.moduleId }
+        ? {
+            requestedId: request.moduleId ?? saved?.moduleId,
+            // The app also sends the saved one along.
+            isSaved: request.moduleId === undefined || request.moduleId === saved?.moduleId,
+          }
         : {}),
       ...((request.model ?? savedTuning.model) !== undefined
         ? { requestedModel: request.model ?? savedTuning.model }
@@ -266,8 +273,14 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
         noneAvailableMessage: 'No translate-capable module is enabled',
       });
     }
+    const namesKey = (id: string) =>
+      this.registry.listModules(sessionId).some((m) => m.id === id && m.linkedKey !== undefined);
+    const requestedId =
+      requested.requestedId !== undefined && requested.isSaved
+        ? savedModuleNow(requested.requestedId, namesKey)
+        : requested.requestedId;
     const selected = selectCapableModule(this.registry, project, global, sessionId, {
-      ...(requested.requestedId !== undefined ? { requestedId: requested.requestedId } : {}),
+      ...(requestedId !== undefined ? { requestedId } : {}),
       ...(requested.requestedModel ? { requestedModel: requested.requestedModel } : {}),
       ...(requested.requestedEffort ? { requestedEffort: requested.requestedEffort } : {}),
       logSink,

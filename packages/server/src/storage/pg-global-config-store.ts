@@ -238,12 +238,24 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
 
   async removeModuleInstance(instanceId: string): Promise<boolean> {
     const isRemoved = await withTransaction(this.db, async (tx) => {
-      const found = await tx.query('select 1 from module_instances where instance_id = $1', [
-        instanceId,
-      ]);
-      if (found.rows.length === 0) return false;
+      const found = await tx.query<Pick<ModuleInstanceRow, 'base_module_id' | 'made_for'>>(
+        'select base_module_id, made_for from module_instances where instance_id = $1',
+        [instanceId],
+      );
+      const [instance] = found.rows;
+      if (!instance) return false;
       await tx.query('delete from module_instances where instance_id = $1', [instanceId]);
       await tx.query('delete from module_configs where module_id = $1', [instanceId]);
+      // Freeway leaves the provider out if an instance somebody chose is gone.
+      // Nobody chose this one, so Freeway goes back to Automatic.
+      if (instance.made_for === 'freeway') {
+        await tx.query(
+          `update workspace_settings
+             set data = data #- array['freewayInstanceOverrides', $1::text]
+             where data->'freewayInstanceOverrides'->>$1::text = $2`,
+          [instance.base_module_id, instanceId],
+        );
+      }
       return true;
     });
     if (isRemoved) this.forgetChanged();

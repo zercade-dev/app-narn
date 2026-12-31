@@ -104,6 +104,7 @@ export interface GlobalConfigStore {
   ): Promise<ModuleInstance | undefined>;
   /** Names the key an instance runs on. False if there is no such instance. */
   setInstanceKey(instanceId: string, vaultKey: string): Promise<boolean>;
+  /** One that was made for Freeway takes the choice of it along, in the same step. */
   removeModuleInstance(instanceId: string): Promise<boolean>;
   updateSettings(settings: Partial<WorkspaceSettings>): Promise<GlobalConfig>;
   /** Drop what is held in memory for a tenant whose data has been erased. */

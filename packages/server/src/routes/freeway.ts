@@ -1,15 +1,20 @@
 /**
- * /api/freeway routes — NARN Freeway status.
+ * /api/freeway routes — NARN Freeway status, and the key that only Freeway uses.
  *
  * GET  /api/freeway/status                              - which key Freeway uses, and how its models are doing
  * POST /api/freeway/credential-marks/:moduleId/clear     - manually clear the bad-credential mark of a candidate's key
+ * PUT  /api/freeway/own-key/:baseModuleId                - have Freeway use this further key and no other one
+ * DELETE /api/freeway/own-key/:baseModuleId              - back to Automatic, without the instance made for it
  *
  * The status names keys the way the vault does and never contains a key. With a
  * locked vault it knows none, and that is an answer, not an error. The clear
  * route is a mutation, but only of mark rows in the Freeway quota ledger. It
  * works with a locked vault too, but then can't tell who else runs on that key.
+ * The routes for the own key only write settings, which hold the name of the key
+ * and no secret, so they don't ask for an open vault either.
  */
 import { Router } from 'express';
+import { z } from 'zod';
 import {
   freeTierProvider,
   freewayMayUse,
@@ -19,6 +24,10 @@ import {
   type KeyInfoMap,
 } from '@zercade-dev/narn-shared';
 import { asyncHandler } from '../http/index.js';
+import { validateBody } from '../middleware/validate.js';
+import { logger } from '../modules/M15-console-logger.js';
+import { badVaultKey, defaultKeyOf, isKeyOfProvider } from '../modules/instance-keys.js';
+import { removeFreewayOwnKey, setFreewayOwnKey } from '../modules/M32/own-key.js';
 import { getSessionId } from '../middleware/session.js';
 import { credentialStore } from '../modules/M16-credential-store.js';
 import {
@@ -306,5 +315,57 @@ freewayRouter.post(
       await ledger.setDisabled(freewayCredentialKey(id), null);
     }
     res.json({ cleared: true, moduleId });
+  }),
+);
+
+const ownKeyBodySchema = z.object({ vaultKey: z.string().max(200) });
+
+// PUT /api/freeway/own-key/:baseModuleId — asked for after the key was saved.
+// Doing it twice changes nothing, and completes a first time that broke off.
+freewayRouter.put(
+  '/own-key/:baseModuleId',
+  validateBody(ownKeyBodySchema),
+  asyncHandler(async (req, res) => {
+    const baseModuleId = req.params.baseModuleId as string;
+    const { vaultKey } = req.body as z.infer<typeof ownKeyBodySchema>;
+    const module = moduleRegistry.getMetadata(baseModuleId);
+    if (!module || freeTierProvider(baseModuleId)?.moduleId !== baseModuleId) {
+      res.status(400).json({
+        error: 'not-freeway-provider',
+        message: `Freeway has no free models of this module: ${baseModuleId}`,
+      });
+      return;
+    }
+    if (!module.instanceable) {
+      res.status(400).json({
+        error: 'module-not-instanceable',
+        message: `Module does not support named instances: ${baseModuleId}`,
+      });
+      return;
+    }
+    // Everything else runs on the default key, so it can't be Freeway's own.
+    if (!isKeyOfProvider(baseModuleId, vaultKey) || vaultKey === defaultKeyOf(baseModuleId)) {
+      res.status(400).json(badVaultKey(baseModuleId));
+      return;
+    }
+    const instanceId = await setFreewayOwnKey(baseModuleId, vaultKey);
+    if (instanceId === undefined) {
+      res.status(409).json({
+        error: 'own-choice',
+        message: `Somebody chose an instance for Freeway: ${baseModuleId}`,
+      });
+      return;
+    }
+    logger.info('freeway:own-key-set', { instanceId });
+    res.json({ instanceId });
+  }),
+);
+
+// DELETE /api/freeway/own-key/:baseModuleId — the key itself stays in the vault.
+freewayRouter.delete(
+  '/own-key/:baseModuleId',
+  asyncHandler(async (req, res) => {
+    await removeFreewayOwnKey(req.params.baseModuleId as string);
+    res.status(204).end();
   }),
 );

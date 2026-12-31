@@ -1,5 +1,7 @@
 import { DEFAULT_INSTANCE_SLUG, buildModuleInstanceId } from '@zercade-dev/narn-shared';
 
+const defaultInstanceOf = (id: string): string => buildModuleInstanceId(id, DEFAULT_INSTANCE_SLUG);
+
 /**
  * What may be picked where nobody chose a module: `candidates` without the
  * providers whose default instance names a key. The switch of a provider itself
@@ -8,11 +10,22 @@ import { DEFAULT_INSTANCE_SLUG, buildModuleInstanceId } from '@zercade-dev/narn-
  * even while the picked key is missing or its instance is off.
  *
  * Whoever names the provider itself, in a routing rule for example, still gets it.
+ * For what a project has saved see {@link savedModuleNow}.
  */
 export function withoutReplacedProviders<T extends { id: string }>(
   candidates: readonly T[],
   namesKey: (instanceId: string) => boolean,
 ): T[] {
   // The ID of an instance leads to one that can't exist, so instances stay.
-  return candidates.filter(({ id }) => !namesKey(buildModuleInstanceId(id, DEFAULT_INSTANCE_SLUG)));
+  return candidates.filter(({ id }) => !namesKey(defaultInstanceOf(id)));
+}
+
+/**
+ * The module that a saved choice stands for. Saved can also be what a run once
+ * picked itself, and the data doesn't tell. So a provider whose default instance
+ * names a key counts as that instance, or work would go on with the default key.
+ */
+export function savedModuleNow(savedId: string, namesKey: (instanceId: string) => boolean): string {
+  const defaultId = defaultInstanceOf(savedId);
+  return namesKey(defaultId) ? defaultId : savedId;
 }
