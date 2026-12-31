@@ -116,7 +116,9 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
   /**
    * Makes a change and forgets what was cached before it. Not earlier, or a read
    * could cache the old state again. After an error too: the change can have been
-   * committed although the answer got lost.
+   * committed although the answer got lost. Whoever changes something loads it again,
+   * because {@link cachedSettings} asks nobody: without it a module built next would
+   * have the standard limits.
    */
   private async changing<T>(change: () => Promise<T>): Promise<T> {
     try {
@@ -282,6 +284,7 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
         [instanceId, displayName],
       ),
     );
+    await this.load();
     return rows[0] && toInstance(rows[0]);
   }
 
@@ -292,11 +295,12 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
         [instanceId, vaultKey],
       ),
     );
+    await this.load();
     return rows.length > 0;
   }
 
   async removeModuleInstance(instanceId: string): Promise<boolean> {
-    return this.changing(() =>
+    const isRemoved = await this.changing(() =>
       withTransaction(this.db, async (tx) => {
         const found = await tx.query<Pick<ModuleInstanceRow, 'base_module_id' | 'made_for'>>(
           'select base_module_id, made_for from module_instances where instance_id = $1',
@@ -319,6 +323,8 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
         return true;
       }),
     );
+    await this.load();
+    return isRemoved;
   }
 
   async updateSettings(changes: SettingsChange): Promise<GlobalConfig> {
