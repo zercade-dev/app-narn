@@ -17,10 +17,8 @@ sessão com uma senha.
 1. Abra a **Configuração global** na barra lateral.
 2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
    (você vai reutilizá-la a cada sessão) e desbloqueie-o.
-3. Em **Ativar um módulo**, selecione **DeepL**. Quando falta uma chave
-   necessária, o editor do cofre abre direto na chave correspondente — caso
-   contrário, clique em **Gerenciar o cofre de credenciais**.
-4. Adicione sua chave no cofre: escolha `DEEPL_API_KEY` se aparecer uma lista de chaves, cole sua chave de autenticação, digite a sua **senha do cofre** e clique em **Salvar**.
+3. Em **Ativar um módulo**, selecione **DeepL**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre.
+4. Adicione sua chave no cofre: cole sua chave de autenticação, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 O DeepL não é compatível com instâncias nomeadas — existe um único módulo
 DeepL.

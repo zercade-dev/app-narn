@@ -15,11 +15,8 @@ sessão com uma senha.
 1. Abra a **Configuração global** na barra lateral.
 2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
    (você vai reutilizá-la a cada sessão) e desbloqueie-o.
-3. Em **Ativar um módulo**, selecione **Gemini**. Quando falta
-   uma chave necessária, o editor do cofre abre direto na chave
-   correspondente — caso contrário, clique em **Gerenciar o cofre de
-   credenciais**.
-4. Adicione sua chave no cofre: escolha `GOOGLE_API_KEY` se aparecer uma lista de chaves, cole sua chave, escolha **Plano gratuito** ou **Paga**, digite a sua **senha do cofre** e clique em **Salvar**.
+3. Em **Ativar um módulo**, selecione **Gemini**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre.
+4. Adicione sua chave no cofre: cole sua chave, escolha **Plano gratuito** ou **Paga**, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 Se um cartão mais tarde mostrar *Cofre bloqueado*, clique em **Desbloquear
 cofre** antes de traduzir.

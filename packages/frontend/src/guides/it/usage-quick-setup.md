@@ -20,9 +20,8 @@ Questi passaggi migliorano la qualità o danno un controllo più fine. La maggio
 
 ## Aggiungi altri provider e credenziali
 
-1. Apri **Configurazione globale** e **attiva un modulo** per ogni provider che vuoi usare (Claude, OpenAI, DeepL e così via) dall'elenco **Attiva un modulo**, che mostra ogni provider una sola volta. Scegliere un provider lo configura, oppure riattiva la sua istanza se l'avevi disattivata. Un modulo può avere diverse **istanze denominate** — utile per due configurazioni dello stesso provider con chiavi o valori predefiniti diversi. Per aggiungerne un'altra, scegli un provider che usi già (contrassegnato da *aggiungi un'altra*) oppure fai clic su **Aggiungi un'istanza** (+) nella sua scheda.
-2. Le credenziali dei provider sono conservate nella **cassaforte delle
-   credenziali** cifrata — configurala al primo utilizzo e sbloccala una
+1. Apri **Configurazione globale** e **attiva un modulo** per ogni provider che vuoi usare (Claude, OpenAI, DeepL e così via) dall'elenco **Attiva un modulo**, che mostra ogni provider una sola volta. Scegliere un provider lo configura, oppure riattiva la sua istanza se l'avevi disattivata. Un modulo può avere diverse **istanze denominate** — utile per due configurazioni dello stesso provider con chiavi o valori predefiniti diversi. Per aggiungerne un'altra, scegli un provider che usi già (contrassegnato da *aggiungi un'altra*) oppure fai clic su **Aggiungi un'istanza** (+) nella sua scheda. La nuova istanza usa la chiave **Default**, a meno che tu non ne scelga un'altra nel campo **Chiave**.
+2. Le credenziali dei provider sono conservate nella **cassaforte delle credenziali** cifrata — configurala al primo utilizzo e sbloccala una
    volta per sessione. Consulta la guida *Cassaforte delle credenziali* per
    sapere come funziona.
 3. Scegli un **modello** (ed eventualmente un **livello di ragionamento**)
@@ -80,11 +79,7 @@ per mettere a punto una lingua che puoi valutare personalmente:
   glossari finché la traduzione non suona giusta. Il contesto è associato
   alla voce, non alla lingua, quindi il lavoro si riporta automaticamente
   su ogni altra lingua.
-- Dato che stai procedendo voce per voce, qui va bene anche un modello
-  economico o gratuito — per esempio una chiave Gemini gratuita (vedi la
-  guida *Gemini*), aggiunta come propria **istanza del modulo**
-  con il routing puntato temporaneamente su di essa. Il piano gratuito ha
-  un limite giornaliero, quindi preferisci richieste raggruppate.
+- Dato che stai procedendo voce per voce, qui va bene anche un modello economico o gratuito — per esempio una chiave Gemini gratuita (vedi la guida *Gemini*), aggiunta come propria **istanza del modulo** con il routing puntato temporaneamente su di essa. Il piano gratuito ha un limite giornaliero, quindi preferisci richieste raggruppate. Nel campo **Chiave** della nuova istanza, scegli la chiave gratuita o **Aggiungi una nuova chiave**, così non ne usa una a pagamento.
 - Soddisfatto dei risultati? Traduci l'intero batch una volta con le stesse
   impostazioni per confermare che il risultato regge anche in blocco.
 

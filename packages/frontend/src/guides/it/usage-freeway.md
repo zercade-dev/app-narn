@@ -35,13 +35,21 @@ Un provider a cui non hai dato una chiave viene semplicemente saltato. Ogni chia
 
 Freeway usa i piani gratuiti dei provider, ma è la tua chiave a decidere se paghi. Una chiave Gemini di un progetto Google Cloud con la fatturazione attiva comporta addebiti, e lo stesso vale per una chiave Groq di un account con un piano a pagamento. Con DeepL sono gratuite solo le chiavi che terminano con “:fx”.
 
-1. Apri il provider in **Configurazione globale** e fai clic su **Aggiungi un'istanza**.
-2. Aggiungi la chiave del piano gratuito alla nuova istanza.
-3. Nel pannello **NARN Freeway**, seleziona quell'istanza nel menu a tendina del provider.
+La cosa più sicura è una chiave gratuita che usa solo Freeway. Puoi aggiungerne una per Gemini e una per Groq:
 
-Freeway usa solo l'istanza che hai selezionato. Se la sua chiave manca o viene rifiutata, Freeway esclude il provider e il pannello ti dice perché.
+1. Apri la [cassaforte delle credenziali](guide:usage-vault) e scegli **Semplice**.
+2. In **Chiave per NARN Freeway**, fai clic su **Aggiungi chiave gratuita**.
+3. Incolla la chiave e fai clic su **Aggiungi**. Poi inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
-Puoi anche contrassegnare ogni chiave come **Piano gratuito** o **A pagamento** nella cassaforte delle credenziali. Freeway non tocca le chiavi a pagamento. OpenRouter è l'eccezione, perché Freeway usa solo i suoi modelli gratuiti, che non costano nulla, qualunque sia la chiave.
+Freeway usa quindi solo questa chiave per il provider. Assicurati che sia davvero gratuita: NARN la contrassegna sempre come **Piano gratuito** e non può verificarlo.
+
+* Se hai scelto un'istanza per il provider nel pannello **NARN Freeway**, Freeway continua a usare quella. Scegli lì **Automatico** prima di aggiungere la chiave.
+* Se NARN dice che Freeway non usa ancora la chiave, fai clic su **Riprova**. Se il messaggio non c'è più, aggiungi di nuovo la chiave. Finché non funziona, Freeway può usare un'altra delle tue chiavi.
+* Contrassegna anche le altre tue chiavi come **Piano gratuito** o **A pagamento**. Freeway non tocca le chiavi a pagamento, ma può usare una chiave senza contrassegno. OpenRouter è l'eccezione, perché Freeway usa solo i suoi modelli gratuiti, che non costano nulla, qualunque sia la chiave.
+
+In **Avanzata** puoi anche scegliere un'istanza per Freeway. In **Configurazione globale** fai clic su **Aggiungi un'istanza** nel provider, scegli la chiave gratuita nel campo **Chiave** e seleziona questa istanza nel menu a tendina del provider, nel pannello **NARN Freeway**. Freeway usa quindi solo questa istanza. Se la sua chiave manca o viene rifiutata, Freeway esclude il provider e il pannello ti dice perché.
+
+Se rimuovi la chiave di NARN Freeway, il provider torna su **Automatico** su tutti i tuoi dispositivi. Di solito Freeway usa allora la tua chiave **Default**, a meno che non sia contrassegnata come **A pagamento**. Se **Default** non ha un contrassegno ma è a pagamento, paghi, quindi contrassegnala prima. Se Freeway non deve usare affatto il provider, scegli **Disattivato** nel pannello.
 
 ## Tenere d'occhio il pool
 
@@ -49,9 +57,9 @@ Il pannello **NARN Freeway** nella schermata di configurazione mostra tutto il p
 
 Due impostazioni stanno sopra l'elenco dei provider. **Priorità** sceglie come il pool bilancia qualità e velocità: **Qualità** favorisce la qualità della traduzione e usa la velocità solo per decidere a parità, **Bilanciata** (predefinita) evita i modelli lenti quando ce n'è uno buono e più veloce, e **Velocità** favorisce i modelli più veloci proteggendo comunque la qualità della traduzione. **Continua sempre con modelli di qualità inferiore** controlla cosa succede quando restano solo modelli più deboli — vedi sotto.
 
-La riga di ogni provider mostra la chiave che Freeway usa, con il suo nome o come **Chiave globale** o **Chiave propria**, e accanto **Piano gratuito** o **A pagamento**. La chiave globale di un provider vale per tutte le sue istanze che non ne hanno una propria. Freeway usa anche una chiave senza contrassegno, perciò la riga ti chiede di che tipo è. **Apri la cassaforte** ti porta a quella chiave.
+La riga di ogni provider mostra il nome della chiave che Freeway usa, e accanto **Piano gratuito** o **A pagamento**. **Default** è la chiave di tutte le istanze che non ne hanno un'altra. Freeway usa anche una chiave senza contrassegno, perciò la riga ti chiede di che tipo è. **Apri la cassaforte** ti porta a quella chiave.
 
-Ogni provider ha anche un menu a tendina accanto che controlla come Freeway lo usa. Se scegli un'istanza, Freeway usa quella e nessun'altra. **Automatico** prende prima l'istanza predefinita del provider, poi quelle che usano la chiave globale, e mai un'altra con una chiave propria. **Disattivato** toglie del tutto il provider dal pool — senza spegnere il modulo altrove. Il menu a tendina orienta soltanto le scelte automatiche del pool ed è un'impostazione del tuo account: una regola di routing che indica direttamente il provider continua a usarlo, e chiunque altro lavori ai tuoi progetti con il proprio routing segue le proprie impostazioni di Freeway. Una traduzione o una revisione IA già in corso smette di usare un provider appena disattivato a partire dal lotto successivo; le altre esecuzioni già avviate potrebbero concludersi sul modello con cui hanno iniziato. Rimettere un provider disattivato su Automatico (o su un'istanza con nome) riprende esattamente da dove si era interrotto.
+Ogni provider ha anche un menu a tendina accanto che controlla come Freeway lo usa. Se scegli un'istanza, Freeway usa quella e nessun'altra. **Automatico** prende prima l'istanza predefinita del provider, poi quelle che usano la chiave **Default**, e mai un'altra con una chiave propria. Se hai aggiunto una chiave solo per Freeway, qui è selezionata l'istanza **NARN Freeway**. **Disattivato** toglie del tutto il provider dal pool — senza spegnere il modulo altrove. Il menu a tendina orienta soltanto le scelte automatiche del pool ed è un'impostazione del tuo account: una regola di routing che indica direttamente il provider continua a usarlo, e chiunque altro lavori ai tuoi progetti con il proprio routing segue le proprie impostazioni di Freeway. Una traduzione o una revisione IA già in corso smette di usare un provider appena disattivato a partire dal lotto successivo; le altre esecuzioni già avviate potrebbero concludersi sul modello con cui hanno iniziato. Rimettere un provider disattivato su Automatico (o su un'istanza con nome) riprende esattamente da dove si era interrotto.
 
 In **modalità Semplice** il pannello non c'è. Lì, in **Configurazione**, la scheda **Provider di traduzione** mostra quali provider usa Freeway e perché non può usare una chiave.
 

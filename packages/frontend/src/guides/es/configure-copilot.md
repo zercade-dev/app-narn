@@ -10,8 +10,8 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
-3. En **Habilitar un módulo**, selecciona **GitHub Copilot**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
-4. Añade tu token en la bóveda: elige `GITHUB_TOKEN` si ves una lista de claves, pega tu token, elige **Plan gratuito** o **De pago**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
+3. En **Habilitar un módulo**, selecciona **GitHub Copilot**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar** junto a tu bóveda.
+4. Añade tu token en la bóveda: elige **Avanzado**, pega tu token, elige **Tier gratuita** o **De pago**, haz clic en **Añadir**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
 
 Si la lista de modelos muestra *No hay modelos disponibles*, el token falta, no es válido o la bóveda está bloqueada — desbloquea la bóveda o revisa tu token de GitHub, y vuelve a abrir la tarjeta.
 

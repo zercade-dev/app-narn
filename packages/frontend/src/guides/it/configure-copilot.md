@@ -16,11 +16,8 @@ volta per sessione con una password.
 1. Apri **Configurazione globale** dalla barra laterale.
 2. Se non hai ancora configurato la cassaforte, creala: scegli una password
    della cassaforte (la riuserai a ogni sessione) e sbloccala.
-3. In **Attiva un modulo**, seleziona **GitHub Copilot**. Quando manca una
-   chiave richiesta, l'editor della cassaforte si apre automaticamente sulla
-   chiave giusta — altrimenti fai clic su **Gestisci la cassaforte delle
-   credenziali**.
-4. Aggiungi il tuo token nella cassaforte: scegli `GITHUB_TOKEN` se vedi un elenco di chiavi, incolla il tuo token, scegli **Piano gratuito** o **A pagamento**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
+3. In **Attiva un modulo**, seleziona **GitHub Copilot**. Quando manca una chiave richiesta, l'editor della cassaforte si apre automaticamente sulla chiave giusta — altrimenti fai clic su **Gestisci** accanto alla tua cassaforte.
+4. Aggiungi il tuo token nella cassaforte: scegli **Avanzata**, incolla il tuo token, scegli **Piano gratuito** o **A pagamento**, fai clic su **Aggiungi**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 Se l'elenco dei modelli mostra *Nessun modello disponibile*, il token manca,
 non è valido oppure la cassaforte è bloccata — sblocca la cassaforte o

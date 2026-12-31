@@ -20,7 +20,7 @@ Bu adımlar kaliteyi artırır ya da size daha ince denetim sağlar. Çoğu **Ge
 
 ## Daha fazla sağlayıcı ve kimlik bilgisi ekleme
 
-1. **Genel yapılandırmayı** açın ve istediğiniz her sağlayıcı için (Claude, OpenAI, DeepL vb.) **Bir modül etkinleştir** listesinden **bir modül etkinleştirin**; bu listede her sağlayıcı yalnızca bir kez görünür. Bir sağlayıcıyı seçmek onu kurar ya da kapattığınız örneğini yeniden açar. Bir modülün birden çok **adlandırılmış örneği** olabilir — aynı sağlayıcının farklı anahtarlar veya varsayılanlarla iki yapılandırması için yararlıdır. Bir tane daha eklemek için zaten kullandığınız bir sağlayıcıyı seçin (*bir tane daha ekle* işaretli) ya da kartındaki **Örnek ekle** (+) düğmesine tıklayın.
+1. **Genel yapılandırmayı** açın ve istediğiniz her sağlayıcı için (Claude, OpenAI, DeepL vb.) **Bir modül etkinleştir** listesinden **bir modül etkinleştirin**; bu listede her sağlayıcı yalnızca bir kez görünür. Bir sağlayıcıyı seçmek onu kurar ya da kapattığınız örneğini yeniden açar. Bir modülün birden çok **adlandırılmış örneği** olabilir — aynı sağlayıcının farklı anahtarlar veya varsayılanlarla iki yapılandırması için yararlıdır. Bir tane daha eklemek için zaten kullandığınız bir sağlayıcıyı seçin (*bir tane daha ekle* işaretli) ya da kartındaki **Örnek ekle** (+) düğmesine tıklayın. **Anahtar** alanında başka bir anahtar seçmezseniz yeni örnek **Default** anahtarını kullanır.
 2. Sağlayıcı kimlik bilgileri şifrelenmiş **kimlik bilgisi kasasında** saklanır — ilk kullanımda kurun ve oturum başına bir kez kilidini açın. Nasıl çalıştığını görmek için *Kimlik bilgisi kasası* kılavuzuna bakın.
 3. Modül veya örnek başına bir **model** (ve isteğe bağlı bir **akıl yürütme çabası**) seçin. Daha ucuz modeller daha kötü çevirir, bu yüzden kendi dengenizi bulmak için biraz deneme yanılma bekleyin. **Akıl yürütme çabasına** dikkat edin — düşünen modellerde faturalandırmayı hızla katlayabilir.
 
@@ -45,7 +45,7 @@ Toplu çeviriden önce sözlükçelerinizi büyütün: terimleri elle ekleyin, t
 Tam bir çeviri çalıştırmasından önce, kişisel olarak değerlendirebileceğiniz bir dili ince ayarlamak için **Karşılaştırma** sekmesini kullanın:
 
 - Çeviri doğru okunana kadar her girdinin **bağlamını** (karakter, ton, notlar) ve sözlükçelerini iyileştirin. Bağlam dil başına değil girdi başına saklanır, bu yüzden bu çalışma otomatik olarak diğer her dile de yansır.
-- Girdi girdi ilerlediğiniz için burada ucuz veya ücretsiz bir model yeterlidir — örneğin, geçici olarak yönlendirmesi ona işaret eden kendi **modül örneği** olarak eklenmiş ücretsiz bir Gemini anahtarı (bkz. *Gemini* kılavuzu). Ücretsiz katmanın günlük bir sınırı vardır, bu yüzden gruplanmış istekleri tercih edin.
+- Girdi girdi ilerlediğiniz için burada ucuz veya ücretsiz bir model yeterlidir — örneğin, geçici olarak yönlendirmesi ona işaret eden kendi **modül örneği** olarak eklenmiş ücretsiz bir Gemini anahtarı (bkz. *Gemini* kılavuzu). Ücretsiz katmanın günlük bir sınırı vardır, bu yüzden gruplanmış istekleri tercih edin. Ücretli bir anahtar kullanmaması için yeni örneğin **Anahtar** alanında ücretsiz anahtarı veya **Yeni anahtar ekle** seçeneğini seçin.
 - Sonuçlardan memnun musunuz? Toplu hâlde de tutarlı olduğunu doğrulamak için aynı ayarlarla tüm yığını bir kez çevirin.
 
 ## Toplu çeviri

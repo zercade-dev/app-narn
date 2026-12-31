@@ -10,8 +10,8 @@ Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo m�
 
 1. Mở **Cấu hình chung** từ thanh bên.
 2. Nếu bạn chưa thiết lập kho bảo mật, hãy tạo kho: chọn một mật khẩu kho (bạn sẽ dùng lại mật khẩu này ở mỗi phiên) rồi mở khóa.
-3. Ở mục **Bật một mô-đun**, chọn **GitHub Copilot**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý kho bảo mật**.
-4. Thêm token của bạn vào kho bảo mật: chọn `GITHUB_TOKEN` nếu bạn thấy danh sách khóa, dán token của bạn, chọn **Gói miễn phí** hoặc **Bị tính phí**, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**.
+3. Ở mục **Bật một mô-đun**, chọn **GitHub Copilot**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý** bên cạnh kho bảo mật của bạn.
+4. Thêm token của bạn vào kho bảo mật: chọn **Nâng cao**, dán token của bạn, chọn **Gói miễn phí** hoặc **Bị tính phí**, nhấn **Thêm**, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**.
 
 Nếu danh sách mô hình hiển thị *Không có mô hình nào khả dụng*, có thể token bị thiếu, không hợp lệ, hoặc kho bảo mật đang khóa — hãy mở khóa kho hoặc kiểm tra lại token GitHub của bạn, rồi mở lại thẻ đó.
 

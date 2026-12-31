@@ -15,10 +15,8 @@ sessão com uma senha.
 1. Abra a **Configuração global** na barra lateral.
 2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
    (você vai reutilizá-la a cada sessão) e desbloqueie-o.
-3. Em **Ativar um módulo**, selecione **OpenAI**. Quando falta uma
-   chave necessária, o editor do cofre abre direto na chave correspondente —
-   caso contrário, clique em **Gerenciar o cofre de credenciais**.
-4. Adicione sua chave no cofre: escolha `OPENAI_API_KEY` se aparecer uma lista de chaves, cole sua chave, digite a sua **senha do cofre** e clique em **Salvar**.
+3. Em **Ativar um módulo**, selecione **OpenAI**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre.
+4. Adicione sua chave no cofre: cole sua chave, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 Se um cartão mais tarde mostrar *Cofre bloqueado*, clique em **Desbloquear
 cofre** antes de traduzir.

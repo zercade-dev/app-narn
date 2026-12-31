@@ -35,13 +35,21 @@ Ein Anbieter ohne hinterlegten Schlüssel wird schlicht übersprungen. Jeder zus
 
 Freeway nutzt die Gratis-Tarife der Anbieter, aber der Schlüssel entscheidet, ob Kosten anfallen. Mit einem Gemini-Schlüssel aus einem Google-Cloud-Projekt mit aktivierter Abrechnung fallen Kosten an, ebenso mit einem Groq-Schlüssel aus einem Konto mit kostenpflichtigem Tarif. Bei DeepL sind nur Schlüssel kostenlos, die auf „:fx“ enden.
 
-1. Den Anbieter in **Globale Konfiguration** öffnen und auf **Instanz hinzufügen** klicken.
-2. Den Schlüssel für den Gratis-Tarif in der neuen Instanz hinterlegen.
-3. Im Panel **NARN Freeway** diese Instanz in der Auswahlliste des Anbieters auswählen.
+Am sichersten ist ein kostenloser Schlüssel, den nur Freeway nutzt. Für Gemini und für Groq lässt sich je einer hinzufügen:
 
-Freeway nutzt nur die Instanz, die du ausgewählt hast. Wenn ihr Schlüssel fehlt oder abgelehnt wurde, lässt Freeway den Anbieter aus, und das Panel sagt dir, warum.
+1. Den [Zugangsdaten-Tresor](guide:usage-vault) öffnen und **Einfach** wählen.
+2. Unter **Schlüssel für NARN Freeway** auf **Kostenlosen Schlüssel hinzufügen** klicken.
+3. Den Schlüssel einfügen und auf **Hinzufügen** klicken. Dann das **Tresor-Passwort** eingeben und auf **Speichern** klicken.
 
-Du kannst außerdem jeden Schlüssel im Zugangsdaten-Tresor als **Gratis-Tarif** oder **Kostenpflichtig** markieren. Kostenpflichtige Schlüssel rührt Freeway nicht an. OpenRouter ist die Ausnahme, weil Freeway dort nur die kostenlosen Modelle nutzt, und die kosten mit keinem Schlüssel etwas.
+Freeway nutzt dann für den Anbieter nur diesen Schlüssel. Achte darauf, dass er wirklich kostenlos ist: NARN markiert ihn immer als **Gratis-Tarif** und kann das nicht prüfen.
+
+* Hast du für den Anbieter im Panel **NARN Freeway** eine Instanz ausgewählt, nutzt Freeway weiter diese. Wähle dort **Automatisch**, bevor du den Schlüssel hinzufügst.
+* Sagt NARN, dass Freeway den Schlüssel noch nicht nutzt, klicke auf **Erneut versuchen**. Ist die Meldung weg, füge den Schlüssel noch einmal hinzu. Bis das klappt, nutzt Freeway vielleicht einen anderen Schlüssel von dir.
+* Markiere auch deine anderen Schlüssel als **Gratis-Tarif** oder **Kostenpflichtig**. Kostenpflichtige Schlüssel rührt Freeway nicht an, aber einen Schlüssel ohne Markierung kann es nutzen. OpenRouter ist die Ausnahme, weil Freeway dort nur die kostenlosen Modelle nutzt, und die kosten mit keinem Schlüssel etwas.
+
+In **Erweitert** kannst du auch eine Instanz für Freeway wählen. Klicke in **Globale Konfiguration** beim Anbieter auf **Instanz hinzufügen**, wähle im Feld **Schlüssel** den kostenlosen Schlüssel und wähle diese Instanz im Panel **NARN Freeway** in der Auswahlliste des Anbieters aus. Freeway nutzt dann nur diese Instanz. Wenn ihr Schlüssel fehlt oder abgelehnt wurde, lässt Freeway den Anbieter aus, und das Panel sagt dir, warum.
+
+Entfernst du den Schlüssel von NARN Freeway, steht der Anbieter auf allen deinen Geräten wieder auf **Automatisch**. Freeway nutzt dann meistens deinen Schlüssel **Default**, außer er ist als **Kostenpflichtig** markiert. Hat **Default** keine Markierung, ist aber kostenpflichtig, fallen Kosten an. Markiere ihn deshalb vorher. Soll Freeway den Anbieter gar nicht nutzen, wähle im Panel **Deaktiviert**.
 
 ## Den Pool im Blick behalten
 
@@ -49,9 +57,9 @@ Das Panel **NARN Freeway** auf dem Konfigurationsbildschirm zeigt den ganzen Poo
 
 Über der Anbieterliste stehen zwei Einstellungen. **Priorisieren** legt fest, wie der Pool Qualität und Geschwindigkeit gegeneinander abwägt: **Qualität** bevorzugt die Übersetzungsqualität und zieht die Geschwindigkeit nur bei Gleichstand heran, **Ausgewogen** (Standard) meidet langsame Modelle, solange ein gutes schnelleres verfügbar ist, und **Geschwindigkeit** bevorzugt schnellere Modelle, schützt dabei aber weiterhin die Übersetzungsqualität. **Immer mit Modellen geringerer Qualität fortfahren** steuert, was passiert, wenn nur noch schwächere Modelle übrig sind — siehe unten.
 
-Die Zeile jedes Anbieters zeigt den Schlüssel, den Freeway nutzt, mit seinem Namen oder als **Globaler Schlüssel** oder **Eigener Schlüssel**, und daneben **Gratis-Tarif** oder **Kostenpflichtig**. Der globale Schlüssel eines Anbieters gilt für alle seine Instanzen, die keinen eigenen haben. Freeway nutzt auch einen Schlüssel ohne Markierung, deshalb fragt dich die Zeile, was für einer es ist. **Tresor öffnen** bringt dich zu diesem Schlüssel.
+Die Zeile jedes Anbieters zeigt den Namen des Schlüssels, den Freeway nutzt, und daneben **Gratis-Tarif** oder **Kostenpflichtig**. **Default** ist der Schlüssel aller Instanzen, die keinen anderen haben. Freeway nutzt auch einen Schlüssel ohne Markierung, deshalb fragt dich die Zeile, was für einer es ist. **Tresor öffnen** bringt dich zu diesem Schlüssel.
 
-Neben jedem Anbieter steht außerdem eine Auswahlliste, die steuert, wie Freeway ihn nutzt. Wählst du eine Instanz, nutzt Freeway diese und keine andere. **Automatisch** nimmt zuerst die Standardinstanz des Anbieters, dann die Instanzen, die den globalen Schlüssel nutzen, und nie eine andere mit eigenem Schlüssel. **Deaktiviert** nimmt den Anbieter ganz aus dem Pool — ohne das Modul selbst anderswo abzuschalten. Die Auswahlliste beeinflusst nur die automatische Auswahl des Pools und ist eine Einstellung des eigenen Kontos: Eine Routing-Regel, die den Anbieter direkt benennt, nutzt ihn weiterhin, und wer sonst noch mit eigenem Routing an denselben Projekten arbeitet, folgt den eigenen Freeway-Einstellungen. Ein bereits laufender Übersetzungs- oder KI-Review-Durchlauf nutzt einen neu deaktivierten Anbieter ab dem nächsten Batch nicht mehr; andere schon gestartete Durchläufe beenden ihre Arbeit möglicherweise noch mit dem Modell, mit dem sie begonnen haben. Schaltest du einen deaktivierten Anbieter wieder auf Automatisch (oder eine benannte Instanz), macht er genau dort weiter, wo er aufgehört hat.
+Neben jedem Anbieter steht außerdem eine Auswahlliste, die steuert, wie Freeway ihn nutzt. Wählst du eine Instanz, nutzt Freeway diese und keine andere. **Automatisch** nimmt zuerst die Standardinstanz des Anbieters, dann die Instanzen, die den Schlüssel **Default** nutzen, und nie eine andere mit eigenem Schlüssel. Hast du einen Schlüssel nur für Freeway hinzugefügt, ist hier die Instanz **NARN Freeway** ausgewählt. **Deaktiviert** nimmt den Anbieter ganz aus dem Pool — ohne das Modul selbst anderswo abzuschalten. Die Auswahlliste beeinflusst nur die automatische Auswahl des Pools und ist eine Einstellung des eigenen Kontos: Eine Routing-Regel, die den Anbieter direkt benennt, nutzt ihn weiterhin, und wer sonst noch mit eigenem Routing an denselben Projekten arbeitet, folgt den eigenen Freeway-Einstellungen. Ein bereits laufender Übersetzungs- oder KI-Review-Durchlauf nutzt einen neu deaktivierten Anbieter ab dem nächsten Batch nicht mehr; andere schon gestartete Durchläufe beenden ihre Arbeit möglicherweise noch mit dem Modell, mit dem sie begonnen haben. Schaltest du einen deaktivierten Anbieter wieder auf Automatisch (oder eine benannte Instanz), macht er genau dort weiter, wo er aufgehört hat.
 
 Im **einfachen Modus** gibt es das Panel nicht. Dort zeigt die Karte **Übersetzungsanbieter** im Tab **Konfiguration**, welche Anbieter Freeway nutzt und warum es einen Schlüssel nicht nutzen kann.
 

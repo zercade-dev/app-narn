@@ -15,10 +15,8 @@ sandi.
 1. Buka **Konfigurasi Global** dari bilah sisi.
 2. Jika Anda belum menyiapkan brankasnya, buat dulu: pilih kata sandi
    brankas (yang akan Anda pakai lagi setiap sesi) lalu buka kuncinya.
-3. Di bagian **Aktifkan sebuah modul**, pilih **Gemini**. Jika
-   kunci yang diperlukan belum ada, editor brankas otomatis terbuka pada
-   kunci yang tepat — jika tidak, klik **Kelola brankas kredensial**.
-4. Tambahkan kunci Anda di brankas: pilih `GOOGLE_API_KEY` jika ada daftar kunci, tempelkan kunci Anda, pilih **Paket gratis** atau **Berbayar**, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
+3. Di bagian **Aktifkan sebuah modul**, pilih **Gemini**. Jika kunci yang diperlukan belum ada, editor brankas otomatis terbuka pada kunci yang tepat — jika tidak, klik **Kelola** di sebelah brankas Anda.
+4. Tambahkan kunci Anda di brankas: tempelkan kunci Anda, pilih **Paket gratis** atau **Berbayar**, klik **Tambahkan**, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
 
 Jika sebuah kartu kemudian menampilkan *Brankas terkunci*, klik
 **Buka kunci brankas** sebelum menerjemahkan.

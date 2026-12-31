@@ -7,11 +7,7 @@ provedor hospedado ou um servidor rodando localmente (por exemplo, Ollama, LM
 Studio, vLLM). Sua chave é armazenada no cofre de credenciais sob
 `GENERIC_API_KEY`.
 
-**A chave de API é opcional.** Ela só importa para endpoints que exigem
-autenticação (a maioria dos provedores pagos na nuvem). Um servidor local
-como o Ollama ou o LM Studio não precisa de uma chave real — mas o cofre
-ainda exige que o campo `GENERIC_API_KEY` não fique vazio, então guarde
-qualquer valor de preenchimento (por exemplo, `local`) para satisfazê-lo.
+**A chave de API é opcional.** Ela só importa para endpoints que exigem autenticação (a maioria dos provedores pagos na nuvem). Um servidor local como o Ollama ou o LM Studio não precisa de chave.
 
 ## Adicione sua chave ao cofre de credenciais
 
@@ -22,20 +18,12 @@ sessão com uma senha.
 1. Abra a **Configuração global** na barra lateral.
 2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
    (você vai reutilizá-la a cada sessão) e desbloqueie-o.
-3. Em **Ativar um módulo**, selecione **Generic AI**. Quando falta uma chave
-   necessária, o editor do cofre abre direto na chave correspondente — caso
-   contrário, clique em **Gerenciar o cofre de credenciais**.
-4. Adicione sua chave no cofre: escolha `GENERIC_API_KEY` se aparecer uma lista de chaves, digite a sua **senha do cofre** e clique em **Salvar**. Para um endpoint pago, cole a chave de API real como valor. Para um servidor local que não exige autenticação, a chave é opcional — basta guardar qualquer valor de preenchimento não vazio (por exemplo, `local`).
+3. Em **Ativar um módulo**, selecione **Generic AI**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre. Se você não precisa de chave, é só fechá-lo.
+4. Se o seu endpoint precisa de uma chave, adicione-a no cofre: escolha **Avançado**, cole sua chave, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 ## Rode mais de um endpoint com instâncias
 
-O Generic AI é compatível com **instâncias nomeadas**, para você registrar
-vários endpoints lado a lado (por exemplo, um provedor na nuvem e um servidor
-local). Depois de configurar o Generic AI, escolha-o de novo na lista **Ativar um
-módulo** da Configuração global (marcado com *adicionar outra*), ou clique em
-**Adicionar instância** (+) no cartão dele. Cada instância recebe sua própria chave de cofre derivada — por
-exemplo, `GENERIC_API_KEY__MY-OLLAMA` — que você preenche no mesmo editor do
-cofre.
+O Generic AI é compatível com **instâncias nomeadas**, para você registrar vários endpoints lado a lado (por exemplo, um provedor na nuvem e um servidor local). Depois de configurar o Generic AI, escolha-o de novo na lista **Ativar um módulo** da Configuração global (marcado com *adicionar outra*), ou clique em **Adicionar instância** (+) no cartão dele. No campo **Chave** você escolhe qual chave uma instância usa. Se um endpoint precisa de uma chave diferente da do primeiro, escolha **Adicionar uma nova chave** ali. Caso contrário, a instância usa a sua chave **Default**.
 
 ## Escolha o endpoint e o modelo
 
@@ -46,9 +34,7 @@ qual módulo ou instância trata cada idioma.
 
 ## Obtenha as credenciais
 
-Para um **servidor local** (Ollama, LM Studio, vLLM), nenhuma conta ou chave
-é necessária — apenas a URL base (por exemplo, `http://localhost:11434/v1`) e
-um valor de preenchimento no campo `GENERIC_API_KEY`.
+Para um **servidor local** (Ollama, LM Studio, vLLM), nenhuma conta ou chave é necessária — apenas a URL base (por exemplo, `http://localhost:11434/v1`).
 
 Se o NARN roda no **Docker**, `localhost` é o contêiner, e não o seu computador. Use `http://host.docker.internal:11434/v1` no lugar e ative **Allow insecure HTTP**. Consulte [Uso com Docker](guide:usage-docker) para ver os detalhes, inclusive para Linux.
 

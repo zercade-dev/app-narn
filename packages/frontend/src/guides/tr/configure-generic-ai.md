@@ -4,7 +4,7 @@
 
 **Generic AI** modülü, OpenAI ile uyumlu herhangi bir API'ye bağlanır — barındırılan bir sağlayıcı veya yerelde çalışan bir sunucu (ör. Ollama, LM Studio, vLLM). Anahtarı kimlik bilgisi kasasında `GENERIC_API_KEY` altında saklanır.
 
-**API anahtarı isteğe bağlıdır.** Yalnızca kimlik doğrulama gerektiren uç noktalar için önemlidir (çoğu ücretli bulut sağlayıcısı). Ollama veya LM Studio gibi yerel bir sunucu gerçek bir anahtara ihtiyaç duymaz — ama kasa yine de `GENERIC_API_KEY` alanının boş olmamasını gerektirir, bu yüzden bunu karşılamak için herhangi bir yer tutucu (ör. `local`) saklayın.
+**API anahtarı isteğe bağlıdır.** Yalnızca kimlik doğrulama gerektiren uç noktalar için önemlidir (çoğu ücretli bulut sağlayıcısı). Ollama veya LM Studio gibi yerel bir sunucunun anahtara ihtiyacı yoktur.
 
 ## Anahtarınızı kimlik bilgisi kasasına ekleme
 
@@ -12,12 +12,12 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
-3. **Bir modül etkinleştir** altında **Generic AI** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Anahtarınızı kasaya ekleyin: bir anahtar listesi görürseniz `GENERIC_API_KEY` anahtarını seçin, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın. Ücretli bir uç nokta için gerçek API anahtarını değer olarak yapıştırın. Kimlik doğrulama gerektirmeyen yerel bir sunucu için anahtar isteğe bağlıdır — yalnızca boş olmayan bir yer tutucu (ör. `local`) saklayın.
+3. **Bir modül etkinleştir** altında **Generic AI** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde kasanızın yanındaki **Yönet** düğmesine tıklayın. Anahtara ihtiyacınız yoksa düzenleyiciyi kapatmanız yeterlidir.
+4. Uç noktanız bir anahtar gerektiriyorsa onu kasaya ekleyin: **Gelişmiş** görünümünü seçin, anahtarınızı yapıştırın, **Ekle** düğmesine tıklayın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın.
 
 ## Örneklerle birden fazla uç nokta çalıştırma
 
-Generic AI, **adlandırılmış örnekleri** destekler; böylece birkaç uç noktayı (örneğin bir bulut sağlayıcısı ve bir yerel sunucu) yan yana kaydedebilirsiniz. Generic AI kurulduktan sonra Genel yapılandırmadaki **Bir modül etkinleştir** listesinden onu yeniden seçin (*bir tane daha ekle* işaretli) ya da kartındaki **Örnek ekle** (+) düğmesine tıklayın. Her örnek kendi türetilmiş kasa anahtarını alır — örneğin `GENERIC_API_KEY__MY-OLLAMA` — bunu da aynı kasa düzenleyicisinde doldurursunuz.
+Generic AI, **adlandırılmış örnekleri** destekler; böylece birkaç uç noktayı (örneğin bir bulut sağlayıcısı ve bir yerel sunucu) yan yana kaydedebilirsiniz. Generic AI kurulduktan sonra Genel yapılandırmadaki **Bir modül etkinleştir** listesinden onu yeniden seçin (*bir tane daha ekle* işaretli) ya da kartındaki **Örnek ekle** (+) düğmesine tıklayın. Bir örneğin hangi anahtarı kullanacağını **Anahtar** alanında seçersiniz. Bir uç nokta ilkinden farklı bir anahtar gerektiriyorsa orada **Yeni anahtar ekle** seçeneğini seçin. Aksi hâlde örnek, **Default** anahtarınızı kullanır.
 
 ## Uç nokta ve model seçimi
 
@@ -25,7 +25,7 @@ Modülün (veya her örneğin) temel URL'sini ve modelini kendi Genel yapıland�
 
 ## Kimlik bilgileri edinme
 
-**Yerel bir sunucu** (Ollama, LM Studio, vLLM) için hesap veya anahtar gerekmez — yalnızca temel URL (ör. `http://localhost:11434/v1`) ve `GENERIC_API_KEY` alanında bir yer tutucu yeterlidir.
+**Yerel bir sunucu** (Ollama, LM Studio, vLLM) için hesap veya anahtar gerekmez — yalnızca temel URL (ör. `http://localhost:11434/v1`) yeterlidir.
 
 NARN **Docker** içinde çalışıyorsa `localhost` bilgisayarınız değil, kapsayıcının kendisidir. Bunun yerine `http://host.docker.internal:11434/v1` adresini kullanın ve **Allow insecure HTTP** ayarını açın. Linux dahil ayrıntılar için [Docker](guide:usage-docker) sayfasına bakın.
 

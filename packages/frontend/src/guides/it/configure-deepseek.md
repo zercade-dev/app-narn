@@ -15,11 +15,8 @@ volta per sessione con una password.
 1. Apri **Configurazione globale** dalla barra laterale.
 2. Se non hai ancora configurato la cassaforte, creala: scegli una password
    della cassaforte (la riuserai a ogni sessione) e sbloccala.
-3. In **Attiva un modulo**, seleziona **DeepSeek**. Quando manca una chiave
-   richiesta, l'editor della cassaforte si apre automaticamente sulla chiave
-   giusta — altrimenti fai clic su **Gestisci la cassaforte delle
-   credenziali**.
-4. Aggiungi la tua chiave nella cassaforte: scegli `DEEPSEEK_API_KEY` se vedi un elenco di chiavi, incolla la tua chiave, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
+3. In **Attiva un modulo**, seleziona **DeepSeek**. Quando manca una chiave richiesta, l'editor della cassaforte si apre automaticamente sulla chiave giusta — altrimenti fai clic su **Gestisci** accanto alla tua cassaforte.
+4. Aggiungi la tua chiave nella cassaforte: incolla la tua chiave, fai clic su **Aggiungi**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 Se una scheda mostra in seguito *Cassaforte bloccata*, fai clic su **Sblocca
 la cassaforte** prima di tradurre.

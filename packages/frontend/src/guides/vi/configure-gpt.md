@@ -10,8 +10,8 @@ Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo m�
 
 1. Mở **Cấu hình chung** từ thanh bên.
 2. Nếu bạn chưa thiết lập kho bảo mật, hãy tạo kho: chọn một mật khẩu kho (bạn sẽ dùng lại mật khẩu này ở mỗi phiên) rồi mở khóa.
-3. Ở mục **Bật một mô-đun**, chọn **OpenAI**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý kho bảo mật**.
-4. Thêm khóa của bạn vào kho bảo mật: chọn `OPENAI_API_KEY` nếu bạn thấy danh sách khóa, dán khóa của bạn, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**.
+3. Ở mục **Bật một mô-đun**, chọn **OpenAI**. Khi thiếu một khóa bắt buộc, trình soạn kho bảo mật sẽ tự mở đúng khóa đó — nếu không, hãy nhấn **Quản lý** bên cạnh kho bảo mật của bạn.
+4. Thêm khóa của bạn vào kho bảo mật: dán khóa của bạn, nhấn **Thêm**, nhập **mật khẩu kho bảo mật** của bạn, rồi nhấn **Lưu**.
 
 Nếu sau này một thẻ hiển thị *Kho bảo mật đã khóa*, hãy nhấn **Mở khóa kho bảo mật** trước khi dịch.
 

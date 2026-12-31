@@ -7,12 +7,7 @@ un provider ospitato o un server eseguito in locale (ad es. Ollama, LM
 Studio, vLLM). La sua chiave è conservata nella cassaforte delle credenziali
 sotto `GENERIC_API_KEY`.
 
-**La chiave API è facoltativa.** Conta solo per gli endpoint che richiedono
-l'autenticazione (la maggior parte dei provider cloud a pagamento). Un
-server locale come Ollama o LM Studio non richiede una chiave reale — ma la
-cassaforte richiede comunque che il campo `GENERIC_API_KEY` non sia vuoto,
-quindi salva un valore segnaposto qualsiasi (ad es. `local`) per
-soddisfarla.
+**La chiave API è facoltativa.** Conta solo per gli endpoint che richiedono l'autenticazione (la maggior parte dei provider cloud a pagamento). Un server locale come Ollama o LM Studio non ha bisogno di una chiave.
 
 ## Aggiungi la tua chiave alla cassaforte delle credenziali
 
@@ -23,22 +18,12 @@ volta per sessione con una password.
 1. Apri **Configurazione globale** dalla barra laterale.
 2. Se non hai ancora configurato la cassaforte, creala: scegli una password
    della cassaforte (la riuserai a ogni sessione) e sbloccala.
-3. In **Attiva un modulo**, seleziona **Generic AI**. Quando manca una
-   chiave richiesta, l'editor della cassaforte si apre automaticamente sulla
-   chiave giusta — altrimenti fai clic su **Gestisci la cassaforte delle
-   credenziali**.
-4. Aggiungi la tua chiave nella cassaforte: scegli `GENERIC_API_KEY` se vedi un elenco di chiavi, inserisci la tua **password della cassaforte** e fai clic su **Salva**. Per un endpoint a pagamento, incolla la chiave API reale come valore. Per un server locale che non richiede autenticazione, la chiave è facoltativa — basta salvare un segnaposto non vuoto qualsiasi (ad es. `local`).
+3. In **Attiva un modulo**, seleziona **Generic AI**. Quando manca una chiave richiesta, l'editor della cassaforte si apre automaticamente sulla chiave giusta — altrimenti fai clic su **Gestisci** accanto alla tua cassaforte. Se non ti serve una chiave, chiudilo e basta.
+4. Se il tuo endpoint richiede una chiave, aggiungila nella cassaforte: scegli **Avanzata**, incolla la tua chiave, fai clic su **Aggiungi**, inserisci la tua **password della cassaforte** e fai clic su **Salva**.
 
 ## Usa più endpoint con le istanze
 
-Generic AI supporta le **istanze denominate**, quindi puoi registrare più
-endpoint (per esempio un provider cloud e un server locale) fianco a fianco.
-Una volta configurato Generic AI, sceglilo di nuovo nell'elenco **Attiva un
-modulo** di Configurazione globale (contrassegnato da *aggiungi un'altra*),
-oppure fai clic su **Aggiungi un'istanza** (+) nella sua scheda.
-Ogni istanza riceve una propria chiave della cassaforte derivata — per
-esempio `GENERIC_API_KEY__MY-OLLAMA` — che compili nello stesso editor della
-cassaforte.
+Generic AI supporta le **istanze denominate**, quindi puoi registrare più endpoint (per esempio un provider cloud e un server locale) fianco a fianco. Una volta configurato Generic AI, sceglilo di nuovo nell'elenco **Attiva un modulo** di Configurazione globale (contrassegnato da *aggiungi un'altra*), oppure fai clic su **Aggiungi un'istanza** (+) nella sua scheda. Nel campo **Chiave** scegli quale chiave usa un'istanza. Se un endpoint richiede una chiave diversa dal primo, scegli lì **Aggiungi una nuova chiave**. Altrimenti l'istanza usa la tua chiave **Default**.
 
 ## Scegli endpoint e modello
 
@@ -50,9 +35,7 @@ lingua.
 
 ## Ottieni le credenziali
 
-Per un **server locale** (Ollama, LM Studio, vLLM), non serve alcun account
-o chiave — solo l'URL di base (ad es. `http://localhost:11434/v1`) e un
-segnaposto nel campo `GENERIC_API_KEY`.
+Per un **server locale** (Ollama, LM Studio, vLLM), non serve alcun account o chiave — solo l'URL di base (ad es. `http://localhost:11434/v1`).
 
 Se NARN gira in **Docker**, `localhost` è il container e non il tuo computer. Usa invece `http://host.docker.internal:11434/v1` e attiva **Allow insecure HTTP**. Consulta [Uso di Docker](guide:usage-docker) per i dettagli, anche per Linux.
 

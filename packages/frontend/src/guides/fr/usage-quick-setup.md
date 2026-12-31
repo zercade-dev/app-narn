@@ -20,7 +20,7 @@ Ces étapes améliorent la qualité ou vous donnent un contrôle plus fin. La pl
 
 ## Ajouter d’autres fournisseurs et identifiants
 
-1. Ouvrez **Configuration globale** et **activez un module** pour chaque fournisseur souhaité (Claude, OpenAI, DeepL, et ainsi de suite) depuis la liste **Activer un module**, qui affiche chaque fournisseur une seule fois. Choisir un fournisseur le configure, ou réactive son instance si vous l’avez désactivée. Un module peut avoir plusieurs **instances nommées** — utile pour deux configurations d’un même fournisseur avec des clés ou des réglages par défaut différents. Pour en ajouter une autre, choisissez un fournisseur que vous utilisez déjà (marqué *ajouter une autre*) ou cliquez sur **Ajouter une instance** (+) sur sa carte.
+1. Ouvrez **Configuration globale** et **activez un module** pour chaque fournisseur souhaité (Claude, OpenAI, DeepL, et ainsi de suite) depuis la liste **Activer un module**, qui affiche chaque fournisseur une seule fois. Choisir un fournisseur le configure, ou réactive son instance si vous l’avez désactivée. Un module peut avoir plusieurs **instances nommées** — utile pour deux configurations d’un même fournisseur avec des clés ou des réglages par défaut différents. Pour en ajouter une autre, choisissez un fournisseur que vous utilisez déjà (marqué *ajouter une autre*) ou cliquez sur **Ajouter une instance** (+) sur sa carte. La nouvelle instance utilise la clé **Default**, sauf si vous en choisissez une autre dans le champ **Clé**.
 2. Les identifiants de fournisseur sont stockés dans le **coffre de credentials** chiffré — configurez-le à la première utilisation et déverrouillez-le une fois par session. Voir le guide *Coffre de credentials* pour son fonctionnement.
 3. Choisissez un **modèle** (et un **effort de raisonnement** optionnel) par module ou instance. Les modèles moins chers traduisent moins bien, attendez-vous donc à quelques essais avant de trouver votre équilibre. Surveillez l’**effort de raisonnement** — sur les modèles à raisonnement, il peut multiplier rapidement la facturation.
 
@@ -45,7 +45,7 @@ Enrichissez vos glossaires avant une traduction en masse : ajoutez des termes m
 Avant une exécution de traduction complète, utilisez l’onglet **Comparer** pour régler une langue que vous pouvez juger vous-même :
 
 - Affinez le **contexte** de chaque entrée (personnage, ton, notes) et ses glossaires jusqu’à ce que la traduction sonne juste. Le contexte est stocké par entrée, pas par langue, donc le travail se répercute automatiquement sur toutes les autres langues.
-- Comme vous itérez entrée par entrée, un modèle bon marché ou gratuit convient très bien ici — par exemple une clé Gemini gratuite (voir le guide *Gemini*), ajoutée comme sa propre **instance de module** avec le routage pointé temporairement dessus. L’offre gratuite a un plafond quotidien, préférez donc des requêtes groupées.
+- Comme vous itérez entrée par entrée, un modèle bon marché ou gratuit convient très bien ici — par exemple une clé Gemini gratuite (voir le guide *Gemini*), ajoutée comme sa propre **instance de module** avec le routage pointé temporairement dessus. L’offre gratuite a un plafond quotidien, préférez donc des requêtes groupées. Dans le champ **Clé** de la nouvelle instance, choisissez la clé gratuite ou **Ajouter une nouvelle clé**, pour qu’elle n’en utilise pas une payante.
 - Satisfait des résultats ? Traduisez le lot complet une fois avec les mêmes réglages pour confirmer que ça tient en masse.
 
 ## Traduire en masse

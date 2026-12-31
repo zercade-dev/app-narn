@@ -20,7 +20,7 @@ Langkah-langkah ini meningkatkan kualitas atau memberi kontrol yang lebih halus.
 
 ## Tambahkan penyedia dan kredensial lain
 
-1. Buka **Konfigurasi Global** dan **aktifkan sebuah modul** untuk setiap penyedia yang Anda inginkan (Claude, OpenAI, DeepL, dan sebagainya) dari daftar **Aktifkan sebuah modul**, yang menampilkan setiap penyedia satu kali saja. Memilih penyedia akan menyiapkannya, atau mengaktifkan kembali instansnya jika sebelumnya Anda nonaktifkan. Sebuah modul bisa memiliki beberapa **instans bernama** — berguna untuk dua konfigurasi dari penyedia yang sama dengan kunci atau bawaan yang berbeda. Untuk menambah instans, pilih penyedia yang sudah Anda pakai (bertanda *tambah lagi*) atau klik **Tambah instans** (+) pada kartunya.
+1. Buka **Konfigurasi Global** dan **aktifkan sebuah modul** untuk setiap penyedia yang Anda inginkan (Claude, OpenAI, DeepL, dan sebagainya) dari daftar **Aktifkan sebuah modul**, yang menampilkan setiap penyedia satu kali saja. Memilih penyedia akan menyiapkannya, atau mengaktifkan kembali instansnya jika sebelumnya Anda nonaktifkan. Sebuah modul bisa memiliki beberapa **instans bernama** — berguna untuk dua konfigurasi dari penyedia yang sama dengan kunci atau bawaan yang berbeda. Untuk menambah instans, pilih penyedia yang sudah Anda pakai (bertanda *tambah lagi*) atau klik **Tambah instans** (+) pada kartunya. Instans baru memakai kunci **Default**, kecuali jika Anda memilih kunci lain di kolom **Kunci**.
 2. Kredensial penyedia disimpan dalam **brankas kredensial** terenkripsi —
    siapkan saat pertama kali dipakai dan buka kuncinya sekali per sesi.
    Lihat panduan *Brankas Kredensial* untuk cara kerjanya.
@@ -76,11 +76,7 @@ menyempurnakan satu bahasa yang bisa Anda nilai sendiri:
   glosariumnya sampai terjemahannya terasa pas. Konteks disimpan per
   entri, bukan per bahasa, jadi hasil kerjanya otomatis terbawa ke setiap
   bahasa lain.
-- Karena Anda menyempurnakan entri demi entri, model murah atau gratis
-  sudah cukup di sini — misalnya kunci Gemini gratis (lihat panduan
-  *Gemini*), ditambahkan sebagai **instans modul**-nya sendiri
-  dengan penyaluran diarahkan ke sana untuk sementara. Paket gratisnya
-  punya batas harian, jadi lebih baik kelompokkan permintaannya.
+- Karena Anda menyempurnakan entri demi entri, model murah atau gratis sudah cukup di sini — misalnya kunci Gemini gratis (lihat panduan *Gemini*), ditambahkan sebagai **instans modul**-nya sendiri dengan penyaluran diarahkan ke sana untuk sementara. Paket gratisnya punya batas harian, jadi lebih baik kelompokkan permintaannya. Di kolom **Kunci** pada instans baru itu, pilih kunci gratisnya atau **Tambahkan kunci baru**, agar instans itu tidak memakai kunci berbayar.
 - Puas dengan hasilnya? Terjemahkan seluruh batch sekali dengan pengaturan
   yang sama untuk memastikan hasilnya tetap bagus dalam jumlah besar.
 

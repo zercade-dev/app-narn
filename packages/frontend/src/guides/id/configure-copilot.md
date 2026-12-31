@@ -15,10 +15,8 @@ sandi.
 1. Buka **Konfigurasi Global** dari bilah sisi.
 2. Jika Anda belum menyiapkan brankasnya, buat dulu: pilih kata sandi
    brankas (yang akan Anda pakai lagi setiap sesi) lalu buka kuncinya.
-3. Di bagian **Aktifkan sebuah modul**, pilih **GitHub Copilot**. Jika kunci
-   yang diperlukan belum ada, editor brankas otomatis terbuka pada kunci
-   yang tepat — jika tidak, klik **Kelola brankas kredensial**.
-4. Tambahkan token Anda di brankas: pilih `GITHUB_TOKEN` jika ada daftar kunci, tempelkan token Anda, pilih **Paket gratis** atau **Berbayar**, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
+3. Di bagian **Aktifkan sebuah modul**, pilih **GitHub Copilot**. Jika kunci yang diperlukan belum ada, editor brankas otomatis terbuka pada kunci yang tepat — jika tidak, klik **Kelola** di sebelah brankas Anda.
+4. Tambahkan token Anda di brankas: pilih **Lanjutan**, tempelkan token Anda, pilih **Paket gratis** atau **Berbayar**, klik **Tambahkan**, masukkan **kata sandi brankas** Anda, lalu klik **Simpan**.
 
 Jika daftar model menampilkan *Tidak ada model yang tersedia*, berarti
 tokennya belum ada, tidak valid, atau brankasnya terkunci — buka kunci

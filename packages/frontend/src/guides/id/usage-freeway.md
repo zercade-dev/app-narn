@@ -35,13 +35,21 @@ Penyedia yang belum Anda beri kunci cukup dilewati. Menambah satu kunci lagi mem
 
 Freeway memakai paket gratis dari penyedia, tetapi kunci Anda yang menentukan apakah Anda membayar. Kunci Gemini dari proyek Google Cloud dengan penagihan aktif dikenai biaya, begitu juga kunci Groq dari akun dengan paket berbayar. Di DeepL, hanya kunci yang berakhiran “:fx” yang gratis.
 
-1. Buka penyedia di **Konfigurasi Global** lalu klik **Tambah instans**.
-2. Tambahkan kunci paket gratis ke instans baru itu.
-3. Di panel **NARN Freeway**, pilih instans tersebut di menu tarik-turun penyedia.
+Cara paling aman adalah kunci gratis yang hanya dipakai Freeway. Anda bisa menambahkan satu untuk Gemini dan satu untuk Groq:
 
-Freeway hanya memakai instans yang Anda pilih. Jika kuncinya tidak ada atau ditolak, Freeway melewati penyedia itu, dan panel memberi tahu Anda alasannya.
+1. Buka [brankas kredensial](guide:usage-vault) lalu pilih **Sederhana**.
+2. Di bawah **Kunci untuk NARN Freeway**, klik **Tambahkan kunci gratis**.
+3. Tempelkan kuncinya lalu klik **Tambahkan**. Setelah itu, masukkan **kata sandi brankas** Anda dan klik **Simpan**.
 
-Anda juga bisa menandai setiap kunci sebagai **Paket gratis** atau **Berbayar** di brankas kredensial. Freeway tidak menyentuh kunci berbayar. OpenRouter adalah pengecualian, karena Freeway hanya memakai model gratisnya, yang tidak dikenai biaya dengan kunci apa pun.
+Freeway lalu hanya memakai kunci ini untuk penyedia itu. Pastikan kuncinya memang gratis: NARN selalu menandainya sebagai **Paket gratis** dan tidak bisa memeriksanya.
+
+* Jika Anda memilih sebuah instans untuk penyedia itu di panel **NARN Freeway**, Freeway tetap memakai instans tersebut. Pilih **Otomatis** di sana sebelum menambahkan kunci.
+* Jika NARN mengatakan bahwa Freeway belum memakai kunci itu, klik **Coba lagi**. Jika pesannya sudah hilang, tambahkan kuncinya lagi. Sampai ini berhasil, Freeway mungkin memakai kunci Anda yang lain.
+* Tandai juga kunci Anda yang lain sebagai **Paket gratis** atau **Berbayar**. Freeway tidak menyentuh kunci berbayar, tetapi bisa memakai kunci tanpa tanda. OpenRouter adalah pengecualian, karena Freeway hanya memakai model gratisnya, yang tidak dikenai biaya dengan kunci apa pun.
+
+Di **Lanjutan**, Anda juga bisa memilih sebuah instans untuk Freeway. Di **Konfigurasi Global**, klik **Tambah instans** pada penyedia itu, pilih kunci gratis di kolom **Kunci**, lalu pilih instans ini di menu tarik-turun penyedia pada panel **NARN Freeway**. Freeway lalu hanya memakai instans ini. Jika kuncinya tidak ada atau ditolak, Freeway melewati penyedia itu, dan panel memberi tahu Anda alasannya.
+
+Jika Anda menghapus kunci NARN Freeway, penyedia itu kembali ke **Otomatis** di semua perangkat Anda. Biasanya Freeway lalu memakai kunci **Default** Anda, kecuali jika kunci itu ditandai **Berbayar**. Jika **Default** tidak bertanda tetapi berbayar, Anda membayar, jadi tandai dulu. Jika Freeway sama sekali tidak boleh memakai penyedia itu, pilih **Dinonaktifkan** di panel.
 
 ## Memantau kumpulan
 
@@ -49,9 +57,9 @@ Panel **NARN Freeway** di layar konfigurasi menampilkan seluruh kumpulan sekilas
 
 Dua pengaturan berada di atas daftar penyedia. **Prioritaskan** memilih bagaimana kumpulan menyeimbangkan kualitas dan kecepatan: **Kualitas** mengutamakan kualitas terjemahan dan memakai kecepatan hanya sebagai penentu saat seri, **Seimbang** (bawaan) menghindari model lambat bila ada model lebih cepat yang bagus, dan **Kecepatan** mengutamakan model yang lebih cepat sambil tetap menjaga kualitas terjemahan. **Selalu lanjutkan dengan model berkualitas lebih rendah** mengatur apa yang terjadi saat hanya tersisa model yang lebih lemah — lihat di bawah.
 
-Baris tiap penyedia menampilkan kunci yang dipakai Freeway, dengan namanya atau sebagai **Kunci global** atau **Kunci sendiri**, dan apakah kunci itu **Paket gratis** atau **Berbayar**. Kunci global sebuah penyedia berlaku untuk semua instansnya yang tidak punya kunci sendiri. Freeway juga memakai kunci tanpa tanda, jadi baris itu menanyakan kepada Anda jenis kuncinya. **Buka brankas** membawa Anda ke kunci itu.
+Baris tiap penyedia menampilkan nama kunci yang dipakai Freeway, dan apakah kunci itu **Paket gratis** atau **Berbayar**. **Default** adalah kunci semua instans yang tidak punya kunci lain. Freeway juga memakai kunci tanpa tanda, jadi baris itu menanyakan kepada Anda jenis kuncinya. **Buka brankas** membawa Anda ke kunci itu.
 
-Tiap penyedia juga punya menu tarik-turun di sampingnya yang mengatur cara Freeway memakainya. Jika Anda memilih sebuah instans, Freeway memakai instans itu dan tidak memakai yang lain. **Otomatis** lebih dulu memakai instans bawaan penyedia, lalu instans yang memakai kunci global, dan tidak pernah instans lain yang punya kunci sendiri. **Dinonaktifkan** mengeluarkan penyedia itu sepenuhnya dari kumpulan — tanpa mematikan modulnya di tempat lain mana pun. Menu tarik-turun itu hanya mengarahkan pilihan otomatis kumpulan itu dan merupakan setelan akun Anda sendiri: aturan penyaluran yang menyebut penyedia itu secara langsung tetap memakainya, dan orang lain yang mengerjakan proyek Anda dengan penyalurannya sendiri akan mengikuti setelan Freeway miliknya sendiri. Terjemahan atau tinjauan AI yang sedang berjalan akan berpindah dari penyedia yang baru dinonaktifkan pada batch berikutnya; putaran lain yang sudah dimulai mungkin akan selesai dengan model yang dipakainya sejak awal. Mengembalikan penyedia yang dinonaktifkan ke Otomatis (atau ke instans bernama) akan melanjutkan persis dari titik ia berhenti.
+Tiap penyedia juga punya menu tarik-turun di sampingnya yang mengatur cara Freeway memakainya. Jika Anda memilih sebuah instans, Freeway memakai instans itu dan tidak memakai yang lain. **Otomatis** lebih dulu memakai instans bawaan penyedia, lalu instans yang memakai kunci **Default**, dan tidak pernah instans lain yang punya kunci sendiri. Jika Anda menambahkan kunci khusus untuk Freeway, instans **NARN Freeway** terpilih di sini. **Dinonaktifkan** mengeluarkan penyedia itu sepenuhnya dari kumpulan — tanpa mematikan modulnya di tempat lain mana pun. Menu tarik-turun itu hanya mengarahkan pilihan otomatis kumpulan itu dan merupakan setelan akun Anda sendiri: aturan penyaluran yang menyebut penyedia itu secara langsung tetap memakainya, dan orang lain yang mengerjakan proyek Anda dengan penyalurannya sendiri akan mengikuti setelan Freeway miliknya sendiri. Terjemahan atau tinjauan AI yang sedang berjalan akan berpindah dari penyedia yang baru dinonaktifkan pada batch berikutnya; putaran lain yang sudah dimulai mungkin akan selesai dengan model yang dipakainya sejak awal. Mengembalikan penyedia yang dinonaktifkan ke Otomatis (atau ke instans bernama) akan melanjutkan persis dari titik ia berhenti.
 
 Di **mode Sederhana** tidak ada panel. Di sana, kartu **Penyedia terjemahan** di tab **Konfigurasi** menunjukkan penyedia mana yang dipakai Freeway, dan mengapa Freeway tidak bisa memakai sebuah kunci.
 

@@ -15,10 +15,8 @@ sessão com uma senha.
 1. Abra a **Configuração global** na barra lateral.
 2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
    (você vai reutilizá-la a cada sessão) e desbloqueie-o.
-3. Em **Ativar um módulo**, selecione **GitHub Copilot**. Quando falta uma
-   chave necessária, o editor do cofre abre direto na chave correspondente —
-   caso contrário, clique em **Gerenciar o cofre de credenciais**.
-4. Adicione seu token no cofre: escolha `GITHUB_TOKEN` se aparecer uma lista de chaves, cole seu token, escolha **Plano gratuito** ou **Paga**, digite a sua **senha do cofre** e clique em **Salvar**.
+3. Em **Ativar um módulo**, selecione **GitHub Copilot**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre.
+4. Adicione seu token no cofre: escolha **Avançado**, cole seu token, escolha **Plano gratuito** ou **Paga**, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 Se a lista de modelos mostrar *Nenhum modelo disponível*, o token está
 ausente, é inválido, ou o cofre está bloqueado — desbloqueie o cofre ou
