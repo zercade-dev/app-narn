@@ -243,6 +243,9 @@ export class ModuleRegistry {
     this.instancesByTenant.delete(tenantId);
   }
 
+  /** Whether {@link loadStatic} is done. Before, no instance can be registered. */
+  isLoaded = false;
+
   /**
    * Register modules from static imports. All modules are statically known at
    * compile time; this is the only way modules enter the registry.
@@ -261,6 +264,7 @@ export class ModuleRegistry {
       this.modules.set(manifest.id, loaded);
       logger.info('module:loaded', { moduleId: manifest.id });
     }
+    this.isLoaded = true;
   }
 
   /**

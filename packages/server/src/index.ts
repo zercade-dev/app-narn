@@ -351,7 +351,7 @@ export function start(): Promise<void> {
 
       // Initialize Postgres + apply schema migrations before any store is used.
       // A migration failure is FATAL (the server cannot serve any store correctly),
-      // and so are module instances that stay unreadable; the non-fatal
+      // and so are a local NARN's instances that stay unreadable; the non-fatal
       // instance/endpoint migrations stay warn-only inside
       // startupSequence → loadModulesAndInstances.
       void startupSequence().catch((err: unknown) => {
