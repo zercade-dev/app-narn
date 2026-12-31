@@ -128,6 +128,14 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
     }
   }
 
+  /**
+   * After a change that is saved. Whoever made it has to hear so, also if this fails: the
+   * registry would go on with the old key otherwise. The next read loads it then.
+   */
+  private async loadAgain(): Promise<void> {
+    await this.load().catch(() => {});
+  }
+
   /** After a save that began with `slotBefore`. */
   private cacheSaved(config: GlobalConfig, slotBefore: { config?: GlobalConfig }): void {
     const { userId } = requireTenant();
@@ -284,7 +292,7 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
         [instanceId, displayName],
       ),
     );
-    await this.load();
+    await this.loadAgain();
     return rows[0] && toInstance(rows[0]);
   }
 
@@ -295,7 +303,7 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
         [instanceId, vaultKey],
       ),
     );
-    await this.load();
+    await this.loadAgain();
     return rows.length > 0;
   }
 
@@ -323,7 +331,7 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
         return true;
       }),
     );
-    await this.load();
+    await this.loadAgain();
     return isRemoved;
   }
 
