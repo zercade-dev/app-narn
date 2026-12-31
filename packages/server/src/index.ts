@@ -350,11 +350,12 @@ export function start(): Promise<void> {
       void getVaultStore().harden();
 
       // Initialize Postgres + apply schema migrations before any store is used.
-      // A migration failure is FATAL (the server cannot serve any store correctly);
-      // the non-fatal instance/endpoint migrations stay warn-only inside
+      // A migration failure is FATAL (the server cannot serve any store correctly),
+      // and so are a local NARN's instances that stay unreadable; the non-fatal
+      // instance/endpoint migrations stay warn-only inside
       // startupSequence → loadModulesAndInstances.
       void startupSequence().catch((err: unknown) => {
-        logger.error('FATAL: database migration failed at startup; exiting', {
+        logger.error('FATAL: database not usable at startup; exiting', {
           error: err instanceof Error ? err.message : String(err),
         });
         process.exit(1);

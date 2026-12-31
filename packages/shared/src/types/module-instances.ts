@@ -19,6 +19,20 @@ export interface ModuleInstance {
   baseModuleId: string;
   /** Human-readable name shown in the UI. Freely editable. */
   displayName: string;
+  /**
+   * What the key it runs on is called in the vault. Then only that key counts,
+   * also if it isn't there. Without it see {@link instanceKey}.
+   */
+  vaultKey?: string;
+  /** Made by NARN to hold the key that only Freeway uses. */
+  madeFor?: 'freeway';
+}
+
+/** Which key an instance runs on, by the name it has in the vault. */
+export interface InstanceKey {
+  vaultKey: string;
+  /** The instance names this key itself. Without it the instance has none, not even the default one. */
+  only: boolean;
 }
 
 /** Separator between the base module id and the instance slug. */
@@ -79,4 +93,36 @@ export function isDefaultInstanceId(moduleId: string): boolean {
  */
 export function deriveInstanceCredentialKey(baseEnvVar: string, slug: string): string {
   return `${baseEnvVar}__${slug.toUpperCase()}`;
+}
+
+/**
+ * The key an instance runs on. One that names no key looks for the one with its
+ * own ID, and may go on to the default key of the provider if that isn't there.
+ */
+export function instanceKey(
+  instance: Pick<ModuleInstance, 'instanceId' | 'vaultKey'>,
+  baseEnvVar: string,
+): InstanceKey {
+  if (instance.vaultKey !== undefined) return { vaultKey: instance.vaultKey, only: true };
+  const slug = parseModuleInstanceId(instance.instanceId)?.slug ?? '';
+  return { vaultKey: deriveInstanceCredentialKey(baseEnvVar, slug), only: false };
+}
+
+/** Whether a name in the vault stands for the default key of a provider or a further one. */
+export function isKeyOf(baseEnvVar: string, vaultKey: string): boolean {
+  const further = `${baseEnvVar}__`;
+  return (
+    vaultKey === baseEnvVar || (vaultKey.startsWith(further) && vaultKey.length > further.length)
+  );
+}
+
+/**
+ * What a new further key is called in the vault. The ID is random, so that it
+ * can't match an instance or a key on another device, and says nothing about
+ * the name somebody gave the key.
+ */
+export function newVaultKey(baseEnvVar: string): string {
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(4));
+  const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return deriveInstanceCredentialKey(baseEnvVar, `k-${id}`);
 }

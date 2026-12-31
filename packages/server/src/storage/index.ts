@@ -135,7 +135,8 @@ export type { ProjectSnapshot, RunSnapshot } from './project-snapshot.js';
 // 'local'); `ensureTenantProvisioned` is the lazy, per-process guard a cloud
 // composition root's CloudIdentityProvider.resolve() calls on the first
 // authenticated request.
-export { initTenant } from '../startup.js';
+// It needs the modules, which `loadModules` loads at boot.
+export { initTenant, loadModules } from '../startup.js';
 export {
   ensureTenantProvisioned,
   forgetTenant,
