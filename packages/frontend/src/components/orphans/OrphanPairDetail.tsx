@@ -39,6 +39,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Checkbox } from '../ui/checkbox';
 import { ConfirmSheet } from '../ui/confirm-sheet';
+import { LangCode } from '../ui/lang-code-chip';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Textarea } from '../ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
@@ -292,13 +293,13 @@ function LanguageBadge({
             data-testid={`orphan-verdict-${language}`}
             data-verdict={verdict}
             className={cn(
-              'inline-flex cursor-help items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs uppercase tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+              'inline-flex cursor-help items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
               VERDICT_TONE[verdict],
             )}
           />
         }
       >
-        {language}
+        <LangCode code={language} />
         {Icon && <Icon className="size-3" aria-hidden="true" />}
       </TooltipTrigger>
       <TooltipContent side="top" className="flex-col items-start gap-0.5 text-xs">

@@ -1,3 +1,5 @@
+import { redactNarnKeys } from './narn-key.js';
+
 // Patterns that may expose secrets or infrastructure details in error strings
 const URL_PATTERN = /https?:\/\/[^\s"'><]+/g;
 // GitHub tokens are base62, so the all-hex API_KEY_PATTERN below misses them.
@@ -23,7 +25,7 @@ const BARE_UUID_PATTERN =
   /\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b/g;
 
 function redactSensitive(value: string): string {
-  const partial = value
+  const partial = redactNarnKeys(value)
     .replace(URL_PATTERN, '[URL redacted]')
     .replace(GITHUB_TOKEN_PATTERN, '[redacted]')
     .replace(GOOGLE_KEY_PATTERN, '[redacted]')
@@ -35,9 +37,23 @@ function redactSensitive(value: string): string {
 }
 
 /**
+ * A provider saying that it refused the API key, whatever stands between the
+ * words. Google does that with a 400, so there the status doesn't show it.
+ * `API_KEY_INVALID` is the reason it gives in the body.
+ */
+export const REFUSED_KEY_RE = /api[\s_-]*key[\s_-]*(?:not[\s_-]*(?:valid|found)|expired|invalid)/i;
+
+/** What to call an error without a message. A bare "Error" says nothing. */
+function nameOf(err: unknown): string {
+  const name = err instanceof Error ? err.name.trim() : '';
+  return name === '' || name === 'Error' ? 'Unknown error' : name;
+}
+
+/**
  * Coerce an unknown thrown value into a human-readable string. Preserves
  * `Error.message` when present, otherwise falls back to `String(err)`.
- * Redacts URLs and API-key-like patterns before returning.
+ * Redacts URLs and API-key-like patterns before returning. Never empty: callers
+ * keep the text as a result's `error`, and an empty one reads as success there.
  */
 export function toErrorMessage(err: unknown): string {
   let raw: string;
@@ -53,5 +69,6 @@ export function toErrorMessage(err: unknown): string {
       raw = String(err);
     }
   }
+  if (raw.trim() === '') return nameOf(err);
   return redactSensitive(raw);
 }

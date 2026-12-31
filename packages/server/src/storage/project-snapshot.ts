@@ -14,7 +14,7 @@
 // project backup and are deliberately excluded.
 import type { Glossary, Project, RunStatus, StringEntry } from '@zercade-dev/narn-shared';
 import { globalGlossaryIds } from '../data/global-glossaries/index.js';
-import { ForbiddenError } from '../types/errors.js';
+import { BackupTooBigError, ForbiddenError } from '../types/errors.js';
 import type { ReviewOrderMeta } from './types.js';
 import type { Queryable } from './pg/pool.js';
 import { withTenantTransaction } from './pg/pool.js';
@@ -35,6 +35,8 @@ import {
 export interface RunSnapshot {
   run: RunStatus;
   sidecars: Record<string, unknown>;
+  /** There was no room for the sidecars. Restoring keeps those the project still has. */
+  isShortened?: true;
 }
 
 /**
@@ -73,9 +75,17 @@ export interface ProjectSnapshot {
  * atomic path constructs its own store instances bound to `db` instead of
  * going through the registry; omitting `db` preserves today's exact behavior
  * for every existing caller.
+ *
+ * With `maxBytes`, the runs' sidecars are only in the snapshot as far as there is room
+ * for them, those of the newest runs first. They grow with every run, and nothing ever
+ * deletes them. The rest can still be bigger than that.
  */
-export async function dumpProject(projectId: string, db?: Queryable): Promise<ProjectSnapshot> {
-  if (db) return dumpProjectAtomic(projectId, db);
+export async function dumpProject(
+  projectId: string,
+  db?: Queryable,
+  maxBytes?: number,
+): Promise<ProjectSnapshot> {
+  if (db) return dumpProjectAtomic(projectId, db, maxBytes);
 
   const projectStore = getProjectStore();
   const stringStore = getStringStore();
@@ -157,8 +167,13 @@ export async function dumpProject(projectId: string, db?: Queryable): Promise<Pr
  * the `Pg*Store` adapters below; produces the exact same `ProjectSnapshot`
  * shape as the default path.
  */
-async function dumpProjectAtomic(projectId: string, db: Queryable): Promise<ProjectSnapshot> {
+async function dumpProjectAtomic(
+  projectId: string,
+  db: Queryable,
+  maxBytes?: number,
+): Promise<ProjectSnapshot> {
   return withTenantTransaction(db, async (tx) => {
+    const room = maxBytes === undefined ? null : await roomForSidecars(tx, projectId, maxBytes);
     const projectStore = new PgProjectStore(tx);
     const stringStore = new PgStringStore(tx);
     const runStore = new PgRunStore(tx);
@@ -176,16 +191,23 @@ async function dumpProjectAtomic(projectId: string, db: Queryable): Promise<Proj
     // One batched query for every run's sidecars, instead of the seven
     // per-run queries (Promise.all above) times the run count.
     const sidecarRows =
-      runIds.length > 0
-        ? (
-            await tx.query<{ run_id: string; kind: SidecarKind; data: unknown }>(
-              'select run_id, kind, data from run_sidecars where run_id = any($1)',
-              [runIds],
-            )
-          ).rows
-        : [];
+      runIds.length === 0
+        ? []
+        : room === null
+          ? (
+              await tx.query<SidecarRow>(
+                'select run_id, kind, data from run_sidecars where run_id = any($1)',
+                [runIds],
+              )
+            ).rows
+          : await readNewestSidecars(tx, runIds, room);
     const sidecarsByRun = new Map<string, Partial<Record<SidecarKind, unknown>>>();
+    const shortened = new Set<string>();
     for (const row of sidecarRows) {
+      if (row.fits === false) {
+        shortened.add(row.run_id);
+        continue;
+      }
       const bucket = sidecarsByRun.get(row.run_id) ?? {};
       bucket[row.kind] = row.data;
       sidecarsByRun.set(row.run_id, bucket);
@@ -206,7 +228,7 @@ async function dumpProjectAtomic(projectId: string, db: Queryable): Promise<Proj
           sidecars[kind] = value;
         }
       }
-      return { run, sidecars };
+      return { run, sidecars, ...(shortened.has(run.runId) && { isShortened: true }) };
     });
 
     const summaries = await glossaryStore.listGlossaries(projectId);
@@ -221,6 +243,57 @@ async function dumpProjectAtomic(projectId: string, db: Queryable): Promise<Proj
 
     return { config, strings, runs, glossaries, glossaryOverrides, reviewOrderMeta };
   });
+}
+
+interface SidecarRow {
+  run_id: string;
+  kind: SidecarKind;
+  data: unknown;
+  /** `false` if there is no room for the sidecars of this run. Then `data` is null. */
+  fits?: boolean;
+}
+
+/**
+ * How many bytes of a snapshot are left for the runs' sidecars, or null if there is room
+ * for all of them. Postgres measures them, so this reads nothing big. Its JSON has more
+ * spaces than ours, by up to a third.
+ */
+async function roomForSidecars(
+  tx: Queryable,
+  projectId: string,
+  maxBytes: number,
+): Promise<number | null> {
+  const { rows } = await tx.query<{ rest: string | number; sidecars: string | number }>(
+    `select (select coalesce(sum(octet_length(data::text)), 0) from strings where project_id = $1)
+          + (select coalesce(sum(octet_length(data::text)), 0) from runs where project_id = $1)
+          + (select coalesce(sum(octet_length(data::text)), 0) from glossaries where project_id = $1)
+          as rest,
+        (select coalesce(sum(octet_length(s.data::text)), 0)
+           from run_sidecars s join runs r on r.run_id = s.run_id
+          where r.project_id = $1) as sidecars`,
+    [projectId],
+  );
+  const [rest, sidecars] = [Number(rows[0]!.rest), Number(rows[0]!.sidecars)];
+  if (rest * 0.75 > maxBytes) throw new BackupTooBigError(projectId);
+  return rest + sidecars <= maxBytes ? null : Math.max(0, Math.floor(maxBytes - rest));
+}
+
+/** The sidecars of the newest runs, as many as fit in `room`. A run has all of its own or none. */
+async function readNewestSidecars(
+  tx: Queryable,
+  runIds: readonly string[],
+  room: number,
+): Promise<SidecarRow[]> {
+  const { rows } = await tx.query<SidecarRow>(
+    `select run_id, kind, used <= $2::bigint as fits,
+        case when used <= $2::bigint then data end as data
+       from (select s.run_id, s.kind, s.data,
+                sum(octet_length(s.data::text)) over (order by r.started_at desc, r.run_id) as used
+               from run_sidecars s join runs r on r.run_id = s.run_id
+              where s.run_id = any($1)) measured`,
+    [runIds, room],
+  );
+  return rows;
 }
 
 /**
@@ -307,10 +380,13 @@ export async function restoreProject(db: Queryable, snap: ProjectSnapshot): Prom
     // PgProjectStore.deleteProject's child sweep MINUS the project/members/
     // active_project/backups rows (the project row + membership must persist, and
     // project_backups are not part of a project snapshot). run_sidecars is FK-less,
-    // so it is cleared (by subquery over the project's runs) BEFORE runs.
+    // so it is cleared (by subquery over the project's runs) BEFORE runs. Those the
+    // snapshot had no room for stay: their runs are written again below.
+    const shortened = snap.runs.filter((run) => run.isShortened).map(({ run }) => run.runId);
     await tx.query(
-      'delete from run_sidecars where run_id in (select run_id from runs where project_id = $1)',
-      [projectId],
+      `delete from run_sidecars where run_id in (select run_id from runs where project_id = $1)
+         and not (run_id = any($2))`,
+      [projectId, shortened],
     );
     await tx.query('delete from runs where project_id = $1', [projectId]);
     await tx.query('delete from strings where project_id = $1', [projectId]);
@@ -330,16 +406,29 @@ export async function restoreProject(db: Queryable, snap: ProjectSnapshot): Prom
 
     // runs + run_sidecars. Runs are keyed by the global `run_id`; the scalar
     // columns mirror the same fields PgRunStore.upsert writes.
-    for (const { run, sidecars } of snap.runs) {
-      await tx.query(
+    //
+    // The archive can name any project and any person in a run. Whoever reads the run
+    // later acts on that project and notifies that person.
+    const members = await tx.query<{ user_id: string }>(
+      'select user_id from project_members where project_id = $1',
+      [projectId],
+    );
+    const memberIds = new Set(members.rows.map((row) => row.user_id));
+    for (const { run: archived, sidecars } of snap.runs) {
+      const { createdBy, ...rest } = archived;
+      const run: RunStatus = {
+        ...rest,
+        projectId,
+        ...(createdBy && memberIds.has(createdBy) ? { createdBy } : {}),
+      };
+      // This project's own runs are gone by now, so an id that is still taken belongs
+      // to a run of another project. That one stays, and this one is left out.
+      const inserted = await tx.query(
         `insert into runs (run_id, project_id, tenant_id, status, kind, total, completed, failed,
             started_at, finished_at, queue_position, source_run_id, ai_score, estimated_cost_usd, data)
          values ($1,$2,current_setting('app.user_id'),$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
-         on conflict (run_id) do update set
-           status=excluded.status, kind=excluded.kind, total=excluded.total, completed=excluded.completed,
-           failed=excluded.failed, started_at=excluded.started_at, finished_at=excluded.finished_at,
-           queue_position=excluded.queue_position, source_run_id=excluded.source_run_id,
-           ai_score=excluded.ai_score, estimated_cost_usd=excluded.estimated_cost_usd, data=excluded.data`,
+         on conflict (run_id) do nothing
+         returning run_id`,
         [
           run.runId,
           projectId,
@@ -357,6 +446,7 @@ export async function restoreProject(db: Queryable, snap: ProjectSnapshot): Prom
           JSON.stringify(run),
         ],
       );
+      if (inserted.rows.length === 0) continue;
       for (const kind of SIDECAR_KINDS) {
         if (!(kind in sidecars)) continue;
         await tx.query(

@@ -12,7 +12,7 @@ The app ships as a Docker image plus a `docker-compose.yml` that brings up **two
 
 ## Running
 
-From the folder that contains `docker-compose.yml` — a downloaded copy of that one file is enough, or the top level of the NARN source:
+From the folder that contains `docker-compose.yml` — a [downloaded copy](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml) of that one file is enough, or the top level of the NARN source:
 
 ```
 docker compose up
@@ -26,6 +26,17 @@ The stack uses two named volumes so your data survives restarts:
 * **`translator-data`** — the local vault file plus per-project backups and auto-snapshots.
 
 Postgres publishes no host port and sits on an internal Docker network, so it is reachable only by the app container.
+
+## Updating
+
+From the same folder:
+
+```
+docker compose pull
+docker compose up
+```
+
+The first command downloads the newest version, the second one starts it. Your projects stay.
 
 ## Changing the host port
 

@@ -12,7 +12,7 @@ A brand-new project with no routing rules yet offers a **Let NARN Freeway handle
 
 Otherwise, pick **NARN Freeway** like any other provider: in the Routing tab's simple selector to send the whole project to it, or as the module on a single rule in **Advanced** to use it for some languages and a paid provider for others.
 
-Two things have to be in place first: at least one free provider needs a key stored in the [credential vault](guide:usage-vault), and the vault has to be unlocked — while it is locked, every Freeway provider shows as having no key.
+Two things have to be in place first: at least one free provider needs a key in the [credential vault](guide:usage-vault) that Freeway may use, and the vault has to be unlocked — while it is locked, every Freeway provider shows as having no key.
 
 ## Which providers it uses
 
@@ -33,19 +33,35 @@ A provider you haven't given a key to is simply skipped. Adding one more key wid
 
 ## Avoiding charges
 
-Freeway uses providers' free tiers, but the key determines whether requests are billed. A Gemini key from a Google Cloud project with billing enabled, or a Groq key from an account on a paid plan, is charged for Freeway's requests.
+Freeway uses the free tiers of the providers, but your key decides whether you pay. A Gemini key from a Google Cloud project with billing enabled is charged, and so is a Groq key from an account on a paid plan. At DeepL only keys that end in ":fx" are free.
 
-To use a free-tier key for Freeway, open the provider in **Global Config** and choose **Add instance**. Add the free-tier key to that second instance, then select it in the provider's dropdown in the **NARN Freeway** panel. An instance without its own key can also inherit the provider's base key, which may be billed.
+The safest way is a free-tier key that only Freeway uses. You can add one for Gemini and for Groq:
 
-If the chosen instance cannot be used—for example, it is switched off in the project or its key is missing or rejected—Freeway may use another instance of the same provider, which could be billed. The panel shows workspace-wide status, but during fallback its dropdown may still show the usual selection without naming the instance used. Project settings can also change the instance, so check that the chosen instance is active in your project. To ensure Freeway never uses a billed key for this provider, do not add billed keys to the provider's base or any of its instances.
+1. Open the [credential vault](guide:usage-vault) and choose **Simple**.
+2. Under **Key for NARN Freeway**, click **Add free-tier key**.
+3. Paste the key and click **Add**. Then enter your **vault password** and click **Save**.
+
+Freeway then uses only this key for the provider. Make sure that it really is free: NARN always marks it as **Free tier** and can't check it.
+
+* If you chose an instance for the provider in the **NARN Freeway** panel, Freeway keeps using that one. Choose **Automatic** there before you add the key. Until the new key is saved, Freeway can use your key **Default**. If that key is billed, mark it as **Billed** first, or you pay for it.
+* If NARN says that Freeway doesn't use the key yet, click **Try again**. If the message is gone, choose the instance **NARN Freeway** for the provider in the **NARN Freeway** panel. If it isn't there, add the key again. Until this works, Freeway may use another key of yours, and if that one is billed but has no mark, you pay for it.
+* Mark your other keys as **Free tier** or **Billed** too. Freeway leaves billed keys alone, but it may use a key without a mark. OpenRouter is the exception, because Freeway only uses its free models, which cost nothing with any key.
+
+In **Advanced** you can also choose an instance for Freeway. Click **Add instance** at the provider in **Global Config**, choose the free-tier key in the field **Key**, and select this instance in the provider's dropdown in the **NARN Freeway** panel. Freeway then uses only this instance. If its key is missing or rejected, Freeway leaves the provider out, and the panel tells you why.
+
+If you remove the key of NARN Freeway, the provider goes back to **Automatic** on all your devices. Freeway can then use another key of yours that isn't marked as **Billed**, usually **Default**. If that key has no mark but is billed, you pay for it, so mark your keys first. If Freeway shouldn't use the provider at all, choose **Disabled** in the panel.
 
 ## Watching the pool
 
-The **NARN Freeway** panel on the Config screen shows the whole pool at a glance: each provider's key status, and each model's **state**, **remaining** quota, **next reset**, and three 0–100 scores — **Translation** quality, **Speed** and **Overall** — followed by its recent **pass rate**. A model that is too slow for batch work shows **Too slow** instead of a speed score, and **Not measured** means NARN has no data for it yet.
+The **NARN Freeway** panel on the Config screen shows the whole pool at a glance: the key of each provider, and each model's **state**, **remaining** quota, **next reset**, and three 0–100 scores — **Translation** quality, **Speed** and **Overall** — followed by its recent **pass rate**. A model that is too slow for batch work shows **Too slow** instead of a speed score, and **Not measured** means NARN has no data for it yet.
 
 Two settings sit above the provider list. **Prioritize** chooses how the pool trades quality against speed: **Quality** favors translation quality and uses speed only to break ties, **Balanced** (the default) avoids slow models when a good faster one is available, and **Speed** favors faster models while still protecting translation quality. **Always continue with lower-quality models** controls what happens when only weaker models are left — see below.
 
-Each provider also has a dropdown next to it that controls how Freeway uses it: **Automatic** lets the pool pick as usual, choosing a named instance makes it the preferred account, and **Disabled** takes the provider out of the pool entirely — without switching off the module itself anywhere else. The dropdown only steers the pool's automatic picks and is a setting of your own account: a routing rule that names the provider directly keeps using it, and anyone else who works on your projects with their own routing follows their own Freeway settings. A translation already in progress moves off a newly disabled provider at its next batch; other runs that have already started may finish on the model they began with. Switching a disabled provider back to Automatic (or a named instance) picks up right where it left off.
+Each provider's row shows the name of the key that Freeway uses, and whether it is **Free tier** or **Billed**. **Default** is the key of all instances that have no other key. Freeway also uses a key without a mark, so the row asks you which kind it is. **Open vault** takes you to that key.
+
+Each provider also has a dropdown next to it that controls how Freeway uses it. If you choose an instance, Freeway uses that one and no other. **Automatic** takes the provider's default instance first, then the instances that use the key **Default**, and never another one with its own key. If you chose a key for the default instance and it is missing, Freeway leaves the provider out until you add it. If you added a key just for Freeway, the instance **NARN Freeway** is selected here. **Disabled** takes the provider out of the pool entirely — without switching off the module itself anywhere else. The dropdown only steers the pool's automatic picks and is a setting of your own account: a routing rule that names the provider directly keeps using it, and anyone else who works on your projects with their own routing follows their own Freeway settings. A translation or AI review already in progress moves off a newly disabled provider at its next batch; other runs that have already started may finish on the model they began with. Switching a disabled provider back to Automatic (or a named instance) picks up right where it left off.
+
+In **Simple mode** there is no panel. There, the **Translation provider** card on the **Config** tab shows which providers Freeway uses, and why it can't use a key.
 
 A model's state is one of:
 
@@ -54,8 +70,9 @@ A model's state is one of:
 * **Exhausted for today** — the daily allowance is spent, and the panel shows when it resets.
 * **Module disabled** — the key is stored but the module is switched off. The panel offers to enable it.
 * **Disabled for Freeway** — you turned this provider off for the pool from its dropdown; everything else about the module is untouched.
-* **No key** — nothing stored in the vault for this provider yet.
-* **Bad credentials** — the key was rejected. Write a working key into the vault to clear the mark.
+* **No key** — there is no key that Freeway could use here.
+* **Bad credentials** — the key was rejected. Replace it, or press **Try again**.
+* **Left out** — Freeway can't use this provider's key. The provider's row says why.
 
 ## When the free quota runs out
 
@@ -79,4 +96,4 @@ Paid re-translation is then limited to the entries that need it.
 
 ## Where else Freeway works
 
-Freeway is not only for translation. It is available as the module for **AI review**, **source review**, and **glossary** and **category generation** too — in each case it picks the best free model for the job and hides the model and reasoning-effort settings, since there is nothing to choose. See [AI Review](guide:usage-ai-review), [Glossary](guide:usage-glossary), and [Category](guide:usage-category).
+Freeway is not only for translation. It is available as the module for **AI review**, **source review**, and **glossary** and **category generation** too — in each case it picks the best free model for the job and hides the model and reasoning-effort settings, since there is nothing to choose. If Freeway leaves out the key it would need, the dialog tells you why. See [AI Review](guide:usage-ai-review), [Glossary](guide:usage-glossary), and [Category](guide:usage-category).

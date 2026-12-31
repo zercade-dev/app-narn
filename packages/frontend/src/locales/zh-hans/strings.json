@@ -91,6 +91,7 @@
     "addContext": "+ 上下文",
     "editContext": "编辑译者上下文",
     "contextPlaceholder": "添加译者上下文（Enter 保存，Shift+Enter 换行，Esc 取消）…",
+    "contextLabel": "上下文：",
     "addTone": "+ 语气",
     "editTone": "编辑语气",
     "tonePlaceholder": "添加语气（Enter 保存，Shift+Enter 换行，Esc 取消）…",
@@ -187,7 +188,8 @@
     "matchAll": "并且",
     "matchAny": "或者",
     "allColumns": "全部列",
-    "allRuns": "全部运行"
+    "allRuns": "全部运行",
+    "selectedCount": "已选 {{count}} 项"
   },
   "table": {
     "selectAllAria": "选择本页全部行",
@@ -204,7 +206,8 @@
     "ignoreAction": "忽略条目",
     "unignoreAction": "取消忽略条目",
     "new": "新增",
-    "newTooltip": "由最近一次 CSV 导入添加——可通过“清除新增标记”消除"
+    "newTooltip": "由最近一次 CSV 导入添加——可通过“清除新增标记”消除",
+    "newTooltipShort": "由最近一次 CSV 导入添加"
   },
   "bulk": {
     "rowsSelected_other": "已选 {{count}} 行",
@@ -252,6 +255,7 @@
     "presortFailed": "无法排序条目"
   },
   "contextMenu": {
+    "categories": "类别",
     "editCategories": "编辑类别",
     "editCategoriesDescription": "为此条目添加或移除类别。",
     "noCategories": "暂无类别。",
@@ -267,7 +271,8 @@
     "saving": "保存中…",
     "clearNeedsReview": "清除“待审校”标记",
     "clearReviewed": "清除“已审校”状态",
-    "updateFailed": "无法更新此条目"
+    "updateFailed": "无法更新此条目",
+    "changedMeanwhile": "译文在此期间已被更改，因此未作改动。"
   },
   "editor": {
     "sourceReadOnly": "原文（只读）",
@@ -282,7 +287,9 @@
     "delete": "删除条目",
     "deleteConfirm": "删除此条目？这将永久移除原文和全部译文。",
     "deleteConfirmYes": "确认删除",
-    "cancel": "取消"
+    "cancel": "取消",
+    "gone": "此条目已不在项目中",
+    "goneText": "您输入的{{language}}文本未能保存："
   },
   "warnings": {
     "ignore": "忽略",
@@ -326,6 +333,8 @@
     "topicFaq": "问题与解答",
     "topicFreeway": "NARN Freeway",
     "topicVault": "凭据保险库",
+    "topicShareProject": "共享项目",
+    "topicConnectAgent": "连接智能体",
     "topicDocker": "Docker",
     "topicRouting": "分发标签页",
     "topicMultiLanguage": "译文标签页",
@@ -343,6 +352,7 @@
   "mobile": {
     "desktopOnlyTitle": "此视图为桌面端设计",
     "desktopOnlyBody": "请在更大的屏幕上打开 NARN 以使用此视图。在手机上，您可以跟踪运行进度并以只读方式浏览条目。",
+    "desktopOnlyByHand": "请在更大的屏幕上打开 NARN 以使用此视图。在手机上，您只能阅读文本。",
     "searchPlaceholder": "搜索文本…",
     "untranslatedOnly": "仅未翻译",
     "untranslated": "尚未翻译"
@@ -380,7 +390,7 @@
     "costFree": "免费",
     "freeBadgeFreeway": "Freeway",
     "freeBadgeModel": "免费模型",
-    "freeTooltipFreeway": "通过 Freeway 的免费层发送，因此本应不产生费用。该金额是按付费价格计算的费用，不计入总额。",
+    "freeTooltipFreeway": "通过 Freeway 的免费额度发送，因此本应不产生费用。该金额是按付费价格计算的费用，不计入总额。",
     "freeTooltipModel": "这是免费模型，因此本应不产生费用。该金额是按付费价格计算的费用，不计入总额。",
     "projectTotal": "项目预计总计：≈ ${{amount}}",
     "projectTotalYou": "预计总计（您）：≈ ${{amount}}",
@@ -394,13 +404,13 @@
     "belowTargetExplanation": "已暂停：剩余的免费模型低于此文本所需的质量。",
     "belowTargetAffected": "{{languages}} 中有 {{count}} 条字符串正在等待。",
     "belowTargetModel": "剩余最佳模型：{{model}}（第 {{best}} 级）。此文本需要第 {{needed}} 级或更高。",
-    "belowTargetResumeAt": "更好的模型预计在 {{time}} 左右可用。你可以等待或立即继续。",
-    "belowTargetNoEstimate": "预计不会有更好的模型可用。你可以等待或立即继续。",
+    "belowTargetResumeAt": "更好的模型预计在 {{time}} 左右可用。您可以等待或立即继续。",
+    "belowTargetNoEstimate": "预计不会有更好的模型可用。您可以等待或立即继续。",
     "belowTargetCancel": "取消运行",
     "belowTargetContinue": "继续…",
     "belowTargetDialogTitle": "使用质量较低的模型继续？",
     "belowTargetDialogBody": "{{languages}} 中的 {{count}} 条字符串将使用低于目标质量的模型。",
-    "belowTargetMarked": "这些字符串会被标记，方便你查找和审核。",
+    "belowTargetMarked": "这些字符串会被标记，方便您查找和审核。",
     "belowTargetRestOfRun": "此选择适用于本次运行的剩余部分。",
     "belowTargetKeepWaiting": "继续等待",
     "belowTargetSlowModels": "慢速模型：{{models}}。",
@@ -418,8 +428,8 @@
     "resumeWithDescriptionProvider": "选择用于翻译本次运行剩余配对的模块，而不必等待 NARN Freeway 重试。",
     "resumeWithModulePlaceholder": "选择模块",
     "resumeWithNoModules": "没有可用于继续的模块。",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "取消",
+    "resumeWithConfirm": "继续",
     "resumeWithStarted": "已使用所选模块继续。",
     "startNow": "立即开始",
     "moveUp": "在队列中上移",
@@ -504,7 +514,16 @@
     "retryFailed_other": "重试 {{count}} 个失败项",
     "retryStarted": "正在重试失败的条目",
     "revert": "回退",
+    "revertTitle": "回退本次运行？",
+    "revertBody": "本次运行的所有译文都会回到运行前的状态，即使运行后有人更改或批准过也一样。只有智能体在运行后保存的内容会保留。",
+    "revertAgentBody": "智能体在本次运行中保存的所有译文都会回到保存前的状态，智能体的批准也会撤回。之后有人更改或批准过的译文保持不变。",
+    "revertAgentOthers": "智能体的其他更改会保留。",
+    "revertConfirm": "回退",
+    "reverting": "回退中…",
     "revertSuccess_other": "已回退 {{count}} 条译文",
+    "revertPartly_other": "已回退 {{total}} 条译文中的 {{reverted}} 条，其余译文在保存后已被更改或批准",
+    "revertNothing": "没有回退任何译文。本次运行的所有译文在保存后都已被更改或批准。",
+    "revertGone": "没有回退任何译文。NARN 中已没有本次运行之前的译文。",
     "revertedBadge": "已回退",
     "detailsShow": "显示明细",
     "sourceReviewDetailsShow": "显示原文审校",
@@ -518,6 +537,7 @@
     "typeRelinkRetranslate": "重新关联后 AI 重新翻译",
     "typeOrphanAiDraft": "孤立条目 AI 草稿",
     "typeStageDetailsTranslation": "关卡详情翻译",
+    "typeAgentTranslation": "智能体",
     "typeChatTextStyler": "助手对话（文本样式器）",
     "typeChatStageDetails": "助手对话（关卡详情）",
     "typeChatGeneric": "助手对话",
@@ -525,6 +545,18 @@
     "perMillionNote": "费用按各模型每 100 万 token 的价格估算。",
     "detailsTitle": "运行明细",
     "detailsDescription": "本次运行翻译了什么、进行了哪些重试，以及字符用量（含重试）。",
+    "agentDetailsDescription": "智能体在本次运行中所做的工作。",
+    "agentApproved": "批准的译文：{{amount}}",
+    "agentStrings": "导入的条目：{{amount}}",
+    "agentNotes": "备注和类别：{{amount}}",
+    "agentTerms": "术语：{{amount}}",
+    "agentStageDetails": "关卡详情：{{amount}}",
+    "agentSettings": "项目配置：{{amount}}",
+    "agentWarnings": "忽略的警告：{{amount}}",
+    "agentApprovedHeading": "批准的译文",
+    "agentChangedHeading": "其他更改",
+    "agentChangedHint": "“回退”不会影响这些更改。",
+    "restoreBackup": "如需撤销，请恢复本次运行之前的备份。",
     "detailsLoading": "正在加载运行明细…",
     "detailsEmpty": "本次运行未记录明细。",
     "detailsNoEntries": "本次运行未翻译任何条目。",
@@ -595,6 +627,7 @@
   },
   "origin": {
     "manual": "人工",
-    "imported": "人工（CSV）"
+    "imported": "人工（CSV）",
+    "agent": "智能体"
   }
 }

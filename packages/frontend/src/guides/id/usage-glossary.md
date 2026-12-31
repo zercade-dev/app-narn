@@ -11,15 +11,13 @@ menerjemahkan.
 ## Glosarium dan istilah
 
 * Buat glosarium dengan **Glosarium baru**; ganti nama atau hapus nanti.
-* **Aktifkan** atau **Nonaktifkan** sebuah glosarium — glosarium yang
-  nonaktif diabaikan saat impor dan penerjemahan.
-* Tambahkan istilah dengan **sumber**, **terjemahan per bahasa**, dan
-  **catatan** opsional.
+* **Aktifkan** atau **Nonaktifkan** sebuah glosarium — glosarium yang nonaktif diabaikan saat impor dan penerjemahan.
+* Tambahkan istilah dengan **sumber**, **terjemahan per bahasa**, dan **catatan** opsional.
 * Tandai sebuah istilah **konstan** jika harus keluar persis seperti yang tertulis di glosarium, seperti nama karakter atau merek — lihat *Istilah konstan* di bawah.
 * Glosarium punya dua tab: **Istilah** menampilkan istilahnya, dan **Kecocokan** menampilkan entri yang berisi istilah itu, tempat Anda bisa menugaskan glosarium ke entri atau melepasnya.
 
 Beberapa glosarium bersifat **hanya-baca** (dikelola secara global) dan
-menyumbangkan istilah tanpa bisa disunting di sini.
+menyumbangkan istilah tanpa bisa diedit di sini.
 
 ## Istilah konstan
 
@@ -36,18 +34,13 @@ menerapkannya. Ekspor glosariumnya kembali ke **CSV** atau **TBX**.
 
 ## Buat dengan AI
 
-* **Buat glosarium** memindai teks sumber dan mengusulkan glosarium berisi
-  nama dan istilah khas yang berulang. Ini berjalan di latar belakang —
-  pantau di tab **Aktivitas** dan tinjau sarannya sebelum membuatnya. Anda
-  bisa meneruskan glosarium yang sudah ada sebagai “sudah diketahui” agar
-  model tidak mengulanginya.
-* **Buat terjemahan** mengisi terjemahan target untuk istilah yang masih
-  belum memilikinya.
+* **Buat glosarium** memindai teks sumber dan mengusulkan glosarium berisi nama dan istilah khas yang berulang. Ini berjalan di latar belakang — pantau di tab **Aktivitas** dan tinjau sarannya sebelum membuatnya. Anda bisa meneruskan glosarium yang sudah ada sebagai “sudah diketahui” agar model tidak mengulanginya.
+* **Buat terjemahan** mengisi terjemahan target untuk istilah yang masih belum memilikinya.
 
 ## DeepL
 
 Jika Anda menerjemahkan dengan DeepL, gunakan **Kirim ke DeepL** untuk
-mengunggah istilah glosarium. Setelah menyunting glosarium yang sudah
+mengunggah istilah glosarium. Setelah mengedit glosarium yang sudah
 dikirim, tab akan menampilkan *Perlu dikirim ulang* — kirim lagi untuk
 memperbarui DeepL.
 

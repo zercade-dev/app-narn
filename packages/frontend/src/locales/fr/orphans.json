@@ -209,12 +209,12 @@
       "drafting": "Le brouillon IA de cette ligne est en cours de création."
     },
     "discardDraft": {
-      "patched": "Abandonner le brouillon IA et utiliser le texte ajusté",
-      "carried": "Abandonner le brouillon IA et utiliser le texte transféré",
-      "needsReview": "Abandonner le brouillon IA et utiliser le texte marqué à réviser",
-      "alreadyUpdated": "Abandonner le brouillon IA et garder la traduction déjà à jour dans l’import",
-      "kept": "Abandonner le brouillon IA et garder la traduction importée",
-      "ai": "Abandonner le brouillon IA et transférer l’ancienne traduction marquée à réviser"
+      "patched": "Écarter le brouillon IA et utiliser le texte ajusté",
+      "carried": "Écarter le brouillon IA et utiliser le texte transféré",
+      "needsReview": "Écarter le brouillon IA et utiliser le texte marqué à réviser",
+      "alreadyUpdated": "Écarter le brouillon IA et garder la traduction déjà à jour dans l’import",
+      "kept": "Écarter le brouillon IA et garder la traduction importée",
+      "ai": "Écarter le brouillon IA et transférer l’ancienne traduction marquée à réviser"
     }
   }
 }

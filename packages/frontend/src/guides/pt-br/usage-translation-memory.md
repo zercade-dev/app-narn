@@ -19,10 +19,8 @@ segmentos armazenados.
 
 ## Como as entradas entram na memória
 
-- **Aprovar para a memória** — na aba **Traduções**, selecione traduções e
-  aprove-as; elas são registradas como segmentos confiáveis.
-- Traduções concluídas também são registradas, para que o mesmo texto de
-  origem possa reutilizá-las depois.
+- **Aprovar para a memória** — na aba **Traduções**, selecione traduções e aprove-as; elas são registradas como segmentos confiáveis.
+- Traduções concluídas também são registradas, para que o mesmo texto de origem possa reutilizá-las depois.
 
 ## Política de reutilização
 

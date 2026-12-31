@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { canUseAi } from '@/lib/shared-project';
 import { LanguageBadgeLabel } from './LanguageBadgeLabel.js';
 import { AllReviewItemRow } from './AllReviewItemRow.js';
 import { RevealList } from './review-shared.js';
@@ -71,28 +72,31 @@ export function AllReviewItemsDialog({
           {/* Approve only the items the run left unchanged and the AI judge passed
               cleanly. Disabled (with a hint) when none qualify so the reviewer
               isn't left guessing why nothing happened. */}
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={onApproveUnchangedPassing}
-            disabled={approvingAll || unchangedPassingCount === 0}
-            title={t('approveUnchangedPassingHint')}
-            data-testid="review-approve-unchanged-passing"
-          >
-            {approvingAll ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : (
-              <CheckCheck className="size-4" aria-hidden />
-            )}
-            {t('approveUnchangedPassing')}
-            <Badge variant="secondary" data-testid="review-approve-unchanged-passing-count">
-              {unchangedPassingCount}
-            </Badge>
-          </Button>
+          {canUseAi && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onApproveUnchangedPassing}
+              disabled={approvingAll || unchangedPassingCount === 0}
+              title={t('approveUnchangedPassingHint')}
+              data-testid="review-approve-unchanged-passing"
+            >
+              {approvingAll ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <CheckCheck className="size-4" aria-hidden />
+              )}
+              {t('approveUnchangedPassing')}
+              <Badge variant="secondary" data-testid="review-approve-unchanged-passing-count">
+                {unchangedPassingCount}
+              </Badge>
+            </Button>
+          )}
           <Button
             size="sm"
             onClick={onApproveAll}
-            disabled={approvingAll || items.length === 0}
+            // The server approves no empty text.
+            disabled={approvingAll || !items.some((it) => it.record.text)}
             data-testid="review-approve-all"
           >
             {approvingAll ? (

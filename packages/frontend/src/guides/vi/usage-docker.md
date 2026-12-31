@@ -12,7 +12,7 @@
 
 ## Chạy ứng dụng
 
-Từ thư mục chứa `docker-compose.yml` — một bản tải về của riêng tệp đó là đủ, hoặc thư mục gốc của mã nguồn NARN:
+Từ thư mục chứa `docker-compose.yml` — một [bản tải về](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml) của riêng tệp đó là đủ, hoặc thư mục gốc của mã nguồn NARN:
 
 ```
 docker compose up
@@ -26,6 +26,17 @@ Bộ dịch vụ này dùng hai volume có tên để dữ liệu của bạn c�
 * **`translator-data`** — tệp kho bảo mật cục bộ cùng các bản sao lưu và bản chụp tự động theo từng dự án.
 
 Postgres không công bố cổng nào ra máy chủ và nằm trên một mạng Docker nội bộ, nên chỉ container của ứng dụng mới truy cập được nó.
+
+## Cập nhật
+
+Cũng từ thư mục đó:
+
+```
+docker compose pull
+docker compose up
+```
+
+Lệnh đầu tiên tải phiên bản mới nhất, lệnh thứ hai khởi động phiên bản đó. Các dự án của bạn vẫn còn nguyên.
 
 ## Đổi cổng máy chủ
 

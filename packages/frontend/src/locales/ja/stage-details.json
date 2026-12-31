@@ -44,6 +44,8 @@
   "model": "モデル",
   "reasoningEffort": "推論の強度",
   "modulePlaceholder": "最も安いモジュールを自動選択",
+  "moduleRequired": "モジュールを選択",
+  "onlyFreewayModule": "有効なモジュールはNARN Freeway用のキーを使うものだけなので、ここではNARNが自動で選択することはありません。そのモジュールを選択するか、グローバル設定で別のモジュールを有効にしてください。",
   "saveFailed": "保存できませんでした：{{message}}",
   "runProgress": "翻訳中：{{completed}}/{{total}}",
   "cancel": "キャンセル",

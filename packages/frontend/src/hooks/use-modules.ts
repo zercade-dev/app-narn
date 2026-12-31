@@ -45,10 +45,13 @@ export function useModules(options?: { enabled?: boolean }): ModuleInfo[] {
  * Read each module's globally-configured model into a `{ moduleId: model }` map
  * so a module switch can default to it rather than the cheapest. Best-effort:
  * on failure the map stays empty and callers fall back to the cheapest model.
+ * `enabled` works as in {@link useModules}.
  */
-export function useConfiguredModels(): Record<string, string> {
+export function useConfiguredModels(options?: { enabled?: boolean }): Record<string, string> {
+  const enabled = options?.enabled ?? true;
   const [configuredModels, setConfiguredModels] = useState<Record<string, string>>({});
   useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
     void apiRequest<{ moduleConfigs?: Record<string, { config?: { model?: unknown } }> }>(
       '/global-config',
@@ -68,6 +71,6 @@ export function useConfiguredModels(): Record<string, string> {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [enabled]);
   return configuredModels;
 }

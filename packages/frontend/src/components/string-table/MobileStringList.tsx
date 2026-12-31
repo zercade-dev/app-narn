@@ -7,6 +7,7 @@ import { useEffectiveFilters } from '../../lib/mode-gating.js';
 import { Input } from '../ui/input';
 import { Card } from '../ui/card';
 import { Button } from '../ui/button';
+import { LangCode } from '../ui/lang-code-chip';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const PAGE_SIZE = 25;
@@ -94,9 +95,10 @@ export function MobileStringList() {
               const rec = entry.translations[lang];
               return (
                 <div key={lang} className="flex gap-2 text-sm">
-                  <span className="w-8 shrink-0 text-xs font-medium uppercase text-muted-foreground">
-                    {lang}
-                  </span>
+                  <LangCode
+                    code={lang}
+                    className="w-8 shrink-0 text-xs font-medium text-muted-foreground"
+                  />
                   <span className={rec?.text ? '' : 'italic text-muted-foreground'}>
                     {rec?.text || t('mobile.untranslated')}
                   </span>

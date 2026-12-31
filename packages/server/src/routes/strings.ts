@@ -7,6 +7,7 @@ import { validateBody, validateQuery } from '../middleware/validate.js';
 import { lqaGate } from '../modules/M10-lqa-gate.js';
 import { parse as parseTags } from '../modules/M14-tag-parser.js';
 import { runImportPipeline } from '../services/import-pipeline.js';
+import { isStorable } from '../mcp/rows.js';
 import type { LQAResult, Project, ProjectAccess, StringEntry } from '@zercade-dev/narn-shared';
 import {
   LANGUAGE_REGISTRY,
@@ -20,6 +21,7 @@ import { getMemberStore, getProjectStore, getStringStore } from '../storage/regi
 import type { StringQueryFilters } from '../storage/types.js';
 import { asyncHandler, sendJsonArray } from '../http/index.js';
 import { projectIdParam } from '../middleware/path-params.js';
+import { idSchema } from './shared-schemas.js';
 import { rateLimiter } from '../middleware/rate-limiter.js';
 import { logger } from '../modules/M15-console-logger.js';
 import { singleFileUpload, requireFile } from '../utils/upload.js';
@@ -43,13 +45,17 @@ const upload = singleFileUpload({
 // Bound CSV import frequency so repeated large uploads cannot exhaust memory/CPU.
 const importRateLimiter = rateLimiter({ maxRequests: 30, windowMs: 60_000 });
 
+// Far more than the game takes. Without a limit, one person could fill the
+// server's memory with the texts of one project.
+const MAX_TEXT_LENGTH = 5_000;
+
 // Exported so its shape can be tested directly — kept in parity with
 // TranslationRecord by a schema-parity test, the same way updateEntrySchema is
 // kept in parity with StringEntry.
 export const translationRecordSchema = z.object({
-  text: z.string(),
+  text: z.string().max(MAX_TEXT_LENGTH),
   status: z.enum(['pending', 'translated', 'reviewed', 'flagged']).default('translated'),
-  moduleId: z.string().default('manual'),
+  moduleId: idSchema.default('manual'),
   timestamp: z.number().default(() => Date.now()),
   needsReview: z.boolean().optional(),
   // Id of the run that produced this translation, stamped by the engine on the
@@ -57,7 +63,7 @@ export const translationRecordSchema = z.object({
   // fields below and, like them, never set BY a client — `dropStaleRunAttribution`
   // clears it from any language whose text the request rewrites, so it can only
   // ever ride back in unchanged.
-  runId: z.string().optional(),
+  runId: idSchema.optional(),
   // Freeway serving-bucket quality tier (Addendum H). Accepted here purely so
   // a client round-trip (load an entry, edit, PUT it back) doesn't silently
   // drop a tier the server already stamped — the field is never set BY this
@@ -66,7 +72,7 @@ export const translationRecordSchema = z.object({
   freewayBelowTarget: z.literal(true).optional(),
   // Companion ledger key of the serving Freeway bucket (Addendum H), same
   // round-trip-preservation rationale as freewayTier above.
-  freewayBucketKey: z.string().optional(),
+  freewayBucketKey: idSchema.optional(),
   // Where a needsReview record came from; accepted so a client round-trip
   // keeps the tag, and dropped by the store once the record no longer needs review.
   reviewSource: z.literal('orphan').optional(),
@@ -75,14 +81,15 @@ export const translationRecordSchema = z.object({
 // For PATCH operations we must not apply defaults, otherwise partial flag
 // updates (e.g. needsReview) can overwrite provenance metadata like moduleId.
 const translationRecordPatchSchema = z.object({
-  text: z.string().optional(),
+  // A text belongs to one entry. Here, one request would store it a thousand times.
+  text: z.never().optional(),
   status: z.enum(['pending', 'translated', 'reviewed', 'flagged']).optional(),
-  moduleId: z.string().optional(),
+  moduleId: idSchema.optional(),
   timestamp: z.number().optional(),
   needsReview: z.boolean().optional(),
   freewayTier: z.number().int().min(1).max(4).optional(),
   freewayBelowTarget: z.literal(true).optional(),
-  freewayBucketKey: z.string().optional(),
+  freewayBucketKey: idSchema.optional(),
 });
 
 // Exported so its shape can be tested directly (schema-only, no Express/mocking) —
@@ -113,6 +120,19 @@ export const updateEntrySchema = z.object({
     })
     .optional(),
   translations: z.record(z.string(), translationRecordSchema).optional(),
+});
+
+const saveEntrySchema = updateEntrySchema.extend({
+  /**
+   * By language, the texts the person knew. Pages send them for a copy of a web project, also
+   * those of which they don't know if they were saved. One that can't be stored never was.
+   */
+  seen: z
+    .record(
+      z.string(),
+      z.array(z.string()).transform((texts) => texts.filter(isStorable)),
+    )
+    .optional(),
 });
 
 const booleanFlag = z.enum(['true', 'false']).optional();
@@ -166,18 +186,26 @@ stringsRouter.get(
     const orphanIdSet = new Set(getOrphanIds(projectId));
     const store = getStringStore();
     // Hide orphans from the working list: add-only orphans (in-memory ids)
-    // and full-replace orphans (persisted orphanedAt).
-    async function* liveEntries(): AsyncGenerator<StringEntry> {
+    // and full-replace orphans (persisted orphanedAt). Somebody who asks what
+    // has changed gets them, or their list would keep strings that are gone.
+    async function* listedEntries(): AsyncGenerator<StringEntry> {
       for await (const entry of store.queryEach(projectId, filters)) {
-        if (!orphanIdSet.has(entry.id) && entry.orphanedAt == null) yield entry;
+        const isGone = orphanIdSet.has(entry.id) || entry.orphanedAt != null;
+        if (!isGone) yield entry;
+        else if (changedSince !== undefined) {
+          yield { ...entry, orphanedAt: entry.orphanedAt ?? entry.updatedAt };
+        }
       }
     }
+    // Before the entries are read: when the list changes in between, the page sees another
+    // version with its next look and loads it once more.
+    res.setHeader('X-Strings-Version', await store.listVersion(projectId));
     // Streamed rather than `res.json(...)`: this route returns the WHOLE project
     // (the client filters and paginates locally), so a large project's body is
     // tens of MB and `res.json` would build every byte of it as one string,
     // synchronously, on top of the entries it was built from. See
     // `http/json-array-response.ts` for what streaming costs in exchange.
-    await sendJsonArray(res, liveEntries());
+    await sendJsonArray(res, listedEntries());
   }),
 );
 
@@ -313,9 +341,9 @@ export async function resolveRecordManualEdits(
 // PUT /api/projects/:id/strings/:entryId
 stringsRouter.put(
   '/:id/strings/:entryId',
-  validateBody(updateEntrySchema),
+  validateBody(saveEntrySchema),
   asyncHandler(async (req, res) => {
-    const body = req.body as z.infer<typeof updateEntrySchema>;
+    const { seen, ...body } = req.body as z.infer<typeof saveEntrySchema>;
     const { categories, ...rest } = body;
     const projectId = req.params.id as string;
     const entryId = req.params.entryId as string;
@@ -387,11 +415,11 @@ stringsRouter.put(
     } else {
       const project = await getProjectStore().loadProject(projectId);
       const recordManualEdits = await resolveRecordManualEdits(projectId, project, access);
-      updated = recordManualEdits
-        ? await getStringStore().updateEntry(projectId, entryId, partial, {
-            recordManualEdits: true,
-          })
-        : await getStringStore().updateEntry(projectId, entryId, partial);
+      const options = { ...(recordManualEdits && { recordManualEdits }), ...(seen && { seen }) };
+      updated =
+        Object.keys(options).length > 0
+          ? await getStringStore().updateEntry(projectId, entryId, partial, options)
+          : await getStringStore().updateEntry(projectId, entryId, partial);
     }
     res.json(updated);
   }),
@@ -466,6 +494,11 @@ export const bulkUpdateSchema = z.object({
   partial: updateEntrySchema.omit({ achievementType: true, achievementId: true }).extend({
     translations: z.record(z.string(), translationRecordPatchSchema).optional(),
   }),
+  /**
+   * For a judgement about texts: the time stamp of the translation that was read, by
+   * id. An entry that has another one by now is left out, also of the answer.
+   */
+  timestamps: z.record(z.string(), z.number()).optional(),
 });
 
 // PATCH /api/projects/:id/strings — bulk update entries by id
@@ -474,7 +507,7 @@ stringsRouter.patch(
   validateBody(bulkUpdateSchema),
   asyncHandler(async (req, res) => {
     const projectId = req.params.id as string;
-    const { ids, partial } = req.body as z.infer<typeof bulkUpdateSchema>;
+    const { ids, partial, timestamps } = req.body as z.infer<typeof bulkUpdateSchema>;
     const access = await assertProjectAccess(projectId, { type: 'read' });
     assertEntryPatchAllowed(access, partial);
     if (partial.flaggedNew === true) {
@@ -495,11 +528,10 @@ stringsRouter.patch(
       partial.assignedGlossaryIds !== undefined
         ? { ...partial, manualGlossaryIds: partial.assignedGlossaryIds }
         : partial;
-    const updated = recordManualEdits
-      ? await getStringStore().bulkUpdate(projectId, ids, partialWithManual, {
-          recordManualEdits: true,
-        })
-      : await getStringStore().bulkUpdate(projectId, ids, partialWithManual);
+    const updated = await getStringStore().bulkUpdate(projectId, ids, partialWithManual, {
+      recordManualEdits,
+      timestamps,
+    });
     res.json(updated);
   }),
 );
@@ -532,7 +564,8 @@ stringsRouter.post(
   }),
 );
 
-const parseTagsSchema = z.object({ text: z.string() });
+/** Exported for unit tests (its limit). */
+export const parseTagsSchema = z.object({ text: z.string().max(MAX_TEXT_LENGTH) });
 
 // POST /api/projects/:id/parse-tags — parse inline tags via M14 and return AST
 stringsRouter.post(

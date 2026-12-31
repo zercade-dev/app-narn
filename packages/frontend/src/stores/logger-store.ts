@@ -165,7 +165,7 @@ function deriveTranslatingCells(entries: LogEntry[]): Map<string, Map<string, Tr
       } else if (e.message === 'translation:done') {
         const startedAt = cells.get(keys[0])?.startedAt ?? 0;
         byRunId.set(runId, cells.set(keys[0], { startedAt, doneAt: e.timestamp }));
-      } else if (e.message === 'translation:failed') {
+      } else if (e.message === 'translation:failed' || e.message === 'translation:kept') {
         for (const key of keys) cells.delete(key);
       }
     }

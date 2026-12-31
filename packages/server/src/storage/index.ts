@@ -117,7 +117,7 @@ export {
   __setTestTenant,
 } from './pg/tenant-context.js';
 export type { TenantContext } from './pg/tenant-context.js';
-export { runMigrations } from './pg/migrate.js';
+export { registerMigrations, runMigrations, type Migration } from './pg/migrate.js';
 // RLS-enforced per-user data erase (account deletion) + the one-time
 // deletion-token mint/consume a cloud account-deletion flow calls. Re-exported
 // here so cloud code imports them from the whitelisted
@@ -135,5 +135,12 @@ export type { ProjectSnapshot, RunSnapshot } from './project-snapshot.js';
 // 'local'); `ensureTenantProvisioned` is the lazy, per-process guard a cloud
 // composition root's CloudIdentityProvider.resolve() calls on the first
 // authenticated request.
-export { initTenant } from '../startup.js';
-export { ensureTenantProvisioned, __resetProvisionedForTests } from './ensure-provisioned.js';
+// It needs the modules, which `loadModules` loads at boot.
+export { initTenant, loadModules } from '../startup.js';
+// Whoever has a vault store of its own calls this before a change to the vault.
+export { pinInstanceKeys } from '../modules/instance-keys.js';
+export {
+  ensureTenantProvisioned,
+  forgetTenant,
+  __resetProvisionedForTests,
+} from './ensure-provisioned.js';

@@ -62,7 +62,10 @@
     "printf-escape-mismatch": "百分号转义不一致",
     "end-punctuation-mismatch": "句末标点不一致",
     "mask-mismatch": "掩码不一致",
-    "large-rewrite": "大幅改写"
+    "large-rewrite": "大幅改写",
+    "agent-note": "智能体备注",
+    "agent-report": "智能体报告的问题",
+    "wrong-language": "语言不符"
   },
   "checkDetails": {
     "times": "（×{{times}}）",
@@ -97,7 +100,10 @@
     "maskUnknown": "未知的 {{token}}",
     "maskDuplicate": "重复的 {{token}}",
     "maskPairMoved": "标记对 {{token}} 包含的占位符与原文不同",
-    "maskPairEmptied": "标记对 {{token}} 中的文本已丢失"
+    "maskPairEmptied": "标记对 {{token}} 中的文本已丢失",
+    "maskExtra": "原文中没有：{{token}}",
+    "nameMissing": "译文中缺少名称“{{name}}”",
+    "wrongScript": "译文不是用{{language}}的文字书写的"
   },
   "byLanguage": {
     "title": "按语言的通过率",

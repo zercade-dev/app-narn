@@ -10,6 +10,7 @@ import {
   type RoutingRule,
   type RoutingRuleGroup,
 } from '@zercade-dev/narn-shared';
+import { markFirst, startsUnmarked } from './mark-first.js';
 import {
   effectiveRoutingGroups,
   isSimpleRouting,
@@ -21,11 +22,13 @@ import {
   applySimpleRule,
   enableProvider,
   providerInstanceId,
-  providerKeyFor,
   markProviderChecked,
+  runningKey,
+  undecidedProviders,
 } from './simple-provider.js';
 import { useCollabRoutingStore } from '../stores/collab-routing-store.js';
 import { useGuideStore } from '../stores/guide-store.js';
+import { loadOnlyLinks, useModuleNamesStore } from '../stores/module-names-store.js';
 import { accessFor, useProjectStore } from '../stores/project-store.js';
 import { useVaultStore } from '../stores/vault-store.js';
 
@@ -50,6 +53,8 @@ export type ProviderChoiceResult =
    * an unlocked vault (enabling a provider is refused without its key).
    */
   | { status: 'needs-key'; vaultKey: string | undefined }
+  /** Its key needs a mark first, and nobody chose one: nothing written. They were asked for it. */
+  | { status: 'needs-mark' }
   /** The provider is switched off in Advanced (Global Config): nothing written. */
   | { status: 'switched-off' }
   /** The routing is custom (built in Advanced): never overwritten, nothing written. */
@@ -221,8 +226,9 @@ export async function chooseProvider(
       : { status: 'applied', moduleId: FREEWAY_MODULE_ID };
   }
 
-  const vaultKey = providerKeyFor(base);
+  await loadOnlyLinks();
   const { unlocked, keys } = useVaultStore.getState();
+  const vaultKey = runningKey(base, useModuleNamesStore.getState().linkedKeys, keys);
   if (vaultKey !== undefined && !(unlocked && keys.includes(vaultKey))) {
     guide.setSimpleProvider(providerInstanceId(base));
     if (target) {
@@ -235,8 +241,20 @@ export async function chooseProvider(
     return { status: 'needs-key', vaultKey };
   }
 
+  // One that somebody switched off stays off, whatever its key is.
+  const isStarted = vaultKey !== undefined && startsUnmarked(base, vaultKey);
+  if (isStarted && (await undecidedProviders([base])).length > 0) {
+    guide.noteAskedForMark(providerInstanceId(base));
+    if (!(await markFirst(vaultKey, { wantedFor: 'freeway' }))) return { status: 'needs-mark' };
+  }
+
   markProviderChecked(base);
-  const moduleId = await enableProvider(base);
+  let moduleId: string | null = null;
+  try {
+    moduleId = await enableProvider(base, unlocked ? keys : undefined);
+  } finally {
+    if (moduleId === null) guide.markStayedOff(providerInstanceId(base));
+  }
   if (moduleId === null) return { status: 'switched-off' };
   // Marked before it is chosen, so `useProviderSetup` never sees the choice
   // without the mark and enables it a second time.

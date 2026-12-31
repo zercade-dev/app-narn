@@ -21,23 +21,18 @@ kumpulan itu.
 
 Impor dan ekspor CSV juga berada di tab **Data**:
 
-* **Impor CSV** memuat entri sumber dan terjemahan yang sudah ada. Snapshot
-  pengaman diambil otomatis tepat sebelum setiap impor, jadi Anda bisa
-  mengembalikannya dari tab **Cadangan**.
-* Baris yang tidak bisa diurai dengan bersih (tanda kutip yang langsung
-  diikuti koma) dijatuhkan dan dilaporkan, bukan ditulis sebagai data yang
-  bergeser kolom.
-* **Ekspor CSV** mengunduh proyeknya; Anda bisa memilih bahasa dan apakah
-  akan menyertakan kolom konteks penerjemah.
-* Ekspor menulis teks sesuai yang tersimpan, tanpa menambahkan apostrof di depan sel yang diawali = + - atau @. Pada **Ekspor untuk**, **Editor game** adalah pilihan default. Pilih **Excel atau Sheets** hanya untuk berkas yang akan dilihat di spreadsheet: pilihan ini menambahkan apostrof tersebut, yang dipertahankan editor Miliastra sebagai teks, dan pilihan direset setelah setiap ekspor. Berkas skrip klien yang diekspor untuk Excel atau Sheets tidak boleh diimpor ulang atau dikirim ke editor. Proses terjemahan melewati baris yang nilai Need translation?-nya FALSE.
+* **Impor CSV** memuat entri sumber dan terjemahan yang sudah ada. Snapshot pengaman diambil otomatis tepat sebelum setiap impor, jadi Anda bisa mengembalikannya dari tab **Cadangan**.
+* Baris yang tidak bisa diurai dengan bersih (tanda kutip yang langsung diikuti koma) dijatuhkan dan dilaporkan, bukan ditulis sebagai data yang bergeser kolom.
+* **Ekspor CSV** mengunduh proyeknya; Anda bisa memilih bahasa dan apakah akan menyertakan kolom konteks penerjemah.
+* Ekspor menulis teks sesuai yang tersimpan, tanpa menambahkan apostrof di depan sel yang diawali = + - atau @. Pada **Ekspor untuk**, **Editor game** adalah pilihan default. Pilih **Excel atau Sheets** hanya untuk file yang akan dilihat di spreadsheet: pilihan ini menambahkan apostrof tersebut, yang dipertahankan editor Miliastra sebagai teks, dan pilihan direset setelah setiap ekspor. File skrip klien yang diekspor untuk Excel atau Sheets tidak boleh diimpor ulang atau dikirim ke editor. Putaran terjemahan melewati baris yang nilai Need translation?-nya FALSE.
 
-### Berkas skrip klien
+### File skrip klien
 
-CSV dengan kolom **Text Mapping ID** adalah berkas skrip klien. Berkas ini diimpor ke koleksinya sendiri, **Teks skrip klien**, terpisah dari **Teks utama** Anda — lembar impor memberi tahu koleksi mana yang terdeteksi.
+CSV dengan kolom **Text Mapping ID** adalah file skrip klien. File ini diimpor ke koleksinya sendiri, **Teks skrip klien**, terpisah dari **Teks utama** Anda — lembar impor memberi tahu koleksi mana yang terdeteksi.
 
 * Setiap string klien dikenali dari Text Mapping ID-nya, sehingga teks Inggris yang sama bisa muncul di kedua koleksi, dan di beberapa baris klien, tanpa digabungkan.
-* Mengimpor berkas klien tidak pernah mengubah teks utama, dan mengimpor berkas utama tidak pernah mengubah teks klien.
-* Saat teks Inggris pada kunci yang sudah ada berubah, dalam mode impor apa pun, baris lama pindah ke tab **Entri Yatim** dan baris baru mempertahankan terjemahan dari berkas; hanya sel kosongnya yang belum diterjemahkan. Di sana baris lama dipasangkan dengan baris baru lewat kunci yang sama, dan **Terima** memindahkan terjemahannya; jika baris baru sudah punya terjemahan yang berbeda, terjemahan itu dipertahankan kecuali Anda mengubahnya ke terjemahan entri yatim.
+* Mengimpor file klien tidak pernah mengubah teks utama, dan mengimpor file utama tidak pernah mengubah teks klien.
+* Saat teks Inggris pada kunci yang sudah ada berubah, dalam mode impor apa pun, baris lama pindah ke tab **Entri Yatim** dan baris baru mempertahankan terjemahan dari file; hanya sel kosongnya yang belum diterjemahkan. Di sana baris lama dipasangkan dengan baris baru lewat kunci yang sama, dan **Terima** memindahkan terjemahannya; jika baris baru sudah punya terjemahan yang berbeda, terjemahan itu dipertahankan kecuali Anda mengubahnya ke terjemahan entri yatim.
 * Setelah proyek memiliki string klien, **Ekspor CSV** memungkinkan Anda memilih koleksi yang diunduh, dan ekspor klien tetap menyertakan kolom Text Mapping ID.
 
 ## Modul dan model

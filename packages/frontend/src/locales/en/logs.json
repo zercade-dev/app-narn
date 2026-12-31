@@ -11,6 +11,8 @@
     "start": "Translating a string into {{language}}…",
     "done": "Translated a string into {{language}}.",
     "doneFromMemory": "Reused a saved translation for {{language}}.",
+    "kept": "{{count}} {{language}} translation changed in the meantime and was left as it is.",
+    "kept_other": "{{count}} {{language}} translations changed in the meantime and were left as they are.",
     "languageDone": "{{language}} done — {{translated}} translated.",
     "languageDoneReview": "{{language}} done — {{translated}} translated, {{count}} needs review.",
     "languageDoneReview_other": "{{language}} done — {{translated}} translated, {{count}} need review.",
@@ -24,8 +26,10 @@
     "retry": "Retrying a failed translation.",
     "failedNoRoute": "Couldn't translate {{count}} string into {{language}} — no routing rule matches.",
     "failedNoRoute_other": "Couldn't translate {{count}} strings into {{language}} — no routing rule matches.",
-    "failedNoProvider": "Couldn't translate {{count}} string into {{language}} — no provider is switched on for NARN Freeway.",
-    "failedNoProvider_other": "Couldn't translate {{count}} strings into {{language}} — no provider is switched on for NARN Freeway.",
+    "failedNoProvider": "Couldn't translate {{count}} string into {{language}} — NARN Freeway has no provider it can use.",
+    "failedNoProvider_other": "Couldn't translate {{count}} strings into {{language}} — NARN Freeway has no provider it can use.",
+    "failedOffInProject": "Couldn't translate {{count}} string into {{language}} — {{module}} is switched off in this project.",
+    "failedOffInProject_other": "Couldn't translate {{count}} strings into {{language}} — {{module}} is switched off in this project.",
     "failedModuleDisabled": "Couldn't translate {{count}} string into {{language}} — the {{module}} module is turned off.",
     "failedModuleDisabled_other": "Couldn't translate {{count}} strings into {{language}} — the {{module}} module is turned off.",
     "failedModuleNotFound": "Couldn't translate {{count}} string into {{language}} — the {{module}} module isn't installed.",
@@ -64,7 +68,7 @@
     "quotaRedispatched": "Resuming translations that were waiting for free-model quota.",
     "quotaParkAdopted": "Picked up paused translation runs that are waiting for quota.",
     "freewayRerouted": "Free model {{from}} isn't available right now — trying {{to}} instead.",
-    "freewayInstanceSwapped": "{{fromModule}} couldn't be used — trying the same model through {{toModule}}.",
+    "freewayInstanceSwapped": "Now trying the same model through {{toModule}} instead of {{fromModule}}.",
     "freewayDeferred": "Some translations are on hold for {{model}} — they'll be tried again around {{time}}.",
     "freewayDegraded": "No free model of the usual strength is available — trying a lighter one for this batch.",
     "freewayEscalated": "A {{language}} translation failed the quality check — trying {{to}} instead.",
@@ -84,7 +88,9 @@
       "modelUnavailable": "the model isn't available on {{module}}.",
       "parse": "{{module}} sent a reply that couldn't be read.",
       "emptyReply": "{{module}} sent back an empty reply.",
-      "provider": "{{module}} reported an error."
+      "provider": "{{module}} reported an error.",
+      "noProvider": "NARN Freeway has no provider it can use.",
+      "offInProject": "{{module}} is switched off in this project."
     }
   },
   "lqa": {
@@ -148,6 +154,8 @@
     "instanceCreated": "Created the {{instance}} instance.",
     "instanceDeleted": "Deleted the {{instance}} instance.",
     "instanceRenamed": "Renamed the {{instance}} instance.",
+    "instanceKeyChanged": "Changed the key of the {{instance}} instance.",
+    "freewayOwnKeySet": "NARN Freeway now uses the key of the {{instance}} instance.",
     "settingsUpdated": "Workspace settings saved.",
     "updated": "Saved the workspace settings for {{module}}."
   },

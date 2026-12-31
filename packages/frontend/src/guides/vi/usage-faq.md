@@ -17,13 +17,13 @@ Một mục, hoặc một cặp mục-và-ngôn-ngữ cụ thể, sẽ bị lo�
 * **Nó đã mồ côi** — nó biến mất khỏi lần nhập CSV gần nhất và đang chờ ở tab [Mục mồ côi](guide:usage-orphans).
 * **Nó được nhập với `Muốn dịch chứ? = FALSE`.**
 * **Đích chính là ngôn ngữ nguồn.** Một mục không bao giờ được dịch sang chính ngôn ngữ nguồn của nó, kể cả khi bạn chọn ngôn ngữ đó làm đích.
-* **Không có gì để dịch.** Văn bản rỗng, một con số như `3.14` hay `100%`, một mã màu như `#ff8800`, hoặc một chuỗi chỉ gồm thẻ và chỗ giữ chỗ như `<b>{count}</b>` đều được sao chép nguyên vẹn, không gọi tới nhà cung cấp nào.
+* **Không có gì để dịch.** Văn bản rỗng, một con số như `3.14` hay `100%`, một mã màu như `#ff8800`, hoặc một chuỗi chỉ gồm thẻ và phần giữ chỗ như `<b>{count}</b>` đều được sao chép nguyên vẹn, không gọi tới nhà cung cấp nào.
 
 Một mục được điền từ [Bộ nhớ dịch](guide:usage-translation-memory) cũng không bao giờ đến tay nhà cung cấp — bản dịch đã lưu được dùng lại. Nó vẫn được tính là đã dịch.
 
 ### Tôi có thể dịch lại thứ đã dịch rồi không?
 
-Được, nhưng bạn phải yêu cầu, vì mặc định các lần chạy bỏ qua những cặp đã xong. Đánh dấu **dịch lại** trong hộp thoại *Dịch…* cho cả lô, hoặc dùng **Dịch lại** trên một hàng cụ thể ở tab [So sánh](guide:usage-compare) hay trong hàng đợi rà soát thủ công.
+Được, nhưng bạn phải yêu cầu, vì mặc định các lần chạy bỏ qua những cặp đã xong. Đánh dấu **dịch lại** trong hộp thoại *Dịch…* cho cả lô, hoặc dùng **Dịch lại** trên một hàng cụ thể ở tab [So sánh](guide:usage-compare) hay trong hàng đợi Duyệt thủ công.
 
 ### Vì sao một mục quay lại mà văn bản nguồn không đổi?
 

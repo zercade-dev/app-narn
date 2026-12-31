@@ -1,0 +1,118 @@
+{
+  "title": "Proyek yang dibagikan",
+  "description": "Buka proyek yang dibagikan seseorang kepada Anda. Untuk ini Anda tidak perlu akun.",
+  "linkLabel": "Tautan atau kunci akses",
+  "continue": "Lanjutkan",
+  "checking": "Memeriksa tautan…",
+  "tryAgain": "Coba lagi",
+  "allProjects": "Semua proyek yang dibagikan",
+  "signIn": "Masuk ke NARN",
+  "sharedBy": "Dibagikan oleh @{{owner}}",
+  "sharedByOwner": "Dibagikan oleh pemilik proyek",
+  "endsOn": "Akses sampai {{date}}",
+  "copyLink": "Salin tautan",
+  "copied": "Disalin",
+  "saved": {
+    "title": "Di browser ini",
+    "ended": "Akses sudah berakhir",
+    "open": "Buka",
+    "remove": "Hapus",
+    "removeTitle": "Hapus proyek ini dari browser ini?",
+    "removeBody": "Browser ini tidak akan bisa lagi membuka “{{name}}”. Untuk kembali, Anda memerlukan tautan baru dari pemilik proyek. Terjemahan Anda tetap ada di proyek.",
+    "cancel": "Batal"
+  },
+  "new": {
+    "languages": "Bahasa yang dapat Anda edit: {{languages}}",
+    "byHand": "Anda mengedit terjemahan secara manual, tanpa AI. Anda tidak memerlukan kunci penyedia AI.",
+    "oneBrowser": "Anda hanya bisa membuka proyek ini di satu browser",
+    "oneBrowserBody": "Setelah Anda membukanya di sini, tautannya tidak berfungsi lagi di tempat lain. Jika Anda lebih suka bekerja di browser atau komputer lain, buka tautannya di sana.",
+    "passphrase": "Buat kata sandi",
+    "passphraseHint": "Setidaknya 8 karakter. Anda akan memerlukannya saat kembali nanti, dan tidak ada yang bisa memberitahukannya jika Anda lupa.",
+    "repeat": "Ulangi kata sandi",
+    "sharedComputer": "Jika Anda kembali dalam satu jam, proyek terbuka tanpa kata sandi. Di komputer yang juga dipakai orang lain, pilih “Tutup proyek” saat Anda selesai.",
+    "accept": "Saya berusia 18 tahun ke atas dan menyetujui <terms>Ketentuan Layanan</terms>, <privacy>Kebijakan Privasi</privacy>, dan <cookies>Kebijakan Cookie</cookies>.",
+    "open": "Buka proyek",
+    "opening": "Membuka…"
+  },
+  "passphrase": {
+    "title": "Masukkan kata sandi Anda",
+    "goOn": "Masukkan kata sandi Anda untuk melanjutkan. Semua yang sudah Anda ketik masih ada.",
+    "label": "Kata sandi",
+    "forgot": "Lupa kata sandi? Minta tautan baru kepada pemilik proyek."
+  },
+  "bar": {
+    "byHand": "Hanya pengeditan manual",
+    "close": "Tutup proyek",
+    "unsavedTitle": "Tutup tanpa menyimpan?",
+    "unsavedBody": "Ada teks yang Anda ketik dan belum disimpan. Teks itu akan hilang jika Anda menutup proyek.",
+    "toAccount": "Kembali ke akun saya"
+  },
+  "securityCheck": {
+    "working": "Pemeriksaan keamanan sedang berlangsung…",
+    "slow": "Pemeriksaan keamanan lambat dimuat. Mencoba lagi…",
+    "stuck": "Pemeriksaan keamanan sedang tidak berfungsi. Periksa koneksi Anda lalu coba lagi.",
+    "theirTurn": "Selesaikan pemeriksaan keamanan untuk membuka proyek."
+  },
+  "problem": {
+    "tooShort": "Kata sandi harus terdiri dari setidaknya 8 karakter.",
+    "notTheSame": "Kedua kata sandi tidak sama.",
+    "accept": "Setujui kebijakannya untuk melanjutkan.",
+    "otherPassphrase": "Anda sudah pernah membuka tautan ini dengan kata sandi lain. Masukkan kata sandi sebelumnya di kedua kolom untuk melanjutkan.",
+    "termsChanged": "Kebijakannya baru saja berubah. Silakan baca dan setujui lagi.",
+    "wrongPassphrase_other": "Kata sandi salah. Sisa {{count}} percobaan.",
+    "tooMany": "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.",
+    "securityCheck": "Pemeriksaan keamanan tidak berhasil. Silakan coba lagi.",
+    "unreachable": "NARN sedang tidak bisa dijangkau. Periksa koneksi Anda lalu coba lagi."
+  },
+  "message": {
+    "used": {
+      "title": "Tautan ini sudah dipakai di browser lain",
+      "body": "Kunci akses hanya berfungsi di browser yang pertama kali membukanya. Jika itu Anda, lanjutkan di sana. Jika bukan, beri tahu pemilik proyek. Dia bisa mengakhiri akses itu dan mengirimkan tautan baru kepada Anda."
+    },
+    "no-key": {
+      "title": "Browser ini tidak bisa membuka proyeknya",
+      "body": "Hanya browser yang pertama kali membuka tautannya yang bisa melakukannya. Jika itu browser ini, kuncinya sudah terhapus dari sini. Itu terjadi di jendela pribadi, setelah data browser dihapus, dan di Safari setelah seminggu tanpa kunjungan. Minta tautan baru kepada pemilik proyek. Terjemahan Anda masih ada di proyek."
+    },
+    "link-expired": {
+      "title": "Tautan ini sudah kedaluwarsa",
+      "body": "Tautan harus dibuka dalam waktu seminggu setelah dibuat. Minta tautan baru kepada pemilik proyek."
+    },
+    "ended": {
+      "title": "Proyek ini tidak lagi dibagikan kepada Anda",
+      "body": "Akses Anda sudah berakhir. Terjemahan Anda tetap ada di proyek. Jika ingin melanjutkan, minta tautan baru kepada pemilik proyek."
+    },
+    "invalid": {
+      "title": "NARN tidak mengenali kunci akses ini",
+      "body": "Pastikan Anda menyalin tautannya secara lengkap, lalu buka sekali lagi. Jika tetap tidak bisa, minta yang baru kepada pemilik proyek."
+    },
+    "invite-code": {
+      "title": "Ini kode undangan",
+      "body": "Kode undangan ditujukan bagi orang yang punya akun NARN. Masuk ke akun Anda, lalu bergabung ke proyek di sana."
+    },
+    "member": {
+      "title": "Anda sudah punya akses ke proyek ini",
+      "body": "Anda bisa membukanya dengan akun Anda. Tautannya tetap belum terpakai, jadi orang lain masih bisa membukanya."
+    },
+    "no-storage": {
+      "title": "Browser ini tidak bisa menyimpan kuncinya",
+      "body": "Anda hanya akan bisa membuka proyeknya satu kali, setelah itu tidak bisa lagi. Itu terjadi di jendela pribadi dan jika browser tidak menyimpan data apa pun. Buka tautannya di jendela biasa atau di browser lain."
+    },
+    "phone": {
+      "title": "Buka tautan ini di komputer",
+      "body": "Di layar kecil Anda bisa membaca di NARN, tetapi tidak bisa menerjemahkan. Tautan ini hanya berfungsi di satu browser, jadi simpan untuk komputer tempat Anda ingin bekerja. Jika ini komputernya, lebarkan jendelanya."
+    },
+    "replaced": {
+      "title": "Ada tautan baru untuk proyek ini",
+      "body": "Pemilik proyek sudah membuat tautan baru, dan tanpa tautan itu browser ini tidak bisa membuka proyeknya. Buka tautan barunya di sini."
+    },
+    "locked": {
+      "title": "Kunci akses ini terkunci",
+      "body": "Terlalu banyak percobaan dengan kata sandi yang salah. Minta tautan baru kepada pemilik proyek. Terjemahan Anda masih ada di proyek."
+    },
+    "not-here": {
+      "title": "Proyek yang dibagikan hanya ada di versi web",
+      "body": "NARN yang Anda buka ini berjalan di komputer sendiri dan tidak punya proyek yang dibagikan. Buka tautannya di browser Anda persis seperti yang Anda terima."
+    }
+  },
+  "openWithAccount": "Buka dengan akun saya"
+}

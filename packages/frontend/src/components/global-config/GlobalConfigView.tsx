@@ -12,19 +12,14 @@ import {
 } from '@zercade-dev/narn-shared';
 import { ModuleSettingsPanel } from '../config/ModuleSettingsPanel.js';
 import { FreewayPanel } from '../config/FreewayPanel.js';
-import {
-  AddInstanceForm,
-  createInstanceAndEnable,
-  instanceSlugsOf,
-} from '../config/AddInstanceForm.js';
-import { promptFirstMissingCredential } from '../config/credential-prompt.js';
+import { AddInstanceForm, instanceSlugsOf } from '../config/AddInstanceForm.js';
+import { enableModule, type ModuleOption } from '../config/enable-module.js';
 import { useVaultStatus } from '../../hooks/useVaultStatus.js';
 import { apiRequest, apiDownload } from '../../hooks/use-api.js';
 import { useAutoSave } from '../../hooks/use-auto-save.js';
 import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useTemplateStore } from '../../stores/template-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
-import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
 import { toast } from '@/lib/toast';
 import { AutoSaveStatus } from '../config/AutoSaveStatus.js';
 import { Button } from '@/components/ui/button';
@@ -40,16 +35,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-
-interface ModuleOption {
-  id: string;
-  name: string;
-  requiredEnvVars: string[];
-  /** Whether named instances may be created for this module (absent ⇒ true). */
-  instanceable?: boolean;
-  /** Set for named module instances: the id of the base module they copy. */
-  baseModuleId?: string;
-}
 
 /**
  * A snapshot of every workspace-settings control, atomic input to
@@ -201,6 +186,8 @@ export function GlobalConfigView({
   const [ignoreBatchSizeLimit, setIgnoreBatchSizeLimit] = useState(false);
   const [availableModules, setAvailableModules] = useState<ModuleOption[]>([]);
   const [panelRefreshKey, setPanelRefreshKey] = useState(0);
+  // The vault dialog makes and deletes the instance for Freeway's own key.
+  const freewayKeyVersion = useModuleNamesStore((s) => s.freewayKeyVersion);
   const [enablingModule, setEnablingModule] = useState(false);
   const [enabledIds, setEnabledIds] = useState<Set<string>>(new Set());
   const [freewayRefreshKey, setFreewayRefreshKey] = useState(0);
@@ -332,7 +319,7 @@ export function GlobalConfigView({
   };
 
   // Module list + global config are both re-fetched whenever the panel reports
-  // module-list changes (instance CRUD), so they load together in one pass.
+  // module-list changes (instance CRUD) or Freeway's own key changes, so they load together in one pass.
   // `allSettled` keeps the two fetches independent: a failure in one must not
   // blank the other's state (e.g. a transient /global-config error should still
   // leave the module list populated).
@@ -361,7 +348,7 @@ export function GlobalConfigView({
         setEnabledIds(ids);
       }
     });
-  }, [panelRefreshKey]);
+  }, [panelRefreshKey, freewayKeyVersion]);
 
   useEffect(() => {
     void apiRequest<{
@@ -398,6 +385,16 @@ export function GlobalConfigView({
       })
       .catch(() => undefined);
   }, []);
+
+  const switchOn = async (moduleId: string) => {
+    await enableModule({
+      t,
+      moduleId,
+      modules: availableModules,
+      onEditVaultKey,
+    });
+    setPanelRefreshKey((k) => k + 1);
+  };
 
   const pickerEntries = providerPickerEntries(
     availableModules,
@@ -471,27 +468,6 @@ export function GlobalConfigView({
           value=""
           onValueChange={async (moduleId) => {
             if (!moduleId) return;
-            if (moduleId.startsWith(CREATE_DEFAULT_VALUE_PREFIX)) {
-              const baseId = moduleId.slice(CREATE_DEFAULT_VALUE_PREFIX.length);
-              const base = availableModules.find((m) => m.id === baseId);
-              if (!base) return;
-              setEnablingModule(true);
-              try {
-                await createInstanceAndEnable({
-                  t,
-                  baseModule: base,
-                  slug: 'default',
-                  displayName: base.name,
-                  unlocked,
-                  existingKeys: keys,
-                  onEditVaultKey,
-                });
-              } finally {
-                setEnablingModule(false);
-                setPanelRefreshKey((k) => k + 1);
-              }
-              return;
-            }
             if (moduleId.startsWith(ADD_INSTANCE_VALUE_PREFIX)) {
               const baseId = moduleId.slice(ADD_INSTANCE_VALUE_PREFIX.length);
               const base = availableModules.find((m) => m.id === baseId);
@@ -503,41 +479,12 @@ export function GlobalConfigView({
               return;
             }
             setEnablingModule(true);
-            try {
-              const cfg = await apiRequest<{
-                moduleConfigs?: Record<string, { config?: Record<string, unknown> }>;
-              }>('/global-config');
-              const existingConfig = cfg.moduleConfigs?.[moduleId]?.config ?? {};
-              // First enable: default reasoningEffort to 'disabled' when the
-              // resolved model (any model already set on a leftover config, else
-              // the cheapest one that will get auto-selected) supports an
-              // explicit disabled state and no reasoningEffort is set yet.
-              // Leaves an already-set reasoningEffort (a leftover from a prior
-              // enable) untouched.
-              const config = { ...existingConfig };
-              if (config.reasoningEffort === undefined) {
-                const preferredModel = typeof config.model === 'string' ? config.model : undefined;
-                const reasoningEffort = await resolveDefaultReasoningEffort(
-                  moduleId,
-                  preferredModel,
-                );
-                if (reasoningEffort) config.reasoningEffort = reasoningEffort;
-              }
-              await apiRequest(`/global-config/${moduleId}`, {
-                method: 'PUT',
-                body: JSON.stringify({ enabled: true, config }),
-              });
-              setPanelRefreshKey((k) => k + 1);
-              const mod = availableModules.find((m) => m.id === moduleId);
-              promptFirstMissingCredential(mod?.requiredEnvVars ?? [], keys, {
-                unlocked,
-                onEditVaultKey,
-              });
-            } catch (err) {
-              toast.error((err as Error).message);
-            } finally {
-              setEnablingModule(false);
-            }
+            await switchOn(
+              moduleId.startsWith(CREATE_DEFAULT_VALUE_PREFIX)
+                ? moduleId.slice(CREATE_DEFAULT_VALUE_PREFIX.length)
+                : moduleId,
+            );
+            setEnablingModule(false);
           }}
           disabled={enablingModule}
         >
@@ -578,8 +525,7 @@ export function GlobalConfigView({
               baseModule={addInstanceBase}
               reservedSlugs={availableModules.filter((m) => !m.baseModuleId).map((m) => m.id)}
               takenSlugs={instanceSlugsOf(availableModules, addInstanceBase.id)}
-              unlocked={unlocked}
-              existingKeys={keys}
+              modules={availableModules}
               onEditVaultKey={onEditVaultKey}
               onCreated={() => {
                 if (activeAddInstanceForm.current === addInstanceForm) {
@@ -631,6 +577,7 @@ export function GlobalConfigView({
           .filter((module) => !module.baseModuleId && module.instanceable !== false)
           .map((module) => module.id)}
         onAddInstance={openFreewayInstanceForm}
+        onEnableModule={availableModules.length > 0 ? switchOn : undefined}
         toggleRef={freewayToggleRef}
       />
 

@@ -2,7 +2,7 @@
 
 ## Genel bakış
 
-**Kategoriler**, ilgili dizgileri gruplar (örneğin arayüz etiketleri, diyaloglar, eşya adları). Projeyi düzenlemenize, dizgi tablosunu filtrelemenize yardımcı olurlar ve — daha da önemlisi — **yönlendirme kurallarını** ve **yığın gruplamasını** yönlendirirler; böylece kategorilenmiş içerik doğru modüle gönderilebilir ve bağlam içinde birlikte çevrilebilir.
+**Kategoriler**, ilgili dizeleri gruplar (örneğin arayüz etiketleri, diyaloglar, eşya adları). Projeyi düzenlemenize, dize tablosunu filtrelemenize yardımcı olurlar ve — daha da önemlisi — **yönlendirme kurallarını** ve **yığın gruplamasını** yönlendirirler; böylece kategorilenmiş içerik doğru modüle gönderilebilir ve bağlam içinde birlikte çevrilebilir.
 
 ## Kategorilere göz atma
 
@@ -15,7 +15,7 @@
 
 ## Yapay zekâ ile üretme
 
-Bir modelin kaynak dizgilerinizi okuyup kategoriler önermesini ve girdileri bunlara atamasını sağlamak için **Yapay zekâ ile üret** düğmesine tıklayın.
+Bir modelin kaynak dizelerinizi okuyup kategoriler önermesini ve girdileri bunlara atamasını sağlamak için **Yapay zekâ ile üret** düğmesine tıklayın.
 
 1. **Modülü** ve **modeli** seçin.
 2. İsteğe bağlı olarak, girdileri **mevcut** kategorilerinize de atamasına izin verin.

@@ -2,7 +2,11 @@
 
 ## Descripción general
 
-La pestaña **Traducciones** es la cuadrícula principal de entradas: cada entrada de origen con una columna por idioma de destino. Aquí lees, editas, filtras, categorizas y **seleccionas** entradas para traducir. La tabla está paginada (25/50/100/200 filas por página).
+La pestaña **Traducciones** es la cuadrícula principal de entradas: cada entrada de origen con una columna por idioma de destino. La tabla está paginada (25/50/100/200 filas por página).
+
+<!-- with-ai -->
+Aquí lees, editas, filtras, categorizas y **seleccionas** entradas para traducir.
+<!-- /with-ai -->
 
 ## Edición
 
@@ -16,6 +20,7 @@ Usa la barra de herramientas para acotar la tabla:
 * Filtros de **estado**: solo sin traducir, solo fallos de LQA, solo desbordamientos, necesita revisión, de huérfanas, igual que el origen, discrepancia de marcadores.
 * Filtra por **idioma**, etiqueta de **origen** o **categoría**, y muestra u oculta columnas.
 
+<!-- with-ai -->
 ## Seleccionar y traducir
 
 Selecciona filas con las casillas (o selecciona todo un conjunto filtrado). Con una selección puedes:
@@ -27,3 +32,4 @@ Selecciona filas con las casillas (o selecciona todo un conjunto filtrado). Con 
 ## Categorías y glosarios por entrada
 
 Haz clic derecho en una fila (o usa sus acciones) para **editar categorías** o elegir qué **glosarios** están habilitados para esa entrada durante la traducción. Las categorías también se pueden generar en bloque desde la pestaña **Categoría**.
+<!-- /with-ai -->

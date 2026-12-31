@@ -12,7 +12,7 @@ Uygulama, bir Docker imajı ve **iki hizmeti** ayağa kaldıran bir `docker-comp
 
 ## Çalıştırma
 
-`docker-compose.yml` dosyasını içeren klasörden — o tek dosyanın indirilmiş bir kopyası yeterlidir, ya da NARN kaynağının en üst düzeyi:
+`docker-compose.yml` dosyasını içeren klasörden — o tek dosyanın [indirilmiş bir kopyası](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml) yeterlidir, ya da NARN kaynağının en üst düzeyi:
 
 ```
 docker compose up
@@ -26,6 +26,17 @@ Yığın, verilerinizin yeniden başlatmalarda kalıcı olması için iki adland
 * **`translator-data`** — yerel kasa dosyası artı proje başına yedekler ve otomatik anlık görüntüler.
 
 Postgres hiçbir ana makine bağlantı noktası yayımlamaz ve dahili bir Docker ağında bulunur, bu yüzden yalnızca uygulama kapsayıcısı tarafından erişilebilir.
+
+## Güncelleme
+
+Aynı klasörden:
+
+```
+docker compose pull
+docker compose up
+```
+
+İlk komut en yeni sürümü indirir, ikincisi onu başlatır. Projeleriniz olduğu gibi kalır.
 
 ## Ana makine bağlantı noktasını değiştirme
 

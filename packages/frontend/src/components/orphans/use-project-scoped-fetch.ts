@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 
 interface ProjectScopedFetch<T> {
   /** Latest loaded data (or the initial value before the first load resolves). */
@@ -12,8 +19,10 @@ interface ProjectScopedFetch<T> {
   /**
    * Re-run the fetcher. `isStale` lets the mount effect ignore a response that
    * landed after the project changed; explicit callers omit it (never stale).
+   * Of several at a time only the last one counts. Answers whether its result is
+   * in `data` now.
    */
-  reload: (isStale?: () => boolean) => Promise<void>;
+  reload: (isStale?: () => boolean) => Promise<boolean>;
 }
 
 interface Options<T> {
@@ -47,18 +56,23 @@ export function useProjectScopedFetch<T>(
   const { onLoad, onError } = options;
   const [data, setData] = useState<T>(initial);
   const [loading, setLoading] = useState(true);
+  const latest = useRef(0);
 
   const reload = useCallback(
     async (isStale: () => boolean = () => false) => {
+      const number = ++latest.current;
+      const isOutdated = () => isStale() || number !== latest.current;
       try {
         const result = await fetcher(projectId);
-        if (isStale()) return;
+        if (isOutdated()) return false;
         setData(result);
         onLoad?.(result);
+        return true;
       } catch (err) {
-        if (!isStale()) onError?.(err);
+        if (!isOutdated()) onError?.(err);
+        return false;
       } finally {
-        if (!isStale()) setLoading(false);
+        if (!isOutdated()) setLoading(false);
       }
     },
     [projectId, fetcher, onLoad, onError],

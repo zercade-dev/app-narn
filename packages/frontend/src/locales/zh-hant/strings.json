@@ -91,6 +91,7 @@
     "addContext": "+ 情境",
     "editContext": "編輯譯者情境",
     "contextPlaceholder": "新增譯者情境（Enter 儲存，Shift+Enter 換行，Esc 取消）…",
+    "contextLabel": "情境：",
     "addTone": "+ 語氣",
     "editTone": "編輯語氣",
     "tonePlaceholder": "新增語氣（Enter 儲存，Shift+Enter 換行，Esc 取消）…",
@@ -187,7 +188,8 @@
     "matchAll": "且",
     "matchAny": "或",
     "allColumns": "所有欄",
-    "allRuns": "所有執行"
+    "allRuns": "所有執行",
+    "selectedCount": "已選取 {{count}} 個"
   },
   "table": {
     "selectAllAria": "選取本頁所有列",
@@ -204,7 +206,8 @@
     "ignoreAction": "忽略條目",
     "unignoreAction": "取消忽略條目",
     "new": "新",
-    "newTooltip": "由最近一次 CSV 匯入新增——可透過「清除新標記」清除"
+    "newTooltip": "由最近一次 CSV 匯入新增——可透過「清除新標記」清除",
+    "newTooltipShort": "由最近一次 CSV 匯入新增"
   },
   "bulk": {
     "rowsSelected_other": "已選取 {{count}} 列",
@@ -252,6 +255,7 @@
     "presortFailed": "無法排序條目"
   },
   "contextMenu": {
+    "categories": "類別",
     "editCategories": "編輯類別",
     "editCategoriesDescription": "為這個條目新增或移除類別。",
     "noCategories": "尚無類別。",
@@ -267,7 +271,8 @@
     "saving": "儲存中…",
     "clearNeedsReview": "清除「待審校」標記",
     "clearReviewed": "清除「已審校」狀態",
-    "updateFailed": "無法更新這個條目"
+    "updateFailed": "無法更新這個條目",
+    "changedMeanwhile": "譯文在此期間已被變更，因此未作更動。"
   },
   "editor": {
     "sourceReadOnly": "原文（唯讀）",
@@ -282,7 +287,9 @@
     "delete": "刪除條目",
     "deleteConfirm": "要刪除這個條目嗎？這會永久移除原文與所有譯文。",
     "deleteConfirmYes": "是，刪除",
-    "cancel": "取消"
+    "cancel": "取消",
+    "gone": "這個條目已不在專案中",
+    "goneText": "您輸入的{{language}}文字無法儲存："
   },
   "warnings": {
     "ignore": "忽略",
@@ -326,6 +333,8 @@
     "topicFaq": "問題與解答",
     "topicFreeway": "NARN Freeway",
     "topicVault": "憑證保險庫",
+    "topicShareProject": "共用專案",
+    "topicConnectAgent": "連接 AI 代理",
     "topicDocker": "Docker",
     "topicRouting": "分派分頁",
     "topicMultiLanguage": "譯文分頁",
@@ -343,6 +352,7 @@
   "mobile": {
     "desktopOnlyTitle": "這個檢視是為桌面裝置設計的",
     "desktopOnlyBody": "請在較大的螢幕上開啟 NARN 以使用這個檢視。在手機上，您可以追蹤執行進度，並以唯讀方式瀏覽條目。",
+    "desktopOnlyByHand": "請在較大的螢幕上開啟 NARN 以使用這個檢視。在手機上，您只能閱讀文字。",
     "searchPlaceholder": "搜尋文字…",
     "untranslatedOnly": "僅未翻譯",
     "untranslated": "尚未翻譯"
@@ -380,7 +390,7 @@
     "costFree": "免費",
     "freeBadgeFreeway": "Freeway",
     "freeBadgeModel": "免費模型",
-    "freeTooltipFreeway": "透過 Freeway 的免費層傳送，因此本應不產生費用。此金額是依付費價格計算的費用，不計入總額。",
+    "freeTooltipFreeway": "透過 Freeway 的免費額度傳送，因此本應不產生費用。此金額是依付費價格計算的費用，不計入總額。",
     "freeTooltipModel": "這是免費模型，因此本應不產生費用。此金額是依付費價格計算的費用，不計入總額。",
     "projectTotal": "專案估計總額：≈ ${{amount}}",
     "projectTotalYou": "估計總額（您）：≈ ${{amount}}",
@@ -394,13 +404,13 @@
     "belowTargetExplanation": "已暫停：剩餘的免費模型低於此文字所需的品質。",
     "belowTargetAffected": "{{languages}} 中有 {{count}} 個字串正在等待。",
     "belowTargetModel": "剩餘最佳模型：{{model}}（第 {{best}} 級）。此文字需要第 {{needed}} 級或更高。",
-    "belowTargetResumeAt": "更好的模型預計在 {{time}} 左右可用。你可以等待或立即繼續。",
-    "belowTargetNoEstimate": "預計不會有更好的模型可用。你可以等待或立即繼續。",
+    "belowTargetResumeAt": "更好的模型預計在 {{time}} 左右可用。您可以等待或立即繼續。",
+    "belowTargetNoEstimate": "預計不會有更好的模型可用。您可以等待或立即繼續。",
     "belowTargetCancel": "取消執行",
     "belowTargetContinue": "繼續…",
     "belowTargetDialogTitle": "使用品質較低的模型繼續？",
     "belowTargetDialogBody": "{{languages}} 中的 {{count}} 個字串將使用低於目標品質的模型。",
-    "belowTargetMarked": "這些字串會被標記，方便你尋找和審核。",
+    "belowTargetMarked": "這些字串會被標記，方便您尋找和審核。",
     "belowTargetRestOfRun": "此選擇適用於本次執行的剩餘部分。",
     "belowTargetKeepWaiting": "繼續等待",
     "belowTargetSlowModels": "慢速模型：{{models}}。",
@@ -418,8 +428,8 @@
     "resumeWithDescriptionProvider": "選擇要用來翻譯本次執行剩餘配對的模組，而不必等待 NARN Freeway 重試。",
     "resumeWithModulePlaceholder": "選擇模組",
     "resumeWithNoModules": "沒有可用於繼續的模組。",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "取消",
+    "resumeWithConfirm": "繼續",
     "resumeWithStarted": "已使用所選模組繼續。",
     "startNow": "立即開始",
     "moveUp": "在佇列中上移",
@@ -504,7 +514,16 @@
     "retryFailed_other": "重試 {{count}} 個失敗項",
     "retryStarted": "正在重試失敗的條目",
     "revert": "回溯",
+    "revertTitle": "要回溯這次執行嗎？",
+    "revertBody": "這次執行的所有譯文都會回到執行前的狀態，即使執行後有人變更或核准過也一樣。只有 AI 代理在執行後儲存的內容會保留。",
+    "revertAgentBody": "AI 代理在這次執行中儲存的所有譯文都會回到儲存前的狀態，AI 代理的核准也會撤回。之後有人變更或核准過的譯文則維持不變。",
+    "revertAgentOthers": "AI 代理的其他變更會保留。",
+    "revertConfirm": "回溯",
+    "reverting": "回溯中…",
     "revertSuccess_other": "已回溯 {{count}} 筆譯文",
+    "revertPartly_other": "{{total}} 筆譯文中已回溯 {{reverted}} 筆，其餘在儲存後已被變更或核准",
+    "revertNothing": "沒有回溯任何譯文。這次執行的所有譯文在儲存後都已被變更或核准。",
+    "revertGone": "沒有回溯任何譯文。NARN 中已沒有這次執行之前的譯文。",
     "revertedBadge": "已回溯",
     "detailsShow": "顯示詳情",
     "sourceReviewDetailsShow": "顯示原文審閱",
@@ -518,6 +537,7 @@
     "typeRelinkRetranslate": "重新連結 AI 重新翻譯",
     "typeOrphanAiDraft": "孤立條目 AI 草稿",
     "typeStageDetailsTranslation": "關卡詳情翻譯",
+    "typeAgentTranslation": "AI 代理",
     "typeChatTextStyler": "助理對話（文字樣式工具）",
     "typeChatStageDetails": "助理對話（關卡詳情）",
     "typeChatGeneric": "助理對話",
@@ -525,6 +545,18 @@
     "perMillionNote": "費用是依各模型每 100 萬 token 的價格估算。",
     "detailsTitle": "執行詳情",
     "detailsDescription": "這次執行翻譯了什麼、重試了幾次，以及字元用量（含重試）。",
+    "agentDetailsDescription": "AI 代理在這次執行中所做的工作。",
+    "agentApproved": "核准的譯文：{{amount}}",
+    "agentStrings": "匯入的條目：{{amount}}",
+    "agentNotes": "備註與類別：{{amount}}",
+    "agentTerms": "術語：{{amount}}",
+    "agentStageDetails": "關卡詳情：{{amount}}",
+    "agentSettings": "專案設定：{{amount}}",
+    "agentWarnings": "忽略的警告：{{amount}}",
+    "agentApprovedHeading": "核准的譯文",
+    "agentChangedHeading": "其他變更",
+    "agentChangedHint": "「回溯」不會影響這些變更。",
+    "restoreBackup": "若要復原，請還原這次執行之前的備份。",
     "detailsLoading": "載入執行詳情中…",
     "detailsEmpty": "這次執行沒有記錄詳情。",
     "detailsNoEntries": "這次執行沒有翻譯任何條目。",
@@ -595,6 +627,7 @@
   },
   "origin": {
     "manual": "手動",
-    "imported": "手動（CSV）"
+    "imported": "手動（CSV）",
+    "agent": "AI 代理"
   }
 }

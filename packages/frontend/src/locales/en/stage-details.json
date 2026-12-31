@@ -44,6 +44,8 @@
   "model": "Model",
   "reasoningEffort": "Reasoning effort",
   "modulePlaceholder": "Auto-select cheapest",
+  "moduleRequired": "Select a module",
+  "onlyFreewayModule": "The only module that is enabled uses the key for NARN Freeway, so NARN doesn't pick it here by itself. Select it, or enable another module in Global Config.",
   "saveFailed": "Could not save: {{message}}",
   "runProgress": "Translating {{completed}}/{{total}}",
   "cancel": "Cancel",

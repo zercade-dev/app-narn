@@ -75,7 +75,13 @@ import {
 import type { FeatureGenerateResult } from '@zercade-dev/narn-shared';
 import { getCopilotClient, normalizeReasoningEffort, modelSupportsReasoningEffort } from './sdk.js';
 export { getCopilotClient } from './sdk.js';
-import type { CopilotClient, CopilotUsage, ModelInfo, ReasoningEffort } from './sdk.js';
+import type {
+  CopilotClient,
+  CopilotSessionHandle,
+  CopilotUsage,
+  ModelInfo,
+  ReasoningEffort,
+} from './sdk.js';
 export type { ModelInfo } from './sdk.js';
 export type { CopilotClient } from './sdk.js';
 
@@ -328,7 +334,13 @@ export async function retryWithFeedback(
   }
   const { system, user } = buildPrompt(job, job.targetLanguage);
   const effectiveEffort = normalizeReasoningEffort(model, reasoningEffort);
-  const handle = await client.openSession({ model, system, reasoningEffort: effectiveEffort });
+  let handle: CopilotSessionHandle;
+  try {
+    handle = await client.openSession({ model, system, reasoningEffort: effectiveEffort });
+  } catch (err) {
+    rethrowIfAuthOrRateLimit(err);
+    throw err;
+  }
   try {
     // First turn: establish conversation context (original translation)
     if (verbose) log('info', '[copilot] retry:prompt', { system, user });
@@ -359,6 +371,9 @@ export async function retryWithFeedback(
       usage: toTranslationUsage(combinedUsage, model, job.sourceText.length, chars),
     };
   } catch (err) {
+    // As in runSingleJob. The CLI writes the status of a refused token anywhere in
+    // its sentence, or none at all, so the plain text wouldn't be recognized later.
+    rethrowIfAuthOrRateLimit(err);
     const errMessage = toErrorMessage(err);
     log('error', '[copilot] retry:error', { entryId: job.entryId, error: errMessage });
     return {

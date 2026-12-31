@@ -1,0 +1,12 @@
+{
+  "name": "narn",
+  "interface": { "displayName": "NARN" },
+  "plugins": [
+    {
+      "name": "narn",
+      "source": { "source": "local", "path": "./plugins/narn" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -11,6 +11,8 @@
     "start": "正在把一个条目翻译为 {{language}}…",
     "done": "已把一个条目翻译为 {{language}}。",
     "doneFromMemory": "已复用 {{language}} 的一条已保存译文。",
+    "kept": "{{count}} 条 {{language}} 译文在此期间已被更改，因此未作改动。",
+    "kept_other": "{{count}} 条 {{language}} 译文在此期间已被更改，因此未作改动。",
     "languageDone": "{{language}} 已完成——已翻译 {{translated}} 个。",
     "languageDoneReview": "{{language}} 已完成——已翻译 {{translated}} 个，待审校 {{count}} 个。",
     "languageDoneReview_other": "{{language}} 已完成——已翻译 {{translated}} 个，待审校 {{count}} 个。",
@@ -24,8 +26,10 @@
     "retry": "正在重试一次失败的翻译。",
     "failedNoRoute": "无法把 {{count}} 个条目翻译为 {{language}}——没有匹配的分发规则。",
     "failedNoRoute_other": "无法把 {{count}} 个条目翻译为 {{language}}——没有匹配的分发规则。",
-    "failedNoProvider": "无法把 {{count}} 个条目翻译为 {{language}}——NARN Freeway 没有已启用的服务商。",
-    "failedNoProvider_other": "无法把 {{count}} 个条目翻译为 {{language}}——NARN Freeway 没有已启用的服务商。",
+    "failedNoProvider": "无法把 {{count}} 个条目翻译为 {{language}}——NARN Freeway 没有可用的服务商。",
+    "failedNoProvider_other": "无法把 {{count}} 个条目翻译为 {{language}}——NARN Freeway 没有可用的服务商。",
+    "failedOffInProject": "无法把 {{count}} 个条目翻译为 {{language}}——{{module}} 模块在此项目中已停用。",
+    "failedOffInProject_other": "无法把 {{count}} 个条目翻译为 {{language}}——{{module}} 模块在此项目中已停用。",
     "failedModuleDisabled": "无法把 {{count}} 个条目翻译为 {{language}}——{{module}} 模块已停用。",
     "failedModuleDisabled_other": "无法把 {{count}} 个条目翻译为 {{language}}——{{module}} 模块已停用。",
     "failedModuleNotFound": "无法把 {{count}} 个条目翻译为 {{language}}——未安装 {{module}} 模块。",
@@ -64,7 +68,7 @@
     "quotaRedispatched": "正在继续等待免费模型额度的译文。",
     "quotaParkAdopted": "已接管正在等待额度的已暂停翻译运行。",
     "freewayRerouted": "免费模型 {{from}} 目前不可用——正在改用 {{to}} 尝试。",
-    "freewayInstanceSwapped": "无法使用 {{fromModule}}——正在通过 {{toModule}} 尝试同一模型。",
+    "freewayInstanceSwapped": "正在改为通过 {{toModule}}（而不是 {{fromModule}}）尝试同一模型。",
     "freewayDeferred": "部分译文正在等待 {{model}}——将在约 {{time}} 再次尝试。",
     "freewayDegraded": "没有常规能力的免费模型可用——正在为此批次尝试一个更轻量的模型。",
     "freewayEscalated": "一条 {{language}} 译文未通过质量检查——正在改用 {{to}} 尝试。",
@@ -84,7 +88,9 @@
       "modelUnavailable": "{{module}} 上无法使用该模型。",
       "parse": "{{module}} 返回了无法读取的回复。",
       "emptyReply": "{{module}} 返回了空回复。",
-      "provider": "{{module}} 报告了错误。"
+      "provider": "{{module}} 报告了错误。",
+      "noProvider": "NARN Freeway 没有可用的服务商。",
+      "offInProject": "{{module}} 模块在此项目中已停用。"
     }
   },
   "lqa": {
@@ -148,6 +154,8 @@
     "instanceCreated": "已创建 {{instance}} 实例。",
     "instanceDeleted": "已删除 {{instance}} 实例。",
     "instanceRenamed": "已重命名 {{instance}} 实例。",
+    "instanceKeyChanged": "已更改 {{instance}} 实例的密钥。",
+    "freewayOwnKeySet": "NARN Freeway 现在使用 {{instance}} 实例的密钥。",
     "settingsUpdated": "工作区设置已保存。",
     "updated": "已保存 {{module}} 的工作区设置。"
   },

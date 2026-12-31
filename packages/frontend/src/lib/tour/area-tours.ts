@@ -4,6 +4,7 @@
  * the tab id, so the tab that is open picks the tour to offer.
  */
 import type { Tab } from '@/stores/view-store';
+import { canUseAi } from '../shared-project.js';
 import { startRoutingAdvancedTour } from './routing-advanced-tour.js';
 import type { GuideFacts, Tour, TourStep } from './types.js';
 
@@ -71,7 +72,7 @@ export const AREA_TOURS: Record<AreaTourId, Tour> = {
     steps: [
       step('compare', 'target', 'compare-target'),
       step('compare', 'reference', 'compare-reference'),
-      step('compare', 'translate', 'compare-translate'),
+      ...(canUseAi ? [step('compare', 'translate', 'compare-translate')] : []),
     ],
   },
   'review-translation-ai': {
@@ -96,12 +97,19 @@ const GLOSSARY_LIST_ONLY: Tour = {
   steps: AREA_TOURS.glossary.steps.filter((s) => s.id === 'list'),
 };
 
+/** Only the owner can have everything reviewed at once. */
+const AI_REVIEW_OF_RUNS: Tour = {
+  id: 'review-translation-ai',
+  steps: AREA_TOURS['review-translation-ai'].steps.filter((s) => s.id !== 'all'),
+};
+
 /**
  * The tour to run for `id`. The glossary tour drops its AI generation step
- * when no AI provider key is usable, and keeps only its list for a
- * collaborator.
+ * when no AI provider key is usable. For a collaborator, tours leave out the
+ * buttons only an owner has.
  */
 export function areaTourFor(id: AreaTourId, f: GuideFacts, collaborator = false): Tour {
+  if (id === 'review-translation-ai' && collaborator) return AI_REVIEW_OF_RUNS;
   if (id !== 'glossary') return AREA_TOURS[id];
   if (collaborator) return GLOSSARY_LIST_ONLY;
   return f.aiKeyUsable ? AREA_TOURS[id] : GLOSSARY_WITHOUT_AI;

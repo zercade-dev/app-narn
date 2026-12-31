@@ -35,6 +35,7 @@ import {
   type BatchGroupingDimension,
   carryIgnored,
   checkableWarnings,
+  hasRunDetailsKind,
   isOptionalVersion,
   openIssues,
   suggestionDropsFormatting,
@@ -64,12 +65,19 @@ import {
   selectCapableModule,
   selectFreewayBackgroundModule,
   type ModuleLogFn,
+  requestedOrSavedModule,
   savedTuningForRequest,
 } from './M9/module-selection.js';
 import { FREEWAY_BACKGROUND_RESERVE } from './M32/background-select.js';
-import { recordJudgeOutcomes, type BucketSourceDeps } from './M32/bucket-source.js';
+import {
+  isKeyReplaced,
+  markFreewayCredentialBad,
+  recordJudgeOutcomes,
+  type BucketSourceDeps,
+} from './M32/bucket-source.js';
 import { batchPayloadChars, createReviewBatchSizer, judgeLengthProxy } from './M32/review-batch.js';
 import type { BucketView } from './M32/types.js';
+import { isKeyRejection } from './M9/errors.js';
 import { classifyFailure } from './M9/failure-code.js';
 import {
   BackgroundRunEngine,
@@ -79,6 +87,7 @@ import {
 } from './M9/run-engine.js';
 import { assertRunCapacity } from './M9/run-capacity.js';
 import { resolveRoutingRules } from './M9/resolve-routing.js';
+import { assertStillWritable } from './M9/still-writable.js';
 
 /**
  * The automatic checks for a version the AI offers, which nobody has stored.
@@ -97,6 +106,8 @@ function createVersionGate(): LQAGate {
 /** Items judged per provider call — the default for a non-Freeway module, and
  *  the resolver's own fallback when a Freeway run has no bucket yet. */
 const JUDGE_BATCH_SIZE = 10;
+
+const NO_FREE_JUDGE = 'no free-tier model is currently available to judge translations';
 
 export class JudgeNotPossibleError extends Error {
   // 409 by default; a missing source run is a not-found condition (404). Mapped
@@ -344,7 +355,12 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       | { bucketKey?: undefined; bucket?: undefined; deps?: undefined }
     )
   > {
-    const requestedId = override?.moduleId ?? project.judgeConfig?.moduleId;
+    const requestedId = requestedOrSavedModule(
+      override?.moduleId,
+      project.judgeConfig,
+      this.moduleRegistry,
+      sessionId,
+    );
     const savedTuning = savedTuningForRequest(override?.moduleId, project.judgeConfig);
     const requestedModel = override?.model ?? savedTuning.model;
     const requestedEffort = override?.reasoningEffort ?? savedTuning.reasoningEffort;
@@ -366,7 +382,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         deps: this.freewayOverrides,
         ...(reserveRequests !== undefined ? { reserveRequests } : {}),
         ...(languages !== undefined ? { languages } : {}),
-        noneAvailableMessage: 'no free-tier model is currently available to judge translations',
+        noneAvailableMessage: NO_FREE_JUDGE,
       });
     }
     return selectCapableModule(this.moduleRegistry, project, global, sessionId, {
@@ -374,6 +390,23 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       requestedFailLabel: `module "${requestedId}" cannot judge translations`,
       ...(requestedId !== undefined ? { requestedId } : {}),
       ...(requestedModel ? { requestedModel } : {}),
+    });
+  }
+
+  private runOnFreeway(
+    projectId: string,
+    sessionId: string | undefined,
+    project: Project,
+    global: GlobalConfig,
+  ) {
+    return this.freewayRun({
+      registry: this.moduleRegistry,
+      sessionId,
+      overrides: this.freewayOverrides,
+      project,
+      global,
+      loadProject: () => this.projectStore.loadProject(projectId),
+      loadGlobal: () => this.globalConfigStore.load(),
     });
   }
 
@@ -417,8 +450,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     const sourceRun = sourceRunId ? await this.runStore.getRun(projectId, sourceRunId) : null;
     if (sourceRunId) {
       if (!sourceRun) throw new JudgeNotPossibleError('source run not found');
-      if (sourceRun.kind === 'judge') {
-        throw new JudgeNotPossibleError('cannot judge an AI-review run');
+      if (!hasRunDetailsKind(sourceRun.kind)) {
+        throw new JudgeNotPossibleError('this run wrote no translations');
       }
     }
 
@@ -532,15 +565,17 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         );
         target = { module: selected.module, moduleId: selected.moduleId };
         if (selected.bucketKey !== undefined) {
-          freeway = { bucketKey: selected.bucketKey, deps: selected.deps };
+          const run = this.runOnFreeway(projectId, sessionId, project, global);
+          freeway = run.bind(selected);
           bucket = selected.bucket;
           makeFreewayReroute = (selection) => async () => {
             try {
               // The struck bucket is cooled before this runs, so the selector
               // offers a different one (or nothing, and the batch fails).
+              const now = await run.settingsNow();
               const next = await this.selectJudgeModule(
-                project,
-                global,
+                now.project,
+                now.global,
                 sessionId,
                 override,
                 logSink,
@@ -548,7 +583,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
                 judgeLanguages,
               );
               if (next.bucketKey === undefined) return undefined;
-              const binding = { bucketKey: next.bucketKey, deps: next.deps };
+              const binding = run.bind(next);
               target = { module: next.module, moduleId: next.moduleId };
               freeway = binding;
               bucket = next.bucket;
@@ -687,6 +722,10 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         if (override?.checkWarnings && override.pairs && !items.some((item) => item.warnings)) {
           throw new JudgeNotPossibleError('this translation has no warnings to check');
         }
+        await assertStillWritable(
+          projectId,
+          items.map((item) => item.targetLanguage),
+        );
         return { items, entriesById };
       },
       summary: {
@@ -764,7 +803,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
    * Re-runs the judge on only the (entry, language) pairs that failed in a prior
    * terminal judge run. Extracts failed (entry, language) pairs from the run's
    * `errors[]` (deduplicating by stringId+targetLang), then re-enqueues a fresh
-   * judge run scoped to those pairs against the original `sourceRunId`.
+   * judge run scoped to those pairs against the original `sourceRunId`. A run
+   * doesn't keep its settings, so the caller names the reply language again.
    * Returns null when the run is missing, non-judge/non-terminal (Running, Paused,
    * or Queued), or has no extractable failed pairs.
    */
@@ -772,6 +812,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     projectId: string,
     judgeRunId: string,
     sessionId: string | undefined,
+    options: Pick<JudgeOverride, 'responseLanguage'> = {},
   ): Promise<{ runId: string; total: number; status: RunStatusCode } | null> {
     const run = this.runs.get(judgeRunId) ?? (await this.runStore.getRun(projectId, judgeRunId));
     if (!run || run.kind !== 'judge' || !run.sourceRunId) return null;
@@ -795,7 +836,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     }
     if (pairs.length === 0) return null;
 
-    return this.enqueue(projectId, run.sourceRunId, sessionId, { pairs });
+    return this.enqueue(projectId, run.sourceRunId, sessionId, { pairs, ...options });
   }
 
   /**
@@ -884,8 +925,17 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     // and failure debits below cannot name different targets.
     const spendAgainst =
       selected.bucketKey !== undefined
-        ? { bucketKey: selected.bucketKey, deps: selected.deps }
+        ? this.runOnFreeway(projectId, sessionId, project, global).bind(selected)
         : undefined;
+    const heldKey = spendAgainst?.deps.keyOf?.(spendAgainst.moduleId);
+    const noteIfRejected = async (failure: unknown): Promise<void> => {
+      if (!spendAgainst || !isKeyRejection(failure)) return;
+      const { moduleId: sender, deps } = spendAgainst;
+      if (!isKeyReplaced(heldKey, deps.keyOf?.(sender))) {
+        await markFreewayCredentialBad(sender, deps);
+      }
+    };
+    let isWithheld = false;
     let verdicts;
     // Captured via onSettled so the catch below can see it too: a call that
     // throws rejects the whole runCountingProviderCalls promise, and the count
@@ -903,10 +953,20 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         (settledCalls) => {
           calls = settledCalls;
         },
+        // The provider layer can wait before a request or repeat it, and by then
+        // the key can be billed.
+        spendAgainst && {
+          mayCall: async () => {
+            isWithheld ||= !(await this.mayStillSend(spendAgainst, heldKey));
+            return !isWithheld;
+          },
+        },
       );
       const usages = outcome.result.map((v) => v.usage);
       verdicts = outcome.result;
-      await this.recordFreewayDispatch(spendAgainst, usages, outcome.calls);
+      if (!isWithheld || calls > 0) {
+        await this.recordFreewayDispatch(spendAgainst, usages, outcome.calls);
+      }
     } catch (err) {
       // Same rule as every other Freeway dispatch: a suggestion that spent N
       // requests and then threw debits those N, and one that counted zero
@@ -918,6 +978,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       // already recorded. Empty usages: a call that threw reported no
       // token/char tallies to fold.
       if (verdicts === undefined) await this.recordFreewayDispatch(spendAgainst, [], calls);
+      await noteIfRejected(err);
       throw err;
     } finally {
       if (runWasVerbose && logs.length > 0) {
@@ -932,6 +993,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       }
     }
     const verdict = verdicts[0];
+    if (isWithheld && verdict?.error) throw new JudgeNotPossibleError(NO_FREE_JUDGE);
+    if (verdict?.error) await noteIfRejected(verdict.error);
     if (!verdict || verdict.error || verdict.suggestion === undefined) {
       throw new JudgeNotPossibleError(
         verdict?.error ?? 'judge did not return a suggestion for this item',
@@ -1180,7 +1243,7 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
         const item = itemByPair.get(`${answer.entryId}::${answer.targetLanguage}`);
         const verdict = await this.withCheckedVersion(project, entry, answer, item?.glossary);
         try {
-          await this.persistVerdict(projectId, entry, verdict);
+          await this.persistVerdict(projectId, entry, verdict, item?.translatedText);
         } catch (err) {
           this.recordFailure(
             status,
@@ -1259,6 +1322,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
     try {
       const sourceRun = await this.runStore.getRun(status.projectId, status.sourceRunId);
       if (!sourceRun) return;
+      // An agent run can get more texts during the review, which it hasn't seen.
+      if ((sourceRun.finishedAt ?? 0) > status.startedAt) return;
       sourceRun.aiScore = score;
       await this.runStore.updateRun(status.projectId, sourceRun);
     } catch (err) {
@@ -1273,12 +1338,14 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
   /**
    * Replaces previous llm-judge issues for the (entry, language) pair with
    * the new verdict's issues. Warning severity only — the judge is
-   * report-only in v1 and never flips the gate's pass/fail.
+   * report-only in v1 and never flips the gate's pass/fail. A text that has
+   * changed since it was sent keeps what is stored for it.
    */
   private async persistVerdict(
     projectId: string,
     entry: StringEntry,
     verdict: JudgeVerdict,
+    judgedText?: string,
   ): Promise<void> {
     // Read-modify-write ONLY the judged language's verdict under the store's
     // write lock, basing the merge on the FRESH stored verdict (`current`), not
@@ -1291,7 +1358,8 @@ export class JudgeEngine extends BackgroundRunEngine<JudgeVerdictRecord> {
       projectId,
       entry.id,
       verdict.targetLanguage,
-      (current) => {
+      (current, { translations }) => {
+        if (translations[verdict.targetLanguage]?.text !== judgedText) return undefined;
         const base: LQAResult = current ?? {
           passed: true,
           issues: [],

@@ -6,13 +6,13 @@ Novo no NARN? O caminho curto abaixo leva você do zero a uma tradução exporta
 
 ## O caminho curto
 
-1. **Crie a senha do seu cofre.** Suas chaves de provedor são criptografadas com ela — veja o guia [Cofre de credenciais](guide:usage-vault). Na versão em nuvem, os passos 1 e 2 acontecem juntos na página do cofre.
+1. **Crie a senha do seu cofre.** Suas chaves de provedor são criptografadas com ela — veja o guia [Cofre de credenciais](guide:usage-vault). Na versão web, os passos 1 e 2 acontecem juntos na página do cofre.
 2. **Adicione uma chave gratuita.** Uma chave da API do Gemini é o começo mais fácil — obtenha uma em [aistudio.google.com/apikey](https://aistudio.google.com/apikey), ou escolha **Usar meu próprio provedor**. O [NARN Freeway](guide:usage-freeway) então escolhe modelos gratuitos para você.
 3. **Crie um projeto e importe seu texto.** Crie um projeto, depois na aba **Dados** escolha o idioma de origem e os idiomas para os quais traduzir, e use **Importação de CSV**.
 4. **Traduza.** Em **Traduções**, selecione todas as entradas e clique em **Traduzir**. O NARN Freeway escolhe modelos gratuitos para você; acompanhe o progresso em **Atividade**.
 5. **Exporte.** Baixe o arquivo traduzido a partir do projeto.
 
-Novos usuários começam no **modo Simples**, que mostra só Configuração, Dados, Traduções, Atividade, Revisão da tradução por IA e Backup (mais Guia, Preferências e **Chaves dos provedores**). Alterne entre **Simples** e **Avançado** pela barra superior ou nas Preferências quando quiser.
+Novos usuários começam no **modo Simples**, que mostra só o que é preciso para uma primeira tradução. Alterne entre **Simples** e **Avançado** pela barra superior ou nas Preferências quando quiser.
 
 ## Quando você quiser mais
 
@@ -20,15 +20,9 @@ Estes passos melhoram a qualidade ou dão um controle mais fino. A maioria fica 
 
 ## Adicione mais provedores e credenciais
 
-1. Abra a **Configuração global** e **ative um módulo** para cada provedor que você quiser (Claude, OpenAI, DeepL, e assim por diante) na lista **Ativar um módulo**, que mostra cada provedor uma única vez. Escolher um provedor o configura, ou reativa a instância dele se você a desativou. Um módulo pode ter várias **instâncias nomeadas** — útil para duas configurações do mesmo provedor com chaves ou padrões diferentes. Para adicionar outra, escolha um provedor que você já usa (marcado com *adicionar outra*) ou clique em **Adicionar instância** (+) no cartão dele.
-2. As credenciais dos provedores são armazenadas no **cofre de credenciais**
-   criptografado — configure-o no primeiro uso e desbloqueie-o uma vez por
-   sessão. Veja o guia *Cofre de credenciais* para saber como funciona.
-3. Escolha um **modelo** (e, opcionalmente, um **esforço de raciocínio**) por
-   módulo ou instância. Modelos mais baratos traduzem pior, então espere
-   alguma tentativa e erro até achar o seu ponto ideal. Fique de olho no
-   **esforço de raciocínio** — em modelos de raciocínio (thinking models) ele
-   pode multiplicar a cobrança rapidamente.
+1. Abra a **Configuração global** e **ative um módulo** para cada provedor que você quiser (Claude, OpenAI, DeepL, e assim por diante) na lista **Ativar um módulo**, que mostra cada provedor uma única vez. Escolher um provedor o configura, ou reativa a instância dele se você a desativou. Um módulo pode ter várias **instâncias nomeadas** — útil para duas configurações do mesmo provedor com chaves ou padrões diferentes. Para adicionar outra, escolha um provedor que você já usa (marcado com *adicionar outra*) ou clique em **Adicionar instância** (+) no cartão dele. A nova instância usa a chave **Default**, a menos que você escolha outra no campo **Chave**.
+2. As credenciais dos provedores são armazenadas no **cofre de credenciais** criptografado — configure-o no primeiro uso e desbloqueie-o uma vez por sessão. Veja o guia *Cofre de credenciais* para saber como funciona.
+3. Escolha um **modelo** (e, opcionalmente, um **esforço de raciocínio**) por módulo ou instância. Modelos mais baratos traduzem pior, então espere alguma tentativa e erro até achar o seu ponto ideal. Fique de olho no **esforço de raciocínio** — em modelos de raciocínio (thinking models) ele pode multiplicar a cobrança rapidamente.
 
 ## *(Optional)* Revise seu texto de origem primeiro
 
@@ -72,26 +66,16 @@ acumula em tudo que for traduzido depois.
 Antes de uma execução de tradução completa, use a aba **Comparação** para
 ajustar um idioma que você mesmo consegue avaliar:
 
-- Refine o **contexto** de cada entrada (personagem, tom, notas) e os
-  glossários até a tradução soar certa. O contexto é armazenado por entrada,
-  não por idioma, então o trabalho se estende automaticamente a todos os
-  outros idiomas.
-- Como você está iterando entrada por entrada, um modelo barato ou gratuito
-  serve bem aqui — por exemplo, uma chave gratuita do Gemini (veja o guia
-  *Gemini*), adicionada como sua própria **instância de módulo**,
-  com o roteamento apontado para ela temporariamente. O nível gratuito tem um
-  limite diário, então prefira requisições agrupadas.
-- Satisfeito com os resultados? Traduza o lote completo uma vez com as mesmas
-  configurações para confirmar que ele se sustenta em massa.
+- Refine o **contexto** de cada entrada (personagem, tom, notas) e os glossários até a tradução soar certa. O contexto é armazenado por entrada, não por idioma, então o trabalho se estende automaticamente a todos os outros idiomas.
+- Como você está iterando entrada por entrada, um modelo barato ou gratuito serve bem aqui — por exemplo, uma chave gratuita do Gemini (veja o guia *Gemini*), adicionada como sua própria **instância de módulo**, com o roteamento apontado para ela temporariamente. O plano gratuito tem um limite diário, então prefira requisições agrupadas. No campo **Chave** da nova instância, escolha a chave gratuita ou **Adicionar uma nova chave**, para que ela não use uma chave paga.
+- Satisfeito com os resultados? Traduza o lote completo uma vez com as mesmas configurações para confirmar que ele se sustenta em massa.
 
 ## Traduza em lote
 
 Duas formas de rodar a tradução de verdade:
 
-- **Traduções** — selecione entradas e **Traduzir as selecionadas** para
-  cobrir todos os idiomas de destino de uma vez.
-- **Comparação** — um idioma por vez, opcionalmente com um idioma já revisado
-  como contexto de **referência**.
+- **Traduções** — selecione entradas e **Traduzir as selecionadas** para cobrir todos os idiomas de destino de uma vez.
+- **Comparação** — um idioma por vez, opcionalmente com um idioma já revisado como contexto de **referência**.
 
 Para um projeto completo, um idioma por vez com um idioma de referência já
 revisado costuma vencer: a revisão por IA depois fica focada em um único
@@ -105,7 +89,6 @@ inteiro em uma única requisição) pode funcionar melhor com um modelo capaz.
 
 Escolha uma opção:
 
-- Dispare uma **revisão por IA** para a execução concluída pela aba
-  **Atividade**.
+- Dispare uma **revisão por IA** para a execução concluída pela aba **Atividade**.
 - Revise manualmente em **Revisão manual** ou **Comparação**.
 - Aprove tudo como está e revise depois.

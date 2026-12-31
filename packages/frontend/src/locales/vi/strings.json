@@ -16,7 +16,7 @@
     "category": "Danh mục",
     "routing": "Điều phối",
     "runs": "Hoạt động",
-    "stage-details": "Chi tiết màn chơi",
+    "stage-details": "Chi tiết ải",
     "orphans": "Mục mồ côi",
     "backup": "Sao lưu",
     "sharing": "Chia sẻ",
@@ -91,6 +91,7 @@
     "addContext": "+ Bối cảnh",
     "editContext": "Sửa bối cảnh cho người dịch",
     "contextPlaceholder": "Thêm bối cảnh cho người dịch (Enter để lưu, Shift+Enter để xuống dòng, Esc để hủy)…",
+    "contextLabel": "Bối cảnh:",
     "addTone": "+ Sắc thái",
     "editTone": "Sửa sắc thái",
     "tonePlaceholder": "Thêm sắc thái (Enter để lưu, Shift+Enter để xuống dòng, Esc để hủy)…",
@@ -187,7 +188,8 @@
     "matchAll": "VÀ",
     "matchAny": "HOẶC",
     "allColumns": "Mọi cột",
-    "allRuns": "Mọi lần chạy"
+    "allRuns": "Mọi lần chạy",
+    "selectedCount": "Đã chọn {{count}}"
   },
   "table": {
     "selectAllAria": "Chọn mọi hàng trên trang này",
@@ -204,7 +206,8 @@
     "ignoreAction": "Bỏ qua mục",
     "unignoreAction": "Ngừng bỏ qua mục",
     "new": "Mới",
-    "newTooltip": "Được thêm bởi lần nhập CSV gần nhất — bỏ đi bằng “Xóa cờ mới”"
+    "newTooltip": "Được thêm bởi lần nhập CSV gần nhất — bỏ đi bằng “Xóa cờ mới”",
+    "newTooltipShort": "Được thêm bởi lần nhập CSV gần nhất"
   },
   "bulk": {
     "rowsSelected_other": "Đã chọn {{count}} hàng",
@@ -252,6 +255,7 @@
     "presortFailed": "Không sắp xếp được các mục"
   },
   "contextMenu": {
+    "categories": "Danh mục",
     "editCategories": "Sửa danh mục",
     "editCategoriesDescription": "Thêm hoặc gỡ danh mục cho mục này.",
     "noCategories": "Chưa có danh mục nào.",
@@ -267,7 +271,8 @@
     "saving": "Đang lưu…",
     "clearNeedsReview": "Xóa cờ “cần duyệt”",
     "clearReviewed": "Xóa trạng thái “đã duyệt”",
-    "updateFailed": "Không cập nhật được mục này"
+    "updateFailed": "Không cập nhật được mục này",
+    "changedMeanwhile": "Bản dịch đã thay đổi trong lúc đó nên được giữ nguyên."
   },
   "editor": {
     "sourceReadOnly": "Văn bản nguồn (chỉ đọc)",
@@ -282,7 +287,9 @@
     "delete": "Xóa mục",
     "deleteConfirm": "Xóa mục này? Thao tác này sẽ xóa vĩnh viễn văn bản nguồn và mọi bản dịch.",
     "deleteConfirmYes": "Đúng, xóa",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "gone": "Mục này không còn trong dự án",
+    "goneText": "Không lưu được nội dung bạn đã gõ cho {{language}}:"
   },
   "warnings": {
     "ignore": "Bỏ qua",
@@ -326,6 +333,8 @@
     "topicFaq": "Hỏi và đáp",
     "topicFreeway": "NARN Freeway",
     "topicVault": "Kho bảo mật",
+    "topicShareProject": "Chia sẻ dự án",
+    "topicConnectAgent": "Kết nối tác tử",
     "topicDocker": "Docker",
     "topicRouting": "Tab Điều phối",
     "topicMultiLanguage": "Tab Bản dịch",
@@ -343,6 +352,7 @@
   "mobile": {
     "desktopOnlyTitle": "Khung này được thiết kế cho máy tính để bàn",
     "desktopOnlyBody": "Hãy mở NARN trên màn hình lớn hơn để dùng khung này. Trên điện thoại, bạn có thể theo dõi tiến độ các lần chạy và xem các mục ở chế độ chỉ đọc.",
+    "desktopOnlyByHand": "Hãy mở NARN trên màn hình lớn hơn để dùng khung này. Trên điện thoại, bạn chỉ có thể đọc văn bản.",
     "searchPlaceholder": "Tìm văn bản…",
     "untranslatedOnly": "Chỉ mục chưa dịch",
     "untranslated": "Chưa được dịch"
@@ -396,12 +406,12 @@
     "belowTargetModel": "Mô hình tốt nhất còn lại: {{model}} (bậc {{best}}). Văn bản này cần bậc {{needed}} trở lên.",
     "belowTargetResumeAt": "Mô hình tốt hơn dự kiến khả dụng vào khoảng {{time}}. Bạn có thể chờ hoặc tiếp tục ngay.",
     "belowTargetNoEstimate": "Không dự kiến có mô hình tốt hơn. Bạn có thể chờ hoặc tiếp tục ngay.",
-    "belowTargetCancel": "Hủy lượt chạy",
+    "belowTargetCancel": "Hủy lần chạy",
     "belowTargetContinue": "Tiếp tục…",
     "belowTargetDialogTitle": "Tiếp tục với mô hình chất lượng thấp hơn?",
     "belowTargetDialogBody": "{{count}} chuỗi bằng {{languages}} sẽ dùng mô hình dưới mức chất lượng mục tiêu.",
     "belowTargetMarked": "Các chuỗi này sẽ được đánh dấu để bạn tìm và kiểm tra.",
-    "belowTargetRestOfRun": "Lựa chọn này áp dụng cho phần còn lại của lượt chạy.",
+    "belowTargetRestOfRun": "Lựa chọn này áp dụng cho phần còn lại của lần chạy.",
     "belowTargetKeepWaiting": "Tiếp tục chờ",
     "belowTargetSlowModels": "Mô hình chậm: {{models}}.",
     "belowTargetConfirm": "Vẫn tiếp tục",
@@ -418,8 +428,8 @@
     "resumeWithDescriptionProvider": "Chọn một mô-đun để dịch các cặp còn lại của lần chạy này, thay vì chờ NARN Freeway thử lại.",
     "resumeWithModulePlaceholder": "Chọn một mô-đun",
     "resumeWithNoModules": "Không có mô-đun nào khả dụng để tiếp tục.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Hủy",
+    "resumeWithConfirm": "Tiếp tục",
     "resumeWithStarted": "Đang tiếp tục với mô-đun đã chọn.",
     "startNow": "Chạy ngay",
     "moveUp": "Đưa lên trong hàng đợi",
@@ -504,7 +514,16 @@
     "retryFailed_other": "Thử lại {{count}} mục lỗi",
     "retryStarted": "Đang thử lại các mục lỗi",
     "revert": "Hoàn nguyên",
+    "revertTitle": "Hoàn nguyên lần chạy này?",
+    "revertBody": "Mọi văn bản của lần chạy này sẽ trở lại như trước khi chạy, kể cả những văn bản sau đó đã có người sửa hoặc chấp thuận. Chỉ những gì tác tử lưu sau lần chạy này mới được giữ lại.",
+    "revertAgentBody": "Mọi văn bản mà tác tử đã lưu trong lần chạy này sẽ trở lại như trước đó, và những chấp thuận của tác tử sẽ bị hủy. Những văn bản đã có người sửa hoặc chấp thuận sau lần chạy thì vẫn giữ nguyên.",
+    "revertAgentOthers": "Những thay đổi khác của tác tử vẫn giữ nguyên.",
+    "revertConfirm": "Hoàn nguyên",
+    "reverting": "Đang hoàn nguyên…",
     "revertSuccess_other": "Đã hoàn nguyên {{count}} bản dịch",
+    "revertPartly_other": "Đã hoàn nguyên {{reverted}} trên {{total}} văn bản, phần còn lại đã được sửa hoặc chấp thuận sau lần chạy",
+    "revertNothing": "Không có văn bản nào được hoàn nguyên. Mọi văn bản của lần chạy này đều đã được sửa hoặc chấp thuận sau khi chạy.",
+    "revertGone": "Không có văn bản nào được hoàn nguyên. NARN không còn lưu các văn bản từ trước lần chạy này.",
     "revertedBadge": "Đã hoàn nguyên",
     "detailsShow": "Xem chi tiết",
     "sourceReviewDetailsShow": "Xem lượt rà soát nguồn",
@@ -517,14 +536,27 @@
     "typeCategoryGeneration": "Sinh danh mục",
     "typeRelinkRetranslate": "Liên kết lại — AI dịch lại",
     "typeOrphanAiDraft": "Bản nháp AI cho mục mồ côi",
-    "typeStageDetailsTranslation": "Dịch chi tiết màn chơi",
+    "typeStageDetailsTranslation": "Dịch chi tiết ải",
+    "typeAgentTranslation": "Tác tử",
     "typeChatTextStyler": "Trò chuyện với trợ lý (Tạo kiểu văn bản)",
-    "typeChatStageDetails": "Trò chuyện với trợ lý (Chi tiết màn chơi)",
+    "typeChatStageDetails": "Trò chuyện với trợ lý (Chi tiết ải)",
     "typeChatGeneric": "Trò chuyện với trợ lý",
     "chatTurns_other": "{{count}} lượt",
     "perMillionNote": "Chi phí được ước tính từ giá mỗi 1 triệu token của từng mô hình.",
     "detailsTitle": "Chi tiết lần chạy",
     "detailsDescription": "Lần chạy này đã dịch gì, đã thử lại bao nhiêu, và dùng hết bao nhiêu ký tự (kể cả các lần thử lại).",
+    "agentDetailsDescription": "Những gì tác tử đã làm trong lần chạy này.",
+    "agentApproved": "Văn bản đã chấp thuận: {{amount}}",
+    "agentStrings": "Mục đã nhập: {{amount}}",
+    "agentNotes": "Ghi chú và danh mục: {{amount}}",
+    "agentTerms": "Thuật ngữ: {{amount}}",
+    "agentStageDetails": "Chi tiết ải: {{amount}}",
+    "agentSettings": "Cấu hình dự án: {{amount}}",
+    "agentWarnings": "Cảnh báo đã bỏ qua: {{amount}}",
+    "agentApprovedHeading": "Văn bản đã chấp thuận",
+    "agentChangedHeading": "Thay đổi khác",
+    "agentChangedHint": "“Hoàn nguyên” không động đến những thay đổi này.",
+    "restoreBackup": "Để hoàn tác, hãy khôi phục bản sao lưu được tạo trước lần chạy.",
     "detailsLoading": "Đang tải chi tiết lần chạy…",
     "detailsEmpty": "Lần chạy này không ghi lại chi tiết nào.",
     "detailsNoEntries": "Lần chạy này không dịch mục nào.",
@@ -538,7 +570,7 @@
     "detailsLanguagesColumn": "Ngôn ngữ đích",
     "detailsRetryCount": "Số lần thử lại",
     "detailsFreewayHeading": "Điều phối NARN Freeway",
-    "freewayStatsHeading": "Tóm tắt lượt chạy Freeway",
+    "freewayStatsHeading": "Tóm tắt lần chạy Freeway",
     "freewayPlanned": "Yêu cầu dự kiến",
     "freewayActual": "Yêu cầu thực tế",
     "freewaySplits": "Lần chia",
@@ -595,6 +627,7 @@
   },
   "origin": {
     "manual": "thủ công",
-    "imported": "thủ công (CSV)"
+    "imported": "thủ công (CSV)",
+    "agent": "tác tử"
   }
 }

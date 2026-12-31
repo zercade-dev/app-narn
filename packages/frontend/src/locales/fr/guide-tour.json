@@ -58,7 +58,8 @@
       "title": "Ajouter une clé pour commencer à traduire",
       "why": "Vous pourrez changer de fournisseur plus tard dans l’onglet Configuration du projet.",
       "choiceWhat": "Choisissez un fournisseur et ajoutez sa clé. Pour un test rapide, prenez-en un avec une offre gratuite.",
-      "pasteWhat": "Collez la clé ici, saisissez le mot de passe de votre coffre en dessous, puis enregistrez."
+      "pasteWhat": "Collez la clé ici, choisissez Offre gratuite ou Payante, saisissez le mot de passe de votre coffre en dessous, puis enregistrez.",
+      "pasteOnlyWhat": "Collez la clé ici, saisissez le mot de passe de votre coffre en dessous, puis enregistrez."
     },
     "providerList": {
       "title": "Choisir un fournisseur",
@@ -350,7 +351,7 @@
     },
     "module": {
       "title": "Choisissez son fournisseur",
-      "what": "Dans Module, choisissez le fournisseur pour ces langues. Pour utiliser un autre modèle du même fournisseur, ouvrez Paramètres de l'agent plus bas.",
+      "what": "Dans Module, choisissez le fournisseur pour ces langues. Pour utiliser un autre modèle du même fournisseur, ouvrez Paramètres de l’IA plus bas.",
       "why": "Vos modifications s’enregistrent toutes seules."
     },
     "done": {
@@ -450,11 +451,6 @@
       "title": "Sauvegarde",
       "what": "Regroupe le projet dans une archive que vous pouvez télécharger et restaurer.",
       "why": "Revenez à un état antérieur si un import ou une modification en masse tourne mal."
-    },
-    "sharing": {
-      "title": "Partage",
-      "what": "Invitez des collaborateurs et choisissez les langues que chacun peut modifier.",
-      "why": "Les traducteurs travaillent sur leurs propres langues, avec leurs propres fournisseurs d’IA."
     },
     "global-config": {
       "title": "Configuration globale",

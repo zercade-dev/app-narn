@@ -11,6 +11,8 @@
     "start": "Menerjemahkan sebuah entri ke {{language}}…",
     "done": "Sebuah entri diterjemahkan ke {{language}}.",
     "doneFromMemory": "Terjemahan tersimpan dipakai ulang untuk {{language}}.",
+    "kept": "{{count}} terjemahan ke {{language}} sudah berubah sementara itu dan dibiarkan apa adanya.",
+    "kept_other": "{{count}} terjemahan ke {{language}} sudah berubah sementara itu dan dibiarkan apa adanya.",
     "languageDone": "{{language}} selesai — {{translated}} diterjemahkan.",
     "languageDoneReview": "{{language}} selesai — {{translated}} diterjemahkan, {{count}} perlu ditinjau.",
     "languageDoneReview_other": "{{language}} selesai — {{translated}} diterjemahkan, {{count}} perlu ditinjau.",
@@ -24,8 +26,10 @@
     "retry": "Mencoba ulang sebuah terjemahan yang gagal.",
     "failedNoRoute": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — tidak ada aturan penyaluran yang cocok.",
     "failedNoRoute_other": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — tidak ada aturan penyaluran yang cocok.",
-    "failedNoProvider": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — tidak ada penyedia yang aktif untuk NARN Freeway.",
-    "failedNoProvider_other": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — tidak ada penyedia yang aktif untuk NARN Freeway.",
+    "failedNoProvider": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — NARN Freeway tidak punya penyedia yang bisa dipakai.",
+    "failedNoProvider_other": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — NARN Freeway tidak punya penyedia yang bisa dipakai.",
+    "failedOffInProject": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — modul {{module}} sedang nonaktif dalam proyek ini.",
+    "failedOffInProject_other": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — modul {{module}} sedang nonaktif dalam proyek ini.",
     "failedModuleDisabled": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — modul {{module}} sedang nonaktif.",
     "failedModuleDisabled_other": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — modul {{module}} sedang nonaktif.",
     "failedModuleNotFound": "Tidak bisa menerjemahkan {{count}} entri ke {{language}} — modul {{module}} tidak terpasang.",
@@ -64,7 +68,7 @@
     "quotaRedispatched": "Melanjutkan terjemahan yang menunggu kuota model gratis.",
     "quotaParkAdopted": "Mengambil alih putaran penerjemahan terjeda yang sedang menunggu kuota.",
     "freewayRerouted": "Model gratis {{from}} sedang tidak tersedia — mencoba {{to}} sebagai gantinya.",
-    "freewayInstanceSwapped": "{{fromModule}} tidak bisa digunakan — mencoba model yang sama melalui {{toModule}}.",
+    "freewayInstanceSwapped": "Sekarang mencoba model yang sama melalui {{toModule}}, bukan {{fromModule}}.",
     "freewayDeferred": "Beberapa terjemahan menunggu {{model}} — akan dicoba lagi sekitar {{time}}.",
     "freewayDegraded": "Tidak ada model gratis dengan kemampuan biasanya yang tersedia — mencoba model yang lebih ringan untuk batch ini.",
     "freewayEscalated": "Terjemahan ke {{language}} tidak lolos pemeriksaan kualitas — mencoba {{to}} sebagai gantinya.",
@@ -84,7 +88,9 @@
       "modelUnavailable": "model tidak tersedia di {{module}}.",
       "parse": "{{module}} mengirim balasan yang tidak bisa dibaca.",
       "emptyReply": "{{module}} mengirim balasan kosong.",
-      "provider": "{{module}} melaporkan kesalahan."
+      "provider": "{{module}} melaporkan kesalahan.",
+      "noProvider": "NARN Freeway tidak punya penyedia yang bisa dipakai.",
+      "offInProject": "modul {{module}} sedang nonaktif dalam proyek ini."
     }
   },
   "lqa": {
@@ -148,6 +154,8 @@
     "instanceCreated": "Instans {{instance}} dibuat.",
     "instanceDeleted": "Instans {{instance}} dihapus.",
     "instanceRenamed": "Instans {{instance}} diganti namanya.",
+    "instanceKeyChanged": "Kunci instans {{instance}} diubah.",
+    "freewayOwnKeySet": "NARN Freeway sekarang memakai kunci instans {{instance}}.",
     "settingsUpdated": "Pengaturan ruang kerja disimpan.",
     "updated": "Pengaturan ruang kerja untuk {{module}} disimpan."
   },
@@ -157,8 +165,8 @@
     "credentialsEvicted": "Kredensial tersimpan Anda dibersihkan dari memori server."
   },
   "orphan": {
-    "detected": "Ditemukan {{count}} entri yang sudah tidak ada di berkas sumber.",
-    "detected_other": "Ditemukan {{count}} entri yang sudah tidak ada di berkas sumber.",
+    "detected": "Ditemukan {{count}} entri yang sudah tidak ada di file sumber.",
+    "detected_other": "Ditemukan {{count}} entri yang sudah tidak ada di file sumber.",
     "linked": "Sebuah entri yatim dihubungkan.",
     "deleted": "Sebuah entri yatim dihapus.",
     "accepted": "Sebuah entri yatim diterima.",

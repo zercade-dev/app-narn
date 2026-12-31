@@ -12,7 +12,7 @@
 
 ## 运行
 
-在包含 `docker-compose.yml` 的目录中——下载这一个文件的副本即可，或使用 NARN 源码的顶层目录：
+在包含 `docker-compose.yml` 的目录中——[下载这一个文件的副本](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml)即可，或使用 NARN 源码的顶层目录：
 
 ```
 docker compose up
@@ -26,6 +26,17 @@ Compose 会先启动 Postgres，等待其健康检查通过，然后再启动 ap
 * **`translator-data`**——本地保险库文件，以及各项目的备份和自动快照。
 
 Postgres 不对外发布主机端口，而是位于 Docker 内部网络中，因此只有 app 容器能够访问它。
+
+## 更新
+
+在同一目录中：
+
+```
+docker compose pull
+docker compose up
+```
+
+第一条命令会下载最新版本，第二条命令会启动它。您的项目都会保留。
 
 ## 更改主机端口
 

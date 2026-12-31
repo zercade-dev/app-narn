@@ -15,16 +15,9 @@ provedor.
 `Save changes` vira algo como `⟦Şàvé çhàñgéş~~~~⟧`. Três coisas acontecem ao
 mesmo tempo, e cada uma expõe uma classe diferente de bug:
 
-- **Letras acentuadas.** Cada letra é trocada por uma parecida com acento.
-  Qualquer texto que ainda apareça como inglês simples no seu jogo nunca foi
-  puxado para a tabela de strings — ele está fixo no código (hardcoded), e
-  nenhum tradutor jamais vai conseguir alcançá-lo.
-- **Preenchimento (padding).** O texto é esticado com caracteres `~` até
-  aproximadamente 1,4× o seu comprimento original, simulando idiomas como o
-  alemão, que costumam ficar longos. Rótulos que estouram seus botões,
-  quebram mal a linha, ou empurram o layout ficam visíveis imediatamente.
-- **Colchetes.** O resultado é envolvido em `⟦…⟧`. Se algum dos colchetes
-  estiver faltando na tela, essa string está sendo truncada.
+- **Letras acentuadas.** Cada letra é trocada por uma parecida com acento. Qualquer texto que ainda apareça como inglês simples no seu jogo nunca foi puxado para a tabela de strings — ele está fixo no código (hardcoded), e nenhum tradutor jamais vai conseguir alcançá-lo.
+- **Preenchimento (padding).** O texto é esticado com caracteres `~` até aproximadamente 1,4× o seu comprimento original, simulando idiomas como o alemão, que costumam ficar longos. Rótulos que estouram seus botões, quebram mal a linha, ou empurram o layout ficam visíveis imediatamente.
+- **Colchetes.** O resultado é envolvido em `⟦…⟧`. Se algum dos colchetes estiver faltando na tela, essa string está sendo truncada.
 
 Placeholders e tags de marcação no seu texto passam intactos, então, se um
 deles sair distorcido, isso é um bug que vale a pena relatar, e não um
@@ -33,12 +26,8 @@ problema de layout.
 ## Usando
 
 1. Na aba **Dados**, marque **Pseudo Test** em *Idiomas de destino* e salve.
-2. Rode uma tradução normalmente. As entradas do Pseudo Test são sempre
-   tratadas pelo gerador pseudo interno — não há nada para ativar, nenhuma
-   regra de roteamento para escrever, e nenhum custo. Seus provedores pagos
-   nunca veem essas strings.
-3. Suas traduções reais estão seguras: o texto do Pseudo Test fica em sua
-   própria coluna e nunca pode sobrescrever outro idioma.
+2. Rode uma tradução normalmente. As entradas do Pseudo Test são sempre tratadas pelo gerador pseudo interno — não há nada para ativar, nenhuma regra de roteamento para escrever, e nenhum custo. Seus provedores pagos nunca veem essas strings.
+3. Suas traduções reais estão seguras: o texto do Pseudo Test fica em sua própria coluna e nunca pode sobrescrever outro idioma.
 
 ## Levando para o seu jogo
 

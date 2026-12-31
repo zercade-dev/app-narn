@@ -44,6 +44,8 @@
   "model": "Modelo",
   "reasoningEffort": "Esforço de raciocínio",
   "modulePlaceholder": "Selecionar automaticamente o mais barato",
+  "moduleRequired": "Selecione um módulo",
+  "onlyFreewayModule": "O único módulo ativado usa a chave do NARN Freeway, por isso o NARN não o escolhe aqui sozinho. Selecione-o ou ative outro módulo na configuração global.",
   "saveFailed": "Não foi possível salvar: {{message}}",
   "runProgress": "Traduzindo {{completed}}/{{total}}",
   "cancel": "Cancelar",

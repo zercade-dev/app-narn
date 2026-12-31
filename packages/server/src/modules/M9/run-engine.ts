@@ -36,6 +36,7 @@ import {
   type StringEntry,
   type TranslationModule,
   type TranslationUsage,
+  REQUEST_WITHHELD_MESSAGE,
   batchGroupKey,
   combineAbortSignals,
   groupAndPack,
@@ -54,14 +55,19 @@ import {
   bucketHasMinuteWindow,
   bucketRateLimits,
   coolBucket,
+  FREEWAY_LOOK_HOLDS_MS,
   freewayBucketBaseModuleId,
   freewayBucketModelId,
-  isFreewayProviderDisabled,
+  freewayVerdict,
+  isKeyReplaced,
   loadBucketViews,
+  markFreewayCredentialBad,
   recordDispatch,
   resetBucketFlap,
   type BucketSourceDeps,
+  type FreewayVerdict,
 } from '../M32/bucket-source.js';
+import { FreewayLeftOutError, freewayLeftOutError } from '../M32/left-out.js';
 import { projectedRequestTokens } from '../M32/scoring.js';
 import { isEligibleIgnoringMinute } from '../M32/selector.js';
 import type { JobGroup } from '../M32/types.js';
@@ -69,13 +75,16 @@ import {
   abortableSleep,
   isAbortError,
   isAuthError,
+  isKeyRejection,
   isRateLimitError,
   isTransientProviderFailure,
   providerRetryHintMs,
   rateLimitCooldownMs,
   withRateLimitRetry,
 } from './errors.js';
-import type { ModuleLogFn } from './module-selection.js';
+import type { ModuleRegistry } from '../M6-module-registry.js';
+import { freewaySettingsNow, warnFreewaySettingsUnavailable } from './freeway-settings.js';
+import { freewayBackgroundDeps, type ModuleLogFn } from './module-selection.js';
 import { JobQueue } from './queue.js';
 import { awaitAllWithTimeout, SettledTracker } from './run-settled.js';
 import { classifyFailure } from './failure-code.js';
@@ -267,6 +276,25 @@ export function isFreewayPassingFault(err: unknown): boolean {
   return !isRateLimitError(err) && !isAuthError(err) && isTransientProviderFailure(err);
 }
 
+/**
+ * How often a batch may begin again because something changed about the key or
+ * the switches of its provider, or because that couldn't be read. Neither
+ * somebody who keeps changing them nor a broken database can hold the batch in
+ * here.
+ */
+const FREEWAY_RULE_CHANGES_CAP = 10;
+
+const FREEWAY_NOT_CHECKED_MESSAGE =
+  "Freeway couldn't check which key it may use, so it sent nothing.";
+
+/** Why a batch has to go on elsewhere, if the rule doesn't let its instance send. */
+function moveReasonOf(
+  verdict: FreewayVerdict,
+): 'provider-disabled' | 'instance-changed' | undefined {
+  if (verdict.kind === 'left-out') return 'provider-disabled';
+  return verdict.kind === 'other-instance' ? 'instance-changed' : undefined;
+}
+
 /** Matching key of a run item or result: its entry and, when it has one, its language. */
 function itemKey(key: { entryId: string; targetLanguage?: string }): string {
   return `${key.entryId}\0${key.targetLanguage ?? ''}`;
@@ -309,7 +337,15 @@ function defaultResultError(result: unknown): string | undefined {
  */
 export interface FreewayBatchBinding {
   bucketKey: string;
+  /** The instance the batch goes through. */
+  moduleId: string;
   deps: BucketSourceDeps;
+  /** Keys, switches and marks as they are now, while `deps` are from the last look. */
+  freshDeps: () => Promise<BucketSourceDeps>;
+  /** Keeps what the provider said when it refused the key, for the batches after this one. */
+  noteRefusal: (message: string) => void;
+  /** Why the instance can't send any more, going by the switches of the last look. */
+  leftOutError: (deps: BucketSourceDeps) => Promise<FreewayLeftOutError>;
 }
 
 /**
@@ -362,12 +398,13 @@ export interface RunBatchOptions<TItem, TResult> {
   batchChars?: number | ((items: TItem[]) => number);
   /**
    * Re-selects a free-tier bucket for this batch. Called at most ONCE per
-   * batch, when its bucket can no longer serve it — a rate limit outlived
-   * the retries, the minute gate declined it, or the workspace disabled its
-   * provider for Freeway mid-run: the engine re-selects, rebuilds its module
-   * and swaps the reference {@link RunBatchOptions.call} dispatches through,
-   * then returns the NEW binding. `undefined` means nothing is eligible — the
-   * batch then fails exactly as it did before the hop existed.
+   * batch when its bucket can no longer serve it (a rate limit outlived the
+   * retries, or the minute gate declined it), once more after a rejected key,
+   * and whenever the bucket's instance may not send any more: the engine
+   * re-selects, rebuilds its module and swaps the reference
+   * {@link RunBatchOptions.call} dispatches through, then returns the NEW
+   * binding. `undefined` means nothing is eligible — the batch then fails
+   * exactly as it did before the hop existed.
    */
   freewayReroute?: () => Promise<FreewayBatchBinding | undefined>;
   /** Handles one result against the live `status` (persist + push, or recordFailure). */
@@ -592,23 +629,24 @@ export abstract class BackgroundRunEngine<TRecord> {
   }
 
   /**
-   * Cancel every non-terminal run this engine holds for `projectId` and
-   * await their REAL settlement (each run's detached tasks finishing their
-   * `finally`), bounded by `timeoutMs`. Used by cloud account deletion so no run
+   * Cancel every non-terminal run this engine holds for `projectId` (with
+   * `startedBy`, only that person's) and await their REAL settlement (each run's
+   * detached tasks finishing their `finally`), bounded by `timeoutMs`. Used by
+   * cloud account deletion so no run
    * store write lands after `teardownTenant` removes `project_members`. Never
    * throws: on timeout it returns `timedOut: true` and leaves the straggler to
    * teardown's convergence-loop backstop.
    */
   async cancelAllForProject(
     projectId: string,
-    opts?: { timeoutMs?: number },
+    opts?: { timeoutMs?: number; startedBy?: string },
   ): Promise<{ cancelled: string[]; timedOut: boolean }> {
     // Base engines have no per-project queue: a run is only ever Running here.
     const targets: string[] = [];
     for (const [runId, status] of this.runs) {
-      if (status.projectId === projectId && status.status === RunStatusCode.Running) {
-        targets.push(runId);
-      }
+      if (status.projectId !== projectId || status.status !== RunStatusCode.Running) continue;
+      if (opts?.startedBy !== undefined && status.createdBy !== opts.startedBy) continue;
+      targets.push(runId);
     }
     // Capture the settled promises BEFORE cancelling (cancel may resolve+drop a
     // deferred synchronously when nothing is in flight).
@@ -798,6 +836,9 @@ export abstract class BackgroundRunEngine<TRecord> {
   } {
     const logs: JudgeLogEntry[] = [];
     const logSink: ModuleLogFn = (level, message, meta) => {
+      // To the module a request that was held back looks like a failed one, but
+      // the provider never saw it.
+      if (meta?.error === REQUEST_WITHHELD_MESSAGE) return;
       this.logger[level](message, meta);
       logs.push({
         at: Date.now(),
@@ -947,8 +988,8 @@ export abstract class BackgroundRunEngine<TRecord> {
    * one addition is the bounded re-route hop (see
    * {@link RunBatchOptions.freewayReroute}), reachable only from a free-tier
    * batch whose bucket can no longer serve it (rate-limited, minute-starved,
-   * or its provider disabled for Freeway mid-run) and leaving every other
-   * failure path untouched.
+   * its key rejected, or its instance no longer the one Freeway may use) and
+   * leaving every other failure path untouched.
    *
    * This thin wrapper only brackets the detached task with {@link
    * taskStarted}/{@link taskEnded} (for the settled-deferred drain) — the
@@ -1054,41 +1095,110 @@ export abstract class BackgroundRunEngine<TRecord> {
       // was cooled by this batch's own overload handling, which the minute
       // gate would otherwise read as "no capacity".
       let resendBucket: string | undefined;
-      for (let hop = 0; ; hop++) {
+      // The re-route hop and the re-sends after an overload count here. Moving on
+      // because the settings changed or a key was rejected doesn't.
+      let hop = 0;
+      // When the rule for the batch's instance was last asked. Unset once a
+      // request went out or the batch had to wait: by then somebody can have
+      // marked its key as billed, switched it off or chosen another one.
+      let lookedAt: number | undefined;
+      let ruleChanges = 0;
+      // Holding a request back and moving on because of it is one change, not two.
+      let isChangeCounted = false;
+      const countRuleChange = (): boolean => {
+        if (!isChangeCounted) ruleChanges++;
+        isChangeCounted = false;
+        return ruleChanges <= FREEWAY_RULE_CHANGES_CAP;
+      };
+      const countHeldBack = (): void => {
+        countRuleChange();
+        isChangeCounted = true;
+      };
+      const notChecked = ({ moduleId }: FreewayBatchBinding): FreewayLeftOutError =>
+        new FreewayLeftOutError(FREEWAY_NOT_CHECKED_MESSAGE, moduleId);
+      /** Finding the reason reads the rule too, so that can fail just the same. */
+      const leftOutError = async (
+        from: FreewayBatchBinding,
+        deps?: BucketSourceDeps,
+      ): Promise<FreewayLeftOutError> => {
+        try {
+          return await from.leftOutError(deps ?? (await from.freshDeps()));
+        } catch {
+          return notChecked(from);
+        }
+      };
+      let isRetryAfterRejectionSpent = false;
+      const lookHolds = (): boolean =>
+        lookedAt !== undefined && Date.now() - lookedAt < FREEWAY_LOOK_HOLDS_MS;
+      /**
+       * Asks whether the batch's instance may still send, and moves the batch on
+       * if not. The run bound its bucket once, at its start, so nothing else would
+       * notice before it ended. Nothing is cooled for this: it is a choice of the
+       * workspace, not a fault of the provider. Returns whether the batch has to
+       * begin again, because it moved or because the rule couldn't be read, and
+       * throws when it can't go on.
+       */
+      const moveIfNotAllowed = async (): Promise<boolean> => {
+        if (!binding || lookHolds()) return false;
+        const look = await this.lookAtFreewayRule(binding);
+        if (!look) {
+          if (countRuleChange()) return true;
+          throw notChecked(binding);
+        }
+        lookedAt = Date.now();
+        const reason = moveReasonOf(look.verdict);
+        if (reason === undefined) {
+          binding = { ...binding, deps: look.deps };
+          isChangeCounted = false;
+          return false;
+        }
+        const next =
+          countRuleChange() && opts.freewayReroute
+            ? await this.tryFreewayReroute(runId, binding, reason, opts.freewayReroute)
+            : undefined;
+        // Thrown rather than recorded here so the batch fails through the
+        // single failure block below: the same per-item recording, the
+        // same value-scrubbed message, the same `batch-failed` log.
+        if (!next) throw await leftOutError(binding, look.deps);
+        binding = next;
+        return true;
+      };
+      for (;;) {
         const batchChars =
           typeof opts.batchChars === 'function' ? opts.batchChars(pending) : opts.batchChars;
-        try {
-          // A provider the workspace disabled for Freeway while this run was
-          // in flight must not be spent against again. The run bound its
-          // bucket once, at start, so nothing else would notice the change
-          // until the run ended: read the setting live (a cached lookup),
-          // before the minute gate, and take the one hop this batch has
-          // rather than finishing on the provider. Nothing is cooled — a
-          // disable is a workspace choice, not a provider fault — and the
-          // re-selection skips the provider on its own, so it can never hand
-          // the same bucket back. Undefined `binding` (an ordinary run) skips
-          // this entirely.
-          if (binding && (await isFreewayProviderDisabled(binding.bucketKey, binding.deps))) {
-            const next =
-              hop === 0 && opts.freewayReroute
-                ? await this.tryFreewayReroute(
-                    runId,
-                    binding.bucketKey,
-                    'provider-disabled',
-                    opts.freewayReroute,
-                  )
-                : undefined;
-            if (next) {
-              binding = next;
-              continue;
-            }
-            // Thrown rather than recorded here so the batch fails through the
-            // single failure block below: the same per-item recording, the
-            // same value-scrubbed message, the same `batch-failed` log.
-            throw new Error(
-              `free-tier provider ${freewayBucketBaseModuleId(binding.bucketKey)} was disabled for Freeway while this run was in progress and this batch cannot move to another free-tier bucket`,
-            );
+        // The key this round's call began with.
+        let heldKey: string | undefined;
+        // Set when a request inside the call was held back, because its instance
+        // may not send any more. The rest of the batch then looks where it goes.
+        let isWithheld = false;
+        /**
+         * Answers a key the provider refused: notes it, and lets the batch go on
+         * once more with whatever the rule says then. Returns whether it goes on.
+         */
+        const goOnAfterRejection = async (message: string): Promise<boolean> => {
+          if (!binding) return false;
+          // The refused key is gone already, so nothing is wrong with the instance.
+          if (isKeyReplaced(heldKey, binding.deps.keyOf?.(binding.moduleId))) {
+            return countRuleChange();
           }
+          binding.noteRefusal(message);
+          await markFreewayCredentialBad(binding.moduleId, binding.deps);
+          if (isRetryAfterRejectionSpent || !opts.freewayReroute) return false;
+          isRetryAfterRejectionSpent = true;
+          const next = await this.tryFreewayReroute(
+            runId,
+            binding,
+            'key-rejected',
+            opts.freewayReroute,
+          );
+          if (next) binding = next;
+          return next !== undefined;
+        };
+        try {
+          if (ruleChanges > FREEWAY_RULE_CHANGES_CAP && binding) {
+            throw await leftOutError(binding);
+          }
+          if (await moveIfNotAllowed()) continue;
           // The pre-dispatch gate: project this batch against the bucket's
           // LIVE minute budget before spending a request on it. Only for an
           // engine that measured its own batch — one that supplies no
@@ -1138,13 +1248,14 @@ export abstract class BackgroundRunEngine<TRecord> {
                 hop === 0 && opts.freewayReroute
                   ? await this.tryFreewayReroute(
                       runId,
-                      binding.bucketKey,
+                      binding,
                       wait === undefined ? 'minute-gate' : 'minute-wait',
                       opts.freewayReroute,
                     )
                   : undefined;
               if (next) {
                 binding = next;
+                hop++;
                 continue;
               }
               if (wait === undefined && resendBucket === binding.bucketKey) {
@@ -1181,6 +1292,8 @@ export abstract class BackgroundRunEngine<TRecord> {
                 ) {
                   return;
                 }
+                lookedAt = undefined;
+                if (await moveIfNotAllowed()) continue;
               }
             }
           }
@@ -1224,15 +1337,33 @@ export abstract class BackgroundRunEngine<TRecord> {
                 const dispatch = () =>
                   withProviderCallTag(tag, () => opts.call(dispatchSignal, pending));
                 const slowdown = this.slowdownFor(runId);
+                const sender = binding;
+                const keyNow = () => sender?.deps.keyOf?.(sender.moduleId);
+                heldKey = keyNow();
                 const outcome = await runCountingProviderCalls(
                   () => (slowdown ? slowdown.run(dispatch) : dispatch()),
                   (settledCalls) => {
                     calls = settledCalls;
                   },
+                  // The provider layer waits for its own limits, repeats a request
+                  // after a passing fault and splits a batch, and this loop sees
+                  // none of that.
+                  sender && {
+                    mayCall: async () => {
+                      if (isWithheld) return false;
+                      if (!lookHolds() || isKeyReplaced(heldKey, keyNow())) {
+                        isWithheld = !(await this.mayStillSend(sender, heldKey));
+                      }
+                      lookedAt = undefined;
+                      return !isWithheld;
+                    },
+                  },
                 );
                 const usages = outcome.result.map(opts.usageOf);
                 attemptResults = outcome.result;
-                await this.recordFreewayDispatch(binding, usages, outcome.calls);
+                if (!isWithheld || outcome.calls > 0) {
+                  await this.recordFreewayDispatch(binding, usages, outcome.calls);
+                }
                 return attemptResults;
               } catch (err) {
                 // A dispatch that threw still went to a provider, so it debits —
@@ -1249,10 +1380,15 @@ export abstract class BackgroundRunEngine<TRecord> {
                 // only honest thing to debit — those dispatches are spent but
                 // unmeasured, by nature. An abort is deliberately not exempted:
                 // a cancel that fired mid-flight has already spent its calls.
-                if (attemptResults === undefined) {
+                // The one exception is an attempt that was held back before its
+                // first request.
+                if (attemptResults === undefined && (!isWithheld || calls > 0)) {
                   await this.recordFreewayDispatch(binding, [], calls);
                 }
                 throw err;
+              } finally {
+                // Also for a module whose requests nobody counts.
+                lookedAt = undefined;
               }
             },
             {
@@ -1290,7 +1426,13 @@ export abstract class BackgroundRunEngine<TRecord> {
             },
           );
           if (binding) {
-            const split = this.splitOverloaded(opts, pending, pending !== batch, results);
+            const split = this.splitResults(
+              opts,
+              pending,
+              pending !== batch,
+              results,
+              isWithheld ? () => true : isFreewayPassingFault,
+            );
             discardedUsages.push(...split.dropped.map(opts.usageOf));
             // The bucket answered at least one item, so a run of passing
             // faults on it is over: clear its flap count the way the translate
@@ -1298,6 +1440,19 @@ export abstract class BackgroundRunEngine<TRecord> {
             // run's occasional 503 would climb the transient ladder toward
             // the day park one blip at a time.
             if (split.answeredClean) await resetBucketFlap(binding.bucketKey, binding.deps);
+            if (isWithheld && split.retryItems.length > 0) {
+              settledResults.push(...split.kept);
+              discardedUsages.push(...split.owed.map(opts.usageOf));
+              pending = split.retryItems;
+              countHeldBack();
+              continue;
+            }
+            const said = split.answered.map((result) => this.errorOf(opts, result) ?? '');
+            const isRejected = said.length > 0 && said.every(isKeyRejection);
+            if (isRejected && (await goOnAfterRejection(said[0]!))) {
+              discardedUsages.push(...split.answered.map(opts.usageOf));
+              continue;
+            }
             if (split.retryItems.length > 0) {
               // Every item overloaded is the bucket failing, as a thrown 503
               // is; only some is the model answering, so nothing is cooled.
@@ -1316,9 +1471,10 @@ export abstract class BackgroundRunEngine<TRecord> {
               if (outcome === 'cancelled') return;
               if (outcome) {
                 settledResults.push(...split.kept);
-                discardedUsages.push(...split.overloaded.map(opts.usageOf));
+                discardedUsages.push(...split.owed.map(opts.usageOf));
                 pending = split.retryItems;
                 binding = outcome.binding;
+                hop++;
                 if (outcome.inPlace) {
                   overloadRetries++;
                   resendBucket = binding.bucketKey;
@@ -1351,32 +1507,43 @@ export abstract class BackgroundRunEngine<TRecord> {
             break;
           }
           if (isAbortError(err) || signal?.aborted) return;
+          if (isWithheld) {
+            countHeldBack();
+            continue;
+          }
+          // No provider said this, so there's nothing in it to wait or to move for.
+          const leftOut = err instanceof FreewayLeftOutError ? err : undefined;
+          const isRateLimited = leftOut === undefined && isRateLimitError(err);
           // A free-tier bucket that rate-limited us through every retry is out of
           // capacity, not merely unlucky: cool it so the pool stops ranking it
           // ready for the next run.
-          if (isRateLimitError(err)) await this.coolFreewayBucket(binding, err);
+          if (isRateLimited) await this.coolFreewayBucket(binding, err);
           // One re-route hop: a free-tier run whose bucket is spent moves to a
           // sibling bucket instead of dying while healthy ones idle. Only for a
           // Freeway-bound batch, only on a rate limit, and only once — a second
           // exhaustion (or nothing eligible to move to) fails the batch exactly
           // as it always has.
-          if (hop === 0 && binding && isRateLimitError(err) && opts.freewayReroute) {
+          if (hop === 0 && binding && isRateLimited && opts.freewayReroute) {
             const next = await this.tryFreewayReroute(
               runId,
-              binding.bucketKey,
+              binding,
               'rate-limit',
               opts.freewayReroute,
             );
             if (next) {
               binding = next;
+              hop++;
               continue;
             }
+          }
+          if (!leftOut && isKeyRejection(err) && (await goOnAfterRejection(toErrorMessage(err)))) {
+            continue;
           }
           // A passing overload (503, "high demand") is the same signal for a
           // free-tier batch: set the busy bucket aside briefly, move to a
           // sibling if one can serve, and otherwise re-send in place after a
           // short, bounded backoff rather than failing on a one-off spike.
-          if (binding && isFreewayPassingFault(err)) {
+          if (binding && !leftOut && isFreewayPassingFault(err)) {
             const outcome = await this.handleFreewayOverload(
               runId,
               binding,
@@ -1392,6 +1559,7 @@ export abstract class BackgroundRunEngine<TRecord> {
             if (outcome === 'cancelled') return;
             if (outcome) {
               binding = outcome.binding;
+              hop++;
               if (outcome.inPlace) {
                 overloadRetries++;
                 resendBucket = binding.bucketKey;
@@ -1407,7 +1575,7 @@ export abstract class BackgroundRunEngine<TRecord> {
           // this bucket, which is exactly such a bucket; this fires when that
           // cool did not take (its ledger write is best-effort) or had already
           // elapsed by the time the retries ran out.
-          if (binding && !paused && isRateLimitError(err) && batchChars !== undefined) {
+          if (binding && !paused && isRateLimited && batchChars !== undefined) {
             const wait = await this.minuteWaitMs(
               binding.bucketKey,
               batchChars,
@@ -1428,6 +1596,7 @@ export abstract class BackgroundRunEngine<TRecord> {
               ) {
                 return;
               }
+              hop++;
               continue;
             }
           }
@@ -1436,15 +1605,16 @@ export abstract class BackgroundRunEngine<TRecord> {
           // toErrorMessage's pattern redaction — a generic-ai custom key is value-only
           // detectable and would slip past the pattern stripper alone.
           const message = sanitizeLogObject({ m: toErrorMessage(err) }).m;
-          const code = classifyFailure(err);
+          const code = leftOut?.code ?? classifyFailure(err);
           for (const item of pending) {
             this.recordFailure(status, opts.failureKey(item), message, code);
           }
           this.logger.warn(`${this.logPrefix}:batch-failed`, {
             runId,
-            moduleId,
+            moduleId: leftOut?.moduleId ?? moduleId,
             error: message,
             code,
+            ...(leftOut?.reason ? { reason: leftOut.reason } : {}),
           });
           // Items an earlier overload attempt already answered keep their results.
           if (settledResults.length === 0) return;
@@ -1573,9 +1743,116 @@ export abstract class BackgroundRunEngine<TRecord> {
   }
 
   /**
-   * Take the one re-route hop a batch gets: re-select a bucket, log the move,
-   * and hand back the new binding. `undefined` means nothing eligible — the
-   * caller then fails the batch exactly as it did before the hop existed.
+   * What the rule says about the batch's instance right now, or nothing if that
+   * can't be read. Nobody may send then, because the key can have been marked as
+   * billed since the last look.
+   */
+  private async lookAtFreewayRule(
+    binding: FreewayBatchBinding,
+    heldKey?: string,
+  ): Promise<{ verdict: FreewayVerdict; deps: BucketSourceDeps } | undefined> {
+    try {
+      const deps = await binding.freshDeps();
+      const verdict = await freewayVerdict(
+        binding.bucketKey,
+        { moduleId: binding.moduleId, ...(heldKey !== undefined ? { key: heldKey } : {}) },
+        deps,
+        deps.keyOf ?? (() => undefined),
+      );
+      return { verdict, deps };
+    } catch (err) {
+      warnFreewaySettingsUnavailable({ logger: this.logger, logPrefix: this.logPrefix }, err);
+      return undefined;
+    }
+  }
+
+  /**
+   * Whether a call that is going on may send its next request. `heldKey` is the
+   * key it began with. With a locked vault it may: it fails by itself then.
+   */
+  protected async mayStillSend(
+    binding: FreewayBatchBinding,
+    heldKey: string | undefined,
+  ): Promise<boolean> {
+    const kind = (await this.lookAtFreewayRule(binding, heldKey))?.verdict.kind;
+    return kind === 'send' || kind === 'locked';
+  }
+
+  /**
+   * For a run on a free-tier bucket: how it reads its settings again, and how it
+   * binds its batches to what a selection returned. Only the module rows of the
+   * project count as they are now, everything else about the run stays as it began.
+   */
+  protected freewayRun(run: {
+    registry: Pick<ModuleRegistry, 'listModules'>;
+    sessionId: string | undefined;
+    overrides: BucketSourceDeps;
+    /** What the run began with. It stays valid for whatever can't be read again. */
+    project: Project;
+    global: GlobalConfig;
+    loadProject: () => Promise<Project>;
+    loadGlobal: () => Promise<GlobalConfig>;
+  }): {
+    settingsNow: () => Promise<{ project: Project; global: GlobalConfig }>;
+    bind: (
+      selected: Pick<FreewayBatchBinding, 'bucketKey' | 'moduleId' | 'deps'>,
+    ) => FreewayBatchBinding;
+  } {
+    let { project, global } = run;
+    const settingsNow = async (): Promise<{ project: Project; global: GlobalConfig }> => {
+      const now = await freewaySettingsNow(
+        { moduleConfigs: project.moduleConfigs, global },
+        { project: run.loadProject, global: run.loadGlobal },
+        { logger: this.logger, logPrefix: this.logPrefix },
+      );
+      project = { ...project, moduleConfigs: now.moduleConfigs };
+      global = now.global;
+      return { project, global };
+    };
+    const depsIn = (inProject: Project): BucketSourceDeps =>
+      freewayBackgroundDeps(run.registry, inProject, global, run.sessionId, run.overrides);
+    const freshDeps = async (): Promise<BucketSourceDeps> => {
+      await settingsNow();
+      return depsIn(project);
+    };
+    // An instance that was deleted since can still be called by its name.
+    const names = new Map<string, string>();
+    const nameOf = (moduleId: string): string => {
+      const listed = run.registry.listModules(run.sessionId, true).find((m) => m.id === moduleId);
+      if (listed) names.set(moduleId, listed.name);
+      return names.get(moduleId) ?? moduleId;
+    };
+    const refusals = new Map<string, string>();
+    return {
+      settingsNow,
+      bind: ({ bucketKey, moduleId, deps }) => {
+        nameOf(moduleId);
+        return {
+          bucketKey,
+          moduleId,
+          deps,
+          freshDeps,
+          noteRefusal: (message) => void refusals.set(moduleId, message),
+          leftOutError: (depsNow) =>
+            freewayLeftOutError(
+              { bucketKey, moduleId },
+              {
+                deps: depsNow,
+                workspaceDeps: depsIn({ ...project, moduleConfigs: {} }),
+                nameOf,
+                refusal: refusals.get(moduleId),
+              },
+            ),
+        };
+      },
+    };
+  }
+
+  /**
+   * Take the one re-route hop a batch gets, or another one the settings or a
+   * rejected key call for: re-select a bucket, log the move, and hand back the
+   * new binding. `undefined` means nothing eligible — the caller then fails the
+   * batch exactly as it did before the hop existed.
    *
    * Never throws, and that is the point: the hop must not be able to skip its
    * caller's failure block, because a re-selection that threw would leave
@@ -1585,9 +1862,15 @@ export abstract class BackgroundRunEngine<TRecord> {
    */
   private async tryFreewayReroute(
     runId: string,
-    from: string,
+    from: FreewayBatchBinding,
     reason:
-      'rate-limit' | 'minute-gate' | 'minute-wait' | 'provider-disabled' | 'provider-overload',
+      | 'rate-limit'
+      | 'minute-gate'
+      | 'minute-wait'
+      | 'provider-disabled'
+      | 'instance-changed'
+      | 'key-rejected'
+      | 'provider-overload',
     reroute: () => Promise<FreewayBatchBinding | undefined>,
   ): Promise<FreewayBatchBinding | undefined> {
     let next: FreewayBatchBinding | undefined;
@@ -1596,23 +1879,34 @@ export abstract class BackgroundRunEngine<TRecord> {
     } catch {
       next = undefined;
     }
-    // A re-selection that lands back on the SAME bucket is not a hop, and
-    // must not consume the one this batch gets. It happens at the minute gate
-    // and only there: the gate declines on a projection the selector's own
+    // A re-selection that lands back on the SAME bucket and instance is not a
+    // hop, and must not consume the one this batch gets. It happens at the
+    // minute gate: the gate declines on a projection the selector's own
     // flat minute floor cannot see, so the selector still ranks this bucket
     // best and offers it straight back. (The rate-limit caller cools the
     // struck bucket first, so its re-selection can never return it.) Reporting
-    // "nothing to move to" leaves the caller its pause. The provider-disabled
-    // caller can never get the same bucket back either, for a third reason:
-    // its re-selection excludes the disabled provider from candidates before
-    // ranking even begins.
-    if (!next || next.bucketKey === from) return undefined;
-    this.logger.info(`${this.logPrefix}:freeway-rerouted`, {
-      runId,
-      from,
-      to: next.bucketKey,
-      reason,
-    });
+    // "nothing to move to" leaves the caller its pause. The callers whose
+    // instance may not send any more can't get it back either: the
+    // re-selection goes by the same rule.
+    if (!next || (next.bucketKey === from.bucketKey && next.moduleId === from.moduleId)) {
+      return undefined;
+    }
+    if (next.bucketKey === from.bucketKey) {
+      this.logger.info(`${this.logPrefix}:freeway-instance-swapped`, {
+        runId,
+        from: from.moduleId,
+        to: next.moduleId,
+        bucketKey: next.bucketKey,
+        reason,
+      });
+    } else {
+      this.logger.info(`${this.logPrefix}:freeway-rerouted`, {
+        runId,
+        from: from.bucketKey,
+        to: next.bucketKey,
+        reason,
+      });
+    }
     return next;
   }
 
@@ -1643,12 +1937,7 @@ export abstract class BackgroundRunEngine<TRecord> {
   ): Promise<{ binding: FreewayBatchBinding; inPlace: boolean } | 'cancelled' | undefined> {
     if (bucketShaped) await this.coolFreewayBucketForOverload(binding, err);
     if (hop === 0 && reroute) {
-      const next = await this.tryFreewayReroute(
-        runId,
-        binding.bucketKey,
-        'provider-overload',
-        reroute,
-      );
+      const next = await this.tryFreewayReroute(runId, binding, 'provider-overload', reroute);
       if (next) return { binding: next, inPlace: false };
     }
     const base = FREEWAY_OVERLOAD_RETRY_DELAYS_MS[overloadRetries];
@@ -1670,36 +1959,44 @@ export abstract class BackgroundRunEngine<TRecord> {
     return { binding, inPlace: true };
   }
 
+  private errorOf<TItem, TResult>(
+    opts: RunBatchOptions<TItem, TResult>,
+    result: TResult,
+  ): string | undefined {
+    return (opts.resultError ?? defaultResultError)(result);
+  }
+
   /**
-   * Split one Freeway attempt's results into the ones to keep and the
-   * overloaded ones to re-send, mapping each of those back to its item.
+   * Split one Freeway attempt's results into the ones to keep and the ones the
+   * batch still owes, those with an error that `isOwed`, mapping each of the
+   * latter back to its item.
    * `narrowed` marks a re-send of a subset: results for items it did not ask
    * about (an engine that re-sent the whole batch) are dropped, so an item
    * already answered is never answered twice. `answered` is everything not
    * dropped, in the order the module returned it.
    */
-  private splitOverloaded<TItem, TResult>(
+  private splitResults<TItem, TResult>(
     opts: RunBatchOptions<TItem, TResult>,
     pending: TItem[],
     narrowed: boolean,
     results: TResult[],
+    isOwed: (error: string) => boolean,
   ): {
     answered: TResult[];
     kept: TResult[];
-    overloaded: TResult[];
+    owed: TResult[];
     dropped: TResult[];
     retryItems: TItem[];
     error: string;
     answeredClean: boolean;
   } {
     const keyOf = opts.resultKey ?? defaultResultKey;
-    const errorOf = opts.resultError ?? defaultResultError;
     const pendingByKey = new Map(pending.map((item) => [itemKey(opts.failureKey(item)), item]));
     const queued = new Set<string>();
     const split = {
       answered: [] as TResult[],
       kept: [] as TResult[],
-      overloaded: [] as TResult[],
+      owed: [] as TResult[],
       dropped: [] as TResult[],
       retryItems: [] as TItem[],
       error: '',
@@ -1714,11 +2011,11 @@ export abstract class BackgroundRunEngine<TRecord> {
         continue;
       }
       split.answered.push(result);
-      const error = errorOf(result);
+      const error = this.errorOf(opts, result);
       if (!error) split.answeredClean = true;
-      if (item !== undefined && error && !queued.has(k!) && isFreewayPassingFault(error)) {
+      if (item !== undefined && error && !queued.has(k!) && isOwed(error)) {
         queued.add(k!);
-        split.overloaded.push(result);
+        split.owed.push(result);
         split.retryItems.push(item);
         if (split.error === '') split.error = error;
       } else {

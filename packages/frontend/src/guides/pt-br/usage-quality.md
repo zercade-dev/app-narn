@@ -11,13 +11,10 @@ tradução primeiro.
 
 ## O que ela mostra
 
-- **Taxa de aprovação geral** entre todos os resultados de LQA e as entradas
-  que eles cobrem.
+- **Taxa de aprovação geral** entre todos os resultados de LQA e as entradas que eles cobrem.
 - **Taxa de aprovação por idioma** — qualidade por idioma de destino.
-- **Problemas por origem** — contagens por tipo de problema, agrupadas por
-  rótulo de origem.
-- **Qualidade por módulo** — taxa de aprovação e problemas agrupados pelo
-  módulo que produziu cada tradução.
+- **Problemas por origem** — contagens por tipo de problema, agrupadas por rótulo de origem.
+- **Qualidade por módulo** — taxa de aprovação e problemas agrupados pelo módulo que produziu cada tradução.
 
 ## Aprofundando
 

@@ -26,6 +26,16 @@ import { useModuleModels } from '../../hooks/use-module-models.js';
 import { useModuleHealth } from '../../hooks/use-module-health.js';
 import { ModuleHealthStrip } from './ModuleHealthStrip.js';
 import { AddInstanceForm, instanceSlugsOf } from './AddInstanceForm.js';
+import { InstanceKeyEditor } from './InstanceKeyEditor.js';
+import { useLinkPicked } from './use-link-picked.js';
+import type { KeyInstance, KeyProvider } from '../../lib/key-names.js';
+import {
+  markFirstFor,
+  markFirstForFreeway,
+  type FreewayModule,
+  type FreewaySetup,
+} from '../../lib/mark-first.js';
+import { mayNeedNoKey } from '../../lib/provider-keys.js';
 import { ReasoningEffortSelect } from './ReasoningEffortSelect.js';
 import { ModuleReasoningEffortSelect } from './ModuleReasoningEffortSelect.js';
 import {
@@ -39,8 +49,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ChevronDown, Info, Plus, Trash2, PowerOff, AlertTriangle } from 'lucide-react';
 
-interface ModuleMetadata {
-  id: string;
+interface ModuleMetadata extends KeyInstance {
   name: string;
   version: string;
   capabilities: ModuleCapability[];
@@ -52,8 +61,6 @@ interface ModuleMetadata {
   credentialStatus?: 'ok' | 'vault-locked' | 'missing';
   /** The keys actually missing (populated when credentialStatus === 'missing'). */
   missingKeys?: string[];
-  /** Set for named module instances: the id of the base module they copy. */
-  baseModuleId?: string;
   /** Whether named instances may be created for this module (absent ⇒ true). */
   instanceable?: boolean;
 }
@@ -85,6 +92,10 @@ interface GlobalModuleEntry {
   active?: boolean;
   config?: Record<string, unknown>;
 }
+
+const baseIdOf = (moduleId: string) => moduleId.split(':')[0];
+
+const NO_MODULES: ModuleMetadata[] = [];
 
 export interface ModuleSettingsPanelProps {
   /** When `mode === 'project'`, configs are scoped to the project and may inherit from global. */
@@ -375,6 +386,8 @@ export function ModuleSettingsPanel({
   const { t } = useTranslation('config');
   const { t: tCommon } = useTranslation('common');
   const vaultUnlocked = useVaultStore((s) => s.unlocked);
+  // With it goes an instance that is made or deleted a moment after the key.
+  const freewayKeyVersion = useModuleNamesStore((s) => s.freewayKeyVersion);
   const vaultKeys = useVaultStore((s) => s.keys);
   // Derived primitive so a credential save (which updates the vault `keys`
   // array) re-fires the data-load effect and clears stale "credential missing"
@@ -412,6 +425,11 @@ export function ModuleSettingsPanel({
   // a genuine scope change (e.g. switching projects) still does a full reset
   // even though the values above are only refs (not effect deps).
   const loadScopeKeyRef = useRef<string | null>(null);
+  /**
+   * The "Active" switches as the server has them. A project has none for a module until it
+   * is saved there, and goes by the global one.
+   */
+  const savedActivesRef = useRef<Record<string, boolean | undefined>>({});
   // Module-instance UI state (global mode only).
   const [instanceFormFor, setInstanceFormFor] = useState<string | null>(null);
   const instanceFormReturnFocus = useRef<HTMLButtonElement | null>(null);
@@ -531,6 +549,10 @@ export function ModuleSettingsPanel({
           );
         }
 
+        savedActivesRef.current = Object.fromEntries(
+          list.map(({ id }) => [id, savedConfigs[id]?.active]),
+        );
+
         // Preserve unsaved edits on reload. This effect re-fires on vault
         // unlock, credential save, and instance CRUD (see the dependency list
         // below), none of which should discard edits the user hasn't saved
@@ -573,7 +595,15 @@ export function ModuleSettingsPanel({
     return () => {
       cancelled = true;
     };
-  }, [mode, projectId, vaultUnlocked, vaultKeysSignature, refreshTrigger, localRefresh]);
+  }, [
+    mode,
+    projectId,
+    vaultUnlocked,
+    vaultKeysSignature,
+    freewayKeyVersion,
+    refreshTrigger,
+    localRefresh,
+  ]);
 
   /** Re-fetch after the module list itself changed (instance CRUD). */
   const requestModulesRefresh = () => {
@@ -584,9 +614,21 @@ export function ModuleSettingsPanel({
       setLocalRefresh((k) => k + 1);
     }
   };
+  useLinkPicked(mode === 'global' ? modules : NO_MODULES, requestModulesRefresh);
 
   const handleDeleteInstance = async (instanceId: string) => {
     try {
+      const mayDelete = await markFirstForFreeway(baseIdOf(instanceId), (now) => ({
+        ...now,
+        modules: now.modules.filter(({ id }) => id !== instanceId),
+        // The server forgets the choice together with an instance made for Freeway.
+        chosenId: now.modules.some(
+          ({ id, madeFor }) => id === now.chosenId && id === instanceId && madeFor === 'freeway',
+        )
+          ? undefined
+          : now.chosenId,
+      }));
+      if (!mayDelete) return;
       await apiRequest(`/global-config/instances/${encodeURIComponent(instanceId)}`, {
         method: 'DELETE',
       });
@@ -621,8 +663,16 @@ export function ModuleSettingsPanel({
     setActiveFlags((prev) => ({ ...prev, [moduleId]: active }));
   };
 
+  /** Whether Freeway may do without this module, and go on with another one of the provider. */
+  const maySwitchOff = (moduleId: string) =>
+    markFirstForFreeway(baseIdOf(moduleId), (now) => ({
+      ...now,
+      modules: now.modules.map((one) => (one.id === moduleId ? { ...one, enabled: false } : one)),
+    }));
+
   const handleDisableModule = async (moduleId: string) => {
     try {
+      if (!(await maySwitchOff(moduleId))) return;
       const mod = modules.find((m) => m.id === moduleId);
       const currentConfig: Record<string, unknown> = Object.fromEntries(
         Object.entries(values[moduleId] ?? {}).filter(([k]) => {
@@ -686,10 +736,24 @@ export function ModuleSettingsPanel({
           inheritGlobal: isInheriting,
           active: activeFlags[moduleId] ?? true,
         };
+        const withSwitch = (one: FreewayModule, active = savedActivesRef.current[one.id]) => ({
+          ...one,
+          active: active ?? one.active,
+        });
+        const inProject = (one: FreewayModule) => withSwitch(one);
+        const change = ({ modules: all, ...now }: FreewaySetup) => ({
+          ...now,
+          modules: all.map((one) => (one.id === moduleId ? withSwitch(one, body.active) : one)),
+        });
+        const isChanged = savedActivesRef.current[moduleId] !== body.active;
+        if (isChanged && !(await markFirstForFreeway(baseIdOf(moduleId), change, inProject))) {
+          return;
+        }
         await apiRequest(`/projects/${projectId}/module-config/${moduleId}`, {
           method: 'PUT',
           body: JSON.stringify(body),
         });
+        savedActivesRef.current[moduleId] = body.active;
       } else {
         const globalMod = modules.find((m) => m.id === moduleId);
         const filteredModuleValues = Object.fromEntries(
@@ -698,14 +762,25 @@ export function ModuleSettingsPanel({
             return !isFieldSchema(schema) || !isPasswordField(schema);
           }),
         );
+        const active = activeFlags[moduleId] ?? true;
+        const isSwitched = active !== (savedActivesRef.current[moduleId] ?? true);
+        // Without a change here the server keeps its own, which can be from another tab.
+        // That one would be switched on again otherwise, and nobody would be asked.
         const body: GlobalModuleEntry = {
           config: filteredModuleValues,
-          active: activeFlags[moduleId] ?? true,
+          ...(isSwitched && { active }),
         };
+        if (globalMod && isSwitched) {
+          const mayChange = active
+            ? await markFirstFor(globalMod, { wantedFor: 'freeway', modules })
+            : await maySwitchOff(moduleId);
+          if (!mayChange) return;
+        }
         await apiRequest(`/global-config/${moduleId}`, {
           method: 'PUT',
           body: JSON.stringify(body),
         });
+        savedActivesRef.current[moduleId] = active;
         onModuleSaved?.();
       }
       // Persisted successfully. Reflect the normalized values back into state so
@@ -847,6 +922,12 @@ export function ModuleSettingsPanel({
         const instanceFormBase = isInstance
           ? (modules.find((m) => m.id === mod.baseModuleId) ?? mod)
           : mod;
+        // The settings of a base module have no key of their own to choose.
+        const [defaultKey] = instanceFormBase.requiredEnvVars;
+        const keyProvider: KeyProvider | undefined =
+          mode === 'global' && instanceFormBase !== mod && defaultKey
+            ? { id: instanceFormBase.id, name: instanceFormBase.name, vaultKey: defaultKey }
+            : undefined;
         // Only fetch this module's live model list when it is globally enabled.
         // Cards are already filtered to globally-enabled modules, but keeping the
         // gate explicit means a not-enabled module never issues a `/models`
@@ -874,7 +955,10 @@ export function ModuleSettingsPanel({
                 ? 'bg-status-warn'
                 : 'bg-destructive';
         // Compact credential status for the collapsed summary chip (global only).
-        const credentialsMissing = mode === 'global' && !mod.credentialsAvailable;
+        const credentialsMissing =
+          mode === 'global' &&
+          !mod.credentialsAvailable &&
+          (mod.credentialStatus === 'vault-locked' || !mayNeedNoKey(mod));
         return (
           <Collapsible key={mod.id} defaultOpen={false}>
             <Card
@@ -887,7 +971,7 @@ export function ModuleSettingsPanel({
                     className="group flex min-w-0 flex-1 cursor-pointer items-start gap-2 text-left"
                     data-testid={`module-card-toggle-${mod.id}`}
                   >
-                    <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+                    <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-panel-open:rotate-180" />
                     {/* Container-driven layout: stacked (name / instance tag /
                         status chips, one per line) in narrow contexts like the
                         global-config grid columns; collapsed onto a single row
@@ -1032,13 +1116,21 @@ export function ModuleSettingsPanel({
                     </div>
                   )}
                 </div>
+                {pendingInstanceDelete === mod.id && mod.madeFor === 'freeway' && (
+                  <p
+                    className="text-sm text-status-warn"
+                    role="status"
+                    data-testid={`module-delete-note-${mod.id}`}
+                  >
+                    {t('instances.deleteFreewayNote')}
+                  </p>
+                )}
                 {mode === 'global' && instanceFormFor === mod.id && (
                   <AddInstanceForm
                     baseModule={instanceFormBase}
                     reservedSlugs={modules.filter((m) => !m.baseModuleId).map((m) => m.id)}
                     takenSlugs={instanceSlugsOf(modules, instanceFormBase.id)}
-                    unlocked={vaultUnlocked}
-                    existingKeys={vaultKeys}
+                    modules={modules}
                     onEditVaultKey={onEditVaultKey}
                     onCreated={() => {
                       instanceFormReturnFocus.current = null;
@@ -1065,7 +1157,17 @@ export function ModuleSettingsPanel({
                       onRenamed={requestModulesRefresh}
                     />
                   )}
-                  {!mod.credentialsAvailable && mode === 'global' && (
+                  {keyProvider && (
+                    <InstanceKeyEditor
+                      instance={mod}
+                      provider={keyProvider}
+                      modules={modules}
+                      onChanged={requestModulesRefresh}
+                      onEditVaultKey={onEditVaultKey}
+                      onUnlockVault={onUnlockVault}
+                    />
+                  )}
+                  {!mod.credentialsAvailable && mode === 'global' && !keyProvider && (
                     <div
                       className="rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive space-y-2"
                       data-testid={`module-credentials-warning-${mod.id}`}

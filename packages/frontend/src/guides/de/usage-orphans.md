@@ -9,7 +9,7 @@ Jede Waise wird dem Eintrag zugeordnet, zu dem sie wahrscheinlich geworden ist, 
 * **Nur Zahlen geändert**: Es haben sich nur Zahlen geändert, und die Zeile zeigt die Änderung, etwa **25 → 30**. Text, der sich nur in Satzzeichen, Leerzeichen oder Groß- und Kleinschreibung unterscheidet, steht ebenfalls hier.
 * **Text geändert**: Die Formulierung hat sich geändert. Die Waise wird dem ähnlichsten Eintrag zugeordnet, und die Zeile zeigt, wie ähnlich er ist.
 * **Kein Treffer**: Kein Eintrag ist ähnlich genug.
-* **Noch nicht zugeordnet**: Erscheint nur, wenn sich manche Waisen nicht zuordnen ließen, weil es zu viele auf einmal waren oder die Textähnlichkeit in dieser Datenbank nicht verfügbar ist. Ihren Eintrag von Hand wählen oder zurückkommen, sobald die anderen erledigt sind.
+* **Noch nicht zugeordnet**: Erscheint nur, wenn sich manche Waisen nicht zuordnen ließen, weil es zu viele auf einmal waren oder die Textähnlichkeit in dieser Datenbank nicht verfügbar ist. Den passenden Eintrag von Hand wählen oder zurückkommen, sobald die anderen erledigt sind.
 
 Client-Skript-Text wird zuerst über seine Text Mapping ID zugeordnet; diese Zeilen sind mit **gleicher Schlüssel** gekennzeichnet.
 

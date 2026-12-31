@@ -1252,4 +1252,145 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
       `alter table module_instances force row level security`,
     ],
   },
+  {
+    // For a NARN on somebody's computer that keeps copies of projects of the web
+    // version. `web_copy_texts` holds the texts in which a copy differs. While one is
+    // `unsent`, `base` is what the web version had before somebody changed it here, and
+    // `sent` stands for what was sent without an answer. `set_aside` is a text that
+    // couldn't be sent. The trigger notes every change in a copy, whoever makes it,
+    // except those that come from the web version. `app.seen` names the texts somebody
+    // knew who has typed a new one. That settles what was set aside. A run doesn't look
+    // there, so it leaves it as it is, and so does another status or flag. A run and an
+    // agent on this computer leave their `runId`, and what they wrote is no change of
+    // somebody else. Other words of the web version are, also if they are noted already
+    // because they got another status here. So `base` has that `runId`, too.
+    name: '0034_web_copies',
+    statements: [
+      `create table if not exists web_connection (
+         tenant_id text primary key,
+         data jsonb not null
+       )`,
+      `create table if not exists web_copies (
+         project_id text primary key,
+         tenant_id text not null,
+         address text not null,
+         web_id text not null,
+         data jsonb not null,
+         unique (tenant_id, address, web_id)
+       )`,
+      `create table if not exists web_copy_texts (
+         project_id text not null,
+         entry_id text not null,
+         language text not null,
+         tenant_id text not null,
+         base jsonb,
+         unsent boolean not null default true,
+         sent text[] not null default '{}',
+         set_aside jsonb,
+         changed_at timestamptz not null default now(),
+         primary key (project_id, entry_id, language)
+       )`,
+      ...['web_connection', 'web_copies', 'web_copy_texts'].flatMap((table) => [
+        `alter table ${table} enable row level security`,
+        `alter table ${table} force row level security`,
+        `create policy tenant_isolation on ${table} using (
+           tenant_id = current_setting('app.user_id', true) and current_setting('app.user_id', true) <> ''
+         ) with check (
+           tenant_id = current_setting('app.user_id', true) and current_setting('app.user_id', true) <> ''
+         )`,
+        `grant select, insert, update, delete on ${table} to app_user`,
+      ]),
+      `create or replace function narn_note_copy_texts() returns trigger
+         language plpgsql set search_path = public as $fn$
+         declare seen jsonb := nullif(current_setting('app.seen', true), '');
+         begin
+           if current_setting('app.from_web', true) = '1'
+              or not exists (select 1 from web_copies c where c.project_id = new.project_id) then
+             return null;
+           end if;
+           insert into web_copy_texts (project_id, entry_id, language, tenant_id, base)
+           select new.project_id, new.id, coalesce(now_there.key, before.key), new.tenant_id,
+                  case when seen ? before.key and not before.value ? 'runId'
+                         and not seen->before.key ? coalesce(before.value->>'text', '')
+                       then before.value || '{"status": "unseen"}' else before.value
+                  end - 'previousVersions'
+           from jsonb_each(new.data->'translations') as now_there
+           full join jsonb_each(old.data->'translations') as before on before.key = now_there.key
+           where coalesce(now_there.key, before.key) <> 'pseudo-test'
+             and (now_there.value->'text', now_there.value->'status',
+                  coalesce(now_there.value->'needsReview', 'false'))
+             is distinct from (before.value->'text', before.value->'status',
+                               coalesce(before.value->'needsReview', 'false'))
+           on conflict (project_id, entry_id, language) do update
+             set base = case
+                   when not web_copy_texts.unsent then excluded.base
+                   when seen ? excluded.language and not web_copy_texts.base ? 'runId'
+                     and coalesce(web_copy_texts.base->>'text', '') = coalesce(excluded.base->>'text', '')
+                     and coalesce(new.data->'translations'->excluded.language->>'text', '')
+                       <> coalesce(excluded.base->>'text', '')
+                     and not seen->excluded.language ? coalesce(excluded.base->>'text', '')
+                   then web_copy_texts.base || '{"status": "unseen"}'
+                   else web_copy_texts.base end,
+                 unsent = true,
+                 set_aside = case
+                   when seen ? excluded.language
+                     and (coalesce(excluded.base->>'text', '') <> coalesce(
+                            new.data->'translations'->excluded.language->>'text', '')
+                       or excluded.base->>'moduleId' <> 'manual'
+                         and new.data->'translations'->excluded.language->>'moduleId' = 'manual')
+                   then null else web_copy_texts.set_aside end,
+                 changed_at = excluded.changed_at
+             where web_copy_texts.set_aside is not null or seen ? excluded.language;
+           return null;
+         end $fn$`,
+      `create trigger note_copy_texts after update on strings for each row
+         when (new.tenant_id = 'local'
+               and new.data->'translations' is distinct from old.data->'translations'
+               and jsonb_typeof(new.data->'translations') = 'object'
+               and jsonb_typeof(old.data->'translations') = 'object')
+         execute function narn_note_copy_texts()`,
+    ],
+  },
+  {
+    // Freeway leaves a provider out when the instance chosen for it was deleted.
+    // It used to go on with another one, and the panel said "Automatic", so
+    // nobody knew that such a choice was still there. These are cleared once.
+    // FORCE is toggled off as in 0033. Without that the owner would see no
+    // instance at all, and every choice would look like one of a deleted
+    // instance. Idempotent: a re-run matches no rows.
+    name: '0035_deleted_freeway_instances',
+    statements: [
+      `alter table module_instances no force row level security`,
+      `alter table workspace_settings no force row level security`,
+      `update workspace_settings ws
+         set data = jsonb_set(ws.data, '{freewayInstanceOverrides}',
+                              (ws.data->'freewayInstanceOverrides') - gone.base_module_ids)
+         from (select s.tenant_id, array_agg(chosen.key) as base_module_ids
+                 from workspace_settings s
+                 cross join lateral jsonb_each_text(
+                   case when jsonb_typeof(s.data->'freewayInstanceOverrides') = 'object'
+                        then s.data->'freewayInstanceOverrides' end) as chosen
+                 where not exists (select 1 from module_instances mi
+                                     where mi.tenant_id = s.tenant_id
+                                       and mi.base_module_id = chosen.key
+                                       and mi.instance_id = chosen.value)
+                 group by s.tenant_id) gone
+         where ws.tenant_id = gone.tenant_id`,
+      `update workspace_settings set data = data - 'freewayInstanceOverrides'
+         where data->'freewayInstanceOverrides' = '{}'::jsonb`,
+      `alter table workspace_settings force row level security`,
+      `alter table module_instances force row level security`,
+    ],
+  },
+  {
+    // `vault_key` is what the key an instance runs on is called in the vault, and
+    // `made_for` says that NARN made the instance itself. Rows from before have
+    // neither and go on as they did.
+    name: '0036_instance_keys',
+    statements: [
+      `alter table module_instances
+         add column if not exists vault_key text,
+         add column if not exists made_for text`,
+    ],
+  },
 ];

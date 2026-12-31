@@ -62,7 +62,15 @@ export function GuideToursList() {
   /** The first-run action waiting on the Simple/Advanced question, if any. */
   const [confirming, setConfirming] = useState<'restart' | 'resume' | null>(null);
 
-  const tours = useMemo(() => listedTours(access, cloudManaged), [access, cloudManaged]);
+  const { isCollaboratorOnly } = facts;
+  const tours = useMemo(
+    () =>
+      listedTours(access, cloudManaged).filter(
+        // It never shows for somebody who only has projects of others (`useFirstRunActive`).
+        ({ id }) => id !== FIRST_RUN_TOUR_ID || !isCollaboratorOnly,
+      ),
+    [access, cloudManaged, isCollaboratorOnly],
+  );
   // A phone-sized window shows "designed for desktop" where the tours point:
   // they are listed, not started.
   const isMobile = useIsMobile();

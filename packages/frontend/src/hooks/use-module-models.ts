@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import type { ModelInfo } from '@zercade-dev/narn-shared';
 import { apiRequest, ApiError } from './use-api';
 import { useVaultStore } from '../stores/vault-store.js';
-import { readJson, writeJson } from '../lib/local-storage.js';
+import { readJson, removeStored, writeJson } from '../lib/local-storage.js';
 import { errorMessage, randomId, technicalDetail } from '../lib/utils.js';
 import { vaultLockedEvent } from '../lib/vault-events.js';
 
@@ -88,6 +88,21 @@ export interface UseModuleModelsResult {
 
 function loadLocalCache(moduleId: string): { models: ModelInfo[]; updatedAt: Date | null } {
   return coerceModelsCache(readJson<unknown>(`models-cache:${moduleId}`, null));
+}
+
+const askAgainEvent = (moduleId: string) => `models-ask-again:${moduleId}`;
+
+/**
+ * For an instance that has another key now: with that it can have other models. The
+ * saved list goes away, and whatever shows it asks the server again.
+ */
+export function forgetModuleModels(moduleId: string): void {
+  removeStored(`models-cache:${moduleId}`);
+  retryCounters[moduleId] = 0;
+  delete lastErrorAt[moduleId];
+  // Its answer is about the key before.
+  delete activeFetches[moduleId];
+  globalThis.dispatchEvent(new CustomEvent(askAgainEvent(moduleId)));
 }
 
 /** Shared context so sibling/child components can read the same fetch state. */
@@ -171,6 +186,7 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
   }
   const vaultUnlocked = useVaultStore((s) => s.unlocked);
   const hasVault = useVaultStore((s) => s.hasVault);
+  const credentialVersion = useVaultStore((s) => s.credentialVersion);
   // Unprefixed binding: errorMessage() resolves its HTTP-status keys with an
   // explicit `errors:` namespace prefix (e.g. `t('errors:http.vaultLocked')`),
   // so this doesn't need — and must not have — a namespace bound here (see
@@ -325,6 +341,16 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
     return () => window.removeEventListener(MODELS_UPDATED_EVENT, handleModelsUpdated);
   }, [moduleId, MODELS_UPDATED_EVENT]);
 
+  useEffect(() => {
+    const askAgain = () => {
+      setModels([]);
+      setTick((prev) => prev + 1);
+    };
+    const event = askAgainEvent(moduleId);
+    globalThis.addEventListener(event, askAgain);
+    return () => globalThis.removeEventListener(event, askAgain);
+  }, [moduleId]);
+
   // Silently re-fetch when the cached data reaches its TTL so the list
   // stays fresh in long-running sessions without user interaction.
   useEffect(() => {
@@ -367,6 +393,15 @@ export function useModuleModels(moduleId: string, enabled = true): UseModuleMode
       delete activeFetches[moduleId];
     }
   }, [vaultUnlocked, refetch, moduleId]);
+
+  // Another key can come with other models, and without one there are none. The kept
+  // list of the server doesn't know about it.
+  const prevCredentialVersionRef = useRef(credentialVersion);
+  useEffect(() => {
+    const isSame = prevCredentialVersionRef.current === credentialVersion;
+    prevCredentialVersionRef.current = credentialVersion;
+    if (!isSame && enabled && vaultUnlocked) refetch();
+  }, [credentialVersion, enabled, vaultUnlocked, refetch]);
 
   return { models, loading: effectiveLoading, error, errorDetail, cachedAt, refetch };
 }

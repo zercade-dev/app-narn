@@ -1,20 +1,20 @@
 {
-  "title": "Chi tiết màn chơi",
-  "placeholder": "Chọn một dự án để sửa chi tiết màn chơi của nó.",
+  "title": "Chi tiết ải",
+  "placeholder": "Chọn một dự án để sửa chi tiết ải của nó.",
   "sourceHeading": "Nguồn",
   "translationsHeading": "Bản dịch",
   "fields": {
     "name": {
       "label": "Tên",
-      "placeholder": "Tên của màn chơi"
+      "placeholder": "Tên của ải"
     },
     "gameplayDetails": {
       "label": "Chi tiết lối chơi",
-      "placeholder": "Màn chơi này chơi ra sao"
+      "placeholder": "Ải này chơi ra sao"
     },
     "stageDescription": {
-      "label": "Mô tả màn chơi",
-      "placeholder": "Một đoạn mô tả về màn chơi"
+      "label": "Mô tả ải",
+      "placeholder": "Một đoạn mô tả về ải"
     }
   },
   "maxLengthLabel": "Độ dài tối đa",
@@ -28,13 +28,13 @@
   "copyFailed": "Không chép được vào bộ nhớ tạm",
   "stale": "Cũ",
   "noTranslation": "Chưa có bản dịch",
-  "noLanguages": "Hãy thêm một ngôn ngữ đích để dịch chi tiết màn chơi.",
+  "noLanguages": "Hãy thêm một ngôn ngữ đích để dịch chi tiết ải.",
   "languagesLabel": "Ngôn ngữ đích",
   "chat": "Trò chuyện",
-  "chatToggle": "Bật/tắt khung trò chuyện về chi tiết màn chơi",
+  "chatToggle": "Bật/tắt khung trò chuyện về chi tiết ải",
   "translate": "Dịch",
   "translateConfirm": "Bắt đầu dịch",
-  "translateQueued": "Đã xếp hàng lượt dịch chi tiết màn chơi",
+  "translateQueued": "Đã xếp hàng lượt dịch chi tiết ải",
   "translateFailed": "Không bắt đầu được lượt dịch: {{message}}",
   "scope": "Phạm vi",
   "scopeCurrentOnly": "Chỉ ngôn ngữ hiện tại ({{lang}})",
@@ -44,11 +44,13 @@
   "model": "Mô hình",
   "reasoningEffort": "Mức độ suy luận",
   "modulePlaceholder": "Tự chọn loại rẻ nhất",
+  "moduleRequired": "Chọn một mô-đun",
+  "onlyFreewayModule": "Mô-đun duy nhất đang bật dùng khóa dành cho NARN Freeway nên NARN không tự chọn mô-đun đó ở đây. Hãy chọn mô-đun đó hoặc bật mô-đun khác trong Cấu hình chung.",
   "saveFailed": "Không lưu được: {{message}}",
   "runProgress": "Đang dịch {{completed}}/{{total}}",
   "cancel": "Hủy",
-  "chatEmpty": "Hãy hỏi về cách dùng từ, sắc thái hoặc bản dịch cho các trường chi tiết màn chơi.",
-  "chatConfigMissing": "Hãy chọn một nhà cung cấp và một mô hình trong cài đặt trợ lý, hoặc chạy một lượt dịch chi tiết màn chơi trước.",
+  "chatEmpty": "Hãy hỏi về cách dùng từ, sắc thái hoặc bản dịch cho các trường chi tiết ải.",
+  "chatConfigMissing": "Hãy chọn một nhà cung cấp và một mô hình trong cài đặt trợ lý, hoặc chạy một lượt dịch chi tiết ải trước.",
   "chatAssistant": "Trợ lý",
   "chatSettings": "Cài đặt trợ lý",
   "chatInstanceLabel": "Nhà cung cấp",

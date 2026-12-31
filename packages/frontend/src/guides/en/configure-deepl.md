@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **DeepL** module provides professional neural machine translation. Unlike the LLM modules it is classical MT, and it can push project glossaries to DeepL for consistent terminology. Its key is stored in the credential vault under `DEEPL_API_KEY`.
+The **DeepL** module provides professional neural machine translation. Unlike the LLM modules it is classical MT, and it can push project glossaries to DeepL for consistent terminology. Its key is stored in the credential vault.
 
 ## Add your key to the credential vault
 
@@ -10,8 +10,8 @@ Provider credentials live in an encrypted **credential vault**, not in plain con
 
 1. Open **Global Config** from the sidebar.
 2. If you haven't set up the vault yet, create it: choose a vault password (you will reuse it each session) and unlock it.
-3. Under **Enable a module**, select **DeepL**. When a required key is missing, the vault editor opens on the right key automatically — otherwise click **Manage credential vault**.
-4. In the vault editor, add a credential: pick the key `DEEPL_API_KEY`, paste your authentication key as the value, enter your **vault password**, and click **Save**.
+3. Under **Enable a module**, select **DeepL**. When a required key is missing, the vault editor opens on the right key automatically — otherwise click **Manage** next to your vault.
+4. Add your key in the vault: click **Add key** if no field is open, paste your authentication key, click **Add**, enter your **vault password**, and click **Save**.
 
 DeepL does not support named instances — there is a single DeepL module.
 
@@ -25,4 +25,4 @@ DeepL can apply a glossary during translation. Build terms in the **Glossary** t
 2. Sign up for a Free or Pro API account.
 3. Open **Account Settings** and find the **API Key** section.
 4. Copy your authentication key.
-5. Paste it into the `DEEPL_API_KEY` value in the vault editor.
+5. Paste it into the vault as described above.

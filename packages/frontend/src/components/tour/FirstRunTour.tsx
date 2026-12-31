@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { enableProvidersWithKeys } from '../../hooks/use-provider-setup.js';
 import { toast } from '@/lib/toast';
@@ -18,6 +18,7 @@ import { goToVaultSetup } from '../../lib/auth-redirect.js';
 import { isRunActive, isTranslationRun } from '../../lib/run-kind.js';
 import { RunStatusCode, type RunStatus } from '@zercade-dev/narn-shared';
 import { statusLineRun } from '../../lib/run-status-line.js';
+import { useLinkedKeys } from '../../hooks/use-linked-keys.js';
 import { useProjectProvider } from '../../hooks/use-project-provider.js';
 import {
   chooseProvider,
@@ -25,16 +26,20 @@ import {
   type ProviderChoiceResult,
   type ProviderTarget,
 } from '../../lib/provider-choice.js';
+import { keyFacts } from '../../lib/key-facts.js';
 import {
-  FREE_KEY_PROVIDERS,
   foundOwnProviderKey,
-  providerKeyFor,
+  isPaidProvider,
+  keyUserFor,
   providerName,
+  runningKey,
+  usableFreeKeys,
 } from '../../lib/simple-provider.js';
 import {
   FIRST_RUN_ACTION_EVENT,
   FIRST_RUN_FORM_ANCHORS,
   FIRST_RUN_TOUR_ID,
+  KEY_STEPS,
   MORE_TOURS_STEP,
   PROJECT_SHEET_ANCHOR,
   RETRANSLATE_CHOSEN_ANCHOR,
@@ -65,6 +70,7 @@ import { findRestorePoint } from '../../lib/tour/restore-point.js';
 import { getErrorMessage } from '../../lib/utils.js';
 import { vaultEditorOpenEvent, vaultLockedEvent } from '../../lib/vault-events.js';
 import { useGuideStore } from '../../stores/guide-store.js';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { accessFor, useProjectStore } from '../../stores/project-store.js';
 import { useRunStore } from '../../stores/run-store.js';
 import { useSelectionStore } from '../../stores/selection-store.js';
@@ -74,9 +80,11 @@ import { useVaultStore } from '../../stores/vault-store.js';
 import { TOURS_SLUG } from '../../lib/guide-slugs.js';
 import { ProviderSheet, TranslatedByLine } from '../config/TranslatedByLine.js';
 import { RunProgressCard } from '../runs/RunProgressCard.js';
+import type { Changes } from '../vault/drafts.js';
+import { useVaultEditorStore } from '../vault/vault-editor-store.js';
 import { ProviderChoice } from './ProviderChoice.js';
-import type { Tour } from '../../lib/tour/types.js';
-import type { TourText } from './TourCallout.js';
+import type { Tour, TourStep } from '../../lib/tour/types.js';
+import { TourCallout, type TourText } from './TourCallout.js';
 import { TourOverlay } from './TourOverlay.js';
 
 const GOOGLE_KEY = 'GOOGLE_API_KEY';
@@ -110,10 +118,15 @@ export function FirstRunTour({ suspended }: FirstRunTourProps) {
   const dataReady = useGuideDataReady(relevant && !facts.isCollaboratorOnly);
 
   // Latched: the vault store's `loading` also covers later actions (unlocking,
-  // saving a key), which must not hide the guide again.
+  // locking), which must not hide the guide again.
   const vaultStatusSettled = useVaultStore((s) => s.statusFetched && !s.loading);
   const [vaultKnown, setVaultKnown] = useState(vaultStatusSettled);
   if (vaultStatusSettled && !vaultKnown) setVaultKnown(true);
+  // Without the links the guide would take a key for a usable one that isn't.
+  const linkedKeys = useLinkedKeys();
+  const freewayChoices = useModuleNamesStore((s) => s.freewayChoices);
+  const loadFailed = useModuleNamesStore((s) => s.loadFailed);
+  const linksKnown = linkedKeys !== undefined && freewayChoices !== undefined;
 
   // The closing step points at the mode switch: flipping it to Advanced there
   // ends the first run and starts the short tour of what Advanced adds. Read
@@ -129,18 +142,43 @@ export function FirstRunTour({ suspended }: FirstRunTourProps) {
     guide.startTour(ADVANCED_SECTIONS_TOUR_ID);
   }, [simple, closingShown]);
 
-  if (
-    !active ||
-    areaTourRunning ||
-    suspended ||
-    isMobile ||
-    !projectsLoaded ||
-    !vaultKnown ||
-    !dataReady
-  ) {
+  if (!active || areaTourRunning || suspended || isMobile || !projectsLoaded || !vaultKnown) {
     return null;
   }
+  if (!linksKnown) return loadFailed ? <GuideLoadFailed /> : null;
+  if (!dataReady) return null;
   return <ActiveFirstRunTour facts={facts} />;
+}
+
+const LOAD_FAILED_STEP: TourStep = {
+  id: 'load-failed',
+  anchor: null,
+  titleKey: 'guideTours.first-run.name',
+  whatKey: 'connect:web.failed',
+  advance: { kind: 'next' },
+};
+
+/** Stands in for the guide until the keys of the instances can be read. */
+function GuideLoadFailed() {
+  const titleId = useId();
+  return (
+    <section
+      aria-live="polite"
+      aria-labelledby={titleId}
+      data-testid="guide-load-failed"
+      className="fixed right-4 bottom-14 z-40 w-[min(24rem,calc(100vw-2rem))] rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md"
+    >
+      <TourCallout
+        step={LOAD_FAILED_STEP}
+        titleId={titleId}
+        showBack={false}
+        showNext={false}
+        onNext={() => {}}
+        onBack={() => {}}
+        onExit={() => useGuideStore.getState().dismissFirstRun()}
+      />
+    </section>
+  );
 }
 
 /** Steps that say who will translate ("Translated by <provider> · Change"). */
@@ -164,6 +202,20 @@ const CUSTOM_ROUTING_COPY: Readonly<Record<string, string>> = {
   'firstRun.failed.quotaWhat': 'firstRun.failed.quotaWhatCustom',
 };
 
+/** For fields that don't ask what kind of key it is. */
+const KEY_WITHOUT_CHOICE_COPY: Readonly<Record<string, string>> = {
+  'firstRun.key.pasteWhat': 'firstRun.key.pasteOnlyWhat',
+};
+
+/**
+ * Whether the fields that the guide points at ask what kind of key it is. A key can say that
+ * by itself, and one for NARN Freeway is always a free one. Nothing without open fields.
+ */
+const asksForKind = ({ drafts }: Pick<Changes, 'drafts'>): boolean | undefined => {
+  const [first] = drafts;
+  return first && !first[1].forFreeway && keyFacts(first[0]).ask !== 'from-key';
+};
+
 /**
  * The provider the guide's copy is about: the active project's (its real
  * routing), else, before there is a project, the person's choice.
@@ -178,11 +230,20 @@ function useGuideProvider(projectId: string | null): {
   return chosen ? { kind: 'own', moduleId: chosen } : { kind: 'freeway' };
 }
 
+/** The key that `moduleId` runs on, also if it isn't saved. */
+function keyNow(moduleId: string): string | undefined {
+  return runningKey(
+    moduleId,
+    useModuleNamesStore.getState().linkedKeys,
+    useVaultStore.getState().keys,
+  );
+}
+
 /** `{ key }` for the vault page when the person chose their own provider. */
 function chosenKey(): { key?: string } {
   const guide = useGuideStore.getState();
   const own = guide.simpleProvider ?? guide.keyProvider;
-  const key = own ? providerKeyFor(own) : undefined;
+  const key = own ? keyNow(own) : undefined;
   return key ? { key } : {};
 }
 
@@ -232,6 +293,7 @@ function ownedTarget(): ProviderTarget | null {
 
 function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   const { t: tGuide } = useTranslation('guide-tour');
+  const { t: tConfig } = useTranslation('config');
   // Three entries or fewer still to translate: the quick test would be
   // everything, so no choice.
   const targets = useProjectStore((s) =>
@@ -249,10 +311,17 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   const activeId = useProjectStore((s) => s.activeProjectId);
   const { provider: routedProvider } = useProjectProvider(activeId);
   const routedOwn = routedProvider?.kind === 'own' ? routedProvider.moduleId : null;
+  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
   const foundBase = useVaultStore((s) =>
     s.unlocked && !facts.usableKey && simpleProvider === null
-      ? foundOwnProviderKey(s.keys, facts.cloud, routedOwn)
+      ? foundOwnProviderKey(s.keys, s.keyInfo, facts.cloud, routedOwn, linkedKeys)
       : null,
+  );
+  const foundIsPaid = useVaultStore(
+    (s) =>
+      foundBase !== null &&
+      linkedKeys !== undefined &&
+      isPaidProvider(keyUserFor(routedOwn ?? foundBase, linkedKeys), s.keyInfo, s.keys),
   );
   const tour = firstRunTourFor(facts, { fewEntries, advanced, foundKey: foundBase !== null });
   const resumeAt = firstRunStepIndex(facts);
@@ -368,6 +437,14 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   const runQueuedBehind = stalled?.queuedBehind ?? false;
   const projectId = useProjectStore((state) => state.activeProjectId);
 
+  // The key the guide last opened the key editor at: its words fit that key.
+  const [askedKey, setAskedKey] = useState('');
+  const hasChoice = useVaultEditorStore(asksForKind) ?? keyFacts(askedKey).ask !== 'from-key';
+  const openKeyEditor = useCallback((focusKey: string) => {
+    setAskedKey(focusKey);
+    globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey }));
+  }, []);
+
   // What became of a provider choice, said where the person is looking.
   const onProviderChosen = useCallback(
     ({ base, result }: { base: string; result: ProviderChoiceResult }) => {
@@ -387,10 +464,10 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
         case 'needs-key':
           if (!result.vaultKey) return;
           if (cloud) goToVaultSetup({ guided: true, key: result.vaultKey });
-          else globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey: result.vaultKey }));
+          else openKeyEditor(result.vaultKey);
       }
     },
-    [cloud, tGuide],
+    [cloud, openKeyEditor, tGuide],
   );
   // A provider with a free tier: NARN Freeway translates with its key, so the
   // guide only asks for that key. An earlier own-provider choice no longer
@@ -400,11 +477,11 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
     (base: string) => {
       setChoiceOpen(false);
       useGuideStore.getState().setKeyProvider(base);
-      const focusKey = providerKeyFor(base);
+      const focusKey = keyNow(base);
       const openKey = () => {
         if (!focusKey) return;
         if (cloud) goToVaultSetup({ guided: true, key: focusKey });
-        else globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey }));
+        else openKeyEditor(focusKey);
       };
       // Written before the key editor opens: the cloud one is a full-page
       // redirect, which would cut the write short.
@@ -424,7 +501,7 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
         )
         .finally(openKey);
     },
-    [cloud, tGuide],
+    [cloud, openKeyEditor, tGuide],
   );
   const reportChoice = useCallback(
     (base: string, pending: Promise<ProviderChoiceResult>) => {
@@ -480,8 +557,9 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
           setChoiceOpen(true);
           break;
         case 'use-found-key': {
-          const { keys } = useVaultStore.getState();
-          const base = foundOwnProviderKey(keys, cloud, routedOwnNow());
+          const { keys, keyInfo } = useVaultStore.getState();
+          const { linkedKeys } = useModuleNamesStore.getState();
+          const base = foundOwnProviderKey(keys, keyInfo, cloud, routedOwnNow(), linkedKeys);
           if (base) reportChoice(base, chooseProvider(base, ownedTarget()));
           break;
         }
@@ -492,13 +570,14 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
             break;
           }
           // The key translations are actually using: the chosen provider's, else a free one.
-          const { keys } = useVaultStore.getState();
+          const { keys, keyInfo } = useVaultStore.getState();
+          const { linkedKeys, freewayChoices } = useModuleNamesStore.getState();
           const own = useGuideStore.getState().simpleProvider;
           const focusKey =
-            (own ? providerKeyFor(own) : undefined) ??
-            FREE_KEY_PROVIDERS.find((p) => keys.includes(p.key))?.key ??
+            (own ? keyNow(own) : undefined) ??
+            usableFreeKeys(keys, keyInfo, linkedKeys, freewayChoices)[0]?.key ??
             GOOGLE_KEY;
-          globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey }));
+          openKeyEditor(focusKey);
           break;
         }
         case 'retry':
@@ -666,7 +745,17 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
     };
     globalThis.addEventListener(FIRST_RUN_ACTION_EVENT, onAction);
     return () => globalThis.removeEventListener(FIRST_RUN_ACTION_EVENT, onAction);
-  }, [cloud, stalledRunId, runStall, runQueuedBehind, projectId, tour, reportChoice, tGuide]);
+  }, [
+    cloud,
+    stalledRunId,
+    runStall,
+    runQueuedBehind,
+    projectId,
+    tour,
+    openKeyEditor,
+    reportChoice,
+    tGuide,
+  ]);
 
   // The quick test is the position, whichever half shows: the callout's
   // choices, or Start in the dialog opened from the highlighted button (see
@@ -837,16 +926,17 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   // Who translates, for the copy and the "Translated by" line.
   const guideProvider = useGuideProvider(projectId);
   const text: TourText = useMemo(() => {
-    if (foundBase !== null) return { values: { provider: providerName(foundBase) } };
-    if (guideProvider.kind === 'custom') return { keys: CUSTOM_ROUTING_COPY };
+    const keys = hasChoice ? {} : KEY_WITHOUT_CHOICE_COPY;
+    if (foundBase !== null) return { keys, values: { provider: providerName(foundBase) } };
+    if (guideProvider.kind === 'custom') return { keys: { ...keys, ...CUSTOM_ROUTING_COPY } };
     if (guideProvider.kind === 'own' && guideProvider.moduleId) {
       return {
-        keys: OWN_PROVIDER_COPY,
+        keys: { ...keys, ...OWN_PROVIDER_COPY },
         values: { provider: providerName(guideProvider.moduleId) },
       };
     }
-    return {};
-  }, [foundBase, guideProvider.kind, guideProvider.moduleId]);
+    return { keys };
+  }, [hasChoice, foundBase, guideProvider.kind, guideProvider.moduleId]);
 
   // A panel the guide opened is on screen: the guide's step for it.
   const sheetStep = choiceOpen ? PROVIDER_LIST_STEP : cardOpen ? PROVIDER_CARD_STEP : null;
@@ -863,6 +953,12 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
     progressCard ??
     (shownStep && TRANSLATED_BY_STEPS.has(shownStep.id) ? (
       <TranslatedByLine projectId={projectId} onChange={() => setCardOpen(true)} />
+    ) : undefined) ??
+    // Said before somebody accepts the offer, not only once they translate.
+    (foundIsPaid && foundBase !== null && KEY_STEPS.includes(shownStep?.id ?? '') ? (
+      <p className="text-xs text-status-warn" data-testid="found-key-cost">
+        {tConfig('providerCard.paidNote', { provider: providerName(foundBase) })}
+      </p>
     ) : undefined);
 
   return (

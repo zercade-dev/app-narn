@@ -9,6 +9,7 @@
   },
   "noRoute": {
     "title": "Perlu penyaluran",
-    "body": "Tidak ada aturan penyaluran yang cocok dengan {{languages}}. Siapkan penyaluran terlebih dahulu — proses ini tidak akan menerjemahkan apa pun."
-  }
+    "body": "Tidak ada aturan penyaluran yang cocok dengan {{languages}}. Siapkan penyaluran terlebih dahulu — putaran ini tidak akan menerjemahkan apa pun."
+  },
+  "copyRefused": "Browser Anda tidak mengizinkan penyalinan. Teksnya sekarang sudah dipilih, jadi Anda bisa menyalinnya sendiri."
 }

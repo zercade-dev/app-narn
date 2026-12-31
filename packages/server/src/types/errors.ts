@@ -124,7 +124,7 @@ export class ReadOnlyGlossaryError extends Error {
  */
 export class ForbiddenError extends Error {
   readonly statusCode = 403;
-  constructor(capability: string) {
+  constructor(readonly capability: string) {
     super(`forbidden: ${capability}`);
     this.name = 'ForbiddenError';
   }
@@ -145,6 +145,14 @@ export class BackupIntegrityError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'BackupIntegrityError';
+  }
+}
+
+/** A project has so many texts that a backup of it could not be restored. */
+export class BackupTooBigError extends BackupIntegrityError {
+  constructor(projectId: string) {
+    super(`Project ${projectId} exceeds the 100 MB limit of a backup`);
+    this.name = 'BackupTooBigError';
   }
 }
 
@@ -211,5 +219,20 @@ export class DeviceNotEnrolledError extends Error {
   constructor() {
     super('device-not-enrolled');
     this.name = 'DeviceNotEnrolledError';
+  }
+}
+
+/**
+ * The module instances of a tenant couldn't be read, or the server isn't ready
+ * for them. Without them nobody knows which key an instance names, and work could
+ * go on with a billed default key. So the request is refused with a 503, and the
+ * next one tries again.
+ */
+export class InstancesUnavailableError extends Error {
+  readonly statusCode = 503;
+
+  constructor(cause: unknown) {
+    super('the module instances are not available', { cause });
+    this.name = 'InstancesUnavailableError';
   }
 }

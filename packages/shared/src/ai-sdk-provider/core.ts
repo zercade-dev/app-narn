@@ -37,7 +37,7 @@ import {
 import { buildProviderOptions } from './provider-options.js';
 import { salvageIndexedRows } from './json.js';
 import { attachUsageToFirst } from './llm-module.js';
-import { measureProviderCall } from './provider-call-counter.js';
+import { measureProviderCall, REQUEST_WITHHELD_MESSAGE } from './provider-call-counter.js';
 import { createFeatureMethods, type AISDKModuleContext } from './module-features.js';
 import {
   createModelForProvider,
@@ -49,6 +49,7 @@ import {
   PROVIDER_COST_PATTERNS,
 } from './model-factory.js';
 import { validateBaseURL } from './config-coerce.js';
+import { REFUSED_KEY_RE } from '../error-utils.js';
 import {
   chunkArray,
   toErrorMessage,
@@ -194,10 +195,11 @@ export function parseRetryAfterMs(value: string | undefined): number | undefined
  * "rate limit" wording at all — those free-tier 429s went unclassified and
  * skipped every Retry-After cool-down until this vocabulary covered them.
  * Mirrored by the engine's `isRateLimitError` in M9/errors.ts (single source
- * of truth, imported there).
+ * of truth, imported there). The words between "your" and "quota" have a limit,
+ * or a long text without "quota" would keep the server busy for seconds.
  */
 export const RATE_LIMIT_MESSAGE_RE =
-  /\b429\b|rate.?limit|too.?many.?requests|resource[\s_-]?exhausted|quota\s+exceeded|exceeded\s+your[\s\w]*\s+quota/i;
+  /\b429\b|rate.?limit|too.?many.?requests|resource[\s_-]?exhausted|quota\s+exceeded|exceeded\s+your[\s\w]{0,60}\squota/i;
 
 /**
  * The AI SDK's internal retry loop (generateText maxRetries) wraps the final
@@ -293,33 +295,128 @@ export function toRateLimitError(err: unknown): RateLimitError | undefined {
  * Message patterns that signal an HTTP 401 (invalid/missing credential) when no
  * structured status is available — common provider phrasings ("Unauthorized",
  * OpenAI's "Incorrect API key provided", Anthropic's "authentication_error",
- * DeepL's "Authorization failed"). The qualifier before key/token/credential
- * keeps it from matching benign mentions of "key"/"token". Mirrored by the
- * engine's `isAuthError` in M9/errors.ts.
+ * DeepL's "Authorization failed", and Google's in {@link REFUSED_KEY_RE}). The
+ * word beside key/token/credential keeps it from matching benign mentions of
+ * "key"/"token". Mirrored by the engine's `isAuthError` in M9/errors.ts.
  */
-export const AUTH_401_MESSAGE_RE =
-  /\b401\b|unauthorized|authentication[\s_-]*(?:error|failed|required)|authoriz(?:ation|ed)[\s_-]*(?:error|failed)|(?:invalid|incorrect|expired|revoked|missing|bad)[\s_-]*(?:(?:x-)?api[\s_-]*key|access[\s_-]*key|api[\s_-]*token|token|credential|key\b)/i;
+export const AUTH_401_MESSAGE_RE = new RegExp(
+  [
+    /\b401\b|unauthorized|authentication[\s_-]*(?:error|failed|required)|authoriz(?:ation|ed)[\s_-]*(?:error|failed)|(?:invalid|incorrect|expired|revoked|missing|bad)[\s_-]*(?:(?:x-)?api[\s_-]*key|access[\s_-]*key|api[\s_-]*token|token|credential|key\b)/,
+    REFUSED_KEY_RE,
+  ]
+    .map((re) => re.source)
+    .join('|'),
+  'i',
+);
 
 /**
- * Recasts a provider error as a shared AuthError when it is a 401 (invalid
- * credential) or 403 (forbidden) failure. Auth failures are not retryable and
- * affect every job using the credential, so the engine cancels the whole run
- * rather than letting each entry fail in turn. Detection uses the provider's
- * HTTP status when available and falls back to the error message text.
+ * Google's reason for refusing a key, in the body of its answer. The wording
+ * beside it has changed before. With the quotes, a text to translate that a
+ * provider quotes back can't look like it.
+ */
+const KEY_INVALID_REASON_RE = /"reason"\s*:\s*"API_KEY_INVALID"/;
+
+function responseBodyOf(err: unknown): string | undefined {
+  if (typeof err !== 'object' || err === null) return undefined;
+  const { responseBody } = err as { responseBody?: unknown };
+  return typeof responseBody === 'string' ? responseBody : undefined;
+}
+
+/**
+ * Sentences that say outright that an API key is wrong. Some providers answer
+ * one with a 400. "Forbidden" or "permission denied" aren't among them, because
+ * a refused text gets those too.
+ */
+const NAMES_REFUSED_KEY_RE = new RegExp(
+  `(?:invalid|incorrect|expired|revoked|bad)[\\s_-]*(?:x-)?api[\\s_-]*key|${REFUSED_KEY_RE.source}`,
+  'i',
+);
+
+const REFUSED_TEXT_TYPES: readonly unknown[] = ['content_policy_violation', 'refusal'];
+
+/**
+ * Whether the body of a 403 says that the text was refused, not the key.
+ * OpenRouter answers so when a provider's moderation flags a text, its model
+ * refuses it or a guardrail finds one of its `patterns` in it. A spent budget is
+ * a 403 too, but it stops every text, so it stays a matter of the key:
+ * https://openrouter.ai/docs/api_reference/errors-and-debugging
+ */
+function refusesText(err: unknown): boolean {
+  let metadata: unknown;
+  try {
+    const body = JSON.parse(responseBodyOf(err) ?? '') as {
+      error?: { metadata?: unknown };
+    } | null;
+    metadata = body?.error?.metadata;
+  } catch {
+    return false;
+  }
+  if (typeof metadata !== 'object' || metadata === null) return false;
+  return (
+    'flagged_input' in metadata ||
+    'reasons' in metadata ||
+    'patterns' in metadata ||
+    REFUSED_TEXT_TYPES.includes((metadata as { error_type?: unknown }).error_type)
+  );
+}
+
+/** The HTTP status a provider answered with, if the error carries one. */
+export function providerStatusOf(err: unknown): number | undefined {
+  const status = Number(extractSafeErrorMetadata(unwrapRetryError(err)).providerStatus);
+  return Number.isInteger(status) && status > 0 ? status : undefined;
+}
+
+/** `data` alone doesn't tell: other errors keep the provider's own error in it. */
+const QUOTES_ITS_DATA = 'AI_InvalidResponseDataError';
+
+/**
+ * Whether an error of the AI SDK carries an answer of the model, itself or in
+ * what caused it: `JSONParseError` and `NoObjectGeneratedError` have it in
+ * `text`, `TypeValidationError` in `value`. Such an answer usually is part of
+ * the message, so a game text like "The Forbidden Forest" stands there and the
+ * words say nothing about the key.
+ */
+export function quotesAnswer(err: unknown): boolean {
+  const seen = new Set<unknown>();
+  let current = unwrapRetryError(err);
+  while (typeof current === 'object' && current !== null && !seen.has(current)) {
+    seen.add(current);
+    if ('text' in current || 'value' in current) return true;
+    if ((current as { name?: unknown }).name === QUOTES_ITS_DATA) return true;
+    current = unwrapRetryError((current as { cause?: unknown }).cause);
+  }
+  return false;
+}
+
+function authStatusOf(err: unknown, message: string): 401 | 403 | undefined {
+  const cause = unwrapRetryError(err);
+  const status = providerStatusOf(err);
+  if (status === 401) return 401;
+  if (KEY_INVALID_REASON_RE.test(responseBodyOf(cause) ?? '')) return 401;
+  if (status === 403) return refusesText(cause) ? undefined : 403;
+  if (status !== undefined) return NAMES_REFUSED_KEY_RE.test(message) ? 401 : undefined;
+  if (quotesAnswer(cause)) return undefined;
+  if (AUTH_401_MESSAGE_RE.test(message)) return 401;
+  return /\b403\b|forbidden|permission[\s_-]*denied/i.test(message) ? 403 : undefined;
+}
+
+/**
+ * Recasts a provider error as a shared AuthError when the provider refused the
+ * key: a 401 (invalid credential) or a 403 (forbidden), unless its body says
+ * that the text was refused. Auth failures are not retryable and affect every
+ * job using the credential, so the engine cancels the whole run rather than
+ * letting each entry fail in turn. With any other status only a sentence or a
+ * reason that names the API key counts, and that is a 401 then: Google refuses a
+ * key with a 400. Without a status the message has to do, unless it quotes an
+ * answer of the model.
  * Returns undefined for other errors.
  * @internal exported for unit-testing
  */
 export function toAuthError(err: unknown): AuthError | undefined {
   if (err instanceof AuthError) return err;
-  // Same AI_RetryError unwrap as toRateLimitError: a 401/403 that exhausted
-  // the SDK's internal retries hides its status on the wrapped error.
-  const meta = extractSafeErrorMetadata(unwrapRetryError(err));
-  const status = String(meta.providerStatus ?? '');
   const message = toErrorMessage(err);
-  const is403 = status === '403' || /\b403\b|forbidden|permission[\s_-]*denied/i.test(message);
-  const is401 = status === '401' || AUTH_401_MESSAGE_RE.test(message);
-  if (!is401 && !is403) return undefined;
-  return new AuthError(message, is403 && !is401 ? 403 : 401);
+  const status = authStatusOf(err, message);
+  return status && new AuthError(message, status);
 }
 
 /**
@@ -478,7 +575,8 @@ export function resolveBatchSize(
  * provider just closed only spends more of a quota it already refused. Left off,
  * a caller with nowhere to route the failure keeps the split-to-singleton
  * partial recovery, which is still the better outcome for a flaky 429 it can do
- * nothing else about.
+ * nothing else about. The message of a refused key then shows its status, as the
+ * typed error does, or nobody could tell it from a refused text.
  */
 export async function splitAndRetry<TItem, TResult>(
   batch: TItem[],
@@ -504,7 +602,7 @@ export async function splitAndRetry<TItem, TResult>(
     if (signal?.aborted) return makeErrors(batch, 'cancelled');
     if (surfaceTypedErrors) rethrowIfAuthOrRateLimit(err);
     if (!retryTransient || !isTransientError(err)) {
-      return makeErrors(batch, toErrorMessage(err));
+      return makeErrors(batch, toErrorMessage(toAuthError(err) ?? err));
     }
     // Transient: retry ONCE at the same size, then split smaller and recurse.
     await sleep(transientRetryDelayMs(err, 0));
@@ -541,7 +639,7 @@ export async function splitAndRetry<TItem, TResult>(
         );
         return [...left, ...right];
       }
-      return makeErrors(batch, toErrorMessage(err2));
+      return makeErrors(batch, toErrorMessage(toAuthError(err2) ?? err2));
     }
     // retry succeeded — fall through to the parse-or-split handling below.
   }
@@ -1050,6 +1148,7 @@ export function createAISDKModule(config: AISDKModuleConfig): TranslationModule 
         // waits the set delay and re-sends the whole batch (429) or cancels
         // the run (auth) — never regroup/split for those.
         rethrowIfAuthOrRateLimit(err);
+        if (toErrorMessage(err) === REQUEST_WITHHELD_MESSAGE) throw err;
         if (isTransientError(err) && !signal?.aborted) {
           // Transient (5xx/timeout/network): one as-is retry before regrouping.
           await sleep(transientRetryDelayMs(err, 0));
@@ -1063,6 +1162,8 @@ export function createAISDKModule(config: AISDKModuleConfig): TranslationModule 
                 ...extractSafeErrorMetadata(err2),
               });
               rethrowIfAuthOrRateLimit(err2);
+              // Whoever held it back decides how the whole batch goes on.
+              if (toErrorMessage(err2) === REQUEST_WITHHELD_MESSAGE) throw err2;
             }
           }
         }

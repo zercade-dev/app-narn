@@ -212,15 +212,18 @@ Two concrete findings, both read off the code:
   and line 2's upper marks occupy the same pixels. **Keep Label strings short enough to sit
   on one line**, which for a form label in this app is the practical rule this constraint
   reduces to.
-- **The bundled font has no Thai at all.** `--font-sans` is `'Geist Variable', sans-serif`
-  (`packages/frontend/src/index.css:633`), and `@fontsource-variable/geist` ships only the
+- **The body fonts have no Thai at all.** `--font-sans` is
+  `'Geist Variable', 'NARN Symbols', 'Geist Mono Variable', sans-serif`
+  (`packages/frontend/src/index.css:647`), and `@fontsource-variable/geist` ships only the
   `latin`, `latin-ext`, `cyrillic`, `cyrillic-ext` and `vietnamese` subsets — check
-  `metadata.json` in that package. Every Thai glyph therefore comes from the reader's own
-  fallback face, so Thai line height, mark placement and advance width are all set by a
-  font this app does not ship, does not pin and cannot measure. That is also why the 0.55em
-  advance above is an estimate: there is no Thai font in this container to measure
-  (`fc-list :lang=th` returns nothing), so a real pixel measurement needs the running app
-  on a machine that has one. **A measurement beats this table**; if you can take one, do.
+  `metadata.json` in that package. The symbol font has no Thai either, and neither has
+  Geist Mono. Thai body text therefore comes from the reader's own fallback face, so its line
+  height, mark placement and advance width are all set by a font this app does not ship, does
+  not pin and cannot measure. Only the headings of the techno theme have Thai of their own,
+  from Chakra Petch. That is also why the 0.55em advance above is an estimate: there is no
+  Thai font in this container to measure (`fc-list :lang=th` returns nothing), so a real
+  pixel measurement needs the running app on a machine that has one. **A measurement beats
+  this table**; if you can take one, do.
 
 ## Placeholders
 
@@ -267,6 +270,9 @@ lands at **29 keys fewer than English** — one per English `_one` — and the t
 - **`ตรวจ` is a shared root, not a shared word.** The sidebar Review group, the LQA check
   and human proofreading are three different terms built on it, told apart by their second
   element. Never shorten one of them to the bare root in running text.
+- **The game's editor has the game's name, เครื่องมือแก้ไขในเกม,** or เครื่องมือแก้ไข where the
+  game is clear. ตัวแก้ไข is an editor inside this app: of the vault, of the routing rules.
+- **A free tier is “แพ็กเกจฟรี”,** never _ระดับฟรี_: ระดับ is the quality tier of a free model.
 
 ## Surface names — repeat these verbatim
 

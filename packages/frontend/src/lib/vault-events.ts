@@ -15,6 +15,8 @@
  * contract and must stay byte-identical.
  */
 
+import type { Sentence } from '../components/vault/sentence.js';
+
 /** Window event dispatched on a 423; opens the unlock dialog and queues the retry. */
 export const VAULT_LOCKED_EVENT = 'vault:locked';
 /** Window event dispatched when a queued retry begins re-issuing its request. */
@@ -36,6 +38,8 @@ export interface VaultLockedDetail {
   retryId?: string;
   /** Optional caller key (e.g. `${entryId}:${lang}`) so a component can match its own retry. */
   vaultRetryKey?: string;
+  /** `retry` only lets something begin that says itself how it went. */
+  reportsItself?: boolean;
 }
 
 /** Detail payload for {@link VAULT_RETRY_STARTED_EVENT}. */
@@ -71,13 +75,25 @@ export function vaultRetryFinishedEvent(
   return new CustomEvent(VAULT_RETRY_FINISHED_EVENT, { detail });
 }
 
-/** Window event asking the shell to open the vault key editor (Simple mode's "Provider keys"). */
+/**
+ * Window event asking the shell to open the vault key editor (Simple mode's "Provider
+ * keys"). On a locked vault the shell asks for the password first.
+ */
 export const VAULT_EDITOR_OPEN_EVENT = 'vault:open-editor';
 
 /** Detail payload for {@link VAULT_EDITOR_OPEN_EVENT}. */
 export interface VaultEditorOpenDetail {
   /** Key to add (or replace) and focus, e.g. `GOOGLE_API_KEY`. */
   focusKey?: string;
+  /**
+   * Leave a saved `focusKey` as it is and go to its mark, for somebody who wants
+   * to see or change that. Otherwise the editor waits for a new key right away.
+   */
+  showSaved?: boolean;
+  /** Said at the mark of `focusKey`: why somebody is sent there. */
+  why?: Sentence;
+  /** Called once when the editor is closed again, or when nobody opens the locked vault for it. */
+  onClosed?: () => void;
 }
 
 /** Builds the `vault:open-editor` event, optionally focused on one key. */

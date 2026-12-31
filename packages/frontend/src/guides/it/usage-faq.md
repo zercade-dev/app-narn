@@ -36,14 +36,14 @@ Quasi sempre perché non c'era nulla da tradurre — l'ultimo punto dell'elenco 
 Ci sono tre livelli, e quello che ti serve dipende da quanto vuoi che il cambiamento sia ampio:
 
 1. **Per un provider ovunque** — apri la **Configurazione globale**, trova il modulo e scegli lì il suo **modello**. Ogni progetto impostato su *Eredita dalla configurazione globale* lo segue.
-2. **Per un solo progetto** — apri la scheda [Configurazione](guide:usage-config) di quel progetto e imposta il **modello** (e lo **sforzo di ragionamento**) per il modulo, invece di ereditarli.
-3. **Solo per alcune voci** — apri la scheda [Routing](guide:usage-routing), passa a **Avanzate** e imposta un **modello personalizzato** su una regola di routing. Lo usano soltanto le voci che corrispondono a quella regola.
+2. **Per un solo progetto** — apri la scheda [Configurazione](guide:usage-config) di quel progetto e imposta il **modello** (e il **livello di ragionamento**) per il modulo, invece di ereditarli.
+3. **Solo per alcune voci** — apri la scheda [Routing](guide:usage-routing), passa a **Avanzata** e imposta un **modello personalizzato** su una regola di routing. Lo usano soltanto le voci che corrispondono a quella regola.
 
 La vista semplice della scheda Routing sceglie un **provider**, non un modello: esegue deliberatamente il modello con cui quel modulo è già configurato.
 
 ### Lingue diverse possono usare provider diversi?
 
-Sì. Porta la scheda [Routing](guide:usage-routing) su **Avanzate** e aggiungi una regola per lingua — oppure per categoria, o per lunghezza della voce. Le regole vengono valutate in ordine di priorità e vince la prima che corrisponde a una voce. Se preferisci non scegliere affatto, punta una sola regola su [NARN Freeway](guide:usage-freeway) e lascia che scelga un modello gratuito per ogni lotto.
+Sì. Porta la scheda [Routing](guide:usage-routing) su **Avanzata** e aggiungi una regola per lingua — oppure per categoria, o per lunghezza della voce. Le regole vengono valutate in ordine di priorità e vince la prima che corrisponde a una voce. Se preferisci non scegliere affatto, punta una sola regola su [NARN Freeway](guide:usage-freeway) e lascia che scelga un modello gratuito per ogni lotto.
 
 ### La traduzione non parte e dice che non c'è nessuna regola di routing. E adesso?
 

@@ -9,6 +9,14 @@ export type {
   AiRunModuleSelection,
 } from './types/project.js';
 export { BATCH_GROUPING_DIMENSIONS } from './types/project.js';
+export type { KeyTier, KeyInfo, KeyInfoMap, KeyInfoPatch } from './types/key-info.js';
+export {
+  MAX_KEY_NAME_LENGTH,
+  parseKeyInfoPatch,
+  applyKeyInfo,
+  readKeyInfo,
+} from './types/key-info.js';
+export type { FreewayLeftOutReason, FreewayStatusProvider } from './types/freeway-status.js';
 export type {
   StageDetailFieldId,
   StageDetailTranslation,
@@ -20,7 +28,7 @@ export {
   emptyStageDetails,
   isStaleTranslation,
 } from './types/stage-details.js';
-export type { ModuleInstance } from './types/module-instances.js';
+export type { InstanceKey, ModuleInstance } from './types/module-instances.js';
 export {
   MODULE_INSTANCE_SEPARATOR,
   MODULE_INSTANCE_SLUG_PATTERN,
@@ -29,6 +37,9 @@ export {
   parseModuleInstanceId,
   isModuleInstanceId,
   deriveInstanceCredentialKey,
+  instanceKey,
+  isKeyOf,
+  newVaultKey,
   DEFAULT_INSTANCE_SLUG,
   isDefaultInstanceId,
 } from './types/module-instances.js';
@@ -42,6 +53,7 @@ export type {
   SourceReviewResult,
 } from './types/string-entry.js';
 export {
+  AGENT_MODULE_ID,
   DEFAULT_OVERFLOW_RATIO,
   MAX_PREVIOUS_VERSIONS,
   CLIENT_ENTRY_ID_PREFIX,
@@ -55,6 +67,43 @@ export {
   isAchievementSource,
 } from './achievement-sources.js';
 export { isExcludedFromAi } from './entry-exclusion.js';
+export type {
+  ApiKeyPermission,
+  ApiKeySummary,
+  CreateApiKeyRequest,
+  CreateApiKeyResponse,
+  ExtendApiKeyRequest,
+} from './types/api-keys.js';
+export {
+  API_KEY_DEFAULT_HOURS,
+  API_KEY_MAX_HOURS,
+  API_KEY_MIN_HOURS,
+  API_KEY_NAME_MAX_LENGTH,
+  API_KEY_PERMISSIONS,
+  MAX_ACTIVE_API_KEYS,
+} from './types/api-keys.js';
+export type {
+  ConflictDecision,
+  RefusalReason,
+  SettleConflictsRequest,
+  TextAuthor,
+  WebConflict,
+  WebConnectionInfo,
+  WebCopyState,
+  WebProblem,
+  WebState,
+} from './types/web-copies.js';
+export type { NarnKey, NarnKeyKind, ParseNarnKeyResult } from './narn-key.js';
+export {
+  KEY_NAME_PATTERN,
+  NARN_KEY_ID_LENGTH,
+  NARN_KEY_SECRET_BYTES,
+  extractNarnKey,
+  formatNarnKey,
+  isNarnKeyId,
+  parseNarnKey,
+  redactNarnKeys,
+} from './narn-key.js';
 export {
   SOURCE_LABELS,
   SOURCE_DISPLAY_LOCALES,
@@ -131,6 +180,7 @@ export {
   VaultLockedError,
   RateLimitError,
   AuthError,
+  AUTH_STATUS_IN_TEXT_RE,
 } from './types/errors.js';
 export type {
   LQAResult,
@@ -142,6 +192,8 @@ export type {
   ProjectLQAConfig,
 } from './types/lqa.js';
 export {
+  AGENT_NOTE,
+  AGENT_REPORT,
   LLM_JUDGE_CHECK_ID,
   activeIssues,
   carryIgnored,
@@ -171,6 +223,7 @@ export {
   runTypeLabel,
   isTranslationRunKind,
   hasRunDetailsKind,
+  laterRunToRevertFirst,
   FAILURE_CODES,
   isFailureCode,
   SLOWDOWN_REASONS,
@@ -189,6 +242,7 @@ export type {
   RunUsageEntry,
   RunRequest,
   RunEntryLanguagePair,
+  FoundText,
   RunKind,
   RunType,
   JudgeRunSummary,
@@ -197,18 +251,23 @@ export type {
   RelinkRetranslateRunSummary,
   ChatKindLabel,
   ChatRunSummary,
+  AgentChange,
+  AgentRunSummary,
   JudgeVerdictRecord,
   JudgeLogEntry,
   RunDetailEntry,
   RunDetailRetry,
   RunCharTotals,
   RunDetails,
+  RunDetailApproval,
   RunDetailPreviousValue,
 } from './types/runs.js';
 export { isAlwaysFreeModel } from './free-model.js';
 export { TM_MODULE_ID } from './types/tm.js';
 export type { TmMatchPolicy, TmFingerprint, TmVariant, TmSegment } from './types/tm.js';
 export type {
+  AccessKeyNotificationData,
+  ApiKeyCreatedData,
   CollabDigestData,
   NotificationKind,
   NotificationRecord,
@@ -229,6 +288,8 @@ export {
 } from './csv-headers.js';
 export {
   parseGameCSV,
+  parseGameCSVByLine,
+  MAX_CSV_COLUMNS,
   buildCsvColumnMap,
   findRawNewlineLanguages,
   serializeGameCSV,
@@ -339,6 +400,8 @@ export {
   cancelledResult,
   resolveBatchSize,
   toAuthError,
+  providerStatusOf,
+  quotesAnswer,
   toRateLimitError,
   rethrowIfAuthOrRateLimit,
   throwIfAllChunksFailed,
@@ -364,6 +427,7 @@ export {
   parseMixedTargetBatchResponse,
   groupJobsByEntry,
   buildProviderOptions,
+  REQUEST_WITHHELD_MESSAGE,
   runCountingProviderCalls,
   runMeasuredProviderCall,
   classifyStrainStatus,
@@ -472,6 +536,8 @@ export {
   freeTierProvider,
   freeTierModel,
   hasSharedPool,
+  tierOfKey,
+  freewayMayUse,
 } from './freeway/free-tier-snapshot.js';
 export type {
   QualityCell,

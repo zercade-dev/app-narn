@@ -13,6 +13,14 @@
  * callers.
  */
 
+import { withinTime } from './within-time.js';
+
+/** How long work waits for the lock before it gives up with `error`, without having begun. */
+export interface LockWaitLimit {
+  ms: number;
+  error: () => Error;
+}
+
 /**
  * Serializes async work per string key. Operations for distinct keys run
  * concurrently; operations for the same key run one at a time in the order they
@@ -31,13 +39,22 @@
 export class KeyedAsyncLock {
   private readonly locks = new Map<string, Promise<void>>();
 
+  /** `onRelease` hears the key each time some work is through, also if it failed. */
+  constructor(
+    private readonly onRelease?: (key: string) => void,
+    private readonly waitLimit?: LockWaitLimit,
+  ) {}
+
   /**
    * Runs `fn` while holding the lock for `key`, releasing it (even on
    * rejection) once `fn` settles. Returns whatever `fn` returns.
    */
   async withLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
-    while (this.locks.has(key)) {
-      await this.locks.get(key);
+    const { waitLimit } = this;
+    const giveUpAt = Date.now() + (waitLimit?.ms ?? 0);
+    for (let held = this.locks.get(key); held; held = this.locks.get(key)) {
+      if (waitLimit) await withinTime(held, giveUpAt - Date.now(), waitLimit.error);
+      else await held;
     }
     let unlock!: () => void;
     const lock = new Promise<void>((resolve) => {
@@ -49,6 +66,7 @@ export class KeyedAsyncLock {
     } finally {
       this.locks.delete(key);
       unlock();
+      this.onRelease?.(key);
     }
   }
 }

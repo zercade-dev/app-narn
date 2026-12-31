@@ -461,6 +461,7 @@
       "supportsMixedBatch": true,
       "resetTimeZone": "UTC",
       "probe": "openrouter-key",
+      "freeWithAnyKey": true,
       "sharedLimits": [
         {
           "window": "rpm",
@@ -651,6 +652,7 @@
       "moduleId": "deepl",
       "resetTimeZone": "UTC",
       "probe": "deepl-usage",
+      "freeKeySuffix": ":fx",
       "models": [
         {
           "id": "deepl",

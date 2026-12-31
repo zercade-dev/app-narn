@@ -54,7 +54,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | writable language |  |  |
 | Pseudo Test |  |  |
 | run | exécution | Feminine. Already shipped: `batch:cancelRun` "Annuler l'exécution", `batch:runCancelled` "Exécution annulée :", `logs:translation.runQueued` "Exécution de traduction en file d'attente — position {{position}}." Noun only — never the anglicism "un run" (see `style/fr.md`); the verbs stay "traduire", "lancer", "générer". The Activity tab that lists runs is "Activité", a separate term. |
-| revert | annuler | Verb on the control; the badge and the toast agree the participle (*annulée*, *annulées*). The narration uses the noun *annulation*. |
+| revert | annuler | Verb on the control; the badge agrees the participle (*annulé*). The narration uses the noun *annulation*. The dialog that asks first (`strings:runs.revertConfirm`) and the toasts after it say *rétablir* the texts, because *Annuler* is already the button that closes that dialog. |
 | Activity | Activité | The tab label `strings:tabs.runs`; toasts point at it as "l’onglet Activité" (`orphans:toast.aiReviewStarted`). |
 | log |  |  |
 | batch | lot | Masculine. Already shipped: `config:module.batchMode` "Mode de lot", `config:batchGroupingLabel` "Regroupement des lots", `config:batchGroupingDescription` "…dans le même lot…". Keep it distinct from *run* ("exécution"), which contains several lots, and do not reuse "lot" for bulk operations over selected rows. |
@@ -64,7 +64,7 @@ enregistrer, **Maj**+**Entrée** pour un saut de ligne, **Échap** pour annuler)
 | source review |  |  |
 | finding |  |  |
 | suggestion |  |  |
-| discard |  |  |
+| discard | abandonner / écarter | **Two senses, two words, per the frozen row.** Sense 1, unsaved edits with a Save button beside them: “Abandonner” (`config:discard`, `strings:editor.discard`, `vault:discard`). Sense 2, refusing something the app offered or produced: “Écarter” (`strings:runs.judgeDiscard`, `colorText:assistant.discard`, `glossary:generateDiscard`, `orphans:detail.discardDraft`, `logs:judge.suggestionDiscarded`). Neither is “Ignorer”, which is *ignore*, nor “Annuler”, which is *cancel* and *undo*. |
 | needs review | à réviser | No gender to agree. Sentence-cased in the filter ("À réviser"), lowercase in the row badge ("à réviser"), same wording in both. Note the capital À keeps its accent in the filter form. For the related *révisé* adjective see the gender rule above: token form "révisé", agreeing form "révisée". |
 | flag | signaler | Verb on `review:flag`, participle on `review:filterFlagged`/`review:flaggedToast` — the review disposition, and only that. `review:sourceAi.runSummary`'s loose "flagged" (entries the source review marked as carrying findings, not the disposition) is not this term and takes *marquées*, matching how French already renders other loose flag uses (`strings:flagAllNeedsReviewDone` "marquée(s)"). `glossary:flaggedTitle` still renders its own loose "flagged" as *signalé(s)*, sharing the disposition root — a pre-existing collision this pass left untouched. |
 | ignore / ignored | ignorer | The negation is built rather than coined: `strings:row.unignoreAction` is "Ne plus ignorer". The participle agrees with what is ignored: `strings:row.ignored` is "Ignorée" (*entrée*), but `strings:warnings.ignored` is "Ignoré" (*avertissement*). |

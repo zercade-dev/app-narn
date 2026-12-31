@@ -7,7 +7,9 @@ import { create } from 'zustand';
 import { useUiSettings } from './ui-settings-store.js';
 import { useViewStore, type ShellView, type Tab } from './view-store.js';
 
-export type NavTarget = { kind: 'tab'; tab: Tab } | { kind: 'view'; view: ShellView };
+/** `section`: a part of a tab that Simple mode hides while it shows the tab itself. */
+export type NavTarget =
+  { kind: 'tab'; tab: Tab; section?: 'modules' } | { kind: 'view'; view: ShellView };
 
 /** Navigates straight to a target, with no mode check. */
 export function goTo(target: NavTarget): void {

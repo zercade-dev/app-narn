@@ -23,6 +23,26 @@ export {
   clearSessionCookie,
 } from './session-cookie.js';
 export { clientIp } from '../middleware/client-ip.js';
+// The shared package isn't resolvable from a cloud composition root.
+export {
+  API_KEY_MAX_HOURS,
+  API_KEY_MIN_HOURS,
+  API_KEY_NAME_MAX_LENGTH,
+  API_KEY_PERMISSIONS,
+  KEY_NAME_PATTERN,
+  MAX_ACTIVE_API_KEYS,
+  NARN_KEY_ID_LENGTH,
+  NARN_KEY_SECRET_BYTES,
+  formatNarnKey,
+  isNarnKeyId,
+  parseNarnKey,
+  type ApiKeyCreatedData,
+  type ApiKeyPermission,
+  type ApiKeySummary,
+  type CreateApiKeyResponse,
+  type NarnKey,
+  type NarnKeyKind,
+} from '@zercade-dev/narn-shared';
 export {
   getIdentityProvider,
   setIdentityProvider,
@@ -38,6 +58,16 @@ export {
 // Re-exported here so a cloud composition root never deep-imports narn internals.
 export type { VaultFile } from '../modules/M18-vault.js';
 export { credentialStore } from '../modules/M16-credential-store.js';
+
+// Names and marks of keys are part of what a vault holds, and a cloud
+// composition root has no other way to reach the shared package.
+export type { KeyTier, KeyInfo, KeyInfoMap, KeyInfoPatch } from '@zercade-dev/narn-shared';
+export {
+  MAX_KEY_NAME_LENGTH,
+  parseKeyInfoPatch,
+  applyKeyInfo,
+  readKeyInfo,
+} from '@zercade-dev/narn-shared';
 
 // Cloud vault store throws this when the caller's device is not enrolled; the
 // open-core error handler maps it to 428. Re-exported here so a cloud

@@ -20,10 +20,24 @@ import {
 } from '@zercade-dev/narn-shared';
 import { Sparkles } from 'lucide-react';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
-import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
-import { isOfferableModule, basesWithInstances, isEnabledModule } from '@/lib/module-options';
+import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
+import {
+  basesWithInstances,
+  choiceToKeep,
+  defaultModuleId,
+  isEnabledModule,
+  isFreewayUnknown,
+  isOfferableModule,
+} from '@/lib/module-options';
 import { hasNonDefaultValues } from '../../lib/advanced-modified.js';
+import {
+  AI_REVIEW_DIALOG_KEY,
+  DEFAULT_REVIEW_LANGUAGE,
+  REVIEW_LANGUAGE_SETTINGS,
+  chosenReviewLanguage,
+} from '../../lib/ai-review-language.js';
 import { cn } from '@/lib/utils';
+import { writableSubset } from '../../lib/collab-locks.js';
 import type { ModuleSelectOption } from '../ui/module-select';
 import {
   Dialog,
@@ -39,13 +53,14 @@ import { Label } from '../ui/label';
 import { LanguageSelect } from '../ui/language-select';
 import { LqaIssueRows } from '../lqa/LqaIssueRows.js';
 import { AdvancedToggle } from '../common/AdvancedToggle.js';
+import { FreewayLeftOutNote } from '../config/FreewayLeftOutNote.js';
 import { AiRunOptionsFields } from '../config/AiRunOptionsFields.js';
 import {
   asGroupingChoice,
   BatchGroupingControls,
   type GroupingChoice,
 } from '../config/BatchGroupingControls.js';
-import { useProjectStore } from '../../stores/project-store.js';
+import { accessFor, useProjectStore } from '../../stores/project-store.js';
 import { useUiSettings } from '../../stores/ui-settings-store.js';
 import { useDialogSettings } from '../../hooks/use-dialog-settings.js';
 import type { BatchGroupingDimension } from '@zercade-dev/narn-shared';
@@ -81,9 +96,7 @@ const AI_REVIEW_SETTINGS_DEFAULTS = {
   model: '',
   reasoningEffort: '',
   verbose: false,
-  responseLanguage: 'en',
-  // False while `responseLanguage` is only the default that a start wrote down.
-  responseLanguageChosen: false,
+  ...REVIEW_LANGUAGE_SETTINGS,
   grouping: 'default' as string,
   ignoreLimit: false,
   customBatchSize: 20,
@@ -99,6 +112,8 @@ const AI_REVIEW_SETTINGS_DEFAULTS = {
 /** Per-run AI-review configuration the dialog hands back when a review is started. */
 export interface AiReviewOverride {
   moduleId: string;
+  /** False: the module was only a guess, so the project doesn't keep it as its default. */
+  remember?: boolean;
   model?: string;
   reasoningEffort?: string;
   verbose?: boolean;
@@ -165,7 +180,7 @@ export function AiReviewDialog({
   // reused from the routing picker rather than duplicating the string here).
   const { t: tConfig } = useTranslation('config');
   const { read: readSettings, save: saveSettings } = useDialogSettings(
-    'ai-review',
+    AI_REVIEW_DIALOG_KEY,
     AI_REVIEW_SETTINGS_DEFAULTS,
   );
   const judgeConfig = useProjectStore((s) => s.getActiveProject()?.judgeConfig);
@@ -173,13 +188,16 @@ export function AiReviewDialog({
   const activeProject = useProjectStore((s) => s.getActiveProject());
   // Every active language except the source and the synthetic pseudo-test one is
   // a reviewable target language, mirroring the server's own reconstructScope()
-  // language derivation (both go through projectTargetLanguages).
-  const targetLanguages = projectTargetLanguages({
+  // language derivation (both go through projectTargetLanguages). Collaborators
+  // can only have those reviewed that they may write.
+  const access = useProjectStore((s) => accessFor(s, s.activeProjectId));
+  const allLanguages = projectTargetLanguages({
     activeLanguages: activeProject?.activeLanguages ?? [],
     sourceLanguage: activeProject?.sourceLanguage ?? '',
   });
+  const targetLanguages = writableSubset(access, allLanguages);
   const modules = useModules();
-  const freewayUsable = useFreewayUsable();
+  const freeway = useFreewayStatus();
   // Everything below the module/model/effort picker is tuning, not the choice
   // that defines the run — hidden behind this until ticked. Only its own
   // visibility is gated; the values it wraps are never reset by hiding it (see
@@ -213,14 +231,10 @@ export function AiReviewDialog({
   const [verbose, setVerbose] = useState(false);
   // Language the AI writes its findings/explanations in; affects only the
   // natural-language output, never the scoring. `null` = the user hasn't chosen:
-  // then a check of warnings, whose answer is that text, uses the language of the
-  // app, and an ordinary review English. Reset per run via the parent's `key`.
+  // then it is the language of the app. Reset per run via the parent's `key`.
   const uiLanguage = useUiSettings((s) => s.language);
   const [userResponseLanguage, setUserResponseLanguage] = useState<string | null>(null);
-  const defaultResponseLanguage = warningCheck
-    ? uiLanguage
-    : AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage;
-  const responseLanguage = userResponseLanguage ?? defaultResponseLanguage;
+  const responseLanguage = userResponseLanguage ?? uiLanguage;
   // Languages unchecked by the user in the language checklist; empty = every
   // language stays checked (today's implicit "review everything" behavior).
   // Reset per run via the parent's `key`.
@@ -317,11 +331,9 @@ export function AiReviewDialog({
       setAdvanced(stored.advanced);
       setUserAdvanced(stored.advanced);
       setVerbose(stored.verbose);
-      // English without the flag is no choice: every start stores the default.
-      const isChosen =
-        stored.responseLanguageChosen ||
-        stored.responseLanguage !== AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage;
-      setUserResponseLanguage((isChosen && stored.responseLanguage) || null);
+      setUserResponseLanguage(
+        chosenReviewLanguage(stored.responseLanguage, stored.responseLanguageChosen),
+      );
       setGrouping(asGroupingChoice(stored.grouping));
       setIgnoreLimit(stored.ignoreLimit);
       setCustomBatchSize(stored.customBatchSize);
@@ -347,18 +359,15 @@ export function AiReviewDialog({
   }
 
   // Default chain (most → least preferred): the project's saved judge config
-  // (only while its module is still judge-capable), then NARN Freeway when it
-  // is offered and usable (a free-tier bucket is available), then the first
-  // judge-capable module. `user*` overrides win once the user picks.
-  const freewayDefault = freewayUsable && judgeModules.some((m) => m.id === FREEWAY_MODULE_ID);
+  // (only while its module is still judge-capable), then `defaultModuleId`.
+  // `user*` overrides win once the user picks.
   const savedIsJudgeCapable =
     judgeConfig?.moduleId !== undefined && judgeModules.some((m) => m.id === judgeConfig.moduleId);
-  const defaultModuleId = savedIsJudgeCapable
+  const ownDefault = savedIsJudgeCapable
     ? judgeConfig.moduleId!
-    : freewayDefault
-      ? FREEWAY_MODULE_ID
-      : (judgeModules[0]?.id ?? '');
-  const moduleId = userModuleId ?? defaultModuleId;
+    : defaultModuleId(judgeModules, freeway);
+  const moduleId = userModuleId ?? ownDefault;
+  const isGuess = !userModuleId && !savedIsJudgeCapable && isFreewayUnknown(freeway);
   // Seed the model from the saved config when its module is the default; the
   // Freeway default has no model to seed.
   const defaultModel =
@@ -415,12 +424,10 @@ export function AiReviewDialog({
     // While the dialog fades out, its button can still be pressed.
     if (!isOpen || !moduleId || noLanguagesChecked) return;
     saveSettings({
+      ...choiceToKeep({ moduleId, model, reasoningEffort }, readSettings(), isGuess),
       advanced: userAdvanced,
-      moduleId,
-      model,
-      reasoningEffort,
       verbose,
-      responseLanguage: userResponseLanguage ?? AI_REVIEW_SETTINGS_DEFAULTS.responseLanguage,
+      responseLanguage: userResponseLanguage ?? DEFAULT_REVIEW_LANGUAGE,
       responseLanguageChosen: userResponseLanguage !== null,
       grouping,
       ignoreLimit,
@@ -429,15 +436,20 @@ export function AiReviewDialog({
     });
     onStart({
       moduleId,
+      ...(isGuess ? { remember: false } : {}),
       ...(model ? { model } : {}),
       ...(reasoningEffort ? { reasoningEffort } : {}),
       ...(verbose ? { verbose: true } : {}),
       // English is the default; only send a non-default code so back-compat
       // (omitted = English) holds end-to-end.
-      ...(responseLanguage && responseLanguage !== 'en' ? { responseLanguage } : {}),
+      ...(responseLanguage && responseLanguage !== DEFAULT_REVIEW_LANGUAGE
+        ? { responseLanguage }
+        : {}),
       // Every language still checked ⇒ no restriction, matches today's
       // implicit "review everything" behavior; omit the field entirely.
-      ...(uncheckedLanguages.size > 0 && !checkedText ? { languages: checkedLanguages } : {}),
+      ...(checkedLanguages.length < allLanguages.length && !checkedText
+        ? { languages: checkedLanguages }
+        : {}),
       // 'default' = inherit project/workspace; omit the per-run override.
       ...(checkedText || grouping === 'default'
         ? {}
@@ -483,7 +495,7 @@ export function AiReviewDialog({
         ...(grouping === 'custom' ? { customBatchSize } : {}),
         ...(grouping !== 'default' && grouping !== 'custom' ? { ignoreLimit } : {}),
       },
-      { ...AI_REVIEW_SETTINGS_DEFAULTS, responseLanguage: defaultResponseLanguage },
+      { ...AI_REVIEW_SETTINGS_DEFAULTS, responseLanguage: uiLanguage },
     );
 
   const noJudgeModules = modules.length > 0 && realJudgeModules.length === 0;
@@ -576,6 +588,7 @@ export function AiReviewDialog({
               modelLabel={t('runs.aiReviewModel')}
               reasoningEffortLabel={t('runs.aiReviewReasoningEffort')}
               modulePlaceholder={t('runs.aiReviewModulePlaceholder')}
+              moduleNote={<FreewayLeftOutNote moduleId={moduleId} freeway={freeway} />}
               projectId={activeProjectId}
               targetLanguages={qualityLanguages}
               promptTask="judge"

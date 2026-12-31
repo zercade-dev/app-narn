@@ -1,8 +1,8 @@
 import { Router, type Response } from 'express';
 import { z } from 'zod';
+import { createHash } from 'node:crypto';
 import { promises as fsp } from 'node:fs';
-import { resolve } from 'node:path';
-import { moduleRegistry } from '../modules/M6-module-registry.js';
+import { findModuleKey, moduleRegistry, neededModuleKey } from '../modules/M6-module-registry.js';
 import { getGlobalConfigStore, getProjectStore } from '../storage/registry.js';
 import { validateBody } from '../middleware/validate.js';
 import { logger } from '../modules/M15-console-logger.js';
@@ -24,37 +24,19 @@ import { assertSafeBaseURL, assertNoPasswordFields } from '../utils/validate-mod
 import { COPILOT_MODULE_ID, normalizeCopilotConfig } from '../utils/copilot-config.js';
 import { requireUnlockedVault } from '../middleware/require-vault.js';
 import { getCurrentTenant, requireTenant } from '../storage/pg/tenant-context.js';
-import { resolveProjectPath } from '../utils/project-path.js';
 import { PathTraversalError } from '../errors/PathTraversalError.js';
-import { getModelsCacheBase } from '../config/env.js';
+import { modelsCacheDirOf, modelsCachePathOf } from '../utils/models-cache-dir.js';
 import { assertProjectAccess } from '../middleware/authz.js';
 
 const MODELS_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
-// Caches live under <cwd>/.cache so the permission sandbox (start:secure) can
-// allowlist a single directory instead of individual files in the server root.
-// CWD is packages/server/ for both `pnpm dev` and `start:secure`.
-// Honors MODELS_CACHE_DIR so the read-only cloud container can point the cache at
-// a writable tmpfs (/tmp/...); defaults to <cwd>/.cache locally so the start:secure
-// single-dir allowlist (see note above) is unchanged.
-const MODELS_CACHE_DIR = resolve(getModelsCacheBase(), '.cache');
-
-// The model-cache is written using one tenant's BYOK token (it embeds the
-// provider model list + token-derived state), so it MUST be tenant-scoped —
-// otherwise tenant B serves (and can poison) tenant A's cache on a shared
-// filesystem. Files live at `<cwd>/.cache/<tenantId>/<id>-models-cache.json`.
 // Every modules route runs inside the HTTP tenant context, so requireTenant() is
-// always satisfied here (fail-closed off a request). In local mode the tenant is
-// 'local', so this is `<cwd>/.cache/local/<id>-models-cache.json`.
-function getTenantModelsCacheDir(): string {
-  const tenantId = requireTenant().userId;
-  // Validate `tenantId` as a single safe path segment (defense-in-depth).
-  return resolveProjectPath(MODELS_CACHE_DIR, tenantId);
-}
+// always satisfied here (fail-closed off a request).
+const getTenantModelsCacheDir = (): string => modelsCacheDirOf(requireTenant().userId);
 
 /** The cache file for an id already known to be a real module id. */
 function modelsCachePathFor(id: string): string {
-  return resolveProjectPath(getTenantModelsCacheDir(), `${id}-models-cache.json`);
+  return modelsCachePathOf(requireTenant().userId, id);
 }
 
 /**
@@ -76,9 +58,13 @@ function requireRegisteredModuleId(id: string): string {
   return registeredId;
 }
 
-async function writeModuleModelsCache(id: string, cache: ModelsCache): Promise<void> {
+async function writeCacheAt(cachePath: string, cache: ModelsCache): Promise<void> {
   await fsp.mkdir(getTenantModelsCacheDir(), { recursive: true });
-  await atomicWrite(modelsCachePathFor(requireRegisteredModuleId(id)), cache);
+  await atomicWrite(cachePath, cache);
+}
+
+async function writeModuleModelsCache(id: string, cache: ModelsCache): Promise<void> {
+  await writeCacheAt(modelsCachePathFor(requireRegisteredModuleId(id)), cache);
 }
 
 interface ModelsCache {
@@ -95,14 +81,34 @@ async function readCacheAt(cachePath: string): Promise<ModelsCache | null> {
   }
 }
 
+/** The vault key of a GitHub token that Copilot itself runs on. */
+const COPILOT_KEY = 'GITHUB_TOKEN';
+
 /**
- * The shared Copilot cache. Keyed by a module-id CONSTANT, not by anything a
- * request carries, so it deliberately skips the registry check above — whether
- * Copilot happens to be registered has never determined whether its cache file
- * can be read.
+ * The token that Copilot or an instance of it runs on, if there is one, and the
+ * cache with the models of that token. Without a token it is the cache of the
+ * one that would have to be there. Everything on the same key shares a cache.
+ * It skips the registry check above: whether Copilot happens to be registered
+ * has never determined whether its cache file can be read. The name of a further
+ * key goes into the path as a hash, because it can hold any character.
  */
-async function readModelsCache(): Promise<ModelsCache | null> {
-  return readCacheAt(modelsCachePathFor(COPILOT_MODULE_ID));
+function copilotSource(
+  id: string,
+  sessionId: string | undefined,
+): { token?: string; cachePath: string } {
+  const own = moduleRegistry.instanceKeyOf(id, COPILOT_KEY);
+  const found = findModuleKey(COPILOT_KEY, own, (key) =>
+    credentialStore.getOptional(key, sessionId),
+  );
+  const vaultKey = found?.vaultKey ?? neededModuleKey(COPILOT_KEY, own);
+  const suffix =
+    vaultKey === COPILOT_KEY
+      ? ''
+      : `-${createHash('sha256').update(vaultKey).digest('hex').slice(0, 16)}`;
+  return {
+    token: found?.value,
+    cachePath: modelsCachePathFor(`${COPILOT_MODULE_ID}${suffix}`),
+  };
 }
 
 async function readModuleModelsCache(id: string): Promise<ModelsCache | null> {
@@ -137,26 +143,31 @@ function respondCacheStatus(res: Response, cache: ModelsCache | null): void {
   });
 }
 
+// The browser asks every time: it can't know that the list was dropped here, as
+// happens when an instance gets another key.
+const MODELS_CACHE_CONTROL = 'private, no-cache';
+
 // Serve a fresh cache hit for the two /models endpoints. Returns true when the
-// response was sent from cache (with a Cache-Control reflecting remaining TTL).
+// response was sent from cache.
 function serveFreshModelsCache(res: Response, cache: ModelsCache | null): boolean {
-  if (!cache) return false;
-  const { ageMs, fresh } = cacheAge(cache);
-  if (!fresh) return false;
-  const remainingSecs = Math.max(0, Math.floor((MODELS_CACHE_TTL_MS - ageMs) / 1000));
-  res.setHeader('Cache-Control', `private, max-age=${remainingSecs}`);
+  if (!cache || !cacheAge(cache).fresh) return false;
+  res.setHeader('Cache-Control', MODELS_CACHE_CONTROL);
   res.json(cache.models);
   return true;
 }
 
-// Persist freshly-fetched models (best-effort) and respond with a full-TTL
-// Cache-Control header.
-function persistAndRespondModels(res: Response, id: string, models: unknown[]): void {
-  writeModuleModelsCache(id, {
+// Persist freshly-fetched models (best-effort) and respond.
+function persistAndRespondModels(
+  res: Response,
+  id: string,
+  models: unknown[],
+  write = (cache: ModelsCache): Promise<void> => writeModuleModelsCache(id, cache),
+): void {
+  write({
     updatedAt: new Date().toISOString(),
     models,
   }).catch((err: unknown) => logger.warn(`Failed to write models cache for ${id}: ${String(err)}`));
-  res.setHeader('Cache-Control', `private, max-age=${Math.floor(MODELS_CACHE_TTL_MS / 1000)}`);
+  res.setHeader('Cache-Control', MODELS_CACHE_CONTROL);
   res.json(models);
 }
 
@@ -168,19 +179,18 @@ function isCopilotId(id: string): boolean {
 }
 
 // Serve Copilot's live model list from the Copilot SDK client. Copilot discovers
-// models via the client (keyed only by GITHUB_TOKEN), not the
+// models via the client (keyed only by the GitHub token), not the
 // TranslationModule.listModels() contract — the copilot module doesn't implement
-// it — so the base module and every named instance share this path and the
-// single token-scoped cache under COPILOT_MODULE_ID.
-async function serveCopilotModels(res: Response, forceRefresh: boolean): Promise<void> {
-  if (!forceRefresh && serveFreshModelsCache(res, await readModelsCache())) {
+// it — so the base module and every named instance share this path.
+async function serveCopilotModels(res: Response, id: string, forceRefresh: boolean): Promise<void> {
+  const sessionId = getSessionId(res);
+  const { token, cachePath } = copilotSource(id, sessionId);
+  if (!forceRefresh && serveFreshModelsCache(res, await readCacheAt(cachePath))) {
     return;
   }
 
   let client: Awaited<ReturnType<typeof getCopilotClient>> | undefined;
   try {
-    const sessionId = getSessionId(res);
-    const token = credentialStore.getOptional('GITHUB_TOKEN', sessionId);
     if (!token) {
       if (
         forceRefresh &&
@@ -199,7 +209,7 @@ async function serveCopilotModels(res: Response, forceRefresh: boolean): Promise
       return;
     }
     const models = await client.listModels();
-    persistAndRespondModels(res, COPILOT_MODULE_ID, models);
+    persistAndRespondModels(res, id, models, (cache) => writeCacheAt(cachePath, cache));
   } finally {
     if (client?.destroy) {
       try {
@@ -249,7 +259,8 @@ modulesRouter.get('/health', requireUnlockedVault, (_req, res) => {
 modulesRouter.get(
   '/copilot/models/cache-status',
   asyncHandler(async (_req, res) => {
-    respondCacheStatus(res, await readModelsCache());
+    const { cachePath } = copilotSource(COPILOT_MODULE_ID, getSessionId(res));
+    respondCacheStatus(res, await readCacheAt(cachePath));
   }),
 );
 
@@ -259,7 +270,7 @@ modulesRouter.get(
 modulesRouter.get(
   '/copilot/models',
   asyncHandler(async (req, res) => {
-    await serveCopilotModels(res, req.query['refresh'] === 'true');
+    await serveCopilotModels(res, COPILOT_MODULE_ID, req.query['refresh'] === 'true');
   }),
 );
 
@@ -270,11 +281,12 @@ modulesRouter.get(
   asyncHandler(async (req, res) => {
     const id = req.params.id;
 
-    // Copilot (base or any named instance) shares the single token-scoped cache
-    // written under COPILOT_MODULE_ID. The bare id is served by the static
-    // /copilot/models/cache-status route; instances fall through to here.
+    // A Copilot instance has the cache of the key it runs on. The bare id is
+    // served by the static /copilot/models/cache-status route; instances fall
+    // through to here.
     if (isCopilotId(id)) {
-      respondCacheStatus(res, await readModelsCache());
+      const { cachePath } = copilotSource(id, getSessionId(res));
+      respondCacheStatus(res, await readCacheAt(cachePath));
       return;
     }
 
@@ -304,7 +316,7 @@ modulesRouter.get(
     // this generic route, so dispatch them to the shared Copilot path here —
     // otherwise they 404 with "Module does not support listModels".
     if (isCopilotId(id)) {
-      await serveCopilotModels(res, forceRefresh);
+      await serveCopilotModels(res, id, forceRefresh);
       return;
     }
 
@@ -342,9 +354,15 @@ modulesRouter.get(
       // Create a new module instance with the configuration and sessionId.
       // This allows the module to retrieve actual credentials from an unlocked vault,
       // while also supporting self-contained config (like generic-ai with Ollama) if sessionId is not unlocked.
+      const linkedKey = moduleRegistry.getMetadata(id)?.linkedKey;
       const sessionMod = moduleRegistry.createWithConfig(id, moduleConfig, sessionId) ?? mod;
       const models = await sessionMod.listModels!();
-      persistAndRespondModels(res, id, models);
+      // The instance can have got another key meanwhile. Then the list isn't kept.
+      if (moduleRegistry.getMetadata(id)?.linkedKey === linkedKey) {
+        persistAndRespondModels(res, id, models);
+      } else {
+        res.json(models);
+      }
     } catch (err) {
       logger.error(
         `modules:/:id/models error for ${id}: ${String(err)} (name=${err && typeof err === 'object' ? (err as { name?: string }).name : 'unknown'})`,

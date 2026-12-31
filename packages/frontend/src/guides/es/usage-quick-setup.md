@@ -6,13 +6,13 @@
 
 ## El camino corto
 
-1. **Crea la contraseña de tu bóveda.** Tus claves de proveedor se cifran con ella — consulta la guía [Bóveda de credenciales](guide:usage-vault). En la versión en la nube, los pasos 1 y 2 se hacen juntos en la página de la bóveda.
+1. **Crea la contraseña de tu bóveda.** Tus claves de proveedor se cifran con ella — consulta la guía [Bóveda de credenciales](guide:usage-vault). En la versión web, los pasos 1 y 2 se hacen juntos en la página de la bóveda.
 2. **Añade una clave gratuita.** Una clave de la API de Gemini es la forma más fácil de empezar — consíguela en [aistudio.google.com/apikey](https://aistudio.google.com/apikey), o elige **Usar mi propio proveedor**. [NARN Freeway](guide:usage-freeway) elige entonces modelos gratuitos por ti.
 3. **Crea un proyecto e importa tu texto.** Crea un proyecto, luego en la pestaña **Datos** elige el idioma de origen y los idiomas a los que traducir, y usa **Importar CSV**.
 4. **Traduce.** En **Traducciones**, selecciona todas las entradas y haz clic en **Traducir**. NARN Freeway elige modelos gratuitos por ti; sigue el progreso en **Actividad**.
 5. **Exporta.** Descarga el archivo traducido desde el proyecto.
 
-Los usuarios nuevos empiezan en el **modo Simple**, que solo muestra Configuración, Datos, Traducciones, Actividad, Revisión IA de la traducción y Copia de seguridad (más Guía, Ajustes y **Claves de proveedores**). Cambia entre **Simple** y **Avanzado** desde la barra superior o en Ajustes cuando quieras.
+Los usuarios nuevos empiezan en el **modo Simple**, que muestra solo lo que hace falta para una primera traducción. Cambia entre **Simple** y **Avanzado** desde la barra superior o en Ajustes cuando quieras.
 
 ## Cuando quieras más
 
@@ -20,7 +20,7 @@ Estos pasos mejoran la calidad o te dan un control más fino. La mayoría están
 
 ## Añade más proveedores y credenciales
 
-1. Abre **Configuración global** y **habilita un módulo** por cada proveedor que quieras (Claude, OpenAI, DeepL, y así sucesivamente) desde la lista **Habilitar un módulo**, que muestra cada proveedor una sola vez. Elegir un proveedor lo configura, o vuelve a activar su instancia si la desactivaste. Un módulo puede tener varias **instancias con nombre** — útil para tener dos configuraciones del mismo proveedor con claves o valores predeterminados distintos. Para añadir otra, elige un proveedor que ya uses (marcado con *añadir otra*) o haz clic en **Añadir instancia** (+) en su tarjeta.
+1. Abre **Configuración global** y **habilita un módulo** por cada proveedor que quieras (Claude, OpenAI, DeepL, y así sucesivamente) desde la lista **Habilitar un módulo**, que muestra cada proveedor una sola vez. Elegir un proveedor lo configura, o vuelve a activar su instancia si la desactivaste. Un módulo puede tener varias **instancias con nombre** — útil para tener dos configuraciones del mismo proveedor con claves o valores predeterminados distintos. Para añadir otra, elige un proveedor que ya uses (marcado con *añadir otra*) o haz clic en **Añadir instancia** (+) en su tarjeta. La nueva instancia usa la clave **Default**, salvo que elijas otra en el campo **Clave**.
 2. Las credenciales de los proveedores se guardan en la **bóveda de credenciales** cifrada — configúrala la primera vez que la uses y desbloquéala una vez por sesión. Consulta la guía *Bóveda de credenciales* para saber cómo funciona.
 3. Elige un **modelo** (y, opcionalmente, un **esfuerzo de razonamiento**) por módulo o instancia. Los modelos más baratos traducen peor, así que espera algo de prueba y error hasta encontrar tu punto óptimo. Vigila el **esfuerzo de razonamiento** — en los modelos de razonamiento puede multiplicar el gasto rápidamente.
 
@@ -45,7 +45,7 @@ Haz crecer tus glosarios antes de una traducción masiva: añade términos a man
 Antes de una ejecución de traducción completa, usa la pestaña **Comparar** para afinar un idioma que puedas juzgar tú mismo:
 
 - Refina el **contexto** de cada entrada (personaje, tono, notas) y sus glosarios hasta que la traducción suene bien. El contexto se guarda por entrada, no por idioma, así que ese trabajo se traslada automáticamente a todos los demás idiomas.
-- Como estás iterando entrada por entrada, aquí sirve un modelo barato o gratuito — por ejemplo, una clave gratuita de Gemini (consulta la guía *Gemini*), añadida como su propia **instancia de módulo** con el enrutamiento apuntado temporalmente a ella. El nivel gratuito tiene un límite diario, así que prefiere solicitudes agrupadas.
+- Como estás iterando entrada por entrada, aquí sirve un modelo barato o gratuito — por ejemplo, una clave gratuita de Gemini (consulta la guía *Gemini*), añadida como su propia **instancia de módulo** con el enrutamiento apuntado temporalmente a ella. La tier gratuita tiene un límite diario, así que prefiere solicitudes agrupadas. En el campo **Clave** de la nueva instancia, elige la clave gratuita o **Añadir una clave nueva**, para que no use una de pago.
 - ¿Contento con los resultados? Traduce el lote completo una vez con los mismos ajustes para confirmar que se sostiene a gran escala.
 
 ## Traduce en bloque

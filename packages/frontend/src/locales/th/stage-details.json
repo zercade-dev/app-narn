@@ -44,6 +44,8 @@
   "model": "โมเดล",
   "reasoningEffort": "ระดับการให้เหตุผล",
   "modulePlaceholder": "เลือกตัวที่ถูกที่สุดอัตโนมัติ",
+  "moduleRequired": "เลือกโมดูล",
+  "onlyFreewayModule": "โมดูลเดียวที่เปิดใช้งานอยู่ใช้คีย์สำหรับ NARN Freeway ดังนั้น NARN จะไม่เลือกโมดูลนี้เองที่นี่ เลือกโมดูลนี้ หรือเปิดใช้งานโมดูลอื่นในการตั้งค่าส่วนกลาง",
   "saveFailed": "บันทึกไม่ได้: {{message}}",
   "runProgress": "กำลังแปล {{completed}}/{{total}}",
   "cancel": "ยกเลิก",

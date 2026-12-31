@@ -1,3 +1,5 @@
+import { forgetPicked } from './picked-key.js';
+
 /**
  * Single indirection for SPA-level auth redirects (cloud mode). Wrapping
  * `window.location.assign` here lets the fetch interceptor stay testable —
@@ -9,23 +11,29 @@
  * cloud mode.
  */
 export function redirectTo(path: string): void {
+  // Somebody else can sign in there.
+  if (path === '/login') forgetPicked();
   globalThis.location.assign(path);
 }
 
 /**
  * Cloud mode: navigates to the /vault device-enrollment/unlock page, carrying
- * a same-origin `?return=` so the user lands back where they were. Shared by
- * VaultUnlockDialog's setup-redirect button and WelcomeView's "Set up vault"
- * button so the target URL is built in exactly one place.
+ * a same-origin `?return=` so the user lands back where they were. Every way
+ * there goes through here, so the address is built in exactly one place.
  *
- * `guided` shows the page's "step N of 5" header. With it, `key` names the
- * vault key the guide is asking for (the person chose their own provider); the
- * page preselects it only if it is a key name it knows.
+ * `guided` shows the page's "step N of 5" header. `key` names the vault key it
+ * is about, and the page opens that one if it is a key name it knows. The page
+ * goes back by itself after unlocking, so whoever comes to look after their
+ * keys needs `stay`.
  */
-export function goToVaultSetup(opts?: { guided?: boolean; key?: string }): void {
-  const base = '/vault?return=' + encodeURIComponent(location.pathname + location.search);
-  if (!opts?.guided) return redirectTo(base);
-  redirectTo(base + '&guide=1' + (opts.key ? '&key=' + encodeURIComponent(opts.key) : ''));
+export function goToVaultSetup(opts?: { guided?: boolean; key?: string; stay?: boolean }): void {
+  redirectTo(
+    '/vault?return=' +
+      encodeURIComponent(location.pathname + location.search) +
+      (opts?.guided ? '&guide=1' : '') +
+      (opts?.key ? '&key=' + encodeURIComponent(opts.key) : '') +
+      (opts?.stay ? '&stay=1' : ''),
+  );
 }
 
 /**

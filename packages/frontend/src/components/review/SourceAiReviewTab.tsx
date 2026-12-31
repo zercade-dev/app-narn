@@ -38,12 +38,21 @@ import { AdvancedToggle } from '@/components/common/AdvancedToggle';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { hasNonDefaultValues } from '@/lib/advanced-modified';
-import { isOfferableModule, basesWithInstances, isEnabledModule } from '@/lib/module-options';
+import { chosenReviewLanguage } from '@/lib/ai-review-language';
+import {
+  basesWithInstances,
+  choiceToKeep,
+  defaultModuleId,
+  isEnabledModule,
+  isFreewayUnknown,
+  isOfferableModule,
+} from '@/lib/module-options';
 import { ApiError } from '../../hooks/use-api.js';
 import { useAsyncAction } from '../../hooks/use-async-action.js';
 import { RunProgressCard } from '@/components/common/RunProgressCard';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
-import { useFreewayUsable } from '../../hooks/use-freeway-usable.js';
+import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
+import { FreewayLeftOutNote } from '../config/FreewayLeftOutNote.js';
 import { ModuleModelSelector } from '../config/ModuleModelSelector.js';
 import { ModuleReasoningEffortSelect } from '../config/ModuleReasoningEffortSelect.js';
 import {
@@ -55,6 +64,7 @@ import { useRunStore, type SourceReviewRecord } from '../../stores/run-store.js'
 import { useStringStore } from '../../stores/string-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 import { useProjectStore } from '../../stores/project-store.js';
+import { useUiSettings } from '../../stores/ui-settings-store.js';
 import { useDialogSettings } from '../../hooks/use-dialog-settings.js';
 import {
   REVIEW_TEXT_BLOCK,
@@ -117,7 +127,7 @@ const FINDING_ORDER: Record<SourceReviewFindingType, number> = {
 
 const DEFAULT_BATCH_SIZE = 12;
 
-/** Default reply language for the AI's finding text (English). */
+/** What the server takes when no reply language is sent. */
 const DEFAULT_REPLY_LANGUAGE = 'en';
 
 /** Last-used per-browser values for the source-review config dialog. */
@@ -132,6 +142,8 @@ const SOURCE_REVIEW_SETTINGS_DEFAULTS = {
   } as Record<string, boolean>,
   batchSizeText: String(DEFAULT_BATCH_SIZE),
   replyLanguage: DEFAULT_REPLY_LANGUAGE,
+  // False while `replyLanguage` is only the default that a start wrote down.
+  replyLanguageChosen: false,
   scope: 'never-reviewed',
   grouping: 'default' as string,
   ignoreLimit: false,
@@ -202,8 +214,13 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
     () => ({ ...settingsAtMount.enabled }) as Record<SourceReviewFindingType, boolean>,
   );
   const [batchSizeText, setBatchSizeText] = useState(settingsAtMount.batchSizeText);
-  // Language the AI writes its finding text in; English by default.
-  const [replyLanguage, setReplyLanguage] = useState(settingsAtMount.replyLanguage);
+  // Language the AI writes its finding text in. `null` = the user hasn't chosen:
+  // then it is the language of the app.
+  const uiLanguage = useUiSettings((s) => s.language);
+  const [userReplyLanguage, setUserReplyLanguage] = useState<string | null>(() =>
+    chosenReviewLanguage(settingsAtMount.replyLanguage, settingsAtMount.replyLanguageChosen),
+  );
+  const replyLanguage = userReplyLanguage ?? uiLanguage;
   // Per-run related-entry grouping override; 'default' = project/workspace.
   const [grouping, setGrouping] = useState<GroupingChoice>(
     asGroupingChoice(settingsAtMount.grouping),
@@ -219,7 +236,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
 
   // Module/model selection for the review run. `null` means "not chosen yet".
   const modules = useModules();
-  const freewayUsable = useFreewayUsable();
+  const freeway = useFreewayStatus();
   const [userModuleId, setUserModuleId] = useState<string | null>(null);
   const [userModel, setUserModel] = useState<string>('');
   // Per-run reasoning-effort override. `null` = the user hasn't chosen, so the
@@ -239,10 +256,14 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
   const [runPickerOpen, setRunPickerOpen] = useState(false);
   const [allFindingsOpen, setAllFindingsOpen] = useState(false);
 
-  // Source-review runs, newest first — the candidates for the selector.
+  // Source-review runs, newest first — the candidates for the selector. After a
+  // switch the store keeps the other project's runs until the new list is there.
   const sourceRuns = useMemo(
-    () => runs.filter((r) => r.kind === 'source-review').sort((a, b) => b.startedAt - a.startedAt),
-    [runs],
+    () =>
+      runs
+        .filter((r) => r.kind === 'source-review' && r.projectId === projectId)
+        .sort((a, b) => b.startedAt - a.startedAt),
+    [runs, projectId],
   );
 
   const activeRun = useMemo(() => sourceRuns.find((r) => isRunActive(r)), [sourceRuns]);
@@ -328,6 +349,11 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
             }
           : null,
       );
+      // The dialog picks again, so the model of its last pick may not fit.
+      if (!stored.moduleId && !userModuleId) {
+        setUserModel('');
+        setUserReasoningEffort(null);
+      }
     }
   }
 
@@ -349,17 +375,15 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
   }
 
   // Default chain: the project's saved selection (while its module is still
-  // review-capable), else NARN Freeway when offered and usable, else the first
-  // review-capable module. `user*` overrides win.
+  // review-capable), else `defaultModuleId`. `user*` overrides win.
   const savedIsReviewCapable =
     sourceReviewConfig?.moduleId !== undefined &&
     reviewModules.some((m) => m.id === sourceReviewConfig.moduleId);
-  const defaultModuleId = savedIsReviewCapable
+  const ownDefault = savedIsReviewCapable
     ? sourceReviewConfig.moduleId!
-    : freewayUsable && reviewModules.some((m) => m.id === FREEWAY_MODULE_ID)
-      ? FREEWAY_MODULE_ID
-      : (reviewModules[0]?.id ?? '');
-  const moduleId = userModuleId ?? defaultModuleId;
+    : defaultModuleId(reviewModules, freeway);
+  const moduleId = userModuleId ?? ownDefault;
+  const isGuess = !userModuleId && !savedIsReviewCapable && isFreewayUnknown(freeway);
   // Seed the model: a chosen model wins; otherwise the saved model while still on
   // the saved module (so the remembered model becomes the preferred default).
   const preferredModel =
@@ -437,14 +461,13 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
         advanced: userAdvancedRef.current,
         enabled: { ...enabled },
         batchSizeText,
-        replyLanguage,
+        replyLanguage: userReplyLanguage ?? DEFAULT_REPLY_LANGUAGE,
+        replyLanguageChosen: userReplyLanguage !== null,
         scope,
         grouping,
         ignoreLimit,
         customBatchSize,
-        moduleId,
-        model: userModel,
-        reasoningEffort,
+        ...choiceToKeep({ moduleId, model: userModel, reasoningEffort }, readSettings(), isGuess),
       });
       // Only a started run moves the details to it: a failed start keeps the
       // current focus; a 423 start reports through the post-unlock callback.
@@ -467,6 +490,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
         // this field's default value on every single start.
         ...(batchSize !== DEFAULT_BATCH_SIZE ? { batchSize } : {}),
         moduleId,
+        ...(isGuess ? { remember: false } : {}),
         ...(userModel ? { model: userModel } : {}),
         ...(reasoningEffort ? { reasoningEffort } : {}),
         // English is the model default; only send a non-default language.
@@ -531,7 +555,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
         ...(grouping === 'custom' ? { customBatchSize } : {}),
         ...(grouping !== 'default' && grouping !== 'custom' ? { ignoreLimit } : {}),
       },
-      SOURCE_REVIEW_SETTINGS_DEFAULTS,
+      { ...SOURCE_REVIEW_SETTINGS_DEFAULTS, replyLanguage: uiLanguage },
     );
 
   const records = effectiveRunId !== null ? recordsByRun[effectiveRunId] : undefined;
@@ -673,6 +697,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
                     modules={reviewModules}
                     placeholder={t('sourceAi.modulePlaceholder')}
                   />
+                  <FreewayLeftOutNote moduleId={moduleId} freeway={freeway} />
                 </div>
 
                 {moduleId && moduleId !== FREEWAY_MODULE_ID && (
@@ -768,7 +793,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
                     id="source-ai-reply-language"
                     triggerTestId="source-ai-reply-language-trigger"
                     value={replyLanguage}
-                    onValueChange={setReplyLanguage}
+                    onValueChange={setUserReplyLanguage}
                   />
                   <p className="text-xs text-muted-foreground">{t('sourceAi.replyLanguageHint')}</p>
                 </div>

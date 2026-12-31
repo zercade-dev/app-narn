@@ -14,6 +14,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  PSEUDO_MODULE_ID,
   STAGE_DETAIL_FIELD_IDS,
   RunStatusCode,
   emptyStageDetails,
@@ -22,7 +23,8 @@ import {
 } from '@zercade-dev/narn-shared';
 import { Languages, MessageSquare, XCircle } from 'lucide-react';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
-import { writableSubset } from '@/lib/collab-locks';
+import { beyondTranslations, writableSubset } from '@/lib/collab-locks';
+import { canUseAi } from '@/lib/shared-project';
 import {
   useStageDetailsStore,
   type StageDetailsPatchBody,
@@ -34,7 +36,12 @@ import {
 import { useRunStore } from '../../stores/run-store.js';
 import { useIsMobile } from '../../hooks/use-mobile-viewport.js';
 import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
-import { basesWithInstances, isEnabledModule, isOfferableModule } from '@/lib/module-options';
+import {
+  basesWithInstances,
+  firstUnaskedModuleId,
+  isEnabledModule,
+  isOfferableModule,
+} from '@/lib/module-options';
 import { AiRunOptionsFields } from '../config/AiRunOptionsFields.js';
 import { SourceFieldEditor } from './SourceFieldEditor.js';
 import { TranslationsPanel } from './TranslationsPanel.js';
@@ -80,8 +87,8 @@ export function StageDetailsTab(): React.JSX.Element | null {
     if (activeProjectId) startPolling(activeProjectId);
   }, [activeProjectId, startPolling]);
 
-  const modules = useModules();
-  const configuredModels = useConfiguredModels();
+  const modules = useModules({ enabled: canUseAi });
+  const configuredModels = useConfiguredModels({ enabled: canUseAi });
 
   // Translate popover state. moduleId/model/reasoningEffort/currentOnly/
   // staleOnly/checkedFields are a per-project draft persisted in
@@ -130,6 +137,12 @@ export function StageDetailsTab(): React.JSX.Element | null {
         isEnabledModule(m),
     );
   }, [modules]);
+  // Without a choice the server picks a module, but never one made for NARN Freeway
+  // nor the test module. If there is nothing else, it could only fail.
+  const needsChoice =
+    !moduleId &&
+    translateModules.some((m) => m.madeFor !== undefined) &&
+    firstUnaskedModuleId(translateModules.filter((m) => m.id !== PSEUDO_MODULE_ID)) === '';
 
   // Refresh-on-run-completion: the M31 engine writes translations server-side,
   // so nothing client-side updates `project.stageDetails` when a run finishes.
@@ -288,11 +301,11 @@ export function StageDetailsTab(): React.JSX.Element | null {
   // Owners: every target language. Collaborators: only their granted subset —
   // and the translate request MUST always carry an explicit `languages` list
   // for them (an omitted list requires `manage`, which they lack).
-  const writableLanguages = writableSubset(access, languages);
+  const writableLanguages = writableSubset(beyondTranslations(access), languages);
   const translatableLanguages = isCollaborator ? writableLanguages : languages;
   // Hide the Translate affordance entirely for a collaborator with no writable
   // languages (there's nothing they could legally translate).
-  const canTranslate = !isCollaborator || translatableLanguages.length > 0;
+  const canTranslate = canUseAi && (!isCollaborator || translatableLanguages.length > 0);
   const requestLanguages =
     currentOnly && effectiveLang && translatableLanguages.includes(effectiveLang)
       ? [effectiveLang]
@@ -414,19 +427,21 @@ export function StageDetailsTab(): React.JSX.Element | null {
                 </Button>
               </>
             )}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
-              aria-label={t('chatToggle')}
-              data-testid="stage-details-chat-toggle"
-              aria-expanded={chatOpen}
-              onClick={() => setChatOpen(!chatOpen)}
-            >
-              <MessageSquare className="size-4" />
-              {t('chat')}
-            </Button>
+            {canUseAi && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                aria-label={t('chatToggle')}
+                data-testid="stage-details-chat-toggle"
+                aria-expanded={chatOpen}
+                onClick={() => setChatOpen(!chatOpen)}
+              >
+                <MessageSquare className="size-4" />
+                {t('chat')}
+              </Button>
+            )}
             {!isMobile && canTranslate && (
               <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                 <PopoverTrigger
@@ -497,7 +512,17 @@ export function StageDetailsTab(): React.JSX.Element | null {
                       moduleLabel={t('module')}
                       modelLabel={t('model')}
                       reasoningEffortLabel={t('reasoningEffort')}
-                      modulePlaceholder={t('modulePlaceholder')}
+                      modulePlaceholder={needsChoice ? t('moduleRequired') : t('modulePlaceholder')}
+                      moduleNote={
+                        needsChoice && (
+                          <p
+                            className="text-xs text-status-warn"
+                            data-testid="stage-details-only-freeway"
+                          >
+                            {t('onlyFreewayModule')}
+                          </p>
+                        )
+                      }
                     />
                   </div>
 
@@ -505,7 +530,10 @@ export function StageDetailsTab(): React.JSX.Element | null {
                     type="button"
                     className="w-full"
                     disabled={
-                      translating || checkedFields.size === 0 || translatableLanguages.length === 0
+                      translating ||
+                      needsChoice ||
+                      checkedFields.size === 0 ||
+                      translatableLanguages.length === 0
                     }
                     data-testid="stage-details-translate-confirm"
                     onClick={() => void handleTranslate()}
@@ -527,9 +555,10 @@ export function StageDetailsTab(): React.JSX.Element | null {
         <div className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-6 lg:space-y-0 lg:grid-rows-[auto_auto_auto_auto]">
           <section className="space-y-4 lg:grid lg:grid-rows-subgrid lg:row-span-4 lg:space-y-0">
             <h3 className="text-sm font-medium text-muted-foreground">{t('sourceHeading')}</h3>
+            {/* Keyed by project: an unsaved text belongs to the one it was typed in. */}
             {STAGE_DETAIL_FIELD_IDS.map((fieldId) => (
               <SourceFieldEditor
-                key={fieldId}
+                key={`${activeProjectId}:${fieldId}`}
                 fieldId={fieldId}
                 field={stageDetails[fieldId]}
                 isMobile={isMobile}
@@ -540,6 +569,7 @@ export function StageDetailsTab(): React.JSX.Element | null {
           </section>
 
           <TranslationsPanel
+            key={activeProjectId}
             languages={languages}
             selectedLang={effectiveLang}
             onSelectLang={setSelectedLang}

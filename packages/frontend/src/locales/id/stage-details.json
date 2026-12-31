@@ -1,6 +1,6 @@
 {
   "title": "Detail Stage",
-  "placeholder": "Pilih proyek untuk menyunting Detail Stage-nya.",
+  "placeholder": "Pilih proyek untuk mengedit Detail Stage-nya.",
   "sourceHeading": "Sumber",
   "translationsHeading": "Terjemahan",
   "fields": {
@@ -44,6 +44,8 @@
   "model": "Model",
   "reasoningEffort": "Upaya penalaran",
   "modulePlaceholder": "Pilih otomatis yang termurah",
+  "moduleRequired": "Pilih modul",
+  "onlyFreewayModule": "Satu-satunya modul yang aktif memakai kunci untuk NARN Freeway, jadi NARN tidak memilihnya sendiri di sini. Pilih modul itu, atau aktifkan modul lain di Konfigurasi Global.",
   "saveFailed": "Tidak bisa menyimpan: {{message}}",
   "runProgress": "Menerjemahkan {{completed}}/{{total}}",
   "cancel": "Batal",
@@ -72,10 +74,10 @@
   "chatStop": "Hentikan",
   "chatProposalApply": "Terapkan",
   "chatProposalWhy": "Alasan: {{why}}",
-  "chatProposalApplyNotAllowed": "Hanya pemilik proyek yang bisa menerapkan ini — Anda tidak dapat menyunting bahasa ini.",
+  "chatProposalApplyNotAllowed": "Hanya pemilik proyek yang bisa menerapkan ini — Anda tidak dapat mengedit bahasa ini.",
   "chatQuickCurrent": "Teks saat ini:",
   "chatNoProposalHint": "Balasan itu tidak memuat teks yang bisa diterapkan.",
-  "chatNoProposalRetryButton": "Coba ulang sebagai suntingan langsung",
+  "chatNoProposalRetryButton": "Coba ulang sebagai pengeditan langsung",
   "chatNoProposalRetry": "Tulis ulang {{field}} ({{lang}}) dan balas dengan tepat satu blok usulan tanpa teks lain.",
   "chatQuickActions": {
     "improve": "Perbaiki",

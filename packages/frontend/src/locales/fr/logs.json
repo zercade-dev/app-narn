@@ -11,6 +11,8 @@
     "start": "Traduction d'un texte vers {{language}}…",
     "done": "Texte traduit vers {{language}}.",
     "doneFromMemory": "Traduction enregistrée réutilisée pour {{language}}.",
+    "kept": "{{count}} traduction vers {{language}} a été modifiée entre-temps et a été laissée telle quelle.",
+    "kept_other": "{{count}} traductions vers {{language}} ont été modifiées entre-temps et ont été laissées telles quelles.",
     "languageDone": "{{language}} terminé — traduits : {{translated}}.",
     "languageDoneReview": "{{language}} terminé — traduits : {{translated}}, {{count}} texte à réviser.",
     "languageDoneReview_other": "{{language}} terminé — traduits : {{translated}}, {{count}} textes à réviser.",
@@ -24,8 +26,10 @@
     "retry": "Nouvelle tentative de traduction après un échec.",
     "failedNoRoute": "Impossible de traduire {{count}} texte vers {{language}} — aucune règle de routage ne correspond.",
     "failedNoRoute_other": "Impossible de traduire {{count}} textes vers {{language}} — aucune règle de routage ne correspond.",
-    "failedNoProvider": "Impossible de traduire {{count}} texte vers {{language}} — aucun fournisseur n’est activé pour NARN Freeway.",
-    "failedNoProvider_other": "Impossible de traduire {{count}} textes vers {{language}} — aucun fournisseur n’est activé pour NARN Freeway.",
+    "failedNoProvider": "Impossible de traduire {{count}} texte vers {{language}} — NARN Freeway n’a aucun fournisseur qu’il puisse utiliser.",
+    "failedNoProvider_other": "Impossible de traduire {{count}} textes vers {{language}} — NARN Freeway n’a aucun fournisseur qu’il puisse utiliser.",
+    "failedOffInProject": "Impossible de traduire {{count}} texte vers {{language}} — le module {{module}} est désactivé dans ce projet.",
+    "failedOffInProject_other": "Impossible de traduire {{count}} textes vers {{language}} — le module {{module}} est désactivé dans ce projet.",
     "failedModuleDisabled": "Impossible de traduire {{count}} texte vers {{language}} — le module {{module}} est désactivé.",
     "failedModuleDisabled_other": "Impossible de traduire {{count}} textes vers {{language}} — le module {{module}} est désactivé.",
     "failedModuleNotFound": "Impossible de traduire {{count}} texte vers {{language}} — le module {{module}} n'est pas installé.",
@@ -64,7 +68,7 @@
     "quotaRedispatched": "Reprise des traductions qui attendaient du quota pour les modèles gratuits.",
     "quotaParkAdopted": "Reprise en charge des exécutions de traduction en pause qui attendent du quota.",
     "freewayRerouted": "Le modèle gratuit {{from}} n’est pas disponible pour le moment — essai avec {{to}} à la place.",
-    "freewayInstanceSwapped": "Impossible d’utiliser {{fromModule}} — essai du même modèle via {{toModule}}.",
+    "freewayInstanceSwapped": "Essai du même modèle via {{toModule}} au lieu de {{fromModule}}.",
     "freewayDeferred": "Certaines traductions attendent {{model}} — elles seront retentées vers {{time}}.",
     "freewayDegraded": "Aucun modèle gratuit de la puissance habituelle n’est disponible — essai avec un modèle plus léger pour ce lot.",
     "freewayEscalated": "Une traduction vers {{language}} n’a pas passé le contrôle qualité — essai avec {{to}} à la place.",
@@ -84,7 +88,9 @@
       "modelUnavailable": "le modèle n'est pas disponible chez {{module}}.",
       "parse": "{{module}} a renvoyé une réponse illisible.",
       "emptyReply": "{{module}} a renvoyé une réponse vide.",
-      "provider": "{{module}} a signalé une erreur."
+      "provider": "{{module}} a signalé une erreur.",
+      "noProvider": "NARN Freeway n’a aucun fournisseur qu’il puisse utiliser.",
+      "offInProject": "le module {{module}} est désactivé dans ce projet."
     }
   },
   "lqa": {
@@ -97,7 +103,7 @@
     "done": "La révision a obtenu {{score}} — {{verdict}}.",
     "suggestDone": "La révision s'est terminée avec des suggestions.",
     "suggestNoChange": "La révision n'a rien trouvé à changer.",
-    "suggestionDiscarded": "Suggestion abandonnée."
+    "suggestionDiscarded": "Suggestion écartée."
   },
   "sourceReview": {
     "done": "La révision de la source a trouvé {{findings}} problème.",
@@ -148,6 +154,8 @@
     "instanceCreated": "Instance {{instance}} créée.",
     "instanceDeleted": "Instance {{instance}} supprimée.",
     "instanceRenamed": "Instance {{instance}} renommée.",
+    "instanceKeyChanged": "Clé de l’instance {{instance}} modifiée.",
+    "freewayOwnKeySet": "NARN Freeway utilise maintenant la clé de l’instance {{instance}}.",
     "settingsUpdated": "Paramètres de l’espace de travail enregistrés.",
     "updated": "Paramètres de l’espace de travail enregistrés pour {{module}}."
   },

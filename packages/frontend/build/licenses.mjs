@@ -17,21 +17,24 @@
 // emitted asset (which is how font binaries and the CSS that references them
 // are caught). Anything under a node_modules directory is resolved back to its
 // owning package and attributed. The one thing this cannot see is the CSS
-// pipeline — see CSS_PIPELINE_PACKAGES below.
+// pipeline — see CSS_PIPELINE_PACKAGES below. Third-party files kept in this
+// repository belong to no package — see VENDORED.
 //
 // WHERE THE TEXT COMES FROM: each package's own licence file, read verbatim
 // from the installed directory. Licence texts are not synthesised from an SPDX
 // template — the copyright lines inside them are the operative content and
-// differ per package.
+// differ per package. For vendored files it is the one in their directory.
 //
 // WHAT HAPPENS WHEN A PACKAGE SHIPS NO LICENCE FILE: it is listed, by name and
 // version, in a clearly marked section at the end of the emitted file together
 // with the identifier its manifest declares. Silence is the failure mode this
 // avoids. A package that offers neither a licence file nor a declared licence
-// is unattributable, and fails the build.
+// is unattributable, and fails the build, as do vendored files without a
+// licence file.
 
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Emitted file name, relative to the build's output directory. */
 export const LICENSES_FILE_NAME = 'LICENSES.txt';
@@ -63,6 +66,20 @@ export const LICENSES_FILE_NAME = 'LICENSES.txt';
  * catch is a NEW stylesheet import — add one, and add it here.
  */
 export const CSS_PIPELINE_PACKAGES = ['tailwindcss'];
+
+/**
+ * Third-party files that are kept in this repository instead of being installed,
+ * one entry per directory, with the licence file beside them. `dir` comes from
+ * this file's own location because the build root differs between builds.
+ */
+export const VENDORED = [
+  {
+    name: 'NARN Symbols',
+    version: '2026-12-29',
+    license: 'OFL-1.1',
+    dir: fileURLToPath(new URL('../src/fonts/symbols', import.meta.url)),
+  },
+];
 
 /**
  * Licence-bearing file names, in preference order. Matched case-insensitively
@@ -207,6 +224,12 @@ function canonicalDir(dir) {
   }
 }
 
+/** Whether `path` is a file somewhere under `dir`. */
+function liesInside(dir, path) {
+  const rest = relative(canonicalDir(dir), canonicalDir(dirname(path)));
+  return rest !== '..' && !rest.startsWith(`..${sep}`) && !isAbsolute(rest);
+}
+
 /**
  * Find an installed package by name, searching `node_modules` in `from` and
  * each of its ancestors — the resolution order node itself uses, which is what
@@ -249,22 +272,30 @@ function describePackage(dir, manifest, via) {
  * Turn the set of paths that shipped into the build into attributed packages.
  *
  * @param {Iterable<string>} paths source paths of bundled modules and assets
- * @param {{root?: string, cssPipelinePackages?: string[]}} [options]
+ * @param {{root?: string, cssPipelinePackages?: string[],
+ *          vendored?: typeof VENDORED}} [options]
  * @returns {{attributed: Array<object>, undocumented: Array<object>,
  *            unattributable: Array<object>, missing: string[]}}
  */
 export function collectPackages(paths, options = {}) {
   const root = options.root ?? process.cwd();
   const named = options.cssPipelinePackages ?? CSS_PIPELINE_PACKAGES;
+  const vendored = options.vendored ?? VENDORED;
 
   const seen = new Map();
   for (const raw of paths) {
     const path = normalizeModulePath(raw, root);
     if (!path) continue;
     const found = packageDirForPath(path);
-    if (!found) continue;
-    const key = canonicalDir(found.dir);
-    if (!seen.has(key)) seen.set(key, describePackage(key, found.manifest, 'bundle'));
+    if (found) {
+      const key = canonicalDir(found.dir);
+      if (!seen.has(key)) seen.set(key, describePackage(key, found.manifest, 'bundle'));
+      continue;
+    }
+    const entry = vendored.find(({ dir }) => liesInside(dir, path));
+    if (!entry) continue;
+    const key = canonicalDir(entry.dir);
+    if (!seen.has(key)) seen.set(key, describePackage(key, entry, 'vendored'));
   }
 
   const missing = [];
@@ -283,7 +314,9 @@ export function collectPackages(paths, options = {}) {
   const unattributable = [];
   for (const record of seen.values()) {
     if (record.files.length > 0) attributed.push(record);
-    else if (record.declared) undocumented.push(record);
+    // The "ships no licence file" section speaks of published packages; a
+    // vendored directory without one is our own mistake.
+    else if (record.declared && record.via !== 'vendored') undocumented.push(record);
     else unattributable.push(record);
   }
 
@@ -347,6 +380,16 @@ export function renderLicencesFile({ attributed, undocumented }, options = {}) {
           `bundler can report. ${one ? 'It is' : 'They are'} named explicitly in the ` +
           `build for that reason; ${one ? 'its licence text is' : 'their licence texts are'} ` +
           `read from the installed ${one ? 'package' : 'packages'} like every other.`,
+      ),
+    );
+    out.push('');
+  }
+  if (attributed.some((pkg) => pkg.via === 'vendored')) {
+    out.push(
+      wrap(
+        `Files marked [vendored] are not installed packages: they are kept in ` +
+          `${appName}'s own repository, and their licence text is read from the ` +
+          `directory they are kept in.`,
       ),
     );
     out.push('');
@@ -428,7 +471,7 @@ function declaredSuffix(pkg) {
 }
 
 function viaSuffix(pkg) {
-  return pkg.via === 'stylesheet' ? '  [stylesheet]' : '';
+  return pkg.via === 'stylesheet' || pkg.via === 'vendored' ? `  [${pkg.via}]` : '';
 }
 
 /** Hard-wrap prose at 78 columns so the file reads in a plain terminal. */
@@ -487,7 +530,8 @@ export function bundleSourcePaths(bundle, context) {
 /**
  * The vite plugin. Emits LICENSES.txt into the output directory alongside the
  * bundle, and fails the build if a bundled package can be attributed to
- * neither a licence file nor a declared licence.
+ * neither a licence file nor a declared licence, if vendored files have no
+ * licence file, or if a vendored entry is not in the bundle.
  */
 export function emitLicensesPlugin(options = {}) {
   let root = options.root ?? process.cwd();
@@ -514,12 +558,28 @@ export function emitLicensesPlugin(options = {}) {
             `otherwise install them.`,
         );
       }
+      // Otherwise a bundler that stops reporting where a font file comes from
+      // would drop the font's licence without a word.
+      const absent = (options.vendored ?? VENDORED).filter(
+        ({ name }) =>
+          ![...attributed, ...unattributable].some(
+            (pkg) => pkg.via === 'vendored' && pkg.name === name,
+          ),
+      );
+      if (absent.length > 0) {
+        throw new Error(
+          `emit-licenses: the vendored entry(ies) ${absent.map(({ name }) => name).join(', ')} ` +
+            `named in build/licenses.mjs are not in the bundle. If their files no longer ship, ` +
+            `remove them from VENDORED; otherwise the bundler no longer reports where its ` +
+            `files come from.`,
+        );
+      }
       if (unattributable.length > 0) {
         const named = unattributable.map((pkg) => `${pkg.name}@${pkg.version} (${pkg.dir})`);
         throw new Error(
-          `emit-licenses: ${unattributable.length} bundled package(s) have neither a ` +
-            `licence file nor a licence declared in their manifest, so their notices ` +
-            `cannot be reproduced: ${named.join(', ')}`,
+          `emit-licenses: the notices of ${unattributable.length} bundled package(s) cannot ` +
+            `be reproduced: a package needs a licence file or a licence declared in its ` +
+            `manifest, vendored files need a licence file: ${named.join(', ')}`,
         );
       }
       if (attributed.length + undocumented.length === 0) {

@@ -62,7 +62,10 @@
     "printf-escape-mismatch": "Escape persen tidak cocok",
     "end-punctuation-mismatch": "Tanda baca akhir tidak cocok",
     "mask-mismatch": "Penyamaran tidak cocok",
-    "large-rewrite": "Banyak ditulis ulang"
+    "large-rewrite": "Banyak ditulis ulang",
+    "agent-note": "Catatan dari agen",
+    "agent-report": "Dilaporkan oleh agen",
+    "wrong-language": "Salah bahasa"
   },
   "checkDetails": {
     "times": " (×{{times}})",
@@ -97,7 +100,10 @@
     "maskUnknown": "{{token}} tidak dikenal",
     "maskDuplicate": "{{token}} ganda",
     "maskPairMoved": "pasangan tag {{token}} mengapit placeholder yang berbeda dari sumber",
-    "maskPairEmptied": "pasangan tag {{token}} kehilangan teksnya"
+    "maskPairEmptied": "pasangan tag {{token}} kehilangan teksnya",
+    "maskExtra": "tidak ada dalam sumber: {{token}}",
+    "nameMissing": "nama “{{name}}” tidak ada dalam terjemahan",
+    "wrongScript": "terjemahan tidak ditulis dengan aksara bahasa {{language}}"
   },
   "byLanguage": {
     "title": "Tingkat lulus per bahasa",

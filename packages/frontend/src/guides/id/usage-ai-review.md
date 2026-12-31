@@ -15,15 +15,9 @@ Tab **Tinjauan AI Terjemahan** memakai AI penilai untuk menilai terjemahan
 yang sudah selesai dari sisi **ketepatan, kelancaran, terminologi, dan
 nada**.
 
-* Klik **Tinjau putaran terakhir** untuk menilai putaran penerjemahan
-  selesai yang paling baru (atau mulai tinjauan dari putaran tertentu di
-  tab **Aktivitas**).
-* Telusuri hasil yang ditandai satu per satu; setiap putusan menampilkan
-  sumber, terjemahan, sebuah **skor**, dan sering kali sebuah **saran**.
-* **Terapkan** sebuah saran untuk mengganti terjemahannya, atau
-  **Terapkan semua saran** untuk menerapkan semuanya sekaligus. Sebuah
-  peringatan muncul jika sebuah saran akan menghilangkan tag, placeholder,
-  atau pemisah baris.
+* Klik **Tinjau putaran terakhir** untuk menilai putaran penerjemahan selesai yang paling baru (atau mulai tinjauan dari putaran tertentu di tab **Aktivitas**).
+* Telusuri hasil yang ditandai satu per satu; setiap putusan menampilkan sumber, terjemahan, sebuah **skor**, dan sering kali sebuah **saran**.
+* **Terapkan** sebuah saran untuk mengganti terjemahannya, atau **Terapkan semua saran** untuk menerapkan semuanya sekaligus. Sebuah peringatan muncul jika sebuah saran akan menghilangkan tag, placeholder, atau pemisah baris.
 
 ## Pemeriksaan peringatan dengan AI
 
@@ -42,20 +36,16 @@ Hanya pemilik proyek yang melihat tombol ini, dan tidak di ponsel. Tombol ini ti
 Tab **Tinjauan AI Sumber** memeriksa **teks sumber itu sendiri** — hasilnya
 hanya laporan dan tidak pernah mengubah terjemahan.
 
-1. Pilih pemeriksaan yang akan dijalankan: **salah ketik**, **tata bahasa**,
-   **terminologi**, **kejelasan**, dan konten **tidak aman**.
-2. Pilih **modul** dan **model**, dan opsional **bahasa balasan** untuk
-   temuannya.
-3. Klik **Mulai tinjauan**. Ini berjalan di latar belakang — pantau
-   kemajuannya di tab **Aktivitas**.
-4. Tinjau setiap temuan dan **Setujui** atau **Abaikan**; usulan penulisan
-   ulang sumber bisa disalin.
+1. Pilih pemeriksaan yang akan dijalankan: **salah ketik**, **tata bahasa**, **terminologi**, **kejelasan**, dan konten **tidak aman**.
+2. Pilih **modul** dan **model**, dan opsional **bahasa balasan** untuk temuannya.
+3. Klik **Mulai tinjauan**. Ini berjalan di latar belakang — pantau kemajuannya di tab **Aktivitas**.
+4. Tinjau setiap temuan dan **Setujui** atau **Abaikan**; usulan penulisan ulang sumber bisa disalin.
 
 ## Tinjauan Manual
 
 Tab **Tinjauan Manual** adalah antrean tinjauan oleh manusia. Terjemahan
 yang ditandai **Perlu ditinjau** (atau **Disisihkan**) muncul di sini,
-tempat Anda bisa **Setujui**, **Sunting**, **Sisihkan**,
+tempat Anda bisa **Setujui**, **Edit**, **Sisihkan**,
 **Terjemahkan ulang**, atau meminta **terjemahan balik** ke sumber sebagai
 rujukan. Pintasan papan tik mempercepatnya: `↑`/`↓` untuk berpindah, `a`
-untuk menyetujui, `e` untuk menyunting. Tiga tampilan mengganti antrean: **Perlu ditinjau**, **Dari entri yatim** (terjemahan yang berasal dari tab **Entri Yatim**; terjemahan itu juga tercantum di **Perlu ditinjau**) dan **Disisihkan**.
+untuk menyetujui, `e` untuk mengedit. Tiga tampilan mengganti antrean: **Perlu ditinjau**, **Dari entri yatim** (terjemahan yang berasal dari tab **Entri Yatim**; terjemahan itu juga tercantum di **Perlu ditinjau**) dan **Disisihkan**.

@@ -12,7 +12,7 @@ L’application est distribuée sous forme d’une image Docker accompagnée d�
 
 ## Lancer l’application
 
-Depuis le dossier contenant `docker-compose.yml` — une copie téléchargée de ce seul fichier suffit, ou la racine des sources de NARN :
+Depuis le dossier contenant `docker-compose.yml` — une [copie téléchargée](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml) de ce seul fichier suffit, ou la racine des sources de NARN :
 
 ```
 docker compose up
@@ -26,6 +26,17 @@ La pile utilise deux volumes nommés pour que vos données survivent aux redéma
 * **`translator-data`** — le fichier de coffre local, plus les sauvegardes et instantanés automatiques par projet.
 
 Postgres ne publie aucun port hôte et réside sur un réseau Docker interne, il n’est donc joignable que par le conteneur de l’application.
+
+## Mettre à jour
+
+Depuis le même dossier :
+
+```
+docker compose pull
+docker compose up
+```
+
+La première commande télécharge la dernière version, la seconde la démarre. Vos projets sont conservés.
 
 ## Changer le port hôte
 

@@ -45,25 +45,26 @@
     },
     "cloudVault": {
       "title": "Crea tu bóveda y añade una clave",
-      "what": "Elige una contraseña para la bóveda y añade una clave: elige primero un proveedor. Para una prueba rápida, escoge uno con plan gratuito. Volverás aquí al terminar.",
+      "what": "Elige una contraseña para la bóveda y añade una clave: elige primero un proveedor. Para una prueba rápida, escoge uno con tier gratuita. Volverás aquí al terminar.",
       "why": "Tus claves de proveedores se cifran con tu contraseña y nunca salen de tu control."
     },
     "cloudUnlock": {
       "what": "Desbloquea tu bóveda en la página de la bóveda. Volverás aquí al terminar."
     },
     "cloudKey": {
-      "what": "Añade una clave en la página de la bóveda: elige primero un proveedor. Para una prueba rápida, escoge uno con plan gratuito. Volverás aquí al terminar."
+      "what": "Añade una clave en la página de la bóveda: elige primero un proveedor. Para una prueba rápida, escoge uno con tier gratuita. Volverás aquí al terminar."
     },
     "key": {
       "title": "Añade una clave para empezar a traducir",
       "why": "Puedes cambiar de proveedor más adelante en la pestaña Configuración del proyecto.",
-      "choiceWhat": "Elige un proveedor y añade su clave. Para una prueba rápida, escoge uno con plan gratuito.",
-      "pasteWhat": "Pega la clave aquí, escribe abajo la contraseña de tu bóveda y guarda."
+      "choiceWhat": "Elige un proveedor y añade su clave. Para una prueba rápida, escoge uno con tier gratuita.",
+      "pasteWhat": "Pega la clave aquí, elige Tier gratuita o De pago, escribe abajo la contraseña de tu bóveda y guarda.",
+      "pasteOnlyWhat": "Pega la clave aquí, escribe abajo la contraseña de tu bóveda y guarda."
     },
     "providerList": {
       "title": "Elegir un proveedor",
       "what": "¿Ya tienes una clave? Selecciona su proveedor. ¿Aún no? Pulsa Obtener una clave junto a un proveedor para crear una en su sitio y luego selecciónalo.",
-      "why": "Para una prueba rápida, usa un proveedor con plan gratuito."
+      "why": "Para una prueba rápida, usa un proveedor con tier gratuita."
     },
     "providerCard": {
       "title": "Quién traduce este proyecto",
@@ -156,8 +157,8 @@
     "title": "Elegir un proveedor",
     "description": "Traduce este proyecto y los proyectos nuevos que crees.",
     "existingRouting": "Este proyecto ya tiene el enrutamiento configurado, así que se queda como está. Puedes cambiarlo en Avanzado.",
-    "freeHeading": "Con plan gratuito",
-    "paidHeading": "Sin plan gratuito",
+    "freeHeading": "Con tier gratuita",
+    "paidHeading": "Sin tier gratuita",
     "getKey": "Obtener una clave",
     "getKeyAria": "Obtener una clave de {{provider}} (abre el sitio del proveedor)",
     "cancel": "Cancelar",
@@ -350,7 +351,7 @@
     },
     "module": {
       "title": "Elige su proveedor",
-      "what": "En Módulo, elige el proveedor para estos idiomas. Para usar otro modelo del mismo proveedor, abre Ajustes del agente más abajo.",
+      "what": "En Módulo, elige el proveedor para estos idiomas. Para usar otro modelo del mismo proveedor, abre Ajustes de IA más abajo.",
       "why": "Tus cambios se guardan solos."
     },
     "done": {
@@ -450,11 +451,6 @@
       "title": "Copia de seguridad",
       "what": "Empaqueta el proyecto en un archivo que puedes descargar y restaurar.",
       "why": "Vuelve a un estado anterior si una importación o un cambio masivo sale mal."
-    },
-    "sharing": {
-      "title": "Compartir",
-      "what": "Invita a colaboradores y elige qué idiomas puede editar cada uno.",
-      "why": "Los traductores trabajan en sus propios idiomas, con sus propios proveedores de IA."
     },
     "global-config": {
       "title": "Configuración global",

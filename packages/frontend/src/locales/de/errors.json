@@ -9,6 +9,7 @@
   },
   "noRoute": {
     "title": "Routing erforderlich",
-    "body": "Keine Routing-Regel passt zu {{languages}}. Richten Sie zuerst das Routing ein – der Lauf würde nichts übersetzen."
-  }
+    "body": "Keine Routing-Regel passt zu {{languages}}. Richte zuerst das Routing ein – der Lauf würde nichts übersetzen."
+  },
+  "copyRefused": "Dein Browser hat das Kopieren nicht erlaubt. Der Text ist jetzt markiert, du kannst ihn also selbst kopieren."
 }

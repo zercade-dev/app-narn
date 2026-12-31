@@ -2,7 +2,7 @@
 
 ## Aperçu
 
-Le module **DeepSeek** traduit avec l’API DeepSeek. Il nécessite une clé API DeepSeek, stockée dans le coffre de credentials sous la clé `DEEPSEEK_API_KEY`.
+Le module **DeepSeek** traduit avec l’API DeepSeek. Il nécessite une clé API DeepSeek, stockée dans le coffre de credentials.
 
 ## Ajouter votre clé au coffre de credentials
 
@@ -10,8 +10,8 @@ Les identifiants de fournisseur vivent dans un **coffre de credentials** chiffr�
 
 1. Ouvrez **Configuration globale** depuis la barre latérale.
 2. Si vous n’avez pas encore configuré le coffre, créez-le : choisissez un mot de passe du coffre (que vous réutiliserez à chaque session) puis déverrouillez-le.
-3. Sous **Activer un module**, sélectionnez **DeepSeek**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer le coffre de credentials**.
-4. Dans l’éditeur du coffre, ajoutez vos identifiants : choisissez la clé `DEEPSEEK_API_KEY`, collez votre clé comme valeur, saisissez votre **mot de passe**, puis cliquez sur **Enregistrer**.
+3. Sous **Activer un module**, sélectionnez **DeepSeek**. Si une clé requise est manquante, l’éditeur du coffre s’ouvre automatiquement sur la bonne clé — sinon, cliquez sur **Gérer** à côté de votre coffre.
+4. Ajoutez votre clé dans le coffre : cliquez sur **Ajouter la clé** si aucun champ n’est ouvert, collez votre clé, cliquez sur **Ajouter**, saisissez votre **mot de passe du coffre**, puis cliquez sur **Enregistrer**.
 
 Si une carte affiche ensuite *Coffre verrouillé*, cliquez sur **Déverrouiller le coffre** avant de traduire.
 
@@ -25,4 +25,4 @@ Dans l’onglet **Configuration** d’un projet, choisissez un modèle DeepSeek 
 2. Inscrivez-vous ou connectez-vous.
 3. Ouvrez votre section **API keys**.
 4. Créez une nouvelle clé API et copiez-la.
-5. Collez-la dans la valeur `DEEPSEEK_API_KEY` de l’éditeur du coffre.
+5. Collez-la dans le coffre comme indiqué plus haut.

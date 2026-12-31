@@ -1,6 +1,7 @@
 {
   "title": "Stile testo",
   "description": "Applica al testo tag di colore, grassetto, corsivo e dimensione: seleziona il testo, fai clic su un colore o su un formato, oppure chiedi all'assistente IA di applicarlo per te.",
+  "descriptionByHand": "Applica al testo tag di colore, grassetto, corsivo e dimensione: seleziona il testo, poi fai clic su un colore o su un formato.",
   "modeRaw": "Grezzo",
   "modeRich": "Formattato",
   "formatBold": "Grassetto",

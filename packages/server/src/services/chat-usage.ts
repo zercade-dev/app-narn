@@ -47,14 +47,22 @@ import { sweepOrphanedRuns, PROCESS_START_MS } from '../modules/M9/run-capacity.
 import { logger } from '../modules/M15-console-logger.js';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 
-/** The stable run id a chat session maps to (one run per session). */
-export function chatRunId(chatSessionId: string): string {
-  return `chat:${chatSessionId}`;
+/**
+ * The stable run id a chat session maps to: one run per session and project. A
+ * conversation can go on after another project was opened, and run ids are global,
+ * so the run of the first project would be replaced otherwise. The session comes
+ * first, because the Activity tab shows only how an id begins.
+ */
+export function chatRunId({
+  projectId,
+  chatSessionId,
+}: Pick<ChatTurnIdentity, 'projectId' | 'chatSessionId'>): string {
+  return `chat:${chatSessionId}:${projectId}`;
 }
 
 /** Identity of the turn — everything both phases need to address the run row. */
 export interface ChatTurnIdentity {
-  /** The frontend-generated session id; the run id is `chat:${chatSessionId}`. */
+  /** The frontend-generated session id, part of the run id: see {@link chatRunId}. */
   chatSessionId: string;
   /** Project the session belongs to (RLS/tenancy scope of the run row). */
   projectId: string;
@@ -158,7 +166,7 @@ export async function startChatTurn(
   deps: RecordChatTurnDeps = {},
 ): Promise<void> {
   const runStore = deps.runStore ?? getRunStore();
-  const runId = chatRunId(opts.chatSessionId);
+  const runId = chatRunId(opts);
   const now = Date.now();
 
   await chatRunWriteLock.withLock(`${opts.projectId}:${runId}`, async () => {
@@ -226,7 +234,7 @@ export async function finishChatTurn(
 ): Promise<void> {
   const runStore = deps.runStore ?? getRunStore();
   const pricing = deps.pricing ?? defaultPricingProvider;
-  const runId = chatRunId(opts.chatSessionId);
+  const runId = chatRunId(opts);
   const now = Date.now();
 
   await chatRunWriteLock.withLock(`${opts.projectId}:${runId}`, async () => {

@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { useLinkedKeys } from '../../hooks/use-linked-keys.js';
 import { useProjectProvider } from '../../hooks/use-project-provider.js';
-import { isPaidProvider, providerName } from '../../lib/simple-provider.js';
+import { isPaidProvider, keyUserFor, providerName } from '../../lib/simple-provider.js';
+import { useVaultStore } from '../../stores/vault-store.js';
 import { TranslationProviderCard } from './TranslationProviderCard.js';
 
 /** The provider card in a side sheet, for "Change" where the Config tab is not on screen. */
@@ -39,9 +41,15 @@ export function TranslatedByLine({
 }: Readonly<{ projectId: string | null; onChange?: () => void }>) {
   const { t } = useTranslation('config');
   const { provider } = useProjectProvider(projectId);
+  const keys = useVaultStore((s) => s.keys);
+  const keyInfo = useVaultStore((s) => s.keyInfo);
+  const linkedKeys = useLinkedKeys();
   const [open, setOpen] = useState(false);
   if (projectId === null || provider === null) return null;
 
+  // Until the links are there, only what costs money with any key is known.
+  const isPaid = (moduleId: string) =>
+    isPaidProvider(keyUserFor(moduleId, linkedKeys ?? {}), linkedKeys ? keyInfo : {}, keys);
   const label =
     provider.kind === 'custom'
       ? t('providerCard.translatedByCustom')
@@ -68,7 +76,7 @@ export function TranslatedByLine({
           {t('providerCard.change')}
         </Button>
       </p>
-      {provider.kind === 'own' && isPaidProvider(provider.moduleId) && (
+      {provider.kind === 'own' && isPaid(provider.moduleId) && (
         <p className="text-status-warn" data-testid="translated-by-cost">
           {t('providerCard.paidNote', { provider: providerName(provider.moduleId) })}
         </p>

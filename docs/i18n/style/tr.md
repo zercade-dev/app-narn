@@ -497,11 +497,8 @@ Two things to carry forward from it:
   `strings:filters.matchAny` "VEYA" (en "OR") — the by-hand mapping rule above still
   applies to them, because no CSS is involved there. None of the three happens to contain
   an `i` or `ı`, so none was ever affected by the casing defect; they are listed so the
-  count in this guide is true rather than merely harmless. **The list was itself one short, and
-  the missing member is the one where the mapping bites**: `vault:keyPlaceholder`
-  “ANAHTAR_ADI” (en *KEY_NAME*), shipped by batch 4 as a translated field shape rather than a
-  literal — *adı* → *ADI* is exactly the by-hand mapping this section is about. So the class is
-  four before this batch, and **batch 5 adds the fifth, in `console`:** `console:title` (English *CONSOLE*) is “KONSOL”, rendered inside an
+  count in this guide is true rather than merely harmless. **Batch 5 adds
+  the fourth, in `console`:** `console:title` (English *CONSOLE*) is “KONSOL”, rendered inside an
   ordinary bold span with no `text-transform`, so the uppercase has to be in the value. It
   too has no `i`/`ı`, so the by-hand mapping is a formality here — but write it by hand
   anyway, because the next such value may not be so lucky.
@@ -1113,7 +1110,7 @@ re-render them.
 | Category | Kategori | `strings:tabs.category` | `strings:guide.topicCategory` "Kategori sekmesi" — singular on purpose, though the page it opens is plural |
 | Routing | Yönlendirme | `strings:tabs.routing` | `strings:guide.topicRouting` "Yönlendirme sekmesi" |
 | Activity | Etkinlik | `strings:tabs.runs` | `strings:guide.topicActivity`; page title expands to "Çeviri etkinliği" (`strings:runs.title`); named in prose by `review:*.progressActivityNote`, `glossary:generateRunningHint` and `orphans:toast.draftsStarted_other` (“…Etkinlik sekmesine bakın”), which replaced batch 6's re-translate toast |
-| Stage details | Bölüm ayrıntıları | `strings:tabs` (stage-details) | `stage-details:title` — **shipped in batch 6**, byte-identical; `strings:runs.typeStageDetailsTranslation` |
+| Stage details | Aşama ayrıntıları | `strings:tabs` (stage-details) | `stage-details:title` — **shipped in batch 6**, byte-identical; `strings:runs.typeStageDetailsTranslation` |
 | Orphans | Yetimler | `strings:tabs.orphans` | `orphans:title` — **shipped in batch 6**, byte-identical; `config:fullReplaceOrphanNotice`, `strings:guide.topicOrphans` |
 | Backup | Yedekleme | `strings:tabs.backup` | `config:importSnapshotNote`, `strings:guide.topicBackup`; the page title expands to “Yedekleme ve geri yükleme” (`backup:title`, batch 6) exactly as Activity's does — a countable backup stays “yedek” |
 | Sharing | Paylaşım | `strings:tabs.sharing` | `collab:sharing.pageTitle` — **shipped in batch 4**, byte-identical |
@@ -1359,6 +1356,10 @@ point of failure.
   twelve labels; `i18n/index.ts` now keeps `documentElement.lang` in step with the UI
   language. **Write ordinary sentence case and do not compensate by hand.** Full account,
   including the one key that is still hand-uppercased on purpose, in "Casing" above.
+- **Language codes are the exception to CSS capitals.** "it", "id" and "vi" are IT, ID and VI in
+  Turkish too, so the app writes them with the `LangCode` component, which has a `lang` of its own.
+- **One word per thing.** A free tier is “ücretsiz katman”; “kademe” is only the quality tier of a
+  free model. A string is “dize”. To try again is “yeniden dene”, the word of the buttons.
 - **Agglutination means the domain term appears inflected everywhere.** "proje" shows up as
   "projeyi", "projeden", "projenin". That is expected and correct; `terminology/tr.md` records
   the bare citation form, and consistency means the same stem, not the same letters.
@@ -1366,8 +1367,9 @@ point of failure.
   rather than by harmony is immediately wrong to a reader.
 - **"Judge"** takes the evaluative sense ("değerlendirme"), never "yargıç"/"hâkim", the
   courtroom reading.
-- **"Stage" is a game level**, not a phase: "aşama" and "evre" are exactly the process
-  readings `terminology.md` warns about.
+- **"Stage" is a game level**, and "aşama" is the game's own word for it. Not "bölüm", which
+  this app needs for a *section*, and not "evre", which is only a phase. A step of a run or of
+  a tour is "adım".
 - **AI is "yapay zekâ"**, with the circumflex, everywhere — `config` ships it four times.
   Do not alternate with "yapay zeka" or the abbreviation "YZ".
 - **"Confirm" may not be "Onayla".** *Approve* is the lexicon term and takes "onayla", so a

@@ -6,13 +6,13 @@ Sei nuovo su NARN? Il percorso breve qui sotto ti porta da zero a una traduzione
 
 ## Il percorso breve
 
-1. **Crea la password della cassaforte.** Le tue chiavi dei provider sono cifrate con essa — vedi la guida [Cassaforte delle credenziali](guide:usage-vault). Nella versione cloud, i passaggi 1 e 2 si fanno insieme nella pagina della cassaforte.
+1. **Crea la password della cassaforte.** Le tue chiavi dei provider sono cifrate con essa — vedi la guida [Cassaforte delle credenziali](guide:usage-vault). Nella versione web, i passaggi 1 e 2 si fanno insieme nella pagina della cassaforte.
 2. **Aggiungi una chiave gratuita.** Una chiave API Gemini è il modo più semplice per iniziare — ottienila su [aistudio.google.com/apikey](https://aistudio.google.com/apikey), oppure scegli **Usa il mio provider**. [NARN Freeway](guide:usage-freeway) sceglie poi i modelli gratuiti per te.
 3. **Crea un progetto e importa il testo.** Crea un progetto, poi nella scheda **Dati** scegli la lingua di origine e le lingue in cui tradurre, e usa **Importazione CSV**.
 4. **Traduci.** In **Traduzioni**, seleziona tutte le voci e fai clic su **Traduci**. NARN Freeway sceglie i modelli gratuiti per te; segui l'avanzamento in **Attività**.
 5. **Esporta.** Scarica il file tradotto dal progetto.
 
-I nuovi utenti iniziano in **modalità Semplice**, che mostra solo Configurazione, Dati, Traduzioni, Attività, Revisione IA traduzioni e Backup (più Guida, Impostazioni e **Chiavi dei provider**). Passa tra **Semplice** e **Avanzata** dalla barra superiore o nelle Impostazioni quando vuoi.
+I nuovi utenti iniziano in **modalità Semplice**, che mostra solo ciò che serve per una prima traduzione. Passa tra **Semplice** e **Avanzata** dalla barra superiore o nelle Impostazioni quando vuoi.
 
 ## Quando vuoi di più
 
@@ -20,16 +20,9 @@ Questi passaggi migliorano la qualità o danno un controllo più fine. La maggio
 
 ## Aggiungi altri provider e credenziali
 
-1. Apri **Configurazione globale** e **attiva un modulo** per ogni provider che vuoi usare (Claude, OpenAI, DeepL e così via) dall'elenco **Attiva un modulo**, che mostra ogni provider una sola volta. Scegliere un provider lo configura, oppure riattiva la sua istanza se l'avevi disattivata. Un modulo può avere diverse **istanze denominate** — utile per due configurazioni dello stesso provider con chiavi o valori predefiniti diversi. Per aggiungerne un'altra, scegli un provider che usi già (contrassegnato da *aggiungi un'altra*) oppure fai clic su **Aggiungi un'istanza** (+) nella sua scheda.
-2. Le credenziali dei provider sono conservate nella **cassaforte delle
-   credenziali** cifrata — configurala al primo utilizzo e sbloccala una
-   volta per sessione. Consulta la guida *Cassaforte delle credenziali* per
-   sapere come funziona.
-3. Scegli un **modello** (ed eventualmente un **livello di ragionamento**)
-   per ogni modulo o istanza. I modelli più economici traducono peggio,
-   quindi aspettati qualche tentativo prima di trovare il tuo equilibrio
-   ideale. Fai attenzione al **livello di ragionamento**: sui modelli di
-   ragionamento può moltiplicare rapidamente la spesa.
+1. Apri **Configurazione globale** e **attiva un modulo** per ogni provider che vuoi usare (Claude, OpenAI, DeepL e così via) dall'elenco **Attiva un modulo**, che mostra ogni provider una sola volta. Scegliere un provider lo configura, oppure riattiva la sua istanza se l'avevi disattivata. Un modulo può avere diverse **istanze denominate** — utile per due configurazioni dello stesso provider con chiavi o valori predefiniti diversi. Per aggiungerne un'altra, scegli un provider che usi già (contrassegnato da *aggiungi un'altra*) oppure fai clic su **Aggiungi un'istanza** (+) nella sua scheda. La nuova istanza usa la chiave **Default**, a meno che tu non ne scelga un'altra nel campo **Chiave**.
+2. Le credenziali dei provider sono conservate nella **cassaforte delle credenziali** cifrata — configurala al primo utilizzo e sbloccala una volta per sessione. Consulta la guida *Cassaforte delle credenziali* per sapere come funziona.
+3. Scegli un **modello** (ed eventualmente un **livello di ragionamento**) per ogni modulo o istanza. I modelli più economici traducono peggio, quindi aspettati qualche tentativo prima di trovare il tuo equilibrio ideale. Fai attenzione al **livello di ragionamento**: sui modelli di ragionamento può moltiplicare rapidamente la spesa.
 
 ## *(Optional)* Revisiona prima il tuo testo di origine
 
@@ -76,26 +69,16 @@ seguito.
 Prima di un'esecuzione di traduzione completa, usa la scheda **Confronto**
 per mettere a punto una lingua che puoi valutare personalmente:
 
-- Affina il **contesto** di ogni voce (personaggio, tono, note) e i
-  glossari finché la traduzione non suona giusta. Il contesto è associato
-  alla voce, non alla lingua, quindi il lavoro si riporta automaticamente
-  su ogni altra lingua.
-- Dato che stai procedendo voce per voce, qui va bene anche un modello
-  economico o gratuito — per esempio una chiave Gemini gratuita (vedi la
-  guida *Gemini*), aggiunta come propria **istanza del modulo**
-  con il routing puntato temporaneamente su di essa. Il livello gratuito ha
-  un limite giornaliero, quindi preferisci richieste raggruppate.
-- Soddisfatto dei risultati? Traduci l'intero batch una volta con le stesse
-  impostazioni per confermare che il risultato regge anche in blocco.
+- Affina il **contesto** di ogni voce (personaggio, tono, note) e i glossari finché la traduzione non suona giusta. Il contesto è associato alla voce, non alla lingua, quindi il lavoro si riporta automaticamente su ogni altra lingua.
+- Dato che stai procedendo voce per voce, qui va bene anche un modello economico o gratuito — per esempio una chiave Gemini gratuita (vedi la guida *Gemini*), aggiunta come propria **istanza del modulo** con il routing puntato temporaneamente su di essa. Il piano gratuito ha un limite giornaliero, quindi preferisci richieste raggruppate. Nel campo **Chiave** della nuova istanza, scegli la chiave gratuita o **Aggiungi una nuova chiave**, così non ne usa una a pagamento.
+- Soddisfatto dei risultati? Traduci l'intero batch una volta con le stesse impostazioni per confermare che il risultato regge anche in blocco.
 
 ## Traduci in blocco
 
 Due modi per eseguire la traduzione vera e propria:
 
-- **Traduzioni** — seleziona le voci e **Traduci la selezione** per
-  coprire tutte le lingue di destinazione in una volta.
-- **Confronto** — una lingua alla volta, con eventualmente una lingua già
-  revisionata come contesto di **riferimento**.
+- **Traduzioni** — seleziona le voci e **Traduci la selezione** per coprire tutte le lingue di destinazione in una volta.
+- **Confronto** — una lingua alla volta, con eventualmente una lingua già revisionata come contesto di **riferimento**.
 
 Per un progetto completo, di solito conviene procedere una lingua alla
 volta con una lingua di riferimento revisionata: la revisione IA successiva
@@ -111,7 +94,6 @@ funzionare meglio con un modello capace.
 
 Scegli tra:
 
-- Avvia una **Revisione IA** per l'esecuzione completata dalla scheda
-  **Attività**.
+- Avvia una **Revisione IA** per l'esecuzione completata dalla scheda **Attività**.
 - Revisiona a mano in **Revisione manuale** o in **Confronto**.
 - Approva tutto così com'è e revisiona più tardi.

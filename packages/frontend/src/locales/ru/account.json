@@ -67,9 +67,11 @@
     "genericTitle": "Уведомление",
     "viewInActivity": "Открыть в разделе «Активность»",
     "openProject": "Открыть проект",
+    "openSharing": "Открыть раздел «Доступ»",
+    "openConnect": "Посмотреть API-ключи NARN",
     "inProject": "Проект: {{project}}",
-    "aCollaborator": "Один из соавторов",
-    "theProvider": "ИИ-провайдер",
+    "aCollaborator": "Один из соредакторов",
+    "theProvider": "поставщик ИИ",
     "otherIssues_one": "{{cause}} и еще {{count}} проблема",
     "otherIssues_few": "{{cause}} и еще {{count}} проблемы",
     "otherIssues_many": "{{cause}} и еще {{count}} проблем",
@@ -107,7 +109,7 @@
       "body": "Запуск остановлен: {{cause}}."
     },
     "collabDigest": {
-      "title": "Активность соавторов",
+      "title": "Активность соредакторов",
       "editsIn": "{{count}} на языке {{language}}",
       "edited": "{{name}} изменил(а): {{edits}}.",
       "translated_one": "{{name}} перевел(а) {{count}} запись.",
@@ -119,6 +121,22 @@
       "both_many": "{{name}} изменил(а): {{edits}}, и перевел(а) {{count}} записей.",
       "both_other": "{{name}} изменил(а): {{edits}}, и перевел(а) {{count}} записи.",
       "translatedLanguages": "Переведено на: {{languages}}."
+    },
+    "apiKeyCreated": {
+      "title": "Новый API-ключ NARN: {{name}}",
+      "body": "Если ключ создали не вы, сразу же удалите его. Он действует до {{date}}."
+    },
+    "accessKeyOpened": {
+      "title": "Открыта ссылка для участника {{name}}",
+      "body": "Если это не {{name}}, сразу же закройте доступ."
+    },
+    "accessKeyEnding": {
+      "title": "Доступ участника {{name}} скоро закончится",
+      "body": "Он закончится {{date}}. Если {{name}} не успевает, измените дату окончания."
+    },
+    "accessKeyLocked": {
+      "title": "Доступ участника {{name}} заблокирован",
+      "body": "Слишком много раз был введен неверный пароль. Создайте новую ссылку, и {{name}} снова сможет войти."
     }
   },
   "signOut": "Выйти"

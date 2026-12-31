@@ -11,6 +11,8 @@
     "start": "Traduciendo un texto a {{language}}…",
     "done": "Se tradujo un texto a {{language}}.",
     "doneFromMemory": "Se reutilizó una traducción guardada para {{language}}.",
+    "kept": "{{count}} traducción a {{language}} cambió mientras tanto y se dejó como está.",
+    "kept_other": "{{count}} traducciones a {{language}} cambiaron mientras tanto y se dejaron como están.",
     "languageDone": "{{language}} terminado — traducidos: {{translated}}.",
     "languageDoneReview": "{{language}} terminado — traducidos: {{translated}}; {{count}} necesita revisión.",
     "languageDoneReview_other": "{{language}} terminado — traducidos: {{translated}}; {{count}} necesitan revisión.",
@@ -24,8 +26,10 @@
     "retry": "Reintentando una traducción fallida.",
     "failedNoRoute": "No se pudo traducir {{count}} texto a {{language}} — ninguna regla de enrutamiento coincide.",
     "failedNoRoute_other": "No se pudieron traducir {{count}} textos a {{language}} — ninguna regla de enrutamiento coincide.",
-    "failedNoProvider": "No se pudo traducir {{count}} texto a {{language}} — no hay ningún proveedor activado para NARN Freeway.",
-    "failedNoProvider_other": "No se pudieron traducir {{count}} textos a {{language}} — no hay ningún proveedor activado para NARN Freeway.",
+    "failedNoProvider": "No se pudo traducir {{count}} texto a {{language}} — NARN Freeway no tiene ningún proveedor que pueda usar.",
+    "failedNoProvider_other": "No se pudieron traducir {{count}} textos a {{language}} — NARN Freeway no tiene ningún proveedor que pueda usar.",
+    "failedOffInProject": "No se pudo traducir {{count}} texto a {{language}} — el módulo {{module}} está desactivado en este proyecto.",
+    "failedOffInProject_other": "No se pudieron traducir {{count}} textos a {{language}} — el módulo {{module}} está desactivado en este proyecto.",
     "failedModuleDisabled": "No se pudo traducir {{count}} texto a {{language}} — el módulo {{module}} está desactivado.",
     "failedModuleDisabled_other": "No se pudieron traducir {{count}} textos a {{language}} — el módulo {{module}} está desactivado.",
     "failedModuleNotFound": "No se pudo traducir {{count}} texto a {{language}} — el módulo {{module}} no está instalado.",
@@ -64,7 +68,7 @@
     "quotaRedispatched": "Reanudando las traducciones que esperaban cuota de los modelos gratuitos.",
     "quotaParkAdopted": "Se retomaron ejecuciones de traducción en pausa que esperan cuota.",
     "freewayRerouted": "El modelo gratuito {{from}} no está disponible ahora — se intentará con {{to}}.",
-    "freewayInstanceSwapped": "No se pudo usar {{fromModule}} — se intentará el mismo modelo a través de {{toModule}}.",
+    "freewayInstanceSwapped": "Ahora se intenta el mismo modelo a través de {{toModule}} en lugar de {{fromModule}}.",
     "freewayDeferred": "Algunas traducciones esperan a {{model}} — se volverán a intentar hacia las {{time}}.",
     "freewayDegraded": "No hay ningún modelo gratuito de la potencia habitual — se intentará con uno más ligero para este lote.",
     "freewayEscalated": "Una traducción a {{language}} no superó el control de calidad — se intentará con {{to}}.",
@@ -84,7 +88,9 @@
       "modelUnavailable": "el modelo no está disponible en {{module}}.",
       "parse": "{{module}} envió una respuesta que no se pudo leer.",
       "emptyReply": "{{module}} devolvió una respuesta vacía.",
-      "provider": "{{module}} informó de un error."
+      "provider": "{{module}} informó de un error.",
+      "noProvider": "NARN Freeway no tiene ningún proveedor que pueda usar.",
+      "offInProject": "el módulo {{module}} está desactivado en este proyecto."
     }
   },
   "lqa": {
@@ -148,6 +154,8 @@
     "instanceCreated": "Se creó la instancia {{instance}}.",
     "instanceDeleted": "Se eliminó la instancia {{instance}}.",
     "instanceRenamed": "Se cambió el nombre de la instancia {{instance}}.",
+    "instanceKeyChanged": "Se cambió la clave de la instancia {{instance}}.",
+    "freewayOwnKeySet": "NARN Freeway usa ahora la clave de la instancia {{instance}}.",
     "settingsUpdated": "Configuración del espacio de trabajo guardada.",
     "updated": "Se guardó la configuración del espacio de trabajo para {{module}}."
   },

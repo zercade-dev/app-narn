@@ -7,6 +7,7 @@ import {
   projectTargetLanguages,
 } from '@zercade-dev/narn-shared';
 import { getGlossaryStore, getProjectStore } from '../storage/registry.js';
+import { takeTurns } from '../utils/take-turns.js';
 import { logger } from './M15-console-logger.js';
 import { wordBoundaryRegExp } from './M10/types.js';
 
@@ -87,7 +88,9 @@ export async function assignGlossaryIds(
     };
   });
 
+  const nextTurn = takeTurns();
   for (const entry of entries) {
+    await nextTurn();
     const matched: string[] = [];
     // A term only inside a `{…}` placeholder (a variable name) is no match.
     const scannable = glossaryScanText(entry.sourceText);

@@ -58,7 +58,8 @@
       "title": "Aggiungi una chiave per iniziare a tradurre",
       "why": "Puoi cambiare provider più avanti nella scheda Configurazione del progetto.",
       "choiceWhat": "Scegli un provider e aggiungi la sua chiave. Per una prova veloce, scegline uno con piano gratuito.",
-      "pasteWhat": "Incolla qui la chiave, digita sotto la password della cassaforte, poi salva."
+      "pasteWhat": "Incolla qui la chiave, scegli Piano gratuito o A pagamento, digita sotto la password della cassaforte, poi salva.",
+      "pasteOnlyWhat": "Incolla qui la chiave, digita sotto la password della cassaforte, poi salva."
     },
     "providerList": {
       "title": "Scegli un provider",
@@ -350,7 +351,7 @@
     },
     "module": {
       "title": "Scegli il suo provider",
-      "what": "In Modulo, scegli il provider per queste lingue. Per usare un altro modello dello stesso provider, apri Impostazioni dell'agente più in basso.",
+      "what": "In Modulo, scegli il provider per queste lingue. Per usare un altro modello dello stesso provider, apri Impostazioni IA più in basso.",
       "why": "Le modifiche si salvano da sole."
     },
     "done": {
@@ -450,11 +451,6 @@
       "title": "Backup",
       "what": "Raccoglie il progetto in un archivio che puoi scaricare e ripristinare.",
       "why": "Torna a uno stato precedente se un’importazione o una modifica in blocco va storta."
-    },
-    "sharing": {
-      "title": "Condivisione",
-      "what": "Invita collaboratori e scegli quali lingue può modificare ciascuno.",
-      "why": "I traduttori lavorano sulle proprie lingue, con i propri provider IA."
     },
     "global-config": {
       "title": "Configurazione globale",

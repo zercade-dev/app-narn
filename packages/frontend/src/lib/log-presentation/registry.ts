@@ -1,7 +1,14 @@
 import { isFailureCode, type FailureCode } from '@zercade-dev/narn-shared';
 import i18n from '../../i18n/index.js';
 import type { LogAction, LogMeta, LogPresenter } from './types.js';
-import { openTab, openGlobalConfig, switchToRaw, unlockVault } from './actions.js';
+import {
+  openFreeway,
+  openGlobalConfig,
+  openProjectModules,
+  openTab,
+  switchToRaw,
+  unlockVault,
+} from './actions.js';
 import { RUN_TYPE_KEY } from '../run-kind.js';
 import { languageName } from '../language-name.js';
 
@@ -50,8 +57,42 @@ const failureVars = (meta: LogMeta) => ({
   module: str(meta.moduleId),
 });
 
-/** The engine's reason when Freeway had no provider switched on (logged with code `no-route`). */
+/**
+ * The engine's reason when Freeway had no provider it could use. The code is
+ * `no-route`, or `module-disabled` if the one of a batch was switched off meanwhile.
+ */
 export const FREEWAY_NO_PROVIDER = 'freeway-no-buckets';
+/** The one when it had some, but they are switched off in the project (logged as `module-disabled`). */
+export const FREEWAY_OFF_IN_PROJECT = 'freeway-off-in-project';
+
+/**
+ * Freeway's own reasons with a sentence and a link of their own: their failure
+ * code alone would blame a routing rule or send somebody to the global settings.
+ */
+const FREEWAY_FAILURES = new Map<
+  string,
+  { key: string; causeKey: string; action: () => LogAction | undefined }
+>([
+  [
+    FREEWAY_NO_PROVIDER,
+    {
+      key: 'translation.failedNoProvider',
+      causeKey: 'translation.cause.noProvider',
+      action: () => openFreeway('action.openModuleSettings'),
+    },
+  ],
+  [
+    FREEWAY_OFF_IN_PROJECT,
+    {
+      key: 'translation.failedOffInProject',
+      causeKey: 'translation.cause.offInProject',
+      // Asked anew each time: it depends on whose project is open.
+      action: () => openProjectModules('action.openModuleSettings'),
+    },
+  ],
+]);
+
+const freewayFailure = (reason: unknown) => FREEWAY_FAILURES.get(str(reason, ''));
 
 /** One sentence per failure code, so a failed row says why instead of just that it failed. */
 export const FAILURE_KEY_BY_CODE: Record<FailureCode, string> = {
@@ -101,7 +142,7 @@ type BatchCause =
 function batchCause(meta: LogMeta): BatchCause {
   const code = failureCode(meta);
   if (!code || code === 'unknown') return { kind: 'unknown' };
-  const causeKey = BATCH_CAUSE_KEY_BY_CODE[code];
+  const causeKey = freewayFailure(meta.reason)?.causeKey ?? BATCH_CAUSE_KEY_BY_CODE[code];
   return causeKey ? { kind: 'cause', code, causeKey } : { kind: 'plain', code };
 }
 
@@ -121,6 +162,8 @@ function batchKey(
 }
 
 function batchAction(meta: LogMeta): LogAction | undefined {
+  const freeway = freewayFailure(meta.reason);
+  if (freeway) return freeway.action();
   const cause = batchCause(meta);
   return failureAction(cause.kind === 'unknown' ? 'unknown' : cause.code);
 }
@@ -170,7 +213,9 @@ function engineRunPresenters(run: (typeof ENGINE_RUNS)[number]): Record<string, 
           unknown: 'run.batchFailedUnknown',
         }),
       vars: (m) => ({ task: task(), cause: causeText(batchCause(m), m) }),
-      groupKey: (m) => failureCode(m) ?? 'unknown',
+      // The first batch whose key is refused has no reason yet, only the code.
+      groupKey: (m) =>
+        freewayFailure(m.reason) ? str(m.reason, '') : (failureCode(m) ?? 'unknown'),
       action: batchAction,
     },
     [`${run.prefix}:batch-timed-out`]: {
@@ -214,6 +259,11 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
     key: (m) => (m.tmHit ? 'translation.doneFromMemory' : 'translation.done'),
     vars: (m) => ({ language: languageName(m.targetLanguage) }),
   },
+  // Somebody changed or approved a text while the run had it, so theirs stays.
+  'translation:kept': {
+    key: 'translation.kept',
+    vars: (m) => ({ count: num(m.count, 1), language: languageName(m.targetLanguage) }),
+  },
   // One line per target language as its last pair of the attempt settles.
   // `count` is the needs-review figure because i18next plurals on `count`, and
   // only the review phrase inflects ("1 needs review", "2 need review").
@@ -249,8 +299,8 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
   'translation:retry': { key: 'translation.retry' },
   'translation:failed': {
     key: (m) => {
-      // Freeway found no provider switched on: not a routing rule problem.
-      if (str(m.error, '') === FREEWAY_NO_PROVIDER) return 'translation.failedNoProvider';
+      const freeway = freewayFailure(m.error);
+      if (freeway) return freeway.key;
       const code = failureCode(m);
       return code ? FAILURE_KEY_BY_CODE[code] : 'translation.failedGeneric';
     },
@@ -259,9 +309,8 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
     // while a timeout to German stays its own row.
     groupKey: (m) => `${failureCode(m) ?? str(m.error, '')} ${str(m.targetLanguage, '')}`,
     action: (m) => {
-      if (str(m.error, '') === FREEWAY_NO_PROVIDER) {
-        return openGlobalConfig('action.openModuleSettings');
-      }
+      const freeway = freewayFailure(m.error);
+      if (freeway) return freeway.action();
       const code = failureCode(m);
       return code ? failureAction(code) : undefined;
     },
@@ -318,7 +367,7 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
   'translation:freeway-instance-swapped': {
     friendly: 'debug',
     key: 'translation.freewayInstanceSwapped',
-    vars: (m) => ({ fromModule: str(m.fromModuleId), toModule: str(m.toModuleId) }),
+    vars: (m) => ({ fromModule: str(m.from), toModule: str(m.to) }),
   },
   'translation:freeway-deferred': {
     key: 'translation.freewayDeferred',
@@ -477,6 +526,14 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
   },
   'global-config:instance-renamed': {
     key: 'globalConfig.instanceRenamed',
+    vars: (m) => ({ instance: str(m.instanceId) }),
+  },
+  'global-config:instance-key-changed': {
+    key: 'globalConfig.instanceKeyChanged',
+    vars: (m) => ({ instance: str(m.instanceId) }),
+  },
+  'freeway:own-key-set': {
+    key: 'globalConfig.freewayOwnKeySet',
     vars: (m) => ({ instance: str(m.instanceId) }),
   },
   'global-config:settings-updated': { key: 'globalConfig.settingsUpdated' },

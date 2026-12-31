@@ -17,12 +17,16 @@ import type {
   Project,
   ProjectTemplate,
   ProjectTemplateConfig,
+  RefusalReason,
   RoutingRule,
   RoutingRuleGroup,
+  RunDetailApproval,
+  RunDetailPreviousValue,
   RunDetails,
   RunStatus,
   SourceReviewFinding,
   StringEntry,
+  TextAuthor,
   TmFingerprint,
   TmSegment,
   TranslationRecord,
@@ -31,6 +35,10 @@ import type {
 } from '@zercade-dev/narn-shared';
 import type { TmLookupQuery, TmLookupResult } from '../modules/M23-translation-memory.js';
 import type { BackupTrigger } from '../modules/backup-trigger.js';
+import type { CopyAccess, KeyInfo } from '../sync/protocol.js';
+import type { Queryable } from './pg/pool.js';
+
+export type ProjectChange = Partial<Omit<Project, 'id' | 'createdAt'>>;
 
 /**
  * Port: project config persistence. Local default = PgProjectStore (single
@@ -51,7 +59,14 @@ export interface ProjectStore {
   deleteProject(id: string): Promise<void>;
   listProjects(): Promise<Project[]>;
   duplicateProject(id: string): Promise<Project>;
-  updateProject(id: string, partial: Partial<Omit<Project, 'id' | 'createdAt'>>): Promise<Project>;
+  /**
+   * Changes the fields that are named. A function gets the project as it is right before the
+   * write, and changes nothing when it returns `undefined`.
+   */
+  updateProject(
+    id: string,
+    change: ProjectChange | ((current: Project) => ProjectChange | undefined),
+  ): Promise<Project>;
 }
 
 /**
@@ -69,6 +84,21 @@ export interface TemplateStore {
 }
 
 /**
+ * A change of the settings. `null` clears one. What is set per provider changes
+ * only for the providers that are named, and `null` there clears the one of that
+ * provider: whoever sends it may not know what others have chosen meanwhile. A
+ * list of disabled providers replaces the whole list.
+ */
+export type SettingsChange = {
+  [
+    K in Exclude<keyof WorkspaceSettings, 'freewayInstanceOverrides' | 'freewayDisabledProviders'>
+  ]?: WorkspaceSettings[K] | null | undefined;
+} & {
+  freewayInstanceOverrides?: Record<string, string | null> | null | undefined;
+  freewayDisabledProviders?: string[] | Record<string, true | null> | null | undefined;
+};
+
+/**
  * Port: workspace-wide module configuration persistence (the former M19
  * GlobalConfigStore consumer surface). The local default = PgGlobalConfigStore
  * (single 'local' tenant); a cloud composition root injects a multi-tenant
@@ -77,6 +107,11 @@ export interface TemplateStore {
  */
 export interface GlobalConfigStore {
   load(): Promise<GlobalConfig>;
+  /**
+   * Reads what is stored now, also if something is held in memory. That stays there
+   * until the answer has come: `cachedSettings()` is asked without waiting.
+   */
+  reload(): Promise<GlobalConfig>;
   listModuleInstances(): Promise<ModuleInstance[]>;
   getSettings(): Promise<WorkspaceSettings>;
   cachedSettings(): WorkspaceSettings | undefined; // synchronous — M6 reads requestTimeoutMs
@@ -87,8 +122,13 @@ export interface GlobalConfigStore {
     instanceId: string,
     displayName: string,
   ): Promise<ModuleInstance | undefined>;
+  /** Names the key an instance runs on. False if there is no such instance. */
+  setInstanceKey(instanceId: string, vaultKey: string): Promise<boolean>;
+  /** One that was made for Freeway takes the choice of it along, in the same step. */
   removeModuleInstance(instanceId: string): Promise<boolean>;
-  updateSettings(settings: Partial<WorkspaceSettings>): Promise<GlobalConfig>;
+  updateSettings(changes: SettingsChange): Promise<GlobalConfig>;
+  /** Drop what is held in memory for a tenant whose data has been erased. */
+  forget(userId: string): void;
 }
 
 /**
@@ -123,6 +163,27 @@ export interface IncompleteGlossary {
   missingLanguages: string[];
   /** How many non-constant terms have at least one missing language. */
   missingTermCount: number;
+}
+
+/**
+ * Optional memo a caller builds once (via `createGlossaryTermsCache`) and passes
+ * into every `getTermsForLanguage` call of one piece of work, so the summaries,
+ * the `glossary_overrides` row and each glossary are read from Postgres at most
+ * once instead of once per entry. Without it every call reads them afresh.
+ */
+export interface GlossaryTermsCache {
+  summaries?: GlossarySummary[];
+  overrides?: Record<string, boolean>;
+  glossariesById: Map<string, Glossary>;
+}
+
+/** What `GlossaryStore.changeTerms` writes at once. */
+export interface GlossaryTermChanges {
+  add: readonly Omit<GlossaryTerm, 'id'>[];
+  /** By the id of the term. */
+  update: ReadonlyMap<string, Partial<GlossaryTerm>>;
+  /** Ids of terms to delete. */
+  remove: readonly string[];
 }
 
 /**
@@ -183,6 +244,19 @@ export interface GlossaryStore {
   // Overload: deleteTerm(projectId, glossaryId, termId) — specific glossary
   deleteTerm(projectId: string, termId: string): Promise<void>;
   deleteTerm(projectId: string, glossaryId: string, termId: string): Promise<void>;
+  /**
+   * Adds, changes and deletes any number of terms in one transaction. Changes
+   * merge as in `updateTerm`. `readAt` is the `updatedAt` of the glossary the
+   * changes were made for: if it has another one by now, nothing is changed and
+   * the answer is `undefined`. Otherwise it has the terms that were changed or
+   * added, and the new `updatedAt`.
+   */
+  changeTerms(
+    projectId: string,
+    glossaryId: string,
+    changes: GlossaryTermChanges,
+    readAt: number,
+  ): Promise<{ saved: GlossaryTerm[]; updatedAt: number } | undefined>;
   pushToDeepL(
     projectId: string,
     glossaryId?: string,
@@ -202,6 +276,8 @@ export interface GlossaryStore {
      * is actually present among the effective summaries.
      */
     projectTargetLangs?: string[],
+    /** One memo for many calls in a row, see {@link GlossaryTermsCache}. */
+    cache?: GlossaryTermsCache,
   ): Promise<GlossaryTerm[]>;
   findIncompleteGlossaries(
     projectId: string,
@@ -239,6 +315,21 @@ export interface ScoredCandidate extends RelinkCandidate {
   similarity: number;
 }
 
+/** The parts of an entry a write may change. The source text only comes from imports. */
+export type EntryPatch = Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>;
+
+/** A text that an agent has approved, and how it was before. */
+export type ApprovedPair = Omit<RunDetailApproval, 'sourceText'>;
+
+/** One translation that gets another status, see `setTranslationStatuses`. */
+export interface StatusChange {
+  entryId: string;
+  targetLanguage: string;
+  patch: Partial<Pick<TranslationRecord, 'status' | 'needsReview' | 'approvedIn'>>;
+  /** Decides on the record as it is stored now. */
+  onlyIf?(current: TranslationRecord): boolean;
+}
+
 /**
  * Port: project-scoped string-entry persistence (the former M3 StringStore
  * consumer surface — originally the exact 10-method surface, since extended
@@ -251,7 +342,18 @@ export interface ScoredCandidate extends RelinkCandidate {
  */
 export interface StringStore {
   load(projectId: string): Promise<StringEntry[]>;
+  /**
+   * Every entry with the texts and check results of these languages only, and
+   * without version history, drafts and source reviews. Far smaller than `load`
+   * in a project with many languages. Never write such an entry back.
+   */
+  loadLanguages(projectId: string, languages: readonly string[]): Promise<StringEntry[]>;
   getById(projectId: string, id: string): Promise<StringEntry>;
+  /**
+   * Entries whose id begins with one of `prefixes`, in stored order. A prefix
+   * has at least 8 characters, not counting the `client:` of client script texts.
+   */
+  findByIdPrefix(projectId: string, prefixes: readonly string[]): Promise<StringEntry[]>;
   /**
    * The list-view read: every entry matching `filters`, in `seq` order, yielded
    * ONE AT A TIME so no caller is forced to hold the whole project in memory.
@@ -268,12 +370,30 @@ export interface StringStore {
    */
   queryEach(projectId: string, filters: StringQueryFilters): AsyncIterable<StringEntry>;
   /**
+   * Another one once the entries that changed don't tell everything any more: some were
+   * deleted or added, or all of them were replaced at once, as by a restored backup, which
+   * keeps its old time stamps.
+   */
+  listVersion(projectId: string): Promise<string>;
+  /**
+   * Runs `work` in one transaction while nobody else writes entries of the project, for
+   * writing entries together with rows of other tables. `work` must not call this store.
+   */
+  writeTogether<T>(projectId: string, work: (tx: Queryable) => Promise<T>): Promise<T>;
+  /** Hears the project each time somebody may have written entries of it. */
+  onWritten: ((projectId: string) => void) | undefined;
+  /**
    * Count of every entry the CURRENT TENANT can see, across all their projects
    * (RLS-scoped — no projectId arg). Used by the per-tenant stored-entry quota,
    * the storage counterpart of {@link RunStore.countActiveRuns}.
    */
   countAllEntries(): Promise<number>;
   save(projectId: string, entries: StringEntry[]): Promise<void>;
+  /**
+   * Hands all entries to `fn` under the project's write lock, to change them in place
+   * or to return another list. Only entries that differ afterwards are written, each
+   * with a new `updatedAt`.
+   */
   mutateAll(
     projectId: string,
     fn: (entries: StringEntry[]) => StringEntry[] | void | Promise<StringEntry[] | void>,
@@ -310,16 +430,34 @@ export interface StringStore {
    *
    * `partial.orphanAiDrafts` merges into the stored drafts by language, as
    * `lqaResults` does, so one language's draft never drops another's.
+   *
+   * `opts.seen` names, by language, the texts that the person had seen before they wrote
+   * the new one. In a copy of a web project, a sync can have stored another one since. The
+   * web version then keeps that one, and the person can choose.
    */
   updateEntry(
     projectId: string,
     id: string,
-    partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText'>>,
+    partial: EntryPatch,
     opts?: {
       recordManualEdits?: boolean | readonly string[];
       seedHistory?: Record<string, TranslationVersion[]>;
+      seen?: Readonly<Record<string, readonly string[]>>;
     },
   ): Promise<StringEntry>;
+  /**
+   * Writes many entries under one lock in one transaction, each with its own
+   * change. `decide` gets the entry as it is stored at that moment and returns
+   * what to change, or nothing to leave it alone. It can't wait for anything,
+   * because the whole project is locked meanwhile. Changes merge as in
+   * `updateEntry`. Unknown ids are skipped. Returns the entries written.
+   */
+  updateMany(
+    projectId: string,
+    ids: readonly string[],
+    decide: (current: StringEntry) => EntryPatch | undefined,
+    opts?: { recordManualEdits?: boolean },
+  ): Promise<StringEntry[]>;
   /**
    * Merges a single translation record into an entry's translations map,
    * atomically under the per-project write lock. When
@@ -339,11 +477,10 @@ export interface StringStore {
     opts?: {
       preserveReviewedIfSameText?: boolean;
       /**
-       * Write only while the CURRENT record is still an unreviewed translation
-       * with exactly this `text` produced by this `runId`; otherwise nothing is
+       * Write only if this accepts the CURRENT record; otherwise nothing is
        * written and `StaleTranslationError` is thrown. Checked under the write lock.
        */
-      onlyIfCurrent?: { text: string; runId: string };
+      onlyIf?: (stored: TranslationRecord | undefined) => boolean;
     },
   ): Promise<StringEntry>;
   /**
@@ -354,6 +491,8 @@ export interface StringStore {
    * the run that is being reverted). Also clears `lqaResults[targetLanguage]`,
    * since that verdict was computed against the text being discarded. Atomic
    * under the same per-project write lock as every other single-entry write.
+   * With `keep`, a stored record it returns `true` for stays, and the answer is
+   * `null`.
    */
   restoreTranslation(
     projectId: string,
@@ -361,6 +500,25 @@ export interface StringStore {
     targetLanguage: string,
     record: TranslationRecord | null,
   ): Promise<StringEntry>;
+  restoreTranslation(
+    projectId: string,
+    entryId: string,
+    targetLanguage: string,
+    record: TranslationRecord | null,
+    keep: (stored: TranslationRecord | undefined) => boolean,
+  ): Promise<StringEntry | null>;
+  /**
+   * Puts back what a run replaced, in one transaction, but only where the
+   * stored text is still the one from that run and nobody has approved it.
+   * Takes back its `approvals`, too, where nobody else has decided since.
+   * Returns how many texts were changed.
+   */
+  undoRun(
+    projectId: string,
+    runId: string,
+    previousValues: readonly RunDetailPreviousValue[],
+    approvals?: readonly ApprovedPair[],
+  ): Promise<number>;
   /**
    * Atomic read-modify-write of a SINGLE language's LQA verdict under the
    * per-project write lock: reads the entry inside the lock, computes `next =
@@ -368,34 +526,35 @@ export interface StringStore {
    * `lqaResults[targetLanguage]` replaced (all other languages/fields
    * preserved). `fn` receives the FRESH per-language verdict, never a caller's
    * pre-lock snapshot — so a judge pass appending its issues merges into the
-   * current gate result instead of reverting a concurrent verdict. When `fn`
-   * returns `undefined`, nothing is written and the stored entry comes back as
-   * it is. Throws `EntryNotFoundError` when the entry is gone.
+   * current gate result instead of reverting a concurrent verdict. It also gets
+   * the entry as it is stored then. When `fn` returns `undefined`, nothing is
+   * written and the stored entry comes back as it is. Throws
+   * `EntryNotFoundError` when the entry is gone.
    */
   mutateLqaResult(
     projectId: string,
     entryId: string,
     targetLanguage: string,
-    fn: (current: LQAResult | undefined) => LQAResult | undefined,
+    fn: (current: LQAResult | undefined, entry: StringEntry) => LQAResult | undefined,
   ): Promise<StringEntry>;
   /**
-   * Flips STATUS-ONLY fields (`status`/`needsReview`) on one language's
-   * translation record under the per-project write lock, re-reading the entry
-   * inside the lock. NEVER carries `text` — the current stored text is
-   * preserved, so this cannot revert a concurrent text write (unlike passing a
-   * whole snapshot record through `updateEntry`). A no-op when the language has
-   * no stored record. Throws `EntryNotFoundError` when the entry is gone.
+   * Changes `status` and `needsReview` of many translations, a few hundred
+   * strings per transaction. NEVER carries `text`: every record is read again under
+   * the per-project write lock, so this cannot revert a concurrent text write
+   * (unlike passing a whole snapshot record through `updateEntry`). A change is
+   * left out when there is no such record or its `onlyIf` refuses the stored one.
+   * Answers the changes that were made, each with its entry as it is now.
    */
-  setTranslationStatus(
+  setTranslationStatuses<Change extends StatusChange>(
     projectId: string,
-    entryId: string,
-    targetLanguage: string,
-    patch: { status?: TranslationRecord['status']; needsReview?: boolean },
-  ): Promise<StringEntry>;
+    changes: readonly Change[],
+  ): Promise<Map<Change, StringEntry>>;
   deleteEntry(projectId: string, id: string): Promise<void>;
   /**
    * See `updateEntry` — same optional, default-false `recordManualEdits` audit
-   * opt-in, without the language list.
+   * opt-in, without the language list. With `timestamps`, an entry is left out unless
+   * its translations into the languages of `partial` still have the time stamp given
+   * for its id.
    */
   bulkUpdate(
     projectId: string,
@@ -403,18 +562,21 @@ export interface StringStore {
     partial: Partial<Omit<StringEntry, 'id' | 'createdAt' | 'sourceText' | 'translations'>> & {
       translations?: Record<string, Partial<TranslationRecord>>;
     },
-    opts?: { recordManualEdits?: boolean },
+    opts?: { recordManualEdits?: boolean; timestamps?: Readonly<Record<string, number>> },
   ): Promise<StringEntry[]>;
   setReviewSortIndices(projectId: string, indexById: ReadonlyMap<string, number>): Promise<number>;
   /**
    * `overwriteTranslations` (full-replace CSV import): an incoming translation
    * whose text differs from the stored one replaces it whatever its source
-   * (AI, DeepL, manual). Default: only csv-import-sourced records are refreshed.
+   * (AI, DeepL, manual). Default: only records from a file are refreshed.
+   * `keepTexts` rules both out: a stored translation or note always stays, and
+   * incoming ones only fill what is empty. An incoming check result is stored
+   * together with the text it belongs to.
    */
   bulkUpsert(
     projectId: string,
     incoming: StringEntry[],
-    opts?: { overwriteTranslations?: boolean },
+    opts?: { overwriteTranslations?: boolean; keepTexts?: boolean },
   ): Promise<{ entries: StringEntry[]; ghostsBlocked: number }>;
   /**
    * Stamps `orphanedAt = timestamp` on each listed entry (full-replace CSV
@@ -820,6 +982,124 @@ export interface MemberStore {
    * > 1 on an owned project means "currently shared".
    */
   countMembersByProject(): Promise<Record<string, number>>;
+}
+
+/** The web version that this NARN is connected to. */
+export interface WebConnection {
+  /** Such as `https://narn.example`. */
+  address: string;
+  /** The whole NARN API key. */
+  key: string;
+  /** What the web version said last about the key and its projects. */
+  info: KeyInfo;
+}
+
+/** A project of the web version that this NARN keeps a copy of. */
+export interface WebCopy {
+  projectId: string;
+  /** The id of the project in the web version. */
+  webId: string;
+  /** The {@link WebConnection.address} it came from. */
+  address: string;
+  /** Where the last answer ended. The next request goes on from there. */
+  cursor: string;
+  /** The digests of what the copy has besides its strings. */
+  have: { project: string; glossaries: string };
+  /** `false` while the copy has other strings than the web version and needs all of them. */
+  isComplete: boolean;
+  access: CopyAccess;
+  /** When the copy last got everything from the web version. */
+  syncedAt: number;
+}
+
+/** A text of a copy that the web version didn't take. The copy has the one from there instead. */
+export interface SetAside {
+  record: TranslationRecord;
+  /** What the checks had found in it. */
+  check?: LQAResult;
+  reason: RefusalReason;
+  /** Who changed the text in the web version. */
+  author?: TextAuthor;
+  /** The source text, once the string is gone. */
+  source?: string;
+}
+
+/** A text in which a copy differs from the web version. */
+export interface CopyText {
+  entryId: string;
+  language: string;
+  /**
+   * What the web version had when the text was changed here. It has the status `unseen` if
+   * the person didn't know it, so it is the same as no text, and the change is refused.
+   */
+  base:
+    (Omit<TranslationRecord, 'status'> & { status: TranslationRecord['status'] | 'unseen' }) | null;
+  /** Whether the text the copy has now still has to be sent. */
+  isUnsent: boolean;
+  /** The `valueOf` of what was sent and not answered. It may have arrived all the same. */
+  sent: string[];
+  /** Another text of this side, which the web version didn't take. */
+  setAside: SetAside | null;
+}
+
+/** A text that still has to be sent, as it is now. */
+export interface UnsentText extends Pick<CopyText, 'entryId' | 'language' | 'base'> {
+  mine: TranslationRecord | null;
+  check: LQAResult | null;
+}
+
+/** What {@link WebCopyStore.change} can do in its transaction. */
+export interface CopyWriter {
+  readCopy(): Promise<WebCopy | null>;
+  /** Without `ids` all entries of the project, in stored order. */
+  readEntries(ids?: readonly string[]): Promise<StringEntry[]>;
+  /** Without `entryIds` all that is noted, the oldest first. */
+  readTexts(entryIds?: readonly string[]): Promise<CopyText[]>;
+  /** Tells whether the copy has the strings of the web version, see `STRINGS_DIGEST`. */
+  readStrings(): Promise<string>;
+  /** Overwrites the project or makes a new one. */
+  writeProject(project: Project): Promise<void>;
+  /** Makes the person a collaborator who may write these languages. */
+  writeLanguages(languages: readonly string[]): Promise<void>;
+  writeCopy(copy: WebCopy): Promise<void>;
+  /** Overwrites entries and adds new ones at the end. */
+  writeEntries(entries: readonly StringEntry[]): Promise<void>;
+  removeAllEntries(): Promise<void>;
+  writeGlossaries(
+    glossaries: readonly Glossary[],
+    overrides: Readonly<Record<string, boolean>>,
+  ): Promise<void>;
+  writeTexts(texts: readonly CopyText[]): Promise<void>;
+  removeTexts(texts: readonly Pick<CopyText, 'entryId' | 'language'>[]): Promise<void>;
+  /** Turns the copy into a project of the person's own. */
+  release(): Promise<void>;
+}
+
+/** Port: what a NARN on somebody's computer keeps about the web version. */
+export interface WebCopyStore {
+  getConnection(): Promise<WebConnection | null>;
+  saveConnection(connection: WebConnection): Promise<void>;
+  /** Keeps what the web version said about a key, unless there is another one by now. */
+  updateInfo(key: string, info: KeyInfo): Promise<void>;
+  removeConnection(): Promise<void>;
+  listCopies(): Promise<WebCopy[]>;
+  getCopy(projectId: string): Promise<WebCopy | null>;
+  /** The texts that have to be sent, the oldest first. */
+  listUnsent(projectId: string, limit: number): Promise<UnsentText[]>;
+  /** Notes what is about to be sent, in case the answer gets lost. */
+  noteSent(
+    projectId: string,
+    texts: readonly (Pick<CopyText, 'entryId' | 'language'> & { value: string })[],
+  ): Promise<void>;
+  /** The texts that the web version didn't take, the oldest first. */
+  listSetAside(projectId: string): Promise<(CopyText & { setAside: SetAside })[]>;
+  /** How many texts of each copy have to be sent and how many were set aside, by project. */
+  countTexts(): Promise<ReadonlyMap<string, { unsent: number; setAside: number }>>;
+  /**
+   * Changes a copy in one transaction while nobody else writes its strings. What this
+   * writes counts as coming from the web version, so it isn't sent.
+   */
+  change<T>(projectId: string, work: (writer: CopyWriter) => Promise<T>): Promise<T>;
 }
 
 /**

@@ -1,33 +1,23 @@
 /**
- * VaultEditorDialog — edit credential keys/values stored in the encrypted vault.
+ * The API keys in the vault of the local version, in two views: Simple shows one key per
+ * provider and the one of NARN Freeway, Advanced all of them with who uses each.
  *
- * Requires the vault to be unlocked. The vault file is re-encrypted with the
- * user-supplied password on save (the server never retains the password).
+ * What it shows and what a save does is in `vault-editor-store.ts`. The vault file is
+ * encrypted again with the password on every save, because the server never keeps it.
  *
- * Rendered as a Sheet because no shadcn `dialog` primitive is installed.
+ * In the web version the keys have a page of their own, and this only leads there.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useVaultStore } from '../../stores/vault-store.js';
-import { redirectTo } from '../../lib/auth-redirect.js';
-import { useRefocusOnLoadingDone } from './use-refocus.js';
-import { apiRequest } from '../../hooks/use-api.js';
-import { useAsyncData } from '../../hooks/use-async-data.js';
-import { getPasswordPolicyMessages, translatePolicyMessage } from '../../lib/password-policy.js';
-import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ComboboxInput } from '@/components/ui/combobox-input';
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   Sheet,
   SheetContent,
@@ -36,251 +26,299 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { toast } from '@/lib/toast';
+import { cn } from '@/lib/utils';
+import { useAskBeforeLeaving } from '../../hooks/use-ask-before-leaving.js';
+import { useUiMode } from '../../hooks/use-ui-mode.js';
+import { goToVaultSetup } from '../../lib/auth-redirect.js';
 import { useCloseOnGuideBack } from '../../lib/tour/close-form.js';
+import { useVaultStore } from '../../stores/vault-store.js';
+import { ChangePassword } from './ChangePassword.js';
+import { watchComposition } from './composition.js';
+import { ProviderCards } from './ProviderCards.js';
+import { ProviderKeys } from './ProviderKeys.js';
+import { SaveBar } from './SaveBar.js';
+import { sentence, type Sentence } from './sentence.js';
+import { useSay } from './use-say.js';
+import { useVaultEditorStore, wouldLose, type FocusTarget } from './vault-editor-store.js';
 
 interface VaultEditorDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Optional initial key to focus when opening (e.g. clicking a credential row). */
+  /** The key whose fields are open right away. */
   focusKey?: string;
+  /** Leave a saved `focusKey` as it is and go to its mark. Without it, the field for a new key. */
+  showSaved?: boolean;
+  /** Said at that mark: why somebody is sent there. */
+  why?: Sentence;
 }
 
-interface RowState {
-  key: string;
-  value: string;
-  /** True for rows representing existing keys (value is empty placeholder until user types). */
-  existing: boolean;
-  /** True when user marks the row for deletion. */
-  remove: boolean;
-  /**
-   * True once the user has explicitly chosen to overwrite an existing key's
-   * value. Until then the row's value input stays disabled, so a stray
-   * keystroke cannot silently rewrite a stored credential. Meaningless on
-   * non-existing rows, which are editable from the start.
-   */
-  replacing?: boolean;
+/** The element that the keyboard goes to, once it is drawn. */
+function findTarget(within: HTMLElement, target: FocusTarget): HTMLElement | null {
+  const find = (selector: string) => within.querySelector<HTMLElement>(selector);
+  const inFieldsOf = (vaultKey: string, selector: string) =>
+    find(`[data-fields="${CSS.escape(vaultKey)}"] ${selector}`);
+  switch (target.to) {
+    case 'field': {
+      const mark =
+        target.field === 'mark'
+          ? (inFieldsOf(target.vaultKey, '[data-field="mark"]:checked') ??
+            inFieldsOf(target.vaultKey, '[data-field="mark"]'))
+          : null;
+      return mark ?? inFieldsOf(target.vaultKey, '[data-field="key"]');
+    }
+    case 'button': {
+      const ofKey = `[data-slot-key="${CSS.escape(target.vaultKey)}"]`;
+      return (
+        find(`${ofKey}[data-does="${target.does}"]`) ??
+        // The question about the mark is gone once it has one.
+        find(`${ofKey}[data-does="open"]`) ??
+        find(ofKey)
+      );
+    }
+    case 'wrong':
+      return find('[data-fields] [aria-invalid="true"]');
+    case 'password':
+      return find('[data-field="password"]');
+    case 'again':
+      return find('[data-does="again"]');
+    case 'title':
+      return null;
+  }
+}
+
+function ViewSwitch() {
+  const { t } = useTranslation('settings');
+  const say = useSay();
+  const view = useVaultEditorStore((s) => s.view);
+  const setView = useVaultEditorStore((s) => s.setView);
+  return (
+    <div role="group" aria-label={say('view.label')} className="flex flex-wrap items-center gap-1">
+      {(['simple', 'advanced'] as const).map((one) => (
+        <Button
+          key={one}
+          type="button"
+          size="sm"
+          variant={view === one ? 'default' : 'outline'}
+          aria-pressed={view === one}
+          onClick={() => setView(one)}
+          data-testid={`vault-view-${one}`}
+        >
+          {t(one === 'simple' ? 'uiModeSimple' : 'uiModeAdvanced')}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/** What there is to say about all of the keys. */
+function Notices() {
+  const { t: tConfig } = useTranslation('config');
+  const say = useSay();
+  const notice = useVaultEditorStore((s) => s.notice);
+  const isAsking = useVaultEditorStore((s) => s.isAsking);
+  const { complete, freewayKnown } = useVaultEditorStore((s) => s.overview);
+  const askAgain = useVaultEditorStore((s) => s.askAgain);
+  const isIncomplete = !isAsking && !(complete && freewayKnown);
+  return (
+    <>
+      {/* Always there, or its first text would not be read out. */}
+      <div role="status">
+        {notice && (
+          <div
+            className={cn(
+              'space-y-1 rounded-md border px-3 py-2 text-sm',
+              notice.isProblem ? 'border-destructive/50 text-destructive' : 'bg-muted',
+            )}
+            data-testid="vault-editor-notice"
+          >
+            {notice.sentences.map((one) => (
+              <p key={one.key + JSON.stringify(one.values)}>{say(one)}</p>
+            ))}
+          </div>
+        )}
+      </div>
+      {isIncomplete && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm"
+          data-testid="vault-editor-incomplete"
+        >
+          <p className="min-w-0 flex-1 basis-56">
+            {say(complete ? 'incomplete.freeway' : 'incomplete.instances')}
+          </p>
+          <Button type="button" size="sm" variant="outline" onClick={() => void askAgain()}>
+            {tConfig('freeway.credentialRetryButton')}
+          </Button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Asks before something that was typed goes away, or before NARN Freeway forgets its key. */
+function QuestionDialog() {
+  const say = useSay();
+  const question = useVaultEditorStore((s) => s.question);
+  const answer = useVaultEditorStore((s) => s.answer);
+  const isUnsure = useVaultEditorStore((s) => s.unsure !== undefined);
+  const isLetGo = question?.about === 'let-go';
+  const about = isLetGo && { provider: question.provider.name };
+  return (
+    <Dialog
+      open={question !== undefined}
+      onOpenChange={(next) => {
+        if (!next) answer(false);
+      }}
+    >
+      {question && (
+        <DialogContent showCloseButton={false} data-testid="vault-editor-question">
+          <DialogHeader>
+            <DialogTitle>
+              {about ? say('freeway.removeTitle', about) : say('close.title')}
+            </DialogTitle>
+            <DialogDescription>
+              {(isLetGo && about
+                ? [sentence('changes.freewayKeyGoes', about), ...question.next]
+                : [sentence(isUnsure ? 'close.unsure' : 'close.text')]
+              )
+                .map((one) => say(one))
+                .join(' ')}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-wrap">
+            <Button
+              variant="outline"
+              onClick={() => answer(false)}
+              data-testid="vault-editor-question-no"
+            >
+              {say('cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => answer(true)}
+              data-testid="vault-editor-question-yes"
+            >
+              {say(isLetGo ? 'key.remove' : 'discard')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      )}
+    </Dialog>
+  );
+}
+
+function AboutFreeway() {
+  const say = useSay();
+  return (
+    <details className="rounded-lg border" data-testid="vault-about-freeway">
+      <summary className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        {say('freeway.title')}
+      </summary>
+      <p className="px-3 pb-3 text-sm text-muted-foreground">{say('freeway.about')}</p>
+    </details>
+  );
 }
 
 export function VaultEditorDialog({
   open,
   onOpenChange,
   focusKey,
+  showSaved = false,
+  why,
 }: Readonly<VaultEditorDialogProps>) {
   const { t } = useTranslation('vault');
-  // The guide's Back from its paste step: closed as Cancel would.
-  useCloseOnGuideBack(open, 'vault-editor-value', () => onOpenChange(false));
-  const keys = useVaultStore((s) => s.keys);
-  const loading = useVaultStore((s) => s.loading);
-  const updateCredentials = useVaultStore((s) => s.updateCredentials);
-  const changePassword = useVaultStore((s) => s.changePassword);
-  const cloudManaged = useVaultStore((s) => s.cloudManaged);
-  const [rows, setRows] = useState<RowState[]>([]);
-  const [password, setPassword] = useState('');
-  const passwordInputRef = useRef<HTMLInputElement>(null);
-  // Value input of the focusKey row; the sheet's focus trap would otherwise
-  // move focus to the popup and ignore the input's autoFocus attribute.
-  const focusValueInputRef = useRef<HTMLInputElement>(null);
-  const [error, setError] = useState<string | null>(null);
-  // Change-password state
-  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
-  const [currentPasswordVal, setCurrentPasswordVal] = useState('');
-  const [newPasswordVal, setNewPasswordVal] = useState('');
-  const [confirmPasswordVal, setConfirmPasswordVal] = useState('');
-  const [changingPassword, setChangingPassword] = useState(false);
-  const [changePasswordError, setChangePasswordError] = useState<string | null>(null);
+  const say = useSay();
+  const cloudManaged = useVaultStore((s) => s.cloudManaged) === true;
+  const mode = useUiMode();
+  const view = useVaultEditorStore((s) => s.view);
+  const focus = useVaultEditorStore((s) => s.focus);
+  const said = useVaultEditorStore((s) => s.said);
+  const isClosingLater = useVaultEditorStore((s) => s.isClosingLater);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
-  // Reset dialog state during render when it opens (or the vault keys change
-  // while open); avoids a synchronous setState inside an effect.
-  const [prevReset, setPrevReset] = useState<{
-    open: boolean;
-    keys: typeof keys;
-    focusKey: typeof focusKey;
-  } | null>(null);
-  if (prevReset?.open !== open || prevReset?.keys !== keys || prevReset?.focusKey !== focusKey) {
-    setPrevReset({ open, keys, focusKey });
-    if (open) {
-      setError(null);
-      setPassword('');
-      setChangePasswordOpen(false);
-      setCurrentPasswordVal('');
-      setNewPasswordVal('');
-      setConfirmPasswordVal('');
-      setChangePasswordError(null);
-      // A row opened via `focusKey` starts already replacing: the caller sent
-      // the user here specifically to set that key, and the sheet's initial
-      // focus targets its value input — which a disabled input would refuse.
-      const newRows: RowState[] = keys.map((k) => ({
-        key: k,
-        value: '',
-        existing: true,
-        remove: false,
-        replacing: focusKey === k,
-      }));
-      if (focusKey && !keys.includes(focusKey)) {
-        newRows.push({ key: focusKey, value: '', existing: false, remove: false });
-      }
-      setRows(newRows);
-    }
-  }
+  const askToClose = () => {
+    if (cloudManaged) onOpenChange(false);
+    else useVaultEditorStore.getState().close();
+  };
+  // The guide's Back from its paste step: closed as somebody would close it by hand.
+  useCloseOnGuideBack(open, 'vault-editor-value', askToClose);
 
-  // Fetch every module's requiredEnvVars to suggest as key names, grouped by
-  // the module (or named module instance) that declares them. Re-runs when the
-  // dialog opens; a failed fetch keeps the empty suggestion set (initial).
-  const { data: suggestions } = useAsyncData(
-    async (signal) => {
-      if (!open) return { knownKeys: [], keyGroups: [] };
-      interface ModuleSummary {
-        id?: string;
-        name?: string;
-        requiredEnvVars?: string[];
-      }
-      const res = await apiRequest<{ modules: ModuleSummary[] } | ModuleSummary[]>('/modules', {
-        signal,
-      });
-      const mods = Array.isArray(res) ? res : res.modules;
-      const collected = new Set<string>();
-      const groups: Array<{ label: string; keys: string[] }> = [];
-      for (const m of mods) {
-        // This module's declared env vars (named `envVars`, not `keys`, to
-        // avoid shadowing the component-scope vault `keys`).
-        const envVars = (m.requiredEnvVars ?? []).filter((k) => !collected.has(k));
-        for (const k of envVars) collected.add(k);
-        if (envVars.length > 0) {
-          const sortedEnvVars = [...envVars].sort((a, b) => a.localeCompare(b));
-          groups.push({ label: m.name ?? m.id ?? '', keys: sortedEnvVars });
-        }
-      }
-      return { knownKeys: [...collected].sort((a, b) => a.localeCompare(b)), keyGroups: groups };
-    },
-    [open],
-    {
-      initial: {
-        knownKeys: [] as string[],
-        keyGroups: [] as Array<{ label: string; keys: string[] }>,
-      },
-    },
-  );
-  const { knownKeys, keyGroups } = suggestions;
-
-  // Re-focus the password input when a save attempt ends in failure (loading
-  // transitions true → false while the dialog is still open), so the user can
-  // immediately correct the password without having to manually re-click it.
-  useRefocusOnLoadingDone(passwordInputRef, loading, open);
-
-  const usedKeys = useMemo(() => new Set(rows.map((r) => r.key.trim()).filter(Boolean)), [rows]);
-
-  // Focus the value input of the row the user just chose to replace, so they
-  // can type straight away. This MUST run in an effect rather than from the
-  // click handler: during that render the input is still `disabled`, and
-  // focusing a disabled element is a no-op. (A requestAnimationFrame from the
-  // handler was tried first and lost the same race — verified in a browser,
-  // where focus landed on the sheet body instead.)
-  // The index is parked on a ref rather than in state so the effect never calls
-  // setState (react-hooks/set-state-in-effect); it fires off the `rows` change
-  // that enabling the input already causes.
-  const pendingFocusIndexRef = useRef<number | null>(null);
+  const latest = useRef({ mode, onOpenChange, why });
   useEffect(() => {
-    const index = pendingFocusIndexRef.current;
-    if (index === null) return;
-    pendingFocusIndexRef.current = null;
-    document.getElementById(`vault-editor-value-${index}`)?.focus();
-  }, [rows]);
+    latest.current = { mode, onOpenChange, why };
+  });
+  const isEditing = open && !cloudManaged;
+  useAskBeforeLeaving(useVaultEditorStore(wouldLose) && isEditing);
+  useEffect(() => {
+    if (!isEditing) return;
+    const stopWatching = watchComposition();
+    const onFocus = () => void useVaultEditorStore.getState().lookAgain();
+    globalThis.addEventListener('focus', onFocus);
+    const unsubscribe = useVaultEditorStore.subscribe((now, before) => {
+      if (before.isOpen && !now.isOpen) latest.current.onOpenChange(false);
+    });
+    return () => {
+      unsubscribe();
+      stopWatching();
+      globalThis.removeEventListener('focus', onFocus);
+      useVaultEditorStore.getState().closeNow();
+    };
+  }, [isEditing]);
+  useEffect(() => {
+    if (!isEditing) return;
+    const { mode: view, why: reason } = latest.current;
+    void useVaultEditorStore.getState().open({ view, focusKey, showSaved, why: reason });
+  }, [isEditing, focusKey, showSaved]);
 
-  const startReplacing = (index: number) => {
-    pendingFocusIndexRef.current = index;
-    updateRow(index, { replacing: true });
-  };
-
-  const addRow = () => {
-    setRows((prev) => [...prev, { key: '', value: '', existing: false, remove: false }]);
-  };
-
-  const updateRow = (index: number, patch: Partial<RowState>) => {
-    setRows((prev) => prev.map((r, i) => (i === index ? { ...r, ...patch } : r)));
-  };
-
-  const deleteRow = (index: number) => {
-    setRows((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleSave = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!password.trim()) {
-      setError(t('passwordRequired'));
-      return;
+  useLayoutEffect(() => {
+    if (!focus || !contentRef.current) return;
+    const element = findTarget(contentRef.current, focus) ?? titleRef.current;
+    element?.focus();
+    if (focus.to === 'password' && focus.select && element instanceof HTMLInputElement) {
+      element.select();
     }
+  }, [focus]);
 
-    // Build updates: removed rows -> null, new/edited values -> string,
-    // existing rows with empty value are skipped (no change).
-    const updates: Record<string, string | null> = {};
-    for (const row of rows) {
-      const key = row.key.trim();
-      if (!key) continue;
-      if (row.remove) {
-        updates[key] = null;
-      } else if (row.value.length > 0) {
-        // New or existing row with a typed value (existing rows with an empty
-        // value are left unchanged).
-        updates[key] = row.value;
-      }
+  // Once the dialog is closed, nothing in it is read out any more.
+  useEffect(() => {
+    if (said && !useVaultEditorStore.getState().isOpen) {
+      toast.success(said.sentences.map((one) => say(one)).join(' '));
+      useVaultEditorStore.setState({ said: undefined });
     }
-
-    if (Object.keys(updates).length === 0) {
-      onOpenChange(false);
-      return;
-    }
-
-    try {
-      await updateCredentials(updates, password);
-      onOpenChange(false);
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  };
-
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setChangePasswordError(null);
-    if (!currentPasswordVal.trim() || !newPasswordVal.trim()) {
-      setChangePasswordError(t('changePasswordFieldsRequired'));
-      return;
-    }
-    if (newPasswordVal !== confirmPasswordVal) {
-      setChangePasswordError(t('changePasswordMismatch'));
-      return;
-    }
-    setChangingPassword(true);
-    try {
-      await changePassword(currentPasswordVal, newPasswordVal);
-      toast.success(t('changePasswordSuccess'));
-      setChangePasswordOpen(false);
-      setCurrentPasswordVal('');
-      setNewPasswordVal('');
-      setConfirmPasswordVal('');
-    } catch (err) {
-      const policyMessages = getPasswordPolicyMessages(err);
-      setChangePasswordError(
-        policyMessages
-          ? `${t('errorPasswordPolicy')} ${policyMessages
-              .map((m) => translatePolicyMessage(t, m))
-              .join(' · ')}`
-          : (err as Error).message,
-      );
-    } finally {
-      setChangingPassword(false);
-    }
-  };
+  }, [said, say]);
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) askToClose();
+      }}
+    >
       <SheetContent
+        ref={contentRef}
         side="bottom"
-        className="max-w-2xl mx-auto rounded-t-xl max-h-[85vh] overflow-auto"
-        initialFocus={focusKey ? focusValueInputRef : undefined}
+        className="mx-auto max-h-[85vh] max-w-2xl gap-0 overflow-auto rounded-t-xl"
+        // Later the store says where the keyboard goes, and that may be right away.
+        initialFocus={() => {
+          const inside = contentRef.current?.contains(document.activeElement);
+          return cloudManaged || (inside ? false : titleRef.current);
+        }}
       >
-        <SheetHeader>
-          <SheetTitle data-testid="vault-editor-title">{t('editorTitle')}</SheetTitle>
+        <SheetHeader className="shrink-0 pr-12">
+          <SheetTitle
+            ref={titleRef}
+            tabIndex={-1}
+            className="outline-none"
+            data-testid="vault-editor-title"
+          >
+            {t('editorTitle')}
+          </SheetTitle>
           <SheetDescription>{t('editorDescription')}</SheetDescription>
+          {/* Always there, or its first text would not be read out. */}
+          <p role="status" className="text-sm" data-testid="vault-editor-busy">
+            {isClosingLater && say('close.busy')}
+          </p>
         </SheetHeader>
         {cloudManaged ? (
           <div className="px-4 py-3 space-y-3" data-testid="vault-manage-on-page-panel">
@@ -289,7 +327,7 @@ export function VaultEditorDialog({
               <Button
                 type="button"
                 data-testid="vault-manage-on-page"
-                onClick={() => redirectTo('/vault')}
+                onClick={() => goToVaultSetup(focusKey ? { key: focusKey } : { stay: true })}
               >
                 {t('manageOnVaultPage')}
               </Button>
@@ -297,285 +335,19 @@ export function VaultEditorDialog({
           </div>
         ) : (
           <>
-            <form onSubmit={handleSave} className="px-4 py-3 space-y-3">
-              <div className="space-y-2" data-testid="vault-editor-rows">
-                {rows.length === 0 && (
-                  <div className="text-sm text-muted-foreground">{t('noKeys')}</div>
-                )}
-                {rows.map((row, index) => {
-                  const customKey = row.key && !knownKeys.includes(row.key) ? row.key : null;
-                  // Instance-derived keys have the `<BASE_VAR>__<SLUG>` shape; no
-                  // base credential var contains a double underscore, so this
-                  // reliably flags an instance-specific key that may be left
-                  // blank to inherit the base module's credential (see M6).
-                  const isInstanceKey = row.key.includes('__');
-                  // The guided first run points at the value it asked for (or the first one).
-                  const isTourValue = focusKey ? row.key === focusKey : index === 0;
-                  return (
-                    <div
-                      key={`${row.existing ? 'k' : 'n'}-${index}`}
-                      data-testid={`vault-editor-row-${index}`}
-                    >
-                      <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
-                        {row.existing ? (
-                          <ComboboxInput
-                            id={`vault-editor-key-${index}`}
-                            suggestions={[]}
-                            placeholder={t('keyPlaceholder') ?? undefined}
-                            value={row.key}
-                            disabled
-                            onValueChange={() => {}}
-                            data-testid={`vault-editor-key-${index}`}
-                            data-key={row.key}
-                            autoFocus={focusKey === row.key}
-                          />
-                        ) : (
-                          <Select
-                            value={row.key}
-                            onValueChange={(v) => updateRow(index, { key: v ?? '' })}
-                            disabled={loading}
-                          >
-                            <SelectTrigger
-                              id={`vault-editor-key-${index}`}
-                              data-testid={`vault-editor-key-${index}`}
-                              data-key={row.key}
-                              className="w-full"
-                            >
-                              <SelectValue placeholder={t('keyPlaceholder') ?? undefined} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {customKey && <SelectItem value={customKey}>{customKey}</SelectItem>}
-                              {keyGroups.map((group) => {
-                                const available = group.keys.filter(
-                                  (k) => k === row.key || !usedKeys.has(k),
-                                );
-                                if (available.length === 0) return null;
-                                return (
-                                  <SelectGroup key={group.label}>
-                                    <SelectLabel>{group.label}</SelectLabel>
-                                    {available.map((k) => (
-                                      <SelectItem key={k} value={k}>
-                                        {k}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectGroup>
-                                );
-                              })}
-                            </SelectContent>
-                          </Select>
-                        )}
-                        <div className="flex items-center gap-2">
-                          <Input
-                            ref={focusKey === row.key ? focusValueInputRef : undefined}
-                            id={`vault-editor-value-${index}`}
-                            type="password"
-                            placeholder={
-                              row.existing
-                                ? t('valuePlaceholderExisting')
-                                : t('valuePlaceholderNew')
-                            }
-                            value={row.value}
-                            disabled={(row.existing && !row.replacing) || row.remove || loading}
-                            onChange={(e) => updateRow(index, { value: e.target.value })}
-                            data-testid={`vault-editor-value-${index}`}
-                            data-tour={isTourValue ? 'vault-editor-value' : undefined}
-                            autoFocus={!row.existing && focusKey === row.key}
-                          />
-                          {row.existing && !row.replacing && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              disabled={row.remove || loading}
-                              onClick={() => startReplacing(index)}
-                              data-testid={`vault-editor-replace-${index}`}
-                            >
-                              {t('replace')}
-                            </Button>
-                          )}
-                        </div>
-                        {row.existing ? (
-                          <Button
-                            type="button"
-                            variant={row.remove ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => updateRow(index, { remove: !row.remove })}
-                            data-testid={`vault-editor-remove-${index}`}
-                          >
-                            {row.remove ? t('undoRemove') : t('delete')}
-                          </Button>
-                        ) : (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => deleteRow(index)}
-                            data-testid={`vault-editor-remove-${index}`}
-                            aria-label={t('discard')}
-                          >
-                            {t('discard')}
-                          </Button>
-                        )}
-                      </div>
-                      {isInstanceKey && (
-                        <p
-                          className="mt-1 text-xs text-muted-foreground"
-                          data-testid={`vault-editor-instance-hint-${index}`}
-                        >
-                          {t('instanceKeyFallbackHint')}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={addRow}
-                data-testid="vault-editor-add"
-              >
-                {t('addKey')}
-              </Button>
-              <div className="space-y-1.5 pt-2 border-t">
-                <Label htmlFor="vault-editor-password">{t('passwordLabel')}</Label>
-                <Input
-                  id="vault-editor-password"
-                  data-testid="vault-editor-password"
-                  type="password"
-                  autoComplete="off"
-                  ref={passwordInputRef}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={loading}
-                />
-                <p className="text-xs text-muted-foreground">{t('passwordHelp')}</p>
-              </div>
-              {error && (
-                <div
-                  className="text-sm text-destructive"
-                  role="alert"
-                  data-testid="vault-editor-error"
-                >
-                  {error}
-                </div>
-              )}
-              <SheetFooter className="px-0">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => onOpenChange(false)}
-                  disabled={loading}
-                  data-testid="vault-editor-cancel"
-                >
-                  {t('cancel')}
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  data-testid="vault-editor-save"
-                  data-tour="vault-editor-save"
-                >
-                  {loading ? t('working') : t('save')}
-                </Button>
-              </SheetFooter>
-            </form>
-
-            {/* Change password section */}
-            <div className="px-4 pb-4 border-t pt-4 space-y-2">
-              {changePasswordOpen ? (
-                <form
-                  onSubmit={handleChangePassword}
-                  className="space-y-3"
-                  data-testid="vault-change-password-form"
-                >
-                  <p className="text-sm font-medium">{t('changePasswordTitle')}</p>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="vault-current-password">
-                      {t('changePasswordCurrentLabel')}
-                    </Label>
-                    <Input
-                      id="vault-current-password"
-                      data-testid="vault-current-password"
-                      type="password"
-                      autoComplete="current-password"
-                      value={currentPasswordVal}
-                      onChange={(e) => setCurrentPasswordVal(e.target.value)}
-                      disabled={changingPassword}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="vault-new-password">{t('changePasswordNewLabel')}</Label>
-                    <Input
-                      id="vault-new-password"
-                      data-testid="vault-new-password"
-                      type="password"
-                      autoComplete="new-password"
-                      value={newPasswordVal}
-                      onChange={(e) => setNewPasswordVal(e.target.value)}
-                      disabled={changingPassword}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="vault-confirm-password">
-                      {t('changePasswordConfirmLabel')}
-                    </Label>
-                    <Input
-                      id="vault-confirm-password"
-                      data-testid="vault-confirm-password"
-                      type="password"
-                      autoComplete="new-password"
-                      value={confirmPasswordVal}
-                      onChange={(e) => setConfirmPasswordVal(e.target.value)}
-                      disabled={changingPassword}
-                    />
-                  </div>
-                  {changePasswordError && (
-                    <div
-                      className="text-sm text-destructive"
-                      role="alert"
-                      data-testid="vault-change-password-error"
-                    >
-                      {changePasswordError}
-                    </div>
-                  )}
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setChangePasswordOpen(false);
-                        setChangePasswordError(null);
-                      }}
-                      disabled={changingPassword}
-                      data-testid="vault-change-password-cancel"
-                    >
-                      {t('cancel')}
-                    </Button>
-                    <Button
-                      type="submit"
-                      size="sm"
-                      disabled={changingPassword}
-                      data-testid="vault-change-password-submit"
-                    >
-                      {changingPassword ? t('working') : t('changePasswordSubmit')}
-                    </Button>
-                  </div>
-                </form>
-              ) : (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setChangePasswordOpen(true)}
-                  data-testid="vault-change-password-toggle"
-                >
-                  {t('changePasswordButton')}
-                </Button>
-              )}
+            <div role="status" className="sr-only" data-testid="vault-editor-said">
+              {said && <p key={said.id}>{said.sentences.map((one) => say(one)).join(' ')}</p>}
             </div>
+            {/* In large letters or a low window the whole sheet scrolls instead of only this. */}
+            <div className="min-h-48 flex-1 space-y-3 overflow-auto px-4 pb-4">
+              <ViewSwitch />
+              <Notices />
+              {view === 'simple' ? <ProviderCards /> : <ProviderKeys />}
+              <AboutFreeway />
+              <ChangePassword />
+            </div>
+            <SaveBar />
+            <QuestionDialog />
           </>
         )}
       </SheetContent>

@@ -16,6 +16,8 @@ export interface ModuleInfo {
   baseModuleId?: string;
   /** Whether named instances may be created for this module (absent ⇒ true). */
   instanceable?: boolean;
+  /** Set for an instance that NARN made for Freeway's own key. */
+  madeFor?: 'freeway';
   /** Whether the instance/module is enabled in global config. */
   enabled?: boolean;
   /** Whether the instance/module is active (absent ⇒ treated as active). */

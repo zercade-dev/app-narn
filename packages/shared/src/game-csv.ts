@@ -36,7 +36,7 @@ export interface ParsedGameCSV {
   rows: Record<string, string>[];
   /**
    * Count of data rows dropped because the dialect's ambiguity (see file
-   * header) mis-split them: real content spilled past the last header column,
+   * header) mis-split them: the split pushed cells past the last header column,
    * or a closing quote landed on the row's line break and cut the row short.
    * Either way a cell's content contained an unescaped quote+delimiter (e.g.
    * `","`) or quote+newline. Keeping such a row would shift every following
@@ -49,6 +49,8 @@ export interface ParsedGameCSV {
 
 interface RawRow {
   cells: string[];
+  /** The number of cells up to the last one in quotes. */
+  quotedUpTo: number;
   /**
    * The row's last cell was closed by a `"` sitting directly (modulo
    * spaces/tabs) before the row's line break. On a full-length row that is
@@ -58,144 +60,148 @@ interface RawRow {
   quoteClosedRow: boolean;
 }
 
-function splitRows(content: string, maxRows: number | undefined): RawRow[] {
-  // Strip a UTF-8 BOM so the first header matches by name.
-  if (content.charCodeAt(0) === 0xfeff) content = content.slice(1);
+/** As many as a spreadsheet has. */
+export const MAX_CSV_COLUMNS = 16_384;
 
-  const rows: RawRow[] = [];
-  let row: string[] = [];
-  let cell = '';
-  let inQuotes = false;
-  // True while the current cell has seen only spaces/tabs — a quote there
-  // opens a quoted cell (leading whitespace before the quote is discarded).
-  let atCellStart = true;
-  // Set when a closing quote lands on a line break; the very next iteration is
-  // that line break, which reads the flag and ends the row.
-  let quoteReachedBreak = false;
-  const len = content.length;
+/** Spaces before and after the quotes of a cell don't belong to the cell. */
+const SPACES = /[ \t]*/y;
+const PLAIN_CELL = /[^,\r\n]*/y;
+/** A line can have millions of cells or quotes. These many take about a millisecond. */
+const STEPS_AT_ONCE = 10_000;
 
-  // If the quote at `i` closes the cell, returns the index of the delimiter
-  // (or `len` at EOF) after optional spaces/tabs; -1 means the quote is content.
-  const closesAt = (i: number): number => {
-    let j = i + 1;
-    while (j < len && (content[j] === ' ' || content[j] === '\t')) j++;
-    if (j >= len || content[j] === ',' || content[j] === '\n' || content[j] === '\r') return j;
-    return -1;
+/** Yields nothing now and then in a long line. Keeps one cell more than a line may have. */
+function* splitRows(content: string): Generator<RawRow | undefined> {
+  const end = content.length;
+  /** Where the text at `from` ends that fits one of the patterns above. */
+  const endOf = (pattern: RegExp, from: number): number => {
+    pattern.lastIndex = from;
+    pattern.test(content);
+    return pattern.lastIndex;
   };
+  const isDelimiter = (at: number): boolean => at >= end || ',\r\n'.includes(content[at]);
 
-  const endCell = (): void => {
-    row.push(cell);
-    cell = '';
-    atCellStart = true;
+  let steps = 0;
+  let cells: string[] = [];
+  let quotedUpTo = 0;
+  const endCell = (cell: string): void => {
+    if (cells.length <= MAX_CSV_COLUMNS) cells.push(cell);
   };
-  const endRow = (quoteClosedRow: boolean): void => {
-    endCell();
-    rows.push({ cells: row, quoteClosedRow });
-    row = [];
-    quoteReachedBreak = false;
-  };
-
-  let i = 0;
-  while (i < len) {
-    if (maxRows !== undefined && rows.length > maxRows) break;
-    const ch = content[i];
-
-    if (inQuotes) {
-      if (ch === '"') {
-        const j = closesAt(i);
-        if (j !== -1) {
-          inQuotes = false;
-          quoteReachedBreak = content[j] === '\n' || content[j] === '\r';
-          i = j; // resume at the delimiter / EOF; handled by the outer loop
-          continue;
-        }
-        cell += '"';
-        i++;
-        continue;
+  // Skip a UTF-8 BOM so the first header matches by name.
+  let at = content.charCodeAt(0) === 0xfeff ? 1 : 0;
+  while (at < end) {
+    if (++steps % STEPS_AT_ONCE === 0) yield undefined;
+    const start = endOf(SPACES, at);
+    const isQuoted = content[start] === '"';
+    if (isQuoted) {
+      let quote = content.indexOf('"', start + 1);
+      while (quote !== -1 && !isDelimiter(endOf(SPACES, quote + 1))) {
+        if (++steps % STEPS_AT_ONCE === 0) yield undefined;
+        quote = content.indexOf('"', quote + 1);
       }
-      cell += ch;
-      i++;
-      continue;
+      // Without a closing quote the cell keeps what was read.
+      endCell(content.slice(start + 1, quote === -1 ? end : quote));
+      quotedUpTo = cells.length;
+      at = quote === -1 ? end : endOf(SPACES, quote + 1);
+    } else {
+      const cellEnd = endOf(PLAIN_CELL, at);
+      endCell(content.slice(at, cellEnd));
+      at = cellEnd;
     }
-
-    if (ch === ',') {
-      endCell();
-      i++;
-      continue;
+    if (content[at] === ',') {
+      at += 1;
+      if (at < end) continue;
+      endCell(''); // the file ends after a comma
     }
-    if (ch === '\r' || ch === '\n') {
-      if (ch === '\r' && content[i + 1] === '\n') i++;
-      endRow(quoteReachedBreak);
-      i++;
-      continue;
-    }
-    if (ch === '"' && atCellStart) {
-      inQuotes = true;
-      cell = ''; // discard leading whitespace captured before the quote
-      atCellStart = false;
-      i++;
-      continue;
-    }
-    cell += ch;
-    if (ch !== ' ' && ch !== '\t') atCellStart = false;
-    i++;
+    yield { cells, quotedUpTo, quoteClosedRow: isQuoted && at < end };
+    cells = [];
+    quotedUpTo = 0;
+    at += content.startsWith('\r\n', at) ? 2 : 1;
   }
+}
 
-  // Flush a final row without a trailing line break (tolerates an
-  // unterminated quote at EOF: the cell keeps what was read).
-  if (cell.length > 0 || row.length > 0) endRow(false);
+const hasOddQuotes = (cell: string): boolean => cell.split('"').length % 2 === 0;
 
-  // Skip raw empty lines (a row of exactly one empty cell).
-  return rows.filter((r) => r.cells.length > 1 || r.cells[0] !== '');
+/** The header-keyed cells of a row, or nothing if its text was split at the wrong places. */
+function toRecord(
+  headers: readonly string[],
+  { cells, quotedUpTo, quoteClosedRow }: RawRow,
+): Record<string, string> | undefined {
+  // A correctly-formed row has exactly `headers.length` cells. Extra cells
+  // mean the row mis-split on an unescaped quote+delimiter inside a cell (the
+  // dialect is not RFC-4180; see file header) if one of them has content, or if
+  // the split pushed out an empty last column. That column is quoted in files of
+  // the game. In others, which double the quotes of a text, the split leaves an
+  // odd number of them. Importing such a row would shift every following column,
+  // so drop it rather than write corrupted, column-shifted data. Other empty
+  // extra cells (a stray comma) are tolerated, matching the short-row leniency.
+  if (
+    cells.length > headers.length &&
+    (cells.length > MAX_CSV_COLUMNS ||
+      quotedUpTo > headers.length ||
+      cells.some((cell, c) => (c >= headers.length && cell !== '') || hasOddQuotes(cell)))
+  ) {
+    return undefined;
+  }
+  // The mirror case: the row ended EARLY, on a quote that closed the last
+  // cell right at the line break. Missing trailing columns are legitimate
+  // and fill with '' below, but a quote-terminated short row means that
+  // quote was content and swallowed the real row boundary — the cells after
+  // it land under the wrong headers, the same shift the guard above rejects.
+  // A short row ending at EOF has no boundary to swallow and still imports.
+  if (quoteClosedRow && cells.length < headers.length) return undefined;
+  // Null-prototype record so header keys (`__proto__`, `constructor`,
+  // `toString`, …) become plain own data properties — prevents prototype
+  // pollution AND avoids reading an inherited non-string back out downstream
+  // (a `__proto__` header otherwise leaves the value unset and yields
+  // `Object.prototype` on read, crashing the formula-guard strip with a
+  // `TypeError`).
+  const record: Record<string, string> = Object.create(null) as Record<string, string>;
+  for (let c = 0; c < headers.length; c++) {
+    record[headers[c]] = cells[c] ?? '';
+  }
+  return record;
+}
+
+/**
+ * Like {@link parseGameCSV}, but pauses after every line and within very long
+ * ones. A server can serve others then, because a large file takes a while.
+ */
+export function* parseGameCSVByLine(
+  content: string,
+  { maxRows = Infinity }: { maxRows?: number } = {},
+): Generator<undefined, ParsedGameCSV> {
+  let headers: string[] | undefined;
+  const rows: Record<string, string>[] = [];
+  let malformedRows = 0;
+  for (const row of splitRows(content)) {
+    const isEmptyLine = row?.cells.length === 1 && row.cells[0] === '';
+    if (row && !isEmptyLine) {
+      if (!headers) {
+        headers = row.cells;
+      } else {
+        if (rows.length >= maxRows) break;
+        const record = toRecord(headers, row);
+        if (record) rows.push(record);
+        else malformedRows++;
+      }
+    }
+    yield;
+  }
+  return { headers: headers ?? [], rows, malformedRows };
 }
 
 /**
  * Parses game-dialect CSV into header-keyed records.
  * `maxRows` bounds the number of DATA rows kept (memory guard); callers detect
- * overflow by passing `limit + 1` and checking `rows.length > limit`.
+ * overflow by passing `limit + 1` and checking `rows.length > limit`. A file has
+ * too many columns if there are more headers than {@link MAX_CSV_COLUMNS}, and
+ * the ones after that are missing.
  */
-export function parseGameCSV(content: string, opts: { maxRows?: number } = {}): ParsedGameCSV {
-  const maxTotal = opts.maxRows === undefined ? undefined : opts.maxRows + 1; // + header row
-  const raw = splitRows(content, maxTotal);
-  const headers = raw[0]?.cells ?? [];
-  const rows: Record<string, string>[] = [];
-  let malformedRows = 0;
-  for (let r = 1; r < raw.length; r++) {
-    if (opts.maxRows !== undefined && rows.length >= opts.maxRows) break;
-    const { cells, quoteClosedRow } = raw[r];
-    // A correctly-formed row has exactly `headers.length` cells. Extra cells
-    // carrying real content mean the row mis-split on an unescaped
-    // quote+delimiter inside a cell (the dialect is not RFC-4180; see file
-    // header). Importing it would shift every following column, so drop the row
-    // rather than write corrupted, column-shifted data. Trailing empty cells
-    // (e.g. a stray comma) are tolerated, matching the short-row leniency.
-    if (cells.length > headers.length && cells.slice(headers.length).some((c) => c !== '')) {
-      malformedRows++;
-      continue;
-    }
-    // The mirror case: the row ended EARLY, on a quote that closed the last
-    // cell right at the line break. Missing trailing columns are legitimate
-    // and fill with '' below, but a quote-terminated short row means that
-    // quote was content and swallowed the real row boundary — the cells after
-    // it land under the wrong headers, the same shift the guard above rejects.
-    // A short row ending at EOF has no boundary to swallow and still imports.
-    if (quoteClosedRow && cells.length < headers.length) {
-      malformedRows++;
-      continue;
-    }
-    // Null-prototype record so header keys (`__proto__`, `constructor`,
-    // `toString`, …) become plain own data properties — prevents prototype
-    // pollution AND avoids reading an inherited non-string back out downstream
-    // (a `__proto__` header otherwise leaves the value unset and yields
-    // `Object.prototype` on read, crashing the formula-guard strip with a
-    // `TypeError`).
-    const record: Record<string, string> = Object.create(null) as Record<string, string>;
-    for (let c = 0; c < headers.length; c++) {
-      record[headers[c]] = cells[c] ?? '';
-    }
-    rows.push(record);
-  }
-  return { headers, rows, malformedRows };
+export function parseGameCSV(content: string, opts?: { maxRows?: number }): ParsedGameCSV {
+  const lines = parseGameCSVByLine(content, opts);
+  let line = lines.next();
+  while (!line.done) line = lines.next();
+  return line.value;
 }
 
 /**

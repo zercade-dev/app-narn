@@ -181,6 +181,10 @@ export default defineConfig({
         target: `http://localhost:${API_PORT}`,
         changeOrigin: true,
       },
+      '/mcp': {
+        target: `http://localhost:${API_PORT}`,
+        changeOrigin: true,
+      },
     },
     headers: {
       'Content-Security-Policy': generateDevCSPHeader(),
@@ -200,6 +204,10 @@ export default defineConfig({
     strictPort: process.env.VITE_PORT !== undefined,
     proxy: {
       '/api': {
+        target: `http://localhost:${API_PORT}`,
+        changeOrigin: true,
+      },
+      '/mcp': {
         target: `http://localhost:${API_PORT}`,
         changeOrigin: true,
       },

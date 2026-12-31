@@ -11,6 +11,9 @@
     "start": "Bir girdi {{language}} diline çevriliyor…",
     "done": "Bir girdi {{language}} diline çevrildi.",
     "doneFromMemory": "{{language}} için kayıtlı bir çeviri yeniden kullanıldı.",
+    "kept": "{{language}} dilindeki {{count}} çeviri bu sırada değişti ve olduğu gibi bırakıldı.",
+    "kept_one": "{{language}} dilindeki {{count}} çeviri bu sırada değişti ve olduğu gibi bırakıldı.",
+    "kept_other": "{{language}} dilindeki {{count}} çeviri bu sırada değişti ve olduğu gibi bırakıldı.",
     "languageDone": "{{language}} tamamlandı — çevrilen: {{translated}}.",
     "languageDoneReview": "{{language}} tamamlandı — çevrilen: {{translated}}, inceleme gerekli: {{count}}.",
     "languageDoneReview_one": "{{language}} tamamlandı — çevrilen: {{translated}}, inceleme gerekli: {{count}}.",
@@ -28,9 +31,12 @@
     "failedNoRoute": "{{count}} girdi {{language}} diline çevrilemedi — eşleşen yönlendirme kuralı yok.",
     "failedNoRoute_one": "{{count}} girdi {{language}} diline çevrilemedi — eşleşen yönlendirme kuralı yok.",
     "failedNoRoute_other": "{{count}} girdi {{language}} diline çevrilemedi — eşleşen yönlendirme kuralı yok.",
-    "failedNoProvider": "{{count}} girdi {{language}} diline çevrilemedi — NARN Freeway için etkin sağlayıcı yok.",
-    "failedNoProvider_one": "{{count}} girdi {{language}} diline çevrilemedi — NARN Freeway için etkin sağlayıcı yok.",
-    "failedNoProvider_other": "{{count}} girdi {{language}} diline çevrilemedi — NARN Freeway için etkin sağlayıcı yok.",
+    "failedNoProvider": "{{count}} girdi {{language}} diline çevrilemedi — NARN Freeway'in kullanabileceği bir sağlayıcı yok.",
+    "failedNoProvider_one": "{{count}} girdi {{language}} diline çevrilemedi — NARN Freeway'in kullanabileceği bir sağlayıcı yok.",
+    "failedNoProvider_other": "{{count}} girdi {{language}} diline çevrilemedi — NARN Freeway'in kullanabileceği bir sağlayıcı yok.",
+    "failedOffInProject": "{{count}} girdi {{language}} diline çevrilemedi — {{module}} modülü bu projede kapalı.",
+    "failedOffInProject_one": "{{count}} girdi {{language}} diline çevrilemedi — {{module}} modülü bu projede kapalı.",
+    "failedOffInProject_other": "{{count}} girdi {{language}} diline çevrilemedi — {{module}} modülü bu projede kapalı.",
     "failedModuleDisabled": "{{count}} girdi {{language}} diline çevrilemedi — {{module}} modülü kapalı.",
     "failedModuleDisabled_one": "{{count}} girdi {{language}} diline çevrilemedi — {{module}} modülü kapalı.",
     "failedModuleDisabled_other": "{{count}} girdi {{language}} diline çevrilemedi — {{module}} modülü kapalı.",
@@ -81,7 +87,7 @@
     "quotaRedispatched": "Ücretsiz model kotası bekleyen çeviriler sürdürülüyor.",
     "quotaParkAdopted": "Kota bekleyen duraklatılmış çeviri çalıştırmaları devralındı.",
     "freewayRerouted": "Ücretsiz model şu anda kullanılamıyor: {{from}} — onun yerine şu model deneniyor: {{to}}.",
-    "freewayInstanceSwapped": "Şu modül örneği kullanılamadı: {{fromModule}} — aynı model şu örnek üzerinden deneniyor: {{toModule}}.",
+    "freewayInstanceSwapped": "Aynı model artık şu örnek üzerinden deneniyor: {{toModule}} (önceki: {{fromModule}}).",
     "freewayDeferred": "Bazı çeviriler şu modeli bekliyor: {{model}} — saat {{time}} civarında yeniden denenecekler.",
     "freewayDegraded": "Her zamanki güçte bir ücretsiz model yok — bu yığın için daha hafif bir model deneniyor.",
     "freewayEscalated": "{{language}} diline bir çeviri kalite denetimini geçemedi — onun yerine şu model deneniyor: {{to}}.",
@@ -101,7 +107,9 @@
       "modelUnavailable": "model {{module}} üzerinde kullanılamıyor.",
       "parse": "{{module}} okunamayan bir yanıt gönderdi.",
       "emptyReply": "{{module}} boş bir yanıt gönderdi.",
-      "provider": "{{module}} bir hata bildirdi."
+      "provider": "{{module}} bir hata bildirdi.",
+      "noProvider": "NARN Freeway'in kullanabileceği bir sağlayıcı yok.",
+      "offInProject": "{{module}} modülü bu projede kapalı."
     }
   },
   "lqa": {
@@ -132,9 +140,9 @@
     "failed": "Kategori üretimi başarısız oldu."
   },
   "stageDetails": {
-    "queued": "Bölüm ayrıntıları sıraya alındı.",
-    "done": "Bölüm ayrıntıları tamamlandı — {{completed}} başarılı, {{failed}} başarısız.",
-    "failed": "Bölüm ayrıntıları başarısız oldu."
+    "queued": "Aşama ayrıntıları sıraya alındı.",
+    "done": "Aşama ayrıntıları tamamlandı — {{completed}} başarılı, {{failed}} başarısız.",
+    "failed": "Aşama ayrıntıları başarısız oldu."
   },
   "relinkRetranslate": {
     "done": "Yeniden bağlanan bir girdi {{language}} diline yeniden çevrildi.",
@@ -166,6 +174,8 @@
     "instanceCreated": "Modül örneği oluşturuldu: {{instance}}.",
     "instanceDeleted": "Modül örneği silindi: {{instance}}.",
     "instanceRenamed": "Modül örneği yeniden adlandırıldı: {{instance}}.",
+    "instanceKeyChanged": "Modül örneğinin anahtarı değiştirildi: {{instance}}.",
+    "freewayOwnKeySet": "NARN Freeway artık şu modül örneğinin anahtarını kullanıyor: {{instance}}.",
     "settingsUpdated": "Çalışma alanı ayarları kaydedildi.",
     "updated": "Çalışma alanı modül ayarları kaydedildi: {{module}}."
   },

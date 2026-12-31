@@ -31,7 +31,7 @@ export interface QuotaParkedRun {
 /**
  * Every non-terminal run persisted as `paused` with a `waitingForQuota` park,
  * across all tenants. `status` is the run's `data` jsonb — the same read model
- * `RunStore.getRun` returns.
+ * `RunStore.getRun` returns, which takes the project from the column too.
  */
 export async function listQuotaParkedRuns(): Promise<QuotaParkedRun[]> {
   const { rows } = await getPool().query<{
@@ -44,6 +44,6 @@ export async function listQuotaParkedRuns(): Promise<QuotaParkedRun[]> {
     tenantId: row.tenant_id,
     projectId: row.project_id,
     runId: row.run_id,
-    status: row.data,
+    status: { ...row.data, projectId: row.project_id },
   }));
 }

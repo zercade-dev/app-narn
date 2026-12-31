@@ -1,7 +1,8 @@
-import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RestartBanners } from './RestartBanners.js';
 import { SlotRibbon } from './SlotRibbon.js';
+import { SharedProjectBar } from '../shared/SharedProjectBar.js';
 import { Sidebar } from './Sidebar.js';
 import { ModeSwitch } from './ModeSwitch.js';
 import { useUiMode } from '../../hooks/use-ui-mode.js';
@@ -29,16 +30,25 @@ import { LegalView } from '../legal/LegalView.js';
 import { ChangelogView } from '../page/ChangelogView.js';
 import { AboutNarnView } from '../page/AboutNarnView.js';
 import { SettingsView } from '../settings/SettingsView.js';
+import { ConnectView } from '../connect/ConnectView.js';
+import { CopyBar } from '../connect/CopyBar.js';
+import { CreateKeyDialog } from '../connect/CreateKeyDialog.js';
+import { AccessKeyLinkDialog } from '../sharing/AccessKeyLinkDialog.js';
 import { JoinProjectView } from '../collab/JoinProjectView.js';
 import { VaultUnlockDialog } from '../vault/VaultUnlockDialog.js';
+import { MarkFirstDialog } from '../vault/MarkFirstDialog.js';
 import { VaultEditorDialog } from '../vault/VaultEditorDialog.js';
+import { useVaultEditorStore } from '../vault/vault-editor-store.js';
 import { WebSearchDialog } from './WebSearchDialog.js';
 import { useSystemStatusStore } from '@/stores/system-status-store.js';
 import { useNotificationStore } from '@/stores/notification-store.js';
+import { useStringStore } from '../../stores/string-store.js';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useViewStore } from '../../stores/view-store.js';
+import { openKey } from '../../lib/freeway-left-out.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { firstVisibleTab, isViewVisible, visibleTabs } from '../../lib/mode-gating.js';
+import { canUseAi, sharedKeyId } from '../../lib/shared-project.js';
 import { AdvancedOnlyDialog } from './AdvancedOnlyDialog.js';
 import { useIsMobile } from '../../hooks/use-mobile-viewport.js';
 import { isShellViewMobileOk, isTabMobileOk } from '../../lib/mobile-gating.js';
@@ -83,6 +93,9 @@ const OrphansTab = lazy(() =>
 );
 const BackupTab = lazy(() =>
   import('../backup/BackupTab.js').then((m) => ({ default: m.BackupTab })),
+);
+const BackupWithoutProject = lazy(() =>
+  import('../backup/BackupTab.js').then((m) => ({ default: m.BackupWithoutProject })),
 );
 const SourceAiReviewTab = lazy(() =>
   import('../review/SourceAiReviewTab.js').then((m) => ({ default: m.SourceAiReviewTab })),
@@ -174,21 +187,39 @@ export function RoutingTabContent({
     [availableModules, tConfig],
   );
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
+  // Those of the project before are not offered in another one.
+  const [prevProjectId, setPrevProjectId] = useState(projectId);
+  if (prevProjectId !== projectId) {
+    setPrevProjectId(projectId);
+    setAvailableCategories([]);
+  }
   const runs = useRunStore((s) => s.runs);
   const startPolling = useRunStore((s) => s.startPolling);
   const isCollaborator = role === 'collaborator';
+  const isCopy = useProjectStore((s) => accessFor(s, projectId).isCopy);
 
   const translationsInProgress = runs.some(
     (r) => r.status === RunStatusCode.Pending || r.status === RunStatusCode.Running,
   );
 
   useEffect(() => {
+    let stale = false;
     void apiRequest<string[]>(`/projects/${projectId}/categories`)
-      .then((cats) => setAvailableCategories(cats))
-      .catch(() => {
-        /* non-critical */
+      .catch(() => [])
+      .then((cats) => {
+        if (!stale) setAvailableCategories(cats);
       });
+    return () => {
+      stale = true;
+    };
   }, [projectId]);
+
+  // The editor offers the source labels and tones of the texts.
+  const loadedProjectId = useStringStore((s) => s.loadedProjectId);
+  const fetchEntries = useStringStore((s) => s.fetchEntries);
+  useEffect(() => {
+    if (loadedProjectId !== projectId) void fetchEntries(projectId);
+  }, [loadedProjectId, projectId, fetchEntries]);
 
   // Collaborators: load the per-user routing doc once on mount (independent
   // of the project — see collabRoutingBackend above). Owners keep using the
@@ -287,7 +318,9 @@ export function RoutingTabContent({
     <div className="space-y-6">
       {isCollaborator && (
         <Card data-testid="collab-routing-scope-note" className="p-4">
-          <p className="text-xs text-muted-foreground">{t('collab:routing.scopeNote')}</p>
+          <p className="text-xs text-muted-foreground">
+            {t(isCopy ? 'connect:webCopy.routing' : 'collab:routing.scopeNote')}
+          </p>
         </Card>
       )}
       {isCollaborator && collabLoadState === 'loading' && (
@@ -337,14 +370,28 @@ export function AppShell() {
   // localStorage once, before anything else can write it — see
   // shouldShowThemeChooser's doc comment for why the check must be a
   // one-time, storage-only signal.
-  const [showThemeChooser, setShowThemeChooser] = useState(() => shouldShowThemeChooser());
+  const [showThemeChooser, setShowThemeChooser] = useState(
+    () => sharedKeyId === null && shouldShowThemeChooser(),
+  );
   const [consolePanelOpen, setConsolePanelOpen] = useState(false);
   const [vaultDialogOpen, setVaultDialogOpen] = useState(false);
   const [vaultEditorOpen, setVaultEditorOpen] = useState(false);
-  const [vaultFocusKey, setVaultFocusKey] = useState<string | undefined>(undefined);
+  const [vaultEditorAsked, setVaultEditorAsked] = useState<VaultEditorOpenDetail>({});
+  // Whoever waits for the key editor to be closed again.
+  const whenEditorClosesRef = useRef<(() => void) | undefined>(undefined);
+  const tellClosed = useCallback(() => {
+    const tell = whenEditorClosesRef.current;
+    whenEditorClosesRef.current = undefined;
+    tell?.();
+  }, []);
   const pendingRetriesRef = useRef<
-    Array<{ retry: () => Promise<void>; cancel?: () => void; vaultRetryKey: string | null }>
+    Array<{ retry: () => Promise<void>; cancel?: () => void; reportsItself: boolean }>
   >([]);
+  // The key editor somebody asked for while the vault was locked.
+  const waitingEditorRef = useRef<VaultEditorOpenDetail | null>(null);
+  // Whether the unlock form closes because the vault is open now. Otherwise
+  // somebody gave up.
+  const justUnlockedRef = useRef(false);
   const isMobile = useIsMobile();
   const view = useViewStore((s) => s.view);
   const uiMode = useUiMode();
@@ -394,16 +441,50 @@ export function AppShell() {
     if (!isViewVisible(view, uiMode)) useViewStore.getState().setView('project');
   }, [view, uiMode]);
 
+  // On a locked vault the key editor would show no keys and offer every one as new.
+  // Whoever adds a saved key again there replaces it and loses its name, so the
+  // unlock form comes first.
+  const openVaultEditor = useCallback(
+    async (asked: VaultEditorOpenDetail = {}) => {
+      if (!canUseAi) return;
+      const vault = useVaultStore.getState;
+      // "No vault" may only mean that the app hasn't heard of it yet: right after the
+      // start, or because the server didn't answer then. If it still doesn't, saving
+      // fails as well and says so.
+      if (!vault().hasVault && !vault().cloudManaged) {
+        await vault()
+          .refresh({ background: true })
+          .catch(() => {});
+      }
+      const { cloudManaged, hasVault, unlocked } = vault();
+      if (hasVault && !unlocked && !cloudManaged) {
+        waitingEditorRef.current?.onClosed?.();
+        waitingEditorRef.current = asked;
+        setVaultDialogOpen(true);
+        return;
+      }
+      // Whoever sent somebody there before waits for an answer, and gets none from this one.
+      tellClosed();
+      whenEditorClosesRef.current = asked.onClosed;
+      setVaultEditorAsked(asked);
+      setVaultEditorOpen(true);
+    },
+    [tellClosed],
+  );
+  const changeVaultEditorOpen = (open: boolean) => {
+    setVaultEditorOpen(open);
+    if (!open) tellClosed();
+  };
+
   // Simple mode's "Provider keys" item and the guided first run ask for the
   // vault key editor, the guide focused on the key it wants pasted.
   useEffect(() => {
     const open = (e: Event) => {
-      setVaultFocusKey((e as CustomEvent<VaultEditorOpenDetail | null>).detail?.focusKey);
-      setVaultEditorOpen(true);
+      void openVaultEditor((e as CustomEvent<VaultEditorOpenDetail | null>).detail ?? undefined);
     };
     globalThis.addEventListener(VAULT_EDITOR_OPEN_EVENT, open);
     return () => globalThis.removeEventListener(VAULT_EDITOR_OPEN_EVENT, open);
-  }, []);
+  }, [openVaultEditor]);
 
   // First-login/first-enrollment UX: cloud mode's device-enrollment status
   // (`setupRequired`) used to trigger an immediate hard redirect to /vault
@@ -428,6 +509,7 @@ export function AppShell() {
   const appliedWelcomeViewRef = useRef(false);
   useEffect(() => {
     if (!setupRequired || !modeKnown || appliedWelcomeViewRef.current) return;
+    if (!isViewVisible('welcome', 'advanced')) return;
     appliedWelcomeViewRef.current = true;
     // The guide does not run on phone widths, so Welcome still shows there.
     if (!firstRunActive || isMobile) setView('welcome');
@@ -443,6 +525,7 @@ export function AppShell() {
   // (a fresh unlock may accompany a different config).
   const [copilotGloballyEnabled, setCopilotGloballyEnabled] = useState(false);
   useEffect(() => {
+    if (!canUseAi) return;
     void apiRequest<{ moduleConfigs?: Record<string, { enabled?: boolean }> }>('/global-config')
       .then((cfg) => setCopilotGloballyEnabled(cfg.moduleConfigs?.copilot?.enabled === true))
       .catch(() => {
@@ -463,7 +546,8 @@ export function AppShell() {
         pendingRetriesRef.current.push({
           retry,
           cancel: detail?.cancel,
-          vaultRetryKey: detail?.vaultRetryKey ?? null,
+          // Re-translate retries have dedicated queued/completed toasts in their own flows.
+          reportsItself: detail?.reportsItself ?? detail?.vaultRetryKey !== undefined,
         });
       }
       setVaultDialogOpen(true);
@@ -479,7 +563,8 @@ export function AppShell() {
     // so it runs for the whole app session regardless of which view is active.
     const { start: startNotifications, stop: stopNotifications } = useNotificationStore.getState();
     start();
-    startNotifications();
+    // They are about an account.
+    if (sharedKeyId === null) startNotifications();
     return () => {
       stop();
       stopNotifications();
@@ -499,9 +584,11 @@ export function AppShell() {
 
           {/* Main content */}
           <SidebarInset className="overflow-hidden h-full min-h-0">
-            {/* Restart banners live INSIDE the content column (not full-width above
+            {/* These banners live INSIDE the content column (not full-width above
                 the shell) so their text starts to the right of the sidebar and is
                 never hidden behind it. */}
+            <SharedProjectBar />
+            <CopyBar />
             <RestartBanners />
             <header className="flex items-center gap-1 px-2 py-1 border-b border-border">
               <SidebarTrigger data-testid="sidebar-trigger" />
@@ -518,14 +605,8 @@ export function AppShell() {
                   <div className="mx-auto w-full max-w-screen-2xl">
                     <GlobalConfigView
                       onUnlockVault={() => setVaultDialogOpen(true)}
-                      onManageVault={() => {
-                        setVaultFocusKey(undefined);
-                        setVaultEditorOpen(true);
-                      }}
-                      onEditVaultKey={(key) => {
-                        setVaultFocusKey(key);
-                        setVaultEditorOpen(true);
-                      }}
+                      onManageVault={() => void openVaultEditor()}
+                      onEditVaultKey={(key) => openKey(key, cloudManaged)}
                     />
                   </div>
                 </div>
@@ -563,6 +644,10 @@ export function AppShell() {
                 <div className="flex-1 overflow-auto p-4">
                   <SettingsView />
                 </div>
+              ) : view === 'connect' ? (
+                <div className="flex-1 overflow-auto p-4">
+                  <ConnectView />
+                </div>
               ) : view === 'join-project' ? (
                 <div className="flex-1 overflow-auto p-4">
                   <JoinProjectView />
@@ -580,14 +665,8 @@ export function AppShell() {
                         <div className="mx-auto w-full max-w-screen-2xl">
                           <GlobalConfigView
                             onUnlockVault={() => setVaultDialogOpen(true)}
-                            onManageVault={() => {
-                              setVaultFocusKey(undefined);
-                              setVaultEditorOpen(true);
-                            }}
-                            onEditVaultKey={(key) => {
-                              setVaultFocusKey(key);
-                              setVaultEditorOpen(true);
-                            }}
+                            onManageVault={() => void openVaultEditor()}
+                            onEditVaultKey={(key) => openKey(key, cloudManaged)}
                           />
                         </div>
                       ) : (
@@ -731,13 +810,13 @@ export function AppShell() {
                   )}
                   {activeTab === 'backup' && (
                     <div className="flex-1 overflow-auto p-4">
-                      {activeProject ? (
-                        <Suspense fallback={<TabFallback />}>
+                      <Suspense fallback={<TabFallback />}>
+                        {activeProject ? (
                           <BackupTab projectId={activeProject.id} />
-                        </Suspense>
-                      ) : (
-                        <NoProjectEmptyState message={t('tabPlaceholder.backup')} />
-                      )}
+                        ) : (
+                          <BackupWithoutProject />
+                        )}
+                      </Suspense>
                     </div>
                   )}
                   {activeTab === 'routing' && (
@@ -821,8 +900,9 @@ export function AppShell() {
               <AreaTourOffer />
             </div>
 
-            {/* Console panel footer — desktop-only (mobile is read-only; the log console is an operator surface) */}
-            {!isMobile && (
+            {/* Console panel footer — desktop-only (mobile is read-only; the log console is an operator surface).
+                Shared projects have none, because its log stream can't carry their marker. */}
+            {!isMobile && sharedKeyId === null && (
               <ConsolePanel
                 open={consolePanelOpen}
                 onToggle={() => setConsolePanelOpen((v) => !v)}
@@ -833,24 +913,29 @@ export function AppShell() {
             open={vaultDialogOpen}
             onOpenChange={(open) => {
               setVaultDialogOpen(open);
-              // Anything still queued here was dropped without running: a successful
-              // unlock calls onUnlocked, which drains the queue, before it closes the
-              // dialog — so this only ever cancels retries the user dismissed.
-              if (!open) {
-                for (const item of pendingRetriesRef.current) item.cancel?.();
-                pendingRetriesRef.current = [];
-              }
+              const dismissed = !open && !justUnlockedRef.current;
+              justUnlockedRef.current = false;
+              if (!dismissed) return;
+              for (const item of pendingRetriesRef.current) item.cancel?.();
+              pendingRetriesRef.current = [];
+              waitingEditorRef.current?.onClosed?.();
+              waitingEditorRef.current = null;
+              // The keys below the form can't be shown any more. The editor asks if something is typed there.
+              if (cloudManaged) changeVaultEditorOpen(false);
+              else useVaultEditorStore.getState().close();
             }}
             onUnlocked={async () => {
+              justUnlockedRef.current = true;
+              const editor = waitingEditorRef.current;
+              waitingEditorRef.current = null;
+              if (editor) void openVaultEditor(editor);
               const retries = pendingRetriesRef.current;
               pendingRetriesRef.current = [];
               if (retries.length === 0) return;
               const results = await Promise.allSettled(retries.map((item) => item.retry()));
               const fulfilled = results.filter((r) => r.status === 'fulfilled').length;
-              const hasTranslationRetry = retries.some((item) => item.vaultRetryKey !== null);
               if (fulfilled === retries.length) {
-                // Re-translate retries have dedicated queued/completed toasts in their own flows.
-                if (!hasTranslationRetry) {
+                if (!retries.some((item) => item.reportsItself)) {
                   toast.success(tv('retrySuccess', { count: retries.length }));
                 }
               } else if (fulfilled === 0) {
@@ -864,10 +949,15 @@ export function AppShell() {
           />
           <VaultEditorDialog
             open={vaultEditorOpen}
-            onOpenChange={setVaultEditorOpen}
-            focusKey={vaultFocusKey}
+            onOpenChange={changeVaultEditorOpen}
+            focusKey={vaultEditorAsked.focusKey}
+            showSaved={vaultEditorAsked.showSaved}
+            why={vaultEditorAsked.why}
           />
+          <MarkFirstDialog />
           <AdvancedOnlyDialog />
+          <CreateKeyDialog />
+          <AccessKeyLinkDialog />
           <WebSearchDialog />
           <Toaster
             position="bottom-right"

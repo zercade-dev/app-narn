@@ -5,8 +5,7 @@
 O módulo **DeepL** oferece tradução automática neural profissional. Ao
 contrário dos módulos de LLM, é tradução automática clássica, e ele pode
 enviar os glossários do projeto ao DeepL para manter a terminologia
-consistente. Sua chave é armazenada no cofre de credenciais sob
-`DEEPL_API_KEY`.
+consistente. Sua chave é armazenada no cofre de credenciais.
 
 ## Adicione sua chave ao cofre de credenciais
 
@@ -15,14 +14,9 @@ não em configuração em texto simples. Você desbloqueia o cofre uma vez por
 sessão com uma senha.
 
 1. Abra a **Configuração global** na barra lateral.
-2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre
-   (você vai reutilizá-la a cada sessão) e desbloqueie-o.
-3. Em **Ativar um módulo**, selecione **DeepL**. Quando falta uma chave
-   necessária, o editor do cofre abre direto na chave correspondente — caso
-   contrário, clique em **Gerenciar o cofre de credenciais**.
-4. No editor do cofre, adicione uma credencial: escolha a chave
-   `DEEPL_API_KEY`, cole sua chave de autenticação como valor, digite a sua
-   **senha do cofre** e clique em **Salvar**.
+2. Se você ainda não configurou o cofre, crie-o: escolha uma senha do cofre (você vai reutilizá-la a cada sessão) e desbloqueie-o.
+3. Em **Ativar um módulo**, selecione **DeepL**. Quando falta uma chave necessária, o editor do cofre abre direto na chave correspondente — caso contrário, clique em **Gerenciar** ao lado do seu cofre.
+4. Adicione sua chave no cofre: clique em **Adicionar chave** se nenhum campo estiver aberto, cole sua chave de autenticação, clique em **Adicionar**, digite a sua **senha do cofre** e clique em **Salvar**.
 
 O DeepL não é compatível com instâncias nomeadas — existe um único módulo
 DeepL.
@@ -40,4 +34,4 @@ envie de novo para atualizar o DeepL.
 2. Cadastre-se em uma conta de API Free ou Pro.
 3. Abra **Account Settings** e encontre a seção **API Key**.
 4. Copie sua chave de autenticação.
-5. Cole-a no valor de `DEEPL_API_KEY` no editor do cofre.
+5. Cole-a no cofre como explicado acima.

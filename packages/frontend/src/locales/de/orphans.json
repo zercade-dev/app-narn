@@ -50,8 +50,8 @@
     "draftsToReviewHint": "Angenommene KI-Entwürfe bleiben als zu prüfen markiert und stehen im Tab Manuelles Review unter Aus Waisen",
     "orphanWinsHint": "In aus dem Import beibehaltenen Zeilen stattdessen mit der alten Übersetzung (angepasst) beginnen"
   },
-  "notPaired_one": "{{count}} Waise wurde noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Ihr Ziel von Hand auswählen oder nach den anderen wiederkommen.",
-  "notPaired_other": "{{count}} Waisen wurden noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Ihre Ziele von Hand auswählen oder nach den anderen wiederkommen.",
+  "notPaired_one": "{{count}} Waise wurde noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Das Ziel von Hand auswählen oder nach den anderen wiederkommen.",
+  "notPaired_other": "{{count}} Waisen wurden noch nicht zugeordnet: zu viele für einen Durchgang, oder Textähnlichkeit ist in dieser Datenbank nicht verfügbar. Die Ziele von Hand auswählen oder nach den anderen wiederkommen.",
   "confirmDelete": {
     "title": "Waise löschen?",
     "body": "Dadurch werden der verwaiste Eintrag und seine Übersetzungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",

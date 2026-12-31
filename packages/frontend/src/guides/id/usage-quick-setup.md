@@ -6,13 +6,13 @@ Baru di NARN? Jalur singkat di bawah membawa Anda dari nol hingga terjemahan yan
 
 ## Jalur singkat
 
-1. **Buat kata sandi brankas Anda.** Kunci penyedia Anda dienkripsi dengannya — lihat panduan [Brankas Kredensial](guide:usage-vault). Pada versi cloud, langkah 1 dan 2 dilakukan bersamaan di halaman brankas.
+1. **Buat kata sandi brankas Anda.** Kunci penyedia Anda dienkripsi dengannya — lihat panduan [Brankas Kredensial](guide:usage-vault). Di versi web, langkah 1 dan 2 dilakukan bersamaan di halaman brankas.
 2. **Tambahkan satu kunci gratis.** Kunci API Gemini adalah awal yang paling mudah — dapatkan di [aistudio.google.com/apikey](https://aistudio.google.com/apikey), atau pilih **Gunakan penyedia saya sendiri**. [NARN Freeway](guide:usage-freeway) lalu memilihkan model gratis untuk Anda.
 3. **Buat proyek dan impor teks Anda.** Buat proyek, lalu di tab **Data** pilih bahasa sumber dan bahasa tujuan terjemahan, dan gunakan **Impor CSV**.
 4. **Terjemahkan.** Di **Terjemahan**, pilih semua entri lalu klik **Terjemahkan**. NARN Freeway memilihkan model gratis untuk Anda; pantau kemajuan di **Aktivitas**.
-5. **Ekspor.** Unduh berkas terjemahan Anda dari proyek.
+5. **Ekspor.** Unduh file terjemahan Anda dari proyek.
 
-Pengguna baru memulai dalam **mode Sederhana**, yang hanya menampilkan Konfigurasi, Data, Terjemahan, Aktivitas, Tinjauan AI Terjemahan, dan Cadangan (plus Panduan, Pengaturan, dan **Kunci penyedia**). Beralihlah antara **Sederhana** dan **Lanjutan** dari bilah atas atau di Pengaturan kapan saja.
+Pengguna baru memulai dalam **mode Sederhana**, yang hanya menampilkan apa yang diperlukan untuk terjemahan pertama. Beralihlah antara **Sederhana** dan **Lanjutan** dari bilah atas atau di Pengaturan kapan saja.
 
 ## Jika Anda ingin lebih
 
@@ -20,15 +20,9 @@ Langkah-langkah ini meningkatkan kualitas atau memberi kontrol yang lebih halus.
 
 ## Tambahkan penyedia dan kredensial lain
 
-1. Buka **Konfigurasi Global** dan **aktifkan sebuah modul** untuk setiap penyedia yang Anda inginkan (Claude, OpenAI, DeepL, dan sebagainya) dari daftar **Aktifkan sebuah modul**, yang menampilkan setiap penyedia satu kali saja. Memilih penyedia akan menyiapkannya, atau mengaktifkan kembali instansnya jika sebelumnya Anda nonaktifkan. Sebuah modul bisa memiliki beberapa **instans bernama** — berguna untuk dua konfigurasi dari penyedia yang sama dengan kunci atau bawaan yang berbeda. Untuk menambah instans, pilih penyedia yang sudah Anda pakai (bertanda *tambah lagi*) atau klik **Tambah instans** (+) pada kartunya.
-2. Kredensial penyedia disimpan dalam **brankas kredensial** terenkripsi —
-   siapkan saat pertama kali dipakai dan buka kuncinya sekali per sesi.
-   Lihat panduan *Brankas Kredensial* untuk cara kerjanya.
-3. Pilih **model** (dan **upaya penalaran** opsional) per modul atau
-   instans. Model yang lebih murah menerjemahkan lebih buruk, jadi
-   perkirakan akan ada coba-coba untuk menemukan titik terbaik Anda.
-   Perhatikan **upaya penalaran** — pada model thinking hal ini bisa
-   melipatgandakan biaya dengan cepat.
+1. Buka **Konfigurasi Global** dan **aktifkan sebuah modul** untuk setiap penyedia yang Anda inginkan (Claude, OpenAI, DeepL, dan sebagainya) dari daftar **Aktifkan sebuah modul**, yang menampilkan setiap penyedia satu kali saja. Memilih penyedia akan menyiapkannya, atau mengaktifkan kembali instansnya jika sebelumnya Anda nonaktifkan. Sebuah modul bisa memiliki beberapa **instans bernama** — berguna untuk dua konfigurasi dari penyedia yang sama dengan kunci atau bawaan yang berbeda. Untuk menambah instans, pilih penyedia yang sudah Anda pakai (bertanda *tambah lagi*) atau klik **Tambah instans** (+) pada kartunya. Instans baru memakai kunci **Default**, kecuali jika Anda memilih kunci lain di kolom **Kunci**.
+2. Kredensial penyedia disimpan dalam **brankas kredensial** terenkripsi — siapkan saat pertama kali dipakai dan buka kuncinya sekali per sesi. Lihat panduan *Brankas Kredensial* untuk cara kerjanya.
+3. Pilih **model** (dan **upaya penalaran** opsional) per modul atau instans. Model yang lebih murah menerjemahkan lebih buruk, jadi perkirakan akan ada coba-coba untuk menemukan titik terbaik Anda. Perhatikan **upaya penalaran** — pada model thinking hal ini bisa melipatgandakan biaya dengan cepat.
 
 ## *(Optional)* Tinjau dulu teks sumber Anda
 
@@ -45,7 +39,7 @@ Di tab **Glosarium**, aktifkan glosarium yang berlaku untuk proyek Anda.
 Terapan otomatisnya mencocokkan istilah sebagai **kata utuh, tanpa peduli
 huruf besar/kecil** — bentuk berimbuhan (jamak, konjugasi) tidak akan
 tertangkap. Menerjemahkan dengan **DeepL**? Kirim glosarium ke sana dengan
-**Kirim ke DeepL** (kanan atas), dan kirim ulang setelah menyunting.
+**Kirim ke DeepL** (kanan atas), dan kirim ulang setelah mengedit.
 
 ## Siapkan penyaluran
 
@@ -56,7 +50,7 @@ kategori, atau panjang entri? Beralih ke **Lanjutan** dan tambahkan **aturan
 penyaluran** di sana. Pilihan Anda tersimpan otomatis apa pun caranya. Proyek
 tanpa aturan sama sekali mengirim semuanya lewat NARN Freeway, jadi langkah
 ini opsional di awal. Setelah proyek punya aturan, entri yang tidak cocok
-dengan satu pun gagal diterjemahkan dengan galat *“tidak ada rute”*.
+dengan satu pun gagal diterjemahkan dengan galat *“tidak ada aturan penyaluran”*.
 
 ## *(Optional)* Bangun glosarium dari konten Anda sendiri
 
@@ -72,26 +66,16 @@ semua yang diterjemahkan sesudahnya.
 Sebelum putaran penerjemahan penuh, gunakan tab **Bandingkan** untuk
 menyempurnakan satu bahasa yang bisa Anda nilai sendiri:
 
-- Sempurnakan **konteks** tiap entri (karakter, nada, catatan) dan
-  glosariumnya sampai terjemahannya terasa pas. Konteks disimpan per
-  entri, bukan per bahasa, jadi hasil kerjanya otomatis terbawa ke setiap
-  bahasa lain.
-- Karena Anda menyempurnakan entri demi entri, model murah atau gratis
-  sudah cukup di sini — misalnya kunci Gemini gratis (lihat panduan
-  *Gemini*), ditambahkan sebagai **instans modul**-nya sendiri
-  dengan penyaluran diarahkan ke sana untuk sementara. Tingkat gratisnya
-  punya batas harian, jadi lebih baik kelompokkan permintaannya.
-- Puas dengan hasilnya? Terjemahkan seluruh batch sekali dengan pengaturan
-  yang sama untuk memastikan hasilnya tetap bagus dalam jumlah besar.
+- Sempurnakan **konteks** tiap entri (karakter, nada, catatan) dan glosariumnya sampai terjemahannya terasa pas. Konteks disimpan per entri, bukan per bahasa, jadi hasil kerjanya otomatis terbawa ke setiap bahasa lain.
+- Karena Anda menyempurnakan entri demi entri, model murah atau gratis sudah cukup di sini — misalnya kunci Gemini gratis (lihat panduan *Gemini*), ditambahkan sebagai **instans modul**-nya sendiri dengan penyaluran diarahkan ke sana untuk sementara. Paket gratisnya punya batas harian, jadi lebih baik kelompokkan permintaannya. Di kolom **Kunci** pada instans baru itu, pilih kunci gratisnya atau **Tambahkan kunci baru**, agar instans itu tidak memakai kunci berbayar.
+- Puas dengan hasilnya? Terjemahkan seluruh batch sekali dengan pengaturan yang sama untuk memastikan hasilnya tetap bagus dalam jumlah besar.
 
 ## Terjemahkan secara massal
 
 Ada dua cara menjalankan penerjemahan sungguhan:
 
-- **Terjemahan** — pilih entri dan **Terjemahkan yang dipilih** untuk
-  mencakup semua bahasa target sekaligus.
-- **Bandingkan** — satu bahasa dalam satu waktu, opsional dengan bahasa
-  yang sudah ditinjau sebagai konteks **rujukan**.
+- **Terjemahan** — pilih entri dan **Terjemahkan yang dipilih** untuk mencakup semua bahasa target sekaligus.
+- **Bandingkan** — satu bahasa dalam satu waktu, opsional dengan bahasa yang sudah ditinjau sebagai konteks **rujukan**.
 
 Untuk proyek penuh, satu bahasa dalam satu waktu dengan bahasa rujukan
 yang sudah ditinjau biasanya lebih unggul: tinjauan AI sesudahnya tetap
@@ -105,7 +89,6 @@ permintaan) bisa bekerja lebih baik dengan model yang mumpuni.
 
 Pilih salah satu:
 
-- Picu **tinjauan AI** untuk putaran yang sudah selesai dari tab
-  **Aktivitas**.
+- Picu **tinjauan AI** untuk putaran yang sudah selesai dari tab **Aktivitas**.
 - Tinjau secara manual di **Tinjauan Manual** atau **Bandingkan**.
 - Setujui semuanya apa adanya dan tinjau nanti.

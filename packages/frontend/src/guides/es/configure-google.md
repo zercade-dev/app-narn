@@ -2,7 +2,7 @@
 
 ## Descripción general
 
-El módulo **Gemini** traduce con los modelos Gemini de Google. Necesita una clave de API de Google AI Studio, almacenada en la bóveda de credenciales bajo la clave `GOOGLE_API_KEY`.
+El módulo **Gemini** traduce con los modelos Gemini de Google. Necesita una clave de API de Google AI Studio, almacenada en la bóveda de credenciales.
 
 ## Añade tu clave a la bóveda de credenciales
 
@@ -10,8 +10,8 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
-3. En **Habilitar un módulo**, selecciona **Gemini**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
-4. En el editor de la bóveda, añade una credencial: elige la clave `GOOGLE_API_KEY`, pega tu clave como valor, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
+3. En **Habilitar un módulo**, selecciona **Gemini**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar** junto a tu bóveda.
+4. Añade tu clave en la bóveda: haz clic en **Añadir clave** si no hay ningún campo abierto, pega tu clave, elige **Tier gratuita** o **De pago**, haz clic en **Añadir**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
 
 Si una tarjeta muestra después *Bóveda bloqueada*, haz clic en **Desbloquear bóveda** antes de traducir.
 
@@ -24,4 +24,4 @@ En la pestaña **Configuración** de un proyecto, elige un modelo de Gemini (y, 
 1. Visita [ai.google.dev](https://ai.google.dev) y haz clic en **Get API key**, o ve directamente a [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
 2. Haz clic en **Create API key** y selecciona tu proyecto.
 3. Copia la clave generada.
-4. Pégala en el valor de `GOOGLE_API_KEY` en el editor de la bóveda.
+4. Pégala en la bóveda como se explica arriba.

@@ -1,7 +1,7 @@
 import type { ModelInfo, ReasoningEffort } from '../types/models.js';
 import type { EndpointType, ProviderType } from './types.js';
 import { maskSecret, redactSecretsFromError } from '../mask.js';
-import { toErrorMessage } from '../error-utils.js';
+import { REFUSED_KEY_RE, toErrorMessage } from '../error-utils.js';
 import { AuthError, RateLimitError } from '../types/errors.js';
 import {
   lookupBilling,
@@ -29,15 +29,17 @@ const ssrfFetch = createSsrfGuardedFetch();
 /**
  * When a provider model-listing fetch returns 401/403/429, throw a typed error
  * the caller can surface instead of swallowing it as an empty `[]` list (which
- * the UI reports as "no models", masking a bad key or a quota wall). Other
- * non-OK statuses are left for the caller to log + return `[]` as before.
+ * the UI reports as "no models", masking a bad key or a quota wall). A 400
+ * counts as well if the body says that it's about the key: that's how Google
+ * refuses one. Other non-OK statuses are left for the caller to log + return
+ * `[]` as before.
  * `provider` is only used to construct the Retry-After-less rate-limit message.
  */
 function throwIfAuthOrRateLimitStatus(provider: string, status: number, body: string): void {
   if (status === 429) {
     throw new RateLimitError(`[${provider}] model listing rate-limited (HTTP 429): ${body}`);
   }
-  if (status === 401 || status === 403) {
+  if (status === 401 || status === 403 || (status === 400 && REFUSED_KEY_RE.test(body))) {
     throw new AuthError(
       `[${provider}] model listing rejected (HTTP ${status}): ${body}`,
       status === 403 ? 403 : 401,

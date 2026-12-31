@@ -2,7 +2,7 @@
 
 ## Descripción general
 
-El módulo **DeepL** ofrece traducción automática neuronal profesional. A diferencia de los módulos LLM, es traducción automática clásica, y puede enviar los glosarios del proyecto a DeepL para mantener la terminología coherente. Su clave se almacena en la bóveda de credenciales bajo `DEEPL_API_KEY`.
+El módulo **DeepL** ofrece traducción automática neuronal profesional. A diferencia de los módulos LLM, es traducción automática clásica, y puede enviar los glosarios del proyecto a DeepL para mantener la terminología coherente. Su clave se almacena en la bóveda de credenciales.
 
 ## Añade tu clave a la bóveda de credenciales
 
@@ -10,8 +10,8 @@ Las credenciales de los proveedores viven en una **bóveda de credenciales** cif
 
 1. Abre **Configuración global** desde la barra lateral.
 2. Si aún no has configurado la bóveda, créala: elige una contraseña de la bóveda (la reutilizarás en cada sesión) y desbloquéala.
-3. En **Habilitar un módulo**, selecciona **DeepL**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar bóveda de credenciales**.
-4. En el editor de la bóveda, añade una credencial: elige la clave `DEEPL_API_KEY`, pega tu clave de autenticación como valor, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
+3. En **Habilitar un módulo**, selecciona **DeepL**. Cuando falta una clave necesaria, el editor de la bóveda se abre directamente en la clave correspondiente — si no, haz clic en **Administrar** junto a tu bóveda.
+4. Añade tu clave en la bóveda: haz clic en **Añadir clave** si no hay ningún campo abierto, pega tu clave de autenticación, haz clic en **Añadir**, introduce tu **contraseña de la bóveda** y haz clic en **Guardar**.
 
 DeepL no admite instancias con nombre — solo existe un único módulo DeepL.
 
@@ -25,4 +25,4 @@ DeepL puede aplicar un glosario durante la traducción. Crea términos en la pes
 2. Regístrate para una cuenta de API gratuita o Pro.
 3. Abre **Account Settings** y busca la sección **API Key**.
 4. Copia tu clave de autenticación.
-5. Pégala en el valor de `DEEPL_API_KEY` en el editor de la bóveda.
+5. Pégala en la bóveda como se explica arriba.

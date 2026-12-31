@@ -21,6 +21,36 @@ export function emptyDraft(languages: string[]): DraftTerm {
   };
 }
 
+/** A term being edited. */
+export type TermEdit = {
+  /** As it was when the edit began. */
+  term: GlossaryTerm;
+  draft: DraftTerm;
+  /** What was sent to the server, which can have it by now, whatever it has answered. */
+  sent: Partial<GlossaryTerm>;
+};
+
+/**
+ * What a save has to send: only what was changed, or it would write back what somebody
+ * else has changed since the edit began. From a collaborator, the server also refuses a
+ * field they can't edit when its value is the same.
+ */
+export function editedFields({ term, draft, sent }: TermEdit): Partial<GlossaryTerm> {
+  const { source, notes = '', constant = false } = draft;
+  const translations = Object.fromEntries(
+    Object.entries(draft.translations).filter(
+      ([lang, text]) =>
+        text !== (term.translations[lang] ?? '') || sent.translations?.[lang] !== undefined,
+    ),
+  );
+  return {
+    ...(Object.keys(translations).length > 0 && { translations }),
+    ...((source !== term.source || 'source' in sent) && { source: source.trim() }),
+    ...((notes !== (term.notes ?? '') || 'notes' in sent) && { notes: notes.trim() }),
+    ...((constant !== (term.constant ?? false) || 'constant' in sent) && { constant }),
+  };
+}
+
 export type MatchResult = StringEntry;
 
 export type ImportTermPreview = {

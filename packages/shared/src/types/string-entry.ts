@@ -44,6 +44,9 @@ export interface OrphanAiDraftRecord {
   createdAt: number;
 }
 
+/** The `moduleId` of texts that a person's own agent wrote through the MCP server. */
+export const AGENT_MODULE_ID = 'mcp';
+
 export interface TranslationRecord {
   text: string;
   status: 'pending' | 'translated' | 'reviewed' | 'flagged';
@@ -58,6 +61,13 @@ export interface TranslationRecord {
   reviewSource?: 'orphan';
   /** Id of the translation run that produced this record (absent for manual/imported edits). */
   runId?: string;
+  /** Imported by an agent. The next import of a person refreshes it, like texts they imported. */
+  fromFile?: true;
+  /**
+   * Id of the run in which an agent approved the text, so that undoing the run can take
+   * exactly that back. Gone as soon as anybody else approves it or changes its status.
+   */
+  approvedIn?: string;
   /**
    * Bounded history of prior translation texts (oldest first, newest last,
    * capped at MAX_PREVIOUS_VERSIONS). Maintained server-side by M3 StringStore

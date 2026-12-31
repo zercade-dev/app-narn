@@ -563,6 +563,9 @@ escalation path for an unfittable label was not needed.
 
 ### One guard escalation: `vault:keyPlaceholder` — granted, and its reason corrected
 
+**The string is gone since the key editor no longer lists raw key names, and the allowlist entry
+with it. The section stays for its lesson.**
+
 `vault:keyPlaceholder` ships English's **"KEY_NAME"** byte-identical, deliberately, and now carries an
 `IDENTICAL_ALLOWLIST` entry. The conclusion was right from the start; **the reason this file gave for
 it was false, and is restated here rather than quietly swapped.**

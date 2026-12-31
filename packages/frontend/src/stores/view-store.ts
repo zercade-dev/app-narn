@@ -12,7 +12,8 @@
  * project" invite-code redemption view — this is no longer in the sidebar's
  * "Page" group (joining now happens from a tab in the New Project sheet, see
  * `Sidebar.tsx`'s `JoinProjectForm` usage) and is reachable only via the
- * `/join` deep link (`lib/url-state.ts`), `welcome` is a one-time-per-load
+ * `/join` deep link (`lib/url-state.ts`), `connect` is for people who want
+ * to work with their own agent, `welcome` is a one-time-per-load
  * landing screen shown by AppShell instead of the app's default view when
  * the vault store reports `setupRequired` (cloud mode, device not yet
  * enrolled) — not reachable from the sidebar. `activeTab` tracks which
@@ -32,6 +33,7 @@ export type ShellView =
   | 'about-narn'
   | 'settings'
   | 'join-project'
+  | 'connect'
   | 'welcome';
 
 export type Tab =
@@ -126,6 +128,13 @@ interface ViewStore {
    * `react-hooks/set-state-in-effect` (rightly) rejects.
    */
   pendingGuideSlug: string | null;
+  /**
+   * Set by `openFreeway`: the place where Freeway is set up should come into view
+   * and take the focus. It usually isn't on the page yet at that moment, so it
+   * reads this itself and clears it. Opening another tab or view clears it as
+   * well. In memory only, like `pendingGuideSlug`.
+   */
+  pendingFreewayFocus: boolean;
   /** Selects a top-level view. Clears any pending guide topic (see above). */
   setView: (v: ShellView) => void;
   /** Selects a project section and switches the shell back to the project view. */
@@ -171,19 +180,33 @@ interface ViewStore {
    * lands on the right page instead of the Guide's first topic.
    */
   openGuide: (slug: string) => void;
+  /**
+   * Opens the screen where Freeway is set up and has it shown there: the panel in
+   * the global settings, or the card "Translation provider" in the project's
+   * Config tab, which Simple mode has instead.
+   */
+  openFreeway: (screen: 'global-config' | 'config') => void;
+  /** Clears the request to show Freeway (call after consuming it). */
+  clearPendingFreewayFocus: () => void;
 }
 
 /**
- * Where a navigation leads. A pending warning check ends with it, unless the AI
- * review of translations stays open: that tab takes the check out of the store
- * once it is loaded, and would otherwise find it on a later visit.
+ * Where a navigation leads. A request to show Freeway ends with it, and so does a
+ * pending warning check, unless the AI review of translations stays open: that
+ * tab takes the check out of the store once it is loaded, and would otherwise
+ * find it on a later visit.
  */
 function goTo(
   s: ViewStore,
   { view, activeTab = s.activeTab }: { view: ShellView; activeTab?: Tab },
-): Pick<ViewStore, 'view' | 'activeTab' | 'pendingWarningCheck'> {
+): Pick<ViewStore, 'view' | 'activeTab' | 'pendingWarningCheck' | 'pendingFreewayFocus'> {
   const staysOpen = view === 'project' && activeTab === REVIEW_TAB['translation-ai'];
-  return { view, activeTab, pendingWarningCheck: staysOpen ? s.pendingWarningCheck : null };
+  return {
+    view,
+    activeTab,
+    pendingWarningCheck: staysOpen ? s.pendingWarningCheck : null,
+    pendingFreewayFocus: false,
+  };
 }
 
 export const useViewStore = create<ViewStore>()((set) => ({
@@ -195,6 +218,7 @@ export const useViewStore = create<ViewStore>()((set) => ({
   pendingCategoryGenScope: null,
   pendingWarningCheck: null,
   pendingGuideSlug: null,
+  pendingFreewayFocus: false,
   setView: (view) => set((s) => ({ ...goTo(s, { view }), pendingGuideSlug: null })),
   setActiveTab: (activeTab) => set((s) => goTo(s, { view: 'project', activeTab })),
   openReview: (sub, runId) =>
@@ -221,7 +245,17 @@ export const useViewStore = create<ViewStore>()((set) => ({
       view: 'project',
       reviewRunId: null,
       pendingWarningCheck: { projectId, entryId, language, from: s.activeTab },
+      pendingFreewayFocus: false,
     })),
   clearPendingWarningCheck: () => set({ pendingWarningCheck: null }),
   openGuide: (slug) => set((s) => ({ ...goTo(s, { view: 'guide' }), pendingGuideSlug: slug })),
+  openFreeway: (screen) =>
+    set((s) => ({
+      ...goTo(
+        s,
+        screen === 'config' ? { view: 'project', activeTab: 'config' } : { view: 'global-config' },
+      ),
+      pendingFreewayFocus: true,
+    })),
+  clearPendingFreewayFocus: () => set({ pendingFreewayFocus: false }),
 }));

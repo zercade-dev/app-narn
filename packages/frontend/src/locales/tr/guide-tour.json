@@ -58,7 +58,8 @@
       "title": "Çeviriye başlamak için bir anahtar ekleyin",
       "why": "Sağlayıcıyı daha sonra projenin Yapılandırma sekmesinden değiştirebilirsiniz.",
       "choiceWhat": "Bir sağlayıcı seçin ve anahtarını ekleyin. Hızlı bir deneme için ücretsiz katmanı olan birini seçin.",
-      "pasteWhat": "Anahtarı buraya yapıştırın, altına kasa parolanızı yazın, ardından kaydedin."
+      "pasteWhat": "Anahtarı buraya yapıştırın, Ücretsiz katman veya Ücretli'yi seçin, altına kasa parolanızı yazın, ardından kaydedin.",
+      "pasteOnlyWhat": "Anahtarı buraya yapıştırın, altına kasa parolanızı yazın, ardından kaydedin."
     },
     "providerList": {
       "title": "Bir sağlayıcı seç",
@@ -68,7 +69,7 @@
     "providerCard": {
       "title": "Bu projeyi kim çeviriyor",
       "what": "Bu projeyi kimin çevireceğini seçin.",
-      "why": "Bu paneli kapatıp rehbere devam etmek için Geri'ye basın."
+      "why": "Bu paneli kapatıp kılavuza devam etmek için Geri'ye basın."
     },
     "project": {
       "title": "Oyun metnini içe aktarma",
@@ -350,7 +351,7 @@
     },
     "module": {
       "title": "Sağlayıcısını seçin",
-      "what": "Modül alanında bu diller için sağlayıcıyı seçin. Aynı sağlayıcının farklı bir modelini kullanmak için aşağıdaki Aracı ayarları’nı açın.",
+      "what": "Modül alanında bu diller için sağlayıcıyı seçin. Aynı sağlayıcının farklı bir modelini kullanmak için aşağıdaki Yapay zekâ ayarları’nı açın.",
       "why": "Değişiklikleriniz kendiliğinden kaydedilir."
     },
     "done": {
@@ -407,9 +408,9 @@
       "why": "Her metin türünü onu en iyi işleyen sağlayıcıya gönderin."
     },
     "stage-details": {
-      "title": "Bölüm ayrıntıları",
-      "what": "Bir bölümün adı, oynanış ayrıntıları ve açıklaması, çevirileriyle birlikte.",
-      "why": "Bir bölümü anlatan metni, metin dosyanızın dışında çevirin."
+      "title": "Aşama ayrıntıları",
+      "what": "Bir aşamanın adı, oynanış ayrıntıları ve açıklaması, çevirileriyle birlikte.",
+      "why": "Bir aşamayı anlatan metni, metin dosyanızın dışında çevirin."
     },
     "quality": {
       "title": "Kalite",
@@ -450,11 +451,6 @@
       "title": "Yedekleme",
       "what": "Projeyi indirip geri yükleyebileceğiniz bir arşive paketler.",
       "why": "Bir içe aktarma veya toplu değişiklik ters giderse önceki bir duruma dönün."
-    },
-    "sharing": {
-      "title": "Paylaşım",
-      "what": "Ortak çalışanları davet edin ve her birinin hangi dilleri düzenleyebileceğini seçin.",
-      "why": "Çevirmenler kendi dilleri üzerinde, kendi yapay zekâ sağlayıcılarıyla çalışır."
     },
     "global-config": {
       "title": "Genel yapılandırma",

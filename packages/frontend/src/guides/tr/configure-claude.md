@@ -2,7 +2,7 @@
 
 ## Genel bakış
 
-**Claude** modülü, Anthropic'in Claude modelleriyle çeviri yapar. Bir Anthropic API anahtarına ihtiyaç duyar; bu anahtar kimlik bilgisi kasasında `ANTHROPIC_API_KEY` anahtarı altında saklanır.
+**Claude** modülü, Anthropic'in Claude modelleriyle çeviri yapar. Bir Anthropic API anahtarına ihtiyaç duyar; bu anahtar kimlik bilgisi kasasında saklanır.
 
 ## Anahtarınızı kimlik bilgisi kasasına ekleme
 
@@ -10,8 +10,8 @@ Sağlayıcı kimlik bilgileri düz yapılandırmada değil, şifrelenmiş bir **
 
 1. Kenar çubuğundan **Genel yapılandırmayı** açın.
 2. Kasayı henüz kurmadıysanız oluşturun: bir kasa parolası seçin (her oturumda yeniden kullanacaksınız) ve kilidini açın.
-3. **Bir modül etkinleştir** altında **Claude** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde **Kimlik bilgisi kasasını yönetme** düğmesine tıklayın.
-4. Kasa düzenleyicisinde bir kimlik bilgisi ekleyin: `ANTHROPIC_API_KEY` anahtarını seçin, anahtarınızı değer olarak yapıştırın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın. Kaydetmek, kasayı yeniden şifreler.
+3. **Bir modül etkinleştir** altında **Claude** seçeneğini seçin. Gerekli bir anahtar eksikse kasa düzenleyicisi otomatik olarak ilgili anahtarla açılır — aksi hâlde kasanızın yanındaki **Yönet** düğmesine tıklayın.
+4. Anahtarınızı kasaya ekleyin: açık bir alan yoksa **Anahtar ekle** düğmesine tıklayın, anahtarınızı yapıştırın, **Ekle** düğmesine tıklayın, **kasa parolanızı** girin ve **Kaydet** düğmesine tıklayın. Kaydetmek, kasayı yeniden şifreler.
 
 Bir kart daha sonra *Kasa kilitli* gösterirse çeviri yapmadan önce **Kasanın kilidini aç** düğmesine tıklayın.
 
@@ -25,4 +25,4 @@ Bir projenin **Yapılandırma** sekmesinde bir Claude modeli (ve isteğe bağlı
 2. Kaydolun veya oturum açın.
 3. **API keys** bölümünü açın.
 4. **Create Key** düğmesine tıklayın ve anahtarı kopyalayın.
-5. Kasa düzenleyicisinde `ANTHROPIC_API_KEY` değerine yapıştırın.
+5. Yukarıda anlatıldığı gibi kasaya yapıştırın.

@@ -91,6 +91,7 @@
     "addContext": "+ Kontext",
     "editContext": "Übersetzerkontext bearbeiten",
     "contextPlaceholder": "Übersetzerkontext hinzufügen (Enter zum Speichern, Umschalt+Enter für eine neue Zeile, Esc zum Abbrechen)…",
+    "contextLabel": "Kontext:",
     "addTone": "+ Tonfall",
     "editTone": "Tonfall bearbeiten",
     "tonePlaceholder": "Tonfall hinzufügen (Enter zum Speichern, Umschalt+Enter für eine neue Zeile, Esc zum Abbrechen)…",
@@ -187,7 +188,8 @@
     "matchAll": "UND",
     "matchAny": "ODER",
     "allColumns": "Alle Spalten",
-    "allRuns": "Alle Durchläufe"
+    "allRuns": "Alle Durchläufe",
+    "selectedCount": "{{count}} ausgewählt"
   },
   "table": {
     "selectAllAria": "Alle Zeilen auf dieser Seite auswählen",
@@ -205,7 +207,8 @@
     "ignoreAction": "Eintrag ignorieren",
     "unignoreAction": "Eintrag nicht mehr ignorieren",
     "new": "Neu",
-    "newTooltip": "Vom letzten CSV-Import hinzugefügt — über „Neu-Markierungen entfernen“ ausblenden"
+    "newTooltip": "Vom letzten CSV-Import hinzugefügt — über „Neu-Markierungen entfernen“ ausblenden",
+    "newTooltipShort": "Vom letzten CSV-Import hinzugefügt"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} Zeile ausgewählt",
@@ -257,6 +260,7 @@
     "presortFailed": "Einträge konnten nicht sortiert werden"
   },
   "contextMenu": {
+    "categories": "Kategorien",
     "editCategories": "Kategorien bearbeiten",
     "editCategoriesDescription": "Kategorien für diesen Eintrag hinzufügen oder entfernen.",
     "noCategories": "Noch keine Kategorien.",
@@ -272,7 +276,8 @@
     "saving": "Wird gespeichert…",
     "clearNeedsReview": "Markierung „zu prüfen“ entfernen",
     "clearReviewed": "Status „geprüft“ entfernen",
-    "updateFailed": "Dieser Eintrag konnte nicht aktualisiert werden"
+    "updateFailed": "Dieser Eintrag konnte nicht aktualisiert werden",
+    "changedMeanwhile": "Die Übersetzung wurde inzwischen geändert und bleibt, wie sie ist."
   },
   "editor": {
     "sourceReadOnly": "Quelltext (schreibgeschützt)",
@@ -287,7 +292,9 @@
     "delete": "Eintrag löschen",
     "deleteConfirm": "Diesen Eintrag löschen? Dadurch werden der Quelltext und alle Übersetzungen dauerhaft entfernt.",
     "deleteConfirmYes": "Ja, löschen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "gone": "Dieser Eintrag ist nicht mehr im Projekt",
+    "goneText": "Dein Text auf {{language}} konnte nicht gespeichert werden:"
   },
   "warnings": {
     "ignore": "Ignorieren",
@@ -331,6 +338,8 @@
     "topicFaq": "Fragen & Antworten",
     "topicFreeway": "NARN Freeway",
     "topicVault": "Tresor",
+    "topicShareProject": "Projekt teilen",
+    "topicConnectAgent": "Agent verbinden",
     "topicDocker": "Docker",
     "topicRouting": "Tab Routing",
     "topicMultiLanguage": "Tab Übersetzungen",
@@ -348,6 +357,7 @@
   "mobile": {
     "desktopOnlyTitle": "Diese Ansicht ist für den Desktop gemacht",
     "desktopOnlyBody": "Öffne NARN auf einem größeren Bildschirm, um diese Ansicht zu nutzen. Auf dem Handy kannst du den Fortschritt von Durchläufen verfolgen und deine Einträge schreibgeschützt durchsehen.",
+    "desktopOnlyByHand": "Öffne NARN auf einem größeren Bildschirm, um diese Ansicht zu nutzen. Auf dem Handy kannst du die Texte nur lesen.",
     "searchPlaceholder": "Text durchsuchen…",
     "untranslatedOnly": "Nur unübersetzte Einträge",
     "untranslated": "Noch nicht übersetzt"
@@ -385,7 +395,7 @@
     "costFree": "Kostenlos",
     "freeBadgeFreeway": "Freeway",
     "freeBadgeModel": "Gratis-Modell",
-    "freeTooltipFreeway": "Über die kostenlose Stufe von Freeway gesendet, daher sollte dies nichts gekostet haben. Der Betrag ist das, was es zu bezahlten Tarifen kosten würde. Er ist nicht in den Summen enthalten.",
+    "freeTooltipFreeway": "Über den Gratis-Tarif von Freeway gesendet, daher sollte dies nichts gekostet haben. Der Betrag ist das, was es zu bezahlten Tarifen kosten würde. Er ist nicht in den Summen enthalten.",
     "freeTooltipModel": "Dies ist ein kostenloses Modell, daher sollte dies nichts gekostet haben. Der Betrag ist das, was es zu bezahlten Tarifen kosten würde. Er ist nicht in den Summen enthalten.",
     "projectTotal": "Geschätzte Projektsumme: ≈ {{amount}} $",
     "projectTotalYou": "Geschätzte Summe (du): ≈ {{amount}} $",
@@ -424,8 +434,8 @@
     "resumeWithDescriptionProvider": "Wähle ein Modul, mit dem die verbleibenden Paare dieses Durchlaufs übersetzt werden sollen, statt auf den nächsten Versuch von NARN Freeway zu warten.",
     "resumeWithModulePlaceholder": "Modul auswählen",
     "resumeWithNoModules": "Kein Modul zum Fortsetzen verfügbar.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Abbrechen",
+    "resumeWithConfirm": "Fortsetzen",
     "resumeWithStarted": "Wird mit dem ausgewählten Modul fortgesetzt.",
     "startNow": "Jetzt starten",
     "moveUp": "In der Warteschlange nach oben rücken",
@@ -513,8 +523,18 @@
     "retryFailed_other": "{{count}} fehlgeschlagene Einträge wiederholen",
     "retryStarted": "Fehlgeschlagene Einträge werden wiederholt",
     "revert": "Zurücksetzen",
+    "revertTitle": "Diesen Durchlauf zurücksetzen?",
+    "revertBody": "Alle Texte dieses Durchlaufs werden auf den Stand vor dem Durchlauf zurückgesetzt, auch wenn jemand sie seitdem geändert oder freigegeben hat. Nur was ein Agent nach dem Durchlauf gespeichert hat, bleibt erhalten.",
+    "revertAgentBody": "Alle Texte, die der Agent in diesem Durchlauf gespeichert hat, werden auf ihren vorherigen Stand zurückgesetzt, und seine Freigaben werden zurückgenommen. Texte, die jemand nach dem Durchlauf geändert oder freigegeben hat, bleiben, wie sie sind.",
+    "revertAgentOthers": "Die weiteren Änderungen des Agenten bleiben.",
+    "revertConfirm": "Zurücksetzen",
+    "reverting": "Wird zurückgesetzt…",
     "revertSuccess_one": "{{count}} Übersetzung zurückgesetzt",
     "revertSuccess_other": "{{count}} Übersetzungen zurückgesetzt",
+    "revertPartly_one": "{{reverted}} von {{total}} Texten zurückgesetzt, der andere wurde nach dem Durchlauf geändert oder freigegeben",
+    "revertPartly_other": "{{reverted}} von {{total}} Texten zurückgesetzt, die anderen wurden nach dem Durchlauf geändert oder freigegeben",
+    "revertNothing": "Es wurde nichts zurückgesetzt. Alle Texte dieses Durchlaufs wurden inzwischen geändert oder freigegeben.",
+    "revertGone": "Es wurde nichts zurückgesetzt. NARN hat die Texte von vor diesem Durchlauf nicht mehr.",
     "revertedBadge": "Zurückgesetzt",
     "detailsShow": "Details anzeigen",
     "sourceReviewDetailsShow": "Quelltext-Review anzeigen",
@@ -528,6 +548,7 @@
     "typeRelinkRetranslate": "Neuverknüpfung: KI-Neuübersetzung",
     "typeOrphanAiDraft": "Waisen: KI-Entwürfe",
     "typeStageDetailsTranslation": "Übersetzung der Level-Details",
+    "typeAgentTranslation": "Agent",
     "typeChatTextStyler": "Assistenten-Chat (Text-Styler)",
     "typeChatStageDetails": "Assistenten-Chat (Level-Details)",
     "typeChatGeneric": "Assistenten-Chat",
@@ -536,6 +557,18 @@
     "perMillionNote": "Die Kosten werden aus dem Preis je 1 Mio. Tokens des jeweiligen Modells geschätzt.",
     "detailsTitle": "Details zum Durchlauf",
     "detailsDescription": "Was dieser Durchlauf übersetzt hat, welche Wiederholungen es gab und wie viele Zeichen verbraucht wurden (Wiederholungen eingerechnet).",
+    "agentDetailsDescription": "Was ein Agent in diesem Durchlauf getan hat.",
+    "agentApproved": "Freigegebene Texte: {{amount}}",
+    "agentStrings": "Importierte Einträge: {{amount}}",
+    "agentNotes": "Notizen und Kategorien: {{amount}}",
+    "agentTerms": "Glossarbegriffe: {{amount}}",
+    "agentStageDetails": "Level-Details: {{amount}}",
+    "agentSettings": "Projekteinstellungen: {{amount}}",
+    "agentWarnings": "Ignorierte Warnungen: {{amount}}",
+    "agentApprovedHeading": "Freigegebene Texte",
+    "agentChangedHeading": "Weitere Änderungen",
+    "agentChangedHint": "„Zurücksetzen“ ändert daran nichts.",
+    "restoreBackup": "Um sie rückgängig zu machen, stelle ein Backup von vor dem Durchlauf wieder her.",
     "detailsLoading": "Details zum Durchlauf werden geladen…",
     "detailsEmpty": "Für diesen Durchlauf wurden keine Details erfasst.",
     "detailsNoEntries": "In diesem Durchlauf wurden keine Einträge übersetzt.",
@@ -609,6 +642,7 @@
   },
   "origin": {
     "manual": "manuell",
-    "imported": "manuell (CSV)"
+    "imported": "manuell (CSV)",
+    "agent": "Agent"
   }
 }

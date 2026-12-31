@@ -11,8 +11,8 @@
   "deleteMfaCodePlaceholder": "Kimlik doğrulayıcı kodu",
   "reportBugsPrefix": "Bir hata mı buldunuz? Şu adrese bildirin:",
   "deleteConfirmButton": "Kalıcı olarak sil",
-  "errorGeneric": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-  "errorInvalidConfirmation": "Kod veya e-posta eşleşmedi. Lütfen ikisini de kontrol edip tekrar deneyin.",
+  "errorGeneric": "Bir şeyler ters gitti. Lütfen yeniden deneyin.",
+  "errorInvalidConfirmation": "Kod veya e-posta eşleşmedi. Lütfen ikisini de kontrol edip yeniden deneyin.",
   "mfaTitle": "İki faktörlü kimlik doğrulama",
   "mfaDescription": "Hesabınızı, oturum açarken istenen ve kimlik doğrulayıcı uygulamadan gelen zaman tabanlı bir kodla koruyun. Kimlik doğrulayıcınız olmadan hesap kurtarma yoktur; bu nedenle kurulum anahtarınızı güvende tutun.",
   "mfaLoading": "Güvenlik ayarlarınız kontrol ediliyor…",
@@ -27,9 +27,9 @@
   "mfaCancelButton": "İptal",
   "mfaDisableHint": "İki faktörlü kimlik doğrulamayı kapatmak için kimlik doğrulayıcı uygulamanızdaki güncel kodu girin.",
   "mfaDisableButton": "Devre dışı bırak",
-  "mfaErrorEnroll": "Kurulum başlatılamadı. Lütfen tekrar deneyin.",
-  "mfaErrorVerify": "Kod eşleşmedi. Lütfen tekrar deneyin.",
-  "mfaErrorGeneric": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+  "mfaErrorEnroll": "Kurulum başlatılamadı. Lütfen yeniden deneyin.",
+  "mfaErrorVerify": "Kod eşleşmedi. Lütfen yeniden deneyin.",
+  "mfaErrorGeneric": "Bir şeyler ters gitti. Lütfen yeniden deneyin.",
   "tabSecurity": "Güvenlik",
   "tabData": "Veri",
   "tabNotifications": "Bildirimler",
@@ -37,13 +37,13 @@
   "devicesDescription": "Diğer cihazlarınızda kurduğunuz kasalar. Bir cihazı unutmak, o cihazda kayıtlı kasa anahtarını kaldırır — kimlik bilgisi kasasının kilidini açmak için orada yeniden kurulum yapmanız gerekir.",
   "devicesLoading": "Cihazlarınız yükleniyor…",
   "devicesEmpty": "Kimlik bilgisi kasasını kuran başka bir cihaz henüz yok.",
-  "devicesError": "Cihazlarınız yüklenemedi. Lütfen tekrar deneyin.",
+  "devicesError": "Cihazlarınız yüklenemedi. Lütfen yeniden deneyin.",
   "deviceForgetButton": "Unut",
   "deviceForgetConfirm": "Evet, unut",
   "deviceForgetCancel": "İptal",
   "deviceAddedLabel": "Eklendi",
   "deviceUpdatedLabel": "Son kullanım",
-  "deviceForgetError": "Bu cihaz unutulamadı. Lütfen tekrar deneyin.",
+  "deviceForgetError": "Bu cihaz unutulamadı. Lütfen yeniden deneyin.",
   "notificationsTitle": "Bildirimler",
   "notificationsDescription": "Hesabınız ve platform etkinliğiyle ilgili uyarılar.",
   "notificationsUnreadCount_one": "{{count}} okunmamış bildirim",
@@ -65,6 +65,8 @@
     "genericTitle": "Bildirim",
     "viewInActivity": "Etkinlikte göster",
     "openProject": "Projeyi aç",
+    "openSharing": "Paylaşım sekmesini aç",
+    "openConnect": "NARN API anahtarlarını göster",
     "inProject": "Proje: {{project}}",
     "aCollaborator": "Bir ortak çalışan",
     "theProvider": "yapay zekâ sağlayıcısı",
@@ -105,6 +107,22 @@
       "both_one": "{{name}} şunları düzenledi: {{edits}}; ayrıca {{count}} girdiyi çevirdi.",
       "both_other": "{{name}} şunları düzenledi: {{edits}}; ayrıca {{count}} girdiyi çevirdi.",
       "translatedLanguages": "Çeviri dilleri: {{languages}}."
+    },
+    "apiKeyCreated": {
+      "title": "Yeni NARN API anahtarı: {{name}}",
+      "body": "Bu anahtarı siz oluşturmadıysanız hemen silin. {{date}} tarihine kadar geçerlidir."
+    },
+    "accessKeyOpened": {
+      "title": "{{name}} için oluşturduğunuz bağlantı açıldı",
+      "body": "Açan kişi {{name}} değilse erişimi hemen sonlandırın."
+    },
+    "accessKeyEnding": {
+      "title": "{{name}} için erişim yakında sona eriyor",
+      "body": "Erişim {{date}} tarihinde sona erer. {{name}} için daha fazla süre gerekiyorsa bitiş tarihini değiştirin."
+    },
+    "accessKeyLocked": {
+      "title": "{{name}} için erişim kilitlendi",
+      "body": "Parola çok fazla kez yanlış girildi. {{name}} yeniden erişebilsin istiyorsanız yeni bir bağlantı oluşturun."
     }
   },
   "signOut": "Oturumu kapat"

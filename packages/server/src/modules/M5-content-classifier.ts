@@ -2,7 +2,7 @@ import type { StringEntry } from '@zercade-dev/narn-shared';
 import {
   generateCategorySuggestions,
   parseModuleInstanceId,
-  deriveInstanceCredentialKey,
+  instanceKey,
   resolveBatchGrouping,
   collectEntryContext,
   groupAndPack,
@@ -34,6 +34,7 @@ import {
   getStringStore,
 } from '../storage/registry.js';
 import { resolveEffectiveModuleConfig } from './M19-global-config-store.js';
+import { findModuleKey, neededModuleKey } from './M6-module-registry.js';
 import { credentialStore as defaultCredentialStore } from './M16-credential-store.js';
 import { logger as defaultLogger } from './M15-console-logger.js';
 import type { ModuleLogFn } from './M9/module-selection.js';
@@ -397,7 +398,7 @@ export class ContentClassifier {
   ): Promise<GenerateCategorySuggestionsResult> {
     // Resolve through the base module id so a named instance (e.g.
     // `openai:my-key`) of a category-capable base is accepted, not just the bare
-    // base id. The instance's slug is used to derive its per-instance vault key.
+    // base id. Which key it runs on is looked up below, once the config is loaded.
     // A moduleOverride's id wins over `request.moduleId`: it's the module
     // actually resolved to do the work.
     const capabilityModuleId = opts?.moduleOverride?.moduleId ?? request.moduleId;
@@ -433,6 +434,12 @@ export class ContentClassifier {
 
     const project = await this.projectStore.loadProject(projectId);
     const global = await this.globalConfigStore.load();
+    const registered = global.moduleInstances?.find((i) => i.instanceId === capabilityModuleId);
+    // Nobody knows any more which key a deleted instance ran on, and the default
+    // one could be billed.
+    if (instance && !registered) {
+      throw new ValidationError(`module "${capabilityModuleId}" cannot generate categories`);
+    }
 
     const languages = (request.contextLanguages ?? []).filter((l) =>
       project.activeLanguages.includes(l),
@@ -529,21 +536,20 @@ export class ContentClassifier {
     const useVerboseSink = verbose && !!opts?.logSink;
 
     // Credentials come from the per-session vault (M16), never process.env.
-    // For a named instance, try its per-instance derived key first and fall back
-    // to the base module's key (mirrors M6's buildCredentialProvider), so an
-    // instance can either carry its own key or share the base module's.
+    // Which key an instance runs on is for `findModuleKey` to say, as
+    // everywhere else.
     // openai-compatible (generic-ai) targets local endpoints (Ollama/LM Studio)
     // that need no key — the model factory falls back to a placeholder — so a
     // missing key there is not fatal whether or not a baseURL is configured.
+    const { credentialKey } = capability;
+    const own = registered && instanceKey(registered, credentialKey);
     let apiKey = '';
     try {
-      if (instance) {
-        const derivedKey = deriveInstanceCredentialKey(capability.credentialKey, instance.slug);
-        const perInstance = this.credentialStore.getOptional?.(derivedKey, sessionId);
-        apiKey = perInstance ?? this.credentialStore.get(capability.credentialKey, sessionId);
-      } else {
-        apiKey = this.credentialStore.get(capability.credentialKey, sessionId);
-      }
+      // Without a key `get` says why.
+      apiKey =
+        findModuleKey(credentialKey, own, (key) =>
+          this.credentialStore.getOptional?.(key, sessionId),
+        )?.value ?? this.credentialStore.get(neededModuleKey(credentialKey, own), sessionId);
     } catch (err) {
       if (capability.provider !== 'openai-compatible') throw err;
     }

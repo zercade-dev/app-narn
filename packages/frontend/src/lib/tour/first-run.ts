@@ -689,7 +689,7 @@ function withStep(
 }
 
 /** The step that asks for a key: `key-choice` locally, the vault hand-off in cloud. */
-const KEY_STEPS = ['key-choice', 'cloud-vault'];
+export const KEY_STEPS: readonly string[] = ['key-choice', 'cloud-vault'];
 
 /** `step` with "Use <provider> for your translations" first among its actions. */
 const withFoundKeyAction = (step: TourStep): TourStep => ({
@@ -829,7 +829,7 @@ export function firstRunStepApplies(step: TourStep | undefined, f: GuideFacts): 
   return true;
 }
 
-/** The key editor's value field: on screen while the editor is open. */
+/** The asked key's value and choice in the key editor: on screen while it is open. */
 const KEY_EDITOR_ANCHOR = 'vault-editor-value';
 
 /**

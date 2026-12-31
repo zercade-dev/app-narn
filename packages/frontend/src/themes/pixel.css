@@ -45,8 +45,9 @@
   --sidebar-border: oklch(0.35 0.03 60);
   --sidebar-ring: oklch(0.5 0.19 250);
   --shadow-card: 3px 3px 0 0 oklch(0.22 0.03 60);
-  --theme-font-heading: 'Silkscreen', 'Geist Variable', sans-serif;
-  --theme-font-display: 'Press Start 2P', 'Silkscreen', sans-serif;
+  --theme-font-heading:
+    'Silkscreen', 'Geist Variable', 'NARN Symbols', 'Geist Mono Variable', sans-serif;
+  --theme-font-display: 'Press Start 2P', 'Silkscreen', 'NARN Symbols', sans-serif;
 }
 
 :root[data-theme='pixel'].dark {

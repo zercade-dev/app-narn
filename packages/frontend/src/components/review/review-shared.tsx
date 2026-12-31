@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useMemo,
   useState,
@@ -138,9 +139,9 @@ export function SubmitButton({
 /**
  * Fetch the project's full glossaries (summaries, then each full glossary in
  * parallel). Best-effort: the reference panels just show nothing when glossaries
- * don't exist yet. Returns the list plus a `loading` flag that flips back to
- * true (during render) whenever the project changes, so callers don't run a
- * synchronous setState inside an effect.
+ * don't exist yet. Returns the list plus a `loading` flag. Whenever the project
+ * changes, the list is empty and the flag true again (during render), so callers
+ * don't run a synchronous setState inside an effect.
  */
 export function useFullGlossaries(projectId: string): {
   glossaries: Glossary[];
@@ -151,6 +152,7 @@ export function useFullGlossaries(projectId: string): {
   const [prevProjectId, setPrevProjectId] = useState(projectId);
   if (prevProjectId !== projectId) {
     setPrevProjectId(projectId);
+    setGlossaries([]);
     setLoading(true);
   }
   useEffect(() => {
@@ -192,6 +194,8 @@ export function useReviewShortcuts(keys: ShortcutMap, enabled = true): void {
     if (!enabled) return;
     const handler = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Only moving may repeat: a key held too long would judge texts nobody has read.
+      if (e.repeat && !e.key.startsWith('Arrow')) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -213,12 +217,16 @@ export function useReviewShortcuts(keys: ShortcutMap, enabled = true): void {
 /** The arrow keys always rendered as caps, on top of any tab-specific keys. */
 const ARROW_KEYS = ['↑', '↓'];
 
+/** What makes a neighbouring letter part of the same word, as in "l'aide". */
+const WORD_CHARACTER = String.raw`[\p{Script=Latin}\p{M}\p{N}'’]`;
+
 /**
  * Renders a localized keyboard hint, drawing the shortcut keys it is told about
- * (plus the ↑ / ↓ arrows) as `<kbd>` caps. Tokenizing on spaces keeps the
- * visible text identical to the translated string; deriving the cap-set from the
- * caller's `keys` avoids accidentally capping unrelated single-letter words
- * (e.g. an "a"/"à" preposition in a localized string).
+ * (plus the ↑ / ↓ arrows) as `<kbd>` caps. The visible text stays identical to
+ * the translated string; deriving the cap-set from the caller's `keys` avoids
+ * accidentally capping unrelated single-letter words. A key counts wherever no
+ * Latin letter touches it, and not only between spaces: Japanese writes no
+ * spaces around it ("↑／↓で移動・aで承認"), and Chinese none after "：".
  */
 function KeyboardHint({
   text,
@@ -226,25 +234,28 @@ function KeyboardHint({
   className,
   testId,
 }: Readonly<{ text: string; keys?: readonly string[]; className?: string; testId?: string }>) {
-  const caps = new Set([...keys, ...ARROW_KEYS]);
-  const tokens = text.split(' ');
+  const keyPattern = new RegExp(
+    `(?<!${WORD_CHARACTER})(${[...ARROW_KEYS, ...keys].join('|')})(?!${WORD_CHARACTER})`,
+    'u',
+  );
+  // `split` keeps the captured keys, so they are the odd parts.
+  const parts = text.split(keyPattern);
   return (
     <p
       className={cn('text-center text-[11px] text-muted-foreground', className)}
       data-testid={testId}
     >
-      {tokens.map((token, i) => (
-        // Tokens are positional within a fixed translated string.
-        <span key={`${token}-${i}`}>
-          {caps.has(token) ? (
+      {parts.map((part, i) => (
+        // Parts are positional within a fixed translated string.
+        <Fragment key={`${part}-${i}`}>
+          {i % 2 === 1 ? (
             <kbd className="rounded border border-border bg-muted px-1 font-mono text-[11px]">
-              {token}
+              {part}
             </kbd>
           ) : (
-            token
+            part
           )}
-          {i < tokens.length - 1 ? ' ' : ''}
-        </span>
+        </Fragment>
       ))}
     </p>
   );

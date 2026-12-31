@@ -44,6 +44,8 @@
   "model": "모델",
   "reasoningEffort": "추론 강도",
   "modulePlaceholder": "가장 저렴한 것 자동 선택",
+  "moduleRequired": "모듈을 선택하세요",
+  "onlyFreewayModule": "활성화된 유일한 모듈은 NARN Freeway용 키를 사용하기 때문에 여기서는 NARN이 자동으로 선택하지 않아요. 그 모듈을 선택하거나 글로벌 설정에서 다른 모듈을 활성화하세요.",
   "saveFailed": "저장하지 못했어요: {{message}}",
   "runProgress": "번역 중 {{completed}}/{{total}}",
   "cancel": "취소",

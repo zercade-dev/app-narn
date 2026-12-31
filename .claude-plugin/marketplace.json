@@ -1,0 +1,13 @@
+{
+  "name": "narn",
+  "description": "Work on your NARN projects with your own agent",
+  "owner": { "name": "Zercade", "url": "https://github.com/zercade-dev" },
+  "plugins": [
+    {
+      "name": "narn",
+      "source": "./plugins/narn",
+      "description": "Translate and review the texts of your Miliastra Wonderland stages in NARN with your own agent",
+      "category": "productivity"
+    }
+  ]
+}

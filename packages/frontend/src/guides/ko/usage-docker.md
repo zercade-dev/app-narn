@@ -6,13 +6,13 @@
 
 ## 사전 준비
 
-- **Docker**와 **Docker Compose**가 설치되어 있어야 해요.
-- 앱 이미지는 **amd64** 전용으로 빌드돼요. Apple Silicon에서도 실행은 되지만, Docker가 에뮬레이션으로 실행해요.
-- 계정에서 이미지가 비공개라면, 처음 내려받기 전에 `read:packages` 권한이 있는 토큰으로 `docker login ghcr.io`를 한 번 실행하세요.
+* **Docker**와 **Docker Compose**가 설치되어 있어야 해요.
+* 앱 이미지는 **amd64** 전용으로 빌드돼요. Apple Silicon에서도 실행은 되지만, Docker가 에뮬레이션으로 실행해요.
+* 계정에서 이미지가 비공개라면, 처음 내려받기 전에 `read:packages` 권한이 있는 토큰으로 `docker login ghcr.io`를 한 번 실행하세요.
 
 ## 실행하기
 
-`docker-compose.yml`이 있는 폴더 — 그 파일 하나만 내려받은 사본이면 충분하고, NARN 소스의 최상위 폴더도 괜찮아요 — 에서:
+`docker-compose.yml`이 있는 폴더 — 그 파일 하나만 [내려받은 사본](https://github.com/zercade-dev/app-narn/blob/main/docker-compose.yml)이면 충분하고, NARN 소스의 최상위 폴더도 괜찮아요 — 에서:
 
 ```
 docker compose up
@@ -22,10 +22,21 @@ Compose는 Postgres를 먼저 시작하고, 헬스체크를 기다린 다음 앱
 
 이 스택은 이름 붙은 볼륨 두 개를 사용하므로, 재시작해도 데이터가 남아 있어요.
 
-- **`translator-db`** — Postgres 데이터 디렉터리로, **프로젝트**와 **번역 메모리**가 저장돼요.
-- **`translator-data`** — 로컬 보관함 파일과 프로젝트별 백업, 자동 스냅샷이에요.
+* **`translator-db`** — Postgres 데이터 디렉터리로, **프로젝트**와 **번역 메모리**가 저장돼요.
+* **`translator-data`** — 로컬 보관함 파일과 프로젝트별 백업, 자동 스냅샷이에요.
 
 Postgres는 호스트 포트를 열지 않고 Docker 내부 네트워크에만 있으므로, 앱 컨테이너에서만 접근할 수 있어요.
+
+## 업데이트하기
+
+같은 폴더에서:
+
+```
+docker compose pull
+docker compose up
+```
+
+첫 번째 명령으로 최신 버전을 내려받고, 두 번째 명령으로 실행해요. 프로젝트는 그대로 남아요.
 
 ## 호스트 포트 바꾸기
 

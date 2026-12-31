@@ -23,6 +23,8 @@ const ENGINE_SUFFIXES = [
   'freeway-ledger-write-failed',
   'rate-limited - retrying batch',
   'freeway-overload-retry',
+  'freeway-instance-swapped',
+  'freeway-settings-unavailable',
 ];
 
 /**
@@ -65,6 +67,7 @@ export const RAW_ONLY_KEYS: ReadonlySet<string> = new Set<string>([
   'translation:freeway-escalation-minute-starved',
   'translation:freeway-escalation-skipped-incapable',
   'translation:freeway-ledger-write-failed',
+  'translation:freeway-settings-unavailable',
   'translation:freeway-resolved',
   'translation:freeway-stats-write-failed',
   'translation:quota-park-adopt-failed',
@@ -75,6 +78,7 @@ export const RAW_ONLY_KEYS: ReadonlySet<string> = new Set<string>([
   'translation:quota-sweep-failed',
   'translation:quota-sweep-skipped',
 
+  'agent-run:note-failed',
   'chat:prompt',
   'chat:orphaned-runs-swept',
   'chat:orphan-sweep-failed',
@@ -87,12 +91,16 @@ export const RAW_ONLY_KEYS: ReadonlySet<string> = new Set<string>([
   'glossary-assign:project-load-failed',
   'instance-migration:complete',
   'module:static-load-complete',
+  'mcp:protocol-error',
+  'mcp:request-failed',
+  'mcp:tool-failed',
   'notifications:deleted',
   'notifications:read',
   'notifications:read-all',
   'notifications:read-informational',
   'notifications:run-write-failed',
   'spa:not-mounted',
+  'sync:failed',
   'vault:freeway-mark-clear-failed',
   'vault:quota-resume-nudge-failed',
 ]);

@@ -6,13 +6,13 @@ Lần đầu dùng NARN? Lộ trình ngắn dưới đây đưa bạn từ con s
 
 ## Lộ trình ngắn
 
-1. **Tạo mật khẩu cho kho bảo mật.** Khóa nhà cung cấp của bạn được mã hóa bằng mật khẩu này — xem hướng dẫn [Kho bảo mật](guide:usage-vault). Ở phiên bản đám mây, bước 1 và 2 được làm cùng nhau trên trang kho bảo mật.
+1. **Tạo mật khẩu cho kho bảo mật.** Khóa nhà cung cấp của bạn được mã hóa bằng mật khẩu này — xem hướng dẫn [Kho bảo mật](guide:usage-vault). Trong phiên bản web, bước 1 và 2 được làm cùng nhau trên trang kho bảo mật.
 2. **Thêm một khóa miễn phí.** Khóa API Gemini là cách bắt đầu dễ nhất — lấy tại [aistudio.google.com/apikey](https://aistudio.google.com/apikey), hoặc chọn **Dùng nhà cung cấp của riêng tôi**. Sau đó [NARN Freeway](guide:usage-freeway) chọn các mô hình miễn phí cho bạn.
 3. **Tạo dự án và nhập văn bản.** Tạo một dự án, rồi ở tab **Dữ liệu** chọn ngôn ngữ nguồn và các ngôn ngữ cần dịch sang, và dùng **Nhập CSV**.
-4. **Dịch.** Trong **Bản dịch**, chọn tất cả các mục rồi bấm **Dịch**. NARN Freeway chọn các mô hình miễn phí cho bạn; theo dõi tiến độ ở **Hoạt động**.
+4. **Dịch.** Trong **Bản dịch**, chọn tất cả các mục rồi nhấn **Dịch**. NARN Freeway chọn các mô hình miễn phí cho bạn; theo dõi tiến độ ở **Hoạt động**.
 5. **Xuất.** Tải tệp đã dịch xuống từ dự án.
 
-Người dùng mới bắt đầu ở **chế độ Đơn giản**, chỉ hiện Cấu hình, Dữ liệu, Bản dịch, Hoạt động, Rà soát bản dịch bằng AI và Sao lưu (cùng Hướng dẫn, Cài đặt và **Khóa nhà cung cấp**). Bạn có thể chuyển giữa **Đơn giản** và **Nâng cao** bất cứ lúc nào từ thanh trên cùng hoặc trong Cài đặt.
+Người dùng mới bắt đầu ở **chế độ Đơn giản**, chỉ hiện những gì cần cho bản dịch đầu tiên. Bạn có thể chuyển giữa **Đơn giản** và **Nâng cao** bất cứ lúc nào từ thanh trên cùng hoặc trong Cài đặt.
 
 ## Khi bạn muốn nhiều hơn
 
@@ -20,7 +20,7 @@ Các bước này giúp nâng chất lượng hoặc cho bạn kiểm soát chi 
 
 ## Thêm nhà cung cấp và thông tin xác thực
 
-1. Mở **Cấu hình chung** và **bật một mô-đun** cho mỗi nhà cung cấp bạn muốn dùng (Claude, OpenAI, DeepL, v.v.) từ danh sách **Bật một mô-đun**, nơi mỗi nhà cung cấp chỉ xuất hiện một lần. Chọn một nhà cung cấp sẽ thiết lập nó, hoặc bật lại thực thể của nó nếu bạn đã tắt. Một mô-đun có thể có nhiều **thực thể có tên riêng** — hữu ích khi bạn cần hai cấu hình của cùng một nhà cung cấp với khóa hoặc mặc định khác nhau. Để thêm một thực thể nữa, hãy chọn nhà cung cấp bạn đang dùng (có ghi *thêm một cái nữa*) hoặc nhấp **Thêm thực thể** (+) trên thẻ của nó.
+1. Mở **Cấu hình chung** và **bật một mô-đun** cho mỗi nhà cung cấp bạn muốn dùng (Claude, OpenAI, DeepL, v.v.) từ danh sách **Bật một mô-đun**, nơi mỗi nhà cung cấp chỉ xuất hiện một lần. Chọn một nhà cung cấp sẽ thiết lập nó, hoặc bật lại thực thể của nó nếu bạn đã tắt. Một mô-đun có thể có nhiều **thực thể có tên riêng** — hữu ích khi bạn cần hai cấu hình của cùng một nhà cung cấp với khóa hoặc mặc định khác nhau. Để thêm một thực thể nữa, hãy chọn nhà cung cấp bạn đang dùng (có ghi *thêm một cái nữa*) hoặc nhấn **Thêm thực thể** (+) trên thẻ của nó. Thực thể mới dùng khóa **Default**, trừ khi bạn chọn khóa khác ở trường **Khóa**.
 2. Thông tin xác thực của nhà cung cấp được lưu trong **kho bảo mật** đã mã hóa — thiết lập ở lần dùng đầu tiên và mở khóa một lần mỗi phiên. Xem hướng dẫn *Kho bảo mật* để biết cách nó hoạt động.
 3. Chọn một **mô hình** (và **mức độ suy luận** tùy chọn) cho mỗi mô-đun hoặc thực thể. Mô hình rẻ hơn dịch kém hơn, nên hãy chuẩn bị tinh thần thử-sai để tìm điểm cân bằng của bạn. Chú ý **mức độ suy luận** — ở các mô hình biết suy nghĩ, nó có thể nhân chi phí lên nhanh chóng.
 
@@ -45,7 +45,7 @@ Phát triển bảng thuật ngữ trước khi dịch hàng loạt: thêm thu�
 Trước một lượt dịch đầy đủ, dùng tab **So sánh** để chăm chút một ngôn ngữ mà bạn có thể tự đánh giá:
 
 - Tinh chỉnh **bối cảnh** (nhân vật, sắc thái, ghi chú) và bảng thuật ngữ của từng mục cho tới khi bản dịch đọc đúng ý. Bối cảnh được lưu theo từng mục, không theo từng ngôn ngữ, nên công sức này tự động áp dụng cho mọi ngôn ngữ khác.
-- Vì bạn đang tinh chỉnh từng mục một, một mô hình rẻ hoặc miễn phí là đủ dùng ở đây — ví dụ một khóa Gemini miễn phí (xem hướng dẫn *Gemini*), thêm vào như một **thực thể mô-đun** riêng với điều phối trỏ tạm thời tới nó. Gói miễn phí có hạn mức hằng ngày, nên hãy ưu tiên gộp yêu cầu.
+- Vì bạn đang tinh chỉnh từng mục một, một mô hình rẻ hoặc miễn phí là đủ dùng ở đây — ví dụ một khóa Gemini miễn phí (xem hướng dẫn *Gemini*), thêm vào như một **thực thể mô-đun** riêng với điều phối trỏ tạm thời tới nó. Gói miễn phí có hạn mức hằng ngày, nên hãy ưu tiên gộp yêu cầu. Ở trường **Khóa** của thực thể mới, hãy chọn khóa miễn phí hoặc **Thêm khóa mới**, để thực thể không dùng khóa bị tính phí.
 - Hài lòng với kết quả? Hãy dịch trọn lô một lần với cùng cài đặt để xác nhận nó vẫn ổn khi dịch hàng loạt.
 
 ## Dịch hàng loạt

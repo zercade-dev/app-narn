@@ -91,6 +91,7 @@
     "addContext": "+ Contexto",
     "editContext": "Editar contexto do tradutor",
     "contextPlaceholder": "Adicione contexto do tradutor (Enter para salvar, Shift+Enter para nova linha, Esc para cancelar)…",
+    "contextLabel": "Contexto:",
     "addTone": "+ Tom",
     "editTone": "Editar tom",
     "tonePlaceholder": "Adicione um tom (Enter para salvar, Shift+Enter para nova linha, Esc para cancelar)…",
@@ -187,7 +188,8 @@
     "matchAll": "E",
     "matchAny": "OU",
     "allColumns": "Todas as colunas",
-    "allRuns": "Todas as execuções"
+    "allRuns": "Todas as execuções",
+    "selectedCount": "Seleção ({{count}})"
   },
   "table": {
     "selectAllAria": "Selecionar todas as linhas desta página",
@@ -205,7 +207,8 @@
     "ignoreAction": "Ignorar entrada",
     "unignoreAction": "Deixar de ignorar a entrada",
     "new": "Nova",
-    "newTooltip": "Adicionada pela importação de CSV mais recente — remova em “Limpar marcações de novas”"
+    "newTooltip": "Adicionada pela importação de CSV mais recente — remova em “Limpar marcações de novas”",
+    "newTooltipShort": "Adicionada pela importação de CSV mais recente"
   },
   "bulk": {
     "rowsSelected_one": "{{count}} linha selecionada",
@@ -257,6 +260,7 @@
     "presortFailed": "Não foi possível ordenar as entradas"
   },
   "contextMenu": {
+    "categories": "Categorias",
     "editCategories": "Editar categorias",
     "editCategoriesDescription": "Adicione ou remova categorias desta entrada.",
     "noCategories": "Nenhuma categoria ainda.",
@@ -272,7 +276,8 @@
     "saving": "Salvando…",
     "clearNeedsReview": "Limpar a marcação “precisa de revisão”",
     "clearReviewed": "Limpar o status “revisado”",
-    "updateFailed": "Não foi possível atualizar esta entrada"
+    "updateFailed": "Não foi possível atualizar esta entrada",
+    "changedMeanwhile": "A tradução foi alterada nesse meio-tempo e ficou como está."
   },
   "editor": {
     "sourceReadOnly": "Texto de origem (somente leitura)",
@@ -287,7 +292,9 @@
     "delete": "Excluir entrada",
     "deleteConfirm": "Excluir esta entrada? Isso removerá permanentemente o texto de origem e todas as traduções.",
     "deleteConfirmYes": "Sim, excluir",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "gone": "Esta entrada não está mais no projeto",
+    "goneText": "Não foi possível salvar o que você digitou em {{language}}:"
   },
   "warnings": {
     "ignore": "Ignorar",
@@ -331,6 +338,8 @@
     "topicFaq": "Perguntas e respostas",
     "topicFreeway": "NARN Freeway",
     "topicVault": "Cofre de credenciais",
+    "topicShareProject": "Compartilhar um projeto",
+    "topicConnectAgent": "Conectar um agente",
     "topicDocker": "Docker",
     "topicRouting": "Aba Roteamento",
     "topicMultiLanguage": "Aba Traduções",
@@ -348,6 +357,7 @@
   "mobile": {
     "desktopOnlyTitle": "Esta visualização foi feita para computador",
     "desktopOnlyBody": "Abra o NARN em uma tela maior para usar esta visualização. No celular, você pode acompanhar o progresso das execuções e navegar pelas suas entradas em modo somente leitura.",
+    "desktopOnlyByHand": "Abra o NARN em uma tela maior para usar esta visualização. No celular, você só pode ler os textos.",
     "searchPlaceholder": "Pesquisar texto…",
     "untranslatedOnly": "Apenas as não traduzidas",
     "untranslated": "Ainda não traduzida"
@@ -385,7 +395,7 @@
     "costFree": "Grátis",
     "freeBadgeFreeway": "Freeway",
     "freeBadgeModel": "Modelo gratuito",
-    "freeTooltipFreeway": "Enviado pelo nível gratuito do Freeway, então não deveria ter custado nada. O valor é quanto custaria nas tarifas pagas. Ele não está incluído nos totais.",
+    "freeTooltipFreeway": "Enviado pelo plano gratuito do Freeway, então não deveria ter custado nada. O valor é quanto custaria nas tarifas pagas. Ele não está incluído nos totais.",
     "freeTooltipModel": "Este é um modelo gratuito, então não deveria ter custado nada. O valor é quanto custaria nas tarifas pagas. Ele não está incluído nos totais.",
     "projectTotal": "Total estimado do projeto: ≈ ${{amount}}",
     "projectTotalYou": "Total estimado (você): ≈ ${{amount}}",
@@ -425,8 +435,8 @@
     "resumeWithDescriptionProvider": "Escolha um módulo para traduzir os pares restantes desta execução, em vez de esperar o NARN Freeway tentar novamente.",
     "resumeWithModulePlaceholder": "Selecione um módulo",
     "resumeWithNoModules": "Nenhum módulo disponível para retomar.",
-    "resumeWithCancel": "Cancel",
-    "resumeWithConfirm": "Resume",
+    "resumeWithCancel": "Cancelar",
+    "resumeWithConfirm": "Retomar",
     "resumeWithStarted": "Retomando com o módulo selecionado.",
     "startNow": "Iniciar agora",
     "moveUp": "Mover para cima na fila",
@@ -514,8 +524,18 @@
     "retryFailed_other": "Repetir {{count}} com falha",
     "retryStarted": "Repetindo as entradas com falha",
     "revert": "Reverter",
+    "revertTitle": "Reverter esta execução?",
+    "revertBody": "Todos os textos desta execução voltam a ser como eram antes dela, mesmo que alguém os tenha alterado ou aprovado depois. Só permanece o que um agente salvou depois da execução.",
+    "revertAgentBody": "Todos os textos que o agente salvou nesta execução voltam a ser como eram antes, e as aprovações dele são retiradas. Os textos que alguém alterou ou aprovou depois da execução ficam como estão.",
+    "revertAgentOthers": "As outras alterações do agente ficam.",
+    "revertConfirm": "Reverter",
+    "reverting": "Revertendo…",
     "revertSuccess_one": "{{count}} tradução revertida",
     "revertSuccess_other": "{{count}} traduções revertidas",
+    "revertPartly_one": "Textos revertidos: {{reverted}} de {{total}}; o outro foi alterado ou aprovado depois da execução",
+    "revertPartly_other": "Textos revertidos: {{reverted}} de {{total}}; os outros foram alterados ou aprovados depois da execução",
+    "revertNothing": "Nada foi revertido. Todos os textos desta execução foram alterados ou aprovados mais tarde.",
+    "revertGone": "Nada foi revertido. O NARN não tem mais os textos de antes desta execução.",
     "revertedBadge": "Revertida",
     "detailsShow": "Ver detalhes",
     "sourceReviewDetailsShow": "Ver a revisão da origem",
@@ -529,6 +549,7 @@
     "typeRelinkRetranslate": "Retradução por IA na revinculação",
     "typeOrphanAiDraft": "Rascunhos de IA de órfãos",
     "typeStageDetailsTranslation": "Tradução dos detalhes da fase",
+    "typeAgentTranslation": "Agente",
     "typeChatTextStyler": "Chat do assistente (Estilizador de texto)",
     "typeChatStageDetails": "Chat do assistente (Detalhes da fase)",
     "typeChatGeneric": "Chat do assistente",
@@ -537,6 +558,18 @@
     "perMillionNote": "Os custos são estimados a partir do preço por 1 milhão de tokens de cada modelo.",
     "detailsTitle": "Detalhe da execução",
     "detailsDescription": "O que esta execução traduziu, as tentativas feitas e o uso de caracteres (incluindo as tentativas).",
+    "agentDetailsDescription": "O que um agente fez nesta execução.",
+    "agentApproved": "Textos aprovados: {{amount}}",
+    "agentStrings": "Entradas importadas: {{amount}}",
+    "agentNotes": "Observações e categorias: {{amount}}",
+    "agentTerms": "Termos do glossário: {{amount}}",
+    "agentStageDetails": "Detalhes da fase: {{amount}}",
+    "agentSettings": "Configurações do projeto: {{amount}}",
+    "agentWarnings": "Avisos ignorados: {{amount}}",
+    "agentApprovedHeading": "Textos aprovados",
+    "agentChangedHeading": "Outras alterações",
+    "agentChangedHint": "“Reverter” não mexe nelas.",
+    "restoreBackup": "Para desfazê-las, restaure um backup de antes da execução.",
     "detailsLoading": "Carregando o detalhe da execução…",
     "detailsEmpty": "Nenhum detalhe registrado para esta execução.",
     "detailsNoEntries": "Nenhuma entrada foi traduzida nesta execução.",
@@ -610,6 +643,7 @@
   },
   "origin": {
     "manual": "manual",
-    "imported": "manual (via CSV)"
+    "imported": "manual (via CSV)",
+    "agent": "agente"
   }
 }

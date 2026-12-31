@@ -44,6 +44,8 @@
   "model": "模型",
   "reasoningEffort": "推理強度",
   "modulePlaceholder": "自動選擇最便宜的",
+  "moduleRequired": "選擇模組",
+  "onlyFreewayModule": "唯一啟用的模組使用的是 NARN Freeway 專用的金鑰，因此 NARN 不會在這裡自動選擇它。請選擇該模組，或在全域設定中啟用其他模組。",
   "saveFailed": "無法儲存：{{message}}",
   "runProgress": "翻譯中 {{completed}}/{{total}}",
   "cancel": "取消",

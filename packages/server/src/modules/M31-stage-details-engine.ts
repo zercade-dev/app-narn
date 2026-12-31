@@ -51,11 +51,13 @@ import { isAbortError } from './M9/errors.js';
 import { BackgroundRunEngine, type LoggerLike } from './M9/run-engine.js';
 import { classifyFailure } from './M9/failure-code.js';
 import { assertRunCapacity } from './M9/run-capacity.js';
+import { assertStillWritable } from './M9/still-writable.js';
 import {
   savedTuningForRequest,
   selectCapableModule,
   type ModuleLogFn,
 } from './M9/module-selection.js';
+import { savedModuleNow } from './unchosen-module.js';
 import {
   accumulateUsage,
   defaultPricingProvider,
@@ -84,6 +86,8 @@ export interface StageDetailsRunRequest {
   model?: string;
   /** Per-run reasoning-effort override. */
   reasoningEffort?: string;
+  /** Leaves the selection the project uses by default alone, which only its owner changes. */
+  keepDefault?: boolean;
 }
 
 export interface StageDetailsEngineDeps {
@@ -98,8 +102,11 @@ export interface StageDetailsEngineDeps {
 /** Resolved requested module/model/effort for a run (from request, else config). */
 interface RequestedSelection {
   requestedId?: string;
+  /** Whether that is what the project has saved, see {@link savedModuleNow}. */
+  isSaved?: boolean;
   requestedModel?: string;
   requestedEffort?: string;
+  keepDefault?: boolean;
 }
 
 export class StageDetailsEngine extends BackgroundRunEngine<never> {
@@ -164,7 +171,11 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
     const savedTuning = savedTuningForRequest(request.moduleId, saved);
     const requested: RequestedSelection = {
       ...((request.moduleId ?? saved?.moduleId) !== undefined
-        ? { requestedId: request.moduleId ?? saved?.moduleId }
+        ? {
+            requestedId: request.moduleId ?? saved?.moduleId,
+            // The app also sends the saved one along.
+            isSaved: request.moduleId === undefined || request.moduleId === saved?.moduleId,
+          }
         : {}),
       ...((request.model ?? savedTuning.model) !== undefined
         ? { requestedModel: request.model ?? savedTuning.model }
@@ -172,11 +183,13 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
       ...((request.reasoningEffort ?? savedTuning.reasoningEffort) !== undefined
         ? { requestedEffort: request.reasoningEffort ?? savedTuning.reasoningEffort }
         : {}),
+      ...(request.keepDefault ? { keepDefault: true } : {}),
     };
     if (
-      request.moduleId !== undefined ||
-      request.model !== undefined ||
-      request.reasoningEffort !== undefined
+      !request.keepDefault &&
+      (request.moduleId !== undefined ||
+        request.model !== undefined ||
+        request.reasoningEffort !== undefined)
     ) {
       const config: AiRunModuleSelection = {
         ...(requested.requestedId !== undefined ? { moduleId: requested.requestedId } : {}),
@@ -196,6 +209,7 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
       (id) => (project.stageDetails?.[id]?.sourceText ?? '') !== '',
     );
 
+    await assertStillWritable(projectId, languages);
     const status = await this.createRunStatus(projectId, languages.length, {
       kind: 'stage-details',
       status: RunStatusCode.Running,
@@ -259,8 +273,14 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
         noneAvailableMessage: 'No translate-capable module is enabled',
       });
     }
+    const namesKey = (id: string) =>
+      this.registry.listModules(sessionId).some((m) => m.id === id && m.linkedKey !== undefined);
+    const requestedId =
+      requested.requestedId !== undefined && requested.isSaved
+        ? savedModuleNow(requested.requestedId, namesKey)
+        : requested.requestedId;
     const selected = selectCapableModule(this.registry, project, global, sessionId, {
-      ...(requested.requestedId !== undefined ? { requestedId: requested.requestedId } : {}),
+      ...(requestedId !== undefined ? { requestedId } : {}),
       ...(requested.requestedModel ? { requestedModel: requested.requestedModel } : {}),
       ...(requested.requestedEffort ? { requestedEffort: requested.requestedEffort } : {}),
       logSink,
@@ -308,7 +328,7 @@ export class StageDetailsEngine extends BackgroundRunEngine<never> {
       // which AI to use. Persist the FIRST resolved real-language selection as
       // the default (once, and only if no config exists yet) — pseudo-only runs
       // never reach this because pseudo languages are skipped below.
-      const isAutoPick = requested.requestedId === undefined;
+      const isAutoPick = requested.requestedId === undefined && !requested.keepDefault;
       let autoPickPersisted = false;
 
       for (const lang of languages) {

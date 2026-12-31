@@ -1,6 +1,7 @@
 {
   "title": "Styliseur de texte",
   "description": "Appliquez des styles de couleur, gras, italique et taille au texte : sélectionnez le texte, cliquez sur une couleur ou un format, ou demandez à l'assistant IA de le styliser pour vous.",
+  "descriptionByHand": "Appliquez des styles de couleur, gras, italique et taille au texte : sélectionnez le texte, puis cliquez sur une couleur ou un format.",
   "modeRaw": "Brut",
   "modeRich": "Visuel",
   "formatBold": "Gras",
@@ -70,7 +71,7 @@
     "send": "Envoyer",
     "stop": "Arrêter",
     "apply": "Appliquer",
-    "discard": "Ignorer",
+    "discard": "Écarter",
     "applied": "Appliqué",
     "proposalWhy": "Pourquoi :",
     "noInstance": "Aucun fournisseur IA n'est configuré pour l'assistant.",

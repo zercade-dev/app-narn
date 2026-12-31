@@ -9,7 +9,9 @@
  * (BatchConfigEditor) is this same rule plus a pseudo-module guard that only
  * matters to routing.
  */
-import type { CostTier } from '@zercade-dev/narn-shared';
+import { FREEWAY_MODULE_ID, type CostTier } from '@zercade-dev/narn-shared';
+import type { FreewayStatus } from '../hooks/use-freeway-usable.js';
+import { isFreeKeyProvider } from './simple-provider.js';
 
 /** Minimal module shape this predicate needs. */
 export interface OfferableModuleShape {
@@ -19,6 +21,8 @@ export interface OfferableModuleShape {
   baseModuleId?: string;
   /** Whether named instances may be created for this module (absent ⇒ true). */
   instanceable?: boolean;
+  /** Set for an instance that NARN made for Freeway's own key. */
+  madeFor?: 'freeway';
 }
 
 /**
@@ -69,3 +73,55 @@ export function isEnabledModule(m: { enabled?: boolean; active?: boolean }): boo
  * the server would pick on its own.
  */
 export const COST_TIER_ORDER: Record<CostTier, number> = { free: 0, low: 1, medium: 2, high: 3 };
+
+/** Nobody knows what Freeway can use: the answer isn't there yet, or the vault is locked. */
+export const isFreewayUnknown = ({ loaded, locked }: FreewayStatus): boolean => !loaded || locked;
+
+/**
+ * The first module that may be used without somebody choosing it, `''` if there is
+ * none. As on the server (`unchosen-module.ts`), an instance made for Freeway isn't
+ * one: it is offered, but its key is for Freeway only.
+ */
+export const firstUnaskedModuleId = (
+  modules: readonly { id: string; madeFor?: 'freeway' }[],
+): string => modules.find((m) => m.madeFor === undefined)?.id ?? '';
+
+/**
+ * What a picker starts with until somebody chooses: NARN Freeway if it can be used
+ * or leaves a key out, else the first module. If it leaves one out, the picker says
+ * why (`FreewayLeftOutNote`). It must not move on to a module that costs money
+ * without a word. So it also starts with Freeway while nobody knows how that stands
+ * and the first module may run on a billed key of a provider with free ones.
+ */
+export function defaultModuleId(
+  modules: readonly { id: string; madeFor?: 'freeway' }[],
+  freeway: FreewayStatus,
+): string {
+  const offered = modules.some((m) => m.id === FREEWAY_MODULE_ID);
+  // Only Freeway itself is left if its own instance is all there is.
+  const first = firstUnaskedModuleId(modules);
+  const mayBeBilled = isFreewayUnknown(freeway) && isFreeKeyProvider(first);
+  if (offered && (freeway.usable || freeway.leftOut || mayBeBilled)) return FREEWAY_MODULE_ID;
+  return first;
+}
+
+/** Which module a dialog uses, and how. Every dialog's settings hold these three. */
+interface ModuleChoice {
+  moduleId: string;
+  model: string;
+  reasoningEffort: string;
+}
+
+/**
+ * What a dialog keeps of its module for the next time. A pick of
+ * {@link defaultModuleId} that was only a guess isn't kept. What was kept before
+ * stays then, and the next time the dialog can pick what fits.
+ */
+export function choiceToKeep(
+  used: ModuleChoice,
+  before: ModuleChoice,
+  isGuess: boolean,
+): ModuleChoice {
+  const { moduleId, model, reasoningEffort } = isGuess ? before : used;
+  return { moduleId, model, reasoningEffort };
+}
