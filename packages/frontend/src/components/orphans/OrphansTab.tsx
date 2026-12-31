@@ -22,6 +22,7 @@ import { useModules, useConfiguredModels } from '../../hooks/use-modules.js';
 import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
 import {
   basesWithInstances,
+  firstUnaskedModuleId,
   isOfferableModule,
   COST_TIER_ORDER,
 } from '../../lib/module-options.js';
@@ -169,17 +170,35 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   // kept as it is: a draft started meanwhile still uses it, and the server
   // refuses it if it cannot serve.
   const modulesLoaded = modules.length > 0;
-  const aiOptions = useMemo(() => {
+  const unaskedId = firstUnaskedModuleId(realAiModules);
+  const aiOptions = useMemo((): OrphanAiOptions => {
+    // The server doesn't go to Freeway by itself. If only the instance made for
+    // Freeway is there, Freeway is what may use its key without being asked.
+    const unpicked =
+      realAiModules.length > 0 && unaskedId === '' && freewayUsable
+        ? { moduleId: FREEWAY_MODULE_ID }
+        : {};
     const pickedId = remembered?.moduleId;
-    if (pickedId === undefined) return {};
+    if (pickedId === undefined) return unpicked;
     const known = pickedId === FREEWAY_MODULE_ID ? modulesLoaded && freeway.loaded : modulesLoaded;
-    return !known || aiModules.some((m) => m.id === pickedId) ? (remembered ?? {}) : {};
-  }, [remembered, aiModules, modulesLoaded, freeway.loaded]);
+    return !known || aiModules.some((m) => m.id === pickedId) ? (remembered ?? {}) : unpicked;
+  }, [
+    remembered,
+    aiModules,
+    realAiModules,
+    unaskedId,
+    freewayUsable,
+    modulesLoaded,
+    freeway.loaded,
+  ]);
   const state = useOrphanReview(projectId, { aiReviewPatched, draftsToReview, aiOptions });
   const { review, loading, selectedId, heldId, practiceId } = state;
   const pairs = useMemo(() => review?.pairs ?? [], [review]);
   const pair = pairs.find((p) => p.orphan.id === selectedId) ?? null;
-  const aiAvailable = review?.aiAvailable ?? false;
+  const aiModuleId = aiOptions.moduleId ?? unaskedId;
+  // The server also counts a module that somebody would have to pick first.
+  const aiAvailable =
+    (review?.aiAvailable ?? false) && (realAiModules.length === 0 || aiModuleId !== '');
 
   // Ticked for Delete selected; only orphans still in the review count.
   const [tickedIds, setTickedIds] = useState<Set<string>>(() => new Set());
@@ -207,7 +226,6 @@ export function OrphansTab({ projectId }: Readonly<OrphansTabProps>) {
   const outcome = numbersOnlyOutcome(numbersOnly, state, draftsToReview);
 
   const moduleNames = useMemo(() => new Map(modules.map((m) => [m.id, m.name])), [modules]);
-  const aiModuleId = aiOptions.moduleId ?? realAiModules[0]?.id ?? '';
   const setAiOptions = useCallback(
     (options: OrphanAiOptions) => setRemembered(projectId, options),
     [projectId, setRemembered],

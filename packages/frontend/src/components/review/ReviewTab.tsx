@@ -856,7 +856,8 @@ function ProjectReview({ projectId }: Readonly<ReviewTabProps>) {
     } catch (err) {
       // A 423 just opened the unlock dialog; stay silent (no error toast).
       if (!(err instanceof ApiError && err.status === 423)) {
-        toast.error(errorMessage(err, t('actionFailed')));
+        const noModule = err instanceof ApiError && err.message === 'no-enabled-module';
+        toast.error(noModule ? t('category:noModules') : errorMessage(err, t('actionFailed')));
       }
     } finally {
       if (isShown()) setBackTranslating(false);

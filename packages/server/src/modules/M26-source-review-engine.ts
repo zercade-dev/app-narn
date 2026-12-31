@@ -47,6 +47,7 @@ import {
   selectCapableModule,
   selectFreewayBackgroundModule,
   type ModuleLogFn,
+  requestedOrSavedModule,
   savedTuningForRequest,
 } from './M9/module-selection.js';
 import { FREEWAY_BACKGROUND_RESERVE } from './M32/background-select.js';
@@ -221,7 +222,12 @@ export class SourceReviewEngine extends BackgroundRunEngine<SourceReviewRecord> 
     )
   > {
     const saved = project.sourceReviewConfig;
-    const requestedId = request.moduleId ?? saved?.moduleId;
+    const requestedId = requestedOrSavedModule(
+      request.moduleId,
+      saved,
+      this.moduleRegistry,
+      sessionId,
+    );
     const savedTuning = savedTuningForRequest(request.moduleId, saved);
     const requestedModel = request.model ?? savedTuning.model;
     const requestedEffort = request.reasoningEffort ?? savedTuning.reasoningEffort;

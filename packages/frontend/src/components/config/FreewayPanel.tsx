@@ -425,10 +425,9 @@ export function FreewayPanel({
   // Serializes writes to /global-config/settings: each write's PUT is chained behind
   // the previous one's completion (not just its optimistic local-state update), so two
   // rapid provider changes can never have their network requests land out of order —
-  // a reordered arrival would let an earlier, smaller payload overwrite a later one.
+  // a reordered arrival would let an earlier choice for a provider win over a later one.
   // Every read is chained as well, and nothing can be changed until the last one is
-  // done: its answer would take the change back on the screen, and the next write
-  // would then delete it on the server.
+  // done: its answer would take the change back on the screen.
   const settingsChainRef = useRef<Promise<void>>(Promise.resolve());
   const [pendingReads, setPendingReads] = useState(0);
   const [pendingWrites, setPendingWrites] = useState(0);
@@ -498,14 +497,11 @@ export function FreewayPanel({
 
   // Persists a per-provider routing choice: a specific instance, "Automatic"
   // (clears the override), or "Disabled" (excludes the provider from
-  // Freeway's automatic pool entirely). Read-modify-write of the whole
-  // override map / disabled set so an unrelated provider's setting is never
-  // disturbed by this one's change. Guarded by `canChange` (the selectors are
-  // disabled without it) so a write is never built from state that hasn't arrived
-  // yet, is being read again, or is known to have failed to load.
-  // A failed PUT means local state may have diverged from the server's, so it
-  // re-fetches the authoritative settings rather than leaving the panel
-  // willing to write a now-stale value on the next edit.
+  // Freeway's automatic pool entirely). It names only this provider, and `null`
+  // clears: what another window has chosen for the others meanwhile must stay.
+  // `canChange` guards what is on the screen, which an answer that is still to
+  // come would take back. A failed PUT means that it may have diverged from the
+  // server's, so the settings are read again.
   //
   // The two settings are independent — disabling a provider does not touch
   // its pinned instance, so re-enabling it restores that choice — but PUT
@@ -519,28 +515,25 @@ export function FreewayPanel({
     if (!canChange) return;
     const wasDisabled = disabledProviders.has(baseModuleId);
     const body: {
-      freewayInstanceOverrides?: Record<string, string>;
-      freewayDisabledProviders?: string[];
+      freewayInstanceOverrides?: Record<string, string | null>;
+      freewayDisabledProviders?: Record<string, true | null>;
     } = {};
 
     if (value === DISABLED_OVERRIDE_VALUE) {
-      const nextDisabled = new Set(disabledProviders).add(baseModuleId);
-      setDisabledProviders(nextDisabled);
-      body.freewayDisabledProviders = [...nextDisabled];
+      setDisabledProviders(new Set(disabledProviders).add(baseModuleId));
+      body.freewayDisabledProviders = { [baseModuleId]: true };
     } else {
+      const chosen = !value || value === AUTOMATIC_OVERRIDE_VALUE ? null : value;
       const nextOverrides = { ...overrides };
-      if (!value || value === AUTOMATIC_OVERRIDE_VALUE) {
-        delete nextOverrides[baseModuleId];
-      } else {
-        nextOverrides[baseModuleId] = value;
-      }
+      if (chosen === null) delete nextOverrides[baseModuleId];
+      else nextOverrides[baseModuleId] = chosen;
       setOverrides(nextOverrides);
-      body.freewayInstanceOverrides = nextOverrides;
+      body.freewayInstanceOverrides = { [baseModuleId]: chosen };
       if (wasDisabled) {
         const nextDisabled = new Set(disabledProviders);
         nextDisabled.delete(baseModuleId);
         setDisabledProviders(nextDisabled);
-        body.freewayDisabledProviders = [...nextDisabled];
+        body.freewayDisabledProviders = { [baseModuleId]: null };
       }
     }
 

@@ -597,15 +597,18 @@ export class RelinkRetranslateEngine extends BackgroundRunEngine<RelinkRetransla
 
   /**
    * Whether a run could start for this project right now: true when an enabled
-   * module can AI-retranslate, i.e. the selection a run makes when no module
-   * is requested would succeed. Builds no run. Never throws for "no capable
-   * module"; any other failure (a missing project, say) propagates.
+   * module can AI-retranslate, also one that a run only takes if somebody names
+   * it. Builds no run. Never throws for "no capable module"; any other failure
+   * (a missing project, say) propagates.
    */
   async canRetranslate(projectId: string, sessionId: string | undefined): Promise<boolean> {
     const project = await this.projectStore.loadProject(projectId);
     const global = await this.globalConfigStore.load();
     try {
-      this.selectRealModule(project, global, sessionId, {});
+      selectCapableModule(this.moduleRegistry, project, global, sessionId, {
+        ...this.selectionOptions({}),
+        alsoMadeForFreeway: true,
+      });
       return true;
     } catch (err) {
       if (err instanceof RelinkRetranslateNotPossibleError) return false;

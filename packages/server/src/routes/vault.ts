@@ -1,4 +1,4 @@
-import { Router, type Request } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { validateBody } from '../middleware/validate.js';
@@ -9,6 +9,7 @@ import {
   getFreeTierSnapshot,
   maskSecret,
   parseKeyInfoPatch,
+  readKeyInfo,
   tierOfKey,
   toErrorMessage,
   type KeyInfoMap,
@@ -20,6 +21,8 @@ import {
   encryptVault,
   type VaultPayload,
 } from '../modules/M18-vault.js';
+import { CHANGE_WAIT, pinInstanceKeys } from '../modules/instance-keys.js';
+import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { getSessionId, getIdentity } from '../middleware/session.js';
 import { auditLogger } from '../services/audit-logger.js';
 import { logger } from '../modules/M15-console-logger.js';
@@ -291,10 +294,21 @@ vaultRouter.post(
   }),
 );
 
+const vaultChanges = new KeyedAsyncLock(undefined, CHANGE_WAIT);
+
+/**
+ * One change of a vault at a time. Each reads it first and then writes all of it,
+ * so the later of two would lose what the other one saved.
+ */
+const oneVaultChange = (handler: (req: Request, res: Response) => Promise<void>) =>
+  asyncHandler((req, res) =>
+    vaultChanges.withLock(getCurrentTenant()?.userId ?? '', () => handler(req, res)),
+  );
+
 vaultRouter.put(
   '/credentials',
   validateBody(credentialUpdateSchema),
-  asyncHandler(async (req, res) => {
+  oneVaultChange(async (req, res) => {
     const sid = getSessionId(res);
     if (!sid || !credentialStore.isUnlocked(sid)) {
       res.status(423).json({ error: 'vault-locked' });
@@ -318,55 +332,83 @@ vaultRouter.put(
       res.status(400).json({ error: 'no-vault' });
       return;
     }
+    let saved: VaultPayload;
     try {
-      await decryptVault(existingVault, password);
+      saved = await decryptVault(existingVault, password);
     } catch {
       res.status(401).json({ error: 'invalid-password' });
       return;
     }
+    // Locked meanwhile, the session has no keys any more to save with the new ones.
+    if (!credentialStore.isUnlocked(sid)) {
+      res.status(423).json({ error: 'vault-locked' });
+      return;
+    }
 
     const { updates, keyInfo } = req.body as z.infer<typeof credentialUpdateSchema>;
+    // The update is for what is saved, not for what this session knows: another
+    // one can have saved or removed a key since this one was opened.
+    const before = new Map(Object.entries(saved.credentials).filter(([, value]) => value));
     // Refuse before anything changes. An entry is for a key that is there after
     // this update; an empty value removes one.
-    const keysAfter = new Set(credentialStore.listKeys(sid));
+    const after = new Map(before);
     for (const [key, value] of Object.entries(updates)) {
-      if (value) keysAfter.add(key);
-      else keysAfter.delete(key);
+      if (value) after.set(key, value);
+      else after.delete(key);
     }
-    const replaced = Object.keys(updates).filter(
-      (key) => updates[key] !== credentialStore.getOptional(key, sid),
-    );
+    const keysAfter = [...after.keys()];
+    const replaced = Object.keys(updates).filter((key) => updates[key] !== before.get(key));
     const patch = parseKeyInfoPatch(keyInfo);
     const nextKeyInfo =
-      patch && applyKeyInfo(credentialStore.keyInfo(sid), patch, [...keysAfter], replaced);
+      patch && applyKeyInfo(readKeyInfo(saved.keyInfo, keysAfter), patch, keysAfter, replaced);
     if (!nextKeyInfo) {
       res.status(400).json({ error: 'bad-key-info' });
       return;
     }
-    credentialStore.setCredentials(sid, updates, nextKeyInfo);
+
+    // Also for a key that another session has removed: the instances of this one
+    // ran on it until now. If this fails, nothing is saved.
+    const known = Object.keys(credentialStore.snapshot(sid));
+    await pinInstanceKeys([...new Set([...known, ...before.keys()])].filter((k) => !after.has(k)));
 
     // Preserve the vault's existing name across re-encryption — this route
     // never changes it.
     const newVault = await encryptVault(
-      { credentials: credentialStore.snapshot(sid), keyInfo: credentialStore.keyInfo(sid) },
+      { credentials: Object.fromEntries(after), keyInfo: readKeyInfo(nextKeyInfo, keysAfter) },
       password,
       existingVault.name,
     );
     await getVaultStore().write(newVault);
+    // Only now, or an instance would be without its key after a save that failed.
+    // The session then knows what is saved, and nothing else. It stays locked if
+    // somebody has locked it meanwhile.
+    if (credentialStore.isUnlocked(sid)) {
+      const gone = known.filter((key) => !after.has(key));
+      credentialStore.setCredentials(
+        sid,
+        Object.fromEntries([...gone.map((key) => [key, null] as const), ...after]),
+        nextKeyInfo,
+      );
+    }
 
     // Replacing a key is how a user recovers a Freeway candidate that was
     // marked bad. A ledger failure must never fail the credential write.
-    // `existingVaultKeys` is this same post-write key list — read once and
-    // shared with the response below — so an instance with no derived key of
-    // its own is recognized as recovered by a base-only write too.
-    const existingVaultKeys = credentialStore.listKeys(sid);
+    // `existingVaultKeys` is the post-write key list, so an instance with no
+    // derived key of its own is recognized as recovered by a base-only write too.
     try {
-      await clearFreewayCredentialMarks(Object.keys(updates), { existingVaultKeys });
+      await clearFreewayCredentialMarks(Object.keys(updates), { existingVaultKeys: keysAfter });
     } catch (err) {
       logger.warn('vault:freeway-mark-clear-failed', { error: toErrorMessage(err) });
     }
 
-    res.json({ keys: existingVaultKeys, keyInfo: await shownKeyInfo(sid) });
+    const shown = await shownKeyInfo(sid);
+    // A locked session may not know what is in the vault. The keys are saved all the same.
+    const isLocked = !credentialStore.isUnlocked(sid);
+    res.json({
+      ...(isLocked ? { unlocked: false } : {}),
+      keys: credentialStore.listKeys(sid),
+      keyInfo: isLocked ? {} : shown,
+    });
   }),
 );
 
@@ -379,7 +421,7 @@ vaultRouter.post(
   '/change-password',
   vaultUnlockRateLimiter,
   validateBody(changePasswordSchema),
-  asyncHandler(async (req, res) => {
+  oneVaultChange(async (req, res) => {
     const sid = getSessionId(res);
     if (!sid || !credentialStore.isUnlocked(sid)) {
       res.status(423).json({ error: 'vault-locked' });
@@ -403,21 +445,18 @@ vaultRouter.post(
       res.status(400).json({ error: 'no-vault' });
       return;
     }
+    let saved: VaultPayload;
     try {
-      await decryptVault(vault, currentPassword);
+      saved = await decryptVault(vault, currentPassword);
     } catch {
       res.status(401).json({ error: 'invalid-current-password' });
       return;
     }
 
-    // Re-encrypt the in-memory credentials and what is noted about them with the
-    // new password, preserving the vault's existing name (this route never
-    // changes it).
-    const newVault = await encryptVault(
-      { credentials: credentialStore.snapshot(sid), keyInfo: credentialStore.keyInfo(sid) },
-      newPassword,
-      vault.name,
-    );
+    // Re-encrypt what is saved, and not what this session knows of it: another one
+    // can have saved a key since, and an instance would lose it. The vault's
+    // existing name stays (this route never changes it).
+    const newVault = await encryptVault(saved, newPassword, vault.name);
     await getVaultStore().write(newVault);
     // `sid` is the local-mode bearer token — mask it (see /unlock above).
     logger.info('vault:password-changed', { sessionId: maskSecret(sid) });

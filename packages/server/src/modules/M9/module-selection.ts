@@ -19,7 +19,7 @@ import {
 import { sanitizeLogObject } from '../M16-credential-store.js';
 import type { ModuleRegistry } from '../M6-module-registry.js';
 import { resolveEffectiveModuleConfig } from '../M19-global-config-store.js';
-import { withoutReplacedProviders } from '../unchosen-module.js';
+import { pickableUnasked, savedModuleNow } from '../unchosen-module.js';
 import { selectBackgroundBucket } from '../M32/background-select.js';
 import {
   freewayKeyReader,
@@ -74,14 +74,13 @@ export interface SelectCapableModuleOptions {
    * unset.
    */
   configOverrides?: Record<string, unknown>;
+  /**
+   * Counts the instances made for Freeway as well. Only for asking whether there
+   * is anything to choose from, never for a run.
+   */
+  alsoMadeForFreeway?: boolean;
 }
 
-/**
- * Picks a capable module/model. Precedence: an explicit `requestedId`, else the
- * cheapest enabled+active module whose built instance satisfies `capability`,
- * leaving out what {@link withoutReplacedProviders} does.
- * Throws `notPossible(...)` when nothing qualifies.
- */
 /**
  * The part of a saved module selection that still applies to this run. A saved
  * model and effort belong to the saved module, so they are dropped when the run
@@ -95,6 +94,30 @@ export function savedTuningForRequest(
   return saved ?? {};
 }
 
+/**
+ * The module of a run: the one asked for, else the saved one. The app also sends
+ * the saved one along, so asking for that counts as saved ({@link savedModuleNow}).
+ */
+export function requestedOrSavedModule(
+  requestedId: string | undefined,
+  saved: AiRunModuleSelection | undefined,
+  registry: Pick<ModuleRegistry, 'listModules'>,
+  sessionId: string | undefined,
+): string | undefined {
+  const savedId = saved?.moduleId;
+  if (savedId === undefined || (requestedId ?? savedId) !== savedId) return requestedId;
+  const modules = registry.listModules(sessionId);
+  return savedModuleNow(savedId, (id) =>
+    modules.some((m) => m.id === id && m.linkedKey !== undefined),
+  );
+}
+
+/**
+ * Picks a capable module/model. Precedence: an explicit `requestedId`, else the
+ * cheapest enabled+active module whose built instance satisfies `capability`,
+ * out of those that {@link pickableUnasked} leaves.
+ * Throws `notPossible(...)` when nothing qualifies.
+ */
 export function selectCapableModule(
   registry: Pick<ModuleRegistry, 'listModules' | 'createWithConfig'>,
   project: Project,
@@ -109,10 +132,12 @@ export function selectCapableModule(
   const { requestedId, requestedModel, requestedEffort, verbose, logSink, capability } = options;
   const configOverrides = options.configOverrides ?? {};
   const modules = registry.listModules(sessionId);
-  const namesKey = (id: string) => modules.some((m) => m.id === id && m.linkedKey !== undefined);
   const candidates = requestedId
     ? modules.filter((m) => m.id === requestedId)
-    : withoutReplacedProviders(modules, namesKey)
+    : (options.alsoMadeForFreeway
+        ? modules
+        : pickableUnasked(modules, (id) => modules.find((m) => m.id === id))
+      )
         .filter((m) => {
           const effective = resolveEffectiveModuleConfig(m.id, global, projectEntries[m.id]);
           return effective.enabled && effective.active !== false;
