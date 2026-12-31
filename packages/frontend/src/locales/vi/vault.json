@@ -32,16 +32,8 @@
   "remainingAttemptsHint_other": "Còn {{count}} lần thử.",
   "editorTitle": "Quản lý kho bảo mật",
   "editorDescription": "Thêm, cập nhật hoặc gỡ các khóa thông tin xác thực. Việc lưu sẽ mã hóa lại kho bằng mật khẩu của bạn.",
-  "keyPlaceholder": "KEY_NAME",
-  "valuePlaceholderNew": "Giá trị bí mật",
-  "valuePlaceholderExisting": "Để trống để giữ nguyên giá trị hiện có",
-  "keyNameLabel": "Tên của {{key}}",
-  "keyNamePlaceholder": "Tên (tùy chọn)",
-  "tierLabel": "{{key}} thuộc gói miễn phí hay bị tính phí?",
   "tierFree": "Gói miễn phí",
   "tierBilled": "Bị tính phí",
-  "tierUnknown": "Khóa này thuộc gói miễn phí hay bị tính phí?",
-  "tierRequired": "Hãy cho biết khóa này thuộc gói miễn phí hay bị tính phí.",
   "billedNotForFreeway": "Freeway sẽ không dùng khóa này.",
   "billedWhen": {
     "google": "Khóa bị tính phí nếu dự án Google Cloud của khóa đã bật tính năng thanh toán.",
@@ -51,14 +43,8 @@
     "account": "Các yêu cầu dùng khóa này được tính phí vào tài khoản của bạn.",
     "deepl": "Khóa DeepL miễn phí kết thúc bằng “:fx”."
   },
-  "instanceKeyFallbackHint": "Không bắt buộc — để trống để dùng khóa của mô-đun gốc thay cho khóa riêng của thực thể này.",
-  "noKeys": "Chưa lưu thông tin xác thực nào.",
-  "addKey": "Thêm thông tin xác thực",
-  "delete": "Xóa",
   "discard": "Bỏ thay đổi",
   "undoRemove": "Hoàn tác",
-  "passwordHelp": "Nhập mật khẩu kho bảo mật của bạn để mã hóa lại tệp.",
-  "passwordRequired": "Cần có mật khẩu để lưu.",
   "cancel": "Hủy",
   "save": "Lưu",
   "changePasswordButton": "Đổi mật khẩu…",
@@ -75,5 +61,134 @@
   "retryFailed": "Đã mở khóa, nhưng thao tác thử lại của bạn không thành công — hãy thử lại.",
   "retryFailed_other": "Đã mở khóa, nhưng các thao tác thử lại của bạn không thành công — hãy thử lại.",
   "retryPartialFailed": "{{count}} trên {{total}} thao tác đã được thực hiện — hãy thử lại những thao tác thất bại.",
-  "replace": "Thay thế"
+  "replace": "Thay thế",
+  "provider": {
+    "hasFree": "Có gói miễn phí"
+  },
+  "fields": {
+    "get": "Lấy khóa",
+    "key": "Khóa {{provider}}",
+    "freewayKey": "Khóa gói miễn phí cho {{provider}}",
+    "freewayOnlyFree": "Ở đây Freeway cần khóa gói miễn phí. Nếu bạn thay thế khóa này, khóa mới sẽ được đánh dấu “Gói miễn phí”.",
+    "newKey": "Khóa mới",
+    "paste": "Dán khóa vào đây",
+    "keep": "Trống: giữ nguyên",
+    "name": "Tên",
+    "nameTaken": "Một khóa {{provider}} khác đã có tên này.",
+    "optional": "(tùy chọn)",
+    "kind": "Loại khóa:"
+  },
+  "tier": {
+    "choose": "Hãy chọn một trong hai."
+  },
+  "view": {
+    "label": "Chế độ xem",
+    "more_other": "Còn {{count}} khóa nữa chỉ hiện trong chế độ Nâng cao.",
+    "toAdvanced": "Xem trong chế độ Nâng cao",
+    "moved": "Có thay đổi ở {{provider}} nên chế độ Đơn giản không còn chỗ cho khóa này. Bạn có thể tiếp tục tại đây, trong chế độ Nâng cao."
+  },
+  "simple": {
+    "yourKey": "Khóa của bạn",
+    "freewayKey": "Khóa cho NARN Freeway"
+  },
+  "advanced": {
+    "note": "Ở đây bạn có thể lưu nhiều khóa cho mỗi nhà cung cấp. Nhờ đó mỗi thực thể có thể dùng khóa riêng, ví dụ mỗi tài khoản một khóa. Bạn chọn khóa khi tạo thực thể hoặc sau đó trong phần cài đặt của nó. Nếu bạn không chọn, thực thể sẽ dùng khóa “Default”."
+  },
+  "freeway": {
+    "onlyThis": "Freeway chỉ dùng khóa này.",
+    "ownMissing": "NARN Freeway được đặt dùng một khóa không được lưu ở đây, nên bỏ qua {{provider}}. Hãy thêm một khóa miễn phí hoặc gỡ khóa cũ.",
+    "usesFree": "Freeway đã dùng khóa “{{key}}” của bạn, vì khóa đó thuộc gói miễn phí. Chỉ thêm khóa khác nếu bạn muốn tách riêng.",
+    "usesUnmarked": "Freeway đã dùng khóa “{{key}}” của bạn, nhưng khóa đó chưa được đánh dấu. Hãy chọn khóa đó thuộc gói miễn phí hay bị tính phí. Nếu bị tính phí, hãy thêm một khóa miễn phí ở đây.",
+    "needsFree": "Freeway chỉ dịch bằng khóa thuộc gói miễn phí. Nếu khóa kia của bạn bị tính phí, hãy thêm một khóa miễn phí ở đây và Freeway sẽ chỉ dùng khóa đó.",
+    "needsMark": "Freeway chỉ dịch bằng khóa thuộc gói miễn phí. Trước tiên hãy chọn khóa “{{key}}” của bạn thuộc gói miễn phí hay bị tính phí.",
+    "isRejected": "Freeway bỏ qua {{provider}}, vì khóa “{{key}}” của bạn bị từ chối. Hãy thay thế khóa đó hoặc thêm một khóa miễn phí ở đây.",
+    "notUsed": "Hiện NARN Freeway không dùng khóa này. Lý do có trong phần cài đặt Freeway ở Cấu hình chung.",
+    "choiceHasNoKey": "Thực thể bạn chọn cho NARN Freeway không có khóa.",
+    "choiceGone": "Thực thể bạn chọn cho NARN Freeway không còn tồn tại. Hãy chọn thực thể khác trong Cấu hình chung hoặc thêm một khóa miễn phí ở đây.",
+    "switchedOff": "{{provider}} đang tắt trong phần cài đặt của NARN Freeway.",
+    "switchOn": "{{provider}} đang tắt. Hãy bật trong Cấu hình chung, rồi Freeway sẽ dùng khóa “{{key}}” của bạn.",
+    "switchOnInstance": "Thực thể {{instance}} đang tắt. Hãy bật trong Cấu hình chung, rồi Freeway sẽ dùng khóa “{{key}}” của bạn.",
+    "thenUses": "Sau đó NARN Freeway sẽ dùng khóa “{{key}}” của bạn.",
+    "thenBilled": "Sau đó NARN Freeway sẽ bỏ qua {{provider}}, vì khóa “{{key}}” của bạn bị tính phí.",
+    "thenRejected": "Sau đó NARN Freeway sẽ bỏ qua {{provider}}, vì khóa “{{key}}” của bạn bị từ chối.",
+    "thenNothing": "Sau đó NARN Freeway sẽ bỏ qua {{provider}}, vì không có khóa nào dùng được ở đó.",
+    "thenOff": "Sau đó NARN Freeway sẽ bỏ qua {{provider}}, vì {{provider}} đang tắt trong phần cài đặt của NARN.",
+    "thenInstanceOff": "Sau đó NARN Freeway sẽ bỏ qua {{provider}}, vì thực thể {{instance}} dùng khóa “{{key}}” của bạn đang tắt trong NARN.",
+    "thenUnmarked": "Sau đó NARN Freeway có thể dùng khóa “{{key}}” của bạn. Trước tiên hãy chọn khóa đó thuộc gói miễn phí hay bị tính phí.",
+    "removeTitle": "Gỡ khóa {{provider}} của NARN Freeway?",
+    "removeAgain": "Lưu các thay đổi của bạn, rồi nhấn “Gỡ” lần nữa.",
+    "addKey": "Thêm khóa miễn phí",
+    "title": "NARN Freeway là gì?",
+    "about": "NARN Freeway dịch bằng gói miễn phí của nhiều nhà cung cấp. NARN chọn mô hình cho bạn và chuyển sang mô hình khác khi một mô hình chạm giới hạn. Nó không bao giờ dùng khóa được đánh dấu “Bị tính phí”. Chỉ OpenRouter nhận mọi khóa, vì ở đó Freeway chỉ dùng mô hình miễn phí."
+  },
+  "key": {
+    "saved": "Đã lưu",
+    "rejected": "Bị từ chối",
+    "gone": "Sẽ bị gỡ",
+    "askTier": "Miễn phí hay bị tính phí?",
+    "whyRejected": "{{provider}} không còn chấp nhận khóa này. Hãy tạo khóa mới và thay thế khóa này.",
+    "add": "Thêm khóa",
+    "addThis": "Thêm",
+    "addAnother": "Thêm khóa khác",
+    "edit": "Sửa",
+    "remove": "Gỡ"
+  },
+  "users": {
+    "label": "Được dùng bởi: {{users}}",
+    "name": "“{{instance}}”",
+    "others": "Mọi thực thể không có khóa khác",
+    "othersAndFreeway": "Mọi thực thể không có khóa khác, và NARN Freeway",
+    "onlyFreeway": "Chỉ NARN Freeway",
+    "onlyInstance": "Chỉ thực thể {{instance}}",
+    "instanceAndFreeway": "Thực thể {{instance}}, và NARN Freeway",
+    "instances": "Các thực thể {{instances}}",
+    "instancesAndFreeway": "Các thực thể {{instances}}, và NARN Freeway",
+    "nobody": "Chưa có gì",
+    "notFreeway": "Hiện không có gì. Khóa này được thêm cho NARN Freeway.",
+    "unknown": "Hiện chưa biết được"
+  },
+  "missing": {
+    "instances_other": "Thực thể {{instances}} không có khóa ở đây. Hãy thêm một khóa, hoặc chọn khóa khác cho thực thể này."
+  },
+  "unused": {
+    "title": "Các khóa khác",
+    "text": "NARN không biết chúng thuộc nhà cung cấp nào."
+  },
+  "incomplete": {
+    "instances": "Không tải được các thực thể nên NARN không cho biết được khóa nào đang được dùng ở đâu.",
+    "freeway": "Không hỏi được NARN Freeway nên NARN không cho biết được nó dùng khóa nào."
+  },
+  "changes": {
+    "password": "Mật khẩu kho bảo mật",
+    "added_other": "{{count}} khóa mới",
+    "changed_other": "{{count}} khóa thay đổi",
+    "removed_other": "{{count}} khóa sẽ bị gỡ",
+    "inUse": "Khóa {{provider}} “{{key}}” vẫn đang được dùng. Được dùng bởi: {{users}}.",
+    "instanceKeyGone": "Không có khóa này, thực thể sẽ không có khóa cho đến khi bạn chọn khóa khác cho nó.",
+    "freewayKeyGoes": "NARN Freeway sẽ không còn khóa {{provider}} riêng.",
+    "usersChanged": "Nơi dùng các khóa bạn đang gỡ vừa thay đổi.",
+    "removeAnyway": "Nhấn “Lưu” lần nữa nếu bạn vẫn muốn gỡ chúng.",
+    "saveAnyway": "Nhấn “Lưu” lần nữa nếu bạn muốn lưu mà không chọn.",
+    "saveFirst": "Hãy lưu các thay đổi của bạn trước.",
+    "undoAll": "Hoàn tác tất cả",
+    "saved": "Đã lưu.",
+    "notLinked": "Khóa {{provider}} của bạn đã được lưu nhưng NARN Freeway chưa dùng khóa đó.",
+    "stillLinked": "Khóa {{provider}} của bạn đã được gỡ nhưng NARN Freeway vẫn đang được đặt để dùng khóa đó.",
+    "ownChoice": "Khóa {{provider}} của bạn đã được lưu làm khóa bổ sung. NARN Freeway vẫn dùng thực thể bạn đã chọn trong phần cài đặt của nó."
+  },
+  "problem": {
+    "noPassword": "Hãy nhập mật khẩu kho bảo mật.",
+    "offline": "Không kết nối được với NARN. Hãy kiểm tra kết nối rồi thử lại.",
+    "failed": "Chưa thực hiện được. Hãy thử lại sau ít phút.",
+    "locked": "Kho bảo mật đang bị khóa. Hãy mở khóa kho rồi thử lại.",
+    "typedStays": "Nội dung bạn đã nhập vẫn còn ở đây.",
+    "changedElsewhere": "Các khóa của bạn đã được thay đổi ở nơi khác. Đây là các khóa hiện tại. Hãy kiểm tra thay đổi của bạn rồi lưu lại.",
+    "changedNothingLeft": "Các khóa của bạn đã được thay đổi ở nơi khác. Đây là các khóa hiện tại."
+  },
+  "close": {
+    "title": "Đóng mà không lưu?",
+    "text": "Các thay đổi của bạn chưa được lưu.",
+    "unsure": "NARN không biết các thay đổi gần nhất của bạn đã được lưu hay chưa.",
+    "busy": "Vẫn đang lưu. Bạn có thể đóng sau giây lát."
+  }
 }

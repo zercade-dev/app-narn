@@ -80,6 +80,8 @@ import { useVaultStore } from '../../stores/vault-store.js';
 import { TOURS_SLUG } from '../../lib/guide-slugs.js';
 import { ProviderSheet, TranslatedByLine } from '../config/TranslatedByLine.js';
 import { RunProgressCard } from '../runs/RunProgressCard.js';
+import type { Changes } from '../vault/drafts.js';
+import { useVaultEditorStore } from '../vault/vault-editor-store.js';
 import { ProviderChoice } from './ProviderChoice.js';
 import type { Tour, TourStep } from '../../lib/tour/types.js';
 import { TourCallout, type TourText } from './TourCallout.js';
@@ -200,9 +202,18 @@ const CUSTOM_ROUTING_COPY: Readonly<Record<string, string>> = {
   'firstRun.failed.quotaWhat': 'firstRun.failed.quotaWhatCustom',
 };
 
-/** For a key that says itself what kind it is: the key editor has no choice then. */
+/** For fields that don't ask what kind of key it is. */
 const KEY_WITHOUT_CHOICE_COPY: Readonly<Record<string, string>> = {
   'firstRun.key.pasteWhat': 'firstRun.key.pasteOnlyWhat',
+};
+
+/**
+ * Whether the fields that the guide points at ask what kind of key it is. A key can say that
+ * by itself, and one for NARN Freeway is always a free one. Nothing without open fields.
+ */
+const asksForKind = ({ drafts }: Pick<Changes, 'drafts'>): boolean | undefined => {
+  const [first] = drafts;
+  return first && !first[1].forFreeway && keyFacts(first[0]).ask !== 'from-key';
 };
 
 /**
@@ -428,6 +439,7 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
 
   // The key the guide last opened the key editor at: its words fit that key.
   const [askedKey, setAskedKey] = useState('');
+  const hasChoice = useVaultEditorStore(asksForKind) ?? keyFacts(askedKey).ask !== 'from-key';
   const openKeyEditor = useCallback((focusKey: string) => {
     setAskedKey(focusKey);
     globalThis.dispatchEvent(vaultEditorOpenEvent({ focusKey }));
@@ -914,7 +926,7 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   // Who translates, for the copy and the "Translated by" line.
   const guideProvider = useGuideProvider(projectId);
   const text: TourText = useMemo(() => {
-    const keys = keyFacts(askedKey).ask === 'from-key' ? KEY_WITHOUT_CHOICE_COPY : {};
+    const keys = hasChoice ? {} : KEY_WITHOUT_CHOICE_COPY;
     if (foundBase !== null) return { keys, values: { provider: providerName(foundBase) } };
     if (guideProvider.kind === 'custom') return { keys: { ...keys, ...CUSTOM_ROUTING_COPY } };
     if (guideProvider.kind === 'own' && guideProvider.moduleId) {
@@ -924,7 +936,7 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
       };
     }
     return { keys };
-  }, [askedKey, foundBase, guideProvider.kind, guideProvider.moduleId]);
+  }, [hasChoice, foundBase, guideProvider.kind, guideProvider.moduleId]);
 
   // A panel the guide opened is on screen: the guide's step for it.
   const sheetStep = choiceOpen ? PROVIDER_LIST_STEP : cardOpen ? PROVIDER_CARD_STEP : null;

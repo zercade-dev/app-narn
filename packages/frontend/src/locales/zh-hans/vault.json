@@ -32,16 +32,8 @@
   "remainingAttemptsHint_other": "还剩 {{count}} 次尝试机会。",
   "editorTitle": "管理凭据保险库",
   "editorDescription": "添加、更新或移除凭据密钥。保存时会用您的密码重新加密保险库。",
-  "keyPlaceholder": "KEY_NAME",
-  "valuePlaceholderNew": "密钥值",
-  "valuePlaceholderExisting": "留空则保留现有值",
-  "keyNameLabel": "{{key}} 的名称",
-  "keyNamePlaceholder": "名称（可选）",
-  "tierLabel": "{{key}} 是免费额度密钥还是收费密钥？",
   "tierFree": "免费额度",
   "tierBilled": "收费",
-  "tierUnknown": "这是免费额度密钥还是收费密钥？",
-  "tierRequired": "请选择这是免费额度密钥还是收费密钥。",
   "billedNotForFreeway": "Freeway 不会使用此密钥。",
   "billedWhen": {
     "google": "如果它所属的 Google Cloud 项目已启用结算，则为收费密钥。",
@@ -51,14 +43,8 @@
     "account": "使用此密钥的请求，费用从您的账户支付。",
     "deepl": "免费的 DeepL 密钥以“:fx”结尾。"
   },
-  "instanceKeyFallbackHint": "可选——留空则使用基础模块的密钥，而不是此实例专用的密钥。",
-  "noKeys": "尚未存储任何凭据。",
-  "addKey": "添加凭据",
-  "delete": "删除",
   "discard": "放弃",
   "undoRemove": "撤销",
-  "passwordHelp": "输入您的保险库密码以重新加密文件。",
-  "passwordRequired": "保存需要密码。",
   "cancel": "取消",
   "save": "保存",
   "changePasswordButton": "更改密码…",
@@ -75,5 +61,134 @@
   "retryFailed": "已解锁，但您重试的操作失败了——请再试一次。",
   "retryFailed_other": "已解锁，但您重试的操作都失败了——请重新执行。",
   "retryPartialFailed": "{{total}} 项操作中有 {{count}} 项已完成——请重试失败的部分。",
-  "replace": "替换"
+  "replace": "替换",
+  "provider": {
+    "hasFree": "有免费额度"
+  },
+  "fields": {
+    "get": "获取密钥",
+    "key": "{{provider}} 密钥",
+    "freewayKey": "{{provider}} 免费额度密钥",
+    "freewayOnlyFree": "Freeway 在此需要免费额度密钥。如果您替换此密钥，新密钥会标记为“免费额度”。",
+    "newKey": "新密钥",
+    "paste": "在此粘贴密钥",
+    "keep": "留空：不更改",
+    "name": "名称",
+    "nameTaken": "另一个 {{provider}} 密钥已使用此名称。",
+    "optional": "（可选）",
+    "kind": "密钥类型："
+  },
+  "tier": {
+    "choose": "请选择其中一项。"
+  },
+  "view": {
+    "label": "视图",
+    "more_other": "还有 {{count}} 个密钥仅在高级视图中显示。",
+    "toAdvanced": "在高级视图中查看",
+    "moved": "{{provider}} 有了变化，简单视图中不再有此密钥的位置。您可以在这里的高级视图中继续。"
+  },
+  "simple": {
+    "yourKey": "您的密钥",
+    "freewayKey": "NARN Freeway 专用密钥"
+  },
+  "advanced": {
+    "note": "您可以在这里为每个服务商保存多个密钥。这样，每个实例都能使用自己的密钥，例如每个账号一个。密钥在创建实例时选择，或之后在实例的设置中选择。如果不选择，实例会使用密钥“Default”。"
+  },
+  "freeway": {
+    "onlyThis": "Freeway 只使用此密钥。",
+    "ownMissing": "NARN Freeway 设置的密钥没有保存在这里，因此不会使用 {{provider}}。请添加一个免费的，或移除原来的密钥。",
+    "usesFree": "Freeway 已在使用您的密钥“{{key}}”，因为它属于免费额度。只有想分开使用时，才需要再添加一个。",
+    "usesUnmarked": "Freeway 已在使用您的密钥“{{key}}”，但它还没有标记。请选择它属于免费额度还是收费。如果是收费的，请在这里添加一个免费的。",
+    "needsFree": "Freeway 只用免费额度密钥翻译。如果您的另一个密钥是收费的，请在这里添加一个免费的，Freeway 将只使用它。",
+    "needsMark": "Freeway 只用免费额度密钥翻译。请先选择您的密钥“{{key}}”属于免费额度还是收费。",
+    "isRejected": "Freeway 没有使用 {{provider}}，因为您的密钥“{{key}}”被拒绝了。请替换它，或在这里添加一个免费的。",
+    "notUsed": "NARN Freeway 目前未使用此密钥。原因请查看全局配置中的 Freeway 设置。",
+    "choiceHasNoKey": "您为 NARN Freeway 选择的实例没有密钥。",
+    "choiceGone": "您为 NARN Freeway 选择的实例已不存在。请在全局配置中选择其他实例，或在这里添加一个免费的密钥。",
+    "switchedOff": "{{provider}} 已在 NARN Freeway 的设置中关闭。",
+    "switchOn": "{{provider}} 已关闭。在全局配置中开启后，Freeway 会使用您的密钥“{{key}}”。",
+    "switchOnInstance": "实例{{instance}}已关闭。在全局配置中开启后，Freeway 会使用您的密钥“{{key}}”。",
+    "thenUses": "之后，NARN Freeway 会使用您的密钥“{{key}}”。",
+    "thenBilled": "之后，NARN Freeway 不会使用 {{provider}}，因为您的密钥“{{key}}”是收费的。",
+    "thenRejected": "之后，NARN Freeway 不会使用 {{provider}}，因为您的密钥“{{key}}”被拒绝了。",
+    "thenNothing": "之后，NARN Freeway 不会使用 {{provider}}，因为那里没有它可用的密钥。",
+    "thenOff": "之后，NARN Freeway 不会使用 {{provider}}，因为 {{provider}} 已在 NARN 的设置中关闭。",
+    "thenInstanceOff": "之后，NARN Freeway 不会使用 {{provider}}，因为使用您的密钥“{{key}}”的实例{{instance}}已在 NARN 中关闭。",
+    "thenUnmarked": "之后，NARN Freeway 可能会使用您的密钥“{{key}}”。请先选择它属于免费额度还是收费。",
+    "removeTitle": "移除 NARN Freeway 的 {{provider}} 密钥？",
+    "removeAgain": "请保存您的更改，然后再次点击“移除”。",
+    "addKey": "添加免费额度密钥",
+    "title": "什么是 NARN Freeway？",
+    "about": "它使用多个服务商的免费额度翻译。NARN 会为您选择模型，并在某个模型达到限额时换用另一个。它绝不会使用标记为“收费”的密钥。只有 OpenRouter 可以使用任何密钥，因为 Freeway 在那里只使用免费模型。"
+  },
+  "key": {
+    "saved": "已保存",
+    "rejected": "被拒绝",
+    "gone": "将移除",
+    "askTier": "免费额度还是收费？",
+    "whyRejected": "{{provider}} 不再接受此密钥。请创建新密钥，并用它替换此密钥。",
+    "add": "添加密钥",
+    "addThis": "添加",
+    "addAnother": "添加另一个密钥",
+    "edit": "编辑",
+    "remove": "移除"
+  },
+  "users": {
+    "label": "使用者：{{users}}",
+    "name": "“{{instance}}”",
+    "others": "所有没有其他密钥的实例",
+    "othersAndFreeway": "所有没有其他密钥的实例，以及 NARN Freeway",
+    "onlyFreeway": "仅 NARN Freeway",
+    "onlyInstance": "仅实例{{instance}}",
+    "instanceAndFreeway": "实例{{instance}}，以及 NARN Freeway",
+    "instances": "实例{{instances}}",
+    "instancesAndFreeway": "实例{{instances}}，以及 NARN Freeway",
+    "nobody": "暂无",
+    "notFreeway": "目前没有。此密钥是为 NARN Freeway 添加的。",
+    "unknown": "目前无法得知"
+  },
+  "missing": {
+    "instances_other": "实例{{instances}}在这里没有密钥。请添加一个，或为它选择其他密钥。"
+  },
+  "unused": {
+    "title": "其他密钥",
+    "text": "NARN 不知道它们属于哪个服务商。"
+  },
+  "incomplete": {
+    "instances": "无法加载实例，因此 NARN 无法显示谁在使用哪个密钥。",
+    "freeway": "无法查询 NARN Freeway，因此 NARN 无法显示它使用哪些密钥。"
+  },
+  "changes": {
+    "password": "保险库密码",
+    "added_other": "{{count}} 个新密钥",
+    "changed_other": "{{count}} 个已更改",
+    "removed_other": "{{count}} 个待移除",
+    "inUse": "{{provider}} 密钥“{{key}}”仍在使用中。使用者：{{users}}。",
+    "instanceKeyGone": "没有此密钥，实例就没有可用的密钥，直到您为它选择其他密钥。",
+    "freewayKeyGoes": "NARN Freeway 将不再有自己的 {{provider}} 密钥。",
+    "usersChanged": "您要移除的密钥，其使用者刚刚发生了变化。",
+    "removeAnyway": "如果仍要移除，请再次点击“保存”。",
+    "saveAnyway": "如果要不选择就保存，请再次点击“保存”。",
+    "saveFirst": "请先保存您的更改。",
+    "undoAll": "全部撤销",
+    "saved": "已保存。",
+    "notLinked": "您的 {{provider}} 密钥已保存，但 NARN Freeway 还没有使用它。",
+    "stillLinked": "您的 {{provider}} 密钥已移除，但 NARN Freeway 仍设置为使用它。",
+    "ownChoice": "您的 {{provider}} 密钥已保存为另一个密钥。NARN Freeway 会继续使用您在其设置中选择的实例。"
+  },
+  "problem": {
+    "noPassword": "请输入您的保险库密码。",
+    "offline": "无法连接到 NARN。请检查网络连接后重试。",
+    "failed": "操作未成功。请稍后重试。",
+    "locked": "保险库已锁定。请先解锁，然后重试。",
+    "typedStays": "您输入的内容会保留在这里。",
+    "changedElsewhere": "您的密钥在别处被更改了。这里显示的是当前的密钥。请检查您的更改，然后再次保存。",
+    "changedNothingLeft": "您的密钥在别处被更改了。这里显示的是当前的密钥。"
+  },
+  "close": {
+    "title": "不保存就关闭？",
+    "text": "您的更改尚未保存。",
+    "unsure": "NARN 不知道您最近的更改是否已保存。",
+    "busy": "仍在保存。请稍后再关闭。"
+  }
 }

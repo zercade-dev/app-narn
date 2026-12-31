@@ -283,6 +283,8 @@ function boxSentences(
       ];
     case 'not-used':
       return [sentence('freeway.notUsed')];
+    case 'choice-gone':
+      return [sentence('freeway.choiceGone')];
     case 'switched-off': {
       const off = sentence('freeway.switchedOff', { provider: provider.name });
       // Whoever switches it on there isn't asked for the mark any more.
