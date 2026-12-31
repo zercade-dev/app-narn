@@ -114,6 +114,7 @@ guardar, **Mayús**+**Intro** para nueva línea, **Esc** para cancelar)…";
 | invite |  |  |
 | revoke |  |  |
 | recording |  |  |
+| free tier / billed (the mark of an API key) | tier gratuita / de pago | f., both agree with *clave*: `vault:tierFree` "Tier gratuita", `vault:tierBilled` "De pago". The owner's choice: players know the English word, and it is the one word for it everywhere, also for what a provider offers (`vault:provider.hasFree` "Tiene una tier gratuita"). Never "plan gratuito". In running text "clave gratuita" is enough where it reads better. |
 | stage | nivel | m. A playable game level, in lowercase inside a sentence: `stage-details:title` "Detalles del nivel". Shipped as "escenario" at first; the owner chose "nivel", the word the landing page uses too. Freeway's model tiers are also called "nivel", but always with a number or a comparison next to them ("Por debajo del nivel"), so the two never meet in one screen. |
 | Text Styler |  |  |
 | element |  |  |
