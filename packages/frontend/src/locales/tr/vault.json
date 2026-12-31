@@ -34,16 +34,8 @@
   "remainingAttemptsHint_other": "{{count}} deneme hakkınız kaldı.",
   "editorTitle": "Kimlik bilgisi kasasını yönetme",
   "editorDescription": "Kimlik bilgisi anahtarları ekleyin, güncelleyin veya kaldırın. Kaydetmek, kasayı parolanızla yeniden şifreler.",
-  "keyPlaceholder": "ANAHTAR_ADI",
-  "valuePlaceholderNew": "Gizli değer",
-  "valuePlaceholderExisting": "Mevcut değeri korumak için boş bırakın",
-  "keyNameLabel": "{{key}} için ad",
-  "keyNamePlaceholder": "Ad (isteğe bağlı)",
-  "tierLabel": "{{key}}: ücretsiz katman mı, ücretli mi?",
   "tierFree": "Ücretsiz katman",
   "tierBilled": "Ücretli",
-  "tierUnknown": "Bu anahtar ücretsiz katman anahtarı mı, ücretli mi?",
-  "tierRequired": "Bu anahtarın ücretsiz katman anahtarı mı, ücretli mi olduğunu belirtin.",
   "billedNotForFreeway": "Freeway bu anahtarı kullanmaz.",
   "billedWhen": {
     "google": "Google Cloud projesinde faturalandırma açıksa anahtar ücretlidir.",
@@ -53,14 +45,8 @@
     "account": "Bu anahtarla gönderilen isteklerin ücreti hesabınızdan ödenir.",
     "deepl": "Ücretsiz DeepL anahtarları “:fx” ile biter."
   },
-  "instanceKeyFallbackHint": "İsteğe bağlı — bu örneğe özel anahtar yerine temel modülün anahtarını kullanmak için boş bırakın.",
-  "noKeys": "Henüz kayıtlı kimlik bilgisi yok.",
-  "addKey": "Kimlik bilgisi ekle",
-  "delete": "Sil",
   "discard": "Vazgeç",
   "undoRemove": "Geri al",
-  "passwordHelp": "Dosyayı yeniden şifrelemek için kasa parolanızı girin.",
-  "passwordRequired": "Kaydetmek için parola gerekir.",
   "cancel": "İptal",
   "save": "Kaydet",
   "changePasswordButton": "Parolayı değiştir…",
@@ -79,5 +65,131 @@
   "retryFailed_one": "Kilit açıldı, ancak tekrarlanan işleminiz başarısız oldu — yeniden deneyin.",
   "retryFailed_other": "Kilit açıldı, ancak tekrarlanan işlemleriniz başarısız oldu — yeniden deneyin.",
   "retryPartialFailed": "{{total}} işlemin {{count}} tanesi tamamlandı — başarısız olanları yeniden deneyin.",
-  "replace": "Değiştir"
+  "replace": "Değiştir",
+  "provider": {
+    "hasFree": "Ücretsiz katmanı var"
+  },
+  "fields": {
+    "get": "Anahtar al",
+    "key": "{{provider}} anahtarı",
+    "freewayKey": "{{provider}} için ücretsiz katman anahtarı",
+    "freewayOnlyFree": "Freeway’in burada ücretsiz katman anahtarına ihtiyacı var. Bunu değiştirirseniz yeni anahtar “Ücretsiz katman” olarak işaretlenir.",
+    "newKey": "Yeni anahtar",
+    "paste": "Buraya yapıştırın",
+    "keep": "Boş: değişmez",
+    "name": "Ad",
+    "nameTaken": "Başka bir {{provider}} anahtarı zaten bu adı taşıyor.",
+    "optional": "(isteğe bağlı)",
+    "kind": "Anahtar türü:"
+  },
+  "tier": {
+    "choose": "İkisinden birini seçin."
+  },
+  "view": {
+    "label": "Görünüm",
+    "more_one": "{{count}} anahtar daha var, yalnızca Gelişmiş görünümde gösterilir.",
+    "more_other": "{{count}} anahtar daha var, yalnızca Gelişmiş görünümde gösterilir.",
+    "toAdvanced": "Gelişmiş görünümde göster",
+    "moved": "{{provider}} ile ilgili bir şey değişti, bu yüzden Basit görünümde bu anahtara artık yer yok. Burada, Gelişmiş görünümde devam edebilirsiniz."
+  },
+  "simple": {
+    "yourKey": "Anahtarınız",
+    "freewayKey": "NARN Freeway için anahtar"
+  },
+  "advanced": {
+    "note": "Burada sağlayıcı başına birden fazla anahtar kaydedebilirsiniz. Böylece her örnek kendi anahtarını kullanabilir, örneğin hesap başına bir tane. Anahtarı örneği oluştururken veya daha sonra ayarlarında seçersiniz. Hiçbirini seçmezseniz örnek “Default” anahtarını kullanır."
+  },
+  "freeway": {
+    "onlyThis": "Freeway yalnızca bu anahtarı kullanır.",
+    "ownMissing": "NARN Freeway, burada kayıtlı olmayan bir anahtara ayarlı, bu yüzden {{provider}} kullanmıyor. Ücretsiz bir anahtar ekleyin veya eskisini kaldırın.",
+    "usesFree": "Freeway zaten “{{key}}” anahtarınızı kullanıyor, çünkü bu bir ücretsiz katman anahtarı. Yalnızca ayrı tutmak istiyorsanız başka bir tane ekleyin.",
+    "usesUnmarked": "Freeway zaten “{{key}}” anahtarınızı kullanıyor. Yalnızca ayrı tutmak istiyorsanız başka bir tane ekleyin.",
+    "needsFree": "Freeway yalnızca ücretsiz katman anahtarlarıyla çeviri yapar. Diğer anahtarınız ücretliyse buraya ücretsiz bir anahtar ekleyin, Freeway yalnızca onu kullanır.",
+    "needsMark": "Freeway yalnızca ücretsiz katman anahtarlarıyla çeviri yapar. Önce “{{key}}” anahtarınızın ücretsiz katman mı, ücretli mi olduğunu seçin.",
+    "isRejected": "Freeway {{provider}} kullanmıyor, çünkü “{{key}}” anahtarınız reddedildi. Onu değiştirin veya buraya ücretsiz bir anahtar ekleyin.",
+    "notUsed": "NARN Freeway şu anda bu anahtarı kullanmıyor. Nedeni NARN'daki Freeway ayarlarında yazar.",
+    "choiceHasNoKey": "NARN Freeway için seçtiğiniz örneğin anahtarı yok.",
+    "switchedOff": "{{provider}}, NARN Freeway ayarlarında kapalı.",
+    "switchOn": "{{provider}}, NARN’da kapalı. Orada açarsanız Freeway “{{key}}” anahtarınızı kullanır.",
+    "switchOnInstance": "{{instance}} örneği, NARN’da kapalı. Orada açarsanız Freeway “{{key}}” anahtarınızı kullanır.",
+    "thenUses": "NARN Freeway bundan sonra “{{key}}” anahtarınızı kullanır.",
+    "thenBilled": "NARN Freeway bundan sonra {{provider}} kullanmaz, çünkü “{{key}}” anahtarınız ücretli.",
+    "thenRejected": "NARN Freeway bundan sonra {{provider}} kullanmaz, çünkü “{{key}}” anahtarınız reddedildi.",
+    "thenNothing": "NARN Freeway bundan sonra {{provider}} kullanmaz, çünkü orada kullanabileceği bir anahtar yok.",
+    "thenOff": "NARN Freeway bundan sonra {{provider}} kullanmaz, çünkü {{provider}}, NARN ayarlarında kapalı.",
+    "thenInstanceOff": "NARN Freeway bundan sonra {{provider}} kullanmaz, çünkü “{{key}}” anahtarınızı kullanan {{instance}} örneği NARN’da kapalı.",
+    "thenUnmarked": "NARN Freeway bundan sonra “{{key}}” anahtarınızı kullanabilir. Önce bunun ücretsiz katman mı, ücretli mi olduğunu seçin.",
+    "removeTitle": "NARN Freeway’in {{provider}} anahtarı kaldırılsın mı?",
+    "removeAgain": "Değişikliklerinizi kaydedin, ardından yeniden “Kaldır” düğmesine basın.",
+    "addKey": "Ücretsiz anahtar ekle"
+  },
+  "key": {
+    "saved": "Kayıtlı",
+    "rejected": "Reddedildi",
+    "gone": "Kaldırılacak",
+    "askTier": "Ücretsiz katman mı, ücretli mi?",
+    "whyRejected": "{{provider}} bu anahtarı artık kabul etmiyor. Yeni bir anahtar oluşturup bunun yerine koyun.",
+    "add": "Anahtar ekle",
+    "addThis": "Ekle",
+    "addAnother": "Başka anahtar ekle",
+    "edit": "Düzenle",
+    "remove": "Kaldır"
+  },
+  "users": {
+    "label": "Kullanan: {{users}}",
+    "name": "“{{instance}}”",
+    "others": "Başka anahtarı olmayan tüm örnekler",
+    "othersAndFreeway": "Başka anahtarı olmayan tüm örnekler ve NARN Freeway",
+    "onlyFreeway": "Yalnızca NARN Freeway",
+    "onlyInstance": "Yalnızca {{instance}} örneği",
+    "instanceAndFreeway": "{{instance}} örneği ve NARN Freeway",
+    "instances": "{{instances}} örnekleri",
+    "instancesAndFreeway": "{{instances}} örnekleri ve NARN Freeway",
+    "nobody": "Henüz yok",
+    "notFreeway": "Şu anda yok. NARN Freeway için eklenmişti.",
+    "unknown": "Şu anda bilinmiyor"
+  },
+  "missing": {
+    "instances_one": "{{instances}} örneğinin burada anahtarı yok. Bir anahtar ekleyin veya onun için başka bir anahtar seçin.",
+    "instances_other": "{{instances}} örneklerinin burada anahtarı yok. Bir anahtar ekleyin veya onlar için başka bir anahtar seçin."
+  },
+  "unused": {
+    "title": "Diğer anahtarlar",
+    "text": "NARN bunların hangi sağlayıcıya ait olduğunu bilmiyor."
+  },
+  "incomplete": {
+    "instances": "Örnekler yüklenemedi, bu yüzden NARN hangi anahtarı kimin kullandığını gösteremiyor.",
+    "freeway": "NARN Freeway yanıt vermedi, bu yüzden NARN hangi anahtarları kullandığını gösteremiyor."
+  },
+  "changes": {
+    "password": "Kasa parolası",
+    "added_one": "{{count}} yeni anahtar",
+    "added_other": "{{count}} yeni anahtar",
+    "changed_one": "{{count}} değişti",
+    "changed_other": "{{count}} değişti",
+    "removed_one": "{{count}} kaldırılacak",
+    "removed_other": "{{count}} kaldırılacak",
+    "inUse": "{{provider}} anahtarı “{{key}}” hâlâ kullanılıyor. Kullanan: {{users}}.",
+    "freewayKeyGoes": "NARN Freeway’in artık kendine ait bir {{provider}} anahtarı olmaz.",
+    "usersChanged": "Kaldırdığınız anahtarları kimin kullandığı az önce değişti.",
+    "removeAnyway": "Yine de kaldırmak istiyorsanız yeniden “Kaydet” düğmesine basın.",
+    "saveFirst": "Önce değişikliklerinizi kaydedin.",
+    "undoAll": "Tümünü geri al",
+    "saved": "Kaydedildi.",
+    "notLinked": "{{provider}} anahtarınız kaydedildi, ama NARN Freeway onu henüz kullanmıyor.",
+    "stillLinked": "{{provider}} anahtarınız kaldırıldı, ama NARN Freeway hâlâ ona ayarlı.",
+    "ownChoice": "{{provider}} anahtarınız ek bir anahtar olarak kaydedildi. NARN Freeway, ayarlarında seçtiğiniz örneği kullanmaya devam ediyor."
+  },
+  "problem": {
+    "noPassword": "Kasa parolanızı yazın.",
+    "offline": "NARN'a ulaşılamıyor. İnternet bağlantınızı kontrol edip yeniden deneyin.",
+    "failed": "İşlem başarısız oldu. Birazdan yeniden deneyin.",
+    "locked": "Kasa kilitli. Kilidini açın, ardından yeniden deneyin. Yazdıklarınız burada kalır.",
+    "changedElsewhere": "Anahtarlarınız başka bir yerde değiştirildi. Güncel olanlar burada. Değişikliklerinizi kontrol edip yeniden kaydedin.",
+    "changedNothingLeft": "Anahtarlarınız başka bir yerde değiştirildi. Güncel olanlar burada."
+  },
+  "close": {
+    "title": "Kaydetmeden kapatılsın mı?",
+    "text": "Değişiklikleriniz henüz kaydedilmedi."
+  }
 }

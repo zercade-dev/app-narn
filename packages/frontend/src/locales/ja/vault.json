@@ -32,16 +32,8 @@
   "remainingAttemptsHint_other": "残り{{count}}回です。",
   "editorTitle": "認証情報の保管庫の管理",
   "editorDescription": "認証情報の項目を追加・更新・削除します。保存すると、パスワードで保管庫を再暗号化します。",
-  "keyPlaceholder": "KEY_NAME",
-  "valuePlaceholderNew": "シークレットの値",
-  "valuePlaceholderExisting": "変更しない場合は空欄のまま",
-  "keyNameLabel": "{{key}}の名前",
-  "keyNamePlaceholder": "名前（任意）",
-  "tierLabel": "{{key}}は無料枠ですか、課金対象ですか？",
   "tierFree": "無料枠",
   "tierBilled": "課金対象",
-  "tierUnknown": "このキーは無料枠ですか、課金対象ですか？",
-  "tierRequired": "このキーが無料枠か課金対象かを選択してください。",
   "billedNotForFreeway": "Freewayはこのキーを使いません。",
   "billedWhen": {
     "google": "Google Cloudプロジェクトで課金が有効な場合は課金対象です。",
@@ -51,14 +43,8 @@
     "account": "このキーを使うリクエストは、プロバイダーのアカウントに課金されます。",
     "deepl": "DeepLの無料のキーは「:fx」で終わります。"
   },
-  "instanceKeyFallbackHint": "任意です。空欄のままにすると、このインスタンス専用のキーではなく、ベースモジュールのキーを使用します。",
-  "noKeys": "保存されている認証情報はまだありません。",
-  "addKey": "認証情報を追加",
-  "delete": "削除",
   "discard": "破棄",
   "undoRemove": "元に戻す",
-  "passwordHelp": "ファイルを再暗号化するため、保管庫のパスワードを入力してください。",
-  "passwordRequired": "保存するにはパスワードが必要です。",
   "cancel": "キャンセル",
   "save": "保存",
   "changePasswordButton": "パスワードを変更…",
@@ -75,5 +61,126 @@
   "retryFailed": "ロックを解除しましたが、再試行した操作は失敗しました。もう一度やり直してください。",
   "retryFailed_other": "ロックを解除しましたが、再試行した操作は失敗しました。もう一度やり直してください。",
   "retryPartialFailed": "完了した操作：{{count}}/{{total}}。失敗した操作をもう一度実行してください。",
-  "replace": "置き換える"
+  "replace": "置き換える",
+  "provider": {
+    "hasFree": "無料枠あり"
+  },
+  "fields": {
+    "get": "キーを取得",
+    "key": "{{provider}}のキー",
+    "freewayKey": "{{provider}}の無料枠のキー",
+    "freewayOnlyFree": "ここではFreewayに無料枠のキーが必要です。このキーを置き換えると、新しいキーには「無料枠」の印が付きます。",
+    "newKey": "新しいキー",
+    "paste": "ここに貼り付け",
+    "keep": "空欄：変更なし",
+    "name": "名前",
+    "nameTaken": "{{provider}}の別のキーが、すでにこの名前を使っています。",
+    "optional": "（任意）",
+    "kind": "キーの種類："
+  },
+  "tier": {
+    "choose": "どちらかを選んでください。"
+  },
+  "view": {
+    "label": "表示",
+    "more_other": "ほかに{{count}}個のキーがあり、詳細表示でのみ確認できます。",
+    "toAdvanced": "詳細表示で見る",
+    "moved": "{{provider}}で変更があったため、このキーはシンプル表示では扱えなくなりました。ここ、詳細表示でそのまま続けられます。"
+  },
+  "simple": {
+    "yourKey": "あなたのキー",
+    "freewayKey": "NARN Freeway用のキー"
+  },
+  "advanced": {
+    "note": "ここでは、プロバイダーごとに複数のキーを保存できます。これにより、アカウントごとに1つなど、インスタンスごとに別のキーを使えます。キーは、インスタンスの作成時か、あとからその設定で選びます。何も選ばない場合、インスタンスは「Default」のキーを使います。"
+  },
+  "freeway": {
+    "onlyThis": "Freewayはこのキーだけを使います。",
+    "ownMissing": "NARN Freewayに設定されているキーがここに保存されていないため、{{provider}}は使われません。無料のキーを追加するか、古いキーを削除してください。",
+    "usesFree": "Freewayはすでにキー「{{key}}」を使っています。無料枠のキーだからです。別々にしたい場合だけ、もう1つ追加してください。",
+    "usesUnmarked": "Freewayはすでにキー「{{key}}」を使っています。別々にしたい場合だけ、もう1つ追加してください。",
+    "needsFree": "Freewayは無料枠のキーだけで翻訳します。もう一方のキーが課金対象の場合は、ここに無料のキーを追加してください。Freewayはそのキーだけを使います。",
+    "needsMark": "Freewayは無料枠のキーだけで翻訳します。先に、キー「{{key}}」が無料枠か課金対象かを選んでください。",
+    "isRejected": "キー「{{key}}」が拒否されたため、Freewayは{{provider}}を使っていません。そのキーを置き換えるか、ここに無料のキーを追加してください。",
+    "notUsed": "現在、NARN Freewayはこのキーを使っていません。理由はNARNのFreeway設定で確認できます。",
+    "choiceHasNoKey": "NARN Freeway用に選んだインスタンスにはキーがありません。",
+    "switchedOff": "NARN Freewayの設定で{{provider}}がオフになっています。",
+    "switchOn": "NARNで{{provider}}がオフになっています。NARNでオンにすると、Freewayがキー「{{key}}」を使います。",
+    "switchOnInstance": "NARNでインスタンス{{instance}}がオフになっています。NARNでオンにすると、Freewayがキー「{{key}}」を使います。",
+    "thenUses": "その後、NARN Freewayはキー「{{key}}」を使います。",
+    "thenBilled": "その後、NARN Freewayは{{provider}}を使いません。キー「{{key}}」が課金対象だからです。",
+    "thenRejected": "その後、NARN Freewayは{{provider}}を使いません。キー「{{key}}」が拒否されたからです。",
+    "thenNothing": "その後、NARN Freewayは{{provider}}を使いません。使えるキーがないからです。",
+    "thenOff": "その後、NARN Freewayは{{provider}}を使いません。NARNの設定で{{provider}}がオフになっているからです。",
+    "thenInstanceOff": "その後、NARN Freewayは{{provider}}を使いません。キー「{{key}}」を使うインスタンス{{instance}}がNARNでオフになっているからです。",
+    "thenUnmarked": "その後、NARN Freewayがキー「{{key}}」を使う可能性があります。先に、そのキーが無料枠か課金対象かを選んでください。",
+    "removeTitle": "NARN Freeway専用の{{provider}}のキーを削除しますか？",
+    "removeAgain": "変更を保存してから、もう一度「削除」を押してください。",
+    "addKey": "無料枠のキーを追加"
+  },
+  "key": {
+    "saved": "保存済み",
+    "rejected": "拒否されました",
+    "gone": "削除予定",
+    "askTier": "無料枠？課金対象？",
+    "whyRejected": "{{provider}}はこのキーを受け付けなくなりました。新しいキーを作成して、置き換えてください。",
+    "add": "キーを追加",
+    "addThis": "追加",
+    "addAnother": "別のキーを追加",
+    "edit": "編集",
+    "remove": "削除"
+  },
+  "users": {
+    "label": "使用先：{{users}}",
+    "name": "「{{instance}}」",
+    "others": "ほかのキーがないすべてのインスタンス",
+    "othersAndFreeway": "ほかのキーがないすべてのインスタンスとNARN Freeway",
+    "onlyFreeway": "NARN Freewayのみ",
+    "onlyInstance": "インスタンス{{instance}}のみ",
+    "instanceAndFreeway": "インスタンス{{instance}}とNARN Freeway",
+    "instances": "インスタンス{{instances}}",
+    "instancesAndFreeway": "インスタンス{{instances}}とNARN Freeway",
+    "nobody": "まだありません",
+    "notFreeway": "現在はありません。NARN Freeway用に追加されたキーです。",
+    "unknown": "現在は確認できません"
+  },
+  "missing": {
+    "instances_other": "インスタンス{{instances}}のキーがここにありません。追加するか、別のキーを選んでください。"
+  },
+  "unused": {
+    "title": "その他のキー",
+    "text": "どのプロバイダーのキーか、NARNではわかりません。"
+  },
+  "incomplete": {
+    "instances": "インスタンスを読み込めなかったため、NARNではどのキーがどこで使われているか表示できません。",
+    "freeway": "NARN Freewayの情報を取得できなかったため、NARNではどのキーを使っているか表示できません。"
+  },
+  "changes": {
+    "password": "保管庫のパスワード",
+    "added_other": "新しいキー{{count}}件",
+    "changed_other": "変更{{count}}件",
+    "removed_other": "削除{{count}}件",
+    "inUse": "{{provider}}のキー「{{key}}」はまだ使われています。使用先：{{users}}。",
+    "freewayKeyGoes": "NARN Freeway専用の{{provider}}のキーはなくなります。",
+    "usersChanged": "削除するキーの使用先が変わりました。",
+    "removeAnyway": "それでも削除する場合は、もう一度「保存」を押してください。",
+    "saveFirst": "先に変更を保存してください。",
+    "undoAll": "すべて元に戻す",
+    "saved": "保存しました。",
+    "notLinked": "{{provider}}のキーは保存されましたが、NARN Freewayはまだ使っていません。",
+    "stillLinked": "{{provider}}のキーは削除されましたが、NARN Freewayはまだそのキーを使う設定のままです。",
+    "ownChoice": "{{provider}}のキーは追加のキーとして保存されました。NARN Freewayは、設定で選んだインスタンスを引き続き使います。"
+  },
+  "problem": {
+    "noPassword": "保管庫のパスワードを入力してください。",
+    "offline": "NARNに接続できません。接続状況を確認して、もう一度やり直してください。",
+    "failed": "うまくいきませんでした。少し待ってから、もう一度やり直してください。",
+    "locked": "保管庫がロックされています。ロックを解除してから、もう一度お試しください。入力した内容はここに残ります。",
+    "changedElsewhere": "キーが別の場所で変更されました。現在のキーを表示しています。変更内容を確認して、もう一度保存してください。",
+    "changedNothingLeft": "キーが別の場所で変更されました。現在のキーを表示しています。"
+  },
+  "close": {
+    "title": "保存せずに閉じますか？",
+    "text": "変更はまだ保存されていません。"
+  }
 }

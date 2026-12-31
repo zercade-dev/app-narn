@@ -34,16 +34,8 @@
   "remainingAttemptsHint_other": "{{count}} tentativas restantes.",
   "editorTitle": "Gerenciar o cofre de credenciais",
   "editorDescription": "Adicione, atualize ou remova chaves de credencial. Salvar recriptografa o cofre com a sua senha.",
-  "keyPlaceholder": "KEY_NAME",
-  "valuePlaceholderNew": "Valor secreto",
-  "valuePlaceholderExisting": "Deixe em branco para manter o valor atual",
-  "keyNameLabel": "Nome de {{key}}",
-  "keyNamePlaceholder": "Nome (opcional)",
-  "tierLabel": "{{key}} é do plano gratuito ou é paga?",
   "tierFree": "Plano gratuito",
   "tierBilled": "Paga",
-  "tierUnknown": "Esta chave é do plano gratuito ou é paga?",
-  "tierRequired": "Informe se esta chave é do plano gratuito ou se é paga.",
   "billedNotForFreeway": "O Freeway não vai usar esta chave.",
   "billedWhen": {
     "google": "Ela é paga se o faturamento estiver ativado no projeto dela no Google Cloud.",
@@ -53,14 +45,8 @@
     "account": "As solicitações com esta chave são cobradas na sua conta.",
     "deepl": "As chaves gratuitas do DeepL terminam em “:fx”."
   },
-  "instanceKeyFallbackHint": "Opcional — deixe em branco para usar a chave do módulo base em vez desta, específica da instância.",
-  "noKeys": "Nenhuma credencial armazenada ainda.",
-  "addKey": "Adicionar credencial",
-  "delete": "Excluir",
   "discard": "Descartar",
   "undoRemove": "Desfazer",
-  "passwordHelp": "Digite a senha do cofre para recriptografar o arquivo.",
-  "passwordRequired": "A senha é obrigatória para salvar.",
   "cancel": "Cancelar",
   "save": "Salvar",
   "changePasswordButton": "Alterar senha…",
@@ -79,5 +65,136 @@
   "retryFailed_one": "Desbloqueado, mas a sua ação repetida falhou — tente de novo.",
   "retryFailed_other": "Desbloqueado, mas as suas ações repetidas falharam — tente de novo.",
   "retryPartialFailed": "Ações concluídas: {{count}} de {{total}} — repita as que falharam.",
-  "replace": "Substituir"
+  "replace": "Substituir",
+  "provider": {
+    "hasFree": "Com plano gratuito"
+  },
+  "fields": {
+    "get": "Obter uma chave",
+    "key": "Chave para {{provider}}",
+    "freewayKey": "Chave do plano gratuito para {{provider}}",
+    "freewayOnlyFree": "Aqui o Freeway precisa de uma chave do plano gratuito. Se você substituir esta, a nova será marcada como “Plano gratuito”.",
+    "newKey": "Nova chave",
+    "paste": "Cole a chave aqui",
+    "keep": "Vazio: não muda",
+    "name": "Nome",
+    "nameTaken": "Outra chave de {{provider}} já tem esse nome.",
+    "optional": "(opcional)",
+    "kind": "Tipo de chave:"
+  },
+  "tier": {
+    "choose": "Escolha uma das duas opções."
+  },
+  "view": {
+    "label": "Visualização",
+    "more_one": "Mais {{count}} chave só aparece no modo Avançado.",
+    "more_many": "Mais {{count}} chaves só aparecem no modo Avançado.",
+    "more_other": "Mais {{count}} chaves só aparecem no modo Avançado.",
+    "toAdvanced": "Mostrar no modo Avançado",
+    "moved": "Algo mudou em {{provider}}, e esta chave não tem mais lugar no modo Simples. Você pode continuar aqui, no modo Avançado."
+  },
+  "simple": {
+    "yourKey": "Sua chave",
+    "freewayKey": "Chave para o NARN Freeway"
+  },
+  "advanced": {
+    "note": "Aqui você pode salvar várias chaves por provedor. Assim, cada instância pode usar uma chave própria, por exemplo uma por conta. A chave é escolhida ao criar a instância ou depois nas configurações dela. Se você não escolher nenhuma, a instância usa a chave “Default”."
+  },
+  "freeway": {
+    "onlyThis": "O Freeway usa só esta chave.",
+    "ownMissing": "O NARN Freeway está configurado com uma chave que não está salva aqui, por isso não usa {{provider}}. Adicione uma gratuita ou remova a antiga.",
+    "usesFree": "O Freeway já usa sua chave “{{key}}”, porque ela é do plano gratuito. Adicione outra só se quiser separá-las.",
+    "usesUnmarked": "O Freeway já usa sua chave “{{key}}”. Adicione outra só se quiser separá-las.",
+    "needsFree": "O Freeway só traduz com chaves do plano gratuito. Se sua outra chave é paga, adicione uma gratuita aqui, e o Freeway vai usar só essa.",
+    "needsMark": "O Freeway só traduz com chaves do plano gratuito. Escolha antes se sua chave “{{key}}” é do plano gratuito ou paga.",
+    "isRejected": "O Freeway não usa {{provider}}, porque sua chave “{{key}}” foi recusada. Substitua essa chave ou adicione uma gratuita aqui.",
+    "notUsed": "O NARN Freeway não está usando esta chave agora. As configurações dele no NARN dizem por quê.",
+    "choiceHasNoKey": "A instância que você escolheu para o NARN Freeway não tem chave.",
+    "switchedOff": "{{provider}} está desativado nas configurações do NARN Freeway.",
+    "switchOn": "{{provider}} está desativado no NARN. Ative-o lá, e o Freeway usará sua chave “{{key}}”.",
+    "switchOnInstance": "A instância {{instance}} está desativada no NARN. Ative-a lá, e o Freeway usará sua chave “{{key}}”.",
+    "thenUses": "O NARN Freeway passa então a usar sua chave “{{key}}”.",
+    "thenBilled": "O NARN Freeway deixa então de usar {{provider}}, porque sua chave “{{key}}” é paga.",
+    "thenRejected": "O NARN Freeway deixa então de usar {{provider}}, porque sua chave “{{key}}” foi recusada.",
+    "thenNothing": "O NARN Freeway deixa então de usar {{provider}}, porque não tem ali nenhuma chave que possa usar.",
+    "thenOff": "O NARN Freeway deixa então de usar {{provider}}, porque {{provider}} está desativado nas configurações do NARN.",
+    "thenInstanceOff": "O NARN Freeway deixa então de usar {{provider}}, porque a instância {{instance}} com sua chave “{{key}}” está desativada no NARN.",
+    "thenUnmarked": "O NARN Freeway poderia então usar sua chave “{{key}}”. Escolha antes se ela é do plano gratuito ou paga.",
+    "removeTitle": "Remover a chave de {{provider}} do NARN Freeway?",
+    "removeAgain": "Salve suas alterações e pressione “Remover” de novo.",
+    "addKey": "Adicionar chave gratuita"
+  },
+  "key": {
+    "saved": "Salva",
+    "rejected": "Recusada",
+    "gone": "Será removida",
+    "askTier": "Do plano gratuito ou paga?",
+    "whyRejected": "{{provider}} não aceita mais esta chave. Crie uma nova e substitua esta.",
+    "add": "Adicionar chave",
+    "addThis": "Adicionar",
+    "addAnother": "Adicionar outra chave",
+    "edit": "Editar",
+    "remove": "Remover"
+  },
+  "users": {
+    "label": "Usada por: {{users}}",
+    "name": "“{{instance}}”",
+    "others": "Todas as instâncias sem outra chave",
+    "othersAndFreeway": "Todas as instâncias sem outra chave, e o NARN Freeway",
+    "onlyFreeway": "Só o NARN Freeway",
+    "onlyInstance": "Só a instância {{instance}}",
+    "instanceAndFreeway": "A instância {{instance}}, e o NARN Freeway",
+    "instances": "As instâncias {{instances}}",
+    "instancesAndFreeway": "As instâncias {{instances}}, e o NARN Freeway",
+    "nobody": "Ninguém ainda",
+    "notFreeway": "Ninguém no momento. Ela foi adicionada para o NARN Freeway.",
+    "unknown": "Não dá para saber agora"
+  },
+  "missing": {
+    "instances_one": "A instância {{instances}} não tem chave aqui. Adicione uma ou escolha outra para ela.",
+    "instances_many": "As instâncias {{instances}} não têm chave aqui. Adicione uma ou escolha outra para elas.",
+    "instances_other": "As instâncias {{instances}} não têm chave aqui. Adicione uma ou escolha outra para elas."
+  },
+  "unused": {
+    "title": "Outras chaves",
+    "text": "O NARN não sabe de qual provedor elas são."
+  },
+  "incomplete": {
+    "instances": "Não foi possível carregar as instâncias, então o NARN não consegue dizer quem usa cada chave.",
+    "freeway": "O NARN Freeway não respondeu, então o NARN não consegue dizer quais chaves ele usa."
+  },
+  "changes": {
+    "password": "Senha do cofre",
+    "added_one": "{{count}} nova chave",
+    "added_many": "{{count}} de novas chaves",
+    "added_other": "{{count}} novas chaves",
+    "changed_one": "{{count}} alterada",
+    "changed_many": "{{count}} alteradas",
+    "changed_other": "{{count}} alteradas",
+    "removed_one": "{{count}} a remover",
+    "removed_many": "{{count}} a remover",
+    "removed_other": "{{count}} a remover",
+    "inUse": "A chave “{{key}}” de {{provider}} ainda está em uso. Usada por: {{users}}.",
+    "freewayKeyGoes": "O NARN Freeway deixa de ter uma chave própria de {{provider}}.",
+    "usersChanged": "Acabou de mudar quem usa as chaves que você está removendo.",
+    "removeAnyway": "Pressione “Salvar” de novo se ainda quiser removê-las.",
+    "saveFirst": "Salve suas alterações primeiro.",
+    "undoAll": "Desfazer tudo",
+    "saved": "Salvo.",
+    "notLinked": "Sua chave de {{provider}} está salva, mas o NARN Freeway ainda não a usa.",
+    "stillLinked": "Sua chave de {{provider}} foi removida, mas o NARN Freeway ainda está configurado para usá-la.",
+    "ownChoice": "Sua chave de {{provider}} foi salva como uma chave a mais. O NARN Freeway continua usando a instância que você escolheu nas configurações dele."
+  },
+  "problem": {
+    "noPassword": "Digite a senha do cofre.",
+    "offline": "Não é possível acessar o NARN. Verifique a sua conexão e tente de novo.",
+    "failed": "Não funcionou. Tente de novo em instantes.",
+    "locked": "O cofre está bloqueado. Desbloqueie-o e tente de novo. O que você digitou continua aqui.",
+    "changedElsewhere": "Suas chaves foram alteradas em outro lugar. Aqui estão as atuais. Confira suas alterações e salve de novo.",
+    "changedNothingLeft": "Suas chaves foram alteradas em outro lugar. Aqui estão as atuais."
+  },
+  "close": {
+    "title": "Fechar sem salvar?",
+    "text": "Suas alterações ainda não foram salvas."
+  }
 }

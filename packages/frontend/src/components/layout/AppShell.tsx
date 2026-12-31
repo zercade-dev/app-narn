@@ -37,6 +37,7 @@ import { AccessKeyLinkDialog } from '../sharing/AccessKeyLinkDialog.js';
 import { JoinProjectView } from '../collab/JoinProjectView.js';
 import { VaultUnlockDialog } from '../vault/VaultUnlockDialog.js';
 import { VaultEditorDialog } from '../vault/VaultEditorDialog.js';
+import { useVaultEditorStore } from '../vault/vault-editor-store.js';
 import { WebSearchDialog } from './WebSearchDialog.js';
 import { useSystemStatusStore } from '@/stores/system-status-store.js';
 import { useNotificationStore } from '@/stores/notification-store.js';
@@ -899,8 +900,9 @@ export function AppShell() {
               for (const item of pendingRetriesRef.current) item.cancel?.();
               pendingRetriesRef.current = [];
               waitingEditorRef.current = null;
-              // An editor below the form is empty by now, as if there were no keys.
-              setVaultEditorOpen(false);
+              // The keys below the form can't be shown any more, unless something is typed there.
+              if (cloudManaged) setVaultEditorOpen(false);
+              else useVaultEditorStore.getState().closeIfUntouched();
             }}
             onUnlocked={async () => {
               justUnlockedRef.current = true;

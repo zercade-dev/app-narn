@@ -34,16 +34,8 @@
   "remainingAttemptsHint_other": "Noch {{count}} Versuche übrig.",
   "editorTitle": "Zugangsdaten-Tresor verwalten",
   "editorDescription": "Zugangsdaten-Schlüssel hinzufügen, aktualisieren oder entfernen. Beim Speichern wird der Tresor mit deinem Passwort neu verschlüsselt.",
-  "keyPlaceholder": "KEY_NAME",
-  "valuePlaceholderNew": "Geheimer Wert",
-  "valuePlaceholderExisting": "Leer lassen, um den vorhandenen Wert zu behalten",
-  "keyNameLabel": "Name von {{key}}",
-  "keyNamePlaceholder": "Name (optional)",
-  "tierLabel": "{{key}}: Gratis-Tarif oder kostenpflichtig?",
   "tierFree": "Gratis-Tarif",
   "tierBilled": "Kostenpflichtig",
-  "tierUnknown": "Ist dieser Schlüssel für den Gratis-Tarif oder kostenpflichtig?",
-  "tierRequired": "Bitte angeben, ob dieser Schlüssel für den Gratis-Tarif oder kostenpflichtig ist.",
   "billedNotForFreeway": "Freeway nutzt diesen Schlüssel nicht.",
   "billedWhen": {
     "google": "Er ist kostenpflichtig, wenn die Abrechnung für sein Google-Cloud-Projekt aktiviert ist.",
@@ -53,14 +45,8 @@
     "account": "Anfragen mit diesem Schlüssel werden über dein Konto abgerechnet.",
     "deepl": "Kostenlose DeepL-Schlüssel enden auf „:fx“."
   },
-  "instanceKeyFallbackHint": "Optional — leer lassen, um den Schlüssel des Basismoduls statt des instanzspezifischen Schlüssels zu verwenden.",
-  "noKeys": "Noch keine Zugangsdaten gespeichert.",
-  "addKey": "Zugangsdaten hinzufügen",
-  "delete": "Löschen",
   "discard": "Verwerfen",
   "undoRemove": "Rückgängig",
-  "passwordHelp": "Tresor-Passwort eingeben, um die Datei neu zu verschlüsseln.",
-  "passwordRequired": "Zum Speichern ist ein Passwort erforderlich.",
   "cancel": "Abbrechen",
   "save": "Speichern",
   "changePasswordButton": "Passwort ändern…",
@@ -79,5 +65,131 @@
   "retryFailed_one": "Entsperrt, aber die wiederholte Aktion ist fehlgeschlagen — bitte erneut versuchen.",
   "retryFailed_other": "Entsperrt, aber die wiederholten Aktionen sind fehlgeschlagen — bitte erneut versuchen.",
   "retryPartialFailed": "Erfolgreiche Aktionen: {{count}} von {{total}} — die fehlgeschlagenen erneut versuchen.",
-  "replace": "Ersetzen"
+  "replace": "Ersetzen",
+  "provider": {
+    "hasFree": "Mit Gratis-Tarif"
+  },
+  "fields": {
+    "get": "Schlüssel holen",
+    "key": "Schlüssel für {{provider}}",
+    "freewayKey": "Schlüssel aus dem Gratis-Tarif für {{provider}}",
+    "freewayOnlyFree": "Freeway braucht hier einen Schlüssel aus dem Gratis-Tarif. Wenn du diesen ersetzt, wird der neue als „Gratis-Tarif“ markiert.",
+    "newKey": "Neuer Schlüssel",
+    "paste": "Hier einfügen",
+    "keep": "Leer: unverändert",
+    "name": "Name",
+    "nameTaken": "Ein anderer Schlüssel für {{provider}} heißt schon so.",
+    "optional": "(optional)",
+    "kind": "Art des Schlüssels:"
+  },
+  "tier": {
+    "choose": "Bitte eins von beiden wählen."
+  },
+  "view": {
+    "label": "Ansicht",
+    "more_one": "{{count}} weiterer Schlüssel ist nur unter Erweitert zu sehen.",
+    "more_other": "{{count}} weitere Schlüssel sind nur unter Erweitert zu sehen.",
+    "toAdvanced": "Unter Erweitert zeigen",
+    "moved": "Bei {{provider}} hat sich etwas geändert, deshalb ist unter Einfach kein Platz mehr für diesen Schlüssel. Hier unter Erweitert kannst du weitermachen."
+  },
+  "simple": {
+    "yourKey": "Dein Schlüssel",
+    "freewayKey": "Schlüssel für NARN Freeway"
+  },
+  "advanced": {
+    "note": "Hier kannst du mehrere Schlüssel pro Anbieter speichern. So kann jede Instanz einen eigenen Schlüssel nutzen, zum Beispiel einen pro Konto. Den Schlüssel wählst du, wenn du die Instanz erstellst, oder später in ihren Einstellungen. Wählst du keinen, nutzt die Instanz den Schlüssel „Default“."
+  },
+  "freeway": {
+    "onlyThis": "Freeway nutzt nur diesen Schlüssel.",
+    "ownMissing": "NARN Freeway ist auf einen Schlüssel eingestellt, der hier nicht gespeichert ist, und lässt {{provider}} deshalb aus. Füge einen kostenlosen hinzu oder entferne den alten.",
+    "usesFree": "Freeway nutzt schon deinen Schlüssel „{{key}}“, weil er aus dem Gratis-Tarif ist. Füge nur dann einen weiteren hinzu, wenn du sie trennen willst.",
+    "usesUnmarked": "Freeway nutzt schon deinen Schlüssel „{{key}}“. Füge nur dann einen weiteren hinzu, wenn du sie trennen willst.",
+    "needsFree": "Freeway übersetzt nur mit Schlüsseln aus dem Gratis-Tarif. Ist dein anderer Schlüssel kostenpflichtig, füge hier einen kostenlosen hinzu. Freeway nutzt dann nur diesen.",
+    "needsMark": "Freeway übersetzt nur mit Schlüsseln aus dem Gratis-Tarif. Wähle zuerst, ob dein Schlüssel „{{key}}“ aus dem Gratis-Tarif oder kostenpflichtig ist.",
+    "isRejected": "Freeway lässt {{provider}} aus, weil dein Schlüssel „{{key}}“ abgelehnt wurde. Ersetze ihn oder füge hier einen kostenlosen hinzu.",
+    "notUsed": "NARN Freeway nutzt diesen Schlüssel gerade nicht. Warum, steht in NARN in den Freeway-Einstellungen.",
+    "choiceHasNoKey": "Die Instanz, die du für NARN Freeway gewählt hast, hat keinen Schlüssel.",
+    "switchedOff": "{{provider}} ist in den Einstellungen von NARN Freeway ausgeschaltet.",
+    "switchOn": "{{provider}} ist in NARN ausgeschaltet. Schalte es dort ein, dann nutzt Freeway deinen Schlüssel „{{key}}“.",
+    "switchOnInstance": "Die Instanz {{instance}} ist in NARN ausgeschaltet. Schalte sie dort ein, dann nutzt Freeway deinen Schlüssel „{{key}}“.",
+    "thenUses": "NARN Freeway nutzt dann deinen Schlüssel „{{key}}“.",
+    "thenBilled": "NARN Freeway lässt {{provider}} dann aus, weil dein Schlüssel „{{key}}“ kostenpflichtig ist.",
+    "thenRejected": "NARN Freeway lässt {{provider}} dann aus, weil dein Schlüssel „{{key}}“ abgelehnt wurde.",
+    "thenNothing": "NARN Freeway lässt {{provider}} dann aus, weil es dort keinen Schlüssel hat, den es nutzen kann.",
+    "thenOff": "NARN Freeway lässt {{provider}} dann aus, weil {{provider}} in den Einstellungen von NARN ausgeschaltet ist.",
+    "thenInstanceOff": "NARN Freeway lässt {{provider}} dann aus, weil die Instanz {{instance}} mit deinem Schlüssel „{{key}}“ in NARN ausgeschaltet ist.",
+    "thenUnmarked": "NARN Freeway könnte dann deinen Schlüssel „{{key}}“ nutzen. Wähle zuerst, ob der aus dem Gratis-Tarif oder kostenpflichtig ist.",
+    "removeTitle": "Schlüssel von NARN Freeway für {{provider}} entfernen?",
+    "removeAgain": "Speichere deine Änderungen und drücke dann noch einmal „Entfernen“.",
+    "addKey": "Kostenlosen Schlüssel hinzufügen"
+  },
+  "key": {
+    "saved": "Gespeichert",
+    "rejected": "Abgelehnt",
+    "gone": "Wird entfernt",
+    "askTier": "Gratis-Tarif oder kostenpflichtig?",
+    "whyRejected": "{{provider}} nimmt diesen Schlüssel nicht mehr an. Erstelle einen neuen und ersetze damit den alten.",
+    "add": "Schlüssel hinzufügen",
+    "addThis": "Hinzufügen",
+    "addAnother": "Weiteren Schlüssel hinzufügen",
+    "edit": "Bearbeiten",
+    "remove": "Entfernen"
+  },
+  "users": {
+    "label": "Genutzt von: {{users}}",
+    "name": "„{{instance}}“",
+    "others": "Alle Instanzen ohne anderen Schlüssel",
+    "othersAndFreeway": "Alle Instanzen ohne anderen Schlüssel und NARN Freeway",
+    "onlyFreeway": "Nur NARN Freeway",
+    "onlyInstance": "Nur die Instanz {{instance}}",
+    "instanceAndFreeway": "Die Instanz {{instance}} und NARN Freeway",
+    "instances": "Die Instanzen {{instances}}",
+    "instancesAndFreeway": "Die Instanzen {{instances}} sowie NARN Freeway",
+    "nobody": "Noch niemand",
+    "notFreeway": "Gerade niemand. Er wurde für NARN Freeway hinzugefügt.",
+    "unknown": "Gerade nicht bekannt"
+  },
+  "missing": {
+    "instances_one": "Die Instanz {{instances}} hat hier keinen Schlüssel. Füge einen hinzu oder wähle einen anderen für sie.",
+    "instances_other": "Die Instanzen {{instances}} haben hier keinen Schlüssel. Füge einen hinzu oder wähle einen anderen für sie."
+  },
+  "unused": {
+    "title": "Andere Schlüssel",
+    "text": "NARN weiß nicht, zu welchem Anbieter sie gehören."
+  },
+  "incomplete": {
+    "instances": "Die Instanzen konnten nicht geladen werden. Deshalb kann NARN nicht sagen, wer welchen Schlüssel nutzt.",
+    "freeway": "NARN Freeway hat nicht geantwortet. Deshalb kann NARN nicht sagen, welche Schlüssel es nutzt."
+  },
+  "changes": {
+    "password": "Tresor-Passwort",
+    "added_one": "{{count}} neuer Schlüssel",
+    "added_other": "{{count}} neue Schlüssel",
+    "changed_one": "{{count}} geändert",
+    "changed_other": "{{count}} geändert",
+    "removed_one": "{{count}} wird entfernt",
+    "removed_other": "{{count}} werden entfernt",
+    "inUse": "Der Schlüssel „{{key}}“ für {{provider}} wird noch genutzt. Genutzt von: {{users}}.",
+    "freewayKeyGoes": "NARN Freeway hat dann keinen eigenen Schlüssel für {{provider}} mehr.",
+    "usersChanged": "Gerade hat sich geändert, wer die Schlüssel nutzt, die du entfernst.",
+    "removeAnyway": "Drücke noch einmal „Speichern“, wenn du sie trotzdem entfernen willst.",
+    "saveFirst": "Speichere zuerst deine Änderungen.",
+    "undoAll": "Alles rückgängig machen",
+    "saved": "Gespeichert.",
+    "notLinked": "Dein Schlüssel für {{provider}} ist gespeichert, aber NARN Freeway nutzt ihn noch nicht.",
+    "stillLinked": "Dein Schlüssel für {{provider}} ist entfernt, aber NARN Freeway ist noch auf ihn eingestellt.",
+    "ownChoice": "Dein Schlüssel für {{provider}} ist als weiterer Schlüssel gespeichert. NARN Freeway nutzt weiter die Instanz, die du in seinen Einstellungen gewählt hast."
+  },
+  "problem": {
+    "noPassword": "Bitte dein Tresor-Passwort eingeben.",
+    "offline": "NARN ist nicht erreichbar. Bitte die Verbindung prüfen und erneut versuchen.",
+    "failed": "Das hat nicht geklappt. Bitte in einem Moment erneut versuchen.",
+    "locked": "Der Tresor ist gesperrt. Entsperre ihn und versuche es noch einmal. Deine Eingaben bleiben hier.",
+    "changedElsewhere": "Deine Schlüssel wurden woanders geändert. Hier sind die aktuellen. Bitte deine Änderungen prüfen und noch einmal speichern.",
+    "changedNothingLeft": "Deine Schlüssel wurden woanders geändert. Hier sind die aktuellen."
+  },
+  "close": {
+    "title": "Schließen, ohne zu speichern?",
+    "text": "Deine Änderungen sind noch nicht gespeichert."
+  }
 }
