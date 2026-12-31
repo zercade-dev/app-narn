@@ -21,6 +21,7 @@ import {
 import { useFreewayFocus } from '../../hooks/use-freeway-focus.js';
 import { useFreewayStatus } from '../../hooks/use-freeway-usable.js';
 import { useFirstRunActive } from '../../hooks/use-guide-facts.js';
+import { useLinkedKeys } from '../../hooks/use-linked-keys.js';
 import { useProjectProvider } from '../../hooks/use-project-provider.js';
 import { openKey } from '../../lib/freeway-left-out.js';
 import { navigateOrOffer } from '../../lib/mode-gating.js';
@@ -29,14 +30,13 @@ import {
   FREE_KEYS,
   isFreeKeyProvider,
   isPaidProvider,
-  keyInUse,
   keyUserFor,
   ownProviderChoices,
   providerName,
+  runningKey,
 } from '../../lib/simple-provider.js';
 import { getErrorMessage } from '../../lib/utils.js';
 import { useGuideStore } from '../../stores/guide-store.js';
-import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useCollabRoutingStore } from '../../stores/collab-routing-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { FreeKeyList } from './FreeKeyList.js';
@@ -72,8 +72,8 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   const titleRef = useRef<HTMLDivElement>(null);
   useFreewayFocus(titleRef);
 
-  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
-  const keyOf = (moduleId: string) => keyInUse(keyUserFor(moduleId, linkedKeys), keys);
+  const linkedKeys = useLinkedKeys();
+  const keyOf = (moduleId: string) => runningKey(moduleId, linkedKeys, keys);
   const keySaved = (key: string | undefined) => unlocked && key !== undefined && keys.includes(key);
   // A choice made before its key was saved, for this project: shown as chosen
   // whenever it is not what translates now (Freeway, or another own provider).
@@ -131,7 +131,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   const scope = role === 'collaborator' ? t('providerCard.scopeCollab') : t('providerCard.scope');
 
   let body: React.ReactNode;
-  if (loadState === 'loading' || (provider === null && loadState === 'loaded')) {
+  if (loadState === 'loading' || !linkedKeys || (provider === null && loadState === 'loaded')) {
     body = <p className="text-sm text-muted-foreground">{t('providerCard.loading')}</p>;
   } else if (loadState === 'error' || provider === null) {
     body = (

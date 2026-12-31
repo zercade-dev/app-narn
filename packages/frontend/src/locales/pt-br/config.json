@@ -416,11 +416,12 @@
     "addNewHelp": "Você adiciona a chave depois que a instância é criada.",
     "missing": "Falta neste dispositivo",
     "missingHelp": "Esta chave falta neste dispositivo. Você pode adicioná-la depois que a instância é criada.",
-    "lockedNew": "Desbloqueie o seu cofre para escolher uma chave. Caso contrário, a instância recebe a chave “Default”.",
+    "lockedNew": "Desbloqueie o seu cofre para escolher uma chave. Até você escolher uma, a instância usa a chave “Default” ou uma mais antiga salva para o id dela.",
+    "lockedPicked": "A instância recebe a chave “{{name}}”. Desbloqueie o seu cofre para escolher outra.",
     "locked": "Desbloqueie o seu cofre para ver ou alterar a chave."
   },
   "instanceKey": {
-    "missing": "A chave “{{name}}” falta neste dispositivo. Esta instância não pode ser usada até que você a adicione ou escolha outra.",
+    "missing": "A chave desta instância falta neste dispositivo. A instância não pode ser usada até que você a adicione ou escolha outra.",
     "changed": "A instância agora usa a chave “{{name}}”.",
     "changeFailed": "Falha ao alterar a chave: {{message}}",
     "newKeyQuestion": "A instância muda para a nova chave na hora: ela fica sem chave até que você a adicione no seu cofre."

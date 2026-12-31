@@ -6,21 +6,21 @@ import { toast } from '@/lib/toast';
 import { applyProviderTo, targetOfKey } from '../lib/provider-choice.js';
 import {
   enableProvider,
-  FREE_KEY_PROVIDERS,
-  isBilledKey,
-  keyInUse,
-  keyUserFor,
   markProviderChecked,
   providerCheckedThisLoad,
   providerInstanceId,
   providerName,
   resetProviderChecks,
+  runningKey,
+  usableFreeKeys,
+  type LinkedKeys,
 } from '../lib/simple-provider.js';
 import { getErrorMessage } from '../lib/utils.js';
 import { useGuideStore } from '../stores/guide-store.js';
-import { useModuleNamesStore } from '../stores/module-names-store.js';
+import { loadLinkedKeys, useModuleNamesStore } from '../stores/module-names-store.js';
 import { useProjectStore } from '../stores/project-store.js';
 import { useVaultStore } from '../stores/vault-store.js';
+import { useLinkedKeys } from './use-linked-keys.js';
 
 /** Choices already told "no key yet, Freeway translates meanwhile" in this tab. */
 const waitingNoticeShown = new Set<string>();
@@ -30,10 +30,6 @@ export function resetProviderNotices(): void {
   waitingNoticeShown.clear();
   resetProviderChecks();
 }
-
-/** The keys that NARN Freeway can use, with their providers. A billed one is no use to it. */
-const freeKeysIn = (keys: readonly string[], keyInfo: KeyInfoMap) =>
-  FREE_KEY_PROVIDERS.filter((p) => keys.includes(p.key) && !isBilledKey(p.key, keyInfo));
 
 /**
  * The setup done on the person's behalf wherever the Global Config and Routing
@@ -63,24 +59,27 @@ const freeKeysIn = (keys: readonly string[], keyInfo: KeyInfoMap) =>
  * The base modules to enable for the keys in the vault: the chosen provider's
  * once its key is saved (else every free provider with a key), plus pending
  * choices whose key has arrived. A billed key is never enabled unless its owner
- * chose the provider: other runs could then spend money with it.
+ * chose the provider: other runs could then spend money with it. The key made for
+ * NARN Freeway doesn't count, since the default instance doesn't run on it. Without
+ * `linkedKeys` nobody knows the keys, and nothing is enabled.
  */
 export function providersWithKeys(
   keys: readonly string[],
   keyInfo: KeyInfoMap,
   simpleProvider: string | null,
   pendingProviders: Readonly<Record<string, string>>,
-  linkedKeys: Readonly<Record<string, string>>,
+  linkedKeys: LinkedKeys | undefined,
 ): string[] {
+  if (!linkedKeys) return [];
   const withKey = (id: string) => {
-    const key = keyInUse(keyUserFor(id, linkedKeys), keys);
+    const key = runningKey(id, linkedKeys, keys);
     return key !== undefined && keys.includes(key);
   };
   const ownKeySaved = simpleProvider !== null && withKey(simpleProvider);
   const bases = [
     ...(simpleProvider && ownKeySaved
       ? [simpleProvider]
-      : freeKeysIn(keys, keyInfo).map((p) => p.base)),
+      : usableFreeKeys(keys, keyInfo, linkedKeys).map((p) => p.base)),
     ...Object.values(pendingProviders).filter(withKey),
   ].map((id) => id.split(':')[0]);
   return [...new Set(bases)];
@@ -93,7 +92,8 @@ export function providersWithKeys(
 async function enableOne(base: string, t: TFunction<'guide-tour'>): Promise<void> {
   const instance = providerInstanceId(base);
   try {
-    const id = await enableProvider(base);
+    const { unlocked, keys } = useVaultStore.getState();
+    const id = await enableProvider(base, unlocked ? keys : undefined);
     const guide = useGuideStore.getState();
     if (id !== null) {
       guide.markProviderEnabled(id);
@@ -120,6 +120,8 @@ export async function enableProvidersWithKeys(t: TFunction<'guide-tour'>): Promi
   const { keys, keyInfo, unlocked } = useVaultStore.getState();
   if (!unlocked) return;
   const { simpleProvider, pendingProviders } = useGuideStore.getState();
+  // Without them nothing is enabled below, and the retry says again what is missing.
+  await loadLinkedKeys().catch(() => {});
   const { linkedKeys } = useModuleNamesStore.getState();
   const bases = providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders, linkedKeys);
   await Promise.allSettled(bases.map((base) => enableOne(base, t)));
@@ -133,12 +135,11 @@ export function useProviderSetup(enabled: boolean): void {
   const simpleProvider = useGuideStore((s) => s.simpleProvider);
   const enabledProviders = useGuideStore((s) => s.enabledProviders);
   const pendingProviders = useGuideStore((s) => s.pendingProviders);
-  const ready = enabled && unlocked;
+  const linkedKeys = useLinkedKeys();
+  const freewayInstances = useModuleNamesStore((s) => s.freewayInstances);
+  const ready = enabled && unlocked && linkedKeys !== undefined;
 
-  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
-  const ownKey = simpleProvider
-    ? keyInUse(keyUserFor(simpleProvider, linkedKeys), keys)
-    : undefined;
+  const ownKey = simpleProvider ? runningKey(simpleProvider, linkedKeys, keys) : undefined;
   const ownKeySaved = ownKey !== undefined && keys.includes(ownKey);
 
   // Free keys the vault held when it was last looked at; null = not seen yet
@@ -146,7 +147,7 @@ export function useProviderSetup(enabled: boolean): void {
   const freeKeysSeen = useRef<string[] | null>(null);
   useEffect(() => {
     if (!ready) return;
-    const free: string[] = freeKeysIn(keys, keyInfo).map((p) => p.key);
+    const free = usableFreeKeys(keys, keyInfo, linkedKeys, freewayInstances).map((p) => p.key);
     const before = freeKeysSeen.current;
     freeKeysSeen.current = free;
     if (simpleProvider === null || ownKeySaved) return;
@@ -155,7 +156,7 @@ export function useProviderSetup(enabled: boolean): void {
     if (!freeKeyArrived || waitingNoticeShown.has(simpleProvider)) return;
     waitingNoticeShown.add(simpleProvider);
     toast.warning(t('providerChoice.waitingForKey', { provider: providerName(simpleProvider) }));
-  }, [ready, keys, keyInfo, simpleProvider, ownKeySaved, t]);
+  }, [ready, keys, keyInfo, linkedKeys, freewayInstances, simpleProvider, ownKeySaved, t]);
 
   // Every provider with a usable key, enabled or not: the server's config is
   // the truth (it can be reset or restored), so each is checked once per page

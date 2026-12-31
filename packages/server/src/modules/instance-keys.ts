@@ -13,6 +13,8 @@ import { getFreewayLedgerStore, getGlobalConfigStore } from '../storage/registry
 import { InstancesUnavailableError, ModuleNotFoundError } from '../types/errors.js';
 import { requireTenant } from '../storage/pg/tenant-context.js';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
+import { forgetModels } from '../utils/models-cache-dir.js';
+import { logger } from './M15-console-logger.js';
 import { moduleRegistry } from './M6-module-registry.js';
 import { freewayCredentialKey, loadEnvVarLookup } from './M32/bucket-source.js';
 
@@ -73,17 +75,30 @@ export const badVaultKey = (baseModuleId: string) => ({
   message: `Not the name of a key that can be used here: ${baseModuleId}`,
 });
 
+/** With another key a provider can have other models. The change counts also if this fails. */
+async function askForModelsAgain({ instanceId }: ModuleInstance): Promise<void> {
+  try {
+    await forgetModels(requireTenant().userId, instanceId);
+  } catch (err) {
+    logger.warn(`Failed to drop the models cache for ${instanceId}: ${String(err)}`);
+  }
+}
+
 /** With the note Freeway would leave out an instance whose key is another one now. */
 async function forgetRejection({ instanceId, baseModuleId }: ModuleInstance): Promise<void> {
   if (!freeTierProvider(baseModuleId)) return;
   await getFreewayLedgerStore().setDisabled(freewayCredentialKey(instanceId), null);
 }
 
-/** Inside of {@link changeInstances}. The note can be one of a deleted instance with this ID. */
+/**
+ * Inside of {@link changeInstances}. The note and the list of models can be those
+ * of a deleted instance with this ID.
+ */
 export async function addInstance(instance: ModuleInstance): Promise<void> {
   await forgetRejection(instance);
   await getGlobalConfigStore().addModuleInstance(instance);
   moduleRegistry.registerInstance(instance);
+  await askForModelsAgain(instance);
 }
 
 async function nameKey(instanceId: string, vaultKey: string): Promise<boolean> {
@@ -103,6 +118,7 @@ export async function linkInstanceKey(
 ): Promise<ModuleInstance> {
   const isThere = await nameKey(instance.instanceId, vaultKey);
   if (!isThere) throw new ModuleNotFoundError(instance.instanceId);
+  await askForModelsAgain(instance);
   await forgetRejection(instance);
   return { ...instance, vaultKey };
 }

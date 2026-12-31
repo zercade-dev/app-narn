@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { useLinkedKeys } from '../../hooks/use-linked-keys.js';
 import { useProjectProvider } from '../../hooks/use-project-provider.js';
 import { isPaidProvider, keyUserFor, providerName } from '../../lib/simple-provider.js';
-import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { TranslationProviderCard } from './TranslationProviderCard.js';
 
@@ -43,12 +43,13 @@ export function TranslatedByLine({
   const { provider } = useProjectProvider(projectId);
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
-  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
+  const linkedKeys = useLinkedKeys();
   const [open, setOpen] = useState(false);
   if (projectId === null || provider === null) return null;
 
+  // Until the links are there, only what costs money with any key is known.
   const isPaid = (moduleId: string) =>
-    isPaidProvider(keyUserFor(moduleId, linkedKeys), keyInfo, keys);
+    isPaidProvider(keyUserFor(moduleId, linkedKeys ?? {}), linkedKeys ? keyInfo : {}, keys);
   const label =
     provider.kind === 'custom'
       ? t('providerCard.translatedByCustom')

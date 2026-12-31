@@ -414,11 +414,12 @@
     "addNewHelp": "You add the key once the instance is created.",
     "missing": "Missing on this device",
     "missingHelp": "This key is missing on this device. You can add it once the instance is created.",
-    "lockedNew": "Unlock your vault to choose a key. Otherwise the instance gets the key “Default”.",
+    "lockedNew": "Unlock your vault to choose a key. Until you choose one, the instance uses the key “Default”, or an older one saved for its ID.",
+    "lockedPicked": "The instance gets the key “{{name}}”. Unlock your vault to choose another one.",
     "locked": "Unlock your vault to see or change the key."
   },
   "instanceKey": {
-    "missing": "The key “{{name}}” is missing on this device. This instance can't be used until you add it or choose another one.",
+    "missing": "The key of this instance is missing on this device. The instance can't be used until you add it or choose another one.",
     "changed": "The instance now uses the key “{{name}}”.",
     "changeFailed": "Failed to change the key: {{message}}",
     "newKeyQuestion": "The instance switches to the new key right away: it has no key until you add it in your vault."

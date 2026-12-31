@@ -18,6 +18,7 @@ import { goToVaultSetup } from '../../lib/auth-redirect.js';
 import { isRunActive, isTranslationRun } from '../../lib/run-kind.js';
 import { RunStatusCode, type RunStatus } from '@zercade-dev/narn-shared';
 import { statusLineRun } from '../../lib/run-status-line.js';
+import { useLinkedKeys } from '../../hooks/use-linked-keys.js';
 import { useProjectProvider } from '../../hooks/use-project-provider.js';
 import {
   chooseProvider,
@@ -27,13 +28,12 @@ import {
 } from '../../lib/provider-choice.js';
 import { keyFacts } from '../../lib/key-facts.js';
 import {
-  FREE_KEY_PROVIDERS,
   foundOwnProviderKey,
-  isBilledKey,
   isPaidProvider,
-  keyInUse,
   keyUserFor,
   providerName,
+  runningKey,
+  usableFreeKeys,
 } from '../../lib/simple-provider.js';
 import {
   FIRST_RUN_ACTION_EVENT,
@@ -120,6 +120,8 @@ export function FirstRunTour({ suspended }: FirstRunTourProps) {
   const vaultStatusSettled = useVaultStore((s) => s.statusFetched && !s.loading);
   const [vaultKnown, setVaultKnown] = useState(vaultStatusSettled);
   if (vaultStatusSettled && !vaultKnown) setVaultKnown(true);
+  // Without the links the guide would take a key for a usable one that isn't.
+  const linksKnown = useLinkedKeys() !== undefined;
 
   // The closing step points at the mode switch: flipping it to Advanced there
   // ends the first run and starts the short tour of what Advanced adds. Read
@@ -142,6 +144,7 @@ export function FirstRunTour({ suspended }: FirstRunTourProps) {
     isMobile ||
     !projectsLoaded ||
     !vaultKnown ||
+    !linksKnown ||
     !dataReady
   ) {
     return null;
@@ -191,8 +194,11 @@ function useGuideProvider(projectId: string | null): {
 
 /** The key that `moduleId` runs on, also if it isn't saved. */
 function keyNow(moduleId: string): string | undefined {
-  const { linkedKeys } = useModuleNamesStore.getState();
-  return keyInUse(keyUserFor(moduleId, linkedKeys), useVaultStore.getState().keys);
+  return runningKey(
+    moduleId,
+    useModuleNamesStore.getState().linkedKeys,
+    useVaultStore.getState().keys,
+  );
 }
 
 /** `{ key }` for the vault page when the person chose their own provider. */
@@ -276,6 +282,7 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   const foundIsPaid = useVaultStore(
     (s) =>
       foundBase !== null &&
+      linkedKeys !== undefined &&
       isPaidProvider(keyUserFor(routedOwn ?? foundBase, linkedKeys), s.keyInfo, s.keys),
   );
   const tour = firstRunTourFor(facts, { fewEntries, advanced, foundKey: foundBase !== null });
@@ -525,11 +532,11 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
           }
           // The key translations are actually using: the chosen provider's, else a free one.
           const { keys, keyInfo } = useVaultStore.getState();
+          const { linkedKeys, freewayInstances } = useModuleNamesStore.getState();
           const own = useGuideStore.getState().simpleProvider;
           const focusKey =
             (own ? keyNow(own) : undefined) ??
-            FREE_KEY_PROVIDERS.find((p) => keys.includes(p.key) && !isBilledKey(p.key, keyInfo))
-              ?.key ??
+            usableFreeKeys(keys, keyInfo, linkedKeys, freewayInstances)[0]?.key ??
             GOOGLE_KEY;
           openKeyEditor(focusKey);
           break;

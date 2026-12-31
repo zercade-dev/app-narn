@@ -7,10 +7,14 @@ import { ApiError, apiRequest } from '../hooks/use-api.js';
 import { resolveDefaultReasoningEffort } from './default-reasoning-effort.js';
 import type { KeyInfoMap, RoutingRule, RoutingRuleGroup } from '@zercade-dev/narn-shared';
 import { keyFacts } from './key-facts.js';
-import { keyInUse, PROVIDER_KEYS, type KeyUser } from './provider-keys.js';
+import { defaultKeyNow } from './key-names.js';
+import { keyInUse, PROVIDER_KEYS, providerOfKey, type KeyUser } from './provider-keys.js';
 import { makeSimpleRule } from './routing-mode.js';
 
 export { keyInUse, providerKeyFor, providerOfKey, type KeyUser } from './provider-keys.js';
+
+/** The key that each instance names, for those that name one. */
+export type LinkedKeys = Readonly<Record<string, string>>;
 
 /** Vault keys of the providers Freeway can use for free. */
 export const FREE_KEYS = [
@@ -64,6 +68,19 @@ export function isAiProviderKey(key: string): boolean {
   return Object.values(PROVIDER_KEYS).includes(key) && key !== PROVIDER_KEYS.deepl;
 }
 
+/**
+ * Whether one of `keys` unlocks an AI model: the default key of a provider, or one
+ * that an instance names.
+ */
+export function hasAiKey(keys: readonly string[], linkedKeys: LinkedKeys = {}): boolean {
+  const linked = new Set(Object.values(linkedKeys));
+  return keys.some((key) => {
+    const base = providerOfKey(key);
+    const canWrite = base !== undefined && isAiProviderKey(PROVIDER_KEYS[base]);
+    return canWrite && (key === PROVIDER_KEYS[base] || linked.has(key));
+  });
+}
+
 /** Base ids offered under "Use my own provider"; GitHub Copilot is local-only. */
 export function ownProviderChoices(cloud: boolean): readonly string[] {
   return cloud ? KEY_ONLY_PROVIDERS : [...KEY_ONLY_PROVIDERS, 'copilot'];
@@ -114,9 +131,34 @@ export function isBilledKey(key: string, keyInfo: KeyInfoMap): boolean {
   return keyInfo[key]?.tier === 'billed';
 }
 
-/** Whether there is a key that NARN Freeway can use. One without a mark counts. */
-export function hasUsableFreeKey(keys: readonly string[], keyInfo: KeyInfoMap): boolean {
-  return FREE_KEYS.some((key) => keys.includes(key) && !isBilledKey(key, keyInfo));
+/**
+ * The key that NARN Freeway uses at a provider with free keys. The instance that was
+ * made for Freeway replaces the default key, and so does a key that somebody picked for
+ * the default instance: if that one is missing or billed, the provider is left out.
+ */
+export function freewayKey(
+  base: string,
+  linkedKeys: LinkedKeys = {},
+  freewayInstances: readonly string[] = [],
+): string {
+  const own = freewayInstances.find((id) => id.split(':')[0] === base);
+  return linkedKeys[own ?? providerInstanceId(base)] ?? PROVIDER_KEYS[base];
+}
+
+/**
+ * The saved keys that NARN Freeway can use, with their providers. One without a mark
+ * counts. A billed one is no use to it.
+ */
+export function usableFreeKeys(
+  keys: readonly string[],
+  keyInfo: KeyInfoMap,
+  linkedKeys: LinkedKeys = {},
+  freewayInstances: readonly string[] = [],
+): { key: string; base: string }[] {
+  return FREE_KEY_PROVIDERS.map(({ base }) => ({
+    key: freewayKey(base, linkedKeys, freewayInstances),
+    base,
+  })).filter(({ key }) => keys.includes(key) && !isBilledKey(key, keyInfo));
 }
 
 /**
@@ -149,17 +191,17 @@ export function isFreeKeyProvider(moduleId: string): boolean {
  * if any. It is the only one offered, so the guide never offers to replace
  * it: its base when its key is saved, else nothing.
  *
- * `linkedKeys` says which instance names which key.
+ * `linkedKeys` says which instance names which key. While nobody knows, none is found.
  */
 export function foundOwnProviderKey(
   keys: readonly string[],
   keyInfo: KeyInfoMap,
   cloud: boolean,
-  routed?: string | null,
-  linkedKeys: Readonly<Record<string, string>> = {},
+  routed: string | null | undefined,
+  linkedKeys: LinkedKeys | undefined,
 ): string | null {
   const savedKeyOf = (moduleId: string) => {
-    const key = keyInUse(keyUserFor(moduleId, linkedKeys), keys);
+    const key = runningKey(moduleId, linkedKeys, keys);
     return key !== undefined && keys.includes(key) ? key : undefined;
   };
   if (routed) return savedKeyOf(routed) === undefined ? null : routed.split(':')[0];
@@ -184,12 +226,21 @@ export function providerInstanceId(baseModuleId: string): string {
  * The module `moduleId` with the key it names, to ask for the key it runs on. A
  * provider stands for its default instance, which is the one that translates then.
  */
-export function keyUserFor(
-  moduleId: string,
-  linkedKeys: Readonly<Record<string, string>>,
-): KeyUser {
+export function keyUserFor(moduleId: string, linkedKeys: LinkedKeys): KeyUser {
   const id = moduleId.includes(':') ? moduleId : providerInstanceId(moduleId);
   return { id, linkedKey: linkedKeys[id] };
+}
+
+/**
+ * The key that a module runs on with these `keys`, also if that isn't there.
+ * `undefined` also as long as nobody knows which instance names which key.
+ */
+export function runningKey(
+  moduleId: string,
+  linkedKeys: LinkedKeys | undefined,
+  keys: readonly string[],
+): string | undefined {
+  return linkedKeys && keyInUse(keyUserFor(moduleId, linkedKeys), keys);
 }
 
 interface GlobalConfigDoc {
@@ -207,6 +258,9 @@ interface GlobalConfigDoc {
  * `enabled: false`: the person switched the provider off, and that is theirs
  * to undo. An entry that is absent, or was never given an `enabled` value, has
  * not been decided and is enabled.
+ *
+ * `keys` are those in the vault, to put a new instance on the default one. Leave
+ * them out if nobody knows them: it then runs on whatever key it finds.
  */
 /**
  * Base modules whose enabled state was checked with the server since the page
@@ -230,16 +284,27 @@ export function resetProviderChecks(): void {
   checkedThisLoad.clear();
 }
 
-export async function enableProvider(baseModuleId: string): Promise<string | null> {
+export async function enableProvider(
+  baseModuleId: string,
+  keys?: readonly string[],
+): Promise<string | null> {
   const instanceable = !NON_INSTANCEABLE.has(baseModuleId);
   const id = providerInstanceId(baseModuleId);
   let config: Record<string, unknown> = {};
   let existed = !instanceable;
+  const defaultKey = PROVIDER_KEYS[baseModuleId];
+  const vaultKey =
+    keys &&
+    defaultKey &&
+    defaultKeyNow(
+      { id: baseModuleId, name: providerName(baseModuleId), vaultKey: defaultKey },
+      keys,
+    );
   if (instanceable) {
     try {
       await apiRequest('/global-config/instances', {
         method: 'POST',
-        body: JSON.stringify({ baseModuleId, slug: 'default' }),
+        body: JSON.stringify({ baseModuleId, slug: 'default', vaultKey }),
       });
     } catch (err) {
       if (!(err instanceof ApiError && err.status === 409)) throw err;

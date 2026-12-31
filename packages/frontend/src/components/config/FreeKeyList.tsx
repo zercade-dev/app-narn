@@ -5,11 +5,13 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useFocusLost } from '../../hooks/use-focus-lost.js';
 import type { FreewayStatus } from '../../hooks/use-freeway-usable.js';
+import { useLinkedKeys } from '../../hooks/use-linked-keys.js';
 import { providersWithKeys } from '../../hooks/use-provider-setup.js';
 import { leftOutReason, openKey, type FreewayStatusProvider } from '../../lib/freeway-left-out.js';
 import { navigateOrOffer } from '../../lib/mode-gating.js';
 import {
   FREE_KEY_PROVIDERS,
+  freewayKey,
   isBilledKey,
   providerInstanceId,
   providerName,
@@ -70,7 +72,8 @@ export function FreeKeyList({
   const unlocked = useVaultStore((s) => s.unlocked);
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
-  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
+  const linkedKeys = useLinkedKeys();
+  const freewayInstances = useModuleNamesStore((s) => s.freewayInstances);
   const { simpleProvider, pendingProviders, enabledProviders, switchedOffNoticed, stayedOff } =
     useGuideStore();
 
@@ -91,8 +94,9 @@ export function FreeKeyList({
   const rows = FREE_KEY_PROVIDERS.map(({ key, base }) => {
     const status = freeway.loaded ? freeway.providers.find((p) => p.moduleId === base) : undefined;
     if (status === undefined) {
-      const hasKey = unlocked && keys.includes(key);
-      const billed = isBilledKey(key, keyInfo);
+      const inUse = freewayKey(base, linkedKeys, freewayInstances);
+      const hasKey = unlocked && keys.includes(inUse);
+      const billed = isBilledKey(inUse, keyInfo);
       return { key, base, hasKey, used: hasKey && !billed, onlyBilled: billed };
     }
     const hasKey = status.hasAnyKey;

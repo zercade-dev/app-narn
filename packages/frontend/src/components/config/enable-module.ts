@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { buildModuleInstanceId, DEFAULT_INSTANCE_SLUG } from '@zercade-dev/narn-shared';
 import { apiRequest } from '../../hooks/use-api.js';
 import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
-import type { KeyInstance } from '../../lib/key-names.js';
+import { defaultKeyNow, type KeyInstance } from '../../lib/key-names.js';
 import { keyOfModule } from '../../lib/provider-keys.js';
 import { toast } from '@/lib/toast';
 import { createInstanceAndEnable } from './AddInstanceForm.js';
@@ -29,6 +29,7 @@ export async function enableModule({
   moduleId,
   modules,
   existingKeys,
+  keysKnown,
   unlocked,
   onEditVaultKey,
 }: Readonly<{
@@ -36,6 +37,8 @@ export async function enableModule({
   moduleId: string;
   modules: readonly ModuleOption[];
   existingKeys: readonly string[];
+  /** Whether `existingKeys` are all there are. Nobody knows with a locked vault. */
+  keysKnown: boolean;
   unlocked: boolean;
   onEditVaultKey: (key: string) => void;
 }>): Promise<void> {
@@ -54,14 +57,19 @@ export async function enableModule({
     module.instanceable !== false &&
     !modules.some((m) => m.baseModuleId === module.id);
   if (needsFirstInstance) {
-    // It names no key: the provider may have worked with one that only its first instance finds.
+    const vaultKey =
+      defaultKey !== undefined && keysKnown
+        ? defaultKeyNow({ id: module.id, name: module.name, vaultKey: defaultKey }, existingKeys)
+        : undefined;
     const isDone = await createInstanceAndEnable({
       t,
       baseModule: module,
       slug: DEFAULT_INSTANCE_SLUG,
       displayName: module.name,
+      vaultKey,
     });
-    if (isDone) askForMissingKey({ id: buildModuleInstanceId(module.id, DEFAULT_INSTANCE_SLUG) });
+    const id = buildModuleInstanceId(module.id, DEFAULT_INSTANCE_SLUG);
+    if (isDone) askForMissingKey({ id, linkedKey: vaultKey });
     return;
   }
 

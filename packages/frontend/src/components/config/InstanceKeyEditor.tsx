@@ -4,7 +4,8 @@ import { newVaultKey } from '@zercade-dev/narn-shared';
 import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { apiRequest } from '../../hooks/use-api.js';
-import { keysOf, namesOf, type KeyInstance, type KeyProvider } from '../../lib/key-names.js';
+import { forgetModuleModels } from '../../hooks/use-module-models.js';
+import type { KeyInstance, KeyProvider } from '../../lib/key-names.js';
 import { keyOfModule } from '../../lib/provider-keys.js';
 import { areKeysKnown } from '../../lib/vault-state.js';
 import { useVaultStore } from '../../stores/vault-store.js';
@@ -15,7 +16,7 @@ interface InstanceKeyEditorProps {
   provider: KeyProvider;
   /** The module list: other instances can name a key that isn't on this device. */
   modules: readonly KeyInstance[];
-  /** Another key is linked now. */
+  /** Another key is linked now, or could be: a failed request may have done it. */
   onChanged: () => void;
   /** Opens the fields of a key in the vault. */
   onEditVaultKey?: (key: string) => void;
@@ -33,7 +34,6 @@ export function InstanceKeyEditor({
 }: Readonly<InstanceKeyEditorProps>): React.JSX.Element {
   const { t } = useTranslation('config');
   const keys = useVaultStore((s) => s.keys);
-  const keyInfo = useVaultStore((s) => s.keyInfo);
   const isKnown = useVaultStore(areKeysKnown);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [wantsNewKey, setWantsNewKey] = useState(false);
@@ -45,13 +45,6 @@ export function InstanceKeyEditor({
   const vaultKey = keyOfModule({ id: instance.id, linkedKey }, provider.vaultKey, keys);
   const isMissing = isKnown && !keys.includes(vaultKey);
 
-  const nameOf = (one: string) => {
-    const known = keysOf(provider, { keys, keyInfo }, modules);
-    const isListed = known.some((key) => key.vaultKey === one);
-    const missing = { vaultKey: one, isSaved: false, forFreeway: false };
-    return namesOf(provider, isListed ? known : [...known, missing]).get(one) ?? '';
-  };
-
   const link = async (next: string): Promise<boolean> => {
     setSaving(true);
     setPicked({ before: instance.linkedKey, vaultKey: next });
@@ -60,7 +53,6 @@ export function InstanceKeyEditor({
         method: 'PATCH',
         body: JSON.stringify({ vaultKey: next }),
       });
-      onChanged();
       return true;
     } catch (err) {
       setPicked(undefined);
@@ -68,12 +60,14 @@ export function InstanceKeyEditor({
       return false;
     } finally {
       setSaving(false);
+      forgetModuleModels(instance.id);
+      onChanged();
     }
   };
 
-  const pick = async (next: string) => {
+  const pick = async (next: string, name: string) => {
     setWantsNewKey(false);
-    if (await link(next)) toast.success(t('instanceKey.changed', { name: nameOf(next) }));
+    if (await link(next)) toast.success(t('instanceKey.changed', { name }));
   };
 
   const addKey = async () => {
@@ -89,7 +83,7 @@ export function InstanceKeyEditor({
         provider={provider}
         modules={modules}
         value={wantsNewKey ? null : vaultKey}
-        onChange={(next) => void pick(next)}
+        onChange={(next, name) => void pick(next, name)}
         onAddKey={() => setWantsNewKey(true)}
         forFreeway={instance.madeFor === 'freeway'}
         isBusy={saving}
@@ -126,7 +120,7 @@ export function InstanceKeyEditor({
           className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           data-testid={`module-credentials-warning-${instance.id}`}
         >
-          <p>{t('instanceKey.missing', { name: nameOf(vaultKey) })}</p>
+          <p>{t('instanceKey.missing')}</p>
           {onEditVaultKey && (
             <Button size="sm" variant="outline" onClick={() => onEditVaultKey(vaultKey)}>
               {t('freeway.addKey')}

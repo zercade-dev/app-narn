@@ -416,11 +416,12 @@
     "addNewHelp": "Vous ajoutez la clé une fois l’instance créée.",
     "missing": "Absente de cet appareil",
     "missingHelp": "Cette clé est absente de cet appareil. Vous pourrez l’ajouter une fois l’instance créée.",
-    "lockedNew": "Déverrouillez votre coffre pour choisir une clé. Sinon, l’instance reçoit la clé « Default ».",
+    "lockedNew": "Déverrouillez votre coffre pour choisir une clé. Tant que vous n’en choisissez pas, l’instance utilise la clé « Default » ou une clé plus ancienne enregistrée pour son id.",
+    "lockedPicked": "L’instance reçoit la clé « {{name}} ». Déverrouillez votre coffre pour en choisir une autre.",
     "locked": "Déverrouillez votre coffre pour voir ou changer la clé."
   },
   "instanceKey": {
-    "missing": "La clé « {{name}} » est absente de cet appareil. Cette instance est inutilisable tant que vous ne l’ajoutez pas ou n’en choisissez pas une autre.",
+    "missing": "La clé de cette instance est absente de cet appareil. L’instance est inutilisable tant que vous ne l’ajoutez pas ou n’en choisissez pas une autre.",
     "changed": "L’instance utilise maintenant la clé « {{name}} ».",
     "changeFailed": "Échec du changement de clé : {{message}}",
     "newKeyQuestion": "L’instance passe tout de suite à la nouvelle clé : elle n’a pas de clé tant que vous ne l’ajoutez pas dans votre coffre."

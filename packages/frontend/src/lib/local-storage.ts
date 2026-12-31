@@ -30,3 +30,12 @@ export function writeJson(key: string, value: unknown): boolean {
     return false;
   }
 }
+
+/** Forgets a stored value. Without storage there is none. */
+export function removeStored(key: string): void {
+  try {
+    localStorage.removeItem(scoped(key));
+  } catch {
+    // Nothing to forget.
+  }
+}

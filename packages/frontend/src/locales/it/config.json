@@ -416,11 +416,12 @@
     "addNewHelp": "Aggiungi la chiave dopo la creazione dell'istanza.",
     "missing": "Manca su questo dispositivo",
     "missingHelp": "Questa chiave manca su questo dispositivo. Puoi aggiungerla dopo la creazione dell'istanza.",
-    "lockedNew": "Sblocca la cassaforte per scegliere una chiave. Altrimenti l'istanza riceve la chiave “Default”.",
+    "lockedNew": "Sblocca la cassaforte per scegliere una chiave. Finché non ne scegli una, l'istanza usa la chiave “Default” o una più vecchia salvata per il suo id.",
+    "lockedPicked": "L'istanza riceve la chiave “{{name}}”. Sblocca la cassaforte per sceglierne un'altra.",
     "locked": "Sblocca la cassaforte per vedere o cambiare la chiave."
   },
   "instanceKey": {
-    "missing": "La chiave “{{name}}” manca su questo dispositivo. Questa istanza non si può usare finché non la aggiungi o ne scegli un'altra.",
+    "missing": "La chiave di questa istanza manca su questo dispositivo. L'istanza non si può usare finché non la aggiungi o ne scegli un'altra.",
     "changed": "L'istanza ora usa la chiave “{{name}}”.",
     "changeFailed": "Impossibile cambiare la chiave: {{message}}",
     "newKeyQuestion": "L'istanza passa subito alla nuova chiave: resta senza chiave finché non la aggiungi nella cassaforte."

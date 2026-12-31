@@ -20,6 +20,7 @@ import { useAutoSave } from '../../hooks/use-auto-save.js';
 import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useTemplateStore } from '../../stores/template-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
+import { areKeysKnown } from '../../lib/vault-state.js';
 import { toast } from '@/lib/toast';
 import { AutoSaveStatus } from '../config/AutoSaveStatus.js';
 import { Button } from '@/components/ui/button';
@@ -390,6 +391,7 @@ export function GlobalConfigView({
       moduleId,
       modules: availableModules,
       existingKeys: keys,
+      keysKnown: areKeysKnown(useVaultStore.getState()),
       unlocked,
       onEditVaultKey,
     });

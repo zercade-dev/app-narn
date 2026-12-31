@@ -7,6 +7,7 @@ import { KeyPicker } from './KeyPicker.js';
 import { apiRequest } from '../../hooks/use-api.js';
 import { resolveDefaultReasoningEffort } from '../../lib/default-reasoning-effort.js';
 import { defaultKeyNow, type KeyInstance } from '../../lib/key-names.js';
+import { areKeysKnown } from '../../lib/vault-state.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
@@ -78,7 +79,7 @@ export async function createInstanceAndEnable({
   baseModule: AddInstanceBaseModule;
   slug: string;
   displayName?: string;
-  /** The key it runs on, and on no other. */
+  /** The key it runs on, and on no other. Without it, it runs on the one it finds. */
   vaultKey?: string;
 }>): Promise<boolean> {
   let created: { instanceId: string };
@@ -163,14 +164,21 @@ export function AddInstanceForm({
   const existingKeys = useVaultStore((s) => s.keys);
   const [defaultKey] = baseModule.requiredEnvVars;
   const provider = defaultKey && { id: baseModule.id, name: baseModule.name, vaultKey: defaultKey };
-  // `undefined` until somebody picks one, `null` for a new one.
-  const [pickedKey, setPickedKey] = useState<string | null>();
-  const key =
-    pickedKey === undefined && provider ? defaultKeyNow(provider, existingKeys) : pickedKey;
+  const isKnown = useVaultStore(areKeysKnown);
+  // `undefined` until somebody picks one, `null` for a new one. A picked key stays the
+  // picked one if the vault locks, with the name it had.
+  const [picked, setPicked] = useState<{ vaultKey: string; name: string } | null>();
+  // With a locked vault nobody knows which key is the default one, so none is sent then.
+  const keyToStartWith = provider && isKnown ? defaultKeyNow(provider, existingKeys) : undefined;
+  const key = picked === undefined ? keyToStartWith : (picked?.vaultKey ?? null);
   const keyHelp = () => {
     if (key === null) return t('keyPicker.addNewHelp');
     if (key !== undefined && !existingKeys.includes(key)) return t('keyPicker.missingHelp');
     return t('keyPicker.help', { provider: baseModule.name });
+  };
+  const lockedText = () => {
+    if (picked === null) return t('keyPicker.addNewHelp');
+    return picked ? t('keyPicker.lockedPicked', { name: picked.name }) : t('keyPicker.lockedNew');
   };
   // Reserve OTHER modules' ids so a colliding slug is blocked in the form (not
   // just rejected by the server), but allow the instance's OWN base id so a
@@ -248,11 +256,11 @@ export function AddInstanceForm({
           provider={provider}
           modules={modules}
           value={key ?? null}
-          onChange={setPickedKey}
-          onAddKey={() => setPickedKey(null)}
+          onChange={(vaultKey, name) => setPicked({ vaultKey, name })}
+          onAddKey={() => setPicked(null)}
           isBusy={creating}
           help={keyHelp()}
-          lockedText={t('keyPicker.lockedNew')}
+          lockedText={lockedText()}
         />
       )}
       <div className="flex gap-2">

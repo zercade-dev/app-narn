@@ -16,6 +16,7 @@ import {
   defaultKeyNow,
   keysOf,
   namesOf,
+  oldDefaultKey,
   type KeyInstance,
   type KeyProvider,
   type ProviderKey,
@@ -34,7 +35,7 @@ interface KeyPickerProps {
   /** Where the picked key is saved. `null` while a new one is wanted. */
   value: string | null;
   /** Also called for the key that is picked already. */
-  onChange: (vaultKey: string) => void;
+  onChange: (vaultKey: string, name: string) => void;
   onAddKey: () => void;
   /** For the instance made for NARN Freeway, which must not use the default key. */
   forFreeway?: boolean;
@@ -47,7 +48,10 @@ interface KeyPickerProps {
   triggerRef?: Ref<HTMLButtonElement>;
 }
 
-/** The keys to pick from: the default one first, those that are missing here last. */
+/**
+ * The keys to pick from with their names, in the order of the vault page. A key that
+ * isn't offered counts for the names too, or the others would have different ones here.
+ */
 function keysToPick(
   provider: KeyProvider,
   keys: readonly ProviderKey[],
@@ -56,27 +60,33 @@ function keysToPick(
     defaultKey,
     forFreeway,
   }: { value: string | null; defaultKey: string; forFreeway: boolean },
-): ProviderKey[] {
+): (ProviderKey & { label: string })[] {
   const isListed = (vaultKey: string) => keys.some((key) => key.vaultKey === vaultKey);
   const unlisted = [...new Set([defaultKey, ...(value === null ? [] : [value])])]
     .filter((vaultKey) => !isListed(vaultKey))
     .map((vaultKey) => ({ vaultKey, isSaved: false, forFreeway: false }));
+  const all = [...keys, ...unlisted];
+  const names = namesOf(provider, all);
   const place = ({ vaultKey, isSaved }: ProviderKey) => {
     if (vaultKey === defaultKey) return 0;
-    return isSaved ? 1 : 2;
+    if (!isSaved) return 3;
+    return vaultKey === oldDefaultKey(provider) ? 2 : 1;
   };
-  return [...keys, ...unlisted]
-    .filter(({ vaultKey }) => !forFreeway || vaultKey !== provider.vaultKey || vaultKey === value)
-    .sort((a, b) => place(a) - place(b) || (a.vaultKey < b.vaultKey ? -1 : 1));
+  const isRefused = (vaultKey: string) =>
+    forFreeway && [defaultKey, provider.vaultKey].includes(vaultKey) && vaultKey !== value;
+  return all
+    .filter(({ vaultKey }) => !isRefused(vaultKey))
+    .sort((a, b) => place(a) - place(b))
+    .map((key) => ({ ...key, label: names.get(key.vaultKey) ?? '' }));
 }
 
-function KeyLabel({ name, keyShown }: Readonly<{ name: string; keyShown: ProviderKey }>) {
+function KeyLabel({ keyShown }: Readonly<{ keyShown: ProviderKey & { label: string } }>) {
   const { t } = useTranslation('config');
-  const { isSaved, tier } = keyShown;
+  const { label, isSaved, tier } = keyShown;
   return (
     <>
       {/* In a narrow card the mark gives way first. The name of a missing key is short. */}
-      <span className={isSaved ? 'min-w-0 truncate' : 'shrink-0'}>{name}</span>
+      <span className={isSaved ? 'min-w-0 truncate' : 'shrink-0'}>{label}</span>
       {!isSaved && (
         <span className="ml-auto min-w-0 truncate text-xs text-status-warn">
           {t('keyPicker.missing')}
@@ -135,8 +145,6 @@ export function KeyPicker({
     defaultKey: defaultKeyNow(provider, keys),
     forFreeway,
   });
-  const names = namesOf(provider, shown);
-  const nameOf = (vaultKey: string) => names.get(vaultKey) ?? '';
   const picked = shown.find(({ vaultKey }) => vaultKey === value);
 
   return (
@@ -145,9 +153,16 @@ export function KeyPicker({
       <Select
         value={value ?? ADD_KEY}
         readOnly={isBusy}
-        onValueChange={(next: string | null) => {
+        onValueChange={(next: string | null, details) => {
+          // The closed list also picks by the first letter of a name. Nobody may link a
+          // key, maybe a billed one, without having seen the list.
+          if (details.reason !== 'item-press') {
+            details.cancel();
+            return;
+          }
           if (next === ADD_KEY) onAddKey();
-          else if (next !== null) onChange(next);
+          const key = shown.find(({ vaultKey }) => vaultKey === next);
+          if (key) onChange(key.vaultKey, key.label);
         }}
       >
         <SelectTrigger
@@ -160,7 +175,7 @@ export function KeyPicker({
           <SelectValue>
             {() =>
               picked ? (
-                <KeyLabel name={nameOf(picked.vaultKey)} keyShown={picked} />
+                <KeyLabel keyShown={picked} />
               ) : (
                 <span className="truncate">{t('keyPicker.addNew')}</span>
               )
@@ -170,8 +185,8 @@ export function KeyPicker({
         {/* As wide as its longest line, also if the card is narrow. */}
         <SelectContent className="w-max min-w-(--anchor-width) max-w-[24rem]">
           {shown.map((key) => (
-            <SelectItem key={key.vaultKey} value={key.vaultKey} label={nameOf(key.vaultKey)}>
-              <KeyLabel name={nameOf(key.vaultKey)} keyShown={key} />
+            <SelectItem key={key.vaultKey} value={key.vaultKey} label={key.label}>
+              <KeyLabel keyShown={key} />
             </SelectItem>
           ))}
           <SelectSeparator />

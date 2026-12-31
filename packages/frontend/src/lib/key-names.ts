@@ -43,7 +43,7 @@ const DEFAULT_NAME = 'Default';
 const FREEWAY_NAME = 'NARN Freeway';
 
 /** The key with the ID of the default instance, from before instances could name one. */
-const oldDefaultKey = ({ vaultKey }: KeyProvider) =>
+export const oldDefaultKey = ({ vaultKey }: KeyProvider) =>
   deriveInstanceCredentialKey(vaultKey, DEFAULT_INSTANCE_SLUG);
 
 /** The key a new instance starts with: the one that is called "Default". */

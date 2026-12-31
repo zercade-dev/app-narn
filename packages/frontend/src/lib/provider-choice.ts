@@ -20,14 +20,13 @@ import {
 import {
   applySimpleRule,
   enableProvider,
-  keyInUse,
-  keyUserFor,
   providerInstanceId,
   markProviderChecked,
+  runningKey,
 } from './simple-provider.js';
 import { useCollabRoutingStore } from '../stores/collab-routing-store.js';
 import { useGuideStore } from '../stores/guide-store.js';
-import { useModuleNamesStore } from '../stores/module-names-store.js';
+import { loadLinkedKeys, useModuleNamesStore } from '../stores/module-names-store.js';
 import { accessFor, useProjectStore } from '../stores/project-store.js';
 import { useVaultStore } from '../stores/vault-store.js';
 
@@ -223,9 +222,9 @@ export async function chooseProvider(
       : { status: 'applied', moduleId: FREEWAY_MODULE_ID };
   }
 
+  await loadLinkedKeys();
   const { unlocked, keys } = useVaultStore.getState();
-  const { linkedKeys } = useModuleNamesStore.getState();
-  const vaultKey = keyInUse(keyUserFor(base, linkedKeys), keys);
+  const vaultKey = runningKey(base, useModuleNamesStore.getState().linkedKeys, keys);
   if (vaultKey !== undefined && !(unlocked && keys.includes(vaultKey))) {
     guide.setSimpleProvider(providerInstanceId(base));
     if (target) {
@@ -241,7 +240,7 @@ export async function chooseProvider(
   markProviderChecked(base);
   let moduleId: string | null = null;
   try {
-    moduleId = await enableProvider(base);
+    moduleId = await enableProvider(base, unlocked ? keys : undefined);
   } finally {
     if (moduleId === null) guide.markStayedOff(providerInstanceId(base));
   }

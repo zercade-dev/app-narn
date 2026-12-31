@@ -407,11 +407,12 @@
     "addNewHelp": "Kunci ditambahkan setelah instans dibuat.",
     "missing": "Tidak ada di perangkat ini",
     "missingHelp": "Kunci ini tidak ada di perangkat ini. Anda dapat menambahkannya setelah instans dibuat.",
-    "lockedNew": "Buka kunci brankas untuk memilih kunci. Jika tidak, instans mendapat kunci “Default”.",
+    "lockedNew": "Buka kunci brankas untuk memilih kunci. Sampai Anda memilihnya, instans memakai kunci “Default” atau kunci lama yang disimpan untuk id-nya.",
+    "lockedPicked": "Instans mendapat kunci “{{name}}”. Buka kunci brankas untuk memilih yang lain.",
     "locked": "Buka kunci brankas untuk melihat atau mengubah kunci."
   },
   "instanceKey": {
-    "missing": "Kunci “{{name}}” tidak ada di perangkat ini. Instans ini tidak dapat dipakai sampai Anda menambahkannya atau memilih yang lain.",
+    "missing": "Kunci instans ini tidak ada di perangkat ini. Instans tidak dapat dipakai sampai Anda menambahkannya atau memilih yang lain.",
     "changed": "Instans sekarang memakai kunci “{{name}}”.",
     "changeFailed": "Gagal mengubah kunci: {{message}}",
     "newKeyQuestion": "Instans langsung beralih ke kunci baru: instans tidak punya kunci sampai Anda menambahkannya di brankas."
