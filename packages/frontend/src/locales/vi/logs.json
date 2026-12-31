@@ -154,6 +154,8 @@
     "instanceCreated": "Đã tạo thực thể {{instance}}.",
     "instanceDeleted": "Đã xóa thực thể {{instance}}.",
     "instanceRenamed": "Đã đổi tên thực thể {{instance}}.",
+    "instanceKeyChanged": "Đã đổi khóa của thực thể {{instance}}.",
+    "freewayOwnKeySet": "NARN Freeway hiện dùng khóa của thực thể {{instance}}.",
     "settingsUpdated": "Đã lưu cài đặt không gian làm việc.",
     "updated": "Đã lưu cài đặt không gian làm việc cho {{module}}."
   },

@@ -43,6 +43,7 @@ import { useNotificationStore } from '@/stores/notification-store.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useViewStore } from '../../stores/view-store.js';
+import { openKey } from '../../lib/freeway-left-out.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { firstVisibleTab, isViewVisible, visibleTabs } from '../../lib/mode-gating.js';
 import { canUseAi, sharedKeyId } from '../../lib/shared-project.js';
@@ -375,7 +376,7 @@ export function AppShell() {
   const [vaultEditorOpen, setVaultEditorOpen] = useState(false);
   const [vaultEditorAsked, setVaultEditorAsked] = useState<VaultEditorOpenDetail>({});
   const pendingRetriesRef = useRef<
-    Array<{ retry: () => Promise<void>; cancel?: () => void; vaultRetryKey: string | null }>
+    Array<{ retry: () => Promise<void>; cancel?: () => void; reportsItself: boolean }>
   >([]);
   // The key editor somebody asked for while the vault was locked.
   const waitingEditorRef = useRef<VaultEditorOpenDetail | null>(null);
@@ -525,7 +526,8 @@ export function AppShell() {
         pendingRetriesRef.current.push({
           retry,
           cancel: detail?.cancel,
-          vaultRetryKey: detail?.vaultRetryKey ?? null,
+          // Re-translate retries have dedicated queued/completed toasts in their own flows.
+          reportsItself: detail?.reportsItself ?? detail?.vaultRetryKey !== undefined,
         });
       }
       setVaultDialogOpen(true);
@@ -584,7 +586,7 @@ export function AppShell() {
                     <GlobalConfigView
                       onUnlockVault={() => setVaultDialogOpen(true)}
                       onManageVault={() => void openVaultEditor()}
-                      onEditVaultKey={(focusKey) => void openVaultEditor({ focusKey })}
+                      onEditVaultKey={(key) => openKey(key, cloudManaged)}
                     />
                   </div>
                 </div>
@@ -644,7 +646,7 @@ export function AppShell() {
                           <GlobalConfigView
                             onUnlockVault={() => setVaultDialogOpen(true)}
                             onManageVault={() => void openVaultEditor()}
-                            onEditVaultKey={(focusKey) => void openVaultEditor({ focusKey })}
+                            onEditVaultKey={(key) => openKey(key, cloudManaged)}
                           />
                         </div>
                       ) : (
@@ -910,10 +912,8 @@ export function AppShell() {
               if (retries.length === 0) return;
               const results = await Promise.allSettled(retries.map((item) => item.retry()));
               const fulfilled = results.filter((r) => r.status === 'fulfilled').length;
-              const hasTranslationRetry = retries.some((item) => item.vaultRetryKey !== null);
               if (fulfilled === retries.length) {
-                // Re-translate retries have dedicated queued/completed toasts in their own flows.
-                if (!hasTranslationRetry) {
+                if (!retries.some((item) => item.reportsItself)) {
                   toast.success(tv('retrySuccess', { count: retries.length }));
                 }
               } else if (fulfilled === 0) {

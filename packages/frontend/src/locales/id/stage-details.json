@@ -44,6 +44,8 @@
   "model": "Model",
   "reasoningEffort": "Upaya penalaran",
   "modulePlaceholder": "Pilih otomatis yang termurah",
+  "moduleRequired": "Pilih modul",
+  "onlyFreewayModule": "Satu-satunya modul yang aktif memakai kunci untuk NARN Freeway, jadi NARN tidak memilihnya sendiri di sini. Pilih modul itu, atau aktifkan modul lain di Konfigurasi Global.",
   "saveFailed": "Tidak bisa menyimpan: {{message}}",
   "runProgress": "Menerjemahkan {{completed}}/{{total}}",
   "cancel": "Batal",

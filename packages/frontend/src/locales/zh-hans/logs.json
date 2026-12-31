@@ -154,6 +154,8 @@
     "instanceCreated": "已创建 {{instance}} 实例。",
     "instanceDeleted": "已删除 {{instance}} 实例。",
     "instanceRenamed": "已重命名 {{instance}} 实例。",
+    "instanceKeyChanged": "已更改 {{instance}} 实例的密钥。",
+    "freewayOwnKeySet": "NARN Freeway 现在使用 {{instance}} 实例的密钥。",
     "settingsUpdated": "工作区设置已保存。",
     "updated": "已保存 {{module}} 的工作区设置。"
   },

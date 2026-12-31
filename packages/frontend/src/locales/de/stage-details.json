@@ -44,6 +44,8 @@
   "model": "Modell",
   "reasoningEffort": "Reasoning-Aufwand",
   "modulePlaceholder": "Günstigstes automatisch auswählen",
+  "moduleRequired": "Modul auswählen",
+  "onlyFreewayModule": "Das einzige aktivierte Modul nutzt den Schlüssel für NARN Freeway. Deshalb wählt NARN es hier nicht von selbst aus. Wähle es aus oder aktiviere in der globalen Konfiguration ein anderes Modul.",
   "saveFailed": "Speichern fehlgeschlagen: {{message}}",
   "runProgress": "Wird übersetzt: {{completed}}/{{total}}",
   "cancel": "Abbrechen",

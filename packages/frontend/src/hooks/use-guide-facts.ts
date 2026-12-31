@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RunStatusCode, type RunStatus } from '@zercade-dev/narn-shared';
 import { isRunActive, isTranslationRun } from '../lib/run-kind.js';
-import { hasUsableFreeKey, isAiProviderKey, providerKeyFor } from '../lib/simple-provider.js';
+import { hasAiKey, runningKey, usableFreeKeys } from '../lib/simple-provider.js';
 import type { RunStall } from '../lib/tour/first-run.js';
 import { FREEWAY_NO_PROVIDER, FREEWAY_OFF_IN_PROJECT } from '../lib/log-presentation/registry.js';
 import {
@@ -13,11 +13,13 @@ import type { GuideFacts } from '../lib/tour/types.js';
 import { routedModuleOf, routingGroupsOf } from '../lib/provider-choice.js';
 import { useCollabRoutingStore } from '../stores/collab-routing-store.js';
 import { useGuideStore } from '../stores/guide-store.js';
+import { useModuleNamesStore } from '../stores/module-names-store.js';
 import { accessFor, useProjectStore } from '../stores/project-store.js';
 import { useRunStore } from '../stores/run-store.js';
 import { useSelectionStore } from '../stores/selection-store.js';
 import { useStringStore } from '../stores/string-store.js';
 import { useVaultStore } from '../stores/vault-store.js';
+import { useLinkedKeys } from './use-linked-keys.js';
 import { useUiMode } from './use-ui-mode.js';
 
 export type { GuideFacts };
@@ -55,8 +57,9 @@ function producedTranslations(run: RunStatus, projectId: string): boolean {
 /**
  * What the app knows about the person's progress, read from real state (the
  * vault, the project list, the loaded strings, the runs) so the guide resumes
- * in the right place after a reload or on another device. Read-only: it
- * fetches nothing. The returned object keeps its identity until a fact changes.
+ * in the right place after a reload or on another device. It fetches nothing
+ * but the links of the instances to their keys and what is chosen for Freeway. The
+ * returned object keeps its identity until a fact changes.
  *
  * The project's strings, runs and selection are only looked at while the guide
  * can still matter (Simple mode, not finished); otherwise those facts read
@@ -69,7 +72,9 @@ export function useGuideFacts(): GuideFacts {
   const hasVault = useVaultStore((s) => s.hasVault);
   const vaultUnlocked = useVaultStore((s) => s.unlocked);
   const simpleProvider = useGuideStore((s) => s.simpleProvider);
-  const ownKey = simpleProvider ? providerKeyFor(simpleProvider) : undefined;
+  const linkedKeys = useLinkedKeys();
+  const freewayChoices = useModuleNamesStore((s) => s.freewayChoices);
+  const moduleNames = useModuleNamesStore((s) => s.names);
   // What the active project routes to now (its owner's routing, or the
   // collaborator's own): that provider's key is usable too, whatever was
   // chosen in the guide.
@@ -101,17 +106,23 @@ export function useGuideFacts(): GuideFacts {
       : null,
   );
   const routed = activeRole === 'collaborator' ? collabRouted : projectRouted;
-  const routedKey = routed ? providerKeyFor(routed) : undefined;
   // `keys` is only trusted while unlocked: a list seen earlier says nothing
-  // about what the person can use now.
+  // about what the person can use now. As long as nobody knows which instance names
+  // which key, no key counts as usable either.
   const usableKey = useVaultStore(
     (s) =>
       s.unlocked &&
-      (hasUsableFreeKey(s.keys, s.keyInfo) ||
-        (ownKey !== undefined && s.keys.includes(ownKey)) ||
-        (routedKey !== undefined && s.keys.includes(routedKey))),
+      linkedKeys !== undefined &&
+      ((freewayChoices !== undefined &&
+        usableFreeKeys(s.keys, s.keyInfo, linkedKeys, freewayChoices).length > 0) ||
+        [simpleProvider, routed].some((moduleId) => {
+          const key = moduleId ? runningKey(moduleId, linkedKeys, s.keys) : undefined;
+          return key !== undefined && s.keys.includes(key);
+        })),
   );
-  const aiKeyUsable = useVaultStore((s) => s.unlocked && s.keys.some(isAiProviderKey));
+  const aiKeyUsable = useVaultStore(
+    (s) => s.unlocked && hasAiKey(s.keys, linkedKeys, Object.keys(moduleNames)),
+  );
   const exported = useGuideStore((s) => s.exportedOnce);
   const activeProjectId = useProjectStore(activeProjectIdOf);
   const projectHasLanguages = useProjectStore(

@@ -174,6 +174,8 @@
     "instanceCreated": "Die Instanz {{instance}} wurde erstellt.",
     "instanceDeleted": "Die Instanz {{instance}} wurde gelöscht.",
     "instanceRenamed": "Die Instanz {{instance}} wurde umbenannt.",
+    "instanceKeyChanged": "Der Schlüssel der Instanz {{instance}} wurde geändert.",
+    "freewayOwnKeySet": "NARN Freeway nutzt jetzt den Schlüssel der Instanz {{instance}}.",
     "settingsUpdated": "Workspace-Einstellungen gespeichert.",
     "updated": "Die Workspace-Einstellungen für {{module}} wurden gespeichert."
   },

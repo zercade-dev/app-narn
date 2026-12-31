@@ -154,6 +154,8 @@
     "instanceCreated": "{{instance}}インスタンスを作成しました。",
     "instanceDeleted": "{{instance}}インスタンスを削除しました。",
     "instanceRenamed": "{{instance}}インスタンスの名前を変更しました。",
+    "instanceKeyChanged": "{{instance}}インスタンスのキーを変更しました。",
+    "freewayOwnKeySet": "NARN Freewayは{{instance}}インスタンスのキーを使うようになりました。",
     "settingsUpdated": "ワークスペース設定を保存しました。",
     "updated": "{{module}}のワークスペース設定を保存しました。"
   },

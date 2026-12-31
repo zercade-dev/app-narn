@@ -44,6 +44,8 @@
   "model": "模型",
   "reasoningEffort": "推理强度",
   "modulePlaceholder": "自动选择最便宜的",
+  "moduleRequired": "选择模块",
+  "onlyFreewayModule": "唯一启用的模块使用的是 NARN Freeway 专用的密钥，因此 NARN 不会在这里自动选择它。请选择该模块，或在全局配置中启用其他模块。",
   "saveFailed": "无法保存：{{message}}",
   "runProgress": "翻译中 {{completed}}/{{total}}",
   "cancel": "取消",

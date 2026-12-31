@@ -406,7 +406,25 @@
     "deleted": "Instância excluída",
     "deleteFailed": "Falha ao excluir a instância: {{message}}",
     "nameSave": "Salvar nome",
-    "renameFailed": "Falha ao renomear a instância: {{message}}"
+    "renameFailed": "Falha ao renomear a instância: {{message}}",
+    "deleteFreewayNote": "O NARN Freeway volta então para “Automático” e pode usar a sua chave “Default”."
+  },
+  "keyPicker": {
+    "label": "Chave",
+    "help": "As chaves do {{provider}} no seu cofre.",
+    "addNew": "Adicionar uma nova chave",
+    "addNewHelp": "Você adiciona a chave depois que a instância é criada.",
+    "missing": "Falta neste dispositivo",
+    "missingHelp": "Esta chave falta neste dispositivo. Você pode adicioná-la depois que a instância é criada.",
+    "lockedNew": "Desbloqueie o seu cofre para escolher uma chave e criar a instância. Se você não escolher nenhuma, a instância recebe a chave “Default”.",
+    "lockedPicked": "A instância recebe a chave “{{name}}”. Desbloqueie o seu cofre para escolher outra.",
+    "locked": "Desbloqueie o seu cofre para ver ou alterar a chave."
+  },
+  "instanceKey": {
+    "missing": "A chave desta instância falta neste dispositivo. A instância não pode ser usada até que você a adicione ou escolha outra.",
+    "changed": "A instância agora usa a chave “{{name}}”.",
+    "changeFailed": "Falha ao alterar a chave: {{message}}",
+    "newKeyQuestion": "A instância muda para a nova chave na hora: ela fica sem chave até que você a adicione no seu cofre."
   },
   "lqa": {
     "title": "Verificações de LQA",

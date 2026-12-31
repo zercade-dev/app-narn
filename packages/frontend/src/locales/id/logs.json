@@ -154,6 +154,8 @@
     "instanceCreated": "Instans {{instance}} dibuat.",
     "instanceDeleted": "Instans {{instance}} dihapus.",
     "instanceRenamed": "Instans {{instance}} diganti namanya.",
+    "instanceKeyChanged": "Kunci instans {{instance}} diubah.",
+    "freewayOwnKeySet": "NARN Freeway sekarang memakai kunci instans {{instance}}.",
     "settingsUpdated": "Pengaturan ruang kerja disimpan.",
     "updated": "Pengaturan ruang kerja untuk {{module}} disimpan."
   },

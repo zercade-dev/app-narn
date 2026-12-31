@@ -406,7 +406,25 @@
     "deleted": "Instancia eliminada",
     "deleteFailed": "No se pudo eliminar la instancia: {{message}}",
     "nameSave": "Guardar nombre",
-    "renameFailed": "No se pudo renombrar la instancia: {{message}}"
+    "renameFailed": "No se pudo renombrar la instancia: {{message}}",
+    "deleteFreewayNote": "NARN Freeway vuelve entonces a «Automático» y puede usar tu clave «Default»."
+  },
+  "keyPicker": {
+    "label": "Clave",
+    "help": "Las claves de {{provider}} de tu bóveda.",
+    "addNew": "Añadir una clave nueva",
+    "addNewHelp": "La clave se añade una vez creada la instancia.",
+    "missing": "Falta en este dispositivo",
+    "missingHelp": "Esta clave falta en este dispositivo. Puedes añadirla una vez creada la instancia.",
+    "lockedNew": "Desbloquea tu bóveda para elegir una clave y crear la instancia. Si no eliges ninguna, la instancia recibe la clave «Default».",
+    "lockedPicked": "La instancia recibe la clave «{{name}}». Desbloquea tu bóveda para elegir otra.",
+    "locked": "Desbloquea tu bóveda para ver o cambiar la clave."
+  },
+  "instanceKey": {
+    "missing": "La clave de esta instancia falta en este dispositivo. La instancia no se puede usar hasta que la añadas o elijas otra.",
+    "changed": "La instancia usa ahora la clave «{{name}}».",
+    "changeFailed": "No se pudo cambiar la clave: {{message}}",
+    "newKeyQuestion": "La instancia cambia a la clave nueva enseguida: no tiene clave hasta que la añadas en tu bóveda."
   },
   "lqa": {
     "title": "Comprobaciones LQA",

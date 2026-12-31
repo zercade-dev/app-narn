@@ -5,16 +5,19 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useFocusLost } from '../../hooks/use-focus-lost.js';
 import type { FreewayStatus } from '../../hooks/use-freeway-usable.js';
+import { useLinkedKeys } from '../../hooks/use-linked-keys.js';
 import { providersWithKeys } from '../../hooks/use-provider-setup.js';
 import { leftOutReason, openKey, type FreewayStatusProvider } from '../../lib/freeway-left-out.js';
 import { navigateOrOffer } from '../../lib/mode-gating.js';
 import {
   FREE_KEY_PROVIDERS,
+  freewayKey,
   isBilledKey,
   providerInstanceId,
   providerName,
 } from '../../lib/simple-provider.js';
 import { useGuideStore } from '../../stores/guide-store.js';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 
@@ -69,6 +72,8 @@ export function FreeKeyList({
   const unlocked = useVaultStore((s) => s.unlocked);
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
+  const linkedKeys = useLinkedKeys();
+  const freewayChoices = useModuleNamesStore((s) => s.freewayChoices);
   const { simpleProvider, pendingProviders, enabledProviders, switchedOffNoticed, stayedOff } =
     useGuideStore();
 
@@ -77,7 +82,9 @@ export function FreeKeyList({
   const isBeingSetUp = (base: string) => {
     const id = providerInstanceId(base);
     return (
-      providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders).includes(base) &&
+      providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders, linkedKeys).includes(
+        base,
+      ) &&
       !enabledProviders.includes(id) &&
       !switchedOffNoticed.includes(id) &&
       !stayedOff.includes(id)
@@ -87,8 +94,9 @@ export function FreeKeyList({
   const rows = FREE_KEY_PROVIDERS.map(({ key, base }) => {
     const status = freeway.loaded ? freeway.providers.find((p) => p.moduleId === base) : undefined;
     if (status === undefined) {
-      const hasKey = unlocked && keys.includes(key);
-      const billed = isBilledKey(key, keyInfo);
+      const inUse = freewayKey(base, keys, linkedKeys, freewayChoices);
+      const hasKey = unlocked && inUse !== undefined && keys.includes(inUse);
+      const billed = inUse !== undefined && isBilledKey(inUse, keyInfo);
       return { key, base, hasKey, used: hasKey && !billed, onlyBilled: billed };
     }
     const hasKey = status.hasAnyKey;

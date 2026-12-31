@@ -406,7 +406,25 @@
     "deleted": "Instance supprimée",
     "deleteFailed": "Échec de la suppression de l'instance : {{message}}",
     "nameSave": "Enregistrer le nom",
-    "renameFailed": "Échec du renommage de l'instance : {{message}}"
+    "renameFailed": "Échec du renommage de l'instance : {{message}}",
+    "deleteFreewayNote": "NARN Freeway repasse alors sur « Automatique » et peut utiliser votre clé « Default »."
+  },
+  "keyPicker": {
+    "label": "Clé",
+    "help": "Les clés {{provider}} de votre coffre.",
+    "addNew": "Ajouter une nouvelle clé",
+    "addNewHelp": "Vous ajoutez la clé une fois l’instance créée.",
+    "missing": "Absente de cet appareil",
+    "missingHelp": "Cette clé est absente de cet appareil. Vous pourrez l’ajouter une fois l’instance créée.",
+    "lockedNew": "Déverrouillez votre coffre pour choisir une clé et créer l’instance. Si vous n’en choisissez pas, l’instance reçoit la clé « Default ».",
+    "lockedPicked": "L’instance reçoit la clé « {{name}} ». Déverrouillez votre coffre pour en choisir une autre.",
+    "locked": "Déverrouillez votre coffre pour voir ou changer la clé."
+  },
+  "instanceKey": {
+    "missing": "La clé de cette instance est absente de cet appareil. L’instance est inutilisable tant que vous ne l’ajoutez pas ou n’en choisissez pas une autre.",
+    "changed": "L’instance utilise maintenant la clé « {{name}} ».",
+    "changeFailed": "Échec du changement de clé : {{message}}",
+    "newKeyQuestion": "L’instance passe tout de suite à la nouvelle clé : elle n’a pas de clé tant que vous ne l’ajoutez pas dans votre coffre."
   },
   "lqa": {
     "title": "Contrôles LQA",

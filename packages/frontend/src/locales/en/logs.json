@@ -154,6 +154,8 @@
     "instanceCreated": "Created the {{instance}} instance.",
     "instanceDeleted": "Deleted the {{instance}} instance.",
     "instanceRenamed": "Renamed the {{instance}} instance.",
+    "instanceKeyChanged": "Changed the key of the {{instance}} instance.",
+    "freewayOwnKeySet": "NARN Freeway now uses the key of the {{instance}} instance.",
     "settingsUpdated": "Workspace settings saved.",
     "updated": "Saved the workspace settings for {{module}}."
   },

@@ -404,7 +404,25 @@
     "deleted": "Instance deleted",
     "deleteFailed": "Failed to delete instance: {{message}}",
     "nameSave": "Save name",
-    "renameFailed": "Failed to rename instance: {{message}}"
+    "renameFailed": "Failed to rename instance: {{message}}",
+    "deleteFreewayNote": "NARN Freeway then goes back to “Automatic” and may use your key “Default”."
+  },
+  "keyPicker": {
+    "label": "Key",
+    "help": "The {{provider}} keys in your vault.",
+    "addNew": "Add a new key",
+    "addNewHelp": "You add the key once the instance is created.",
+    "missing": "Missing on this device",
+    "missingHelp": "This key is missing on this device. You can add it once the instance is created.",
+    "lockedNew": "Unlock your vault to choose a key and create the instance. If you don't choose one, the instance gets the key “Default”.",
+    "lockedPicked": "The instance gets the key “{{name}}”. Unlock your vault to choose another one.",
+    "locked": "Unlock your vault to see or change the key."
+  },
+  "instanceKey": {
+    "missing": "The key of this instance is missing on this device. The instance can't be used until you add it or choose another one.",
+    "changed": "The instance now uses the key “{{name}}”.",
+    "changeFailed": "Failed to change the key: {{message}}",
+    "newKeyQuestion": "The instance switches to the new key right away: it has no key until you add it in your vault."
   },
   "lqa": {
     "title": "LQA Checks",

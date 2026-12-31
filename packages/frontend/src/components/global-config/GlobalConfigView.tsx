@@ -384,15 +384,12 @@ export function GlobalConfigView({
       .catch(() => undefined);
   }, []);
 
-  const switchOn = async (moduleId: string, options?: { globalKeyIsEnough: boolean }) => {
+  const switchOn = async (moduleId: string) => {
     await enableModule({
       t,
       moduleId,
       modules: availableModules,
-      existingKeys: keys,
-      unlocked,
       onEditVaultKey,
-      ...options,
     });
     setPanelRefreshKey((k) => k + 1);
   };
@@ -526,8 +523,7 @@ export function GlobalConfigView({
               baseModule={addInstanceBase}
               reservedSlugs={availableModules.filter((m) => !m.baseModuleId).map((m) => m.id)}
               takenSlugs={instanceSlugsOf(availableModules, addInstanceBase.id)}
-              unlocked={unlocked}
-              existingKeys={keys}
+              modules={availableModules}
               onEditVaultKey={onEditVaultKey}
               onCreated={() => {
                 if (activeAddInstanceForm.current === addInstanceForm) {
@@ -579,11 +575,7 @@ export function GlobalConfigView({
           .filter((module) => !module.baseModuleId && module.instanceable !== false)
           .map((module) => module.id)}
         onAddInstance={openFreewayInstanceForm}
-        onEnableModule={
-          availableModules.length > 0
-            ? (moduleId) => switchOn(moduleId, { globalKeyIsEnough: true })
-            : undefined
-        }
+        onEnableModule={availableModules.length > 0 ? switchOn : undefined}
         toggleRef={freewayToggleRef}
       />
 
