@@ -1,3 +1,5 @@
+import { forgetPicked } from './picked-key.js';
+
 /**
  * Single indirection for SPA-level auth redirects (cloud mode). Wrapping
  * `window.location.assign` here lets the fetch interceptor stay testable —
@@ -9,6 +11,8 @@
  * cloud mode.
  */
 export function redirectTo(path: string): void {
+  // Somebody else can sign in there.
+  if (path === '/login') forgetPicked();
   globalThis.location.assign(path);
 }
 
