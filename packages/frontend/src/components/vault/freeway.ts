@@ -266,15 +266,13 @@ function boxSentences(
   const nameNow = (vaultKey: string) => nameOf(entry, placeOf(overview, vaultKey).key);
   /** What is missing, or was if this is saved. */
   const missing = (): Sentence[] => {
+    const now = automaticAfter(overview, entry);
+    const after = automaticAfter(overview, entry, onlyRemoved);
     const {
       says: what,
       keys,
       instance,
-    } = sayNow(
-      automaticAfter(overview, entry, onlyRemoved),
-      main.vaultKey,
-      entry.keys.some(isSavedKey),
-    );
+    } = sayNow(after, main.vaultKey, entry.keys.some(isSavedKey));
     const values = { provider: provider.name, key: nameNow(keys[0] ?? main.vaultKey) };
     switch (what) {
       case 'needs-mark':
@@ -287,12 +285,14 @@ function boxSentences(
         ];
       case 'rejected':
         return [sentence('freeway.isRejected', values)];
-      case 'instance-no-key':
-        // It still has it until this is saved.
-        if (goes) return [sentence('freeway.thenNothing', values)];
+      case 'instance-no-key': {
+        // It still has it until this is saved, also if Freeway doesn't use it.
+        const isMissingNow = now.leftOut === what && now.moduleId === after.moduleId;
+        if (goes || !isMissingNow) return [sentence('freeway.thenNothing', values)];
         return [
           sentence('freeway.instanceHasNoKey', { ...values, instance: titleOf(entry, instance) }),
         ];
+      }
       default:
         return [sentence('freeway.needsFree')];
     }
