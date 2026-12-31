@@ -1,4 +1,4 @@
-import { Pool } from 'pg';
+import { Pool, type PoolConfig } from 'pg';
 
 import { requireTenant } from './tenant-context.js';
 import { getDatabaseUrl, getMigrationDatabaseUrl, getPgPoolMax } from '../../config/env.js';
@@ -18,6 +18,24 @@ export const APP_ROLE = 'app_user';
 let pool: Queryable | undefined; // runtime connection (DATABASE_URL → narn_app in cloud)
 let migrationPool: Queryable | undefined; // schema-migration runner (MIGRATION_DATABASE_URL → superuser)
 
+/**
+ * A pool that a lost connection can't end the process with. The pool closes a connection that was
+ * lost while nobody used it and opens another one when it needs it, but it also emits `error`, and
+ * without a listener that ends the process. Only the code goes into the log, because the message
+ * can contain the address. The logger is loaded when it is needed: this file is one of the first
+ * that everything else loads, and the logger brings the credentials and Copilot with it.
+ */
+function createPool(options: PoolConfig): Pool {
+  const created = new Pool({ ...options, keepAlive: true });
+  created.on('error', (err: Error & { code?: unknown }) => {
+    const code = typeof err.code === 'string' ? err.code : 'unknown';
+    void import('../../modules/M15-console-logger.js').then(({ logger }) =>
+      logger.warn('database: lost an idle connection', { code }),
+    );
+  });
+  return created;
+}
+
 /** Lazily construct the pool from DATABASE_URL. Throws if it is unset. */
 export function getPool(): Queryable {
   if (!pool) {
@@ -26,7 +44,7 @@ export function getPool(): Queryable {
       throw new Error('DATABASE_URL is not set — the Postgres storage backend requires it.');
     }
     const max = Number.parseInt(getPgPoolMax(), 10);
-    pool = new Pool({
+    pool = createPool({
       connectionString,
       max: Number.isFinite(max) && max > 0 ? max : 48,
     });
@@ -46,7 +64,7 @@ export function getPool(): Queryable {
 export function getMigrationPool(): Queryable {
   const migrationUrl = getMigrationDatabaseUrl();
   if (!migrationUrl) return getPool(); // single-URL fallback (unchanged behavior)
-  if (!migrationPool) migrationPool = new Pool({ connectionString: migrationUrl });
+  if (!migrationPool) migrationPool = createPool({ connectionString: migrationUrl });
   return migrationPool;
 }
 
@@ -81,6 +99,10 @@ export async function closePool(): Promise<void> {
  * Queryable (pglite in tests) BEGIN/COMMIT run on the instance itself. Restores
  * the crash-atomicity that on-disk atomicWrite gave file stores. ROLLBACK is
  * best-effort on failure; the original error is always rethrown.
+ *
+ * If the connection is lost in between, the running statement fails, or else the
+ * next one. A client whose ROLLBACK failed is closed instead of going back into
+ * the pool: its connection is gone, or its transaction could still be open.
  */
 export async function withTransaction<T>(
   db: Queryable,
@@ -93,16 +115,25 @@ export async function withTransaction<T>(
   if (db instanceof TenantDb) return withTenantTransaction(db.pool, fn);
   if (db instanceof Pool) {
     const client = await db.connect();
+    // The pool only listens to clients that nobody uses, and an `error` event without a listener
+    // ends the process. The statement that fails with it is what the caller hears about.
+    const ignore = () => {};
+    client.on('error', ignore);
+    let isBroken = false;
     try {
       await client.query('BEGIN');
       const result = await fn(client);
       await client.query('COMMIT');
       return result;
     } catch (err) {
-      await client.query('ROLLBACK').catch(() => {});
+      await client.query('ROLLBACK').catch(() => {
+        isBroken = true;
+      });
       throw err;
     } finally {
-      client.release();
+      // Afterwards the pool listens again, so there is no moment without a listener.
+      client.release(isBroken);
+      client.off('error', ignore);
     }
   }
   await db.query('BEGIN');
