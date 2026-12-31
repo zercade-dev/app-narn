@@ -44,6 +44,8 @@
   "model": "Model",
   "reasoningEffort": "Akıl yürütme çabası",
   "modulePlaceholder": "En ucuzu otomatik seç",
+  "moduleRequired": "Bir modül seçin",
+  "onlyFreewayModule": "Etkin olan tek modül NARN Freeway için olan anahtarı kullanıyor, bu yüzden NARN onu burada kendiliğinden seçmez. Bu modülü seçin veya genel yapılandırmada başka bir modülü etkinleştirin.",
   "saveFailed": "Kaydedilemedi: {{message}}",
   "runProgress": "{{completed}}/{{total}} çevriliyor",
   "cancel": "İptal",

@@ -214,6 +214,8 @@
     "instanceCreated": "Экземпляр {{instance}} создан.",
     "instanceDeleted": "Экземпляр {{instance}} удален.",
     "instanceRenamed": "Экземпляр {{instance}} переименован.",
+    "instanceKeyChanged": "Ключ экземпляра {{instance}} изменен.",
+    "freewayOwnKeySet": "Теперь NARN Freeway использует ключ экземпляра {{instance}}.",
     "settingsUpdated": "Настройки рабочей области сохранены.",
     "updated": "Настройки рабочей области для {{module}} сохранены."
   },

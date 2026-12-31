@@ -404,7 +404,24 @@
     "deleted": "Örnek silindi",
     "deleteFailed": "Örnek silinemedi: {{message}}",
     "nameSave": "Adı kaydet",
-    "renameFailed": "Örnek yeniden adlandırılamadı: {{message}}"
+    "renameFailed": "Örnek yeniden adlandırılamadı: {{message}}",
+    "deleteFreewayNote": "NARN Freeway bu durumda “Otomatik” seçeneğine döner ve “Default” anahtarınızı kullanabilir."
+  },
+  "keyPicker": {
+    "label": "Anahtar",
+    "help": "Kasanızdaki {{provider}} anahtarları.",
+    "addNew": "Yeni anahtar ekle",
+    "addNewHelp": "Anahtarı örnek oluşturulduktan sonra eklersiniz.",
+    "missing": "Bu cihazda yok",
+    "missingHelp": "Bu anahtar bu cihazda yok. Örnek oluşturulduktan sonra ekleyebilirsiniz.",
+    "lockedNew": "Anahtar seçmek için kasanızın kilidini açın. Aksi takdirde örnek “Default” anahtarını alır.",
+    "locked": "Anahtarı görmek veya değiştirmek için kasanızın kilidini açın."
+  },
+  "instanceKey": {
+    "missing": "“{{name}}” anahtarı bu cihazda yok. Bu anahtarı ekleyene veya başka birini seçene kadar bu örnek kullanılamaz.",
+    "changed": "Örnek artık “{{name}}” anahtarını kullanıyor.",
+    "changeFailed": "Anahtar değiştirilemedi: {{message}}",
+    "newKeyQuestion": "Örnek hemen yeni anahtara geçer: siz kasanıza ekleyene kadar anahtarı olmaz."
   },
   "lqa": {
     "title": "LQA denetimleri",

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useProjectProvider } from '../../hooks/use-project-provider.js';
-import { isPaidProvider, providerName } from '../../lib/simple-provider.js';
+import { isPaidProvider, keyUserFor, providerName } from '../../lib/simple-provider.js';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { TranslationProviderCard } from './TranslationProviderCard.js';
 
@@ -42,9 +43,12 @@ export function TranslatedByLine({
   const { provider } = useProjectProvider(projectId);
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
+  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
   const [open, setOpen] = useState(false);
   if (projectId === null || provider === null) return null;
 
+  const isPaid = (moduleId: string) =>
+    isPaidProvider(keyUserFor(moduleId, linkedKeys), keyInfo, keys);
   const label =
     provider.kind === 'custom'
       ? t('providerCard.translatedByCustom')
@@ -71,7 +75,7 @@ export function TranslatedByLine({
           {t('providerCard.change')}
         </Button>
       </p>
-      {provider.kind === 'own' && isPaidProvider(provider.moduleId, keyInfo, keys) && (
+      {provider.kind === 'own' && isPaid(provider.moduleId) && (
         <p className="text-status-warn" data-testid="translated-by-cost">
           {t('providerCard.paidNote', { provider: providerName(provider.moduleId) })}
         </p>

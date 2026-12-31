@@ -136,7 +136,19 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
 
   async load(): Promise<GlobalConfig> {
     const slot = this.slot();
-    if (slot.config) return slot.config;
+    slot.config ??= await this.read();
+    return slot.config;
+  }
+
+  async reload(): Promise<GlobalConfig> {
+    const { userId } = requireTenant();
+    const slotBefore = this.slot();
+    const config = await this.read();
+    if (this.cache.get(userId) === slotBefore) this.cache.set(userId, { config });
+    return config;
+  }
+
+  private async read(): Promise<GlobalConfig> {
     const [cfgRows, instRows, setRows, metaRows] = await Promise.all([
       this.db.query<ModuleConfigRow>(
         'select module_id, enabled, active, config from module_configs',
@@ -162,7 +174,6 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
     if (setRows.rows[0]?.data) cfg.settings = setRows.rows[0].data;
     const sv = metaRows.rows[0]?.schema_version;
     if (sv !== null && sv !== undefined) cfg.schemaVersion = sv;
-    slot.config = cfg;
     return cfg;
   }
 

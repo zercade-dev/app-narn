@@ -397,7 +397,24 @@
     "deleted": "Instans dihapus",
     "deleteFailed": "Gagal menghapus instans: {{message}}",
     "nameSave": "Simpan nama",
-    "renameFailed": "Gagal mengganti nama instans: {{message}}"
+    "renameFailed": "Gagal mengganti nama instans: {{message}}",
+    "deleteFreewayNote": "NARN Freeway lalu kembali ke “Otomatis” dan mungkin memakai kunci “Default” Anda."
+  },
+  "keyPicker": {
+    "label": "Kunci",
+    "help": "Kunci {{provider}} di brankas Anda.",
+    "addNew": "Tambahkan kunci baru",
+    "addNewHelp": "Kunci ditambahkan setelah instans dibuat.",
+    "missing": "Tidak ada di perangkat ini",
+    "missingHelp": "Kunci ini tidak ada di perangkat ini. Anda dapat menambahkannya setelah instans dibuat.",
+    "lockedNew": "Buka kunci brankas untuk memilih kunci. Jika tidak, instans mendapat kunci “Default”.",
+    "locked": "Buka kunci brankas untuk melihat atau mengubah kunci."
+  },
+  "instanceKey": {
+    "missing": "Kunci “{{name}}” tidak ada di perangkat ini. Instans ini tidak dapat dipakai sampai Anda menambahkannya atau memilih yang lain.",
+    "changed": "Instans sekarang memakai kunci “{{name}}”.",
+    "changeFailed": "Gagal mengubah kunci: {{message}}",
+    "newKeyQuestion": "Instans langsung beralih ke kunci baru: instans tidak punya kunci sampai Anda menambahkannya di brankas."
   },
   "lqa": {
     "title": "Pemeriksaan LQA",

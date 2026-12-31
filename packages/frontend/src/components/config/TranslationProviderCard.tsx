@@ -30,12 +30,13 @@ import {
   isFreeKeyProvider,
   isPaidProvider,
   keyInUse,
+  keyUserFor,
   ownProviderChoices,
-  providerKeyFor,
   providerName,
 } from '../../lib/simple-provider.js';
 import { getErrorMessage } from '../../lib/utils.js';
 import { useGuideStore } from '../../stores/guide-store.js';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useCollabRoutingStore } from '../../stores/collab-routing-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { FreeKeyList } from './FreeKeyList.js';
@@ -71,6 +72,8 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
   const titleRef = useRef<HTMLDivElement>(null);
   useFreewayFocus(titleRef);
 
+  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
+  const keyOf = (moduleId: string) => keyInUse(keyUserFor(moduleId, linkedKeys), keys);
   const keySaved = (key: string | undefined) => unlocked && key !== undefined && keys.includes(key);
   // A choice made before its key was saved, for this project: shown as chosen
   // whenever it is not what translates now (Freeway, or another own provider).
@@ -88,7 +91,7 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
     pendingChoice !== undefined &&
     (routedFrom === undefined || routedFrom === currentRouted) &&
     pendingChoice.split(':')[0] !== currentBase &&
-    !keySaved(providerKeyFor(pendingChoice))
+    !keySaved(keyOf(pendingChoice))
       ? pendingChoice.split(':')[0]
       : null;
   const ownBase = pendingBase ?? currentBase;
@@ -159,12 +162,13 @@ export function TranslationProviderCard({ projectId }: Readonly<{ projectId: str
       </div>
     );
   } else {
-    const ownKey = ownBase ? providerKeyFor(ownBase) : undefined;
     // The instance that translates may have a key of its own.
     const ownModuleId =
       pendingBase === null && provider.kind === 'own' ? provider.moduleId : ownBase;
-    const ownKeySaved = ownModuleId !== null && keySaved(keyInUse(ownModuleId, keys));
-    const isPaid = ownModuleId !== null && isPaidProvider(ownModuleId, keyInfo, keys);
+    const ownKey = ownModuleId === null ? undefined : keyOf(ownModuleId);
+    const ownKeySaved = keySaved(ownKey);
+    const isPaid =
+      ownModuleId !== null && isPaidProvider(keyUserFor(ownModuleId, linkedKeys), keyInfo, keys);
     body = (
       <fieldset className="space-y-3" disabled={disabled}>
         <legend className="sr-only">{t('providerCard.title')}</legend>

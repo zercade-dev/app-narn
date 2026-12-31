@@ -21,13 +21,15 @@ import {
 import {
   isBilledKey,
   isFreeKeyProvider,
+  keyInUse,
+  keyUserFor,
   ownProviderChoices,
-  providerKeyFor,
   providerKeyUrl,
   providerName,
 } from '../../lib/simple-provider.js';
 import { getErrorMessage } from '../../lib/utils.js';
 import { toast } from '@/lib/toast';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { accessFor, useProjectStore } from '../../stores/project-store.js';
 
@@ -90,8 +92,10 @@ export function ProviderChoice({
 
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
+  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
+  const keyOf = (base: string) => keyInUse(keyUserFor(base, linkedKeys), keys);
   const hasBilledKey = (base: string) => {
-    const key = providerKeyFor(base);
+    const key = keyOf(base);
     return key !== undefined && keys.includes(key) && isBilledKey(key, keyInfo);
   };
 
@@ -102,7 +106,7 @@ export function ProviderChoice({
     }
     setBusy(true);
     void chooseProvider(base, target)
-      .then((result) => onChosen({ base, vaultKey: providerKeyFor(base), result }))
+      .then((result) => onChosen({ base, vaultKey: keyOf(base), result }))
       .catch((err: unknown) =>
         toast.error(
           t('providerChoice.failed', {

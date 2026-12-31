@@ -397,7 +397,24 @@
     "deleted": "已刪除實例",
     "deleteFailed": "無法刪除實例：{{message}}",
     "nameSave": "儲存名稱",
-    "renameFailed": "無法重新命名實例：{{message}}"
+    "renameFailed": "無法重新命名實例：{{message}}",
+    "deleteFreewayNote": "之後 NARN Freeway 會恢復為「自動」，並可能使用您的金鑰「Default」。"
+  },
+  "keyPicker": {
+    "label": "金鑰",
+    "help": "您保險庫中的 {{provider}} 金鑰。",
+    "addNew": "新增金鑰",
+    "addNewHelp": "實例建立後再新增金鑰。",
+    "missing": "這台裝置上沒有",
+    "missingHelp": "這台裝置上沒有這組金鑰。您可以在實例建立後新增。",
+    "lockedNew": "請解鎖保險庫以選擇金鑰。否則實例會使用金鑰「Default」。",
+    "locked": "請解鎖保險庫以查看或變更金鑰。"
+  },
+  "instanceKey": {
+    "missing": "這台裝置上沒有金鑰「{{name}}」。在您新增它或選擇其他金鑰之前，無法使用這個實例。",
+    "changed": "實例現在使用金鑰「{{name}}」。",
+    "changeFailed": "無法變更金鑰：{{message}}",
+    "newKeyQuestion": "實例會立即切換到新金鑰：在您將它新增到保險庫之前，實例沒有金鑰。"
   },
   "lqa": {
     "title": "LQA 檢查",

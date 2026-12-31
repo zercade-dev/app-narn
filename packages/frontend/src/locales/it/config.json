@@ -406,7 +406,24 @@
     "deleted": "Istanza eliminata",
     "deleteFailed": "Impossibile eliminare l'istanza: {{message}}",
     "nameSave": "Salva il nome",
-    "renameFailed": "Impossibile rinominare l'istanza: {{message}}"
+    "renameFailed": "Impossibile rinominare l'istanza: {{message}}",
+    "deleteFreewayNote": "NARN Freeway torna quindi su “Automatico” e può usare la tua chiave “Default”."
+  },
+  "keyPicker": {
+    "label": "Chiave",
+    "help": "Le chiavi {{provider}} nella tua cassaforte.",
+    "addNew": "Aggiungi una nuova chiave",
+    "addNewHelp": "Aggiungi la chiave dopo la creazione dell'istanza.",
+    "missing": "Manca su questo dispositivo",
+    "missingHelp": "Questa chiave manca su questo dispositivo. Puoi aggiungerla dopo la creazione dell'istanza.",
+    "lockedNew": "Sblocca la cassaforte per scegliere una chiave. Altrimenti l'istanza riceve la chiave “Default”.",
+    "locked": "Sblocca la cassaforte per vedere o cambiare la chiave."
+  },
+  "instanceKey": {
+    "missing": "La chiave “{{name}}” manca su questo dispositivo. Questa istanza non si può usare finché non la aggiungi o ne scegli un'altra.",
+    "changed": "L'istanza ora usa la chiave “{{name}}”.",
+    "changeFailed": "Impossibile cambiare la chiave: {{message}}",
+    "newKeyQuestion": "L'istanza passa subito alla nuova chiave: resta senza chiave finché non la aggiungi nella cassaforte."
   },
   "lqa": {
     "title": "Controlli LQA",

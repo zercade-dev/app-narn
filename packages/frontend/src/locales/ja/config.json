@@ -397,7 +397,24 @@
     "deleted": "インスタンスを削除しました",
     "deleteFailed": "インスタンスの削除に失敗しました：{{message}}",
     "nameSave": "名前を保存",
-    "renameFailed": "インスタンスの名前の変更に失敗しました：{{message}}"
+    "renameFailed": "インスタンスの名前の変更に失敗しました：{{message}}",
+    "deleteFreewayNote": "その場合、NARN Freewayは「自動」に戻り、キー「Default」を使うことがあります。"
+  },
+  "keyPicker": {
+    "label": "キー",
+    "help": "保管庫にある{{provider}}のキーです。",
+    "addNew": "新しいキーを追加",
+    "addNewHelp": "キーはインスタンスの作成後に追加します。",
+    "missing": "このデバイスにありません",
+    "missingHelp": "このキーはこのデバイスにありません。インスタンスの作成後に追加できます。",
+    "lockedNew": "キーを選択するには、保管庫のロックを解除してください。解除しない場合、インスタンスはキー「Default」を使います。",
+    "locked": "キーを確認または変更するには、保管庫のロックを解除してください。"
+  },
+  "instanceKey": {
+    "missing": "キー「{{name}}」はこのデバイスにありません。このキーを追加するか別のキーを選択するまで、このインスタンスは使えません。",
+    "changed": "インスタンスはキー「{{name}}」を使うようになりました。",
+    "changeFailed": "キーの変更に失敗しました：{{message}}",
+    "newKeyQuestion": "インスタンスはすぐに新しいキーに切り替わります。保管庫に追加するまで、キーがない状態になります。"
   },
   "lqa": {
     "title": "LQAチェック",

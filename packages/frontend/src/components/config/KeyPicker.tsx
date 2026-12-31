@@ -1,0 +1,191 @@
+import { useId, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Plus } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  defaultKeyNow,
+  keysOf,
+  namesOf,
+  type KeyInstance,
+  type KeyProvider,
+  type ProviderKey,
+} from '../../lib/key-names.js';
+import { areKeysKnown } from '../../lib/vault-state.js';
+import { vaultLockedEvent } from '../../lib/vault-events.js';
+import { useVaultStore } from '../../stores/vault-store.js';
+
+/** Can't be where a key is saved. */
+const ADD_KEY = '+';
+
+interface KeyPickerProps {
+  provider: KeyProvider;
+  /** The module list: an instance can name a key that isn't on this device. */
+  modules: readonly KeyInstance[];
+  /** Where the picked key is saved. `null` while a new one is wanted. */
+  value: string | null;
+  /** Also called for the key that is picked already. */
+  onChange: (vaultKey: string) => void;
+  onAddKey: () => void;
+  /** For the instance made for NARN Freeway, which must not use the default key. */
+  forFreeway?: boolean;
+  /** Nothing can be picked for now. The keyboard stays where it is. */
+  isBusy?: boolean;
+  help?: string;
+  /** What to say while the vault is locked: then nobody knows the keys. */
+  lockedText: string;
+  onUnlock?: () => void;
+  triggerRef?: Ref<HTMLButtonElement>;
+}
+
+/** The keys to pick from: the default one first, those that are missing here last. */
+function keysToPick(
+  provider: KeyProvider,
+  keys: readonly ProviderKey[],
+  {
+    value,
+    defaultKey,
+    forFreeway,
+  }: { value: string | null; defaultKey: string; forFreeway: boolean },
+): ProviderKey[] {
+  const isListed = (vaultKey: string) => keys.some((key) => key.vaultKey === vaultKey);
+  const unlisted = [...new Set([defaultKey, ...(value === null ? [] : [value])])]
+    .filter((vaultKey) => !isListed(vaultKey))
+    .map((vaultKey) => ({ vaultKey, isSaved: false, forFreeway: false }));
+  const place = ({ vaultKey, isSaved }: ProviderKey) => {
+    if (vaultKey === defaultKey) return 0;
+    return isSaved ? 1 : 2;
+  };
+  return [...keys, ...unlisted]
+    .filter(({ vaultKey }) => !forFreeway || vaultKey !== provider.vaultKey || vaultKey === value)
+    .sort((a, b) => place(a) - place(b) || (a.vaultKey < b.vaultKey ? -1 : 1));
+}
+
+function KeyLabel({ name, keyShown }: Readonly<{ name: string; keyShown: ProviderKey }>) {
+  const { t } = useTranslation('config');
+  const { isSaved, tier } = keyShown;
+  return (
+    <>
+      {/* In a narrow card the mark gives way first. The name of a missing key is short. */}
+      <span className={isSaved ? 'min-w-0 truncate' : 'shrink-0'}>{name}</span>
+      {!isSaved && (
+        <span className="ml-auto min-w-0 truncate text-xs text-status-warn">
+          {t('keyPicker.missing')}
+        </span>
+      )}
+      {isSaved && tier && (
+        <Badge variant={tier === 'free' ? 'secondary' : 'outline'} className="ml-auto">
+          {tier === 'free' ? t('freeway.tierFree') : t('freeway.tierBilled')}
+        </Badge>
+      )}
+    </>
+  );
+}
+
+/** The keys of a provider in the vault, to pick the one that an instance runs on. */
+export function KeyPicker({
+  provider,
+  modules,
+  value,
+  onChange,
+  onAddKey,
+  forFreeway = false,
+  isBusy,
+  help,
+  lockedText,
+  onUnlock,
+  triggerRef,
+}: Readonly<KeyPickerProps>): React.JSX.Element {
+  const { t } = useTranslation('config');
+  const id = useId();
+  const isKnown = useVaultStore(areKeysKnown);
+  const keys = useVaultStore((s) => s.keys);
+  const keyInfo = useVaultStore((s) => s.keyInfo);
+
+  if (!isKnown) {
+    return (
+      <div className="space-y-1" data-testid="key-picker">
+        <p className="text-sm font-medium">{t('keyPicker.label')}</p>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <p className="min-w-0">{lockedText}</p>
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => (onUnlock ? onUnlock() : globalThis.dispatchEvent(vaultLockedEvent({})))}
+            data-testid="key-picker-unlock"
+          >
+            {t('credentialsUnlockButton')}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const shown = keysToPick(provider, keysOf(provider, { keys, keyInfo }, modules), {
+    value,
+    defaultKey: defaultKeyNow(provider, keys),
+    forFreeway,
+  });
+  const names = namesOf(provider, shown);
+  const nameOf = (vaultKey: string) => names.get(vaultKey) ?? '';
+  const picked = shown.find(({ vaultKey }) => vaultKey === value);
+
+  return (
+    <div className="space-y-1" data-testid="key-picker">
+      <Label htmlFor={id}>{t('keyPicker.label')}</Label>
+      <Select
+        value={value ?? ADD_KEY}
+        readOnly={isBusy}
+        onValueChange={(next: string | null) => {
+          if (next === ADD_KEY) onAddKey();
+          else if (next !== null) onChange(next);
+        }}
+      >
+        <SelectTrigger
+          ref={triggerRef}
+          id={id}
+          className="w-full max-w-sm"
+          aria-describedby={help ? `${id}-help` : undefined}
+          data-testid="key-picker-trigger"
+        >
+          <SelectValue>
+            {() =>
+              picked ? (
+                <KeyLabel name={nameOf(picked.vaultKey)} keyShown={picked} />
+              ) : (
+                <span className="truncate">{t('keyPicker.addNew')}</span>
+              )
+            }
+          </SelectValue>
+        </SelectTrigger>
+        {/* As wide as its longest line, also if the card is narrow. */}
+        <SelectContent className="w-max min-w-(--anchor-width) max-w-[24rem]">
+          {shown.map((key) => (
+            <SelectItem key={key.vaultKey} value={key.vaultKey} label={nameOf(key.vaultKey)}>
+              <KeyLabel name={nameOf(key.vaultKey)} keyShown={key} />
+            </SelectItem>
+          ))}
+          <SelectSeparator />
+          <SelectItem value={ADD_KEY} data-testid="key-picker-add">
+            <Plus aria-hidden="true" />
+            {t('keyPicker.addNew')}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+      {help && (
+        <p id={`${id}-help`} className="text-xs text-muted-foreground">
+          {help}
+        </p>
+      )}
+    </div>
+  );
+}

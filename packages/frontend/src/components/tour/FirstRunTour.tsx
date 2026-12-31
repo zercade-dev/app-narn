@@ -31,7 +31,8 @@ import {
   foundOwnProviderKey,
   isBilledKey,
   isPaidProvider,
-  providerKeyFor,
+  keyInUse,
+  keyUserFor,
   providerName,
 } from '../../lib/simple-provider.js';
 import {
@@ -69,6 +70,7 @@ import { findRestorePoint } from '../../lib/tour/restore-point.js';
 import { getErrorMessage } from '../../lib/utils.js';
 import { vaultEditorOpenEvent, vaultLockedEvent } from '../../lib/vault-events.js';
 import { useGuideStore } from '../../stores/guide-store.js';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { accessFor, useProjectStore } from '../../stores/project-store.js';
 import { useRunStore } from '../../stores/run-store.js';
 import { useSelectionStore } from '../../stores/selection-store.js';
@@ -187,11 +189,17 @@ function useGuideProvider(projectId: string | null): {
   return chosen ? { kind: 'own', moduleId: chosen } : { kind: 'freeway' };
 }
 
+/** The key that `moduleId` runs on, also if it isn't saved. */
+function keyNow(moduleId: string): string | undefined {
+  const { linkedKeys } = useModuleNamesStore.getState();
+  return keyInUse(keyUserFor(moduleId, linkedKeys), useVaultStore.getState().keys);
+}
+
 /** `{ key }` for the vault page when the person chose their own provider. */
 function chosenKey(): { key?: string } {
   const guide = useGuideStore.getState();
   const own = guide.simpleProvider ?? guide.keyProvider;
-  const key = own ? providerKeyFor(own) : undefined;
+  const key = own ? keyNow(own) : undefined;
   return key ? { key } : {};
 }
 
@@ -259,13 +267,16 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
   const activeId = useProjectStore((s) => s.activeProjectId);
   const { provider: routedProvider } = useProjectProvider(activeId);
   const routedOwn = routedProvider?.kind === 'own' ? routedProvider.moduleId : null;
+  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
   const foundBase = useVaultStore((s) =>
     s.unlocked && !facts.usableKey && simpleProvider === null
-      ? foundOwnProviderKey(s.keys, s.keyInfo, facts.cloud, routedOwn)
+      ? foundOwnProviderKey(s.keys, s.keyInfo, facts.cloud, routedOwn, linkedKeys)
       : null,
   );
   const foundIsPaid = useVaultStore(
-    (s) => foundBase !== null && isPaidProvider(foundBase, s.keyInfo, s.keys),
+    (s) =>
+      foundBase !== null &&
+      isPaidProvider(keyUserFor(routedOwn ?? foundBase, linkedKeys), s.keyInfo, s.keys),
   );
   const tour = firstRunTourFor(facts, { fewEntries, advanced, foundKey: foundBase !== null });
   const resumeAt = firstRunStepIndex(facts);
@@ -420,7 +431,7 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
     (base: string) => {
       setChoiceOpen(false);
       useGuideStore.getState().setKeyProvider(base);
-      const focusKey = providerKeyFor(base);
+      const focusKey = keyNow(base);
       const openKey = () => {
         if (!focusKey) return;
         if (cloud) goToVaultSetup({ guided: true, key: focusKey });
@@ -501,7 +512,8 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
           break;
         case 'use-found-key': {
           const { keys, keyInfo } = useVaultStore.getState();
-          const base = foundOwnProviderKey(keys, keyInfo, cloud, routedOwnNow());
+          const { linkedKeys } = useModuleNamesStore.getState();
+          const base = foundOwnProviderKey(keys, keyInfo, cloud, routedOwnNow(), linkedKeys);
           if (base) reportChoice(base, chooseProvider(base, ownedTarget()));
           break;
         }
@@ -515,7 +527,7 @@ function ActiveFirstRunTour({ facts }: { facts: GuideFacts }) {
           const { keys, keyInfo } = useVaultStore.getState();
           const own = useGuideStore.getState().simpleProvider;
           const focusKey =
-            (own ? providerKeyFor(own) : undefined) ??
+            (own ? keyNow(own) : undefined) ??
             FREE_KEY_PROVIDERS.find((p) => keys.includes(p.key) && !isBilledKey(p.key, keyInfo))
               ?.key ??
             GOOGLE_KEY;

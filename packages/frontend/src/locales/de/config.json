@@ -404,7 +404,24 @@
     "deleted": "Instanz gelöscht",
     "deleteFailed": "Instanz konnte nicht gelöscht werden: {{message}}",
     "nameSave": "Namen speichern",
-    "renameFailed": "Instanz konnte nicht umbenannt werden: {{message}}"
+    "renameFailed": "Instanz konnte nicht umbenannt werden: {{message}}",
+    "deleteFreewayNote": "NARN Freeway steht dann wieder auf „Automatisch“ und nutzt vielleicht deinen Schlüssel „Default“."
+  },
+  "keyPicker": {
+    "label": "Schlüssel",
+    "help": "Die {{provider}}-Schlüssel in deinem Tresor.",
+    "addNew": "Neuen Schlüssel hinzufügen",
+    "addNewHelp": "Den Schlüssel fügst du hinzu, sobald die Instanz erstellt ist.",
+    "missing": "Fehlt auf diesem Gerät",
+    "missingHelp": "Dieser Schlüssel fehlt auf diesem Gerät. Du kannst ihn hinzufügen, sobald die Instanz erstellt ist.",
+    "lockedNew": "Entsperre deinen Tresor, um einen Schlüssel auszuwählen. Sonst bekommt die Instanz den Schlüssel „Default“.",
+    "locked": "Entsperre deinen Tresor, um den Schlüssel zu sehen oder zu ändern."
+  },
+  "instanceKey": {
+    "missing": "Der Schlüssel „{{name}}“ fehlt auf diesem Gerät. Diese Instanz lässt sich erst nutzen, wenn du ihn hinzufügst oder einen anderen auswählst.",
+    "changed": "Die Instanz nutzt jetzt den Schlüssel „{{name}}“.",
+    "changeFailed": "Schlüssel konnte nicht geändert werden: {{message}}",
+    "newKeyQuestion": "Die Instanz wechselt sofort zum neuen Schlüssel: Sie hat keinen, bis du ihn in deinem Tresor hinzufügst."
   },
   "lqa": {
     "title": "LQA-Prüfungen",

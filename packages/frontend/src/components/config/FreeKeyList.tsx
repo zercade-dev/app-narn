@@ -15,6 +15,7 @@ import {
   providerName,
 } from '../../lib/simple-provider.js';
 import { useGuideStore } from '../../stores/guide-store.js';
+import { useModuleNamesStore } from '../../stores/module-names-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { useViewStore } from '../../stores/view-store.js';
 
@@ -69,6 +70,7 @@ export function FreeKeyList({
   const unlocked = useVaultStore((s) => s.unlocked);
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
+  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
   const { simpleProvider, pendingProviders, enabledProviders, switchedOffNoticed, stayedOff } =
     useGuideStore();
 
@@ -77,7 +79,9 @@ export function FreeKeyList({
   const isBeingSetUp = (base: string) => {
     const id = providerInstanceId(base);
     return (
-      providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders).includes(base) &&
+      providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders, linkedKeys).includes(
+        base,
+      ) &&
       !enabledProviders.includes(id) &&
       !switchedOffNoticed.includes(id) &&
       !stayedOff.includes(id)

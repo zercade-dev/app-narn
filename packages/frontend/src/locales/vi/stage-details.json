@@ -44,6 +44,8 @@
   "model": "Mô hình",
   "reasoningEffort": "Mức độ suy luận",
   "modulePlaceholder": "Tự chọn loại rẻ nhất",
+  "moduleRequired": "Chọn một mô-đun",
+  "onlyFreewayModule": "Mô-đun duy nhất đang bật dùng khóa dành cho NARN Freeway nên NARN không tự chọn mô-đun đó ở đây. Hãy chọn mô-đun đó hoặc bật mô-đun khác trong Cấu hình chung.",
   "saveFailed": "Không lưu được: {{message}}",
   "runProgress": "Đang dịch {{completed}}/{{total}}",
   "cancel": "Hủy",

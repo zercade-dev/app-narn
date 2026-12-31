@@ -44,9 +44,7 @@ export function changeInstances<T>(change: () => Promise<T>): Promise<T> {
  * change was committed, nobody here knows of it until the next change begins.
  */
 async function followStore(): Promise<void> {
-  const store = getGlobalConfigStore();
-  store.forget(requireTenant().userId);
-  const stored = await store.listModuleInstances();
+  const { moduleInstances: stored = [] } = await getGlobalConfigStore().reload();
   const known = new Map(moduleRegistry.listInstances().map((i) => [i.instanceId, i]));
   for (const instance of stored) {
     const { instanceId, baseModuleId } = instance;

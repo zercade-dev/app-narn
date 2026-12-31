@@ -8,15 +8,17 @@ import {
   enableProvider,
   FREE_KEY_PROVIDERS,
   isBilledKey,
+  keyInUse,
+  keyUserFor,
   markProviderChecked,
   providerCheckedThisLoad,
   providerInstanceId,
-  providerKeyFor,
   providerName,
   resetProviderChecks,
 } from '../lib/simple-provider.js';
 import { getErrorMessage } from '../lib/utils.js';
 import { useGuideStore } from '../stores/guide-store.js';
+import { useModuleNamesStore } from '../stores/module-names-store.js';
 import { useProjectStore } from '../stores/project-store.js';
 import { useVaultStore } from '../stores/vault-store.js';
 
@@ -68,9 +70,10 @@ export function providersWithKeys(
   keyInfo: KeyInfoMap,
   simpleProvider: string | null,
   pendingProviders: Readonly<Record<string, string>>,
+  linkedKeys: Readonly<Record<string, string>>,
 ): string[] {
   const withKey = (id: string) => {
-    const key = providerKeyFor(id);
+    const key = keyInUse(keyUserFor(id, linkedKeys), keys);
     return key !== undefined && keys.includes(key);
   };
   const ownKeySaved = simpleProvider !== null && withKey(simpleProvider);
@@ -117,11 +120,9 @@ export async function enableProvidersWithKeys(t: TFunction<'guide-tour'>): Promi
   const { keys, keyInfo, unlocked } = useVaultStore.getState();
   if (!unlocked) return;
   const { simpleProvider, pendingProviders } = useGuideStore.getState();
-  await Promise.allSettled(
-    providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders).map((base) =>
-      enableOne(base, t),
-    ),
-  );
+  const { linkedKeys } = useModuleNamesStore.getState();
+  const bases = providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders, linkedKeys);
+  await Promise.allSettled(bases.map((base) => enableOne(base, t)));
 }
 
 export function useProviderSetup(enabled: boolean): void {
@@ -134,7 +135,10 @@ export function useProviderSetup(enabled: boolean): void {
   const pendingProviders = useGuideStore((s) => s.pendingProviders);
   const ready = enabled && unlocked;
 
-  const ownKey = simpleProvider ? providerKeyFor(simpleProvider) : undefined;
+  const linkedKeys = useModuleNamesStore((s) => s.linkedKeys);
+  const ownKey = simpleProvider
+    ? keyInUse(keyUserFor(simpleProvider, linkedKeys), keys)
+    : undefined;
   const ownKeySaved = ownKey !== undefined && keys.includes(ownKey);
 
   // Free keys the vault held when it was last looked at; null = not seen yet
@@ -158,8 +162,10 @@ export function useProviderSetup(enabled: boolean): void {
   // load. `enableProvider` leaves one the person switched off alone.
   const toEnable = useMemo(
     () =>
-      ready ? providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders).join(',') : '',
-    [ready, keys, keyInfo, simpleProvider, pendingProviders],
+      ready
+        ? providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders, linkedKeys).join(',')
+        : '',
+    [ready, keys, keyInfo, simpleProvider, pendingProviders, linkedKeys],
   );
 
   // One attempt per provider per page load, so a failure cannot loop.

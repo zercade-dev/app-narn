@@ -107,6 +107,11 @@ export type SettingsChange = {
  */
 export interface GlobalConfigStore {
   load(): Promise<GlobalConfig>;
+  /**
+   * Reads what is stored now, also if something is held in memory. That stays there
+   * until the answer has come: `cachedSettings()` is asked without waiting.
+   */
+  reload(): Promise<GlobalConfig>;
   listModuleInstances(): Promise<ModuleInstance[]>;
   getSettings(): Promise<WorkspaceSettings>;
   cachedSettings(): WorkspaceSettings | undefined; // synchronous — M6 reads requestTimeoutMs

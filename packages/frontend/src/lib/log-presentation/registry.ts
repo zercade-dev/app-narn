@@ -528,6 +528,14 @@ export const LOG_PRESENTERS: Record<string, LogPresenter> = {
     key: 'globalConfig.instanceRenamed',
     vars: (m) => ({ instance: str(m.instanceId) }),
   },
+  'global-config:instance-key-changed': {
+    key: 'globalConfig.instanceKeyChanged',
+    vars: (m) => ({ instance: str(m.instanceId) }),
+  },
+  'freeway:own-key-set': {
+    key: 'globalConfig.freewayOwnKeySet',
+    vars: (m) => ({ instance: str(m.instanceId) }),
+  },
   'global-config:settings-updated': { key: 'globalConfig.settingsUpdated' },
   'global-config:updated': {
     key: 'globalConfig.updated',

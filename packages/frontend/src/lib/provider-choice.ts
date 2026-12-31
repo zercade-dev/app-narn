@@ -20,12 +20,14 @@ import {
 import {
   applySimpleRule,
   enableProvider,
+  keyInUse,
+  keyUserFor,
   providerInstanceId,
-  providerKeyFor,
   markProviderChecked,
 } from './simple-provider.js';
 import { useCollabRoutingStore } from '../stores/collab-routing-store.js';
 import { useGuideStore } from '../stores/guide-store.js';
+import { useModuleNamesStore } from '../stores/module-names-store.js';
 import { accessFor, useProjectStore } from '../stores/project-store.js';
 import { useVaultStore } from '../stores/vault-store.js';
 
@@ -221,8 +223,9 @@ export async function chooseProvider(
       : { status: 'applied', moduleId: FREEWAY_MODULE_ID };
   }
 
-  const vaultKey = providerKeyFor(base);
   const { unlocked, keys } = useVaultStore.getState();
+  const { linkedKeys } = useModuleNamesStore.getState();
+  const vaultKey = keyInUse(keyUserFor(base, linkedKeys), keys);
   if (vaultKey !== undefined && !(unlocked && keys.includes(vaultKey))) {
     guide.setSimpleProvider(providerInstanceId(base));
     if (target) {

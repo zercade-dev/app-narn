@@ -397,7 +397,24 @@
     "deleted": "实例已删除",
     "deleteFailed": "删除实例失败：{{message}}",
     "nameSave": "保存名称",
-    "renameFailed": "重命名实例失败：{{message}}"
+    "renameFailed": "重命名实例失败：{{message}}",
+    "deleteFreewayNote": "之后 NARN Freeway 会恢复为“自动”，并可能使用您的密钥“Default”。"
+  },
+  "keyPicker": {
+    "label": "密钥",
+    "help": "您保险库中的 {{provider}} 密钥。",
+    "addNew": "添加新密钥",
+    "addNewHelp": "实例创建后再添加密钥。",
+    "missing": "此设备上没有",
+    "missingHelp": "此设备上没有这个密钥。您可以在实例创建后添加。",
+    "lockedNew": "请解锁保险库以选择密钥。否则实例将使用密钥“Default”。",
+    "locked": "请解锁保险库以查看或更改密钥。"
+  },
+  "instanceKey": {
+    "missing": "此设备上没有密钥“{{name}}”。在您添加它或选择其他密钥之前，无法使用此实例。",
+    "changed": "实例现在使用密钥“{{name}}”。",
+    "changeFailed": "更改密钥失败：{{message}}",
+    "newKeyQuestion": "实例会立即切换到新密钥：在您把它添加到保险库之前，实例没有密钥。"
   },
   "lqa": {
     "title": "LQA 检查",

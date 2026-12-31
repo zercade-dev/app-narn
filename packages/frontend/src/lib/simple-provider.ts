@@ -7,10 +7,10 @@ import { ApiError, apiRequest } from '../hooks/use-api.js';
 import { resolveDefaultReasoningEffort } from './default-reasoning-effort.js';
 import type { KeyInfoMap, RoutingRule, RoutingRuleGroup } from '@zercade-dev/narn-shared';
 import { keyFacts } from './key-facts.js';
-import { keyInUse, PROVIDER_KEYS, providerKeyFor } from './provider-keys.js';
+import { keyInUse, PROVIDER_KEYS, type KeyUser } from './provider-keys.js';
 import { makeSimpleRule } from './routing-mode.js';
 
-export { keyInUse, providerKeyFor, providerOfKey } from './provider-keys.js';
+export { keyInUse, providerKeyFor, providerOfKey, type KeyUser } from './provider-keys.js';
 
 /** Vault keys of the providers Freeway can use for free. */
 export const FREE_KEYS = [
@@ -121,16 +121,16 @@ export function hasUsableFreeKey(keys: readonly string[], keyInfo: KeyInfoMap): 
 
 /**
  * Whether translating with this provider on its own, without Freeway, costs the
- * person money, as far as is known. An instance with a key of its own goes by that
- * one, also if it has no mark.
+ * person money, as far as is known. It goes by the key that the instance runs on,
+ * also if that has no mark.
  */
 export function isPaidProvider(
-  moduleId: string,
+  module: KeyUser,
   keyInfo: KeyInfoMap = {},
   keys: readonly string[] = [],
 ): boolean {
-  if (PAID_PROVIDERS.has(moduleId.split(':')[0])) return true;
-  const key = keyInUse(moduleId, keys);
+  if (PAID_PROVIDERS.has(module.id.split(':')[0])) return true;
+  const key = keyInUse(module, keys);
   return key !== undefined && keyInfo[key]?.tier === 'billed';
 }
 
@@ -148,21 +148,25 @@ export function isFreeKeyProvider(moduleId: string): boolean {
  * `routed` is the own provider the project already routes to (a module id),
  * if any. It is the only one offered, so the guide never offers to replace
  * it: its base when its key is saved, else nothing.
+ *
+ * `linkedKeys` says which instance names which key.
  */
 export function foundOwnProviderKey(
   keys: readonly string[],
   keyInfo: KeyInfoMap,
   cloud: boolean,
   routed?: string | null,
+  linkedKeys: Readonly<Record<string, string>> = {},
 ): string | null {
-  if (routed) {
-    const key = providerKeyFor(routed);
-    return key !== undefined && keys.includes(key) ? routed.split(':')[0] : null;
-  }
+  const savedKeyOf = (moduleId: string) => {
+    const key = keyInUse(keyUserFor(moduleId, linkedKeys), keys);
+    return key !== undefined && keys.includes(key) ? key : undefined;
+  };
+  if (routed) return savedKeyOf(routed) === undefined ? null : routed.split(':')[0];
   return (
     ownProviderChoices(cloud).find((base) => {
-      const key = PROVIDER_KEYS[base];
-      if (key === undefined || !keys.includes(key)) return false;
+      const key = savedKeyOf(base);
+      if (key === undefined) return false;
       return !isFreeKeyProvider(base) || isBilledKey(key, keyInfo);
     }) ?? null
   );
@@ -174,6 +178,18 @@ export function foundOwnProviderKey(
  */
 export function providerInstanceId(baseModuleId: string): string {
   return NON_INSTANCEABLE.has(baseModuleId) ? baseModuleId : `${baseModuleId}:default`;
+}
+
+/**
+ * The module `moduleId` with the key it names, to ask for the key it runs on. A
+ * provider stands for its default instance, which is the one that translates then.
+ */
+export function keyUserFor(
+  moduleId: string,
+  linkedKeys: Readonly<Record<string, string>>,
+): KeyUser {
+  const id = moduleId.includes(':') ? moduleId : providerInstanceId(moduleId);
+  return { id, linkedKey: linkedKeys[id] };
 }
 
 interface GlobalConfigDoc {

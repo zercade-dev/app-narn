@@ -1,5 +1,5 @@
 /** Which vault key belongs to which provider. */
-import { deriveInstanceCredentialKey, parseModuleInstanceId } from '@zercade-dev/narn-shared';
+import { instanceKey } from '@zercade-dev/narn-shared';
 
 /**
  * Vault key each offered provider reads. Mirrors the module manifests'
@@ -22,16 +22,30 @@ export function providerKeyFor(moduleId: string): string | undefined {
   return PROVIDER_KEYS[moduleId.split(':')[0]];
 }
 
+/** A module or an instance, as `/api/modules` lists it. */
+export interface KeyUser {
+  id: string;
+  /** The key somebody picked for the instance. It then runs on no other. */
+  linkedKey?: string;
+}
+
 /**
- * The vault key that `moduleId` runs on with these `keys`: its own if it has one,
- * else the provider's global one, also if that isn't there either.
+ * The vault key that a module runs on with these `keys`, also if that isn't there:
+ * the one it names, or else the one with its own ID, or else the provider's `defaultKey`.
  */
-export function keyInUse(moduleId: string, keys: readonly string[]): string | undefined {
-  const globalKey = providerKeyFor(moduleId);
-  const slug = parseModuleInstanceId(moduleId)?.slug;
-  if (globalKey === undefined || slug === undefined) return globalKey;
-  const ownKey = deriveInstanceCredentialKey(globalKey, slug);
-  return keys.includes(ownKey) ? ownKey : globalKey;
+export function keyOfModule(
+  { id, linkedKey }: KeyUser,
+  defaultKey: string,
+  keys: readonly string[],
+): string {
+  const { vaultKey, only } = instanceKey({ instanceId: id, vaultKey: linkedKey }, defaultKey);
+  return only || keys.includes(vaultKey) ? vaultKey : defaultKey;
+}
+
+/** {@link keyOfModule} for an offered provider, whose default key the app knows. */
+export function keyInUse(module: KeyUser, keys: readonly string[]): string | undefined {
+  const defaultKey = providerKeyFor(module.id);
+  return defaultKey === undefined ? module.linkedKey : keyOfModule(module, defaultKey, keys);
 }
 
 /** The offered provider that reads `vaultKey`, also for the key of an instance (`OPENAI_API_KEY__WORK`). */

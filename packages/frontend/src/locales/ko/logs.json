@@ -154,6 +154,8 @@
     "instanceCreated": "{{instance}} 인스턴스를 만들었어요.",
     "instanceDeleted": "{{instance}} 인스턴스를 삭제했어요.",
     "instanceRenamed": "{{instance}} 인스턴스의 이름을 바꿨어요.",
+    "instanceKeyChanged": "{{instance}} 인스턴스의 키를 바꿨어요.",
+    "freewayOwnKeySet": "이제 NARN Freeway가 {{instance}} 인스턴스의 키를 사용해요.",
     "settingsUpdated": "워크스페이스 설정을 저장했어요.",
     "updated": "{{module}}의 워크스페이스 설정을 저장했어요."
   },

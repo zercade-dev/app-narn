@@ -26,6 +26,8 @@ import { useModuleModels } from '../../hooks/use-module-models.js';
 import { useModuleHealth } from '../../hooks/use-module-health.js';
 import { ModuleHealthStrip } from './ModuleHealthStrip.js';
 import { AddInstanceForm, instanceSlugsOf } from './AddInstanceForm.js';
+import { InstanceKeyEditor } from './InstanceKeyEditor.js';
+import type { KeyInstance, KeyProvider } from '../../lib/key-names.js';
 import { ReasoningEffortSelect } from './ReasoningEffortSelect.js';
 import { ModuleReasoningEffortSelect } from './ModuleReasoningEffortSelect.js';
 import {
@@ -39,8 +41,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ChevronDown, Info, Plus, Trash2, PowerOff, AlertTriangle } from 'lucide-react';
 
-interface ModuleMetadata {
-  id: string;
+interface ModuleMetadata extends KeyInstance {
   name: string;
   version: string;
   capabilities: ModuleCapability[];
@@ -52,8 +53,6 @@ interface ModuleMetadata {
   credentialStatus?: 'ok' | 'vault-locked' | 'missing';
   /** The keys actually missing (populated when credentialStatus === 'missing'). */
   missingKeys?: string[];
-  /** Set for named module instances: the id of the base module they copy. */
-  baseModuleId?: string;
   /** Whether named instances may be created for this module (absent ⇒ true). */
   instanceable?: boolean;
 }
@@ -847,6 +846,12 @@ export function ModuleSettingsPanel({
         const instanceFormBase = isInstance
           ? (modules.find((m) => m.id === mod.baseModuleId) ?? mod)
           : mod;
+        // The settings of a base module have no key of their own to choose.
+        const [defaultKey] = instanceFormBase.requiredEnvVars;
+        const keyProvider: KeyProvider | undefined =
+          mode === 'global' && instanceFormBase !== mod && defaultKey
+            ? { id: instanceFormBase.id, name: instanceFormBase.name, vaultKey: defaultKey }
+            : undefined;
         // Only fetch this module's live model list when it is globally enabled.
         // Cards are already filtered to globally-enabled modules, but keeping the
         // gate explicit means a not-enabled module never issues a `/models`
@@ -1032,13 +1037,21 @@ export function ModuleSettingsPanel({
                     </div>
                   )}
                 </div>
+                {pendingInstanceDelete === mod.id && mod.madeFor === 'freeway' && (
+                  <p
+                    className="text-sm text-status-warn"
+                    role="status"
+                    data-testid={`module-delete-note-${mod.id}`}
+                  >
+                    {t('instances.deleteFreewayNote')}
+                  </p>
+                )}
                 {mode === 'global' && instanceFormFor === mod.id && (
                   <AddInstanceForm
                     baseModule={instanceFormBase}
                     reservedSlugs={modules.filter((m) => !m.baseModuleId).map((m) => m.id)}
                     takenSlugs={instanceSlugsOf(modules, instanceFormBase.id)}
-                    unlocked={vaultUnlocked}
-                    existingKeys={vaultKeys}
+                    modules={modules}
                     onEditVaultKey={onEditVaultKey}
                     onCreated={() => {
                       instanceFormReturnFocus.current = null;
@@ -1065,7 +1078,17 @@ export function ModuleSettingsPanel({
                       onRenamed={requestModulesRefresh}
                     />
                   )}
-                  {!mod.credentialsAvailable && mode === 'global' && (
+                  {keyProvider && (
+                    <InstanceKeyEditor
+                      instance={mod}
+                      provider={keyProvider}
+                      modules={modules}
+                      onChanged={requestModulesRefresh}
+                      onEditVaultKey={onEditVaultKey}
+                      onUnlockVault={onUnlockVault}
+                    />
+                  )}
+                  {!mod.credentialsAvailable && mode === 'global' && !keyProvider && (
                     <div
                       className="rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive space-y-2"
                       data-testid={`module-credentials-warning-${mod.id}`}

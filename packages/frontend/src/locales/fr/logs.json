@@ -154,6 +154,8 @@
     "instanceCreated": "Instance {{instance}} créée.",
     "instanceDeleted": "Instance {{instance}} supprimée.",
     "instanceRenamed": "Instance {{instance}} renommée.",
+    "instanceKeyChanged": "Clé de l’instance {{instance}} modifiée.",
+    "freewayOwnKeySet": "NARN Freeway utilise maintenant la clé de l’instance {{instance}}.",
     "settingsUpdated": "Paramètres de l’espace de travail enregistrés.",
     "updated": "Paramètres de l’espace de travail enregistrés pour {{module}}."
   },

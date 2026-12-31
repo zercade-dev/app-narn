@@ -43,6 +43,7 @@ import { useNotificationStore } from '@/stores/notification-store.js';
 import { useStringStore } from '../../stores/string-store.js';
 import { useProjectStore, accessFor } from '../../stores/project-store.js';
 import { useViewStore } from '../../stores/view-store.js';
+import { openKey } from '../../lib/freeway-left-out.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { firstVisibleTab, isViewVisible, visibleTabs } from '../../lib/mode-gating.js';
 import { canUseAi, sharedKeyId } from '../../lib/shared-project.js';
@@ -584,7 +585,7 @@ export function AppShell() {
                     <GlobalConfigView
                       onUnlockVault={() => setVaultDialogOpen(true)}
                       onManageVault={() => void openVaultEditor()}
-                      onEditVaultKey={(focusKey) => void openVaultEditor({ focusKey })}
+                      onEditVaultKey={(key) => openKey(key, cloudManaged)}
                     />
                   </div>
                 </div>
@@ -644,7 +645,7 @@ export function AppShell() {
                           <GlobalConfigView
                             onUnlockVault={() => setVaultDialogOpen(true)}
                             onManageVault={() => void openVaultEditor()}
-                            onEditVaultKey={(focusKey) => void openVaultEditor({ focusKey })}
+                            onEditVaultKey={(key) => openKey(key, cloudManaged)}
                           />
                         </div>
                       ) : (
