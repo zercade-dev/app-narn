@@ -62,7 +62,7 @@ Der Schlüssel einer Instanz kann also auf einem Gerät gespeichert sein und auf
 
 Entfernst du den eigenen Schlüssel einer Instanz auf einem Gerät, hat die Instanz auch auf deinen anderen Geräten keinen Schlüssel, außer er ist dort gespeichert. Sie nutzt dort nicht mehr **Default**, auch wenn sie es vorher getan hat.
 
-Fehlt der Schlüssel von NARN Freeway, lässt Freeway den Anbieter auf diesem Gerät aus. Die Tresor-Seite sagt es dir und zeigt **Kostenlosen Schlüssel hinzufügen**.
+Fehlt der Schlüssel von NARN Freeway, lässt Freeway den Anbieter auf diesem Gerät aus. Die Tresor-Seite sagt es dir und zeigt **Kostenlosen Schlüssel hinzufügen**. Auf **Automatisch** lässt Freeway den Anbieter auch dann aus, wenn du für die Standardinstanz einen Schlüssel gewählt hast und er auf diesem Gerät fehlt.
 
 Hast du das Passwort eines Geräts vergessen oder hat sein Browser den zweiten Schlüssel verloren, kannst du auf diesem Gerät neu anfangen:
 

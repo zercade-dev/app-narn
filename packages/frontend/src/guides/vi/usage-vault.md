@@ -62,7 +62,7 @@ Vì vậy, khóa của một thực thể có thể có trên thiết bị này 
 
 Nếu bạn gỡ khóa riêng của một thực thể trên một thiết bị, thực thể đó cũng không có khóa trên các thiết bị khác của bạn, trừ khi khóa được lưu ở đó. Nó không còn dùng **Default** ở đó nữa, kể cả khi trước đây có dùng.
 
-Nếu thiếu khóa của NARN Freeway, Freeway bỏ qua nhà cung cấp đó trên thiết bị này. Trang kho bảo mật cho bạn biết và hiện **Thêm khóa miễn phí**.
+Nếu thiếu khóa của NARN Freeway, Freeway bỏ qua nhà cung cấp đó trên thiết bị này. Trang kho bảo mật cho bạn biết và hiện **Thêm khóa miễn phí**. Ở **Tự động**, Freeway cũng bỏ qua nhà cung cấp nếu bạn đã chọn một khóa cho thực thể mặc định và khóa đó bị thiếu trên thiết bị này.
 
 Nếu bạn quên mật khẩu của một thiết bị, hoặc trình duyệt của thiết bị đó mất khóa thứ hai, bạn có thể bắt đầu lại từ đầu trên thiết bị đó:
 

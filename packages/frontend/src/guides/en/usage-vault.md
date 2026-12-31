@@ -62,7 +62,7 @@ So the key of an instance can be on one device, but not on another. In the field
 
 If you remove an instance's own key on one device, the instance has no key on your other devices either, unless the key is saved there. It doesn't use **Default** there any more, even if it did before.
 
-If the key of NARN Freeway is missing, Freeway leaves the provider out on this device. The vault page tells you and shows **Add free-tier key**.
+If the key of NARN Freeway is missing, Freeway leaves the provider out on this device. The vault page tells you and shows **Add free-tier key**. On **Automatic**, Freeway also leaves the provider out if you chose a key for the default instance and it is missing on this device.
 
 If you forgot the password of a device, or its browser lost the second key, you can start over on this device:
 

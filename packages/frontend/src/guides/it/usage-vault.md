@@ -68,7 +68,7 @@ La chiave di un'istanza può quindi trovarsi su un dispositivo e non su un altro
 
 Se rimuovi la chiave propria di un'istanza su un dispositivo, l'istanza resta senza chiave anche sugli altri tuoi dispositivi, a meno che la chiave non sia salvata lì. Lì non usa più **Default**, anche se prima lo faceva.
 
-Se manca la chiave di NARN Freeway, Freeway esclude il provider su questo dispositivo. La pagina della cassaforte te lo dice e mostra **Aggiungi chiave gratuita**.
+Se manca la chiave di NARN Freeway, Freeway esclude il provider su questo dispositivo. La pagina della cassaforte te lo dice e mostra **Aggiungi chiave gratuita**. Con **Automatico**, Freeway esclude il provider anche se hai scelto una chiave per l'istanza predefinita e quella chiave manca su questo dispositivo.
 
 Se hai dimenticato la password di un dispositivo, o il suo browser ha perso la seconda chiave, puoi ricominciare da zero su quel dispositivo:
 

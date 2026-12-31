@@ -62,7 +62,7 @@ Por eso, la clave de una instancia puede estar en un dispositivo y no en otro. E
 
 Si quitas la clave propia de una instancia en un dispositivo, la instancia tampoco tiene clave en tus otros dispositivos, salvo que esté guardada allí. Ya no usa allí **Default**, aunque antes lo hiciera.
 
-Si falta la clave de NARN Freeway, Freeway excluye al proveedor en ese dispositivo. La página de la bóveda te lo dice y muestra **Añadir clave gratuita**.
+Si falta la clave de NARN Freeway, Freeway excluye al proveedor en ese dispositivo. La página de la bóveda te lo dice y muestra **Añadir clave gratuita**. En **Automático**, Freeway también excluye al proveedor si elegiste una clave para la instancia predeterminada y esa clave falta en ese dispositivo.
 
 Si olvidaste la contraseña de un dispositivo, o su navegador perdió la segunda clave, puedes empezar de cero en ese dispositivo:
 

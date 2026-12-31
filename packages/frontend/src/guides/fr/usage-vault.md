@@ -62,7 +62,7 @@ La clé d’une instance peut donc se trouver sur un appareil et pas sur un autr
 
 Si vous retirez la propre clé d’une instance sur un appareil, l’instance n’a pas non plus de clé sur vos autres appareils, sauf si la clé y est enregistrée. Elle n’y utilise plus **Default**, même si elle le faisait avant.
 
-Si la clé de NARN Freeway manque, Freeway exclut le fournisseur sur cet appareil. La page du coffre vous le dit et affiche **Ajouter une clé gratuite**.
+Si la clé de NARN Freeway manque, Freeway exclut le fournisseur sur cet appareil. La page du coffre vous le dit et affiche **Ajouter une clé gratuite**. Sur **Automatique**, Freeway exclut aussi le fournisseur si vous avez choisi une clé pour l’instance par défaut et que cette clé manque sur cet appareil.
 
 Si vous avez oublié le mot de passe d’un appareil, ou si son navigateur a perdu la seconde clé, vous pouvez repartir de zéro sur cet appareil :
 

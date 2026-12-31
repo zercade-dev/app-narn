@@ -68,7 +68,7 @@ Por isso, a chave de uma instância pode estar em um dispositivo e não em outro
 
 Se você remover a chave própria de uma instância em um dispositivo, a instância também fica sem chave nos seus outros dispositivos, a menos que a chave esteja salva lá. Ela não usa mais **Default** lá, mesmo que usasse antes.
 
-Se faltar a chave do NARN Freeway, o Freeway deixa o provedor de fora neste dispositivo. A página do cofre avisa e mostra **Adicionar chave gratuita**.
+Se faltar a chave do NARN Freeway, o Freeway deixa o provedor de fora neste dispositivo. A página do cofre avisa e mostra **Adicionar chave gratuita**. Em **Automático**, o Freeway também deixa o provedor de fora se você escolheu uma chave para a instância padrão e essa chave está faltando neste dispositivo.
 
 Se você esqueceu a senha de um dispositivo, ou o navegador dele perdeu a segunda chave, você pode recomeçar do zero nesse dispositivo:
 

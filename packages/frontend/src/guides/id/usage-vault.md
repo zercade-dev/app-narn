@@ -67,7 +67,7 @@ Jadi, kunci sebuah instans bisa ada di satu perangkat, tetapi tidak di perangkat
 
 Jika Anda menghapus kunci milik sebuah instans di satu perangkat, instans itu juga tidak punya kunci di perangkat Anda yang lain, kecuali jika kuncinya disimpan di sana. Instans itu tidak lagi memakai **Default** di sana, meskipun sebelumnya memakainya.
 
-Jika kunci NARN Freeway tidak ada, Freeway melewati penyedia itu di perangkat ini. Halaman brankas memberi tahu Anda dan menampilkan **Tambahkan kunci gratis**.
+Jika kunci NARN Freeway tidak ada, Freeway melewati penyedia itu di perangkat ini. Halaman brankas memberi tahu Anda dan menampilkan **Tambahkan kunci gratis**. Pada **Otomatis**, Freeway juga melewati penyedia itu jika Anda memilih kunci untuk instans bawaan dan kunci itu tidak ada di perangkat ini.
 
 Jika Anda lupa kata sandi sebuah perangkat, atau browsernya kehilangan kunci kedua, Anda bisa memulai dari awal di perangkat itu:
 

@@ -62,7 +62,7 @@ Bu yüzden bir örneğin anahtarı bir cihazda bulunup başka bir cihazda bulunm
 
 Bir örneğin kendi anahtarını bir cihazda kaldırırsanız, anahtar orada kayıtlı olmadığı sürece örneğin diğer cihazlarınızda da anahtarı olmaz. Daha önce kullanmış olsa bile orada artık **Default** anahtarını kullanmaz.
 
-NARN Freeway'in anahtarı eksikse Freeway bu cihazda sağlayıcıyı atlar. Kasa sayfası bunu size söyler ve **Ücretsiz anahtar ekle** düğmesini gösterir.
+NARN Freeway'in anahtarı eksikse Freeway bu cihazda sağlayıcıyı atlar. Kasa sayfası bunu size söyler ve **Ücretsiz anahtar ekle** düğmesini gösterir. **Otomatik** ayarında, varsayılan örnek için bir anahtar seçtiyseniz ve o anahtar bu cihazda eksikse Freeway sağlayıcıyı yine atlar.
 
 Bir cihazın parolasını unuttuysanız veya tarayıcısı ikinci anahtarı kaybettiyse o cihazda baştan başlayabilirsiniz:
 
