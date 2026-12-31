@@ -30,10 +30,10 @@ Make one key for each computer, so that you can delete them separately.
 
 It can always read. You decide about the rest when you create it:
 
-* **Translate texts** — write and correct translations.
-* **Edit glossary and context** — add terms, and write down what's worth knowing about a text.
-* **Create projects and import texts** — also change the settings of a project.
-* **Approve translations** — for the texts you review on your computer. NARN's tools never let an agent approve what an agent wrote.
+* **Translate texts**: write and correct translations.
+* **Edit glossary and context**: add terms, and write down what's worth knowing about a text.
+* **Create projects and import texts**: also change the settings of a project.
+* **Approve translations**: for the texts you review on your computer. NARN's tools never let an agent approve what an agent wrote.
 
 In a project that somebody shares with you, a key allows no more than you can do there yourself.
 

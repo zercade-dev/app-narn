@@ -6,8 +6,8 @@ Altre persone possono lavorare al tuo progetto insieme a te. Scegli tu quali lin
 
 Apri la scheda **Condivisione** del tuo progetto. Ci sono due modi per far entrare qualcuno:
 
-* **Per chi ha un account NARN** — invia un codice di invito: chi lo riceve si unirà al progetto con il proprio account. Traduce a mano o con i propri provider di IA, mai con i tuoi.
-* **Per chi non ha un account** — invia un link con una chiave di accesso. Apre solo questo progetto e smette di funzionare quando lo decidi tu. Chi lo usa modifica le traduzioni a mano, senza IA, quindi non servono chiavi dei provider.
+* **Per chi ha un account NARN**: invia un codice di invito: chi lo riceve si unirà al progetto con il proprio account. Traduce a mano o con i propri provider di IA, mai con i tuoi.
+* **Per chi non ha un account**: invia un link con una chiave di accesso. Apre solo questo progetto e smette di funzionare quando lo decidi tu. Chi lo usa modifica le traduzioni a mano, senza IA, quindi non servono chiavi dei provider.
 
 ## Con un codice di invito
 

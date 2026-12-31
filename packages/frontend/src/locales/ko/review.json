@@ -28,7 +28,7 @@
     "findingClarity": "명확성",
     "batchSize": "배치 크기",
     "replyLanguage": "응답 언어",
-    "replyLanguageHint": "AI가 지적 사항을 적을 언어예요. 기본값은 사용자 인터페이스 언어이며, 검토 방식은 달라지지 않아요.",
+    "replyLanguageHint": "AI가 이 언어로 지적 사항을 적어요. 기본값은 사용자 인터페이스 언어예요.",
     "start": "검토 시작",
     "startSuccess": "원문 검토를 시작했어요",
     "startFailed": "원문 검토를 시작하지 못했어요",

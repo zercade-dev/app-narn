@@ -6,8 +6,8 @@ Otras personas pueden trabajar contigo en tu proyecto. Tú eliges los idiomas qu
 
 Abre la pestaña **Compartir** de tu proyecto. Hay dos formas de dar acceso a alguien:
 
-* **Personas con cuenta de NARN** — envía un código de invitación a cada persona para que se una con su propia cuenta. Traducen a mano o con sus propios proveedores de IA, nunca con los tuyos.
-* **Personas sin cuenta** — envía a cada persona un enlace con una clave de acceso. Abre solo este proyecto, y el acceso termina cuando tú lo decidas. Editan las traducciones a mano, sin IA, así que no necesitan claves de proveedores.
+* **Personas con cuenta de NARN**: envía un código de invitación a cada persona para que se una con su propia cuenta. Traducen a mano o con sus propios proveedores de IA, nunca con los tuyos.
+* **Personas sin cuenta**: envía a cada persona un enlace con una clave de acceso. Abre solo este proyecto, y el acceso termina cuando tú lo decidas. Editan las traducciones a mano, sin IA, así que no necesitan claves de proveedores.
 
 ## Con un código de invitación
 

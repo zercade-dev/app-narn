@@ -12,7 +12,7 @@ En una instalación autoalojada, la bóveda es un archivo local cifrado. El prim
 
 ## Bóveda vinculada al dispositivo (nube)
 
-En la versión en la nube, la bóveda se guarda **cifrada en el servidor**, y descifrarla requiere dos factores:
+En la versión web, la bóveda se guarda **cifrada en el servidor**, y descifrarla requiere dos factores:
 
 - Tu **contraseña** — nunca se almacena en ningún sitio, ni en el servidor ni en el dispositivo.
 - Una **segunda clave** — generada en tu navegador cuando configuras allí la bóveda, y que se guarda solo en ese navegador.
@@ -56,7 +56,7 @@ Las claves de versiones anteriores pueden no tener el tipo indicado. Freeway tam
 
 ## Varios dispositivos (nube)
 
-En la versión en la nube, cada navegador y cada dispositivo tiene su propia bóveda, con su propia contraseña. Una clave solo se guarda en el dispositivo donde la añadiste. En un dispositivo nuevo empiezas con una bóveda vacía y vuelves a añadir allí tus claves. Tus instancias y lo que elegiste para NARN Freeway son iguales en todos los dispositivos.
+En la versión web, cada navegador y cada dispositivo tiene su propia bóveda, con su propia contraseña. Una clave solo se guarda en el dispositivo donde la añadiste. En un dispositivo nuevo empiezas con una bóveda vacía y vuelves a añadir allí tus claves. Tus instancias y lo que elegiste para NARN Freeway son iguales en todos los dispositivos.
 
 Por eso, la clave de una instancia puede estar en un dispositivo y no en otro. En el campo **Clave** ves entonces **Falta en este dispositivo** o **Sin añadir**. En **Avanzado**, la página de la bóveda nombra las instancias cuya propia clave falta. Haz clic en **Añadir clave** e introduce la clave allí.
 
@@ -75,5 +75,5 @@ El botón **Eliminar todas las claves** de la página de la bóveda es otra cosa
 
 ## Bueno saberlo
 
-- Nadie puede recuperar una contraseña de la bóveda perdida. Tienes que configurar la bóveda de nuevo y volver a añadir tus claves. En la versión en la nube, esto solo afecta al dispositivo cuya contraseña perdiste.
+- Nadie puede recuperar una contraseña de la bóveda perdida. Tienes que configurar la bóveda de nuevo y volver a añadir tus claves. En la versión web, esto solo afecta al dispositivo cuya contraseña perdiste.
 - Todo lo que registra la aplicación pasa por un proceso de redacción, así que los valores de las credenciales nunca aparecen en los registros.

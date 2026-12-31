@@ -6,7 +6,7 @@ Lần đầu dùng NARN? Lộ trình ngắn dưới đây đưa bạn từ con s
 
 ## Lộ trình ngắn
 
-1. **Tạo mật khẩu cho kho bảo mật.** Khóa nhà cung cấp của bạn được mã hóa bằng mật khẩu này — xem hướng dẫn [Kho bảo mật](guide:usage-vault). Ở phiên bản đám mây, bước 1 và 2 được làm cùng nhau trên trang kho bảo mật.
+1. **Tạo mật khẩu cho kho bảo mật.** Khóa nhà cung cấp của bạn được mã hóa bằng mật khẩu này — xem hướng dẫn [Kho bảo mật](guide:usage-vault). Trong phiên bản web, bước 1 và 2 được làm cùng nhau trên trang kho bảo mật.
 2. **Thêm một khóa miễn phí.** Khóa API Gemini là cách bắt đầu dễ nhất — lấy tại [aistudio.google.com/apikey](https://aistudio.google.com/apikey), hoặc chọn **Dùng nhà cung cấp của riêng tôi**. Sau đó [NARN Freeway](guide:usage-freeway) chọn các mô hình miễn phí cho bạn.
 3. **Tạo dự án và nhập văn bản.** Tạo một dự án, rồi ở tab **Dữ liệu** chọn ngôn ngữ nguồn và các ngôn ngữ cần dịch sang, và dùng **Nhập CSV**.
 4. **Dịch.** Trong **Bản dịch**, chọn tất cả các mục rồi nhấn **Dịch**. NARN Freeway chọn các mô hình miễn phí cho bạn; theo dõi tiến độ ở **Hoạt động**.

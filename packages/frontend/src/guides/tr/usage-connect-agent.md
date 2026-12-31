@@ -30,10 +30,10 @@ Her bilgisayar için ayrı bir anahtar oluşturun; böylece her birini ayrı ayr
 
 Anahtar okumaya her zaman izin verir. Gerisine, anahtarı oluştururken siz karar verirsiniz:
 
-* **Metinleri çevirme** — çeviri yazma ve düzeltme.
-* **Sözlükçeyi ve çevirmen bağlamını düzenleme** — terim ekleme ve bir metin hakkında bilinmesi gerekenleri not etme.
-* **Proje oluşturma ve metin içe aktarma** — bir projenin ayarlarını değiştirme de buna dahildir.
-* **Çevirileri onaylama** — bilgisayarınızda incelediğiniz metinler için. NARN'ın araçlarıyla hiçbir yapay zekâ aracısı, bir aracının yazdıklarını onaylayamaz.
+* **Metinleri çevirme**: çeviri yazma ve düzeltme.
+* **Sözlükçeyi ve çevirmen bağlamını düzenleme**: terim ekleme ve bir metin hakkında bilinmesi gerekenleri not etme.
+* **Proje oluşturma ve metin içe aktarma**: bir projenin ayarlarını değiştirme de buna dahildir.
+* **Çevirileri onaylama**: bilgisayarınızda incelediğiniz metinler için. NARN'ın araçlarıyla hiçbir yapay zekâ aracısı, bir aracının yazdıklarını onaylayamaz.
 
 Sizinle paylaşılan bir projede anahtar, sizin orada yapabildiklerinizden fazlasına izin vermez.
 

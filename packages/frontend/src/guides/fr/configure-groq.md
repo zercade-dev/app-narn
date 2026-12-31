@@ -2,7 +2,7 @@
 
 ## Aperçu
 
-Le module **Groq** traduit avec [Groq](https://groq.com) — une inférence rapide pour des modèles ouverts comme Llama, Qwen et GPT-OSS, avec une offre gratuite adaptée au travail de traduction quotidien. Il nécessite une clé API Groq, stockée dans le coffre de credentials.
+Le module **Groq** traduit avec [Groq](https://groq.com) — une inférence rapide pour des modèles ouverts comme Llama, Qwen et GPT-OSS, avec une offre gratuite. Il nécessite une clé API Groq, stockée dans le coffre de credentials.
 
 ## Ajouter votre clé au coffre de credentials
 
@@ -27,4 +27,4 @@ Dans l’onglet **Configuration** d’un projet, choisissez un modèle dans le c
 4. Créez une nouvelle clé API et copiez-la — elle commence par `gsk_`.
 5. Collez-la dans le coffre comme indiqué plus haut.
 
-L’offre gratuite de Groq applique des limites quotidiennes par modèle (pas de chiffres fixes ici — consultez votre console pour connaître les limites actuelles), et selon les conditions de Groq, les données API ne sont pas utilisées pour entraîner des modèles. Une fois votre clé ajoutée et marquée comme **Offre gratuite**, **NARN Freeway** inclut automatiquement l’offre gratuite de Groq lors de la répartition du travail de traduction entre les quotas gratuits de vos fournisseurs connectés — sans configuration supplémentaire.
+L’offre gratuite de Groq applique des limites quotidiennes par modèle (pas de chiffres fixes ici — consultez votre console pour connaître les limites actuelles), et selon les conditions de Groq, les données API ne sont pas utilisées pour entraîner des modèles. Une fois votre clé ajoutée et marquée comme **Offre gratuite**, **NARN Freeway** inclut automatiquement l’offre gratuite de Groq lors de la répartition du travail de traduction entre les quotas gratuits de vos fournisseurs connectés.

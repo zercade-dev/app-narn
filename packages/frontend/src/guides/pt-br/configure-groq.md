@@ -3,9 +3,8 @@
 ## Visão geral
 
 O módulo **Groq** traduz com o [Groq](https://groq.com) — inferência rápida
-para modelos abertos como Llama, Qwen e GPT-OSS, com um plano gratuito que
-atende bem ao trabalho de tradução do dia a dia. Ele precisa de uma chave de
-API do Groq, armazenada no cofre de credenciais.
+para modelos abertos como Llama, Qwen e GPT-OSS, com um plano gratuito.
+Ele precisa de uma chave de API do Groq, armazenada no cofre de credenciais.
 
 ## Adicione sua chave ao cofre de credenciais
 
@@ -43,5 +42,4 @@ fixos aqui — consulte seu console para ver os limites atuais), e, segundo os
 termos do Groq, os dados de API não são usados para treinar modelos. Depois
 que sua chave for adicionada e marcada como **Plano gratuito**, o **NARN
 Freeway** inclui automaticamente o plano gratuito do Groq ao distribuir o
-trabalho de tradução entre as cotas gratuitas dos seus provedores conectados
-— sem configuração extra.
+trabalho de tradução entre as cotas gratuitas dos seus provedores conectados.

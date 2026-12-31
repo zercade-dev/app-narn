@@ -12,7 +12,7 @@ On a self-hosted install the vault is an encrypted local file. The first unlock 
 
 ## Device-bound vault (cloud)
 
-On the cloud version the vault is stored **encrypted on the server**, and decrypting it requires two factors:
+In the web version the vault is stored **encrypted on the server**, and decrypting it requires two factors:
 
 - Your **password** — never stored anywhere, on the server or the device.
 - A **second key** — generated in your browser when you set up the vault there, and kept only in that browser.
@@ -56,7 +56,7 @@ Keys from earlier versions can have no mark. Freeway may use them too, and if su
 
 ## Several devices (cloud)
 
-On the cloud version, every browser and every device has a vault of its own, with its own password. A key is only saved on the device where you added it. On a new device you start with an empty vault and add your keys there again. Your instances and your choices for NARN Freeway are the same on all devices.
+In the web version, every browser and every device has a vault of its own, with its own password. A key is only saved on the device where you added it. On a new device you start with an empty vault and add your keys there again. Your instances and your choices for NARN Freeway are the same on all devices.
 
 So the key of an instance can be on one device, but not on another. In the field **Key** you then see **Missing on this device** or **Not added yet**. In **Advanced**, the vault page names an instance whose own key is missing. Click **Add key** and enter the key there.
 
@@ -75,5 +75,5 @@ The **Delete all keys** button on the vault page is different: it deletes your k
 
 ## Good to know
 
-- Nobody can recover a lost vault password. You have to set up the vault again and add your keys again. On the cloud version, this is only about the device whose password you lost.
+- Nobody can recover a lost vault password. You have to set up the vault again and add your keys again. In the web version, this is only about the device whose password you lost.
 - Anything the app logs passes through redaction, so credential values never appear in logs.

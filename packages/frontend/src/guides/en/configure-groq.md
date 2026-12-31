@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **Groq** module translates with [Groq](https://groq.com) — fast inference for open models like Llama, Qwen, and GPT-OSS, with a free tier that suits everyday translation work. It needs a Groq API key, stored in the credential vault.
+The **Groq** module translates with [Groq](https://groq.com) — fast inference for open models like Llama, Qwen, and GPT-OSS, with a free tier. It needs a Groq API key, stored in the credential vault.
 
 ## Add your key to the credential vault
 
@@ -27,4 +27,4 @@ In a project's **Config** tab, pick a model from the live Groq catalog, or inher
 4. Create a new API key and copy it — it starts with `gsk_`.
 5. Paste it into the vault as described above.
 
-Groq's free tier applies per-model daily limits (no fixed numbers here — check your console for current limits), and per Groq's terms, API data isn't used to train models. Once your key is added and marked as **Free tier**, **NARN Freeway** automatically includes Groq's free plan when spreading translation work across your connected providers' free quotas — no extra setup needed.
+Groq's free tier applies per-model daily limits (no fixed numbers here — check your console for current limits), and per Groq's terms, API data isn't used to train models. Once your key is added and marked as **Free tier**, **NARN Freeway** automatically includes Groq's free plan when spreading translation work across your connected providers' free quotas.

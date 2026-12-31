@@ -2,7 +2,7 @@
 
 ## Genel bakış
 
-**Groq** modülü, [Groq](https://groq.com) ile çeviri yapar — Llama, Qwen ve GPT-OSS gibi açık modeller için hızlı çıkarım sağlayan, günlük çeviri işleri için uygun bir ücretsiz katmana sahip bir hizmet. Bir Groq API anahtarına ihtiyaç duyar; bu anahtar kimlik bilgisi kasasında saklanır.
+**Groq** modülü, [Groq](https://groq.com) ile çeviri yapar — Llama, Qwen ve GPT-OSS gibi açık modeller için hızlı çıkarım sağlayan ve ücretsiz katmanı olan bir hizmet. Bir Groq API anahtarına ihtiyaç duyar; bu anahtar kimlik bilgisi kasasında saklanır.
 
 ## Anahtarınızı kimlik bilgisi kasasına ekleme
 
@@ -27,4 +27,4 @@ Bir projenin **Yapılandırma** sekmesinde, canlı Groq kataloğundan bir model 
 4. Yeni bir API anahtarı oluşturun ve kopyalayın — `gsk_` ile başlar.
 5. Yukarıda anlatıldığı gibi kasaya yapıştırın.
 
-Groq'un ücretsiz katmanı model başına günlük sınırlar uygular (burada sabit sayılar yok — güncel sınırlar için konsolünüzü kontrol edin) ve Groq'un koşullarına göre API verileri modelleri eğitmek için kullanılmaz. Anahtarınız eklenip **Ücretsiz katman** olarak işaretlendikten sonra, **NARN Freeway** bağlı sağlayıcılarınızın ücretsiz kotaları arasında çeviri işini dağıtırken Groq'un ücretsiz planını otomatik olarak dahil eder — ek bir kurulum gerekmez.
+Groq'un ücretsiz katmanı model başına günlük sınırlar uygular (burada sabit sayılar yok — güncel sınırlar için konsolünüzü kontrol edin) ve Groq'un koşullarına göre API verileri modelleri eğitmek için kullanılmaz. Anahtarınız eklenip **Ücretsiz katman** olarak işaretlendikten sonra, **NARN Freeway** bağlı sağlayıcılarınızın ücretsiz kotaları arasında çeviri işini dağıtırken Groq'un ücretsiz planını otomatik olarak dahil eder.

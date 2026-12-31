@@ -6,8 +6,8 @@ Andere können mit dir an deinem Projekt arbeiten. Du legst fest, welche Sprache
 
 Öffne in deinem Projekt den Tab **Zusammenarbeit**. Es gibt zwei Wege, jemanden ins Projekt zu lassen:
 
-* **Die Person hat ein NARN-Konto** — schick ihr einen Einladungscode, dann tritt sie mit ihrem eigenen Konto bei. Sie übersetzt von Hand oder mit ihren eigenen KI-Anbietern, nie mit deinen.
-* **Die Person hat kein NARN-Konto** — schick ihr einen Link mit einem Zugangsschlüssel. Er öffnet nur dieses Projekt, und du bestimmst, wann der Zugang endet. Sie bearbeitet Übersetzungen von Hand, ohne KI, und braucht deshalb keine Anbieter-Schlüssel.
+* **Die Person hat ein NARN-Konto**: Schick ihr einen Einladungscode, dann tritt sie mit ihrem eigenen Konto bei. Sie übersetzt von Hand oder mit ihren eigenen KI-Anbietern, nie mit deinen.
+* **Die Person hat kein NARN-Konto**: Schick ihr einen Link mit einem Zugangsschlüssel. Er öffnet nur dieses Projekt, und du bestimmst, wann der Zugang endet. Sie bearbeitet Übersetzungen von Hand, ohne KI, und braucht deshalb keine Anbieter-Schlüssel.
 
 ## Mit einem Einladungscode
 

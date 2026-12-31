@@ -6,7 +6,7 @@ NARN'da yeni misiniz? Aşağıdaki kısa yol, sizi beş adımda sıfırdan dış
 
 ## Kısa yol
 
-1. **Kasa parolanızı oluşturun.** Sağlayıcı anahtarlarınız bununla şifrelenir — bkz. [Kimlik bilgisi kasası](guide:usage-vault) kılavuzu. Bulut sürümünde 1. ve 2. adımlar kasa sayfasında birlikte yapılır.
+1. **Kasa parolanızı oluşturun.** Sağlayıcı anahtarlarınız bununla şifrelenir — bkz. [Kimlik bilgisi kasası](guide:usage-vault) kılavuzu. Web sürümünde 1. ve 2. adımlar kasa sayfasında birlikte yapılır.
 2. **Bir ücretsiz anahtar ekleyin.** Gemini API anahtarı en kolay başlangıçtır — [aistudio.google.com/apikey](https://aistudio.google.com/apikey) adresinden alın ya da **Kendi sağlayıcımı kullan** seçeneğini seçin. Ardından [NARN Freeway](guide:usage-freeway) sizin için ücretsiz modelleri seçer.
 3. **Bir proje oluşturun ve metninizi içe aktarın.** Bir proje oluşturun, ardından **Veri** sekmesinde kaynak dili ve çevrilecek dilleri seçin, sonra **CSV içe aktarma** işlevini kullanın.
 4. **Çevirin.** **Çeviriler** sekmesinde tüm girdileri seçin ve **Çevir**'e tıklayın. NARN Freeway sizin için ücretsiz modelleri seçer; ilerlemeyi **Etkinlik** sekmesinden izleyin.

@@ -6,7 +6,7 @@
 
 ## El camino corto
 
-1. **Crea la contraseña de tu bóveda.** Tus claves de proveedor se cifran con ella — consulta la guía [Bóveda de credenciales](guide:usage-vault). En la versión en la nube, los pasos 1 y 2 se hacen juntos en la página de la bóveda.
+1. **Crea la contraseña de tu bóveda.** Tus claves de proveedor se cifran con ella — consulta la guía [Bóveda de credenciales](guide:usage-vault). En la versión web, los pasos 1 y 2 se hacen juntos en la página de la bóveda.
 2. **Añade una clave gratuita.** Una clave de la API de Gemini es la forma más fácil de empezar — consíguela en [aistudio.google.com/apikey](https://aistudio.google.com/apikey), o elige **Usar mi propio proveedor**. [NARN Freeway](guide:usage-freeway) elige entonces modelos gratuitos por ti.
 3. **Crea un proyecto e importa tu texto.** Crea un proyecto, luego en la pestaña **Datos** elige el idioma de origen y los idiomas a los que traducir, y usa **Importar CSV**.
 4. **Traduce.** En **Traducciones**, selecciona todas las entradas y haz clic en **Traducir**. NARN Freeway elige modelos gratuitos por ti; sigue el progreso en **Actividad**.

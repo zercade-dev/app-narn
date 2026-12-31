@@ -6,8 +6,8 @@ Người khác có thể cùng bạn làm việc trong dự án của bạn. B�
 
 Mở tab **Chia sẻ** của dự án. Có hai cách để cho người khác vào:
 
-* **Người có tài khoản NARN** — gửi cho họ một mã mời, và họ tham gia bằng tài khoản của mình. Họ dịch thủ công hoặc bằng nhà cung cấp AI của chính mình, không bao giờ dùng đến nhà cung cấp của bạn.
-* **Người không có tài khoản NARN** — gửi cho họ một liên kết có khóa truy cập. Liên kết chỉ mở được dự án này, và quyền truy cập kết thúc khi nào là do bạn quyết định. Họ sửa bản dịch thủ công, không dùng AI, nên không cần khóa nhà cung cấp nào.
+* **Người có tài khoản NARN**: gửi cho họ một mã mời, và họ tham gia bằng tài khoản của mình. Họ dịch thủ công hoặc bằng nhà cung cấp AI của chính mình, không bao giờ dùng đến nhà cung cấp của bạn.
+* **Người không có tài khoản NARN**: gửi cho họ một liên kết có khóa truy cập. Liên kết chỉ mở được dự án này, và quyền truy cập kết thúc khi nào là do bạn quyết định. Họ sửa bản dịch thủ công, không dùng AI, nên không cần khóa nhà cung cấp nào.
 
 ## Chia sẻ bằng mã mời
 

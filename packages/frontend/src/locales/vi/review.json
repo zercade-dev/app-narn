@@ -28,7 +28,7 @@
     "findingClarity": "Độ rõ ràng",
     "batchSize": "Cỡ lô",
     "replyLanguage": "Ngôn ngữ trả lời",
-    "replyLanguageHint": "Ngôn ngữ mà AI dùng để viết các phát hiện của nó. Mặc định là ngôn ngữ của giao diện; logic rà soát không đổi.",
+    "replyLanguageHint": "AI viết các phát hiện của nó bằng ngôn ngữ này. Mặc định là ngôn ngữ giao diện của bạn.",
     "start": "Bắt đầu rà soát",
     "startSuccess": "Đã bắt đầu rà soát nguồn",
     "startFailed": "Không bắt đầu được lượt rà soát nguồn",

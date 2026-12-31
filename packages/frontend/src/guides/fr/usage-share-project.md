@@ -6,8 +6,8 @@ D’autres personnes peuvent travailler avec vous sur votre projet. Vous choisis
 
 Ouvrez l’onglet **Partage** de votre projet. Il y a deux façons de donner accès à quelqu’un :
 
-* **La personne a un compte NARN** — envoyez-lui un code d’invitation, et elle rejoindra le projet avec son propre compte. Elle traduit à la main ou avec ses propres fournisseurs d’IA, jamais avec les vôtres.
-* **La personne n’a pas de compte** — envoyez-lui un lien contenant une clé d’accès. Il n’ouvre que ce projet, et c’est vous qui décidez quand l’accès prend fin. Elle modifie les traductions à la main, sans IA, et n’a donc besoin d’aucune clé de fournisseur.
+* **La personne a un compte NARN** : envoyez-lui un code d’invitation, et elle rejoindra le projet avec son propre compte. Elle traduit à la main ou avec ses propres fournisseurs d’IA, jamais avec les vôtres.
+* **La personne n’a pas de compte** : envoyez-lui un lien contenant une clé d’accès. Il n’ouvre que ce projet, et c’est vous qui décidez quand l’accès prend fin. Elle modifie les traductions à la main, sans IA, et n’a donc besoin d’aucune clé de fournisseur.
 
 ## Avec un code d’invitation
 

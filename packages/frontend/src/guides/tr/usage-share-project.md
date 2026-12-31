@@ -6,8 +6,8 @@ Projenizde başkaları da sizinle birlikte çalışabilir. Her birinin hangi dil
 
 Projenizin **Paylaşım** sekmesini açın. Birini projeye almanın iki yolu vardır:
 
-* **Kişinin NARN hesabı var** — ona bir davet kodu gönderin; projeye kendi hesabıyla katılır. Elle veya kendi yapay zekâ sağlayıcılarıyla çeviri yapar; sizinkiler hiçbir zaman kullanılmaz.
-* **Kişinin NARN hesabı yok** — ona erişim anahtarı içeren bir bağlantı gönderin. Bağlantı yalnızca bu projeyi açar; ne zaman sona ereceğini siz belirlersiniz. Kişi çevirileri yapay zekâ olmadan, elle düzenler; bu yüzden sağlayıcı anahtarlarına ihtiyacı yoktur.
+* **Kişinin NARN hesabı var**: ona bir davet kodu gönderin; projeye kendi hesabıyla katılır. Elle veya kendi yapay zekâ sağlayıcılarıyla çeviri yapar; sizinkiler hiçbir zaman kullanılmaz.
+* **Kişinin NARN hesabı yok**: ona erişim anahtarı içeren bir bağlantı gönderin. Bağlantı yalnızca bu projeyi açar; ne zaman sona ereceğini siz belirlersiniz. Kişi çevirileri yapay zekâ olmadan, elle düzenler; bu yüzden sağlayıcı anahtarlarına ihtiyacı yoktur.
 
 ## Davet koduyla paylaşma
 
