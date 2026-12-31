@@ -21,7 +21,7 @@ import {
   encryptVault,
   type VaultPayload,
 } from '../modules/M18-vault.js';
-import { pinInstanceKeys } from '../modules/instance-keys.js';
+import { CHANGE_WAIT, pinInstanceKeys } from '../modules/instance-keys.js';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { getSessionId, getIdentity } from '../middleware/session.js';
 import { auditLogger } from '../services/audit-logger.js';
@@ -294,7 +294,7 @@ vaultRouter.post(
   }),
 );
 
-const vaultChanges = new KeyedAsyncLock();
+const vaultChanges = new KeyedAsyncLock(undefined, CHANGE_WAIT);
 
 /**
  * One change of a vault at a time. Each reads it first and then writes all of it,
@@ -304,10 +304,6 @@ const oneVaultChange = (handler: (req: Request, res: Response) => Promise<void>)
   asyncHandler((req, res) =>
     vaultChanges.withLock(getCurrentTenant()?.userId ?? '', () => handler(req, res)),
   );
-
-/** The names of the keys that can be used. A name without a value counts as no key. */
-const keysWithValue = (credentials: Record<string, string>): string[] =>
-  Object.keys(credentials).filter((key) => credentials[key]);
 
 vaultRouter.put(
   '/credentials',
@@ -372,8 +368,8 @@ vaultRouter.put(
 
     // Also for a key that another session has removed: the instances of this one
     // ran on it until now. If this fails, nothing is saved.
-    const known = credentialStore.snapshot(sid);
-    await pinInstanceKeys([...keysWithValue(known), ...before.keys()]);
+    const known = Object.keys(credentialStore.snapshot(sid));
+    await pinInstanceKeys([...new Set([...known, ...before.keys()])].filter((k) => !after.has(k)));
 
     // Preserve the vault's existing name across re-encryption — this route
     // never changes it.
@@ -384,27 +380,35 @@ vaultRouter.put(
     );
     await getVaultStore().write(newVault);
     // Only now, or an instance would be without its key after a save that failed.
-    // The session then knows what is saved, and nothing else.
-    const gone = Object.keys(known).filter((key) => !after.has(key));
-    credentialStore.setCredentials(
-      sid,
-      Object.fromEntries([...gone.map((key) => [key, null] as const), ...after]),
-      nextKeyInfo,
-    );
+    // The session then knows what is saved, and nothing else. It stays locked if
+    // somebody has locked it meanwhile.
+    if (credentialStore.isUnlocked(sid)) {
+      const gone = known.filter((key) => !after.has(key));
+      credentialStore.setCredentials(
+        sid,
+        Object.fromEntries([...gone.map((key) => [key, null] as const), ...after]),
+        nextKeyInfo,
+      );
+    }
 
     // Replacing a key is how a user recovers a Freeway candidate that was
     // marked bad. A ledger failure must never fail the credential write.
-    // `existingVaultKeys` is this same post-write key list — read once and
-    // shared with the response below — so an instance with no derived key of
-    // its own is recognized as recovered by a base-only write too.
-    const existingVaultKeys = credentialStore.listKeys(sid);
+    // `existingVaultKeys` is the post-write key list, so an instance with no
+    // derived key of its own is recognized as recovered by a base-only write too.
     try {
-      await clearFreewayCredentialMarks(Object.keys(updates), { existingVaultKeys });
+      await clearFreewayCredentialMarks(Object.keys(updates), { existingVaultKeys: keysAfter });
     } catch (err) {
       logger.warn('vault:freeway-mark-clear-failed', { error: toErrorMessage(err) });
     }
 
-    res.json({ keys: existingVaultKeys, keyInfo: await shownKeyInfo(sid) });
+    const shown = await shownKeyInfo(sid);
+    // A locked session may not know what is in the vault. The keys are saved all the same.
+    const isLocked = !credentialStore.isUnlocked(sid);
+    res.json({
+      ...(isLocked ? { unlocked: false } : {}),
+      keys: credentialStore.listKeys(sid),
+      keyInfo: isLocked ? {} : shown,
+    });
   }),
 );
 

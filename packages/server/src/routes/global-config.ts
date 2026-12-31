@@ -24,7 +24,7 @@
  */
 import { Router } from 'express';
 import { z } from 'zod';
-import type { ModuleInstance, WorkspaceSettings } from '@zercade-dev/narn-shared';
+import type { ModuleInstance } from '@zercade-dev/narn-shared';
 import {
   buildModuleInstanceId,
   isDefaultInstanceId,
@@ -33,11 +33,13 @@ import {
   BATCH_GROUPING_DIMENSIONS,
 } from '@zercade-dev/narn-shared';
 import { validateBody } from '../middleware/validate.js';
+import { MAX_FREEWAY_PROVIDERS } from '../modules/M19-global-config-schema.js';
 import { moduleRegistry } from '../modules/M6-module-registry.js';
 import {
   addInstance,
   badVaultKey,
   changeInstances,
+  defaultKeyOf,
   isKeyOfProvider,
   linkInstanceKey,
   removeInstance,
@@ -62,14 +64,14 @@ const updateBodySchema = z.object({
   config: z.record(z.string(), z.unknown()),
 });
 
-// Comfortably above NARN's current ~10 Freeway-eligible base modules (with
-// room for new ones) — bounds the map without constraining real usage; a
-// legitimate workspace never approaches this.
-const MAX_FREEWAY_INSTANCE_OVERRIDES = 64;
-
-// Same reasoning as MAX_FREEWAY_INSTANCE_OVERRIDES — comfortably above the
-// current base-module count, bounding the list without constraining real use.
-const MAX_FREEWAY_DISABLED_PROVIDERS = 64;
+const providerIdSchema = z.string().min(1).max(64);
+/** A change per provider. The store checks how many there are with those it has. */
+const perProvider = <T extends z.ZodType>(value: T) =>
+  z
+    .record(providerIdSchema, value.nullable())
+    .refine((map) => Object.keys(map).length <= MAX_FREEWAY_PROVIDERS, {
+      message: `may not name more than ${MAX_FREEWAY_PROVIDERS} providers`,
+    });
 
 // Each value must have the `<baseModuleId>:<slug>` shape of an instance id. With
 // anything else Freeway would leave the provider out, as if the chosen instance
@@ -93,23 +95,13 @@ const settingsBodySchema = z.object({
   requestTimeoutMs: z.number().int().min(1000).nullable().optional(),
   // 0 = unlimited (omit the per-request cap; see core.ts DEFAULT_MAX_OUTPUT_TOKENS).
   maxOutputTokens: z.number().int().min(0).max(200000).nullable().optional(),
-  // Base module id -> instance id. null clears the whole map, matching the
-  // other nullable settings fields above. Bounded (key count + value shape)
-  // so a tenant can't persist arbitrary junk into their settings blob.
-  freewayInstanceOverrides: z
-    .record(z.string().min(1).max(64), freewayInstanceOverrideValueSchema)
-    .refine((map) => Object.keys(map).length <= MAX_FREEWAY_INSTANCE_OVERRIDES, {
-      message: `freewayInstanceOverrides may not exceed ${MAX_FREEWAY_INSTANCE_OVERRIDES} entries`,
-    })
-    .nullable()
-    .optional(),
-  // Base module ids to exclude from Freeway's automatic pool. null clears the
-  // whole list, matching the other nullable settings fields above.
+  // Base module id -> instance id, only for the providers that change. null for a
+  // provider clears its choice, and null for the whole map clears them all.
+  freewayInstanceOverrides: perProvider(freewayInstanceOverrideValueSchema).nullable().optional(),
+  // Base module id -> true to keep the provider out of Freeway's pool, null to
+  // let it in again. A list says all of them at once, and null clears it.
   freewayDisabledProviders: z
-    .array(z.string().min(1).max(64))
-    .max(MAX_FREEWAY_DISABLED_PROVIDERS, {
-      message: `freewayDisabledProviders may not exceed ${MAX_FREEWAY_DISABLED_PROVIDERS} entries`,
-    })
+    .union([perProvider(z.literal(true)), z.array(providerIdSchema).max(MAX_FREEWAY_PROVIDERS)])
     .nullable()
     .optional(),
 });
@@ -140,11 +132,7 @@ globalConfigRouter.put(
     // Cloud: backup retention is env-only (see resolveMaxBackupsPerProject) — never
     // accept maxBackupsPerProject from the client, even via a crafted request body.
     if (isCloudMode()) delete body.maxBackupsPerProject;
-    // Cast: the four nullable fields carry null to signal "clear this setting";
-    // updateSettings handles null by deleting the key (see pg-global-config-store).
-    const updated = await changeInstances(() =>
-      getGlobalConfigStore().updateSettings(body as unknown as Partial<WorkspaceSettings>),
-    );
+    const updated = await changeInstances(() => getGlobalConfigStore().updateSettings(body));
     logger.info('global-config:settings-updated', { settings: body });
     res.json(updated.settings ?? {});
   }),
@@ -271,7 +259,10 @@ globalConfigRouter.patch(
       let instance = (await store.listModuleInstances()).find((i) => i.instanceId === instanceId);
       if (!instance) throw new ModuleNotFoundError(instanceId);
       if (vaultKey !== undefined) {
-        if (!isKeyOfProvider(instance.baseModuleId, vaultKey)) {
+        // Everything else runs on the default key, so it can't be Freeway's own.
+        const isTaken =
+          instance.madeFor === 'freeway' && vaultKey === defaultKeyOf(instance.baseModuleId);
+        if (isTaken || !isKeyOfProvider(instance.baseModuleId, vaultKey)) {
           res.status(400).json(badVaultKey(instance.baseModuleId));
           return;
         }

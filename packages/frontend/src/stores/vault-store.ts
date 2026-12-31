@@ -48,6 +48,8 @@ interface UnlockResponse {
 }
 
 interface SavedKeys {
+  /** `false` if the vault was locked while it was saved. Then the rest is empty. */
+  unlocked?: false;
   keys: string[];
   keyInfo: KeyInfoMap;
 }
@@ -229,6 +231,7 @@ export const useVaultStore = create<VaultStore>()((set, get) => ({
       onVaultLockedRetry: () => {},
     });
     set((state) => ({
+      ...(res.unlocked === false ? { unlocked: false } : {}),
       keys: res.keys,
       keyInfo: res.keyInfo,
       credentialVersion: state.credentialVersion + 1,

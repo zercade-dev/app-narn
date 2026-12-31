@@ -10,6 +10,8 @@ import { rmSync } from 'node:fs';
 import { moduleRegistry } from '../modules/M6-module-registry.js';
 import { initTenant } from '../startup.js';
 import { modelsCacheDirOf } from '../utils/models-cache-dir.js';
+import { InstancesUnavailableError } from '../types/errors.js';
+import { withinTime } from '../utils/within-time.js';
 import { runWithTenant } from './pg/tenant-context.js';
 import { getGlobalConfigStore } from './registry.js';
 
@@ -24,15 +26,28 @@ const provisioned = new Set<string>();
 // them would run on the key it had then.
 const underWay = new Map<string, Promise<void>>();
 
+/** How long a request waits for the loading, which can hang with a dead connection. */
+const WAIT_MS = 30_000;
+
 /**
  * Provision `userId`'s tenant exactly once per process. Establishes the tenant's
  * RLS context and runs the idempotent {@link initTenant}. `resolve()` runs OUTSIDE
  * any tenant context, so this opens its own via `runWithTenant`.
+ *
+ * A request that waited too long is refused, but the loading goes on and later
+ * requests wait for the same one. With a second one next to it, the first could
+ * still save or register afterwards what it read before a change.
  */
 export async function ensureTenantProvisioned(userId: string): Promise<void> {
   if (provisioned.has(userId)) return;
-  const shared = underWay.get(userId);
-  if (shared) return shared;
+  await withinTime(
+    underWay.get(userId) ?? provision(userId),
+    WAIT_MS,
+    () => new InstancesUnavailableError(new Error('loading them takes too long')),
+  );
+}
+
+async function provision(userId: string): Promise<void> {
   const provisioning = runWithTenant({ userId }, () => initTenant(userId));
   underWay.set(userId, provisioning);
   const isLatest = () => underWay.get(userId) === provisioning;

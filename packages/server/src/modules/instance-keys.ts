@@ -2,6 +2,7 @@
  * How the key of an instance changes: the instance names it (`vaultKey`), and
  * the store, the registry that runs go by, and Freeway's notes have to agree on it.
  */
+import { isDeepStrictEqual } from 'node:util';
 import {
   freeTierProvider,
   instanceKey,
@@ -9,22 +10,53 @@ import {
   type ModuleInstance,
 } from '@zercade-dev/narn-shared';
 import { getFreewayLedgerStore, getGlobalConfigStore } from '../storage/registry.js';
-import { ModuleNotFoundError } from '../types/errors.js';
+import { InstancesUnavailableError, ModuleNotFoundError } from '../types/errors.js';
 import { requireTenant } from '../storage/pg/tenant-context.js';
 import { KeyedAsyncLock } from '../utils/keyed-lock.js';
 import { moduleRegistry } from './M6-module-registry.js';
 import { freewayCredentialKey, loadEnvVarLookup } from './M32/bucket-source.js';
 
-const changes = new KeyedAsyncLock();
+/**
+ * How long a change waits for the one before it. That one can hang with a dead
+ * connection to the database, and it keeps the lock then: what it still does must
+ * not mix with a later change.
+ */
+export const CHANGE_WAIT = {
+  ms: 30_000,
+  error: () => new InstancesUnavailableError(new Error('another change takes too long')),
+};
+
+const changes = new KeyedAsyncLock(undefined, CHANGE_WAIT);
 
 /**
  * One change at a time to the instances of a tenant and to the settings that say
- * which of them Freeway uses. The settings are saved as a whole, so a save that
- * began earlier could take a choice back, and Freeway would go on with the
- * default key. Not to be nested.
+ * which of them Freeway uses. Not to be nested.
  */
 export function changeInstances<T>(change: () => Promise<T>): Promise<T> {
-  return changes.withLock(requireTenant().userId, change);
+  return changes.withLock(requireTenant().userId, async () => {
+    await followStore();
+    return change();
+  });
+}
+
+/**
+ * Makes the registry agree with the store. If the connection broke right after a
+ * change was committed, nobody here knows of it until the next change begins.
+ */
+async function followStore(): Promise<void> {
+  const store = getGlobalConfigStore();
+  store.forget(requireTenant().userId);
+  const stored = await store.listModuleInstances();
+  const known = new Map(moduleRegistry.listInstances().map((i) => [i.instanceId, i]));
+  for (const instance of stored) {
+    const { instanceId, baseModuleId } = instance;
+    const isLoaded = moduleRegistry.getMetadata(baseModuleId) !== undefined;
+    if (isLoaded && !isDeepStrictEqual(known.get(instanceId), instance)) {
+      moduleRegistry.registerInstance(instance);
+    }
+    known.delete(instanceId);
+  }
+  for (const instanceId of known.keys()) moduleRegistry.unregisterInstance(instanceId);
 }
 
 /** What the default key of a provider is called in the vault. */
@@ -63,9 +95,9 @@ async function nameKey(instanceId: string, vaultKey: string): Promise<boolean> {
 }
 
 /**
- * Gives an instance another key, inside of {@link changeInstances}. It does all
- * of it also if the instance names that key already, so that a second call
- * completes one that broke off.
+ * Gives an instance another key, inside of {@link changeInstances}. It clears the
+ * note also if the instance names that key already, so that a second call completes
+ * one that broke off.
  */
 export async function linkInstanceKey(
   instance: ModuleInstance,
@@ -85,14 +117,17 @@ export async function removeInstance(instanceId: string): Promise<boolean> {
 }
 
 /**
- * Has every instance that runs on a key of its own without naming one name it.
- * Otherwise it would go on with the default key, which could be billed, once its
- * own is removed. `keysBefore` are the names of the keys in the vault before it
- * changes, without those that hold no value.
+ * Has every instance that runs on one of `removedKeys` without naming it name it.
+ * Otherwise it would go on with the default key, which could be billed. No other
+ * instance is touched: naming a key also moves the work of a saved bare provider
+ * to its default instance, and saving some other key is no reason for that.
  *
- * Whoever changes a vault calls this first and doesn't change it if this fails.
+ * `removedKeys` are the names of the keys that are about to be removed from the
+ * vault, without those that hold no value. Whoever removes keys calls this first
+ * and doesn't remove them if it fails.
  */
-export async function pinInstanceKeys(keysBefore: readonly string[]): Promise<void> {
+export async function pinInstanceKeys(removedKeys: readonly string[]): Promise<void> {
+  if (removedKeys.length === 0) return;
   await changeInstances(async () => {
     const unnamed = (await getGlobalConfigStore().listModuleInstances()).filter(
       (instance) => instance.vaultKey === undefined,
@@ -104,7 +139,7 @@ export async function pinInstanceKeys(keysBefore: readonly string[]): Promise<vo
       if (envVar === undefined) continue;
       const { vaultKey } = instanceKey(instance, envVar);
       // The key stays the same, and so does a note that it was rejected.
-      if (keysBefore.includes(vaultKey)) await nameKey(instance.instanceId, vaultKey);
+      if (removedKeys.includes(vaultKey)) await nameKey(instance.instanceId, vaultKey);
     }
   });
 }

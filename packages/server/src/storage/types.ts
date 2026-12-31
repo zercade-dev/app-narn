@@ -84,6 +84,21 @@ export interface TemplateStore {
 }
 
 /**
+ * A change of the settings. `null` clears one. What is set per provider changes
+ * only for the providers that are named, and `null` there clears the one of that
+ * provider: whoever sends it may not know what others have chosen meanwhile. A
+ * list of disabled providers replaces the whole list.
+ */
+export type SettingsChange = {
+  [
+    K in Exclude<keyof WorkspaceSettings, 'freewayInstanceOverrides' | 'freewayDisabledProviders'>
+  ]?: WorkspaceSettings[K] | null | undefined;
+} & {
+  freewayInstanceOverrides?: Record<string, string | null> | null | undefined;
+  freewayDisabledProviders?: string[] | Record<string, true | null> | null | undefined;
+};
+
+/**
  * Port: workspace-wide module configuration persistence (the former M19
  * GlobalConfigStore consumer surface). The local default = PgGlobalConfigStore
  * (single 'local' tenant); a cloud composition root injects a multi-tenant
@@ -106,7 +121,7 @@ export interface GlobalConfigStore {
   setInstanceKey(instanceId: string, vaultKey: string): Promise<boolean>;
   /** One that was made for Freeway takes the choice of it along, in the same step. */
   removeModuleInstance(instanceId: string): Promise<boolean>;
-  updateSettings(settings: Partial<WorkspaceSettings>): Promise<GlobalConfig>;
+  updateSettings(changes: SettingsChange): Promise<GlobalConfig>;
   /** Drop what is held in memory for a tenant whose data has been erased. */
   forget(userId: string): void;
 }

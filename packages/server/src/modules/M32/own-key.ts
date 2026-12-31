@@ -5,7 +5,6 @@
 import { buildModuleInstanceId, type ModuleInstance } from '@zercade-dev/narn-shared';
 import { getGlobalConfigStore } from '../../storage/registry.js';
 import { addInstance, changeInstances, linkInstanceKey, removeInstance } from '../instance-keys.js';
-import { moduleRegistry } from '../M6-module-registry.js';
 
 /** Also the name of the key. It isn't translated. */
 const DISPLAY_NAME = 'NARN Freeway';
@@ -44,9 +43,7 @@ export function setFreewayOwnKey(
     const made = chosen ?? ofProvider.find((i) => i.madeFor === 'freeway');
     const instanceId = made?.instanceId ?? freeInstanceId(baseModuleId, all);
     if (made) {
-      const linked = await linkInstanceKey(made, vaultKey);
-      // A call that broke off can have stored it without registering it.
-      if (!moduleRegistry.getModule(instanceId)) moduleRegistry.registerInstance(linked);
+      await linkInstanceKey(made, vaultKey);
     } else {
       await addInstance({
         instanceId,
@@ -64,10 +61,7 @@ export function setFreewayOwnKey(
     }
 
     if (chosen === undefined) {
-      const { freewayInstanceOverrides } = await store.getSettings();
-      await store.updateSettings({
-        freewayInstanceOverrides: { ...freewayInstanceOverrides, [baseModuleId]: instanceId },
-      });
+      await store.updateSettings({ freewayInstanceOverrides: { [baseModuleId]: instanceId } });
     }
     return instanceId;
   });
