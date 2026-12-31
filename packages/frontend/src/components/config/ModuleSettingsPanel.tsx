@@ -29,7 +29,12 @@ import { AddInstanceForm, instanceSlugsOf } from './AddInstanceForm.js';
 import { InstanceKeyEditor } from './InstanceKeyEditor.js';
 import { useLinkPicked } from './use-link-picked.js';
 import type { KeyInstance, KeyProvider } from '../../lib/key-names.js';
-import { markFirstFor, markFirstForFreeway } from '../../lib/mark-first.js';
+import {
+  markFirstFor,
+  markFirstForFreeway,
+  type FreewayModule,
+  type FreewaySetup,
+} from '../../lib/mark-first.js';
 import { mayNeedNoKey } from '../../lib/provider-keys.js';
 import { ReasoningEffortSelect } from './ReasoningEffortSelect.js';
 import { ModuleReasoningEffortSelect } from './ModuleReasoningEffortSelect.js';
@@ -420,8 +425,11 @@ export function ModuleSettingsPanel({
   // a genuine scope change (e.g. switching projects) still does a full reset
   // even though the values above are only refs (not effect deps).
   const loadScopeKeyRef = useRef<string | null>(null);
-  /** The "Active" switches as the server has them. */
-  const savedActivesRef = useRef<Record<string, boolean>>({});
+  /**
+   * The "Active" switches as the server has them. A project has none for a module until it
+   * is saved there, and goes by the global one.
+   */
+  const savedActivesRef = useRef<Record<string, boolean | undefined>>({});
   // Module-instance UI state (global mode only).
   const [instanceFormFor, setInstanceFormFor] = useState<string | null>(null);
   const instanceFormReturnFocus = useRef<HTMLButtonElement | null>(null);
@@ -541,7 +549,9 @@ export function ModuleSettingsPanel({
           );
         }
 
-        savedActivesRef.current = { ...actives };
+        savedActivesRef.current = Object.fromEntries(
+          list.map(({ id }) => [id, savedConfigs[id]?.active]),
+        );
 
         // Preserve unsaved edits on reload. This effect re-fires on vault
         // unlock, credential save, and instance CRUD (see the dependency list
@@ -726,10 +736,24 @@ export function ModuleSettingsPanel({
           inheritGlobal: isInheriting,
           active: activeFlags[moduleId] ?? true,
         };
+        const withSwitch = (one: FreewayModule, active = savedActivesRef.current[one.id]) => ({
+          ...one,
+          active: active ?? one.active,
+        });
+        const inProject = (one: FreewayModule) => withSwitch(one);
+        const change = ({ modules: all, ...now }: FreewaySetup) => ({
+          ...now,
+          modules: all.map((one) => (one.id === moduleId ? withSwitch(one, body.active) : one)),
+        });
+        const isChanged = savedActivesRef.current[moduleId] !== body.active;
+        if (isChanged && !(await markFirstForFreeway(baseIdOf(moduleId), change, inProject))) {
+          return;
+        }
         await apiRequest(`/projects/${projectId}/module-config/${moduleId}`, {
           method: 'PUT',
           body: JSON.stringify(body),
         });
+        savedActivesRef.current[moduleId] = body.active;
       } else {
         const globalMod = modules.find((m) => m.id === moduleId);
         const filteredModuleValues = Object.fromEntries(

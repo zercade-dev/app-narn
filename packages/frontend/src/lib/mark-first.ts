@@ -15,7 +15,7 @@ import { sentence, type Sentence } from '../components/vault/sentence.js';
 import { apiRequest } from '../hooks/use-api.js';
 import { isSwitchedOn, useModuleNamesStore } from '../stores/module-names-store.js';
 import { useVaultStore } from '../stores/vault-store.js';
-import { couldCostMoney, onAutomatic } from './freeway-automatic.js';
+import { couldCostMoney, isOnlyUsedIfChosen, onAutomatic } from './freeway-automatic.js';
 import { openKey } from './freeway-left-out.js';
 import { keyFacts } from './key-facts.js';
 import { keysOf, namesOf, type KeyInstance } from './key-names.js';
@@ -47,8 +47,10 @@ interface Asking {
   wantedFor?: 'instance' | 'freeway';
   /** The module list, for the name of the key. */
   modules?: readonly KeyInstance[];
-  /** In the web version: keeps what was begun until somebody comes back from the vault page. */
+  /** In the web version: somebody goes to the vault page. */
   onLeave?: () => void;
+  /** What was begun goes on by itself when they come back, so they needn't do it again. */
+  goesOn?: boolean;
 }
 
 /** Whether Freeway could spend money with a key of this provider that has no mark. */
@@ -88,7 +90,7 @@ let asking: Promise<void> = Promise.resolve();
  */
 export async function markFirst(
   vaultKey: string,
-  { wantedFor = 'instance', modules, onLeave }: Asking = {},
+  { wantedFor = 'instance', ...asked }: Asking = {},
 ): Promise<boolean> {
   if (!isUnmarked(vaultKey)) return true;
   // One question at a time: a second one would take the place of the first.
@@ -97,13 +99,13 @@ export async function markFirst(
   asking = new Promise((resolve) => (isDone = resolve));
   await before;
   try {
-    return !isUnmarked(vaultKey) || (await ask(vaultKey, { wantedFor, modules, onLeave }));
+    return !isUnmarked(vaultKey) || (await ask(vaultKey, { wantedFor, ...asked }));
   } finally {
     isDone();
   }
 }
 
-function ask(vaultKey: string, { wantedFor, modules, onLeave }: Asking): Promise<boolean> {
+function ask(vaultKey: string, { wantedFor, modules, onLeave, goesOn }: Asking): Promise<boolean> {
   const why = sentence(wantedFor === 'freeway' ? 'freeway.thenUnmarked' : 'tier.beforeInstance', {
     key: savedKeyName(vaultKey, modules),
   });
@@ -117,7 +119,7 @@ function ask(vaultKey: string, { wantedFor, modules, onLeave }: Asking): Promise
         question: {
           vaultKey,
           why,
-          isLost: onLeave === undefined,
+          isLost: !goesOn,
           onLeave: () => {
             onLeave?.();
             close();
@@ -138,13 +140,19 @@ function ask(vaultKey: string, { wantedFor, modules, onLeave }: Asking): Promise
   });
 }
 
-/** {@link markFirst} for the key that a module runs on, before that is switched on. */
+/**
+ * {@link markFirst} for the key that a module runs on, before that is switched on. Also if
+ * Freeway would use another key first: it goes on with this one if that is refused.
+ */
 export async function markFirstFor(module: KeyUser, asking?: Asking): Promise<boolean> {
   const base = module.id.split(':')[0];
   const defaultKey = providerKeyFor(base);
   if (defaultKey === undefined || !needsMarks(base)) return true;
   if (!areKeysKnown(useVaultStore.getState()) && !(await openVault())) return false;
   const vaultKey = keyOfModule(module, defaultKey, useVaultStore.getState().keys);
+  if (!isUnmarked(vaultKey)) return true;
+  // Without an answer it could be new to Freeway.
+  if (!(await isNewToFreeway(base, defaultKey, module.id, vaultKey).catch(() => true))) return true;
   return markFirst(vaultKey, asking);
 }
 
@@ -172,7 +180,7 @@ export interface FreewaySetup {
 }
 
 /** The key that Freeway uses then, whether or not it has its mark. */
-function keyInUse(
+function freewayKeyThen(
   base: string,
   defaultKey: string,
   { modules, chosenId, isDisabled }: FreewaySetup,
@@ -210,6 +218,37 @@ function keyInUse(
   return leftOut === undefined ? vaultKey : undefined;
 }
 
+/** How things are now at a provider. Throws if there is no answer. */
+async function freewayNow(
+  base: string,
+): Promise<{ now: FreewaySetup; rejectedKeys: readonly string[] }> {
+  const [list, status] = await Promise.all([
+    apiRequest<{ modules: FreewayModule[] }>('/modules'),
+    apiRequest<{ providers?: FreewayStatusProvider[] }>('/freeway/status'),
+  ]);
+  const provider = status.providers?.find(({ moduleId }) => moduleId === base);
+  return {
+    now: {
+      modules: list.modules,
+      chosenId: provider?.chosenId,
+      isDisabled: provider?.disabled === true,
+    },
+    rejectedKeys: provider?.rejectedKeys ?? [],
+  };
+}
+
+/** Whether Freeway could begin to use this key once the module `id` is on. */
+async function isNewToFreeway(
+  base: string,
+  defaultKey: string,
+  id: string,
+  vaultKey: string,
+): Promise<boolean> {
+  if (isOnlyUsedIfChosen({ id: base, vaultKey: defaultKey }, { id, vaultKey })) return false;
+  const { now, rejectedKeys } = await freewayNow(base);
+  return freewayKeyThen(base, defaultKey, now, rejectedKeys) !== vaultKey;
+}
+
 /** Whether a change at this provider could lead Freeway to a key without a mark. */
 export function mayMeetUnmarked(base: string): boolean {
   const defaultKey = providerKeyFor(base);
@@ -223,33 +262,27 @@ export function mayMeetUnmarked(base: string): boolean {
  * Says whether a change may be made. If Freeway would go on with another key after it, and
  * that one has no mark, somebody is asked for it first. What Freeway uses already it may
  * go on using. Throws if there is no answer to how things are now.
+ *
+ * A project can have switches of its own. `inProject` puts them in place of the global ones.
  */
 export async function markFirstForFreeway(
   base: string,
   change: (now: FreewaySetup) => FreewaySetup,
+  inProject: (module: FreewayModule) => FreewayModule = (module) => module,
 ): Promise<boolean> {
   const defaultKey = providerKeyFor(base);
   if (defaultKey === undefined || !mayMeetUnmarked(base)) return true;
-  const [list, status] = await Promise.all([
-    apiRequest<{ modules: FreewayModule[] }>('/modules'),
-    apiRequest<{ providers?: FreewayStatusProvider[] }>('/freeway/status'),
-  ]);
-  const provider = status.providers?.find(({ moduleId }) => moduleId === base);
-  const now: FreewaySetup = {
-    modules: list.modules,
-    chosenId: provider?.chosenId,
-    isDisabled: provider?.disabled === true,
-  };
-  const rejectedKeys = provider?.rejectedKeys ?? [];
+  const { now: everywhere, rejectedKeys } = await freewayNow(base);
+  const now = { ...everywhere, modules: everywhere.modules.map(inProject) };
   const nextKey = (): string | undefined => {
-    const next = keyInUse(base, defaultKey, change(now), rejectedKeys);
-    return next === keyInUse(base, defaultKey, now, rejectedKeys) ? undefined : next;
+    const next = freewayKeyThen(base, defaultKey, change(now), rejectedKeys);
+    return next === freewayKeyThen(base, defaultKey, now, rejectedKeys) ? undefined : next;
   };
   if (nextKey() === undefined) return true;
   if (!areKeysKnown(useVaultStore.getState()) && !(await openVault())) return false;
   // Once one is marked as billed, Freeway would go on to the one after it.
   for (let next = nextKey(); next !== undefined && isUnmarked(next); next = nextKey()) {
-    const asking = { wantedFor: 'freeway', modules: list.modules } as const;
+    const asking = { wantedFor: 'freeway', modules: now.modules } as const;
     if (!(await markFirst(next, asking))) return false;
   }
   return true;

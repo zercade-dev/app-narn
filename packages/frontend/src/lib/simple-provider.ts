@@ -342,6 +342,17 @@ export function resetProviderChecks(): void {
   checkedThisLoad.clear();
 }
 
+/**
+ * Which of these providers {@link enableProvider} would really switch on: those that
+ * nobody has switched on or off yet.
+ */
+export async function undecidedProviders(bases: readonly string[]): Promise<string[]> {
+  const { moduleConfigs } = await apiRequest<GlobalConfigDoc>('/global-config');
+  const isDecided = (base: string) =>
+    typeof moduleConfigs?.[providerInstanceId(base)]?.enabled === 'boolean';
+  return bases.filter((base) => !isDecided(base));
+}
+
 export async function enableProvider(
   baseModuleId: string,
   keys?: readonly string[],

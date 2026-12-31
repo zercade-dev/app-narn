@@ -24,6 +24,7 @@ import {
   providerInstanceId,
   markProviderChecked,
   runningKey,
+  undecidedProviders,
 } from './simple-provider.js';
 import { useCollabRoutingStore } from '../stores/collab-routing-store.js';
 import { useGuideStore } from '../stores/guide-store.js';
@@ -240,7 +241,10 @@ export async function chooseProvider(
     return { status: 'needs-key', vaultKey };
   }
 
-  if (startsUnmarked(base, vaultKey) && vaultKey !== undefined) {
+  // One that somebody switched off stays off, whatever its key is.
+  const isStarted = vaultKey !== undefined && startsUnmarked(base, vaultKey);
+  if (isStarted && (await undecidedProviders([base])).length > 0) {
+    guide.noteAskedForMark(providerInstanceId(base));
     if (!(await markFirst(vaultKey, { wantedFor: 'freeway' }))) return { status: 'needs-mark' };
   }
 

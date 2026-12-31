@@ -13,6 +13,7 @@ import {
   providerName,
   resetProviderChecks,
   runningKey,
+  undecidedProviders,
   usableFreeKeys,
   type LinkedKeys,
 } from '../lib/simple-provider.js';
@@ -26,15 +27,12 @@ import { useLinkedKeys } from './use-linked-keys.js';
 /** Choices already told "no key yet, Freeway translates meanwhile" in this tab. */
 const waitingNoticeShown = new Set<string>();
 
-/** Providers whose key somebody was asked about in this tab. The provider card goes on asking. */
-const askedForMark = new Set<string>();
 /** Stands after a provider that can only be enabled once its key has a mark. */
 const NEEDS_MARK = '?';
 
 /** For tests: forget which notices were shown and which providers were checked (a page load). */
 export function resetProviderNotices(): void {
   waitingNoticeShown.clear();
-  askedForMark.clear();
   resetProviderChecks();
 }
 
@@ -101,9 +99,29 @@ function keyWithoutMark(base: string): string | undefined {
   return startsUnmarked(base, key) ? key : undefined;
 }
 
-async function askForMark(base: string): Promise<void> {
-  const key = keyWithoutMark(base);
-  if (key !== undefined) await markFirst(key, { wantedFor: 'freeway' });
+/**
+ * Asks for the marks of their keys, one after the other. By itself that happens only once
+ * for each provider, and the provider card goes on asking. Whoever leaves for the vault
+ * page would not see the next question, so it isn't asked then.
+ */
+async function askForMarks(
+  bases: readonly string[],
+  { isByItself }: { isByItself: boolean },
+): Promise<void> {
+  const left = { forVault: false };
+  for (const base of bases) {
+    const key = keyWithoutMark(base);
+    const id = providerInstanceId(base);
+    const { askedForMark, noteAskedForMark } = useGuideStore.getState();
+    if (key === undefined || (isByItself && askedForMark.includes(id))) continue;
+    noteAskedForMark(id);
+    await markFirst(key, {
+      wantedFor: 'freeway',
+      goesOn: isByItself,
+      onLeave: () => (left.forVault = true),
+    });
+    if (left.forVault) return;
+  }
 }
 
 /**
@@ -133,6 +151,19 @@ async function enableOne(base: string, t: TFunction<'guide-tour'>): Promise<void
   }
 }
 
+/** Asks about the ones that would be switched on, and leaves the others as they are. */
+async function setUpUnmarked(bases: readonly string[], t: TFunction<'guide-tour'>): Promise<void> {
+  // Without an answer nothing happens. The next page load looks again.
+  const undecided = await undecidedProviders(bases).catch(() => undefined);
+  if (!undecided) return;
+  for (const base of bases) {
+    if (undecided.includes(base) || providerCheckedThisLoad(base)) continue;
+    markProviderChecked(base);
+    void enableOne(base, t).catch(() => {});
+  }
+  await askForMarks(undecided, { isByItself: true });
+}
+
 /**
  * Enable now every provider the vault has a key for (see `providersWithKeys`),
  * for a retry after a run found nothing able to translate. Resolves when done.
@@ -147,9 +178,15 @@ export async function enableProvidersWithKeys(t: TFunction<'guide-tour'>): Promi
     const { keys, keyInfo } = useVaultStore.getState();
     return providersWithKeys(keys, keyInfo, simpleProvider, pendingProviders, linkedKeys);
   };
-  for (const base of find()) await askForMark(base);
+  const unmarked = find().filter((base) => keyWithoutMark(base) !== undefined);
+  // Without an answer it could be any of them.
+  const undecided =
+    unmarked.length > 0 ? await undecidedProviders(unmarked).catch(() => unmarked) : [];
+  await askForMarks(undecided, { isByItself: false });
   // One that turned out to be billed isn't among them any more.
-  const bases = find().filter((base) => keyWithoutMark(base) === undefined);
+  const bases = find().filter(
+    (base) => !undecided.includes(base) || keyWithoutMark(base) === undefined,
+  );
   await Promise.allSettled(bases.map((base) => enableOne(base, t)));
 }
 
@@ -199,13 +236,12 @@ export function useProviderSetup(enabled: boolean): void {
 
   // One attempt per provider per page load, so a failure cannot loop.
   useEffect(() => {
+    const unmarked: string[] = [];
     for (const entry of toEnable ? toEnable.split(',') : []) {
       const base = entry.replace(NEEDS_MARK, '');
       if (base !== entry) {
         // Once it has one, it comes back here without the note and is enabled.
-        if (askedForMark.has(base)) continue;
-        askedForMark.add(base);
-        void askForMark(base);
+        unmarked.push(base);
         continue;
       }
       // Checked already in this page load (here, or by a provider choice).
@@ -213,6 +249,7 @@ export function useProviderSetup(enabled: boolean): void {
       markProviderChecked(base);
       void enableOne(base, t).catch(() => {});
     }
+    if (unmarked.length > 0) void setUpUnmarked(unmarked, t);
   }, [toEnable, t]);
 
   // Pending targets whose provider is enabled now, as "target=module" lines.

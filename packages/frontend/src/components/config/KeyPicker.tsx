@@ -163,7 +163,7 @@ export function KeyPicker({
     if (isSaved && vaultKey !== inUse && isUnmarked(vaultKey)) {
       onNeedsMark?.();
       const leave = onLeave && (() => onLeave(vaultKey));
-      if (!(await markFirst(vaultKey, { modules, onLeave: leave }))) return;
+      if (!(await markFirst(vaultKey, { modules, onLeave: leave, goesOn: !!leave }))) return;
       // It can have got another name there.
       return onChange(vaultKey, savedKeyName(vaultKey, modules));
     }
