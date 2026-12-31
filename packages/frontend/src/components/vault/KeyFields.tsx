@@ -76,14 +76,23 @@ function ChosenMark({ of, draft, notesId }: Readonly<MarkProps>) {
   const isBusy = useVaultEditorStore((s) => s.isBusy);
   const type = useVaultEditorStore((s) => s.type);
   const tier = tierOf(of, draft);
+  const why = useVaultEditorStore((s) =>
+    s.sentTo?.vaultKey === vaultKey ? s.sentTo.why : undefined,
+  );
   const errorId = `${id}-error`;
+  const whyId = `${id}-why`;
   return (
     <fieldset
       className="space-y-1"
-      aria-describedby={isMissing ? `${errorId} ${notesId}` : notesId}
+      aria-describedby={cn(why && whyId, isMissing && errorId, notesId)}
       data-testid="vault-key-tier"
     >
       <legend className="mb-1 text-sm font-medium">{say('fields.kind')}</legend>
+      {why && (
+        <p id={whyId} className="text-sm" data-testid="vault-key-why">
+          {say(why)}
+        </p>
+      )}
       <div className="flex min-h-7 flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         {TIERS.map((option) => (
           <label key={option} className="flex cursor-pointer items-center gap-2">

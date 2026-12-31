@@ -83,7 +83,8 @@
     "kind": "Anahtar türü:"
   },
   "tier": {
-    "choose": "İkisinden birini seçin."
+    "choose": "İkisinden birini seçin.",
+    "beforeInstance": "Önce “{{key}}” anahtarının ücretsiz katman mı, ücretli mi olduğunu seçin. Ancak bundan sonra onu bir örnek için seçebilirsiniz."
   },
   "view": {
     "label": "Görünüm",

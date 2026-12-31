@@ -83,7 +83,8 @@
     "kind": "Tipo di chiave:"
   },
   "tier": {
-    "choose": "Scegli una delle due opzioni."
+    "choose": "Scegli una delle due opzioni.",
+    "beforeInstance": "Scegli prima se la chiave “{{key}}” è del piano gratuito o a pagamento. Solo dopo puoi sceglierla per un'istanza."
   },
   "view": {
     "label": "Vista",

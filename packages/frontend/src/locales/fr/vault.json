@@ -79,7 +79,8 @@
     "kind": "Type de clé :"
   },
   "tier": {
-    "choose": "Choisissez l’une des deux options."
+    "choose": "Choisissez l’une des deux options.",
+    "beforeInstance": "Indiquez d’abord si la clé « {{key}} » relève de l’offre gratuite ou si elle est payante. Vous pourrez ensuite la choisir pour une instance."
   },
   "view": {
     "label": "Affichage",

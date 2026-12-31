@@ -27,6 +27,7 @@ import { useModuleHealth } from '../../hooks/use-module-health.js';
 import { ModuleHealthStrip } from './ModuleHealthStrip.js';
 import { AddInstanceForm, instanceSlugsOf } from './AddInstanceForm.js';
 import { InstanceKeyEditor } from './InstanceKeyEditor.js';
+import { useLinkPicked } from './use-link-picked.js';
 import type { KeyInstance, KeyProvider } from '../../lib/key-names.js';
 import { mayNeedNoKey } from '../../lib/provider-keys.js';
 import { ReasoningEffortSelect } from './ReasoningEffortSelect.js';
@@ -85,6 +86,8 @@ interface GlobalModuleEntry {
   active?: boolean;
   config?: Record<string, unknown>;
 }
+
+const NO_MODULES: ModuleMetadata[] = [];
 
 export interface ModuleSettingsPanelProps {
   /** When `mode === 'project'`, configs are scoped to the project and may inherit from global. */
@@ -594,6 +597,7 @@ export function ModuleSettingsPanel({
       setLocalRefresh((k) => k + 1);
     }
   };
+  useLinkPicked(mode === 'global' ? modules : NO_MODULES, requestModulesRefresh);
 
   const handleDeleteInstance = async (instanceId: string) => {
     try {

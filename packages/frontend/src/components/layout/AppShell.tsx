@@ -376,6 +376,8 @@ export function AppShell() {
   const [vaultDialogOpen, setVaultDialogOpen] = useState(false);
   const [vaultEditorOpen, setVaultEditorOpen] = useState(false);
   const [vaultEditorAsked, setVaultEditorAsked] = useState<VaultEditorOpenDetail>({});
+  // Whoever waits for the key editor to be closed again.
+  const whenEditorClosesRef = useRef<(() => void) | undefined>(undefined);
   const pendingRetriesRef = useRef<
     Array<{ retry: () => Promise<void>; cancel?: () => void; reportsItself: boolean }>
   >([]);
@@ -453,9 +455,14 @@ export function AppShell() {
       setVaultDialogOpen(true);
       return;
     }
+    whenEditorClosesRef.current = asked.onClosed;
     setVaultEditorAsked(asked);
     setVaultEditorOpen(true);
   }, []);
+  const changeVaultEditorOpen = (open: boolean) => {
+    setVaultEditorOpen(open);
+    if (!open) whenEditorClosesRef.current?.();
+  };
 
   // Simple mode's "Provider keys" item and the guided first run ask for the
   // vault key editor, the guide focused on the key it wants pasted.
@@ -899,9 +906,10 @@ export function AppShell() {
               if (!dismissed) return;
               for (const item of pendingRetriesRef.current) item.cancel?.();
               pendingRetriesRef.current = [];
+              waitingEditorRef.current?.onClosed?.();
               waitingEditorRef.current = null;
               // The keys below the form can't be shown any more. The editor asks if something is typed there.
-              if (cloudManaged) setVaultEditorOpen(false);
+              if (cloudManaged) changeVaultEditorOpen(false);
               else useVaultEditorStore.getState().close();
             }}
             onUnlocked={async () => {
@@ -929,9 +937,10 @@ export function AppShell() {
           />
           <VaultEditorDialog
             open={vaultEditorOpen}
-            onOpenChange={setVaultEditorOpen}
+            onOpenChange={changeVaultEditorOpen}
             focusKey={vaultEditorAsked.focusKey}
             showSaved={vaultEditorAsked.showSaved}
+            why={vaultEditorAsked.why}
           />
           <AdvancedOnlyDialog />
           <CreateKeyDialog />

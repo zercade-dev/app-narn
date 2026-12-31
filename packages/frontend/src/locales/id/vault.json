@@ -79,7 +79,8 @@
     "kind": "Jenis kunci:"
   },
   "tier": {
-    "choose": "Pilih salah satu."
+    "choose": "Pilih salah satu.",
+    "beforeInstance": "Pilih dulu apakah kunci “{{key}}” dari paket gratis atau berbayar. Setelah itu baru Anda dapat memilihnya untuk instans."
   },
   "view": {
     "label": "Tampilan",
