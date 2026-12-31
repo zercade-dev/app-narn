@@ -83,7 +83,9 @@
     "kind": "Art des Schlüssels:"
   },
   "tier": {
-    "choose": "Bitte eins von beiden wählen."
+    "choose": "Bitte eins von beiden wählen.",
+    "beforeInstance": "Wähle zuerst, ob der Schlüssel „{{key}}“ aus dem Gratis-Tarif oder kostenpflichtig ist. Erst dann kannst du ihn für eine Instanz auswählen.",
+    "thenAgain": "Komm danach zurück und mach dasselbe noch einmal."
   },
   "view": {
     "label": "Ansicht",

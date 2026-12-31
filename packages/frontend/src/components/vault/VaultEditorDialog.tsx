@@ -38,7 +38,7 @@ import { watchComposition } from './composition.js';
 import { ProviderCards } from './ProviderCards.js';
 import { ProviderKeys } from './ProviderKeys.js';
 import { SaveBar } from './SaveBar.js';
-import { sentence } from './sentence.js';
+import { sentence, type Sentence } from './sentence.js';
 import { useSay } from './use-say.js';
 import { useVaultEditorStore, wouldLose, type FocusTarget } from './vault-editor-store.js';
 
@@ -49,6 +49,8 @@ interface VaultEditorDialogProps {
   focusKey?: string;
   /** Leave a saved `focusKey` as it is and go to its mark. Without it, the field for a new key. */
   showSaved?: boolean;
+  /** Said at that mark: why somebody is sent there. */
+  why?: Sentence;
 }
 
 /** The element that the keyboard goes to, once it is drawn. */
@@ -222,6 +224,7 @@ export function VaultEditorDialog({
   onOpenChange,
   focusKey,
   showSaved = false,
+  why,
 }: Readonly<VaultEditorDialogProps>) {
   const { t } = useTranslation('vault');
   const say = useSay();
@@ -241,9 +244,9 @@ export function VaultEditorDialog({
   // The guide's Back from its paste step: closed as somebody would close it by hand.
   useCloseOnGuideBack(open, 'vault-editor-value', askToClose);
 
-  const latest = useRef({ mode, onOpenChange });
+  const latest = useRef({ mode, onOpenChange, why });
   useEffect(() => {
-    latest.current = { mode, onOpenChange };
+    latest.current = { mode, onOpenChange, why };
   });
   const isEditing = open && !cloudManaged;
   useAskBeforeLeaving(useVaultEditorStore(wouldLose) && isEditing);
@@ -264,7 +267,8 @@ export function VaultEditorDialog({
   }, [isEditing]);
   useEffect(() => {
     if (!isEditing) return;
-    void useVaultEditorStore.getState().open({ view: latest.current.mode, focusKey, showSaved });
+    const { mode: view, why: reason } = latest.current;
+    void useVaultEditorStore.getState().open({ view, focusKey, showSaved, why: reason });
   }, [isEditing, focusKey, showSaved]);
 
   useLayoutEffect(() => {

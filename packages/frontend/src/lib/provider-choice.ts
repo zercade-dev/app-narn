@@ -10,6 +10,7 @@ import {
   type RoutingRule,
   type RoutingRuleGroup,
 } from '@zercade-dev/narn-shared';
+import { markFirst, startsUnmarked } from './mark-first.js';
 import {
   effectiveRoutingGroups,
   isSimpleRouting,
@@ -23,6 +24,7 @@ import {
   providerInstanceId,
   markProviderChecked,
   runningKey,
+  undecidedProviders,
 } from './simple-provider.js';
 import { useCollabRoutingStore } from '../stores/collab-routing-store.js';
 import { useGuideStore } from '../stores/guide-store.js';
@@ -51,6 +53,8 @@ export type ProviderChoiceResult =
    * an unlocked vault (enabling a provider is refused without its key).
    */
   | { status: 'needs-key'; vaultKey: string | undefined }
+  /** Its key needs a mark first, and nobody chose one: nothing written. They were asked for it. */
+  | { status: 'needs-mark' }
   /** The provider is switched off in Advanced (Global Config): nothing written. */
   | { status: 'switched-off' }
   /** The routing is custom (built in Advanced): never overwritten, nothing written. */
@@ -235,6 +239,13 @@ export async function chooseProvider(
       );
     }
     return { status: 'needs-key', vaultKey };
+  }
+
+  // One that somebody switched off stays off, whatever its key is.
+  const isStarted = vaultKey !== undefined && startsUnmarked(base, vaultKey);
+  if (isStarted && (await undecidedProviders([base])).length > 0) {
+    guide.noteAskedForMark(providerInstanceId(base));
+    if (!(await markFirst(vaultKey, { wantedFor: 'freeway' }))) return { status: 'needs-mark' };
   }
 
   markProviderChecked(base);

@@ -79,7 +79,9 @@
     "kind": "Tipo de clave:"
   },
   "tier": {
-    "choose": "Elige una de las dos opciones."
+    "choose": "Elige una de las dos opciones.",
+    "beforeInstance": "Elige primero si la clave «{{key}}» es gratuita o de pago. Solo entonces puedes elegirla para una instancia.",
+    "thenAgain": "Después vuelve y haz lo mismo otra vez."
   },
   "view": {
     "label": "Vista",

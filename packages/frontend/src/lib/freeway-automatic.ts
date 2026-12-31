@@ -56,6 +56,18 @@ export function couldCostMoney(vaultKey: string, tier: KeyTier | undefined): boo
 }
 
 /**
+ * Whether it's an instance with a key of its own. Freeway only takes such a one if
+ * somebody chose it.
+ */
+export function isOnlyUsedIfChosen(
+  provider: Provider,
+  { id, vaultKey }: Pick<FreewayCandidate, 'id' | 'vaultKey'>,
+): boolean {
+  const defaultId = buildModuleInstanceId(provider.id, DEFAULT_INSTANCE_SLUG);
+  return id !== defaultId && id !== provider.id && vaultKey !== provider.vaultKey;
+}
+
+/**
  * `candidates` are the instances of the provider and the provider itself. The instance
  * made for Freeway isn't one of them: it goes away together with its key.
  */
@@ -72,8 +84,7 @@ export function onAutomatic(
   ];
   const facts = keyFacts(provider.vaultKey);
   const isBilled = ({ tier }: FreewayCandidate) => !freewayMayUse(facts, tier);
-  const isOwn = ({ id, vaultKey }: FreewayCandidate) =>
-    id !== defaultId && id !== provider.id && vaultKey !== provider.vaultKey;
+  const isOwn = (one: FreewayCandidate) => isOnlyUsedIfChosen(provider, one);
 
   const picked = instances.find(({ id, namesKey }) => id === defaultId && namesKey);
   const missing = picked?.hasKey === false ? picked : undefined;

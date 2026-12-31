@@ -22,6 +22,7 @@ import {
   type KeyProvider,
   type ProviderKey,
 } from '../../lib/key-names.js';
+import { isUnmarked, markFirst, savedKeyName } from '../../lib/mark-first.js';
 import { mayNeedNoKey } from '../../lib/provider-keys.js';
 import { areKeysKnown } from '../../lib/vault-state.js';
 import { vaultLockedEvent } from '../../lib/vault-events.js';
@@ -43,9 +44,19 @@ interface KeyPickerProps {
   modules: readonly KeyInstance[];
   /** Where the picked key is saved. `null` while a new one is wanted. */
   value: string | null;
-  /** Also called for the key that is picked already. */
+  /** The key that the instance runs on already. It may go on with that one without a mark. */
+  inUse?: string;
+  /**
+   * Also called for the key that is picked already. One that could cost money although
+   * nobody said so needs its mark first, and is only picked once it has one: NARN Freeway
+   * could go on with it otherwise.
+   */
   onChange: (vaultKey: string, name: string) => void;
   onAddKey: () => void;
+  /** The picked key needs its mark first, so the one before stays for now. */
+  onNeedsMark?: () => void;
+  /** In the web version: somebody leaves the app for the mark of this key. */
+  onLeave?: (vaultKey: string) => void;
   /** For the instance made for NARN Freeway, which must not use the default key. */
   forFreeway?: boolean;
   /** Nothing can be picked for now. The keyboard stays where it is. */
@@ -130,8 +141,11 @@ export function KeyPicker({
   provider,
   modules,
   value,
+  inUse,
   onChange,
   onAddKey,
+  onNeedsMark,
+  onLeave,
   forFreeway = false,
   isBusy,
   help,
@@ -144,6 +158,17 @@ export function KeyPicker({
   const isKnown = useVaultStore(areKeysKnown);
   const keys = useVaultStore((s) => s.keys);
   const keyInfo = useVaultStore((s) => s.keyInfo);
+
+  const pick = async ({ vaultKey, isSaved, label }: ListedKey) => {
+    if (isSaved && vaultKey !== inUse && isUnmarked(vaultKey)) {
+      onNeedsMark?.();
+      const leave = onLeave && (() => onLeave(vaultKey));
+      if (!(await markFirst(vaultKey, { modules, onLeave: leave, goesOn: !!leave }))) return;
+      // It can have got another name there.
+      return onChange(vaultKey, savedKeyName(vaultKey, modules));
+    }
+    onChange(vaultKey, label);
+  };
 
   if (!isKnown) {
     return (
@@ -186,7 +211,7 @@ export function KeyPicker({
           }
           if (next === ADD_KEY) onAddKey();
           const key = shown.find(({ vaultKey }) => vaultKey === next);
-          if (key) onChange(key.vaultKey, key.label);
+          if (key) void pick(key);
         }}
       >
         <SelectTrigger
