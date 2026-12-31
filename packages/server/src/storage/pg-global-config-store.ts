@@ -91,6 +91,14 @@ function changedSettings(stored: WorkspaceSettings, changes: SettingsChange): Wo
   return settings;
 }
 
+/** What is held in memory for one tenant. */
+interface Slot {
+  /** Missing until it has been read. */
+  config?: GlobalConfig;
+  /** The last settings that were known, for as long as `config` is missing. */
+  settings?: WorkspaceSettings;
+}
+
 export class PgGlobalConfigStore implements GlobalConfigStore {
   private readonly db: Queryable;
   // Per-tenant in-process cache. A singleton store instance is shared across
@@ -98,15 +106,15 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
   // cached config be returned to tenant B with no SQL — invisible to RLS. Key
   // by the request's tenant (the app.user_id GUC). One 'local' key locally.
   //
-  // A change takes the slot of its tenant away. Whoever reads or saves for a
-  // while holds the slot it began with, so what it has then isn't cached any
+  // A change puts another slot in the place of its tenant's. Whoever reads or saves
+  // for a while holds the slot it began with, so what it has then isn't cached any
   // more: an instance would keep a key that somebody has just taken away from it.
-  private readonly cache = new Map<string, { config?: GlobalConfig }>();
+  private readonly cache = new Map<string, Slot>();
   constructor(db: Queryable) {
     this.db = db;
   }
 
-  private slot(): { config?: GlobalConfig } {
+  private slot(): Slot {
     const { userId } = requireTenant();
     const slot = this.cache.get(userId) ?? {};
     this.cache.set(userId, slot);
@@ -114,17 +122,27 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
   }
 
   /**
+   * Nothing for a tenant that was erased since {@link slot} was called: what is known
+   * about them must not come back.
+   */
+  private replaceSlot(next: Slot): void {
+    const { userId } = requireTenant();
+    if (this.cache.has(userId)) this.cache.set(userId, next);
+  }
+
+  /**
    * Makes a change and forgets what was cached before it. Not earlier, or a read
    * could cache the old state again. After an error too: the change can have been
-   * committed although the answer got lost. Whoever changes something loads it again,
-   * because {@link cachedSettings} asks nobody: without it a module built next would
-   * have the standard limits.
+   * committed although the answer got lost. Only the settings stay in reach until
+   * everything is read again, because {@link cachedSettings} asks nobody: without them
+   * a module built meanwhile would have the standard limits.
    */
   private async changing<T>(change: () => Promise<T>): Promise<T> {
+    this.slot();
     try {
       return await change();
     } finally {
-      this.forget(requireTenant().userId);
+      this.replaceSlot({ settings: this.cachedSettings() });
     }
   }
 
@@ -134,14 +152,6 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
    */
   private async loadAgain(): Promise<void> {
     await this.load().catch(() => {});
-  }
-
-  /** After a save that began with `slotBefore`. */
-  private cacheSaved(config: GlobalConfig, slotBefore: { config?: GlobalConfig }): void {
-    const { userId } = requireTenant();
-    const isLatest = this.cache.get(userId) === slotBefore;
-    this.forget(userId);
-    if (isLatest) this.cache.set(userId, { config });
   }
 
   async load(): Promise<GlobalConfig> {
@@ -192,8 +202,9 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
   }
 
   cachedSettings(): WorkspaceSettings | undefined {
-    const t = getCurrentTenant();
-    return t ? this.cache.get(t.userId)?.config?.settings : undefined;
+    const tenant = getCurrentTenant();
+    const slot = tenant && this.cache.get(tenant.userId);
+    return slot?.config ? slot.config.settings : slot?.settings;
   }
   async getSettings(): Promise<WorkspaceSettings> {
     return (await this.load()).settings ?? {};
@@ -236,10 +247,11 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
     try {
       await withTransaction(this.db, write);
     } catch (err) {
-      this.forget(requireTenant().userId);
+      this.replaceSlot({ settings: this.cachedSettings() });
       throw err;
     }
-    this.cacheSaved(parsed, slotBefore);
+    const isLatest = this.cache.get(requireTenant().userId) === slotBefore;
+    this.replaceSlot(isLatest ? { config: parsed } : { settings: parsed.settings });
   }
 
   async updateModule(moduleId: string, entry: GlobalModuleConfigEntry): Promise<GlobalConfig> {
@@ -336,19 +348,22 @@ export class PgGlobalConfigStore implements GlobalConfigStore {
   }
 
   async updateSettings(changes: SettingsChange): Promise<GlobalConfig> {
-    await this.changing(() =>
+    const settings = await this.changing(() =>
       withTransaction(this.db, async (tx) => {
         const { rows } = await tx.query<{ data: WorkspaceSettings }>(
           'select data from workspace_settings for update',
         );
+        const next = changedSettings(rows[0]?.data ?? {}, changes);
         await tx.query(
           `insert into workspace_settings (tenant_id, data)
            values (current_setting('app.user_id'), $1)
            on conflict (tenant_id) do update set data = excluded.data`,
-          [JSON.stringify(changedSettings(rows[0]?.data ?? {}, changes))],
+          [JSON.stringify(next)],
         );
+        return next;
       }),
     );
+    this.replaceSlot({ settings });
     return this.load();
   }
 }
