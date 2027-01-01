@@ -67,7 +67,7 @@ import {
   translationKey,
 } from '@/lib/sent-texts';
 import { reportUnsaved } from '@/lib/typed-text';
-import { formatDateAndTime } from '../../lib/project-display.js';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 type ReviewFilter = 'needsReview' | 'fromOrphans' | 'flagged';
 
@@ -1121,7 +1121,7 @@ function ProjectReview({ projectId }: Readonly<ReviewTabProps>) {
             <span className="font-mono text-[11px] text-muted-foreground">
               {t('provenance', {
                 module: originLabel(current.record.moduleId, t),
-                date: formatDateAndTime(current.record.timestamp),
+                date: formatToTheSecond(current.record.timestamp),
               })}
             </span>
           </div>
@@ -1232,7 +1232,7 @@ function ProjectReview({ projectId }: Readonly<ReviewTabProps>) {
                 <p className="font-mono text-[11px] text-muted-foreground">
                   {t('previousVersionMeta', {
                     module: originLabel(previousVersion.moduleId, t),
-                    date: formatDateAndTime(previousVersion.timestamp),
+                    date: formatToTheSecond(previousVersion.timestamp),
                   })}
                 </p>
               </div>

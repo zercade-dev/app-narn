@@ -204,31 +204,43 @@ export function parseGameCSV(content: string, opts?: { maxRows?: number }): Pars
   return line.value;
 }
 
+const isCode = (header: string): boolean =>
+  LANGUAGE_REGISTRY.some((lang) => lang.code === header.toLowerCase());
+
+/** All names a column of a language can have, in lower case. */
+function languageColumnNames(): Map<string, string> {
+  const nameToCode = new Map<string, string>();
+  for (const lang of LANGUAGE_REGISTRY) {
+    nameToCode.set(lang.code.toLowerCase(), lang.code);
+    nameToCode.set(lang.name.toLowerCase(), lang.code);
+    nameToCode.set(lang.nativeName.toLowerCase(), lang.code);
+  }
+  for (const [alias, code] of Object.entries(LANGUAGE_COLUMN_ALIASES)) {
+    nameToCode.set(alias, code);
+  }
+  return nameToCode;
+}
+
+/** "ID" is the code of Indonesian, and also what most people call a column with ids. */
+export const isCalledId = (header: string): boolean => header.trim().toLowerCase() === 'id';
+
 /**
- * Whether the column `header` has Indonesian texts. Its code is also what most people call a
- * column with ids, and those must not become translations. So it counts as the language
- * only next to other codes written the same way, and not as the first column, unless the
- * project is written in Indonesian and the file has no other column for it.
+ * Whether the column `header`, which is called "ID", has ids in a file with the game's texts.
+ * It has Indonesian only next to other codes written the same way, and not as the first
+ * column, or if the project is written in Indonesian and no other column is.
  */
-function isIndonesian(
+function hasIds(
   header: string,
   headers: string[],
   nameToCode: Map<string, string>,
   sourceLanguage?: string,
 ): boolean {
-  const hasOtherColumn = headers.some(
-    (other) => other.toLowerCase() !== 'id' && nameToCode.get(other.toLowerCase()) === 'id',
-  );
-  if (hasOtherColumn) return false;
-  if (sourceLanguage === 'id') return true;
+  const others = headers.filter((other) => !isCalledId(other));
+  if (others.some((other) => nameToCode.get(other.toLowerCase()) === 'id')) return true;
+  if (sourceLanguage === 'id') return false;
   const isUpperCase = header === header.toUpperCase();
-  const hasOtherCodes = headers.some(
-    (other) =>
-      other.toLowerCase() !== 'id' &&
-      nameToCode.get(other.toLowerCase()) === other.toLowerCase() &&
-      (other === other.toUpperCase()) === isUpperCase,
-  );
-  return hasOtherCodes && header !== headers[0];
+  if (header === headers[0] || (!isUpperCase && header !== header.toLowerCase())) return true;
+  return !others.some((other) => isCode(other) && (other === other.toUpperCase()) === isUpperCase);
 }
 
 /**
@@ -246,27 +258,14 @@ export function buildCsvColumnMap(
   colToCode: Map<string, string>;
   duplicateLanguageHeaders: string[];
 } {
-  const nameToCode = new Map<string, string>();
-  for (const lang of LANGUAGE_REGISTRY) {
-    nameToCode.set(lang.code.toLowerCase(), lang.code);
-    nameToCode.set(lang.name.toLowerCase(), lang.code);
-    nameToCode.set(lang.nativeName.toLowerCase(), lang.code);
-  }
-  for (const [alias, code] of Object.entries(LANGUAGE_COLUMN_ALIASES)) {
-    nameToCode.set(alias, code);
-  }
+  const nameToCode = languageColumnNames();
   const result = new Map<string, string>();
   const codeToFirstHeader = new Map<string, string>();
   const duplicateLanguageHeaders: string[] = [];
   for (const header of headers) {
     const code = nameToCode.get(header.toLowerCase());
     if (!code) continue;
-    if (
-      header.toLowerCase() === 'id' &&
-      !isIndonesian(header, headers, nameToCode, sourceLanguage)
-    ) {
-      continue;
-    }
+    if (isCalledId(header) && hasIds(header, headers, nameToCode, sourceLanguage)) continue;
     if (codeToFirstHeader.has(code)) {
       duplicateLanguageHeaders.push(header);
     } else {
