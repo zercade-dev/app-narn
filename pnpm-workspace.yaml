@@ -78,7 +78,7 @@ catalog:
   # Frontend dev
   '@axe-core/react': 4.14.1
   '@fontsource-variable/geist': 5.3.1
-  '@fontsource-variable/geist-mono': 5.3.1
+  '@fontsource-variable/geist-mono': 6.0.2
   '@fontsource/chakra-petch': 5.3.1
   '@fontsource/orbitron': 5.3.1
   '@fontsource/press-start-2p': 5.3.1
