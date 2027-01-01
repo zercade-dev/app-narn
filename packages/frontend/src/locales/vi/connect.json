@@ -1,7 +1,7 @@
 {
   "title": "Kết nối tác tử",
   "intro": "Tác tử AI của riêng bạn, chẳng hạn Claude Code hoặc Codex, có thể làm việc trong NARN thay bạn. Nó dịch văn bản, quản lý bảng thuật ngữ và tạo dự án, còn các bản dịch của nó sẽ chờ bạn duyệt.",
-  "ownProviders": "Tác tử dịch bằng mô hình AI của riêng nó và không dùng được các nhà cung cấp AI bạn đã thiết lập trong NARN. Nếu bạn muốn dịch bằng các nhà cung cấp đó, hãy nhờ tác tử nhập văn bản, tự nhấn “Dịch mục đã chọn”, rồi nhờ nó lấy kết quả.",
+  "ownProviders": "Tác tử dịch bằng mô hình AI của riêng nó và không dùng được các nhà cung cấp AI bạn đã thiết lập trong NARN. Nếu bạn muốn dịch bằng các nhà cung cấp đó, hãy nhờ tác tử nhập văn bản của bạn, sau đó bạn tự nhấn “Dịch mục đã chọn” rồi nhờ nó lấy kết quả.",
   "example": "Ví dụ, hãy nói với tác tử: “Dịch các văn bản chưa dịch sang {{language}} trong dự án {{project}} của tôi trên NARN.”",
   "exampleAny": "Ví dụ, hãy nói với tác tử: “Cho tôi xem các dự án của tôi trên NARN và những gì còn phải dịch.”",
   "allProjects": "Mọi dự án",

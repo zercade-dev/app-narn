@@ -4,7 +4,7 @@
 
 Claude Code veya Codex gibi bir yapay zekâ aracısıyla çalışıyorsanız onu NARN'a bağlayabilirsiniz. Aracınız sizin için metinleri çevirir, sözlükçenizle ilgilenir ve projeler oluşturur; siz de yaptığı işi her zamanki gibi incelersiniz.
 
-Aracınız kendi yapay zekâ modeliyle çalışır. [Kasanızdaki](guide:usage-vault) sağlayıcı anahtarları kullanılmaz, bu yüzden kasa kilitli kalabilir. Kendi sağlayıcılarınızla çevirmek isterseniz aşağıdaki **Kendi sağlayıcılarınızla çevirme** bölümüne bakın.
+Aracınız kendi yapay zekâ modeliyle çalışır. [Kasanızdaki](guide:usage-vault) sağlayıcı anahtarları kullanılmaz, bu yüzden kasa kilitli kalabilir. Kendi sağlayıcılarınızla çeviri yapmak isterseniz aşağıdaki **Kendi sağlayıcılarınızla çeviri yapma** bölümüne bakın.
 
 Aracınız, NARN'ın kendi bilgisayarınızdaki yerel sürümünde çalışır. Projeleriniz web sürümündeyse yerel sürüm onların kopyalarını tutar ve ikisini eşitler; böylece herkes web sürümünde çalışmaya devam edebilir.
 
@@ -12,9 +12,9 @@ Aracınız, NARN'ın kendi bilgisayarınızdaki yerel sürümünde çalışır. 
 
 Bunların çoğunu aracınız sizin yerinize yapabilir. Ona şunu söyleyin:
 
-“Bu dosyayı oku ve NARN'ı benim için adım adım kur: https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md”
+“https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md dosyasını oku ve NARN'ı benim için adım adım kur.”
 
-Aracınız NARN'ı kurar, kendini bağlar ve sizin yapmanız gerekenleri söyler. Kendiniz yapmak isterseniz:
+Aracınız NARN'ı kurar, ona bağlanır ve sizin yapmanız gerekenleri söyler. Kendiniz yapmak isterseniz:
 
 1. NARN'ı, aracınızın çalıştığı bilgisayara kurun. [Docker](guide:usage-docker) kılavuzu bunun nasıl yapıldığını anlatır.
 2. NARN'ı açın ve kenar çubuğunda **Yapay zekâ aracısı bağlama** sayfasını seçin.
@@ -71,11 +71,11 @@ Kendi sözcüklerinizi kullanın, örneğin:
 
 Aracınız her metinle birlikte, not ettiğiniz bağlamı ve etkin [sözlükçelerdeki](guide:usage-glossary) eşleşen terimleri alır. Buralara ne kadar çok bilgi girdiyseniz çevirileri o kadar iyi olur.
 
-## Kendi sağlayıcılarınızla çevirme
+## Kendi sağlayıcılarınızla çeviri yapma
 
 Çeviriyi aracınızın yapay zekâ modeliyle yapmak zorunda değilsiniz. Aracınız, NARN'da ayarladığınız yapay zekâ sağlayıcılarını kullanamaz ama siz kullanabilirsiniz; geri kalanını aracınız halleder:
 
-1. Aracınızdan yeni ve değişen metinlerinizi içe aktarmasını isteyin. Web sürümündeki bir projede anahtarının **Proje oluşturma ve metin içe aktarma** iznine sahip olması gerekir.
+1. Aracınızdan yeni ve değişen metinlerinizi içe aktarmasını isteyin. Web sürümündeki bir projede aracınızın anahtarının **Proje oluşturma ve metin içe aktarma** iznine sahip olması gerekir.
 2. NARN'da **Çeviriler** sekmesini açın, metinleri seçin ve **Seçilenleri çevir** düğmesine tıklayın. Proje web sürümündeyse bunu orada da yapabilirsiniz.
 3. Çalıştırma bitince aracınıza haber verin. Aracınız çevirileri alır, isterseniz kontrol eder ve oyun için bir dosyaya kaydeder.
 

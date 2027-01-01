@@ -10,11 +10,11 @@ Tác tử của bạn làm việc trong phiên bản cục bộ của NARN, trê
 
 ## Kết nối tác tử của bạn
 
-Tác tử có thể làm giúp bạn gần hết các bước này. Hãy nói với nó:
+Tác tử có thể làm giúp bạn hầu hết các bước dưới đây. Hãy nói với nó:
 
 “Đọc https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md và thiết lập NARN cho tôi theo từng bước.”
 
-Tác tử cài NARN, tự kết nối và cho bạn biết bạn phải tự làm gì. Nếu bạn muốn tự làm tất cả:
+Tác tử cài NARN, tự kết nối và cho bạn biết bạn phải tự làm gì. Nếu bạn muốn tự làm tất cả, hãy làm theo các bước sau:
 
 1. Cài NARN trên máy tính nơi tác tử của bạn chạy. Cách làm có trong hướng dẫn [Sử dụng Docker](guide:usage-docker).
 2. Mở NARN đó rồi chọn **Kết nối tác tử** ở thanh bên.
@@ -77,7 +77,7 @@ Bạn không nhất thiết phải dịch bằng mô hình AI của tác tử. T
 
 1. Nhờ tác tử nhập các văn bản mới và đã thay đổi. Trong dự án từ phiên bản web, khóa của tác tử phải cho phép **Tạo dự án và nhập văn bản**.
 2. Trong NARN, mở **Bản dịch**, chọn các văn bản rồi nhấn **Dịch mục đã chọn**. Nếu dự án nằm trong phiên bản web, bạn cũng có thể làm việc này ở đó.
-3. Khi lần chạy kết thúc, hãy báo cho tác tử. Nó lấy các bản dịch, kiểm tra nếu bạn muốn và lưu thành tệp cho trò chơi.
+3. Khi lần chạy kết thúc, hãy báo cho tác tử. Nó lấy các bản dịch, kiểm tra lại nếu bạn muốn, rồi lưu thành tệp cho trò chơi.
 
 ## Kiểm tra kết quả của tác tử
 

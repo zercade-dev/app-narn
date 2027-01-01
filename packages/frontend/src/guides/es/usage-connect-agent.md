@@ -10,11 +10,11 @@ Tu agente trabaja en la versión local de NARN, en tu propio equipo. Si tus proy
 
 ## Conectar tu agente
 
-Tu agente puede hacer casi todo esto por ti. Dile:
+Tu agente puede hacer la mayor parte por ti. Dile:
 
 «Lee https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md y configúrame NARN paso a paso».
 
-Instala NARN, se conecta y te dice lo que tienes que hacer tú. Si prefieres hacerlo por tu cuenta:
+Instalará NARN, se conectará y te dirá lo que tienes que hacer tú. Si prefieres hacerlo por tu cuenta:
 
 1. Instala NARN en el equipo donde se ejecuta tu agente. La guía [Uso de Docker](guide:usage-docker) explica cómo hacerlo.
 2. Ábrelo y elige **Conectar un agente** en la barra lateral.
@@ -73,11 +73,11 @@ Con cada texto, tu agente recibe el contexto que anotaste y los términos que co
 
 ## Traducir con tus propios proveedores
 
-No tienes que traducir con el modelo de IA de tu agente. Tu agente no puede usar los proveedores de IA que configuraste en NARN, pero tú sí, y él se encarga del resto:
+No hace falta que traduzcas con el modelo de IA de tu agente. Tu agente no puede usar los proveedores de IA que configuraste en NARN, pero tú sí, y él se encarga del resto:
 
-1. Pídele a tu agente que importe tus textos nuevos y modificados. En un proyecto de la versión web, su clave tiene que permitir **Crear proyectos e importar textos**.
+1. Pídele a tu agente que importe tus textos nuevos y modificados. En un proyecto de la versión web, la clave del agente tiene que permitir **Crear proyectos e importar textos**.
 2. En NARN, abre **Traducciones**, selecciona los textos y haz clic en **Traducir seleccionadas**. Si el proyecto está en la versión web, también puedes hacerlo allí.
-3. Cuando termine la ejecución, díselo a tu agente. Recoge las traducciones, las revisa si quieres y las guarda en un archivo para el juego.
+3. Cuando termine la ejecución, díselo a tu agente. Recogerá las traducciones, las revisará si quieres y las guardará en un archivo para el juego.
 
 ## Revisar su trabajo
 

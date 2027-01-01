@@ -10,7 +10,7 @@ Seu agente trabalha na versão local do NARN, no seu próprio computador. Se os 
 
 ## Conectando seu agente
 
-Seu agente pode fazer quase tudo isso para você. Diga a ele:
+Seu agente pode fazer a maior parte disso para você. Diga a ele:
 
 “Leia https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md e configure o NARN para mim passo a passo.”
 
@@ -75,7 +75,7 @@ Para cada texto, seu agente recebe o contexto que você anotou e os termos corre
 
 Você não precisa traduzir com o modelo de IA do seu agente. Seu agente não pode usar os provedores de IA que você configurou no NARN, mas você pode, e ele cuida do resto:
 
-1. Peça ao seu agente para importar seus textos novos e alterados. Em um projeto da versão web, a chave dele precisa permitir **Criar projetos e importar textos**.
+1. Peça ao seu agente para importar seus textos novos e alterados. Em um projeto da versão web, a chave do agente precisa permitir **Criar projetos e importar textos**.
 2. No NARN, abra **Traduções**, selecione os textos e clique em **Traduzir as selecionadas**. Se o projeto estiver na versão web, você também pode fazer isso lá.
 3. Quando a execução terminar, avise seu agente. Ele busca as traduções, confere tudo se você quiser e salva um arquivo para o jogo.
 

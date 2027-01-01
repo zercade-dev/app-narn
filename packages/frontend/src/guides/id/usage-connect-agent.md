@@ -10,11 +10,11 @@ Agen Anda bekerja di versi lokal NARN, di komputer Anda sendiri. Jika proyek And
 
 ## Menghubungkan agen Anda
 
-Sebagian besar langkah ini bisa dikerjakan agen Anda. Katakan kepadanya:
+Sebagian besar langkah berikut bisa dikerjakan agen Anda. Katakan kepadanya:
 
 “Baca https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md dan siapkan NARN untuk saya langkah demi langkah.”
 
-Agen itu memasang NARN, menghubungkan dirinya, dan memberi tahu apa yang harus Anda lakukan. Jika Anda lebih suka melakukannya sendiri:
+Agen itu memasang NARN, menghubungkan dirinya, dan memberi tahu apa saja yang harus Anda lakukan sendiri. Jika Anda lebih suka mengerjakan semuanya sendiri, ikuti langkah-langkah berikut:
 
 1. Pasang NARN di komputer tempat agen Anda berjalan. Caranya ada di panduan [Pemakaian Docker](guide:usage-docker).
 2. Buka NARN itu, lalu pilih **Hubungkan Agen** di bilah sisi.
@@ -75,7 +75,7 @@ Untuk setiap teks, agen Anda menerima konteks yang Anda catat dan istilah yang c
 
 Anda tidak harus menerjemahkan dengan model AI agen Anda. Agen Anda tidak bisa memakai penyedia AI yang Anda siapkan di NARN, tetapi Anda bisa, dan agen mengurus sisanya:
 
-1. Minta agen Anda mengimpor teks yang baru dan yang berubah. Di proyek dari versi web, kuncinya harus mengizinkan **Membuat proyek dan mengimpor teks**.
+1. Minta agen Anda mengimpor teks yang baru dan yang berubah. Di proyek dari versi web, kunci agen harus mengizinkan **Membuat proyek dan mengimpor teks**.
 2. Di NARN, buka **Terjemahan**, pilih teksnya, lalu klik **Terjemahkan yang dipilih**. Jika proyeknya ada di versi web, Anda juga bisa melakukannya di sana.
 3. Setelah putarannya selesai, beri tahu agen Anda. Agen mengambil terjemahannya, memeriksanya jika Anda mau, dan menyimpannya sebagai file untuk game.
 
