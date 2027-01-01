@@ -2,11 +2,9 @@ import { randomUUID } from 'node:crypto';
 
 import { PROBLEM_NOTIFICATION_KINDS } from '@zercade-dev/narn-shared';
 import type {
-  CollabDigestData,
   NotificationKind,
   NotificationRecord,
   NotificationSeverity,
-  RunNotificationData,
 } from '@zercade-dev/narn-shared';
 import { withTenantTransaction } from './pg/pool.js';
 import type { Queryable } from './pg/pool.js';
@@ -27,7 +25,7 @@ interface NotificationRow {
   severity: NotificationSeverity;
   broadcast_id: string | null;
   kind: NotificationKind | null;
-  data: RunNotificationData | CollabDigestData | null;
+  data: NotificationRecord['data'];
   created_at: Date;
   read_at: Date | null;
 }
@@ -193,6 +191,8 @@ export type NewNotificationInput =
  * ambient request context (or one for a different user) and may own its own
  * pool/connection.
  *
+ * Answers with the id of the new entry.
+ *
  * Typed rows are pruned in the same transaction: this user's kind rows older
  * than {@link NOTIFICATION_MAX_AGE_DAYS} days, then all but the newest
  * {@link NOTIFICATION_KEEP_NEWEST}. Broadcast rows are never pruned.
@@ -219,21 +219,23 @@ export type NewNotificationInput =
  * Retry-safe: `(user_id, broadcast_id)` is unique (see migration
  * `0017_notifications`), so re-calling this for the same addressee of the
  * same broadcast — e.g. an ops-script retry after a timeout — silently
- * no-ops instead of creating a duplicate row. Only applies when `broadcastId`
- * is set; Postgres treats each NULL as distinct, so non-broadcast callers
- * (broadcastId omitted) are never deduplicated against each other.
+ * no-ops instead of creating a duplicate row, and no row has the id it answers
+ * with. Only applies when `broadcastId` is set; Postgres treats each NULL as
+ * distinct, so non-broadcast callers (broadcastId omitted) are never
+ * deduplicated against each other.
  */
 export async function insertNotificationForUser(
   pool: Queryable,
   userId: string,
   input: NewNotificationInput,
-): Promise<void> {
+): Promise<string> {
   // Fail closed on a blank tenant id up front, mirroring teardownTenant /
   // collectTenantExport: a blank `app.user_id` GUC is the one value the RLS
   // policies treat as "match nothing" (see the `<> ''` guard in migration
   // 0017), so without this guard a bad caller-resolved userId would surface
   // only as an opaque row-level-security-violation deep inside Postgres.
   if (!userId || !userId.trim()) throw new Error('insertNotificationForUser: empty userId');
+  const id = randomUUID();
   const kind = input.kind ?? null;
   await runWithTenant({ userId }, () =>
     // ONE tenant transaction for the insert and the pruning deletes, so they
@@ -245,7 +247,7 @@ export async function insertNotificationForUser(
                  case when $8::boolean then now() end)
          on conflict (user_id, broadcast_id) do nothing`,
         [
-          randomUUID(),
+          id,
           kind ?? input.title,
           kind ? '' : input.body,
           input.severity ?? 'info',
@@ -277,4 +279,5 @@ export async function insertNotificationForUser(
       );
     }),
   );
+  return id;
 }

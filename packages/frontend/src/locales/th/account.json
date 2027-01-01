@@ -105,6 +105,16 @@
       "title": "คีย์ NARN API ใหม่: {{name}}",
       "body": "หากคุณไม่ได้เป็นคนสร้าง ให้ลบทันที คีย์นี้ใช้ได้ถึง {{date}}"
     },
+    "agentSync": {
+      "title": "เอเจนต์ \"{{name}}\" ซิงค์ {{project}} แล้ว",
+      "saved_other": "บันทึกข้อความแล้ว {{formattedCount}} รายการ ({{languages}})",
+      "fetched_other": "ดึงข้อความไปแล้ว {{formattedCount}} รายการ (เพิ่มใหม่หรือมีการแก้ไข)"
+    },
+    "agentCopy": {
+      "title": "มีคนใช้คีย์ \"{{name}}\" ดึงสำเนาของ {{project}} ไปแล้ว",
+      "body_other": "หากคุณไม่ได้เป็นคนดึง ให้ลบคีย์นี้ คอมพิวเตอร์ที่ใช้คีย์นี้มีข้อความทั้งหมด {{formattedCount}} รายการแล้ว"
+    },
+    "languageCount_other": "{{count}} ภาษา",
     "accessKeyOpened": {
       "title": "มีคนเปิดลิงก์ของ {{name}} แล้ว",
       "body": "หากคนนั้นไม่ใช่ {{name}} ให้ยุติการเข้าถึงทันที"

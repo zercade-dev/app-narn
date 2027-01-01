@@ -98,6 +98,7 @@ For each text, your agent gets the context you noted and the matching terms from
 
 * **Activity** lists what each agent did. **Revert** puts the texts from before back and takes back its approvals, except for texts that somebody changed or approved after the run.
 * Everything it wrote waits for you in **Manual review**, on your computer and in the web version. If that tab isn't there, switch to **Advanced** first.
+* In the web version, the bell tells you when your agent has synced a project, and when somebody has used your key to fetch a copy of one.
 * Before an agent imports texts or changes the glossary, context or settings, NARN makes a [backup](guide:usage-backup). Backups of a project from the web version are in the web version.
 
 ## Sharing a project that is only on your computer

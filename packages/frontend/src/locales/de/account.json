@@ -112,6 +112,20 @@
       "title": "Neuer NARN-API-Schlüssel: {{name}}",
       "body": "Wenn du ihn nicht erstellt hast, lösche ihn sofort. Er gilt bis zum {{date}}."
     },
+    "agentSync": {
+      "title": "Agent „{{name}}“ hat {{project}} synchronisiert",
+      "saved_one": "{{formattedCount}} Text gespeichert ({{languages}}).",
+      "saved_other": "{{formattedCount}} Texte gespeichert ({{languages}}).",
+      "fetched_one": "{{formattedCount}} Text geholt (neu oder geändert).",
+      "fetched_other": "{{formattedCount}} Texte geholt (neu oder geändert)."
+    },
+    "agentCopy": {
+      "title": "Mit dem Schlüssel „{{name}}“ wurde eine Kopie von {{project}} geholt",
+      "body_one": "Wenn du das nicht warst, lösche den Schlüssel. {{formattedCount}} Text ist jetzt auf dem Computer mit diesem Schlüssel.",
+      "body_other": "Wenn du das nicht warst, lösche den Schlüssel. Alle {{formattedCount}} Texte sind jetzt auf dem Computer mit diesem Schlüssel."
+    },
+    "languageCount_one": "{{count}} Sprache",
+    "languageCount_other": "{{count}} Sprachen",
     "accessKeyOpened": {
       "title": "Der Link für {{name}} wurde geöffnet",
       "body": "Wenn das nicht {{name}} war, beende den Zugang sofort."

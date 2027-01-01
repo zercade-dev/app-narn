@@ -98,6 +98,7 @@ Untuk setiap teks, agen Anda menerima konteks yang Anda catat dan istilah yang c
 
 * **Aktivitas** mencantumkan apa yang dikerjakan tiap agen. Dengan **Kembalikan**, teksnya kembali ke isi sebelumnya dan persetujuan oleh agen dicabut, kecuali pada teks yang sudah diubah atau disetujui seseorang setelah itu.
 * Semua yang ditulisnya menunggu Anda di **Tinjauan Manual**, di komputer Anda dan di versi web. Jika tab itu tidak ada, beralihlah dulu ke **Lanjutan**.
+* Di versi web, ikon lonceng memberi tahu Anda saat agen Anda menyinkronkan proyek dan saat seseorang memakai kunci Anda untuk mengambil salinan proyek.
 * Sebelum agen mengimpor teks atau mengubah glosarium, konteks, atau pengaturan, NARN membuat [cadangan](guide:usage-backup). Cadangan proyek dari versi web tersimpan di versi web itu sendiri.
 
 ## Membagikan proyek yang hanya ada di komputer Anda

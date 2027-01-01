@@ -98,6 +98,7 @@ Pour chaque texte, votre agent reçoit le contexte que vous avez noté et les te
 
 * **Activité** liste ce que chaque agent a fait. **Annuler** rétablit les textes d’avant et retire ses approbations, sauf pour les textes que quelqu’un a modifiés ou approuvés depuis.
 * Tout ce qu’il a écrit vous attend dans **Révision manuelle**, sur votre ordinateur et dans la version web. Si cet onglet n’apparaît pas, passez d’abord en mode **Avancé**.
+* Dans la version web, la cloche vous prévient quand votre agent a synchronisé un projet et quand quelqu’un a utilisé votre clé pour récupérer une copie d’un projet.
 * Avant qu’un agent importe des textes ou modifie le glossaire, le contexte ou les paramètres, NARN crée une [sauvegarde](guide:usage-backup). Les sauvegardes d’un projet de la version web se trouvent dans la version web.
 
 ## Partager un projet qui se trouve uniquement sur votre ordinateur

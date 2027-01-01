@@ -112,6 +112,20 @@
       "title": "Yeni NARN API anahtarı: {{name}}",
       "body": "Bu anahtarı siz oluşturmadıysanız hemen silin. {{date}} tarihine kadar geçerlidir."
     },
+    "agentSync": {
+      "title": "“{{name}}” yapay zekâ aracısı, {{project}} projesini eşitledi",
+      "saved_one": "{{formattedCount}} metin kaydedildi ({{languages}}).",
+      "saved_other": "{{formattedCount}} metin kaydedildi ({{languages}}).",
+      "fetched_one": "{{formattedCount}} metin indirildi (yeni veya değiştirilmiş).",
+      "fetched_other": "{{formattedCount}} metin indirildi (yeni veya değiştirilmiş)."
+    },
+    "agentCopy": {
+      "title": "“{{name}}” anahtarıyla {{project}} projesinin bir kopyası alındı",
+      "body_one": "Bunu siz yapmadıysanız anahtarı silin. {{formattedCount}} metin artık bu anahtarı kullanan bilgisayarda.",
+      "body_other": "Bunu siz yapmadıysanız anahtarı silin. {{formattedCount}} metnin tümü artık bu anahtarı kullanan bilgisayarda."
+    },
+    "languageCount_one": "{{count}} dil",
+    "languageCount_other": "{{count}} dil",
     "accessKeyOpened": {
       "title": "{{name}} için oluşturduğunuz bağlantı açıldı",
       "body": "Açan kişi {{name}} değilse erişimi hemen sonlandırın."

@@ -112,6 +112,20 @@
       "title": "Nova chave de API do NARN: {{name}}",
       "body": "Se não foi você quem criou, exclua a chave imediatamente. Ela funciona até {{date}}."
     },
+    "agentSync": {
+      "title": "O agente “{{name}}” sincronizou {{project}}",
+      "saved_one": "Salvou {{formattedCount}} texto ({{languages}}).",
+      "saved_other": "Salvou {{formattedCount}} textos ({{languages}}).",
+      "fetched_one": "Recebeu {{formattedCount}} texto novo ou alterado.",
+      "fetched_other": "Recebeu {{formattedCount}} textos novos ou alterados."
+    },
+    "agentCopy": {
+      "title": "A chave “{{name}}” foi usada para obter uma cópia de {{project}}",
+      "body_one": "Se não foi você, exclua a chave. {{formattedCount}} texto está agora no computador que a usa.",
+      "body_other": "Se não foi você, exclua a chave. Todos os {{formattedCount}} textos estão agora no computador que a usa."
+    },
+    "languageCount_one": "{{count}} idioma",
+    "languageCount_other": "{{count}} idiomas",
     "accessKeyOpened": {
       "title": "O link de {{name}} foi aberto",
       "body": "Se não foi {{name}}, encerre o acesso imediatamente."
