@@ -14,6 +14,10 @@ export interface AgentProgram {
   hints?: string[];
 }
 
+/** Tells an agent how to install NARN and connect itself to it. */
+export const SETUP_FILE =
+  'https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md';
+
 const PLUGIN = 'zercade-dev/app-narn@main';
 
 const mcpServers = (narn: object): string => JSON.stringify({ mcpServers: { narn } }, null, 2);

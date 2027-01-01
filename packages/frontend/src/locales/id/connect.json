@@ -110,6 +110,10 @@
   "steps": {
     "title": "Cara kerjanya",
     "description": "Agen Anda bekerja di NARN yang berjalan di komputer Anda sendiri. NARN itu menjaga proyek Anda tetap sinkron dengan versi web.",
+    "agent": "Sebagian besar pekerjaan ini bisa dikerjakan agen Anda. Katakan kepadanya:",
+    "sentence": "Baca {{address}} dan siapkan NARN untuk saya langkah demi langkah.",
+    "agentDoes": "Agen itu memasang NARN, menghubungkan dirinya, dan memberi tahu apa saja yang harus Anda lakukan sendiri.",
+    "yourself": "Jika Anda lebih suka mengerjakan semuanya sendiri, ikuti langkah-langkah berikut:",
     "install": "Pasang NARN di komputer tempat agen Anda berjalan.",
     "installGuide": "Lihat caranya",
     "key": "Buat kunci di sini, lalu salin tautan yang menyertainya.",

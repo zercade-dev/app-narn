@@ -110,6 +110,10 @@
   "steps": {
     "title": "Cách hoạt động",
     "description": "Tác tử của bạn làm việc trong NARN trên máy tính của chính bạn. NARN đó giữ cho các dự án luôn đồng bộ với phiên bản web.",
+    "agent": "Tác tử có thể làm giúp bạn hầu hết việc này. Hãy nói với nó:",
+    "sentence": "Đọc {{address}} và thiết lập NARN cho tôi theo từng bước.",
+    "agentDoes": "Tác tử cài NARN, tự kết nối và cho bạn biết bạn phải tự làm gì.",
+    "yourself": "Nếu bạn muốn tự làm tất cả, hãy làm theo các bước sau:",
     "install": "Cài NARN trên máy tính nơi tác tử của bạn chạy.",
     "installGuide": "Xem cách làm",
     "key": "Tạo khóa ở đây rồi chép liên kết đi kèm.",

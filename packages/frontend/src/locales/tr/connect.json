@@ -112,6 +112,10 @@
   "steps": {
     "title": "Nasıl çalışır?",
     "description": "Yapay zekâ aracınız, kendi bilgisayarınızdaki bir NARN'da çalışır. Bu NARN, projelerinizi web sürümüyle eşitler.",
+    "agent": "Bu işin çoğunu aracınız sizin yerinize yapabilir. Ona şunu söyleyin:",
+    "sentence": "{{address}} dosyasını oku ve NARN'ı benim için adım adım kur.",
+    "agentDoes": "Aracınız NARN'ı kurar, ona bağlanır ve sizin yapmanız gerekenleri söyler.",
+    "yourself": "Kendiniz yapmak isterseniz:",
     "install": "NARN'ı, yapay zekâ aracınızın çalıştığı bilgisayara kurun.",
     "installGuide": "Nasıl yapılır?",
     "key": "Burada bir anahtar oluşturun ve size verilen bağlantıyı kopyalayın.",

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PSEUDO_LANGUAGE_CODE } from '@zercade-dev/narn-shared';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,8 @@ import { useApiKeyStore } from '../../stores/api-key-store.js';
 import { accessFor, useProjectStore } from '../../stores/project-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { useViewStore } from '../../stores/view-store.js';
+import { SETUP_FILE } from './agent-programs.js';
+import { CopyText } from './CopyText.js';
 import { KeyList } from './KeyList.js';
 import { SetupSteps } from './SetupSteps.js';
 import { useVersion } from './use-version.js';
@@ -67,28 +69,41 @@ function Example() {
 function HowItWorks() {
   const { t } = useTranslation('connect');
   const openGuide = useViewStore((s) => s.openGuide);
+  const id = useId();
   return (
     <Card data-testid="connect-steps">
       <CardHeader>
         <CardTitle>{t('steps.title')}</CardTitle>
         <CardDescription>{t('steps.description')}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <ol className="list-decimal space-y-2 pl-5">
-          <li>
-            {t('steps.install')}{' '}
-            <Button
-              variant="link"
-              className="h-auto p-0"
-              onClick={() => openGuide('usage-docker')}
-              data-testid="connect-install-guide"
-            >
-              {t('steps.installGuide')}
-            </Button>
-          </li>
-          <li>{t('steps.key')}</li>
-          <li>{t('steps.paste')}</li>
-        </ol>
+      <CardContent className="space-y-4">
+        <div className="space-y-1.5">
+          <p id={id}>{t('steps.agent')}</p>
+          <CopyText
+            text={t('steps.sentence', { address: SETUP_FILE })}
+            describedBy={id}
+            testId="connect-sentence-copy"
+          />
+          <p>{t('steps.agentDoes')}</p>
+        </div>
+        <div className="space-y-2">
+          <p>{t('steps.yourself')}</p>
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>
+              {t('steps.install')}{' '}
+              <Button
+                variant="link"
+                className="h-auto p-0"
+                onClick={() => openGuide('usage-docker')}
+                data-testid="connect-install-guide"
+              >
+                {t('steps.installGuide')}
+              </Button>
+            </li>
+            <li>{t('steps.key')}</li>
+            <li>{t('steps.paste')}</li>
+          </ol>
+        </div>
       </CardContent>
     </Card>
   );

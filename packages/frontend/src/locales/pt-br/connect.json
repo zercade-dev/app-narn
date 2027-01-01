@@ -112,6 +112,10 @@
   "steps": {
     "title": "Como funciona",
     "description": "O seu agente trabalha em um NARN instalado no seu próprio computador, que mantém os seus projetos sincronizados com a versão web.",
+    "agent": "Seu agente pode fazer a maior parte disso para você. Diga a ele:",
+    "sentence": "Leia {{address}} e configure o NARN para mim passo a passo.",
+    "agentDoes": "Ele instala o NARN, se conecta e diz o que você precisa fazer.",
+    "yourself": "Se preferir fazer por conta própria:",
     "install": "Instale o NARN no computador em que o seu agente roda.",
     "installGuide": "Ver como fazer",
     "key": "Crie uma chave aqui e copie o link que aparece.",
