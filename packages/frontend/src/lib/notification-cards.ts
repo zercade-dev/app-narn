@@ -1,5 +1,6 @@
 import {
   PROBLEM_NOTIFICATION_KINDS,
+  type AgentSyncData,
   type NotificationKind,
   type NotificationRecord,
 } from '@zercade-dev/narn-shared';
@@ -25,13 +26,26 @@ const PROBLEMS: ReadonlySet<string> = new Set(PROBLEM_NOTIFICATION_KINDS);
 
 export const hasCard = ({ kind }: NotificationRecord): boolean => !kind || !WITHOUT_CARD.has(kind);
 
-/** When each known entry came or last changed, by its id. */
-export type KnownEntries = ReadonlyMap<string, number>;
+/** The entries this page has seen, by their id, as they were then. */
+export type KnownEntries = ReadonlyMap<string, NotificationRecord>;
 
 const changedAt = (n: NotificationRecord): number => Date.parse(n.createdAt);
 
 export const entriesIn = (list: readonly NotificationRecord[]): KnownEntries =>
-  new Map(list.map((n) => [n.id, changedAt(n)]));
+  new Map(list.map((n) => [n.id, n]));
+
+/** What an agent did in the project, and what its copy got from there. */
+function directionsOf({ kind, data }: NotificationRecord): { sent: boolean; fetched: boolean } {
+  if (kind !== 'agent-sync') return { sent: false, fetched: false };
+  const { saved, approved, changed, fetched } = (data ?? {}) as Partial<AgentSyncData>;
+  return { sent: Boolean(saved || approved || changed), fetched: Boolean(fetched) };
+}
+
+/** Whether an agent that only fetched has now sent something, too, or the other way round. */
+function hasNewDirection(before: NotificationRecord, now: NotificationRecord): boolean {
+  const [old, current] = [directionsOf(before), directionsOf(now)];
+  return (current.sent && !old.sent) || (current.fetched && !old.fetched);
+}
 
 /**
  * The entries to show as cards, the newest last. `list` is newest first. While the
@@ -43,10 +57,10 @@ export function newCards(
   panelOpen: boolean,
 ): NotificationRecord[] {
   const isNews = (n: NotificationRecord): boolean => {
+    if (n.readAt !== null) return false;
     const before = known.get(n.id);
-    if (before === undefined) return n.readAt === null;
-    const wasReadSince = n.readAt !== null && Date.parse(n.readAt) >= changedAt(n);
-    return !wasReadSince && changedAt(n) - before >= QUIET_MS;
+    if (!before) return true;
+    return changedAt(n) - changedAt(before) >= QUIET_MS || hasNewDirection(before, n);
   };
   return list
     .filter((n) => hasCard(n) && isNews(n) && (!panelOpen || PROBLEMS.has(n.kind ?? '')))
