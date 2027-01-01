@@ -4,11 +4,13 @@
 
 Ứng dụng được đóng gói dưới dạng một Docker image cùng một tệp `docker-compose.yml` khởi động **hai dịch vụ**: `app` (phục vụ cả API lẫn giao diện đã build trên cùng một cổng) và một cơ sở dữ liệu `postgres` **bắt buộc**. Việc lưu trữ dữ liệu dùng Postgres ở mọi nơi, nên máy chủ sẽ không khởi động được nếu thiếu nó. Theo mặc định, `docker compose up` sẽ kéo image `:main` đã phát hành (`ghcr.io/zercade-dev/narn:main`) từ GHCR và khởi động một Postgres 17 chính thức cùng với nó.
 
+Bạn dùng một tác tử AI, chẳng hạn Claude Code hoặc Codex? Nó có thể cài NARN giúp bạn. Hướng dẫn [Kết nối tác tử](guide:usage-connect-agent) cho biết cần nói gì với nó.
+
 ## Yêu cầu
 
 * Đã cài **Docker** và **Docker Compose**.
 * Image của ứng dụng chỉ được build cho **amd64**. Trên Apple Silicon nó vẫn chạy được — Docker thực thi nó qua giả lập.
-* Nếu image ở chế độ riêng tư với tài khoản của bạn, hãy chạy `docker login ghcr.io` một lần (với một token có quyền `read:packages`) trước lần kéo image đầu tiên.
+* Image này là công khai nên bạn không cần đăng nhập. Nếu việc tải xuống bị từ chối với thông báo “denied”, nguyên nhân là một lần đăng nhập cũ: hãy chạy `docker logout ghcr.io` rồi thử lại.
 
 ## Chạy ứng dụng
 

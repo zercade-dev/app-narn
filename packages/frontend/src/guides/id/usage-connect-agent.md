@@ -2,13 +2,21 @@
 
 ## Ringkasan
 
-Jika Anda bekerja dengan agen AI, seperti Claude Code atau Codex, Anda bisa menghubungkannya ke NARN. Agen itu lalu menerjemahkan teks, mengurus glosarium, dan membuat proyek untuk Anda, sedangkan Anda meninjau hasil kerjanya seperti biasa.
+Jika Anda bekerja dengan agen AI, seperti Claude Code atau Codex, Anda bisa menghubungkannya ke NARN. Agen itu lalu mengimpor dan menerjemahkan teks, mengurus glosarium, dan membuat proyek untuk Anda, sedangkan Anda meninjau hasil kerjanya seperti biasa.
 
 Agen bekerja dengan model AI-nya sendiri. Kunci penyedia di [brankas](guide:usage-vault) Anda tidak dipakai, jadi brankasnya boleh tetap terkunci.
+
+Anda yang menentukan siapa yang menerjemahkan. Agen Anda bisa melakukannya, atau Anda menerjemahkan di NARN dan agen Anda hanya memperbarui teks sumbernya. Kedua cara ini benar, lihat bagian **Dua cara menerjemahkan** di bawah.
 
 Agen Anda bekerja di versi lokal NARN, di komputer Anda sendiri. Jika proyek Anda ada di versi web, versi lokal menyimpan salinannya dan menyinkronkan keduanya, jadi semua orang tetap bisa bekerja di versi web.
 
 ## Menghubungkan agen Anda
+
+Sebagian besar langkah berikut bisa dikerjakan agen Anda. Katakan kepadanya:
+
+“Baca https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md dan siapkan NARN untuk saya langkah demi langkah.”
+
+Agen itu memasang NARN, menghubungkan dirinya, dan memberi tahu apa saja yang harus Anda lakukan sendiri. Jika Anda lebih suka mengerjakan semuanya sendiri, ikuti langkah-langkah berikut:
 
 1. Pasang NARN di komputer tempat agen Anda berjalan. Caranya ada di panduan [Pemakaian Docker](guide:usage-docker).
 2. Buka NARN itu, lalu pilih **Hubungkan Agen** di bilah sisi.
@@ -53,12 +61,33 @@ Bisa saja seseorang mengubah terjemahan di versi web pada saat Anda atau agen An
 * Baris di atas proyek menunjukkan berapa banyak konflik yang ada. Klik jumlahnya untuk melihat kedua teks, siapa yang mengubah teks di versi web, dan kapan. Lalu pilih mana yang dipertahankan.
 * Agen Anda juga bisa membantu. Agen menunjukkan konfliknya kepada Anda dan melakukan apa yang Anda putuskan.
 
+## Dua cara menerjemahkan
+
+Kedua cara ini benar. Pilih yang cocok untuk Anda, atau pakai keduanya, misalnya untuk bahasa yang berbeda.
+
+### Agen Anda menerjemahkan
+
+Minta agen menerjemahkan. Agen memakai model AI-nya sendiri, konteks yang Anda catat, dan glosarium Anda, lalu Anda meninjau hasilnya.
+
+### Anda menerjemahkan di NARN
+
+Agen Anda hanya memperbarui teks sumbernya. Minta agen mengimpor teks yang baru dan yang berubah, lalu terjemahkan sendiri:
+
+* **Dengan penyedia yang Anda siapkan**: buka **Terjemahan**, pilih teksnya, lalu klik **Terjemahkan yang dipilih**. Di proyek baru, NARN Freeway yang menerjemahkan dengan kunci paket gratis Anda. Untuk memakai penyedia lain, klik **Ubah** di jendela yang terbuka. Di mode **Lanjutan**, Anda memilihnya di tab [Penyaluran](guide:usage-routing). Agen Anda tidak bisa memakai penyedia ini, jadi Anda sendiri yang memulai terjemahannya.
+* **Bersama orang lain**: [bagikan proyeknya](guide:usage-share-project) di versi web dan pilih bahasa yang bisa diedit masing-masing orang.
+* **Secara manual**: buka **Terjemahan**, klik sebuah sel, tulis teksnya, lalu simpan.
+
+Setelah selesai, beri tahu agen Anda. Agen mengambil terjemahannya, memeriksanya jika Anda mau, dan menyimpannya sebagai file untuk game.
+
+Jika proyeknya ada di versi web, Anda juga bisa menerjemahkan di sana. Untuk mengimpor, kunci agen harus mengizinkan **Membuat proyek dan mengimpor teks**.
+
 ## Apa yang bisa Anda minta
 
 Pakai kata-kata Anda sendiri, misalnya:
 
 * “Tampilkan proyek NARN saya dan apa saja yang masih harus diterjemahkan.”
 * “Terjemahkan semua teks yang belum diterjemahkan ke bahasa Prancis di proyek Island Quest saya.”
+* “Impor texts.csv ke Island Quest. Teks yang baru akan saya terjemahkan sendiri.”
 * “Periksa terjemahan bahasa Jerman di Island Quest dan perbaiki kesalahannya.”
 * “Tambahkan nama-nama karakter saya ke glosarium Island Quest.”
 * “Apakah ada konflik di Island Quest? Tunjukkan kedua teksnya.”
@@ -68,7 +97,7 @@ Untuk setiap teks, agen Anda menerima konteks yang Anda catat dan istilah yang c
 ## Memeriksa hasil kerjanya
 
 * **Aktivitas** mencantumkan apa yang dikerjakan tiap agen. Dengan **Kembalikan**, teksnya kembali ke isi sebelumnya dan persetujuan oleh agen dicabut, kecuali pada teks yang sudah diubah atau disetujui seseorang setelah itu.
-* Semua yang ditulisnya menunggu Anda di **Tinjauan Manual**, di komputer Anda dan di versi web.
+* Semua yang ditulisnya menunggu Anda di **Tinjauan Manual**, di komputer Anda dan di versi web. Jika tab itu tidak ada, beralihlah dulu ke **Lanjutan**.
 * Sebelum agen mengimpor teks atau mengubah glosarium, konteks, atau pengaturan, NARN membuat [cadangan](guide:usage-backup). Cadangan proyek dari versi web tersimpan di versi web itu sendiri.
 
 ## Membagikan proyek yang hanya ada di komputer Anda

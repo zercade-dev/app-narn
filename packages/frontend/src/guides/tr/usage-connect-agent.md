@@ -2,13 +2,21 @@
 
 ## Genel bakış
 
-Claude Code veya Codex gibi bir yapay zekâ aracısıyla çalışıyorsanız onu NARN'a bağlayabilirsiniz. Aracınız sizin için metinleri çevirir, sözlükçenizle ilgilenir ve projeler oluşturur; siz de yaptığı işi her zamanki gibi incelersiniz.
+Claude Code veya Codex gibi bir yapay zekâ aracısıyla çalışıyorsanız onu NARN'a bağlayabilirsiniz. Aracınız sizin için metinleri içe aktarır ve çevirir, sözlükçenizle ilgilenir ve projeler oluşturur; siz de yaptığı işi her zamanki gibi incelersiniz.
 
 Aracınız kendi yapay zekâ modeliyle çalışır. [Kasanızdaki](guide:usage-vault) sağlayıcı anahtarları kullanılmaz, bu yüzden kasa kilitli kalabilir.
+
+Çeviriyi kimin yapacağına siz karar verirsiniz. Ya aracınız çevirir ya da siz NARN'da çevirirsiniz ve aracınız yalnızca kaynak metinleri güncel tutar. İki yol da doğrudur; aşağıdaki **Çeviri yapmanın iki yolu** bölümüne bakın.
 
 Aracınız, NARN'ın kendi bilgisayarınızdaki yerel sürümünde çalışır. Projeleriniz web sürümündeyse yerel sürüm onların kopyalarını tutar ve ikisini eşitler; böylece herkes web sürümünde çalışmaya devam edebilir.
 
 ## Yapay zekâ aracınızı bağlama
+
+Bunların çoğunu aracınız sizin yerinize yapabilir. Ona şunu söyleyin:
+
+“https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md dosyasını oku ve NARN'ı benim için adım adım kur.”
+
+Aracınız NARN'ı kurar, ona bağlanır ve sizin yapmanız gerekenleri söyler. Kendiniz yapmak isterseniz:
 
 1. NARN'ı, aracınızın çalıştığı bilgisayara kurun. [Docker](guide:usage-docker) kılavuzu bunun nasıl yapıldığını anlatır.
 2. NARN'ı açın ve kenar çubuğunda **Yapay zekâ aracısı bağlama** sayfasını seçin.
@@ -53,12 +61,33 @@ Siz veya aracınız bilgisayarınızda bir çeviriyi değiştirirken başka biri
 * Projenin üstündeki satır kaç çakışma olduğunu gösterir. Sayıya tıkladığınızda her iki metni, ayrıca web sürümündeki metni kimin ne zaman değiştirdiğini görürsünüz. Ardından hangisinin kalacağını seçin.
 * Bunu aracınızla birlikte de yapabilirsiniz. Aracınız size çakışmaları gösterir ve kararınızı uygular.
 
+## Çeviri yapmanın iki yolu
+
+İki yol da doğrudur. Size uygun olanı seçin veya ikisini de kullanın, örneğin farklı diller için.
+
+### Aracınız çevirir
+
+Çevirileri ondan isteyin. Kendi yapay zekâ modelini, not ettiğiniz bağlamı ve sözlükçelerinizi kullanır; siz de sonucu incelersiniz.
+
+### Siz NARN'da çevirirsiniz
+
+Aracınız yalnızca kaynak metinleri güncel tutar. Yeni ve değişen metinlerinizi içe aktarmasını isteyin, sonra bunları kendiniz çevirin:
+
+* **Ayarladığınız bir sağlayıcıyla**: **Çeviriler** sekmesini açın, metinleri seçin ve **Seçilenleri çevir** düğmesine tıklayın. Yeni bir projede çeviriyi, ücretsiz katman anahtarlarınızla NARN Freeway yapar. Başka bir sağlayıcı kullanmak isterseniz açılan pencerede **Değiştir** düğmesine tıklayın. **Gelişmiş** modunda sağlayıcıyı [Yönlendirme](guide:usage-routing) sekmesinde seçersiniz. Aracınız bu sağlayıcıları kullanamaz, bu yüzden çeviriyi siz başlatırsınız.
+* **Başkalarıyla birlikte**: web sürümünde [projeyi paylaşın](guide:usage-share-project) ve her kişinin düzenleyebileceği dilleri seçin.
+* **Elle**: **Çeviriler** sekmesini açın, bir hücreye tıklayın, metni yazın ve kaydedin.
+
+Bitirdiğinizde aracınıza haber verin. Aracınız çevirileri alır, isterseniz kontrol eder ve oyun için bir dosyaya kaydeder.
+
+Proje web sürümündeyse orada da çeviri yapabilirsiniz. İçe aktarma için aracınızın anahtarının **Proje oluşturma ve metin içe aktarma** iznine sahip olması gerekir.
+
 ## Yapay zekâ aracınızdan isteyebilecekleriniz
 
 Kendi sözcüklerinizi kullanın, örneğin:
 
 * “Bana NARN projelerimi ve nelerin henüz çevrilmediğini göster.”
 * “Island Quest projemdeki eksik Fransızca çevirileri tamamla.”
+* “texts.csv dosyasını Island Quest projesine aktar. Yeni metinleri ben çevireceğim.”
 * “Island Quest projesindeki Almanca çevirileri kontrol et ve hataları düzelt.”
 * “Karakterlerimin adlarını Island Quest projesinin sözlükçesine ekle.”
 * “Island Quest projesinde çakışma var mı? Bana her iki metni de göster.”
@@ -68,7 +97,7 @@ Aracınız her metinle birlikte, not ettiğiniz bağlamı ve etkin [sözlükçel
 ## Yaptığı işi kontrol etme
 
 * **Etkinlik** sekmesi, her aracının neler yaptığını listeler. **Geri döndür** düğmesi önceki metinleri geri getirir ve aracının verdiği onayları geri alır; birinin sonradan değiştirdiği veya onayladığı metinlere dokunmaz.
-* Aracınızın yazdığı her şey, hem bilgisayarınızda hem de web sürümünde **Elle inceleme** sekmesinde sizi bekler.
+* Aracınızın yazdığı her şey, hem bilgisayarınızda hem de web sürümünde **Elle inceleme** sekmesinde sizi bekler. Bu sekmeyi görmüyorsanız önce **Gelişmiş** moduna geçin.
 * Bir aracı metin içe aktarmadan ya da sözlükçeyi, çevirmen bağlamını veya ayarları değiştirmeden önce NARN bir [yedek](guide:usage-backup) oluşturur. Web sürümündeki bir projenin yedekleri web sürümünde bulunur.
 
 ## Yalnızca bilgisayarınızda bulunan bir projeyi paylaşma

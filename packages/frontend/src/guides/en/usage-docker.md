@@ -4,11 +4,13 @@
 
 The app ships as a Docker image plus a `docker-compose.yml` that brings up **two services**: the `app` (which serves both the API and the built UI on one port) and a **required** `postgres` database. Storage is Postgres-everywhere, so the server will not boot without it. By default `docker compose up` pulls the published `:main` image (`ghcr.io/zercade-dev/narn:main`) from GHCR and starts an official Postgres 17 alongside it.
 
+Do you use an AI agent, such as Claude Code or Codex? It can install NARN for you. [Connect an Agent](guide:usage-connect-agent) explains what to tell it.
+
 ## Prerequisites
 
 * **Docker** and **Docker Compose** installed.
 * The app image is built for **amd64** only. On Apple Silicon it still runs — Docker executes it via emulation.
-* If the image is private for your account, run `docker login ghcr.io` once (with a token that has `read:packages`) before the first pull.
+* The image is public, so you don't have to log in. If the download is refused with "denied", an old login is in the way: run `docker logout ghcr.io` and try again.
 
 ## Running
 

@@ -4,11 +4,13 @@
 
 このアプリはDockerイメージと、**2つのサービス**を起動する`docker-compose.yml`として提供されます：`app`（1つのポートでAPIとビルド済みUIの両方を提供）と、**必須**の`postgres`データベースです。ストレージはどこもかしこもPostgresを前提としているため、Postgresなしではサーバーは起動しません。既定では、`docker compose up`はGHCRから公開済みの`:main`イメージ（`ghcr.io/zercade-dev/narn:main`）を取得し、公式のPostgres 17をあわせて起動します。
 
+Claude CodeやCodexなどのAIエージェントを使っている場合は、エージェントにNARNをインストールさせることができます。伝え方は[エージェントの接続](guide:usage-connect-agent)のガイドを参照してください。
+
 ## 前提条件
 
 * **Docker**と**Docker Compose**がインストールされていること。
 * アプリのイメージは**amd64**専用にビルドされています。Apple Siliconでも動作しますが、Dockerがエミュレーションで実行します。
-* イメージがアカウントに対して非公開の場合は、最初のpullの前に一度`docker login ghcr.io`を実行してください（`read:packages`権限のあるトークンを使用します）。
+* イメージは公開されているため、ログインは必要ありません。「denied」と表示されてダウンロードできない場合は、以前のログイン情報が原因です。`docker logout ghcr.io`を実行してから、もう一度お試しください。
 
 ## 実行
 

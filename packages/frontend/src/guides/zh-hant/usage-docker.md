@@ -4,11 +4,13 @@
 
 這個應用程式以 Docker 映像的形式發行，並附有一份 `docker-compose.yml`，會啟動**兩個服務**：`app`（在同一個連接埠同時提供 API 與已建置的介面）以及一個**必要的** `postgres` 資料庫。儲存層全面採用 Postgres，因此伺服器在沒有它的情況下無法啟動。預設情況下，`docker compose up` 會從 GHCR 拉取已發布的 `:main` 映像（`ghcr.io/zercade-dev/narn:main`），並一併啟動官方的 Postgres 17。
 
+您在使用 Claude Code 或 Codex 之類的 AI 代理嗎？它可以為您安裝 NARN。該對它說什麼，請參閱[連接 AI 代理](guide:usage-connect-agent)。
+
 ## 事前準備
 
 * 已安裝 **Docker** 與 **Docker Compose**。
 * 這個應用程式的映像只針對 **amd64** 建置。在 Apple Silicon 上仍然能執行——Docker 會透過模擬方式執行它。
-* 如果您帳號下的映像是私有的，請先執行一次 `docker login ghcr.io`（使用具備 `read:packages` 權限的權杖），再進行第一次拉取。
+* 映像是公開的，因此不需要登入。如果下載遭到拒絕並顯示「denied」，原因是舊的登入資訊：請執行 `docker logout ghcr.io`，然後再試一次。
 
 ## 執行
 

@@ -3,6 +3,9 @@
 The published image bundles the API and UI on one port; Postgres is required — the server
 won't start without `DATABASE_URL` — so both options below include one.
 
+If you work with an AI agent, such as Claude Code or Codex, it can set up NARN for you with
+[AGENT-SETUP.md](../AGENT-SETUP.md).
+
 ## With Docker Compose (recommended)
 
 [`docker-compose.yml`](../docker-compose.yml) is a complete local stack. Download that one

@@ -1,7 +1,15 @@
 {
   "title": "连接智能体",
-  "intro": "您自己的 AI 智能体（例如 Claude Code 或 Codex）可以在 NARN 中为您工作：翻译文本、维护术语表、创建项目。它的译文会等待您来审校。",
+  "intro": "您自己的 AI 智能体（例如 Claude Code 或 Codex）可以在 NARN 中为您工作：导入和翻译文本、维护术语表、创建项目。",
+  "ways": {
+    "title": "翻译有两种方式，选哪种都可以：",
+    "agent": "由智能体翻译",
+    "agentText": "它使用自己的 AI 模型，无法使用您在 NARN 中设置的 AI 服务商。它的译文会等待您来审校。",
+    "you": "由您在 NARN 中翻译",
+    "youText": "您可以使用自己设置的 AI 服务商、与他人协作，或手动输入译文。智能体只负责让原文保持最新，并取回结果。"
+  },
   "example": "例如，告诉它：“补全我的 NARN 项目 {{project}} 中缺少的{{language}}译文。”",
+  "exampleImport": "或者：“把 texts.csv 导入我的 NARN 项目 {{project}}。新文本我自己来翻译。”",
   "exampleAny": "例如，告诉它：“列出我的 NARN 项目，以及还有哪些内容需要翻译。”",
   "allProjects": "所有项目",
   "more": "{{names}}，另有 {{more}} 个",

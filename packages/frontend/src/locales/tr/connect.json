@@ -1,7 +1,15 @@
 {
   "title": "Yapay zekâ aracısı bağlama",
-  "intro": "Claude Code veya Codex gibi kendi yapay zekâ aracınız, NARN'da sizin için çalışabilir. Metinleri çevirir, sözlükçeyle ilgilenir ve projeler oluşturur; yaptığı çeviriler sizin incelemenizi bekler.",
+  "intro": "Claude Code veya Codex gibi kendi yapay zekâ aracınız, NARN'da sizin için çalışabilir. Metinleri içe aktarır ve çevirir, sözlükçeyle ilgilenir ve projeler oluşturur.",
+  "ways": {
+    "title": "Çeviri yapmanın iki yolu var ve ikisi de doğru:",
+    "agent": "Aracınız çevirir",
+    "agentText": "Kendi yapay zekâ modelini kullanır ve NARN'da ayarladığınız yapay zekâ sağlayıcılarını kullanamaz. Yaptığı çeviriler sizin incelemenizi bekler.",
+    "you": "Siz NARN'da çevirirsiniz",
+    "youText": "Ayarladığınız yapay zekâ sağlayıcılarını kullanırsınız, başkalarıyla birlikte çalışırsınız veya metinleri elle yazarsınız. Aracınız yalnızca kaynak metinleri güncel tutar ve sonucu alır."
+  },
   "example": "Örneğin ona şunu söyleyin: “{{project}} adlı NARN projemdeki eksik {{language}} çevirileri tamamla.”",
+  "exampleImport": "Ya da: “texts.csv dosyasını {{project}} adlı NARN projeme aktar. Yeni metinleri ben çevireceğim.”",
   "exampleAny": "Örneğin ona şunu söyleyin: “Bana NARN projelerimi ve nelerin henüz çevrilmediğini göster.”",
   "allProjects": "Tüm projeler",
   "more": "{{names}} ve {{more}} proje daha",
