@@ -37,8 +37,8 @@ catalogs:
       specifier: 5.3.1
       version: 5.3.1
     '@fontsource/chakra-petch':
-      specifier: 5.3.1
-      version: 5.3.1
+      specifier: 6.0.2
+      version: 6.0.2
     '@fontsource/orbitron':
       specifier: 5.3.1
       version: 5.3.1
@@ -434,7 +434,7 @@ importers:
         version: 5.3.1
       '@fontsource/chakra-petch':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.2
       '@fontsource/orbitron':
         specifier: 'catalog:'
         version: 5.3.1
@@ -1020,8 +1020,8 @@ packages:
   '@fontsource-variable/geist@5.3.1':
     resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
-  '@fontsource/chakra-petch@5.3.1':
-    resolution: {integrity: sha512-iaiiswPq+z+jp4eNJBheTqhEnU3ykOHTqHBVYqk/g1qOJBfWAFdzTR7d1iFGmL38ZEFdNIPw7PbYkADYdwb7UA==}
+  '@fontsource/chakra-petch@6.0.2':
+    resolution: {integrity: sha512-uAJxoRYhNhMt04DTynjhuyaD7AHJ0z8o65+xE31QM/Px2FkAo7dLdLmP7FHX1pau2Re9ppcIK+oG2/lxgxY18g==}
 
   '@fontsource/orbitron@5.3.1':
     resolution: {integrity: sha512-0dsV3MHJq9rI6MECGxD1h8ls/3U9vVUTcl/u7EhbhGmSe3LxxM472Fpheau7WCrmSvtmKldUgZO7B1yDv5sSGQ==}
@@ -3509,7 +3509,7 @@ snapshots:
 
   '@fontsource-variable/geist@5.3.1': {}
 
-  '@fontsource/chakra-petch@5.3.1': {}
+  '@fontsource/chakra-petch@6.0.2': {}
 
   '@fontsource/orbitron@5.3.1': {}
 
