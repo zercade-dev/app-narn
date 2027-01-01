@@ -48,7 +48,7 @@
   "notificationsDescription": "การแจ้งเตือนเกี่ยวกับบัญชีและกิจกรรมบนแพลตฟอร์มของคุณ",
   "notificationsUnreadCount_other": "การแจ้งเตือนที่ยังไม่ได้อ่าน {{count}} รายการ",
   "notificationsMarkAllRead": "ทำเครื่องหมายว่าอ่านแล้วทั้งหมด",
-  "notificationsDeleteRead": "ลบที่อ่านแล้วทั้งหมด",
+  "notificationsDeleteRead": "ลบรายการที่อ่านแล้วทั้งหมด",
   "notificationsMarkRead": "ทำเครื่องหมายว่าอ่านแล้ว",
   "notificationsDismiss": "ลบ",
   "notificationsLoading": "กำลังโหลดการแจ้งเตือนของคุณ…",

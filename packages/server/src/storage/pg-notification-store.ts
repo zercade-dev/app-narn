@@ -157,16 +157,22 @@ export class PgNotificationStore implements NotificationStore {
     return { count: rows.length };
   }
 
-  /** When the newest notification came or last changed, and how many are unread. */
-  async latest(): Promise<{ latestAt: string | null; unreadCount: number }> {
-    const { rows } = await this.db.query<{ latest_at: Date | null; unread: number }>(
+  /** When the newest notification came or last changed, and how many there are. */
+  async latest(): Promise<{ latestAt: string | null; unreadCount: number; total: number }> {
+    const { rows } = await this.db.query<{
+      latest_at: Date | null;
+      unread: number;
+      total: number;
+    }>(
       `select max(created_at) as latest_at,
-              (count(*) filter (where read_at is null))::int as unread
+              (count(*) filter (where read_at is null))::int as unread,
+              count(*)::int as total
        from notifications`,
     );
     return {
       latestAt: rows[0]?.latest_at?.toISOString() ?? null,
       unreadCount: rows[0]?.unread ?? 0,
+      total: rows[0]?.total ?? 0,
     };
   }
 }

@@ -54,7 +54,7 @@ interface NotificationSidebarProps {
  * The polite live region sits outside the sheet so a failure that arrives
  * while the sheet is closed is still announced. It only speaks for problems
  * created after this component mounted, so a page load never reads out old
- * failures. Entries with a card on screen are left to the card, which is announced
+ * failures. Kinds that get a card on screen are left to the card, which is read out
  * too.
  */
 export function NotificationSidebar({ open, onOpenChange }: Readonly<NotificationSidebarProps>) {

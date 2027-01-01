@@ -30,8 +30,8 @@ notificationsRouter.get(
 
 /**
  * GET /api/notifications/latest
- * When the newest notification came or last changed, and the unread count. Open
- * pages ask for it every few seconds and load the list only if it has changed.
+ * When the newest notification came or last changed, the unread count and the
+ * total. Open pages ask for it every few seconds and load the list only if it has changed.
  */
 notificationsRouter.get(
   '/latest',

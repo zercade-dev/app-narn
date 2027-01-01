@@ -35,6 +35,7 @@ interface NotificationsListResponse {
 interface LatestResponse {
   latestAt: string | null;
   unreadCount: number;
+  total: number;
 }
 
 /** How often a visible tab looks for news, like live-entries.ts does for strings. */
@@ -61,6 +62,11 @@ interface NotificationStore {
   loaded: boolean;
   /** Whether the notifications panel is open. */
   panelOpen: boolean;
+  /**
+   * How many notifications the last look found since the list was loaded. Not the
+   * length of the list, which leaves out old ones.
+   */
+  _total: number | null;
   error: string | null;
   _timer: ReturnType<typeof setTimeout> | null;
   _running: boolean;
@@ -97,7 +103,7 @@ interface NotificationStore {
   dismiss: (id: string) => Promise<void>;
   /** Removes every read notification. */
   deleteRead: () => Promise<void>;
-  /** Loads the list if something came in or was read elsewhere. */
+  /** Loads the list if something came in, or was read or removed elsewhere. */
   lookForNews: () => Promise<void>;
   start: () => void;
   stop: () => void;
@@ -129,6 +135,7 @@ export const useNotificationStore = create<NotificationStore>()((set, get) => ({
   loading: false,
   loaded: false,
   panelOpen: false,
+  _total: null,
   error: null,
   _timer: null,
   _running: false,
@@ -141,7 +148,7 @@ export const useNotificationStore = create<NotificationStore>()((set, get) => ({
         const res = await apiRequest<NotificationsListResponse>('/notifications');
         // An answer without a list must not take down the page: the cards are at its top.
         const { notifications = [], unreadCount = 0 } = res;
-        set({ notifications, unreadCount, loaded: true });
+        set({ notifications, unreadCount, loaded: true, _total: null });
       },
       { loading: !opts?.silent },
     );
@@ -194,12 +201,18 @@ export const useNotificationStore = create<NotificationStore>()((set, get) => ({
 
   lookForNews: async () => {
     if (isHidden()) return;
-    if (get().loaded && get().error === null) {
+    if (get().loaded) {
       try {
         const res = await apiRequest<LatestResponse>('/notifications/latest');
-        const { notifications, unreadCount } = get();
-        const known = notifications[0]?.createdAt ?? null;
-        if ((res.latestAt ?? null) === known && res.unreadCount === unreadCount) return;
+        const { notifications, unreadCount, _total } = get();
+        const isSame =
+          (res.latestAt ?? null) === (notifications[0]?.createdAt ?? null) &&
+          res.unreadCount === unreadCount &&
+          (_total === null || res.total === _total);
+        if (isSame) {
+          set({ _total: res.total });
+          return;
+        }
       } catch {
         return; // the next look tries again
       }

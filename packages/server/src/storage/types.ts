@@ -904,7 +904,7 @@ export interface NotificationStore {
   delete(id: string): Promise<void>; // foreign/missing id is a no-op
   deleteRead(): Promise<{ count: number }>;
   // Enough to tell whether the list has changed, without loading it.
-  latest(): Promise<{ latestAt: string | null; unreadCount: number }>;
+  latest(): Promise<{ latestAt: string | null; unreadCount: number; total: number }>;
 }
 
 /**

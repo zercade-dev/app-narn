@@ -1,8 +1,12 @@
-import type { NotificationKind, NotificationRecord } from '@zercade-dev/narn-shared';
+import {
+  PROBLEM_NOTIFICATION_KINDS,
+  type NotificationKind,
+  type NotificationRecord,
+} from '@zercade-dev/narn-shared';
 
 /** At most this many cards at once. The others are in the bell. */
 const MAX_CARDS = 3;
-/** An entry that counts on gets another card after this long without changes. */
+/** An entry that counts on gets another card if this page saw its last change this long ago. */
 const QUIET_MS = 5 * 60_000;
 
 /**
@@ -17,6 +21,8 @@ const WITHOUT_CARD: ReadonlySet<NotificationKind> = new Set([
   'api-key-created',
 ]);
 
+const PROBLEMS: ReadonlySet<string> = new Set(PROBLEM_NOTIFICATION_KINDS);
+
 export const hasCard = ({ kind }: NotificationRecord): boolean => !kind || !WITHOUT_CARD.has(kind);
 
 /** When each known entry came or last changed, by its id. */
@@ -27,17 +33,23 @@ const changedAt = (n: NotificationRecord): number => Date.parse(n.createdAt);
 export const entriesIn = (list: readonly NotificationRecord[]): KnownEntries =>
   new Map(list.map((n) => [n.id, changedAt(n)]));
 
-/** The entries to show as cards, the newest last. `list` is newest first. */
+/**
+ * The entries to show as cards, the newest last. `list` is newest first. While the
+ * notifications panel is open, only problems get one, so that they are read out.
+ */
 export function newCards(
   list: readonly NotificationRecord[],
   known: KnownEntries,
+  panelOpen: boolean,
 ): NotificationRecord[] {
   const isNews = (n: NotificationRecord): boolean => {
     const before = known.get(n.id);
-    return before === undefined ? n.readAt === null : changedAt(n) - before >= QUIET_MS;
+    if (before === undefined) return n.readAt === null;
+    const wasReadSince = n.readAt !== null && Date.parse(n.readAt) >= changedAt(n);
+    return !wasReadSince && changedAt(n) - before >= QUIET_MS;
   };
   return list
-    .filter((n) => hasCard(n) && isNews(n))
+    .filter((n) => hasCard(n) && isNews(n) && (!panelOpen || PROBLEMS.has(n.kind ?? '')))
     .slice(0, MAX_CARDS)
     .reverse();
 }
