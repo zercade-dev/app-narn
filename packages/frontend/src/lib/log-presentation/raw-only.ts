@@ -97,6 +97,7 @@ export const RAW_ONLY_KEYS: ReadonlySet<string> = new Set<string>([
   'notifications:deleted',
   'notifications:read',
   'notifications:read-all',
+  'notifications:read-deleted',
   'notifications:read-informational',
   'notifications:run-write-failed',
   'spa:not-mounted',
