@@ -104,7 +104,7 @@ export function NotificationSidebar({ open, onOpenChange }: Readonly<Notificatio
         <SheetContent
           side="right"
           data-testid="notification-sidebar"
-          className="w-full gap-0 motion-reduce:transition-none sm:max-w-md"
+          className="gap-0 motion-reduce:transition-none data-[side=right]:w-full data-[side=right]:sm:max-w-md"
         >
           <SheetHeader className="border-b pr-12">
             <SheetTitle>{t('notificationsTitle')}</SheetTitle>

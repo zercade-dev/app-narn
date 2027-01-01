@@ -59,6 +59,11 @@ export function formatDateAndTime(date: string | number): string {
   }).format(new Date(date));
 }
 
+/** Follows the language chosen in NARN, while `toLocaleString()` follows the browser. */
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat([i18n.resolvedLanguage ?? 'en', 'en']).format(value);
+}
+
 /**
  * When the access of somebody ends. Shown a minute early, so an end at midnight
  * reads as the day it was chosen for and not as the next one.

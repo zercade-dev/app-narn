@@ -98,6 +98,7 @@ Con cada texto, tu agente recibe el contexto que anotaste y los términos que co
 
 * **Actividad** muestra lo que hizo cada agente. **Revertir** recupera los textos de antes y anula sus aprobaciones, salvo en los textos que alguien haya cambiado o aprobado después.
 * Todo lo que escribió te espera en **Revisión manual**, tanto en la versión local como en la versión web. Si no ves esa pestaña, cambia antes a **Avanzado**.
+* En la versión web, la campana te avisa cuando tu agente sincroniza un proyecto y cuando alguien usa tu clave para obtener una copia de un proyecto.
 * Antes de que un agente importe textos o cambie el glosario, el contexto o la configuración, NARN crea una [copia de seguridad](guide:usage-backup). Las copias de seguridad de un proyecto de la versión web están en la versión web.
 
 ## Compartir un proyecto que solo está en la versión local

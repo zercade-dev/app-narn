@@ -77,6 +77,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { isTranslationRun, hasRunDetails, RUN_TYPE_KEY, isChatRun } from '@/lib/run-kind';
+import { formatNumber } from '@/lib/project-display';
 import { cn, relativeTime } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { AiReviewDialog, type AiReviewOverride } from './AiReviewDialog.js';
@@ -165,13 +166,13 @@ function RunCostCell({ run }: Readonly<{ run: RunStatus }>) {
     // Pricing lookup missed: degrade to tokens-only, never display $0.
     summary = (
       <span className="text-muted-foreground">
-        {t('runs.tokensOnly', { count: tokens.toLocaleString() })}
+        {t('runs.tokensOnly', { count: formatNumber(tokens) })}
       </span>
     );
   } else if (characters > 0) {
     summary = (
       <span className="text-muted-foreground">
-        {t('runs.charactersOnly', { count: characters.toLocaleString() })}
+        {t('runs.charactersOnly', { count: formatNumber(characters) })}
       </span>
     );
   } else if (usage.length > paid.length) {
@@ -209,7 +210,7 @@ function StatCard({ id, label, value }: Readonly<{ id: string; label: string; va
       <div className="text-[10px] uppercase tracking-wide text-muted-foreground" data-slot="label">
         {label}
       </div>
-      <div className="font-mono text-sm font-medium">{value.toLocaleString()}</div>
+      <div className="font-mono text-sm font-medium">{formatNumber(value)}</div>
     </div>
   );
 }

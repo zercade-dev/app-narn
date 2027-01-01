@@ -98,6 +98,7 @@ Para cada texto, seu agente recebe o contexto que você anotou e os termos corre
 
 * **Atividade** lista o que cada agente fez. **Reverter** traz de volta os textos de antes e retira as aprovações dele, exceto nos textos que alguém alterou ou aprovou depois.
 * Tudo o que ele escreveu espera por você em **Revisão manual**, no seu computador e na versão web. Se essa aba não aparecer, mude antes para **Avançado**.
+* Na versão web, o sino avisa você quando seu agente sincroniza um projeto e quando alguém usa sua chave para obter uma cópia de um projeto.
 * Antes de um agente importar textos ou alterar o glossário, o contexto ou as configurações, o NARN cria um [backup](guide:usage-backup). Os backups de um projeto da versão web ficam na própria versão web.
 
 ## Compartilhando um projeto que só está no seu computador

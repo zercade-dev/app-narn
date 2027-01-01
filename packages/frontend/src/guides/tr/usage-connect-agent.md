@@ -98,6 +98,7 @@ Aracınız her metinle birlikte, not ettiğiniz bağlamı ve etkin [sözlükçel
 
 * **Etkinlik** sekmesi, her aracının neler yaptığını listeler. **Geri döndür** düğmesi önceki metinleri geri getirir ve aracının verdiği onayları geri alır; birinin sonradan değiştirdiği veya onayladığı metinlere dokunmaz.
 * Aracınızın yazdığı her şey, hem bilgisayarınızda hem de web sürümünde **Elle inceleme** sekmesinde sizi bekler. Bu sekmeyi görmüyorsanız önce **Gelişmiş** moduna geçin.
+* Web sürümünde zil simgesi, aracınız bir projeyi eşitlediğinde ve biri anahtarınızla bir projenin kopyasını aldığında size haber verir.
 * Bir aracı metin içe aktarmadan ya da sözlükçeyi, çevirmen bağlamını veya ayarları değiştirmeden önce NARN bir [yedek](guide:usage-backup) oluşturur. Web sürümündeki bir projenin yedekleri web sürümünde bulunur.
 
 ## Yalnızca bilgisayarınızda bulunan bir projeyi paylaşma

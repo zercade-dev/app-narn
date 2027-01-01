@@ -1,6 +1,8 @@
 import {
   runTypeLabel,
   type AccessKeyNotificationData,
+  type AgentCopyData,
+  type AgentSyncData,
   type ApiKeyCreatedData,
   type CollabDigestData,
   type FailureCode,
@@ -9,11 +11,12 @@ import {
 } from '@zercade-dev/narn-shared';
 import { useProjectStore } from '../stores/project-store.js';
 import { useViewStore } from '../stores/view-store.js';
+import { agentRunChanges } from './agent-run-changes.js';
 import { RUN_TYPE_KEY } from './run-kind.js';
 import { languageName } from './language-name.js';
 import { failureAction } from './log-presentation/registry.js';
 import type { Translate } from './log-presentation/types.js';
-import { formatDateAndTime, formatEnd } from './project-display.js';
+import { formatDateAndTime, formatEnd, formatNumber } from './project-display.js';
 
 /**
  * Turns a stored notification into what the user reads. A typed row stores only
@@ -117,6 +120,22 @@ function asAccessKeyData(data: unknown): AccessKeyNotificationData | undefined {
   return data as unknown as AccessKeyNotificationData;
 }
 
+function asAgentSyncData(data: unknown): AgentSyncData | undefined {
+  if (!isObj(data)) return undefined;
+  const { projectId, projectName, name, runId = '', languages } = data;
+  const { saved, approved = 0, changed = {}, fetched } = data;
+  if (![projectId, projectName, name, runId].every(isStr)) return undefined;
+  if (!Array.isArray(languages) || !languages.every(isStr) || !isObj(changed)) return undefined;
+  if (![saved, approved, fetched, ...Object.values(changed)].every(isNum)) return undefined;
+  return data as unknown as AgentSyncData;
+}
+
+function asAgentCopyData(data: unknown): AgentCopyData | undefined {
+  if (!isObj(data) || !isNum(data.strings)) return undefined;
+  if (![data.projectId, data.projectName, data.name].every(isStr)) return undefined;
+  return data as unknown as AgentCopyData;
+}
+
 /** Cause clauses that already exist in the `logs` namespace; they name a `{{module}}`. */
 const CAUSE_KEY: Partial<Record<FailureCode, string>> = {
   auth: 'logs:translation.cause.auth',
@@ -180,7 +199,7 @@ function projectAction(
 }
 
 function viewActivityAction(
-  data: RunNotificationData,
+  data: Pick<RunNotificationData, 'projectId' | 'runId'>,
   t: Translate,
   ctx: NotificationContext,
 ): NotificationAction {
@@ -338,19 +357,74 @@ function presentDigest(
   };
 }
 
+function openConnectAction(t: Translate): NotificationAction {
+  return {
+    id: 'open-connect',
+    label: t(`${NS}openConnect`),
+    run: () => useViewStore.getState().setView('connect'),
+  };
+}
+
 function presentApiKey(data: ApiKeyCreatedData, t: Translate): PresentedNotification {
   return {
     title: t(`${NS}apiKeyCreated.title`, { name: data.name }),
     body: t(`${NS}apiKeyCreated.body`, { date: formatDateAndTime(data.expiresAt) }),
     tone: 'info',
     problem: false,
+    actions: [openConnectAction(t)],
+  };
+}
+
+/** A sync names up to this many languages. With more, it only says how many there are. */
+const MAX_NAMED_LANGUAGES = 3;
+
+/** `count` picks the plural form, and the text shows `formattedCount`. */
+function counted(count: number) {
+  return { count, formattedCount: formatNumber(count) };
+}
+
+function presentAgentSync(
+  data: AgentSyncData,
+  t: Translate,
+  ctx: NotificationContext,
+): PresentedNotification {
+  const { projectId, projectName, name, runId, saved, languages, fetched } = data;
+  const parts: string[] = [];
+  if (saved > 0) {
+    const shown =
+      languages.length > MAX_NAMED_LANGUAGES
+        ? t(`${NS}languageCount`, { count: languages.length })
+        : languageList(languages);
+    parts.push(t(`${NS}agentSync.saved`, { ...counted(saved), languages: shown }));
+  }
+  if (fetched > 0) parts.push(t(`${NS}agentSync.fetched`, counted(fetched)));
+  // The changes come last, because they have no full stop.
+  const changes = agentRunChanges(data, t).join(' · ');
+  if (changes) parts.push(changes);
+  return {
+    title: t(`${NS}agentSync.title`, { name, project: ctx.projectName(projectId) ?? projectName }),
+    body: parts.join(' '),
+    tone: 'info',
+    problem: false,
     actions: [
-      {
-        id: 'open-connect',
-        label: t(`${NS}openConnect`),
-        run: () => useViewStore.getState().setView('connect'),
-      },
+      runId
+        ? viewActivityAction({ projectId, runId }, t, ctx)
+        : openProjectAction(projectId, t, ctx),
     ],
+  };
+}
+
+function presentAgentCopy(
+  { projectId, projectName, name, strings }: AgentCopyData,
+  t: Translate,
+  ctx: NotificationContext,
+): PresentedNotification {
+  return {
+    title: t(`${NS}agentCopy.title`, { name, project: ctx.projectName(projectId) ?? projectName }),
+    body: t(`${NS}agentCopy.body`, counted(strings)),
+    tone: 'info',
+    problem: false,
+    actions: [openConnectAction(t)],
   };
 }
 
@@ -422,6 +496,16 @@ export function presentNotification(
     case 'access-key-locked': {
       const data = asAccessKeyData(n.data);
       presented = data ? presentAccessKey(n.kind, data, t, ctx) : undefined;
+      break;
+    }
+    case 'agent-sync': {
+      const data = asAgentSyncData(n.data);
+      presented = data ? presentAgentSync(data, t, ctx) : undefined;
+      break;
+    }
+    case 'agent-copy': {
+      const data = asAgentCopyData(n.data);
+      presented = data ? presentAgentCopy(data, t, ctx) : undefined;
       break;
     }
   }

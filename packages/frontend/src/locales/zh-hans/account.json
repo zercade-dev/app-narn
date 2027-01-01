@@ -105,6 +105,16 @@
       "title": "新的 NARN API 密钥：{{name}}",
       "body": "如果不是您创建的，请立即删除。此密钥有效期至 {{date}}。"
     },
+    "agentSync": {
+      "title": "智能体“{{name}}”已同步 {{project}}",
+      "saved_other": "已保存 {{formattedCount}} 条译文（{{languages}}）。",
+      "fetched_other": "已获取 {{formattedCount}} 条新增或更改过的文本。"
+    },
+    "agentCopy": {
+      "title": "密钥“{{name}}”已被用于获取 {{project}} 的副本",
+      "body_other": "如果不是您本人操作，请删除此密钥。全部 {{formattedCount}} 条文本现已保存在使用此密钥的电脑上。"
+    },
+    "languageCount_other": "{{count}} 种语言",
     "accessKeyOpened": {
       "title": "{{name}} 的链接已被打开",
       "body": "如果打开链接的不是 {{name}}，请立即终止访问。"

@@ -98,6 +98,7 @@ Per ogni testo il tuo agente riceve il contesto che hai annotato e i termini cor
 
 * **Attività** elenca ciò che ogni agente ha fatto. **Riporta indietro** rimette i testi com'erano prima e ritira le sue approvazioni, tranne per i testi che nel frattempo qualcuno ha modificato o approvato.
 * Tutto ciò che ha scritto ti aspetta in **Revisione manuale**, sul tuo computer e nella versione web. Se la scheda non c'è, passa prima alla modalità **Avanzata**.
+* Nella versione web, la campanella ti avvisa quando il tuo agente ha sincronizzato un progetto e quando qualcuno ha usato la tua chiave per ottenere una copia di un progetto.
 * Prima che un agente importi testi o modifichi il glossario, il contesto o le impostazioni, NARN crea un [backup](guide:usage-backup). I backup di un progetto della versione web si trovano nella versione web.
 
 ## Condividere un progetto che è solo sul tuo computer

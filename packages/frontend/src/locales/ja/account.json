@@ -105,6 +105,16 @@
       "title": "新しいNARN APIキー：{{name}}",
       "body": "自分で作成したものでない場合は、すぐに削除してください。{{date}}まで有効です。"
     },
+    "agentSync": {
+      "title": "エージェント「{{name}}」が{{project}}を同期しました",
+      "saved_other": "テキスト{{formattedCount}}件を保存しました（{{languages}}）。",
+      "fetched_other": "新規・変更分のテキスト{{formattedCount}}件を取得しました。"
+    },
+    "agentCopy": {
+      "title": "キー「{{name}}」で{{project}}のコピーが取得されました",
+      "body_other": "心当たりがない場合は、キーを削除してください。全{{formattedCount}}件のテキストが、このキーを使うパソコンにあります。"
+    },
+    "languageCount_other": "{{count}}言語",
     "accessKeyOpened": {
       "title": "{{name}}用のリンクが開かれました",
       "body": "開いたのが{{name}}でない場合は、すぐにアクセスを終了してください。"

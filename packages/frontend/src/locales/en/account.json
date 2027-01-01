@@ -112,6 +112,20 @@
       "title": "New NARN API key: {{name}}",
       "body": "If you didn't create it, delete it right away. It works until {{date}}."
     },
+    "agentSync": {
+      "title": "Agent \"{{name}}\" synced {{project}}",
+      "saved_one": "Saved {{formattedCount}} text ({{languages}}).",
+      "saved_other": "Saved {{formattedCount}} texts ({{languages}}).",
+      "fetched_one": "Fetched {{formattedCount}} new or changed text.",
+      "fetched_other": "Fetched {{formattedCount}} new or changed texts."
+    },
+    "agentCopy": {
+      "title": "\"{{name}}\" fetched a copy of {{project}}",
+      "body_one": "If that wasn't you, delete the key. {{formattedCount}} text is now on the computer that uses it.",
+      "body_other": "If that wasn't you, delete the key. All {{formattedCount}} texts are now on the computer that uses it."
+    },
+    "languageCount_one": "{{count}} language",
+    "languageCount_other": "{{count}} languages",
     "accessKeyOpened": {
       "title": "The link for {{name}} was opened",
       "body": "If that wasn't {{name}}, end the access right away."

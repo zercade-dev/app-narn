@@ -105,6 +105,16 @@
       "title": "Kunci API NARN baru: {{name}}",
       "body": "Jika bukan Anda yang membuatnya, segera hapus. Kunci ini berlaku sampai {{date}}."
     },
+    "agentSync": {
+      "title": "Agen “{{name}}” menyinkronkan {{project}}",
+      "saved_other": "{{formattedCount}} teks disimpan ({{languages}}).",
+      "fetched_other": "{{formattedCount}} teks diambil (baru atau berubah)."
+    },
+    "agentCopy": {
+      "title": "Salinan {{project}} diambil dengan kunci “{{name}}”",
+      "body_other": "Jika itu bukan Anda, hapus kuncinya. Semua teks ({{formattedCount}}) kini ada di komputer yang memakai kunci ini."
+    },
+    "languageCount_other": "{{count}} bahasa",
     "accessKeyOpened": {
       "title": "Tautan untuk {{name}} sudah dibuka",
       "body": "Jika itu bukan {{name}}, segera akhiri aksesnya."

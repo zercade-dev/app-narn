@@ -126,6 +126,28 @@
       "title": "Новый API-ключ NARN: {{name}}",
       "body": "Если ключ создали не вы, сразу же удалите его. Он действует до {{date}}."
     },
+    "agentSync": {
+      "title": "Агент «{{name}}» синхронизировал проект «{{project}}»",
+      "saved_one": "Сохранен {{formattedCount}} текст ({{languages}}).",
+      "saved_few": "Сохранено {{formattedCount}} текста ({{languages}}).",
+      "saved_many": "Сохранено {{formattedCount}} текстов ({{languages}}).",
+      "saved_other": "Сохранено {{formattedCount}} текста ({{languages}}).",
+      "fetched_one": "Скачан {{formattedCount}} новый или измененный текст.",
+      "fetched_few": "Скачано {{formattedCount}} новых или измененных текста.",
+      "fetched_many": "Скачано {{formattedCount}} новых или измененных текстов.",
+      "fetched_other": "Скачано {{formattedCount}} новых или измененных текста."
+    },
+    "agentCopy": {
+      "title": "По ключу «{{name}}» скачана копия проекта «{{project}}»",
+      "body_one": "Если это были не вы, удалите ключ. Все тексты ({{formattedCount}}) теперь на компьютере с этим ключом.",
+      "body_few": "Если это были не вы, удалите ключ. Все {{formattedCount}} текста теперь на компьютере с этим ключом.",
+      "body_many": "Если это были не вы, удалите ключ. Все {{formattedCount}} текстов теперь на компьютере с этим ключом.",
+      "body_other": "Если это были не вы, удалите ключ. Все {{formattedCount}} текста теперь на компьютере с этим ключом."
+    },
+    "languageCount_one": "{{count}} язык",
+    "languageCount_few": "{{count}} языка",
+    "languageCount_many": "{{count}} языков",
+    "languageCount_other": "{{count}} языка",
     "accessKeyOpened": {
       "title": "Открыта ссылка для участника {{name}}",
       "body": "Если это не {{name}}, сразу же закройте доступ."

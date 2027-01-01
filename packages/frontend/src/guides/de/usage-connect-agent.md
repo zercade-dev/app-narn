@@ -98,6 +98,7 @@ Zu jedem Text bekommt dein Agent den Kontext, den du notiert hast, und die passe
 
 * **Aktivität** zeigt, was jeder Agent getan hat. **Zurücksetzen** stellt die vorherigen Texte wieder her und nimmt seine Freigaben zurück, außer bei Texten, die seitdem jemand geändert oder freigegeben hat.
 * Alles, was er geschrieben hat, wartet unter **Manuelles Review** auf dich, auf deinem Computer und in der Webversion. Fehlt dieser Tab, wechsle zuerst zu **Erweitert**.
+* In der Webversion sagt dir die Glocke Bescheid, wenn dein Agent ein Projekt synchronisiert hat und wenn jemand mit deinem Schlüssel eine Kopie eines Projekts geholt hat.
 * Bevor ein Agent Texte importiert oder Glossar, Kontext oder Einstellungen ändert, erstellt NARN ein [Backup](guide:usage-backup). Backups von Projekten aus der Webversion findest du in der Webversion.
 
 ## Ein Projekt teilen, das nur auf deinem Computer liegt

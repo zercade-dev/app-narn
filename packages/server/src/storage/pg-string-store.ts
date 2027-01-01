@@ -1033,7 +1033,7 @@ export class PgStringStore implements StringStore {
    * | metadata              | **preserved from prev** — parseRow always sets `{}` (CSV carries no metadata column) |
    * | overflowRatio         | **preserved from prev** — parseRow always sets the project's global default, never a per-entry curated value |
    * | lqaResults            | **preserved from prev** — AI review verdicts against the existing translation text; CSV carries none. A language that gets another text drops its stale verdict. A verdict in `entry` (agents' imports check their texts) is stored along with the text it belongs to |
-   * | createdAt             | **preserved from prev** — true creation time; parseRow always stamps `now` |
+   * | createdAt             | **preserved from prev** — when it was first stored; parseRow stamps the time it reads the file, which is never used |
    * | flaggedNew            | **preserved/OR'd**: true if either side says true, else carries `prev`'s exact value forward unchanged (not forced to a fresh `false`) — a still-pending flag survives, a user-cleared flag is never resurrected, and a genuinely-untouched row stays byte-identical to `prev` for the diff above |
    * | orphanedAt            | **cleared on re-import** (both modes): an id that reappears in a CSV is live again — deliberate exception to the "preserved automatically" pattern |
    * | orphanAiDrafts        | **cleared on re-import** with `orphanedAt`: an orphan review's AI drafts belong to the orphan, never to a live entry |
@@ -1166,7 +1166,8 @@ export class PgStringStore implements StringStore {
             }
           } else {
             // Read from its file before this got the lock, and others may have written since.
-            existingMap.set(entry.id, { ...entry, updatedAt: Date.now() });
+            const storedAt = Date.now();
+            existingMap.set(entry.id, { ...entry, createdAt: storedAt, updatedAt: storedAt });
             toWrite.push(entry.id);
           }
         }
