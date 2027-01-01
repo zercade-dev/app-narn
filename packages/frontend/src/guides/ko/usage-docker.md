@@ -10,7 +10,7 @@ Claude Code나 Codex 같은 AI 에이전트를 사용하나요? 에이전트가 
 
 * **Docker**와 **Docker Compose**가 설치되어 있어야 해요.
 * 앱 이미지는 **amd64** 전용으로 빌드돼요. Apple Silicon에서도 실행은 되지만, Docker가 에뮬레이션으로 실행해요.
-* 계정에서 이미지가 비공개라면, 처음 내려받기 전에 `read:packages` 권한이 있는 토큰으로 `docker login ghcr.io`를 한 번 실행하세요.
+* 이미지는 공개되어 있어서 로그인할 필요가 없어요. “denied” 메시지와 함께 다운로드가 거부되면 예전 로그인 정보가 원인이에요. `docker logout ghcr.io`를 실행한 다음 다시 시도하세요.
 
 ## 실행하기
 

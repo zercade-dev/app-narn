@@ -10,7 +10,7 @@
 
 * 已安装 **Docker** 和 **Docker Compose**。
 * 该应用镜像仅为 **amd64** 构建。在 Apple Silicon 上它仍可运行——Docker 会通过模拟方式执行它。
-* 如果该镜像对您的账户是私有的，请在首次拉取前运行一次 `docker login ghcr.io`（令牌需具备 `read:packages` 权限）。
+* 镜像是公开的，因此无需登录。如果下载被拒绝并显示“denied”，原因是旧的登录信息：请运行 `docker logout ghcr.io`，然后重试。
 
 ## 运行
 

@@ -10,7 +10,7 @@ Usi un agente IA, come Claude Code o Codex? Può installare NARN per te. La guid
 
 * **Docker** e **Docker Compose** installati.
 * L'immagine dell'app è compilata solo per **amd64**. Su Apple Silicon funziona comunque — Docker la esegue tramite emulazione.
-* Se l'immagine è privata per il tuo account, esegui una volta `docker login ghcr.io` (con un token che ha `read:packages`) prima del primo download.
+* L'immagine è pubblica, quindi non serve accedere. Se il download viene rifiutato con “denied”, la causa è un vecchio accesso: esegui `docker logout ghcr.io` e riprova.
 
 ## Avvio
 

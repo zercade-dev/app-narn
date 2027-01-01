@@ -10,7 +10,7 @@ La aplicación se distribuye como una imagen Docker más un `docker-compose.yml`
 
 * **Docker** y **Docker Compose** instalados.
 * La imagen de la aplicación está compilada solo para **amd64**. En Apple Silicon igualmente funciona — Docker la ejecuta mediante emulación.
-* Si la imagen es privada para tu cuenta, ejecuta `docker login ghcr.io` una vez (con un token que tenga `read:packages`) antes de la primera descarga.
+* La imagen es pública, así que no hace falta iniciar sesión. Si la descarga se rechaza con «denied», hay un inicio de sesión antiguo que lo impide: ejecuta `docker logout ghcr.io` y vuelve a intentarlo.
 
 ## Ejecución
 

@@ -10,7 +10,7 @@ Arbeitest du mit einem KI-Agenten wie Claude Code oder Codex? Er kann NARN für 
 
 * **Docker** und **Docker Compose** installiert.
 * Das App-Image ist nur für **amd64** gebaut. Auf Apple Silicon läuft es trotzdem — Docker führt es per Emulation aus.
-* Ist das Image für das eigene Konto privat, einmal `docker login ghcr.io` ausführen (mit einem Token mit `read:packages`), bevor der erste Pull erfolgt.
+* Das Image ist öffentlich, eine Anmeldung ist also nicht nötig. Wird der Download mit „denied“ abgelehnt, ist eine alte Anmeldung im Weg: `docker logout ghcr.io` ausführen und es noch einmal versuchen.
 
 ## Ausführen
 

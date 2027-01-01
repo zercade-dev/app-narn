@@ -10,7 +10,7 @@ Anda memakai agen AI, seperti Claude Code atau Codex? Agen itu bisa memasang NAR
 
 * **Docker** dan **Docker Compose** terpasang.
 * Image aplikasi ini dibangun khusus untuk **amd64**. Di Apple Silicon tetap bisa berjalan — Docker menjalankannya melalui emulasi.
-* Jika image bersifat privat untuk akun Anda, jalankan `docker login ghcr.io` sekali (dengan token yang punya `read:packages`) sebelum penarikan pertama.
+* Image ini bersifat publik, jadi Anda tidak perlu login. Jika unduhan ditolak dengan pesan “denied”, penyebabnya adalah login lama: jalankan `docker logout ghcr.io`, lalu coba lagi.
 
 ## Menjalankan
 

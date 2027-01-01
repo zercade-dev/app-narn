@@ -10,7 +10,7 @@ Você usa um agente de IA, como o Claude Code ou o Codex? Ele pode instalar o NA
 
 * **Docker** e **Docker Compose** instalados.
 * A imagem do app é compilada apenas para **amd64**. Em Apple Silicon ela ainda funciona — o Docker a executa por emulação.
-* Se a imagem for privada para a sua conta, rode `docker login ghcr.io` uma vez (com um token que tenha `read:packages`) antes do primeiro download.
+* A imagem é pública, então não é preciso fazer login. Se o download for recusado com “denied”, um login antigo está atrapalhando: rode `docker logout ghcr.io` e tente de novo.
 
 ## Rodando
 

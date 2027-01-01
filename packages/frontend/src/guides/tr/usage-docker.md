@@ -10,7 +10,7 @@ Claude Code veya Codex gibi bir yapay zekâ aracısı kullanıyor musunuz? NARN'
 
 * **Docker** ve **Docker Compose** kurulu olmalıdır.
 * Uygulama imajı yalnızca **amd64** için derlenmiştir. Apple Silicon'da yine de çalışır — Docker onu emülasyon yoluyla yürütür.
-* İmaj hesabınız için özelse ilk çekmeden önce bir kez `docker login ghcr.io` çalıştırın (`read:packages` iznine sahip bir token ile).
+* İmaj herkese açıktır, bu yüzden oturum açmanız gerekmez. İndirme “denied” hatasıyla reddedilirse eski bir oturum engel oluyordur: `docker logout ghcr.io` çalıştırıp yeniden deneyin.
 
 ## Çalıştırma
 

@@ -10,7 +10,7 @@ Bạn dùng một tác tử AI, chẳng hạn Claude Code hoặc Codex? Nó có 
 
 * Đã cài **Docker** và **Docker Compose**.
 * Image của ứng dụng chỉ được build cho **amd64**. Trên Apple Silicon nó vẫn chạy được — Docker thực thi nó qua giả lập.
-* Nếu image ở chế độ riêng tư với tài khoản của bạn, hãy chạy `docker login ghcr.io` một lần (với một token có quyền `read:packages`) trước lần kéo image đầu tiên.
+* Image này là công khai nên bạn không cần đăng nhập. Nếu việc tải xuống bị từ chối với thông báo “denied”, nguyên nhân là một lần đăng nhập cũ: hãy chạy `docker logout ghcr.io` rồi thử lại.
 
 ## Chạy ứng dụng
 
