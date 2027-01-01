@@ -76,7 +76,7 @@ Với mỗi văn bản, tác tử nhận được bối cảnh bạn đã ghi v�
 Bạn không nhất thiết phải dịch bằng mô hình AI của tác tử. Tác tử không dùng được các nhà cung cấp AI bạn đã thiết lập trong NARN, nhưng bạn thì dùng được, và tác tử lo phần còn lại:
 
 1. Nhờ tác tử nhập các văn bản mới và đã thay đổi. Trong dự án từ phiên bản web, khóa của tác tử phải cho phép **Tạo dự án và nhập văn bản**.
-2. Trong NARN, mở **Bản dịch**, chọn các văn bản rồi nhấn **Dịch mục đã chọn**. Trong dự án mới, NARN Freeway dịch bằng các khóa gói miễn phí của bạn. Để dùng nhà cung cấp khác, hãy nhấn **Thay đổi** trong cửa sổ vừa mở. Ở chế độ **Nâng cao**, bạn chọn nhà cung cấp trong tab [Điều phối](guide:usage-routing). Nếu dự án nằm trong phiên bản web, bạn cũng có thể làm việc này ở đó.
+2. Trong NARN, mở **Bản dịch**, chọn các văn bản rồi nhấn **Dịch mục đã chọn**. Trong dự án mới, NARN Freeway dịch bằng các khóa gói miễn phí của bạn. Để dùng nhà cung cấp khác, hãy nhấn **Thay đổi** trong cửa sổ vừa mở. Ở chế độ **Nâng cao**, bạn chọn nhà cung cấp trong tab [Điều phối](guide:usage-routing). Nếu dự án nằm trong phiên bản web, bạn cũng có thể thực hiện bước này ở đó.
 3. Khi lần chạy kết thúc, hãy báo cho tác tử. Nó lấy các bản dịch, kiểm tra lại nếu bạn muốn, rồi lưu thành tệp cho trò chơi.
 
 ## Kiểm tra kết quả của tác tử

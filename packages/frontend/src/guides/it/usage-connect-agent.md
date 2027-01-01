@@ -76,7 +76,7 @@ Per ogni testo il tuo agente riceve il contesto che hai annotato e i termini cor
 Non devi per forza tradurre con il modello di IA del tuo agente. Il tuo agente non può usare i provider di IA che hai configurato in NARN, ma tu sì, e al resto pensa lui:
 
 1. Chiedi al tuo agente di importare i testi nuovi e modificati. In un progetto della versione web, la chiave dell'agente deve avere il permesso **Creare progetti e importare testi**.
-2. In NARN, apri **Traduzioni**, seleziona i testi e fai clic su **Traduci la selezione**. In un progetto nuovo traduce NARN Freeway, con le tue chiavi del piano gratuito. Per usare un altro provider, fai clic su **Cambia** nella finestra che si apre. In modalità **Avanzata** lo scegli nella scheda [Routing](guide:usage-routing). Se il progetto è nella versione web, puoi farlo anche lì.
+2. In NARN, apri **Traduzioni**, seleziona i testi e fai clic su **Traduci la selezione**. In un progetto nuovo traduce NARN Freeway, con le tue chiavi del piano gratuito. Per usare un altro provider, fai clic su **Cambia** nella finestra che si apre. In modalità **Avanzata** lo scegli nella scheda [Routing](guide:usage-routing). Se il progetto è nella versione web, puoi fare questo passaggio anche lì.
 3. Quando l'esecuzione è terminata, dillo al tuo agente. Recupererà le traduzioni, le controllerà se vuoi e le salverà in un file per il gioco.
 
 ## Controllare il suo lavoro

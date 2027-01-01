@@ -76,7 +76,7 @@ Aracınız her metinle birlikte, not ettiğiniz bağlamı ve etkin [sözlükçel
 Çeviriyi aracınızın yapay zekâ modeliyle yapmak zorunda değilsiniz. Aracınız, NARN'da ayarladığınız yapay zekâ sağlayıcılarını kullanamaz ama siz kullanabilirsiniz; geri kalanını aracınız halleder:
 
 1. Aracınızdan yeni ve değişen metinlerinizi içe aktarmasını isteyin. Web sürümündeki bir projede aracınızın anahtarının **Proje oluşturma ve metin içe aktarma** iznine sahip olması gerekir.
-2. NARN'da **Çeviriler** sekmesini açın, metinleri seçin ve **Seçilenleri çevir** düğmesine tıklayın. Yeni bir projede çeviriyi, ücretsiz katman anahtarlarınızla NARN Freeway yapar. Başka bir sağlayıcı kullanmak için açılan pencerede **Değiştir** düğmesine tıklayın. **Gelişmiş** modunda sağlayıcıyı [Yönlendirme](guide:usage-routing) sekmesinde seçersiniz. Proje web sürümündeyse bunu orada da yapabilirsiniz.
+2. NARN'da **Çeviriler** sekmesini açın, metinleri seçin ve **Seçilenleri çevir** düğmesine tıklayın. Yeni bir projede çeviriyi, ücretsiz katman anahtarlarınızla NARN Freeway yapar. Başka bir sağlayıcı kullanmak isterseniz açılan pencerede **Değiştir** düğmesine tıklayın. **Gelişmiş** modunda sağlayıcıyı [Yönlendirme](guide:usage-routing) sekmesinde seçersiniz. Proje web sürümündeyse bu adımı orada da yapabilirsiniz.
 3. Çalıştırma bitince aracınıza haber verin. Aracınız çevirileri alır, isterseniz kontrol eder ve oyun için bir dosyaya kaydeder.
 
 ## Yaptığı işi kontrol etme
