@@ -415,13 +415,13 @@ function presentAgentSync(
 }
 
 function presentAgentCopy(
-  { projectId, projectName, name, strings }: AgentCopyData,
+  { projectId, projectName, name }: AgentCopyData,
   t: Translate,
   ctx: NotificationContext,
 ): PresentedNotification {
   return {
     title: t(`${NS}agentCopy.title`, { name, project: ctx.projectName(projectId) ?? projectName }),
-    body: t(`${NS}agentCopy.body`, counted(strings)),
+    body: '',
     tone: 'info',
     problem: false,
     actions: [openConnectAction(t)],

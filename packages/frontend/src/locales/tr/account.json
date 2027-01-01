@@ -49,6 +49,7 @@
   "notificationsUnreadCount_one": "{{count}} okunmamış bildirim",
   "notificationsUnreadCount_other": "{{count}} okunmamış bildirim",
   "notificationsMarkAllRead": "Tümünü okundu olarak işaretle",
+  "notificationsDeleteRead": "Okunanların tümünü sil",
   "notificationsMarkRead": "Okundu olarak işaretle",
   "notificationsDismiss": "Kaldır",
   "notificationsLoading": "Bildirimleriniz yükleniyor…",
@@ -120,9 +121,7 @@
       "fetched_other": "{{formattedCount}} metin indirildi (yeni veya değiştirilmiş)."
     },
     "agentCopy": {
-      "title": "“{{name}}” anahtarıyla {{project}} projesinin bir kopyası alındı",
-      "body_one": "Bunu siz yapmadıysanız anahtarı silin. {{formattedCount}} metin artık bu anahtarı kullanan bilgisayarda.",
-      "body_other": "Bunu siz yapmadıysanız anahtarı silin. {{formattedCount}} metnin tümü artık bu anahtarı kullanan bilgisayarda."
+      "title": "“{{name}}” anahtarıyla {{project}} projesinin bir kopyası alındı"
     },
     "languageCount_one": "{{count}} dil",
     "languageCount_other": "{{count}} dil",

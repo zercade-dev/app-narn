@@ -48,6 +48,7 @@
   "notificationsDescription": "Cảnh báo về tài khoản và hoạt động trên nền tảng của bạn.",
   "notificationsUnreadCount_other": "{{count}} thông báo chưa đọc",
   "notificationsMarkAllRead": "Đánh dấu tất cả đã đọc",
+  "notificationsDeleteRead": "Xóa tất cả thông báo đã đọc",
   "notificationsMarkRead": "Đánh dấu đã đọc",
   "notificationsDismiss": "Xóa",
   "notificationsLoading": "Đang tải thông báo của bạn…",
@@ -111,8 +112,7 @@
       "fetched_other": "Đã lấy {{formattedCount}} văn bản mới hoặc đã sửa."
     },
     "agentCopy": {
-      "title": "Khóa “{{name}}” đã được dùng để lấy bản sao của {{project}}",
-      "body_other": "Nếu không phải bạn lấy, hãy xóa khóa này. Toàn bộ {{formattedCount}} văn bản giờ đã nằm trên máy tính dùng khóa này."
+      "title": "Khóa “{{name}}” đã được dùng để lấy bản sao của {{project}}"
     },
     "languageCount_other": "{{count}} ngôn ngữ",
     "accessKeyOpened": {

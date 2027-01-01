@@ -49,6 +49,7 @@
   "notificationsUnreadCount_one": "{{count}} ungelesene Benachrichtigung",
   "notificationsUnreadCount_other": "{{count}} ungelesene Benachrichtigungen",
   "notificationsMarkAllRead": "Alle als gelesen markieren",
+  "notificationsDeleteRead": "Alle gelesenen löschen",
   "notificationsMarkRead": "Als gelesen markieren",
   "notificationsDismiss": "Entfernen",
   "notificationsLoading": "Benachrichtigungen werden geladen…",
@@ -120,9 +121,7 @@
       "fetched_other": "{{formattedCount}} Texte geholt (neu oder geändert)."
     },
     "agentCopy": {
-      "title": "Mit dem Schlüssel „{{name}}“ wurde eine Kopie von {{project}} geholt",
-      "body_one": "Wenn du das nicht warst, lösche den Schlüssel. {{formattedCount}} Text ist jetzt auf dem Computer mit diesem Schlüssel.",
-      "body_other": "Wenn du das nicht warst, lösche den Schlüssel. Alle {{formattedCount}} Texte sind jetzt auf dem Computer mit diesem Schlüssel."
+      "title": "Mit dem Schlüssel „{{name}}“ wurde eine Kopie von {{project}} geholt"
     },
     "languageCount_one": "{{count}} Sprache",
     "languageCount_other": "{{count}} Sprachen",

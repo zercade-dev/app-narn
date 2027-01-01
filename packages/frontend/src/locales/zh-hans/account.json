@@ -48,6 +48,7 @@
   "notificationsDescription": "关于您的账户和平台动态的提醒。",
   "notificationsUnreadCount_other": "{{count}} 条未读通知",
   "notificationsMarkAllRead": "全部标记为已读",
+  "notificationsDeleteRead": "删除全部已读",
   "notificationsMarkRead": "标记为已读",
   "notificationsDismiss": "清除",
   "notificationsLoading": "正在加载您的通知…",
@@ -111,8 +112,7 @@
       "fetched_other": "已获取 {{formattedCount}} 条新增或更改过的文本。"
     },
     "agentCopy": {
-      "title": "密钥“{{name}}”已被用于获取 {{project}} 的副本",
-      "body_other": "如果不是您本人操作，请删除此密钥。全部 {{formattedCount}} 条文本现已保存在使用此密钥的电脑上。"
+      "title": "密钥“{{name}}”已被用于获取 {{project}} 的副本"
     },
     "languageCount_other": "{{count}} 种语言",
     "accessKeyOpened": {

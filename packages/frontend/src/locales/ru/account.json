@@ -51,6 +51,7 @@
   "notificationsUnreadCount_many": "{{count}} непрочитанных уведомлений",
   "notificationsUnreadCount_other": "{{count}} непрочитанного уведомления",
   "notificationsMarkAllRead": "Отметить все как прочитанные",
+  "notificationsDeleteRead": "Удалить все прочитанные",
   "notificationsMarkRead": "Отметить как прочитанное",
   "notificationsDismiss": "Скрыть",
   "notificationsLoading": "Загрузка уведомлений…",
@@ -138,11 +139,7 @@
       "fetched_other": "Скачано {{formattedCount}} новых или измененных текста."
     },
     "agentCopy": {
-      "title": "По ключу «{{name}}» скачана копия проекта «{{project}}»",
-      "body_one": "Если это были не вы, удалите ключ. Все тексты ({{formattedCount}}) теперь на компьютере с этим ключом.",
-      "body_few": "Если это были не вы, удалите ключ. Все {{formattedCount}} текста теперь на компьютере с этим ключом.",
-      "body_many": "Если это были не вы, удалите ключ. Все {{formattedCount}} текстов теперь на компьютере с этим ключом.",
-      "body_other": "Если это были не вы, удалите ключ. Все {{formattedCount}} текста теперь на компьютере с этим ключом."
+      "title": "По ключу «{{name}}» скачана копия проекта «{{project}}»"
     },
     "languageCount_one": "{{count}} язык",
     "languageCount_few": "{{count}} языка",

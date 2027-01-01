@@ -48,6 +48,7 @@
   "notificationsDescription": "การแจ้งเตือนเกี่ยวกับบัญชีและกิจกรรมบนแพลตฟอร์มของคุณ",
   "notificationsUnreadCount_other": "การแจ้งเตือนที่ยังไม่ได้อ่าน {{count}} รายการ",
   "notificationsMarkAllRead": "ทำเครื่องหมายว่าอ่านแล้วทั้งหมด",
+  "notificationsDeleteRead": "ลบรายการที่อ่านแล้วทั้งหมด",
   "notificationsMarkRead": "ทำเครื่องหมายว่าอ่านแล้ว",
   "notificationsDismiss": "ลบ",
   "notificationsLoading": "กำลังโหลดการแจ้งเตือนของคุณ…",
@@ -111,8 +112,7 @@
       "fetched_other": "ดึงข้อความไปแล้ว {{formattedCount}} รายการ (เพิ่มใหม่หรือมีการแก้ไข)"
     },
     "agentCopy": {
-      "title": "มีคนใช้คีย์ \"{{name}}\" ดึงสำเนาของ {{project}} ไปแล้ว",
-      "body_other": "หากคุณไม่ได้เป็นคนดึง ให้ลบคีย์นี้ คอมพิวเตอร์ที่ใช้คีย์นี้มีข้อความทั้งหมด {{formattedCount}} รายการแล้ว"
+      "title": "มีคนใช้คีย์ \"{{name}}\" ดึงสำเนาของ {{project}} ไปแล้ว"
     },
     "languageCount_other": "{{count}} ภาษา",
     "accessKeyOpened": {

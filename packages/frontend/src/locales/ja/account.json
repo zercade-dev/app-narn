@@ -48,6 +48,7 @@
   "notificationsDescription": "アカウントとプラットフォームの動きに関する通知です。",
   "notificationsUnreadCount_other": "未読の通知{{count}}件",
   "notificationsMarkAllRead": "すべて既読にする",
+  "notificationsDeleteRead": "既読をすべて削除",
   "notificationsMarkRead": "既読にする",
   "notificationsDismiss": "削除",
   "notificationsLoading": "通知を読み込み中…",
@@ -111,8 +112,7 @@
       "fetched_other": "新規・変更分のテキスト{{formattedCount}}件を取得しました。"
     },
     "agentCopy": {
-      "title": "キー「{{name}}」で{{project}}のコピーが取得されました",
-      "body_other": "心当たりがない場合は、キーを削除してください。全{{formattedCount}}件のテキストが、このキーを使うパソコンにあります。"
+      "title": "キー「{{name}}」で{{project}}のコピーが取得されました"
     },
     "languageCount_other": "{{count}}言語",
     "accessKeyOpened": {

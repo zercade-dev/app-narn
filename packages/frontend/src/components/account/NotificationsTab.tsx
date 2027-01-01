@@ -16,9 +16,9 @@ import type { Translate } from '../../lib/log-presentation/types.js';
 import { TINT_AMBER, TINT_SKY, TINT_RED } from '../tabs/run-status-ui.js';
 
 /**
- * Account → Notifications tab: the flat-polled notification list (see
+ * Account → Notifications tab: the notification list (see
  * notification-store.ts) with per-item mark-read/dismiss actions and a
- * "mark all read" button. Not `keepMounted` in AccountView — this tab has no
+ * "mark all read" and "delete all read" buttons. Not `keepMounted` in AccountView — this tab has no
  * local in-progress state to lose on unmount (it reads a
  * Zustand store whose data survives the unmount anyway), so re-fetching
  * fresh notifications on each tab visit is desirable rather than a
@@ -44,7 +44,7 @@ export function NotificationsTab() {
   const presentationContext = notificationContextFromStores(projects, activeProjectId);
   // Scoped selectors (not a whole-store destructure) so this component only
   // re-renders on the fields it actually displays — the store also carries
-  // internal poll bookkeeping (_timer/_running) that changes every 5-minute
+  // internal poll bookkeeping (_timer/_running) that changes every few-second
   // tick and would otherwise force a re-render here for no visible reason.
   const notifications = useNotificationStore((s) => s.notifications);
   const unreadCount = useNotificationStore((s) => s.unreadCount);
@@ -54,6 +54,7 @@ export function NotificationsTab() {
   const markRead = useNotificationStore((s) => s.markRead);
   const markAllRead = useNotificationStore((s) => s.markAllRead);
   const dismiss = useNotificationStore((s) => s.dismiss);
+  const deleteRead = useNotificationStore((s) => s.deleteRead);
 
   useEffect(() => {
     void fetchNotifications();
@@ -72,15 +73,26 @@ export function NotificationsTab() {
               </p>
             )}
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={unreadCount === 0}
-            onClick={() => void markAllRead()}
-            data-testid="notifications-mark-all-read"
-          >
-            {t('notificationsMarkAllRead')}
-          </Button>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={unreadCount === 0}
+              onClick={() => void markAllRead()}
+              data-testid="notifications-mark-all-read"
+            >
+              {t('notificationsMarkAllRead')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={notifications.every((n) => n.readAt === null)}
+              onClick={() => void deleteRead()}
+              data-testid="notifications-delete-read"
+            >
+              {t('notificationsDeleteRead')}
+            </Button>
+          </div>
         </div>
 
         {error && (
@@ -123,7 +135,9 @@ export function NotificationsTab() {
                       </Badge>
                       <span className="truncate font-medium">{presented.title}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">{presented.body}</p>
+                    {presented.body && (
+                      <p className="text-sm text-muted-foreground">{presented.body}</p>
+                    )}
                     <p className="text-xs text-muted-foreground">
                       {new Date(n.createdAt).toLocaleString()}
                     </p>

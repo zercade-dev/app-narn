@@ -29,6 +29,18 @@ notificationsRouter.get(
 );
 
 /**
+ * GET /api/notifications/latest
+ * When the newest notification came or last changed, the unread count and the
+ * total. Open pages ask for it every few seconds and load the list only if it has changed.
+ */
+notificationsRouter.get(
+  '/latest',
+  asyncHandler(async (_req, res) => {
+    res.json(await getNotificationStore().latest());
+  }),
+);
+
+/**
  * POST /api/notifications/:id/read
  * Marks one notification read. The store treats a foreign/missing id as a
  * silent no-op (RLS-scoped, not an explicit filter) rather than signaling a
@@ -68,6 +80,20 @@ notificationsRouter.post(
   asyncHandler(async (_req, res) => {
     const result = await getNotificationStore().markInformationalRead();
     logger.info('notifications:read-informational', { count: result.count });
+    res.json(result);
+  }),
+);
+
+/**
+ * DELETE /api/notifications/read
+ * Removes every read notification of the current tenant. Registered before
+ * `/:id`, which would take `read` for an id.
+ */
+notificationsRouter.delete(
+  '/read',
+  asyncHandler(async (_req, res) => {
+    const result = await getNotificationStore().deleteRead();
+    logger.info('notifications:read-deleted', { count: result.count });
     res.json(result);
   }),
 );
