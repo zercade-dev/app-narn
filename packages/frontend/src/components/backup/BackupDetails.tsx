@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 export interface BackupManifest {
   projectId: string;
@@ -24,7 +25,7 @@ export function BackupDetails({
       </p>
       <p>
         <span className="font-medium">{t('previewCreatedAt')}</span>{' '}
-        {new Date(manifest.createdAt).toLocaleString()}
+        {formatToTheSecond(manifest.createdAt)}
       </p>
     </div>
   );

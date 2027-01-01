@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { LangCode } from '@/components/ui/lang-code-chip';
+import { formatDate } from '../../lib/project-display.js';
 
 /**
  * A single source-text group: a (clampable) source header followed by its
@@ -96,7 +97,7 @@ function TmSourceGroup({
                   {variant.moduleId}
                 </span>
                 <span className="font-mono text-[11px] text-muted-foreground">
-                  {new Date(variant.timestamp).toLocaleDateString()}
+                  {formatDate(variant.timestamp)}
                 </span>
                 <Button
                   size="icon"

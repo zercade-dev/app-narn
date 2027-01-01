@@ -11,12 +11,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 const ALL_RUNS = '__all_runs__';
 
 /** Short, friendly label for a run: local timestamp plus a 6-char id suffix. */
 function formatRunLabel(run: RunStatus): string {
-  const when = new Date(run.startedAt).toLocaleString();
+  const when = formatToTheSecond(run.startedAt);
   const shortId = run.runId.slice(0, 6);
   return `${when} · ${shortId}`;
 }

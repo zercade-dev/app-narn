@@ -48,6 +48,7 @@ import {
 } from '@/components/ui/sheet';
 import { LangCodeChip } from '@/components/ui/lang-code-chip';
 import { useCloseOnGuideBack } from '../../lib/tour/close-form.js';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 interface DiffSummary {
   imported: number;
@@ -430,8 +431,11 @@ export function DataTab() {
         return;
       }
       const known = buildKnownHeadersSet();
-      const unknown = parsed.headers.filter((h) => !known.has(h.toLowerCase()));
-      const { colToCode } = buildCsvColumnMap(parsed.headers);
+      const { colToCode } = buildCsvColumnMap(parsed.headers, activeProject.sourceLanguage);
+      // "ID" is the code of a language, but here it can be a column with ids.
+      const unknown = parsed.headers.filter(
+        (h) => !known.has(h.toLowerCase()) || (h.toLowerCase() === 'id' && !colToCode.has(h)),
+      );
       const rawNewline = findRawNewlineLanguages(parsed.rows, colToCode);
 
       // Always review before importing: the sheet carries the add-only vs
@@ -784,7 +788,7 @@ export function DataTab() {
                       data-testid="import-snapshot-note"
                     >
                       {t('importSnapshotNote', {
-                        date: new Date(diffNotice.snapshot.createdAt).toLocaleString(),
+                        date: formatToTheSecond(diffNotice.snapshot.createdAt),
                       })}
                     </div>
                   )}

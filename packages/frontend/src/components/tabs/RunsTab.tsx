@@ -82,6 +82,7 @@ import { cn, relativeTime } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { AiReviewDialog, type AiReviewOverride } from './AiReviewDialog.js';
 import { useRelativeTimeTick } from '../config/ModelRefreshControl.js';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 interface RunsTabProps {
   projectId: string;
@@ -1159,7 +1160,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                               >
                                 <div
                                   className="text-[10px] text-muted-foreground"
-                                  title={new Date(run.waitingForQuota.resumeAt).toLocaleString()}
+                                  title={formatToTheSecond(run.waitingForQuota.resumeAt)}
                                   data-testid={`run-waiting-resume-at-${run.runId}`}
                                 >
                                   {t('runs.waitingResumesAt', {
@@ -1290,10 +1291,7 @@ export function RunsTab({ projectId }: Readonly<RunsTabProps>) {
                               </p>
                             )}
                           </TableCell>
-                          <TableCell
-                            className="text-sm"
-                            title={new Date(run.startedAt).toLocaleString()}
-                          >
+                          <TableCell className="text-sm" title={formatToTheSecond(run.startedAt)}>
                             {relativeTime(new Date(run.startedAt))}
                           </TableCell>
                           {showTriggeredBy && (

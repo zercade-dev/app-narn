@@ -6,6 +6,7 @@ import { revokeInvite, type InviteRecord } from '../../lib/collab-api.js';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../ui/table';
+import { formatDateAndTime } from '../../lib/project-display.js';
 
 interface InvitesSectionProps {
   readonly projectId: string;
@@ -67,8 +68,8 @@ export function InvitesSection({ projectId, invites, onRevoked }: InvitesSection
                     data-testid={`invite-row-${invite.id}`}
                     className={cn(!isPending && 'opacity-50')}
                   >
-                    <TableCell>{new Date(invite.createdAt).toLocaleString()}</TableCell>
-                    <TableCell>{new Date(invite.expiresAt).toLocaleString()}</TableCell>
+                    <TableCell>{formatDateAndTime(invite.createdAt)}</TableCell>
+                    <TableCell>{formatDateAndTime(invite.expiresAt)}</TableCell>
                     <TableCell data-testid={`invite-status-${invite.id}`}>
                       {t(`invites.status.${status}`)}
                     </TableCell>

@@ -43,6 +43,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs.js';
 import { isOfferableModule, basesWithInstances } from '@/lib/module-options';
 import { RoutingModeToggle } from './SimpleRoutingConfig.js';
+import { formatNumber } from '../../lib/project-display.js';
 
 /** Module shape the routing UI needs to decide selectability and render labels. */
 export interface RoutingModuleOption {
@@ -1325,7 +1326,7 @@ export function BatchConfigEditor({
                           <span className="shrink-0">
                             {rule.maxLength === undefined
                               ? '—'
-                              : `≤ ${rule.maxLength.toLocaleString()}`}
+                              : `≤ ${formatNumber(rule.maxLength)}`}
                           </span>
                           {rule.categories?.length ? (
                             <span className="shrink-0 text-xs bg-muted rounded px-1.5 py-0.5">
@@ -1455,7 +1456,7 @@ export function BatchConfigEditor({
                     </Badge>
                     <span>
                       {t('routing.templateMeta', {
-                        maxLength: dr.maxLength?.toLocaleString() ?? '',
+                        maxLength: dr.maxLength == null ? '' : formatNumber(dr.maxLength),
                       })}
                     </span>
                   </div>

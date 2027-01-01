@@ -7,6 +7,7 @@ import { presentEntry } from '@/lib/log-presentation/present.js';
 import { visibleMeta } from '@/lib/log-presentation/fallback.js';
 import type { LogGroup } from '@/lib/log-presentation/group.js';
 import type { LogEntry } from '@/stores/logger-store.js';
+import { formatTime } from '../../lib/project-display.js';
 
 const LEVEL_BADGE_VARIANT: Record<
   LogEntry['level'],
@@ -34,7 +35,7 @@ function formatMetaEntry([k, v]: [string, unknown]): string {
 
 /** One retained group member's timestamp + metadata (minus `stack`), compact. */
 function memberDetailLine(member: LogEntry): string {
-  const time = new Date(member.timestamp).toLocaleTimeString();
+  const time = formatTime(member.timestamp);
   if (!member.metadata) return time;
   const pairs = Object.entries(member.metadata).filter(([k]) => k !== 'stack');
   return pairs.length > 0 ? `${time} ${pairs.map(formatMetaEntry).join(' ')}` : time;
@@ -69,7 +70,7 @@ export function ConsoleLogRow({ group, raw, expanded, onToggle }: Readonly<Conso
     <>
       <div className="flex gap-2 items-start">
         <span className="text-muted-foreground/60 shrink-0 text-[10px]">
-          {new Date(entry.timestamp).toLocaleTimeString()}
+          {formatTime(entry.timestamp)}
         </span>
         <Badge
           variant={

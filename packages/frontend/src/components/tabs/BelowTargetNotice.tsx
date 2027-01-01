@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '../ui/dialog';
 import { toast } from '@/lib/toast';
+import { formatDateAndTime } from '../../lib/project-display.js';
 
 export function BelowTargetNotice({
   run,
@@ -65,7 +66,7 @@ export function BelowTargetNotice({
         <p>
           {target.resumeAt === null
             ? t('runs.belowTargetNoEstimate')
-            : t('runs.belowTargetResumeAt', { time: new Date(target.resumeAt).toLocaleString() })}
+            : t('runs.belowTargetResumeAt', { time: formatDateAndTime(target.resumeAt) })}
         </p>
       </div>
       {onAccept && (

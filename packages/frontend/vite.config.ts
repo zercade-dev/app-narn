@@ -114,6 +114,11 @@ function generateDevCSPHeader(): string {
     .join('; ');
 }
 
+// The inline script in index.html also brings back what a browser dropped because the network
+// of the computer changed, as it does when Docker starts. Otherwise the page stays at
+// "Loading…". It reloads only for the start script: once that has run, the key of a shared
+// link is no longer in the address. A stylesheet is fetched again without a reload.
+// The scripts of Vite's dev server start with "/@" and don't count.
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(APP_VERSION),
@@ -191,7 +196,7 @@ export default defineConfig({
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'geolocation=(), microphone=(), camera=()'
+      'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
     },
   },
   // Built-app serving for fast e2e workers: vite preview serves the prebuilt

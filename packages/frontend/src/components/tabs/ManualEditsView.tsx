@@ -7,6 +7,7 @@ import { apiRequest } from '../../hooks/use-api.js';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Card } from '../ui/card';
 import { Badge } from '../ui/badge';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 interface ManualEditsViewProps {
   projectId: string;
@@ -139,7 +140,7 @@ export function ManualEditsView({ projectId }: Readonly<ManualEditsViewProps>) {
                     className="text-sm whitespace-nowrap"
                     data-testid={`manual-edit-when-${edit.id}`}
                   >
-                    {new Date(edit.createdAt).toLocaleString()}
+                    {formatToTheSecond(edit.createdAt)}
                   </TableCell>
                   {showEditedBy && (
                     <TableCell data-testid={`manual-edit-by-${edit.id}`}>

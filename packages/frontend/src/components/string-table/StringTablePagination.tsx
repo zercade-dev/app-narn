@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { PAGE_SIZE_OPTIONS } from './string-table-view-types.js';
+import { formatNumber } from '../../lib/project-display.js';
 
 interface StringTablePaginationProps {
   /** Hides "Sort by similarity": the server lets only the owner compute that order. */
@@ -68,8 +69,8 @@ export function StringTablePagination({
             <span>
               {t('pagination.rowsFiltered', {
                 count: entriesLength,
-                formattedCount: entriesLength.toLocaleString(),
-                totalCount: totalEntries.toLocaleString(),
+                formattedCount: formatNumber(entriesLength),
+                totalCount: formatNumber(totalEntries),
               })}
             </span>
             <button
@@ -85,7 +86,7 @@ export function StringTablePagination({
           <span>
             {t('pagination.rows', {
               count: entriesLength,
-              formattedCount: entriesLength.toLocaleString(),
+              formattedCount: formatNumber(entriesLength),
             })}
           </span>
         )}

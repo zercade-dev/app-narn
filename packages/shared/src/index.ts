@@ -293,6 +293,7 @@ export {
   parseGameCSVByLine,
   MAX_CSV_COLUMNS,
   buildCsvColumnMap,
+  isCalledId,
   findRawNewlineLanguages,
   serializeGameCSV,
   isRoundTripUnsafe,

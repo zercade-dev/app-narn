@@ -29,6 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { formatNumber } from '../../lib/project-display.js';
 
 export function StringTableFilters() {
   const { t, i18n } = useTranslation(['strings', 'review']);
@@ -404,7 +405,7 @@ export function StringTableFilters() {
                     className="ml-auto text-[10px] bg-status-warn/15 text-status-warn px-1.5 py-0.5 rounded-full font-semibold tabular-nums"
                     data-testid="filter-untranslated-count"
                   >
-                    {missingCount.toLocaleString()}
+                    {formatNumber(missingCount)}
                   </span>
                 )}
               </label>
@@ -542,7 +543,7 @@ export function StringTableFilters() {
                       className="ml-auto text-[10px] bg-status-info/15 text-status-info px-1.5 py-0.5 rounded-full font-semibold tabular-nums"
                       data-testid="filter-flagged-new-count"
                     >
-                      {flaggedNewIds.length.toLocaleString()}
+                      {formatNumber(flaggedNewIds.length)}
                     </span>
                   )}
                 </label>

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { formatPercent } from './chart-utils.js';
+import { formatNumber } from '../../../lib/project-display.js';
 
 export interface PassRateDonutProps {
   readonly passRate: number;
@@ -70,7 +71,7 @@ export function PassRateDonut({ passRate, passed, failed, size = 120 }: PassRate
       role="img"
       aria-label={`${t('legend.passed')}: ${pctLabel}`}
     >
-      <title>{`${t('legend.passed')}: ${passed.toLocaleString()} / ${t('legend.failed')}: ${failed.toLocaleString()}`}</title>
+      <title>{`${t('legend.passed')}: ${formatNumber(passed)} / ${t('legend.failed')}: ${formatNumber(failed)}`}</title>
       <circle
         cx={cx}
         cy={cy}

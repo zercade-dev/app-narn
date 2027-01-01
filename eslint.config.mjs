@@ -44,5 +44,19 @@ export default [
       'no-undef': 'off',
     },
   },
+  {
+    files: ['packages/frontend/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'CallExpression[arguments.length=0][callee.property.name=/^toLocale(Date|Time)?String$/]',
+          message:
+            'This follows the browser and not the language chosen in NARN. Use the functions in lib/project-display.ts.',
+        },
+      ],
+    },
+  },
   prettier,
 ];

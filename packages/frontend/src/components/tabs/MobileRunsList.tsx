@@ -13,6 +13,7 @@ import { chatRunData, chatTypeKey } from './run-status-ui.js';
 import { RUN_TYPE_KEY, isChatRun } from '@/lib/run-kind';
 import { relativeTime } from '@/lib/utils';
 import { useRelativeTimeTick } from '../config/ModelRefreshControl.js';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 /**
  * Read-only mobile presentation of the Activity tab: one card per run with
@@ -107,7 +108,7 @@ export function MobileRunsList({ projectId }: Readonly<{ projectId: string }>) {
                 )}
                 <span
                   className="shrink-0 text-xs text-muted-foreground"
-                  title={new Date(run.startedAt).toLocaleString()}
+                  title={formatToTheSecond(run.startedAt)}
                 >
                   {relativeTime(new Date(run.startedAt))}
                 </span>
