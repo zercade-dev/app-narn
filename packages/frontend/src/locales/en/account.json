@@ -49,6 +49,7 @@
   "notificationsUnreadCount_one": "{{count}} unread notification",
   "notificationsUnreadCount_other": "{{count}} unread notifications",
   "notificationsMarkAllRead": "Mark all read",
+  "notificationsDeleteRead": "Delete all read",
   "notificationsMarkRead": "Mark read",
   "notificationsDismiss": "Dismiss",
   "notificationsLoading": "Loading your notifications…",
@@ -120,9 +121,7 @@
       "fetched_other": "Fetched {{formattedCount}} new or changed texts."
     },
     "agentCopy": {
-      "title": "\"{{name}}\" fetched a copy of {{project}}",
-      "body_one": "If that wasn't you, delete the key. {{formattedCount}} text is now on the computer that uses it.",
-      "body_other": "If that wasn't you, delete the key. All {{formattedCount}} texts are now on the computer that uses it."
+      "title": "\"{{name}}\" fetched a copy of {{project}}"
     },
     "languageCount_one": "{{count}} language",
     "languageCount_other": "{{count}} languages",

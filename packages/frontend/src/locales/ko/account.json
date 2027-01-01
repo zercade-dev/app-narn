@@ -48,6 +48,7 @@
   "notificationsDescription": "계정과 플랫폼 활동에 대한 알림이에요.",
   "notificationsUnreadCount_other": "읽지 않은 알림 {{count}}개",
   "notificationsMarkAllRead": "모두 읽음으로 표시",
+  "notificationsDeleteRead": "읽은 알림 모두 삭제",
   "notificationsMarkRead": "읽음으로 표시",
   "notificationsDismiss": "삭제",
   "notificationsLoading": "알림을 불러오는 중…",
@@ -111,8 +112,7 @@
       "fetched_other": "새로 추가되거나 변경된 텍스트 {{formattedCount}}개를 가져갔어요."
     },
     "agentCopy": {
-      "title": "“{{name}}” 키로 {{project}} 프로젝트의 사본을 가져갔어요",
-      "body_other": "직접 한 일이 아니라면 키를 삭제하세요. 모든 텍스트({{formattedCount}}개)가 이제 이 키를 쓰는 컴퓨터에 있어요."
+      "title": "“{{name}}” 키로 {{project}} 프로젝트의 사본을 가져갔어요"
     },
     "languageCount_other": "{{count}}개 언어",
     "accessKeyOpened": {

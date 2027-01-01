@@ -49,6 +49,7 @@
   "notificationsUnreadCount_one": "{{count}} notification non lue",
   "notificationsUnreadCount_other": "{{count}} notifications non lues",
   "notificationsMarkAllRead": "Tout marquer comme lu",
+  "notificationsDeleteRead": "Supprimer les notifications lues",
   "notificationsMarkRead": "Marquer comme lu",
   "notificationsDismiss": "Ignorer",
   "notificationsLoading": "Chargement de vos notifications…",
@@ -120,9 +121,7 @@
       "fetched_other": "{{formattedCount}} textes récupérés (nouveaux ou modifiés)."
     },
     "agentCopy": {
-      "title": "La clé « {{name}} » a servi à récupérer une copie du projet {{project}}",
-      "body_one": "Si ce n’était pas vous, supprimez la clé. {{formattedCount}} texte est maintenant sur l’ordinateur qui utilise cette clé.",
-      "body_other": "Si ce n’était pas vous, supprimez la clé. Les {{formattedCount}} textes sont maintenant sur l’ordinateur qui utilise cette clé."
+      "title": "La clé « {{name}} » a servi à récupérer une copie du projet {{project}}"
     },
     "languageCount_one": "{{count}} langue",
     "languageCount_other": "{{count}} langues",

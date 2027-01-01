@@ -902,6 +902,9 @@ export interface NotificationStore {
   // Marks unread broadcasts and non-problem kinds read; leaves PROBLEM_NOTIFICATION_KINDS unread.
   markInformationalRead(): Promise<{ count: number }>;
   delete(id: string): Promise<void>; // foreign/missing id is a no-op
+  deleteRead(): Promise<{ count: number }>;
+  // Enough to tell whether the list has changed, without loading it.
+  latest(): Promise<{ latestAt: string | null; unreadCount: number }>;
 }
 
 /**
