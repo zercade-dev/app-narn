@@ -2,9 +2,11 @@
 
 ## Tổng quan
 
-Nếu bạn làm việc với một tác tử AI, chẳng hạn Claude Code hoặc Codex, bạn có thể kết nối nó với NARN. Khi đó, tác tử dịch văn bản, quản lý bảng thuật ngữ và tạo dự án cho bạn, còn bạn duyệt kết quả của nó như thường lệ.
+Nếu bạn làm việc với một tác tử AI, chẳng hạn Claude Code hoặc Codex, bạn có thể kết nối nó với NARN. Khi đó, tác tử nhập và dịch văn bản, quản lý bảng thuật ngữ và tạo dự án cho bạn, còn bạn duyệt kết quả của nó như thường lệ.
 
-Tác tử làm việc bằng mô hình AI của riêng nó. Các khóa nhà cung cấp trong [kho bảo mật](guide:usage-vault) của bạn không được dùng đến, nên bạn không cần mở khóa kho. Nếu bạn muốn dịch bằng nhà cung cấp của mình, hãy xem phần **Dịch bằng nhà cung cấp của bạn** bên dưới.
+Tác tử làm việc bằng mô hình AI của riêng nó. Các khóa nhà cung cấp trong [kho bảo mật](guide:usage-vault) của bạn không được dùng đến, nên bạn không cần mở khóa kho.
+
+Ai dịch là do bạn quyết định. Tác tử có thể dịch, hoặc bạn tự dịch trong NARN còn tác tử chỉ cập nhật văn bản nguồn. Cả hai cách đều đúng, hãy xem phần **Hai cách dịch** bên dưới.
 
 Tác tử của bạn làm việc trong phiên bản cục bộ của NARN, trên máy tính của chính bạn. Nếu dự án của bạn nằm trong phiên bản web, phiên bản cục bộ giữ bản sao của chúng và đồng bộ hai bên, nên mọi người vẫn làm việc tiếp được trong phiên bản web.
 
@@ -59,25 +61,38 @@ Có thể có người sửa một bản dịch trong phiên bản web đúng l�
 * Dòng phía trên dự án cho biết có bao nhiêu xung đột. Hãy nhấn vào số đó để xem cả hai bản, ai đã sửa bản trong phiên bản web và sửa lúc nào. Sau đó chọn bản bạn muốn giữ.
 * Tác tử cũng có thể giúp bạn việc này. Nó cho bạn xem các xung đột và làm theo quyết định của bạn.
 
+## Hai cách dịch
+
+Cách nào cũng được. Hãy chọn cách phù hợp với bạn, hoặc dùng cả hai, ví dụ cho các ngôn ngữ khác nhau.
+
+### Tác tử của bạn dịch
+
+Hãy nhờ nó dịch. Nó dùng mô hình AI của riêng nó, bối cảnh bạn đã ghi và các bảng thuật ngữ của bạn, còn bạn duyệt kết quả.
+
+### Bạn dịch trong NARN
+
+Tác tử chỉ cập nhật văn bản nguồn. Hãy nhờ nó nhập các văn bản mới và đã thay đổi, rồi bạn tự dịch:
+
+* **Bằng nhà cung cấp bạn đã thiết lập**: mở **Bản dịch**, chọn các văn bản rồi nhấn **Dịch mục đã chọn**. Trong dự án mới, NARN Freeway dịch bằng các khóa gói miễn phí của bạn. Để dùng nhà cung cấp khác, hãy nhấn **Thay đổi** trong cửa sổ vừa mở. Ở chế độ **Nâng cao**, bạn chọn nhà cung cấp trong tab [Điều phối](guide:usage-routing). Tác tử không dùng được các nhà cung cấp này, nên bạn phải tự bắt đầu việc dịch.
+* **Cùng với người khác**: [chia sẻ dự án](guide:usage-share-project) trong phiên bản web và chọn những ngôn ngữ mà mỗi người được phép sửa.
+* **Thủ công**: mở **Bản dịch**, nhấn vào một ô, gõ văn bản rồi lưu lại.
+
+Khi dịch xong, hãy báo cho tác tử. Nó lấy các bản dịch, kiểm tra lại nếu bạn muốn, rồi lưu thành tệp cho trò chơi.
+
+Nếu dự án nằm trong phiên bản web, bạn cũng có thể dịch ở đó. Để nhập văn bản, khóa của tác tử phải cho phép **Tạo dự án và nhập văn bản**.
+
 ## Có thể nhờ tác tử làm gì
 
 Cứ nói theo cách của bạn, ví dụ:
 
 * “Cho tôi xem các dự án của tôi trên NARN và những gì còn phải dịch.”
 * “Dịch các văn bản chưa dịch sang tiếng Pháp trong dự án Island Quest của tôi.”
+* “Nhập texts.csv vào Island Quest. Tôi sẽ tự dịch các văn bản mới.”
 * “Kiểm tra các bản dịch tiếng Đức trong Island Quest và sửa lỗi.”
 * “Thêm tên các nhân vật của tôi vào bảng thuật ngữ của Island Quest.”
 * “Trong Island Quest có xung đột nào không? Cho tôi xem cả hai bản.”
 
 Với mỗi văn bản, tác tử nhận được bối cảnh bạn đã ghi và các thuật ngữ khớp trong những [bảng thuật ngữ](guide:usage-glossary) đang bật. Bạn điền ở đó càng nhiều thì bản dịch của tác tử càng tốt.
-
-## Dịch bằng nhà cung cấp của bạn
-
-Bạn không nhất thiết phải dịch bằng mô hình AI của tác tử. Tác tử không dùng được các nhà cung cấp AI bạn đã thiết lập trong NARN, nhưng bạn thì dùng được, và tác tử lo phần còn lại:
-
-1. Nhờ tác tử nhập các văn bản mới và đã thay đổi. Trong dự án từ phiên bản web, khóa của tác tử phải cho phép **Tạo dự án và nhập văn bản**.
-2. Trong NARN, mở **Bản dịch**, chọn các văn bản rồi nhấn **Dịch mục đã chọn**. Trong dự án mới, NARN Freeway dịch bằng các khóa gói miễn phí của bạn. Để dùng nhà cung cấp khác, hãy nhấn **Thay đổi** trong cửa sổ vừa mở. Ở chế độ **Nâng cao**, bạn chọn nhà cung cấp trong tab [Điều phối](guide:usage-routing). Nếu dự án nằm trong phiên bản web, bạn cũng có thể thực hiện bước này ở đó.
-3. Khi lần chạy kết thúc, hãy báo cho tác tử. Nó lấy các bản dịch, kiểm tra lại nếu bạn muốn, rồi lưu thành tệp cho trò chơi.
 
 ## Kiểm tra kết quả của tác tử
 

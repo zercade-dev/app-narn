@@ -2,9 +2,11 @@
 
 ## Übersicht
 
-Wenn du mit einem KI-Agenten wie Claude Code oder Codex arbeitest, kannst du ihn mit NARN verbinden. Er übersetzt dann Texte, pflegt dein Glossar und erstellt Projekte für dich, und du prüfst seine Arbeit wie gewohnt.
+Wenn du mit einem KI-Agenten wie Claude Code oder Codex arbeitest, kannst du ihn mit NARN verbinden. Er importiert und übersetzt dann Texte, pflegt dein Glossar und erstellt Projekte für dich, und du prüfst seine Arbeit wie gewohnt.
 
-Der Agent arbeitet mit seinem eigenen KI-Modell. Die Anbieter-Schlüssel in deinem [Tresor](guide:usage-vault) werden nicht verwendet, der Tresor kann also gesperrt bleiben. Wie du stattdessen mit deinen eigenen Anbietern übersetzt, steht weiter unten im Abschnitt **Mit eigenen Anbietern übersetzen**.
+Der Agent arbeitet mit seinem eigenen KI-Modell. Die Anbieter-Schlüssel in deinem [Tresor](guide:usage-vault) werden nicht verwendet, der Tresor kann also gesperrt bleiben.
+
+Wer übersetzt, entscheidest du. Entweder übersetzt dein Agent, oder du übersetzt in NARN und dein Agent hält nur die Quelltexte aktuell. Beide Wege sind richtig, siehe **Zwei Wege zum Übersetzen** weiter unten.
 
 Dein Agent arbeitet in der lokalen Version von NARN, also auf deinem eigenen Computer. Wenn deine Projekte in der Webversion liegen, können dort alle weiterarbeiten. Die lokale Version speichert Kopien der Projekte und hält sie mit der Webversion synchron.
 
@@ -59,25 +61,38 @@ Manchmal ändert jemand eine Übersetzung in der Webversion, während du oder de
 * In der Zeile über dem Projekt steht, wie viele Konflikte es gibt. Klicke auf die Zahl, dann siehst du beide Texte und auch, wer den Text in der Webversion wann geändert hat. Wähle danach aus, welcher bleiben soll.
 * Das kannst du auch mit deinem Agenten machen. Er zeigt dir die Konflikte und setzt um, was du entscheidest.
 
+## Zwei Wege zum Übersetzen
+
+Beide Wege sind richtig. Nimm den, der besser zu dir passt, oder beide, zum Beispiel für verschiedene Sprachen.
+
+### Dein Agent übersetzt
+
+Bitte ihn um die Übersetzungen. Er verwendet sein eigenes KI-Modell, den Kontext, den du notiert hast, und deine Glossare, und du prüfst das Ergebnis.
+
+### Du übersetzt in NARN
+
+Dein Agent hält nur die Quelltexte aktuell. Bitte ihn, deine neuen und geänderten Texte zu importieren, und übersetze sie dann selbst:
+
+* **Mit einem Anbieter, den du eingerichtet hast**: **Übersetzungen** öffnen, die Texte auswählen und auf **Auswahl übersetzen** klicken. In einem neuen Projekt übersetzt NARN Freeway mit deinen Schlüsseln für den Gratis-Tarif. Für einen anderen Anbieter im nächsten Fenster auf **Ändern** klicken. Im Modus **Erweitert** wählst du ihn im Tab [Routing](guide:usage-routing). Dein Agent kann diese Anbieter nicht verwenden, deshalb startest du die Übersetzung selbst.
+* **Mit anderen zusammen**: in der Webversion [das Projekt teilen](guide:usage-share-project) und festlegen, welche Sprachen jede Person bearbeiten darf.
+* **Von Hand**: **Übersetzungen** öffnen, auf eine Zelle klicken, den Text schreiben und speichern.
+
+Wenn du fertig bist, gib deinem Agenten Bescheid. Er holt die Übersetzungen ab, prüft sie auf Wunsch und speichert sie als Datei für das Spiel.
+
+Liegt das Projekt in der Webversion, kannst du auch dort übersetzen. Für den Import muss der Schlüssel des Agenten **Projekte erstellen und Texte importieren** erlauben.
+
 ## Worum du deinen Agenten bitten kannst
 
 Verwende deine eigenen Worte, zum Beispiel:
 
 * „Zeig mir meine NARN-Projekte und was dort noch übersetzt werden muss.“
 * „Übersetze in meinem Projekt Island Quest alles, was auf Französisch noch fehlt.“
+* „Importiere texts.csv in Island Quest. Die neuen Texte übersetze ich selbst.“
 * „Prüfe die deutschen Übersetzungen in Island Quest und korrigiere die Fehler.“
 * „Nimm die Namen meiner Figuren in das Glossar von Island Quest auf.“
 * „Gibt es in Island Quest Konflikte? Zeig mir beide Texte.“
 
 Zu jedem Text bekommt dein Agent den Kontext, den du notiert hast, und die passenden Begriffe aus den aktivierten [Glossaren](guide:usage-glossary). Je mehr du dort eingetragen hast, desto besser werden seine Übersetzungen.
-
-## Mit eigenen Anbietern übersetzen
-
-Du musst nicht mit dem KI-Modell deines Agenten übersetzen. Dein Agent kann die KI-Anbieter, die du in NARN eingerichtet hast, zwar nicht verwenden, du aber schon, und er übernimmt den Rest:
-
-1. Den Agenten bitten, deine neuen und geänderten Texte zu importieren. In einem Projekt aus der Webversion muss der Schlüssel des Agenten **Projekte erstellen und Texte importieren** erlauben.
-2. In NARN **Übersetzungen** öffnen, die Texte auswählen und auf **Auswahl übersetzen** klicken. In einem neuen Projekt übersetzt NARN Freeway mit deinen Schlüsseln für den Gratis-Tarif. Für einen anderen Anbieter im nächsten Fenster auf **Ändern** klicken. Im Modus **Erweitert** wählst du ihn im Tab [Routing](guide:usage-routing). Liegt das Projekt in der Webversion, kannst du diesen Schritt auch dort ausführen.
-3. Wenn der Durchlauf fertig ist, dem Agenten Bescheid geben. Er holt die Übersetzungen ab, prüft sie auf Wunsch und speichert sie als Datei für das Spiel.
 
 ## Seine Arbeit prüfen
 

@@ -11,7 +11,7 @@ To translate: list_projects, get_project for languages, limits and guidance, the
 
 Keep tags, variables and placeholders exactly as they are in the source. What you save is checked at once and waits for a person's review.
 
-You translate with your own model. NARN can also translate with the AI providers the person connected there, but only the person can start that. If they want it, bring new and changed texts in with import_strings, and ask them to select the texts under Translations and click "Translate selected". A new project uses NARN Freeway until they choose another provider. When they say it is done, call sync_project if the project is marked web, and then go on.
+There are two ways to translate, and both are right. You do it with your own model, or the person does it in NARN: with the AI providers they connected there (you can't use those), with other people, or by hand. If they only want new or changed texts in NARN, use import_strings and leave the translations to them. For a provider, they select the texts under Translations and click "Translate selected". A new project uses NARN Freeway until they choose another one. When they say it is done, call sync_project if the project is marked web, and then go on.
 
 Projects marked web are copies of projects in the web version, where other people may be working too. NARN keeps them the same by itself. When you are done, call sync_project and tell the person about every conflict: the string, both texts, who changed it and when. They decide which text stays.
 

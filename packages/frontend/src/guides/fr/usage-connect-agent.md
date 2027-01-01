@@ -2,9 +2,11 @@
 
 ## Aperçu
 
-Si vous travaillez avec un agent IA, comme Claude Code ou Codex, vous pouvez le connecter à NARN. Il traduit alors des textes, s’occupe de votre glossaire et crée des projets pour vous, et vous révisez son travail comme d’habitude.
+Si vous travaillez avec un agent IA, comme Claude Code ou Codex, vous pouvez le connecter à NARN. Il importe et traduit alors des textes, s’occupe de votre glossaire et crée des projets pour vous, et vous révisez son travail comme d’habitude.
 
-L’agent travaille avec son propre modèle d’IA. Les clés de fournisseurs enregistrées dans votre [coffre](guide:usage-vault) ne sont pas utilisées, le coffre peut donc rester verrouillé. Si vous préférez traduire avec vos propres fournisseurs, consultez plus bas **Traduire avec vos propres fournisseurs**.
+L’agent travaille avec son propre modèle d’IA. Les clés de fournisseurs enregistrées dans votre [coffre](guide:usage-vault) ne sont pas utilisées, le coffre peut donc rester verrouillé.
+
+C’est vous qui décidez qui traduit. Votre agent peut s’en charger, ou vous traduisez dans NARN et votre agent s’occupe seulement de tenir à jour les textes source. Les deux façons de faire sont bonnes, consultez plus bas **Deux façons de traduire**.
 
 Votre agent travaille dans la version locale de NARN, sur votre propre ordinateur. Si vos projets se trouvent dans la version web, la version locale en garde des copies et synchronise les deux. Tout le monde peut ainsi continuer à travailler dans la version web.
 
@@ -59,25 +61,38 @@ Il peut arriver que quelqu’un modifie une traduction dans la version web penda
 * La ligne au-dessus du projet indique le nombre de conflits. Cliquez sur ce nombre pour voir les deux textes, et aussi qui a modifié celui de la version web et quand. Choisissez ensuite celui que vous voulez garder.
 * Vous pouvez aussi le faire avec votre agent. Il vous montre les conflits et applique vos décisions.
 
+## Deux façons de traduire
+
+Les deux sont bonnes. Choisissez celle qui vous convient, ou utilisez les deux, par exemple pour des langues différentes.
+
+### Votre agent traduit
+
+Demandez-lui les traductions. Il utilise son propre modèle d’IA, le contexte que vous avez noté et vos glossaires, et vous révisez le résultat.
+
+### Vous traduisez dans NARN
+
+Votre agent s’occupe seulement de tenir à jour les textes source. Demandez-lui d’importer vos textes nouveaux et modifiés, puis traduisez-les vous-même :
+
+* **Avec un fournisseur que vous avez configuré** : ouvrez **Traductions**, sélectionnez les textes et cliquez sur **Traduire la sélection**. Dans un nouveau projet, c’est NARN Freeway qui traduit, avec vos clés de l’offre gratuite. Pour utiliser un autre fournisseur, cliquez sur **Modifier** dans la fenêtre qui s’ouvre. En mode **Avancé**, vous le choisissez dans l’onglet [Routage](guide:usage-routing). Votre agent ne peut pas utiliser ces fournisseurs, c’est donc à vous de lancer la traduction.
+* **Avec d’autres personnes** : [partagez le projet](guide:usage-share-project) dans la version web et choisissez les langues que chacune peut modifier.
+* **À la main** : ouvrez **Traductions**, cliquez sur une cellule, écrivez le texte et enregistrez-le.
+
+Quand vous avez terminé, dites-le à votre agent. Il récupère les traductions, les vérifie si vous le souhaitez et les enregistre dans un fichier pour le jeu.
+
+Si le projet se trouve dans la version web, vous pouvez aussi y traduire. Pour l’importation, la clé de l’agent doit avoir la permission **Créer des projets et importer des textes**.
+
 ## Ce que vous pouvez demander à votre agent
 
 Dites-le avec vos propres mots, par exemple :
 
 * « Montre-moi mes projets NARN et ce qu’il reste à traduire. »
 * « Traduis en français les textes qui manquent encore dans mon projet Island Quest. »
+* « Importe texts.csv dans Island Quest. Je traduirai moi-même les nouveaux textes. »
 * « Vérifie les traductions allemandes d’Island Quest et corrige les erreurs. »
 * « Ajoute les noms de mes personnages au glossaire d’Island Quest. »
 * « Y a-t-il des conflits dans Island Quest ? Montre-moi les deux textes. »
 
 Pour chaque texte, votre agent reçoit le contexte que vous avez noté et les termes correspondants des [glossaires](guide:usage-glossary) activés. Plus ces informations sont complètes, meilleures sont ses traductions.
-
-## Traduire avec vos propres fournisseurs
-
-Rien ne vous oblige à traduire avec le modèle d’IA de votre agent. Votre agent ne peut pas utiliser les fournisseurs d’IA que vous avez configurés dans NARN, mais vous pouvez le faire, et il s’occupe du reste :
-
-1. Demandez à votre agent d’importer vos textes nouveaux et modifiés. Dans un projet de la version web, la clé de l’agent doit avoir la permission **Créer des projets et importer des textes**.
-2. Dans NARN, ouvrez **Traductions**, sélectionnez les textes et cliquez sur **Traduire la sélection**. Dans un nouveau projet, c’est NARN Freeway qui traduit, avec vos clés de l’offre gratuite. Pour utiliser un autre fournisseur, cliquez sur **Modifier** dans la fenêtre qui s’ouvre. En mode **Avancé**, vous le choisissez dans l’onglet [Routage](guide:usage-routing). Si le projet se trouve dans la version web, vous pouvez aussi y lancer la traduction.
-3. Une fois l’exécution terminée, dites-le à votre agent. Il récupère les traductions, les vérifie si vous le souhaitez et les enregistre dans un fichier pour le jeu.
 
 ## Vérifier son travail
 

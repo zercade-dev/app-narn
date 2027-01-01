@@ -82,11 +82,11 @@ checks, Compare and AI review.
   can still use AI if they want to, with their own provider keys, not yours. People without an
   account can join with a link that opens only this project.
 - **Connect your own agent.** Claude Code, Codex and other AI agents can work in the NARN on
-  your computer through its MCP server, also on your projects from the hosted version. They
-  translate with your context and glossaries, using their own model, and leave the result for
-  you to review. They can't use the AI providers you connected in NARN, but you don't have to
-  translate with their model: the agent imports the texts, you start the translation in NARN, and
-  the agent fetches the result. See the [NARN plugin](plugins/narn/README.md).
+  your computer through its MCP server, also on your projects from the hosted version. There are
+  two ways to translate, and both are right. Your agent does it with its own model, your context
+  and your glossaries, and you review the result. Or it only keeps the source texts up to date,
+  and you translate in NARN: with the providers you connected, with other people, or by hand.
+  See the [NARN plugin](plugins/narn/README.md).
 - **Classical machine translation.** DeepL is built in, for fast, non-AI translation whenever
   you'd rather not use an AI provider at all.
 - **Bring your own model, self-hosted.** Beyond the built-in providers, point NARN at any

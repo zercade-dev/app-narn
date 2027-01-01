@@ -10,7 +10,7 @@ It tells you what each step does and what you have to do yourself, such as insta
 
 If you would rather do everything on your own, follow [Self-hosting NARN](docs/self-hosting.md) and then open "Connect an agent" in NARN.
 
-**You don't have to translate with your agent's AI model.** Your agent can't use the AI providers you connected in NARN, but it can import your texts. You start the translation in NARN, and when it is done, your agent fetches the result. See [Who translates](#who-translates).
+**There are two ways to translate, and both are right.** Your agent can translate with its own AI model. Or it only keeps the source texts in NARN up to date, and you translate them there: with the AI providers you connected, which your agent can't use, with other people, or by hand. See [Two ways to translate](#two-ways-to-translate).
 
 The rest of this file is for your agent.
 
@@ -219,15 +219,23 @@ NARN can keep copies of these projects on this computer and sync them in both di
 
 Then `list_projects` shows these projects as well.
 
-## Who translates
+## Two ways to translate
 
-Tell the person that they can choose, every time anew:
+Both are right. Explain both to the person without recommending one. They can choose every time anew, or use both, for example for different languages.
 
-- **You translate**, with your own AI model. This counts towards the limits or the bill of your program.
-- **NARN translates**, with the AI providers the person connected there, for example with NARN Freeway. You can't use or start these providers, but you can do everything around it. If they haven't connected one yet, they do that in NARN under **Provider keys**, or in Advanced mode under **Global Config**, never in the chat.
-  1. You bring the new and changed texts into NARN with `import_strings`.
-  2. The person selects them in **Translations** and clicks **Translate selected**. In a new project or a copy from the web version, NARN Freeway translates then, with the free-tier keys they added. For another provider, such as one they pay for, they click **Change** in the window that opens. In Advanced mode they choose it under **Routing** before. If the project is from the web version, they can also do all of this there, with the providers they connected there.
-  3. When they tell you that it is done, you fetch the translations. For a project from the web version, call `sync_project` first. Then use `export_strings` to get the file for the game, or `get_work` with the filter `needs_review` to check them.
+**You translate** with your own AI model. This counts towards the limits or the bill of your program.
+
+**The person translates in NARN**, and you only keep the source texts up to date:
+
+1. You bring the new and changed texts into NARN with `import_strings`, and leave the translations to them.
+2. They translate in one of these ways, or in several:
+   - **With an AI provider they connected in NARN.** They select the texts in **Translations** and click **Translate selected**. In a new project or a copy from the web version, NARN Freeway translates then, with the free-tier keys they added. For another provider, such as one they pay for, they click **Change** in the window that opens. In Advanced mode they choose it under **Routing** before. You can't use or start these providers. If they haven't connected one yet, they do that under **Provider keys**, or in Advanced mode under **Global Config**, never in the chat.
+   - **With other people.** They share the project in the web version, in its tab **Sharing**. If it is only on this computer, the guide "Connect an Agent" in NARN explains how it gets there.
+   - **By hand.** They click on a cell in **Translations**, write the text and save it.
+
+   If the project is from the web version, they can do all of this there, too.
+
+3. When they tell you that it is done, you fetch the translations. For a project from the web version, call `sync_project` first. Then use `export_strings` to get the file for the game, or `get_work` with the filter `needs_review` to check them.
 
 ## At the end
 

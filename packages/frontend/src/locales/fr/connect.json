@@ -1,8 +1,15 @@
 {
   "title": "Connecter un agent",
-  "intro": "Votre propre agent IA, comme Claude Code ou Codex, peut travailler pour vous dans NARN. Il traduit des textes, s’occupe du glossaire et crée des projets, et ses traductions attendent votre révision.",
-  "ownProviders": "Il traduit avec son propre modèle d’IA et ne peut pas utiliser les fournisseurs d’IA que vous avez configurés dans NARN. Si vous préférez traduire avec ceux-ci, demandez-lui d’importer vos textes, cliquez vous-même sur « Traduire la sélection », puis demandez-lui de récupérer le résultat.",
+  "intro": "Votre propre agent IA, comme Claude Code ou Codex, peut travailler pour vous dans NARN. Il importe et traduit des textes, s’occupe du glossaire et crée des projets.",
+  "ways": {
+    "title": "Il y a deux façons de traduire, et les deux sont bonnes :",
+    "agent": "Votre agent traduit",
+    "agentText": "Il utilise son propre modèle d’IA et ne peut pas utiliser les fournisseurs d’IA que vous avez configurés dans NARN. Ses traductions attendent votre révision.",
+    "you": "Vous traduisez dans NARN",
+    "youText": "Vous utilisez les fournisseurs d’IA que vous avez configurés, collaborez avec d’autres personnes ou écrivez les textes à la main. Votre agent s’occupe seulement de tenir à jour les textes source et de récupérer le résultat."
+  },
   "example": "Par exemple, dites-lui : « Traduis en {{language}} les textes qui manquent encore dans mon projet NARN {{project}}. »",
+  "exampleImport": "Ou : « Importe texts.csv dans mon projet NARN {{project}}. Je traduirai moi-même les nouveaux textes. »",
   "exampleAny": "Par exemple, dites-lui : « Montre-moi mes projets NARN et ce qu’il reste à traduire. »",
   "allProjects": "Tous les projets",
   "more": "{{names}} et {{more}} autres",

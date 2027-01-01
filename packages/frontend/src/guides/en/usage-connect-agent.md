@@ -2,9 +2,11 @@
 
 ## Overview
 
-If you work with an AI agent, such as Claude Code or Codex, you can connect it to NARN. It then translates texts, looks after your glossary and creates projects for you, and you review its work as usual.
+If you work with an AI agent, such as Claude Code or Codex, you can connect it to NARN. It then imports and translates texts, looks after your glossary and creates projects for you, and you review its work as usual.
 
-The agent works with its own AI model. The provider keys in your [vault](guide:usage-vault) aren't used, so the vault can stay locked. If you'd rather translate with your own providers, see **Translating with your own providers** below.
+The agent works with its own AI model. The provider keys in your [vault](guide:usage-vault) aren't used, so the vault can stay locked.
+
+Who translates is up to you. Your agent can do it, or you do it in NARN and your agent only keeps the source texts up to date. Both ways are right, see **Two ways to translate** below.
 
 Your agent works in the local version of NARN, on your own computer. If your projects are in the web version, everybody can go on working there. The local version keeps copies of them and syncs them.
 
@@ -59,25 +61,38 @@ It can happen that somebody changes a translation in the web version while you o
 * The line above the project tells you how many conflicts there are. Click on the number to see both texts, who changed the text in the web version and when. Then choose which one stays.
 * Your agent can do this with you, too. It shows you the conflicts and does what you decide.
 
+## Two ways to translate
+
+Both ways are right. Choose the one that suits you, or use both, for example for different languages.
+
+### Your agent translates
+
+Ask it for the translations. It uses its own AI model, the context you noted and your glossaries, and you review the result.
+
+### You translate in NARN
+
+Your agent only keeps the source texts up to date. Ask it to import your new and changed texts, and then translate them yourself:
+
+* **With a provider you connected**: open **Translations**, select the texts and click **Translate selected**. In a new project, NARN Freeway translates with your free-tier keys. To use another provider, click **Change** in the window that opens. In **Advanced** mode, you choose it in the [Routing](guide:usage-routing) tab. Your agent can't use these providers, so you start this yourself.
+* **With other people**: [share the project](guide:usage-share-project) in the web version and choose the languages each person can edit.
+* **By hand**: open **Translations**, click on a cell, write the text and save it.
+
+When you're done, tell your agent. It fetches the translations, checks them if you like, and saves them as a file for the game.
+
+If the project is in the web version, you can also translate there. For the import, the agent's key has to allow **Create projects and import texts**.
+
 ## What to ask for
 
 Use your own words, for example:
 
 * "Show me my NARN projects and what still has to be translated."
 * "Translate the missing French texts in my project Island Quest."
+* "Import texts.csv into Island Quest. I'll translate the new texts myself."
 * "Check the German translations in Island Quest and correct the mistakes."
 * "Add the names of my characters to the glossary of Island Quest."
 * "Are there conflicts in Island Quest? Show me both texts."
 
 For each text, your agent gets the context you noted and the matching terms from the [glossaries](guide:usage-glossary) that are switched on. The more you have filled in there, the better its translations get.
-
-## Translating with your own providers
-
-You don't have to translate with your agent's AI model. Your agent can't use the AI providers you connected in NARN, but you can, and it does the rest:
-
-1. Ask your agent to import your new and changed texts. In a project from the web version, the agent's key has to allow **Create projects and import texts**.
-2. In NARN, open **Translations**, select the texts and click **Translate selected**. In a new project, NARN Freeway translates with your free-tier keys. To use another provider, click **Change** in the window that opens. In **Advanced** mode, you choose it in the [Routing](guide:usage-routing) tab. If the project is in the web version, you can also do this step there.
-3. When the run is finished, tell your agent. It fetches the translations, checks them if you like, and saves them as a file for the game.
 
 ## Checking its work
 

@@ -1,8 +1,9 @@
 # NARN for your agent
 
-Let your own agent translate and review the texts of your Miliastra Wonderland stages in [NARN](https://github.com/zercade-dev/app-narn). It reads the strings of a project together with their context and your glossaries, saves what it writes, and leaves everything for you or your team to review.
+Let your own agent work on the texts of your Miliastra Wonderland stages in [NARN](https://github.com/zercade-dev/app-narn). There are two ways to translate, and both are right:
 
-It works with the model of your agent and can't use the AI providers you connected in NARN. If you'd rather translate with those, let your agent import the texts, click **Translate selected** in NARN yourself, and have your agent fetch the result when it's done.
+- **Your agent translates** with its own AI model. It reads the strings of a project together with their context and your glossaries, saves what it writes, and leaves everything for you or your team to review.
+- **You translate in NARN**, and your agent only keeps the source texts up to date. Use the AI providers you connected (click **Translate selected**, your agent can't use them), work with other people, or write the texts by hand. When you're done, your agent fetches the result.
 
 ## Before you start
 
@@ -22,7 +23,7 @@ claude plugin install narn --marketplace zercade-dev/app-narn@main
 
 If your NARN has another address than `http://127.0.0.1:3001`, type `/plugin configure narn@narn` in Claude Code and enter it there.
 
-Then say what you need, for example: "Translate my project Island Quest into Spanish and Japanese."
+Then say what you need, for example: "Translate my project Island Quest into Spanish and Japanese." Or: "Import texts.csv into Island Quest. I'll translate the new texts myself."
 
 To update the plugin later, run `claude plugin update narn@narn`.
 
