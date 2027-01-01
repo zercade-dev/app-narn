@@ -164,7 +164,7 @@ export async function showImport(file: Buffer | string, scope: ProjectScope) {
   const csv = typeof file === 'string' ? file : decode(file);
   if (!isStorable(csv)) throw isBroken();
   const { headers } = await runInTurns(parseGameCSVByLine(csv, { maxRows: 0 }));
-  const inFile = [...buildCsvColumnMap(headers).colToCode.values()];
+  const inFile = [...buildCsvColumnMap(headers, project.sourceLanguage).colToCode.values()];
   // Without this column every row would become a string that has no source text.
   if (!inFile.includes(project.sourceLanguage)) {
     throw new ToolError(

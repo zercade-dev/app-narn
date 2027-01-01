@@ -110,7 +110,11 @@ function sourceLanguageHeader(project: Project): string {
   const name = LANGUAGE_REGISTRY.find((l) => l.code === project.sourceLanguage)?.name;
   for (const header of [name, project.sourceLanguage]) {
     if (header === undefined || header === SOURCE_HEADER) continue;
-    if (buildCsvColumnMap([header]).colToCode.get(header) === project.sourceLanguage) return header;
+    if (
+      buildCsvColumnMap([header], project.sourceLanguage).colToCode.get(header) ===
+      project.sourceLanguage
+    )
+      return header;
   }
   throw new Error(`No CSV column for source language ${project.sourceLanguage}`);
 }

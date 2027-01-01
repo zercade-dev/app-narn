@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { formatDateAndTime } from '../../lib/project-display.js';
 
 /**
  * Account → Security → Devices: lists the per-device credential-vault rows
@@ -125,9 +126,9 @@ export function DevicesSection() {
                   {d.deviceId}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {t('deviceAddedLabel')}: {new Date(d.createdAt).toLocaleString()}
+                  {t('deviceAddedLabel')}: {formatDateAndTime(d.createdAt)}
                   {' · '}
-                  {t('deviceUpdatedLabel')}: {new Date(d.updatedAt).toLocaleString()}
+                  {t('deviceUpdatedLabel')}: {formatDateAndTime(d.updatedAt)}
                 </p>
               </div>
               {pendingDeleteId === d.deviceId ? (

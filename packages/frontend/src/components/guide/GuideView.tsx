@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Route } from 'lucide-react';
+import { ChevronDown, Loader2, Route } from 'lucide-react';
 import { useUiSettings } from '../../stores/ui-settings-store.js';
 import { useVaultStore } from '../../stores/vault-store.js';
 import { useViewStore } from '../../stores/view-store.js';
@@ -111,6 +111,18 @@ export function GuideView() {
     };
   }, [activeSlug, language, retryToken]);
 
+  // On a phone, the topics are folded away until they are needed.
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  const openTopic = (slug: string) => {
+    setActiveSlug(slug);
+    setTopicsOpen(false);
+  };
+  const activeLabel =
+    activeSlug === TOURS_SLUG
+      ? 'guide-tour:guideTours.title'
+      : visibleGroups.flatMap(({ topics }) => topics).find(({ slug }) => slug === activeSlug)
+          ?.labelKey;
+
   const currentGuideKey = `${language}::${activeSlug}`;
   const loadedForCurrent = loadedGuide && loadedGuide.key === currentGuideKey ? loadedGuide : null;
   const hasLoadError = loadedForCurrent?.status === 'error';
@@ -130,9 +142,31 @@ export function GuideView() {
         });
 
   return (
-    <div className="flex h-full" data-testid="guide-view">
+    <div className="flex h-full flex-col md:flex-row" data-testid="guide-view">
+      <div className="shrink-0 border-b p-3 md:hidden">
+        <Button
+          variant="outline"
+          className="w-full justify-between"
+          aria-expanded={topicsOpen}
+          aria-controls="guide-topics"
+          onClick={() => setTopicsOpen((open) => !open)}
+          data-testid="guide-topics-toggle"
+        >
+          <span className="truncate">{activeLabel && t(activeLabel)}</span>
+          <ChevronDown
+            className={cn('size-4 shrink-0 transition-transform', topicsOpen && 'rotate-180')}
+            aria-hidden
+          />
+        </Button>
+      </div>
       {/* Left navigation */}
-      <aside className="w-56 shrink-0 border-r overflow-y-auto p-3 space-y-4">
+      <aside
+        id="guide-topics"
+        className={cn(
+          'flex-1 space-y-4 overflow-y-auto p-3 md:block md:w-56 md:flex-none md:border-r',
+          !topicsOpen && 'hidden',
+        )}
+      >
         {/* One entry for every guided tour; the tours themselves list in the content. */}
         <div>
           {/* Tinted with the accent colour, so the tours stand out from the reading topics. */}
@@ -145,7 +179,7 @@ export function GuideView() {
                 ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
                 : 'bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary',
             )}
-            onClick={() => setActiveSlug(TOURS_SLUG)}
+            onClick={() => openTopic(TOURS_SLUG)}
             data-testid="guide-topic-tours"
             data-tour="guide-topic-tours"
           >
@@ -166,7 +200,7 @@ export function GuideView() {
                   variant={activeSlug === topic.slug ? 'secondary' : 'ghost'}
                   size="sm"
                   className="w-full justify-start text-sm"
-                  onClick={() => setActiveSlug(topic.slug)}
+                  onClick={() => openTopic(topic.slug)}
                   data-testid={`guide-topic-${topic.slug}`}
                 >
                   {t(topic.labelKey)}
@@ -179,7 +213,10 @@ export function GuideView() {
       </aside>
 
       {/* Content area — capped to a comfortable reading measure (~70ch). */}
-      <main className="flex-1 overflow-auto px-6 py-8">
+      <div
+        className={cn('flex-1 overflow-auto px-6 py-8 md:block', topicsOpen && 'hidden')}
+        data-testid="guide-content"
+      >
         <div className="mx-auto max-w-[72ch] break-words">
           {activeSlug === TOURS_SLUG ? (
             <GuideToursList />
@@ -216,7 +253,7 @@ export function GuideView() {
             rendered
           )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }

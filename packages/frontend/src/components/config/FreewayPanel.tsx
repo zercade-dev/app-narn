@@ -43,6 +43,7 @@ import {
   TableHead,
   TableCell,
 } from '@/components/ui/table';
+import { formatDateAndTime } from '../../lib/project-display.js';
 
 /** Sentinel `Select` value that clears a provider's `freewayInstanceOverrides`
  * entry (automatic candidate resolution). Instance ids always contain a `:`
@@ -273,7 +274,7 @@ function BucketRow({
         </TableCell>
       )}
       <TableCell data-testid={`freeway-next-reset-${bucket.bucketKey}`}>
-        {new Date(bucket.nextResetAt).toLocaleString()}
+        {formatDateAndTime(bucket.nextResetAt)}
       </TableCell>
       <ScoreCell kind="translation" bucket={bucket} value={bucket.translationScore} t={t} />
       <ScoreCell kind="speed" bucket={bucket} value={bucket.speedScore} t={t}>
@@ -900,9 +901,7 @@ export function FreewayPanel({
                                 <TableCell data-testid={`freeway-pool-remaining-${row.poolKey}`}>
                                   {formatRemaining(first, t)}
                                 </TableCell>
-                                <TableCell>
-                                  {new Date(first.nextResetAt).toLocaleString()}
-                                </TableCell>
+                                <TableCell>{formatDateAndTime(first.nextResetAt)}</TableCell>
                                 <TableCell />
                                 <TableCell />
                                 <TableCell />

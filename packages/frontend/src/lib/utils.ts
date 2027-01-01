@@ -25,7 +25,10 @@ export function relativeTime(date: Date, locale: string = i18n.language): string
       'second',
     );
   }
-  const rtf = new Intl.RelativeTimeFormat(locale, { style: 'narrow' });
+  const narrow = new Intl.RelativeTimeFormat(locale, { style: 'narrow' });
+  // In French and Russian, the narrow style is "-16 min" instead of words.
+  const hasSign = /^[-\u2212]/.test(narrow.format(-1, 'minute'));
+  const rtf = hasSign ? new Intl.RelativeTimeFormat(locale, { style: 'short' }) : narrow;
   const mins = Math.floor(secs / 60);
   if (mins < 60) return rtf.format(-mins, 'minute');
   const hours = Math.floor(mins / 60);

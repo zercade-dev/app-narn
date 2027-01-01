@@ -24,6 +24,7 @@ import { LqaIssueRows } from '../lqa/LqaIssueRows.js';
 import { splitIssues } from '@/lib/lqa';
 import { diffWords } from '@/lib/word-diff';
 import { cn } from '@/lib/utils';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 /**
  * Shared building blocks for the three review sub-tabs (manual review, source-AI
@@ -106,7 +107,7 @@ export function deriveLqaState(entry: StringEntry | undefined, language: string)
  * locale-formatted start time. Shared base for the source/judge run labels.
  */
 export function formatRunStamp(run: RunStatus): string {
-  return `${run.runId.slice(0, 8)} · ${new Date(run.startedAt).toLocaleString()}`;
+  return `${run.runId.slice(0, 8)} · ${formatToTheSecond(run.startedAt)}`;
 }
 
 /**

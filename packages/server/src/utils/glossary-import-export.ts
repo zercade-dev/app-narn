@@ -155,7 +155,9 @@ export function parseGlossaryCsv(content: string): GlossaryParseResult {
     } else if ((lower === 'note' || lower === 'notes') && !noteCol) {
       noteCol = header;
     } else {
-      const code = langLookup.get(lower);
+      // A first column called "ID" has ids. NARN's own files have Indonesian after the source.
+      const isIdColumn = lower === 'id' && header === headers[0];
+      const code = isIdColumn ? undefined : langLookup.get(lower);
       if (code && !langCols.has(code)) {
         langCols.set(code, header);
       } else {

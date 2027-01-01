@@ -19,6 +19,35 @@
       if (themeIds.includes(storedTheme)) {
         document.documentElement.setAttribute('data-theme', storedTheme);
       }
+
+      // Browsers drop their requests when the network of the computer changes, as it does when
+      // Docker starts. Without its script, the page would stay at "Loading…" for good.
+      const TRIES = 'narn-load-tries';
+      let hasFailed = false;
+      const onLoadError = ({ target }) => {
+        const isNeeded =
+          target instanceof HTMLScriptElement ||
+          (target instanceof HTMLLinkElement && target.rel === 'stylesheet');
+        const root = document.getElementById('root');
+        const text = document.getElementById('app-loading-text');
+        const hasStarted = root && !text;
+        if (!isNeeded || hasFailed || hasStarted) return;
+        hasFailed = true;
+        const tries = Number(sessionStorage.getItem(TRIES));
+        if (tries < 3) {
+          sessionStorage.setItem(TRIES, String(tries + 1));
+          setTimeout(() => location.reload(), 1000 * 2 ** tries);
+        } else if (text) {
+          sessionStorage.removeItem(TRIES);
+          document.getElementById('app-loading-spinner').remove();
+          text.textContent =
+            "NARN couldn't be loaded. Check that it is running, then reload this page.";
+        }
+      };
+      addEventListener('error', onLoadError, true);
+      addEventListener('load', () => {
+        if (!hasFailed) sessionStorage.removeItem(TRIES);
+      });
     </script>
     <style>
       #app-loading {

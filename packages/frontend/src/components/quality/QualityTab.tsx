@@ -15,6 +15,7 @@ import {
 import { PassRateDonut } from './charts/PassRateDonut.js';
 import { HBarList } from './charts/HBarList.js';
 import { IssueHeatmap } from './charts/IssueHeatmap.js';
+import { formatNumber } from '../../lib/project-display.js';
 
 export interface LqaGroupSummary {
   total: number;
@@ -209,7 +210,7 @@ export function QualityTab({ projectId, onNavigateToStrings }: QualityTabProps) 
                 return (
                   <HBarList
                     testIdPrefix="quality-issue-freq"
-                    valueFormat={(n) => n.toLocaleString()}
+                    valueFormat={(n) => formatNumber(n)}
                     items={entries.map((entry) => {
                       const label = entry.isOther ? t('other') : checkLabel(entry.key);
                       return {
@@ -218,7 +219,7 @@ export function QualityTab({ projectId, onNavigateToStrings }: QualityTabProps) 
                         value: entry.count,
                         max,
                         color: 'bg-status-info',
-                        hover: `${label}: ${entry.count.toLocaleString()}`,
+                        hover: `${label}: ${formatNumber(entry.count)}`,
                       };
                     })}
                   />

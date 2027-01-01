@@ -4,7 +4,7 @@ import { toast } from '@/lib/toast';
 import { getErrorMessage } from '@/lib/utils';
 import { apiRequest } from '../../hooks/use-api.js';
 import { resolveNicknames, type AccessKey } from '../../lib/collab-api.js';
-import { personLabel } from '../../lib/project-display.js';
+import { formatDate, personLabel } from '../../lib/project-display.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -159,7 +159,7 @@ export function MembersSection({
                       </span>
                     )}
                   </TableCell>
-                  <TableCell>{new Date(member.joinedAt).toLocaleDateString()}</TableCell>
+                  <TableCell>{formatDate(member.joinedAt)}</TableCell>
                   <TableCell>
                     {isSelf ? (
                       <span className="text-muted-foreground">—</span>

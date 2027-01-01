@@ -4,6 +4,7 @@ import { Button } from '../ui/button';
 import { DiffLegend, DiffText, LqaIssueList } from './review-shared.js';
 import type { ReviewItem } from './review-tab-types.js';
 import { originLabel } from '@/lib/translation-origin';
+import { formatDateAndTime } from '../../lib/project-display.js';
 
 /**
  * One row of the View-all overview: source beside the current translation, plus
@@ -71,7 +72,7 @@ export function AllReviewItemRow({
             <p className="font-mono text-[11px] text-muted-foreground">
               {t('previousVersionMeta', {
                 module: originLabel(previousVersion.moduleId, t),
-                date: new Date(previousVersion.timestamp).toLocaleString(),
+                date: formatDateAndTime(previousVersion.timestamp),
               })}
             </p>
           </div>

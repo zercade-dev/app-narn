@@ -205,6 +205,33 @@ export function parseGameCSV(content: string, opts?: { maxRows?: number }): Pars
 }
 
 /**
+ * Whether the column `header` has Indonesian texts. Its code is also what most people call a
+ * column with ids, and those must not become translations. So it counts as the language
+ * only next to other codes written the same way, and not as the first column, unless the
+ * project is written in Indonesian and the file has no other column for it.
+ */
+function isIndonesian(
+  header: string,
+  headers: string[],
+  nameToCode: Map<string, string>,
+  sourceLanguage?: string,
+): boolean {
+  const hasOtherColumn = headers.some(
+    (other) => other.toLowerCase() !== 'id' && nameToCode.get(other.toLowerCase()) === 'id',
+  );
+  if (hasOtherColumn) return false;
+  if (sourceLanguage === 'id') return true;
+  const isUpperCase = header === header.toUpperCase();
+  const hasOtherCodes = headers.some(
+    (other) =>
+      other.toLowerCase() !== 'id' &&
+      nameToCode.get(other.toLowerCase()) === other.toLowerCase() &&
+      (other === other.toUpperCase()) === isUpperCase,
+  );
+  return hasOtherCodes && header !== headers[0];
+}
+
+/**
  * Builds a map of CSV header name → language code by matching against the
  * language registry (by code and by name) plus common CSV aliases. Also
  * reports headers beyond the FIRST that map to a language code already
@@ -212,7 +239,10 @@ export function parseGameCSV(content: string, opts?: { maxRows?: number }): Pars
  * cell wins per row), but the caller surfaces them as a warning so a CSV with
  * accidental duplicate language columns doesn't silently merge data.
  */
-export function buildCsvColumnMap(headers: string[]): {
+export function buildCsvColumnMap(
+  headers: string[],
+  sourceLanguage?: string,
+): {
   colToCode: Map<string, string>;
   duplicateLanguageHeaders: string[];
 } {
@@ -231,6 +261,12 @@ export function buildCsvColumnMap(headers: string[]): {
   for (const header of headers) {
     const code = nameToCode.get(header.toLowerCase());
     if (!code) continue;
+    if (
+      header.toLowerCase() === 'id' &&
+      !isIndonesian(header, headers, nameToCode, sourceLanguage)
+    ) {
+      continue;
+    }
     if (codeToFirstHeader.has(code)) {
       duplicateLanguageHeaders.push(header);
     } else {

@@ -83,6 +83,7 @@ import {
   type GlossaryHint,
   type ShortcutMap,
 } from './review-shared.js';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 /**
  * Status tint per finding type. One distinct hue family per category so they
@@ -905,7 +906,7 @@ export function SourceAiReviewTab({ projectId }: { projectId: string }) {
                     <span>
                       <span className="font-mono">{run.runId.slice(0, 8)}</span>
                       {' · '}
-                      {new Date(run.startedAt).toLocaleString()}
+                      {formatToTheSecond(run.startedAt)}
                     </span>
                     {run.sourceReviewSummary && (
                       <span className="text-xs text-muted-foreground">

@@ -180,7 +180,7 @@ export class CSVImporter {
           'Client script files and main text files are imported separately.',
       );
     }
-    const { colToCode, duplicateLanguageHeaders } = buildCsvColumnMap(headers);
+    const { colToCode, duplicateLanguageHeaders } = buildCsvColumnMap(headers, sourceLanguageCode);
 
     // Locate special-purpose columns using translated name sets so CSVs
     // authored in any supported language are handled correctly.
