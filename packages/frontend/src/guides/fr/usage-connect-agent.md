@@ -4,11 +4,17 @@
 
 Si vous travaillez avec un agent IA, comme Claude Code ou Codex, vous pouvez le connecter à NARN. Il traduit alors des textes, s’occupe de votre glossaire et crée des projets pour vous, et vous révisez son travail comme d’habitude.
 
-L’agent travaille avec son propre modèle d’IA. Les clés de fournisseurs enregistrées dans votre [coffre](guide:usage-vault) ne sont pas utilisées, le coffre peut donc rester verrouillé.
+L’agent travaille avec son propre modèle d’IA. Les clés de fournisseurs enregistrées dans votre [coffre](guide:usage-vault) ne sont pas utilisées, le coffre peut donc rester verrouillé. Si vous préférez traduire avec vos propres fournisseurs, consultez plus bas **Traduire avec vos propres fournisseurs**.
 
 Votre agent travaille dans la version locale de NARN, sur votre propre ordinateur. Si vos projets se trouvent dans la version web, la version locale en garde des copies et synchronise les deux. Tout le monde peut ainsi continuer à travailler dans la version web.
 
 ## Connecter votre agent
+
+Votre agent peut faire presque tout cela pour vous. Dites-lui :
+
+« Lis https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md et configure NARN pour moi, étape par étape. »
+
+Il installe NARN, s’y connecte et vous indique ce que vous devez faire vous-même. Si vous préférez vous en charger :
 
 1. Installez NARN sur l’ordinateur où s’exécute votre agent. Le guide [Utilisation de Docker](guide:usage-docker) explique comment faire.
 2. Ouvrez NARN et choisissez **Connecter un agent** dans la barre latérale.
@@ -64,6 +70,14 @@ Dites-le avec vos propres mots, par exemple :
 * « Y a-t-il des conflits dans Island Quest ? Montre-moi les deux textes. »
 
 Pour chaque texte, votre agent reçoit le contexte que vous avez noté et les termes correspondants des [glossaires](guide:usage-glossary) activés. Plus ces informations sont complètes, meilleures sont ses traductions.
+
+## Traduire avec vos propres fournisseurs
+
+Votre agent ne peut pas utiliser les fournisseurs d’IA que vous avez configurés dans NARN. Vous, en revanche, pouvez le faire, et l’agent vous aide pour le reste :
+
+1. Demandez à votre agent d’importer vos textes nouveaux et modifiés. Dans un projet de la version web, sa clé doit autoriser **Créer des projets et importer des textes**.
+2. Dans NARN, ouvrez **Traductions**, sélectionnez les textes et cliquez sur **Traduire la sélection**. Si le projet se trouve dans la version web, vous pouvez aussi le faire là-bas.
+3. Une fois l’exécution terminée, dites-le à votre agent. Il récupère les traductions, les vérifie si vous le souhaitez et les enregistre dans un fichier pour le jeu.
 
 ## Vérifier son travail
 

@@ -4,11 +4,17 @@
 
 Wenn du mit einem KI-Agenten wie Claude Code oder Codex arbeitest, kannst du ihn mit NARN verbinden. Er übersetzt dann Texte, pflegt dein Glossar und erstellt Projekte für dich, und du prüfst seine Arbeit wie gewohnt.
 
-Der Agent arbeitet mit seinem eigenen KI-Modell. Die Anbieter-Schlüssel in deinem [Tresor](guide:usage-vault) werden nicht verwendet, der Tresor kann also gesperrt bleiben.
+Der Agent arbeitet mit seinem eigenen KI-Modell. Die Anbieter-Schlüssel in deinem [Tresor](guide:usage-vault) werden nicht verwendet, der Tresor kann also gesperrt bleiben. Wie du stattdessen mit deinen eigenen Anbietern übersetzt, steht weiter unten unter **Mit eigenen Anbietern übersetzen**.
 
 Dein Agent arbeitet in der lokalen Version von NARN, also auf deinem eigenen Computer. Wenn deine Projekte in der Webversion liegen, können dort alle weiterarbeiten. Die lokale Version speichert Kopien der Projekte und hält sie mit der Webversion synchron.
 
 ## Den Agenten verbinden
+
+Das meiste davon kann dein Agent für dich erledigen. Sag ihm:
+
+„Lies https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md und richte NARN Schritt für Schritt für mich ein.“
+
+Er installiert NARN, stellt die Verbindung her und sagt dir, was du selbst tun musst. Wenn du es lieber ohne ihn machst:
 
 1. NARN auf dem Computer installieren, auf dem dein Agent läuft. Wie das geht, steht im Guide [Docker-Nutzung](guide:usage-docker).
 2. NARN öffnen und in der Seitenleiste **Agent verbinden** auswählen.
@@ -64,6 +70,14 @@ Verwende deine eigenen Worte, zum Beispiel:
 * „Gibt es in Island Quest Konflikte? Zeig mir beide Texte.“
 
 Zu jedem Text bekommt dein Agent den Kontext, den du notiert hast, und die passenden Begriffe aus den aktivierten [Glossaren](guide:usage-glossary). Je mehr du dort eingetragen hast, desto besser werden seine Übersetzungen.
+
+## Mit eigenen Anbietern übersetzen
+
+Dein Agent kann die KI-Anbieter, die du in NARN eingerichtet hast, nicht verwenden. Du kannst es aber, und der Agent hilft dir beim Rest:
+
+1. Den Agenten bitten, deine neuen und geänderten Texte zu importieren. In einem Projekt aus der Webversion muss sein Schlüssel **Projekte erstellen und Texte importieren** erlauben.
+2. In NARN **Übersetzungen** öffnen, die Texte auswählen und auf **Auswahl übersetzen** klicken. Liegt das Projekt in der Webversion, geht das auch dort.
+3. Dem Agenten Bescheid geben, wenn der Durchlauf fertig ist. Er holt die Übersetzungen ab, prüft sie auf Wunsch und speichert sie als Datei für das Spiel.
 
 ## Seine Arbeit prüfen
 

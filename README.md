@@ -44,8 +44,14 @@ docker compose up -d
 ```
 
 Then open <http://127.0.0.1:3001> and create a vault password — your API keys are encrypted
-and stored on your machine, never sent anywhere but the AI provider you connect. See
-[Self-hosting in detail](#self-hosting-in-detail) below for the plain-Docker alternative and
+and stored on your machine, never sent anywhere but the AI provider you connect.
+
+If you work with an AI agent, such as Claude Code or Codex, it can do all of this for you and
+connect itself to NARN. Tell it: "Read
+https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md and set up NARN for me
+step by step." [That file](AGENT-SETUP.md) explains each step, also to you.
+
+See [Self-hosting in detail](#self-hosting-in-detail) below for the plain-Docker alternative and
 building from source.
 
 ### Your first translation
@@ -78,7 +84,9 @@ checks, Compare and AI review.
 - **Connect your own agent.** Claude Code, Codex and other AI agents can work in the NARN on
   your computer through its MCP server, also on your projects from the hosted version. They
   translate with your context and glossaries, using their own model, and leave the result for
-  you to review. See the [NARN plugin](plugins/narn/README.md).
+  you to review. If you'd rather translate with the AI providers you connected in NARN, the
+  agent imports the texts, you start the translation, and the agent fetches the result. See the
+  [NARN plugin](plugins/narn/README.md).
 - **Classical machine translation.** DeepL is built in, for fast, non-AI translation whenever
   you'd rather not use an AI provider at all.
 - **Bring your own model, self-hosted.** Beyond the built-in providers, point NARN at any

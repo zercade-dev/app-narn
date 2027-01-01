@@ -4,11 +4,17 @@
 
 Jika Anda bekerja dengan agen AI, seperti Claude Code atau Codex, Anda bisa menghubungkannya ke NARN. Agen itu lalu menerjemahkan teks, mengurus glosarium, dan membuat proyek untuk Anda, sedangkan Anda meninjau hasil kerjanya seperti biasa.
 
-Agen bekerja dengan model AI-nya sendiri. Kunci penyedia di [brankas](guide:usage-vault) Anda tidak dipakai, jadi brankasnya boleh tetap terkunci.
+Agen bekerja dengan model AI-nya sendiri. Kunci penyedia di [brankas](guide:usage-vault) Anda tidak dipakai, jadi brankasnya boleh tetap terkunci. Jika Anda lebih suka menerjemahkan dengan penyedia Anda sendiri, lihat bagian **Menerjemahkan dengan penyedia Anda sendiri** di bawah.
 
 Agen Anda bekerja di versi lokal NARN, di komputer Anda sendiri. Jika proyek Anda ada di versi web, versi lokal menyimpan salinannya dan menyinkronkan keduanya, jadi semua orang tetap bisa bekerja di versi web.
 
 ## Menghubungkan agen Anda
+
+Sebagian besar langkah ini bisa dikerjakan agen Anda. Katakan kepadanya:
+
+“Baca https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md dan siapkan NARN untuk saya langkah demi langkah.”
+
+Agen itu memasang NARN, menghubungkan dirinya, dan memberi tahu apa yang harus Anda lakukan. Jika Anda lebih suka melakukannya sendiri:
 
 1. Pasang NARN di komputer tempat agen Anda berjalan. Caranya ada di panduan [Pemakaian Docker](guide:usage-docker).
 2. Buka NARN itu, lalu pilih **Hubungkan Agen** di bilah sisi.
@@ -64,6 +70,14 @@ Pakai kata-kata Anda sendiri, misalnya:
 * “Apakah ada konflik di Island Quest? Tunjukkan kedua teksnya.”
 
 Untuk setiap teks, agen Anda menerima konteks yang Anda catat dan istilah yang cocok dari [glosarium](guide:usage-glossary) yang aktif. Makin banyak yang Anda isi di sana, makin baik terjemahannya.
+
+## Menerjemahkan dengan penyedia Anda sendiri
+
+Agen Anda tidak bisa memakai penyedia AI yang Anda siapkan di NARN. Namun, Anda bisa, dan agen membantu dengan sisanya:
+
+1. Minta agen Anda mengimpor teks yang baru dan yang berubah. Di proyek dari versi web, kuncinya harus mengizinkan **Membuat proyek dan mengimpor teks**.
+2. Di NARN, buka **Terjemahan**, pilih teksnya, lalu klik **Terjemahkan yang dipilih**. Jika proyeknya ada di versi web, Anda juga bisa melakukannya di sana.
+3. Setelah putarannya selesai, beri tahu agen Anda. Agen mengambil terjemahannya, memeriksanya jika Anda mau, dan menyimpannya sebagai file untuk game.
 
 ## Memeriksa hasil kerjanya
 

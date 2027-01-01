@@ -4,6 +4,8 @@
 
 Uygulama, bir Docker imajı ve **iki hizmeti** ayağa kaldıran bir `docker-compose.yml` dosyası olarak dağıtılır: `app` (hem API'yi hem de derlenmiş arayüzü tek bir bağlantı noktasından sunar) ve **zorunlu** bir `postgres` veritabanı. Depolama her yerde Postgres kullanır, bu yüzden sunucu onsuz açılmaz. Varsayılan olarak `docker compose up`, GHCR'den yayımlanan `:main` imajını (`ghcr.io/zercade-dev/narn:main`) çeker ve onun yanında resmî bir Postgres 17 başlatır.
 
+Claude Code veya Codex gibi bir yapay zekâ aracısı kullanıyor musunuz? NARN'ı sizin için o kurabilir. Ona ne söyleyeceğinizi [Yapay zekâ aracısı bağlama](guide:usage-connect-agent) kılavuzu anlatır.
+
 ## Ön koşullar
 
 * **Docker** ve **Docker Compose** kurulu olmalıdır.

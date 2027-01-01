@@ -1,6 +1,7 @@
 {
   "title": "Connect an agent",
   "intro": "Your own AI agent, like Claude Code or Codex, can work in NARN for you. It translates texts, looks after the glossary and creates projects, and its translations wait for your review.",
+  "ownProviders": "It translates with its own AI model and can't use the AI providers you connected in NARN. If you'd rather translate with those, let it import your texts, click \"Translate selected\" yourself, and have it fetch the result.",
   "example": "For example, tell it: \"Translate the missing {{language}} texts in my NARN project {{project}}.\"",
   "exampleAny": "For example, tell it: \"Show me my NARN projects and what still has to be translated.\"",
   "allProjects": "All projects",

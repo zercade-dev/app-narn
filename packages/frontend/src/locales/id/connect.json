@@ -1,6 +1,7 @@
 {
   "title": "Hubungkan Agen",
   "intro": "Agen AI Anda sendiri, seperti Claude Code atau Codex, bisa bekerja di NARN untuk Anda. Agen itu menerjemahkan teks, mengurus glosarium, dan membuat proyek. Terjemahannya menunggu tinjauan Anda.",
+  "ownProviders": "Agen menerjemahkan dengan model AI-nya sendiri dan tidak bisa memakai penyedia AI yang Anda siapkan di NARN. Jika Anda lebih suka menerjemahkan dengan penyedia itu, minta agen mengimpor teks Anda, klik sendiri “Terjemahkan yang dipilih”, lalu minta agen mengambil hasilnya.",
   "example": "Misalnya, minta agen Anda: “Terjemahkan semua teks yang belum diterjemahkan ke bahasa {{language}} di proyek NARN saya, {{project}}.”",
   "exampleAny": "Misalnya, minta agen Anda: “Tampilkan proyek NARN saya dan apa saja yang masih harus diterjemahkan.”",
   "allProjects": "Semua proyek",

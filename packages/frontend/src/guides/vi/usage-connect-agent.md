@@ -4,11 +4,17 @@
 
 Nếu bạn làm việc với một tác tử AI, chẳng hạn Claude Code hoặc Codex, bạn có thể kết nối nó với NARN. Khi đó, tác tử dịch văn bản, quản lý bảng thuật ngữ và tạo dự án cho bạn, còn bạn duyệt kết quả của nó như thường lệ.
 
-Tác tử làm việc bằng mô hình AI của riêng nó. Các khóa nhà cung cấp trong [kho bảo mật](guide:usage-vault) của bạn không được dùng đến, nên bạn không cần mở khóa kho.
+Tác tử làm việc bằng mô hình AI của riêng nó. Các khóa nhà cung cấp trong [kho bảo mật](guide:usage-vault) của bạn không được dùng đến, nên bạn không cần mở khóa kho. Nếu bạn muốn dịch bằng nhà cung cấp của mình, hãy xem phần **Dịch bằng nhà cung cấp của bạn** bên dưới.
 
 Tác tử của bạn làm việc trong phiên bản cục bộ của NARN, trên máy tính của chính bạn. Nếu dự án của bạn nằm trong phiên bản web, phiên bản cục bộ giữ bản sao của chúng và đồng bộ hai bên, nên mọi người vẫn làm việc tiếp được trong phiên bản web.
 
 ## Kết nối tác tử của bạn
+
+Tác tử có thể làm giúp bạn gần hết các bước này. Hãy nói với nó:
+
+“Đọc https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md và thiết lập NARN cho tôi theo từng bước.”
+
+Tác tử cài NARN, tự kết nối và cho bạn biết bạn phải tự làm gì. Nếu bạn muốn tự làm tất cả:
 
 1. Cài NARN trên máy tính nơi tác tử của bạn chạy. Cách làm có trong hướng dẫn [Sử dụng Docker](guide:usage-docker).
 2. Mở NARN đó rồi chọn **Kết nối tác tử** ở thanh bên.
@@ -64,6 +70,14 @@ Cứ nói theo cách của bạn, ví dụ:
 * “Trong Island Quest có xung đột nào không? Cho tôi xem cả hai bản.”
 
 Với mỗi văn bản, tác tử nhận được bối cảnh bạn đã ghi và các thuật ngữ khớp trong những [bảng thuật ngữ](guide:usage-glossary) đang bật. Bạn điền ở đó càng nhiều thì bản dịch của tác tử càng tốt.
+
+## Dịch bằng nhà cung cấp của bạn
+
+Tác tử không dùng được các nhà cung cấp AI bạn đã thiết lập trong NARN. Nhưng bạn thì dùng được, và tác tử giúp bạn phần còn lại:
+
+1. Nhờ tác tử nhập các văn bản mới và đã thay đổi. Trong dự án từ phiên bản web, khóa của tác tử phải cho phép **Tạo dự án và nhập văn bản**.
+2. Trong NARN, mở **Bản dịch**, chọn các văn bản rồi nhấn **Dịch mục đã chọn**. Nếu dự án nằm trong phiên bản web, bạn cũng có thể làm việc này ở đó.
+3. Khi lần chạy kết thúc, hãy báo cho tác tử. Nó lấy các bản dịch, kiểm tra nếu bạn muốn và lưu thành tệp cho trò chơi.
 
 ## Kiểm tra kết quả của tác tử
 

@@ -101,6 +101,9 @@ export function ConnectView() {
       <header className="space-y-3">
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="text-sm text-muted-foreground">{t('intro')}</p>
+        <p className="text-sm text-muted-foreground" data-testid="connect-own-providers">
+          {t('ownProviders')}
+        </p>
         <Example />
       </header>
 

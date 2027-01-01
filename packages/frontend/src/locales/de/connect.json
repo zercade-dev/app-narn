@@ -1,6 +1,7 @@
 {
   "title": "Agent verbinden",
   "intro": "Dein eigener KI-Agent, zum Beispiel Claude Code oder Codex, kann in NARN für dich arbeiten. Er übersetzt Texte, pflegt das Glossar und erstellt Projekte, und seine Übersetzungen warten auf deine Prüfung.",
+  "ownProviders": "Er übersetzt mit seinem eigenen KI-Modell und kann die KI-Anbieter, die du in NARN eingerichtet hast, nicht verwenden. Wenn du lieber mit diesen übersetzt, lass ihn deine Texte importieren, klicke selbst auf „Auswahl übersetzen“ und lass ihn danach das Ergebnis abholen.",
   "example": "Sag ihm zum Beispiel: „Übersetze in meinem NARN-Projekt {{project}} alles, was auf {{language}} noch fehlt.“",
   "exampleAny": "Sag ihm zum Beispiel: „Zeig mir meine NARN-Projekte und was dort noch übersetzt werden muss.“",
   "allProjects": "Alle Projekte",

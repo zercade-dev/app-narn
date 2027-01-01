@@ -4,6 +4,8 @@
 
 L’application est distribuée sous forme d’une image Docker accompagnée d’un `docker-compose.yml` qui démarre **deux services** : `app` (qui sert à la fois l’API et l’interface compilée sur un seul port) et une base de données `postgres` **requise**. Le stockage repose entièrement sur Postgres, donc le serveur ne démarre pas sans elle. Par défaut, `docker compose up` récupère l’image publiée `:main` (`ghcr.io/zercade-dev/narn:main`) depuis GHCR et démarre à ses côtés un Postgres 17 officiel.
 
+Vous utilisez un agent IA, comme Claude Code ou Codex ? Il peut installer NARN pour vous. Le guide [Connecter un agent](guide:usage-connect-agent) explique quoi lui dire.
+
 ## Prérequis
 
 * **Docker** et **Docker Compose** installés.

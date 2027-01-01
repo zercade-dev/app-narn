@@ -4,11 +4,17 @@
 
 Si trabajas con un agente de IA, como Claude Code o Codex, puedes conectarlo a NARN. Así traduce textos, se ocupa de tu glosario y crea proyectos por ti, y tú revisas su trabajo como siempre.
 
-El agente trabaja con su propio modelo de IA. No usa las claves de proveedor de tu [bóveda](guide:usage-vault), así que la bóveda puede seguir bloqueada.
+El agente trabaja con su propio modelo de IA. No usa las claves de proveedor de tu [bóveda](guide:usage-vault), así que la bóveda puede seguir bloqueada. Si prefieres traducir con tus propios proveedores, consulta más abajo **Traducir con tus propios proveedores**.
 
 Tu agente trabaja en la versión local de NARN, en tu propio equipo. Si tus proyectos están en la versión web, todo el mundo puede seguir trabajando allí: la versión local guarda una copia de cada proyecto y la mantiene sincronizada.
 
 ## Conectar tu agente
+
+Tu agente puede hacer casi todo esto por ti. Dile:
+
+«Lee https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md y configúrame NARN paso a paso».
+
+Instala NARN, se conecta y te dice lo que tienes que hacer tú. Si prefieres hacerlo por tu cuenta:
 
 1. Instala NARN en el equipo donde se ejecuta tu agente. La guía [Uso de Docker](guide:usage-docker) explica cómo hacerlo.
 2. Ábrelo y elige **Conectar un agente** en la barra lateral.
@@ -64,6 +70,14 @@ Usa tus propias palabras, por ejemplo:
 * «¿Hay conflictos en Island Quest? Muéstrame las dos traducciones».
 
 Con cada texto, tu agente recibe el contexto que anotaste y los términos que coinciden de los [glosarios](guide:usage-glossary) habilitados. Cuanto más hayas rellenado ahí, mejores serán sus traducciones.
+
+## Traducir con tus propios proveedores
+
+Tu agente no puede usar los proveedores de IA que configuraste en NARN. Tú sí, y el agente te ayuda con lo demás:
+
+1. Pídele a tu agente que importe tus textos nuevos y modificados. En un proyecto de la versión web, su clave tiene que permitir **Crear proyectos e importar textos**.
+2. En NARN, abre **Traducciones**, selecciona los textos y haz clic en **Traducir seleccionadas**. Si el proyecto está en la versión web, también puedes hacerlo allí.
+3. Cuando termine la ejecución, díselo a tu agente. Recoge las traducciones, las revisa si quieres y las guarda en un archivo para el juego.
 
 ## Revisar su trabajo
 

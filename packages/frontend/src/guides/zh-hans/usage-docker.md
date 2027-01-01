@@ -4,6 +4,8 @@
 
 本应用以 Docker 镜像的形式发布，并附带一个 `docker-compose.yml`，它会启动**两个服务**：`app`（在同一个端口上同时提供 API 和构建好的界面）以及一个**必需的** `postgres` 数据库。存储是全程 Postgres 化的，因此服务器在没有它的情况下无法启动。默认情况下，`docker compose up` 会从 GHCR 拉取已发布的 `:main` 镜像（`ghcr.io/zercade-dev/narn:main`），并在旁边启动一个官方的 Postgres 17。
 
+您在使用 Claude Code 或 Codex 之类的 AI 智能体吗？它可以为您安装 NARN。该对它说什么，请参阅[连接智能体](guide:usage-connect-agent)。
+
 ## 前提条件
 
 * 已安装 **Docker** 和 **Docker Compose**。

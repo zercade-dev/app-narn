@@ -4,6 +4,8 @@
 
 O app é distribuído como uma imagem Docker, mais um `docker-compose.yml` que sobe **dois serviços**: o `app` (que serve tanto a API quanto a interface já compilada em uma única porta) e um banco `postgres` **obrigatório**. O armazenamento é Postgres em toda parte, então o servidor não inicia sem ele. Por padrão, `docker compose up` baixa a imagem publicada `:main` (`ghcr.io/zercade-dev/narn:main`) do GHCR e inicia um Postgres 17 oficial junto com ela.
 
+Você usa um agente de IA, como o Claude Code ou o Codex? Ele pode instalar o NARN para você. O guia [Conectar um agente](guide:usage-connect-agent) explica o que dizer a ele.
+
 ## Pré-requisitos
 
 * **Docker** e **Docker Compose** instalados.

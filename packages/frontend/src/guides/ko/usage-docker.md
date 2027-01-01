@@ -4,6 +4,8 @@
 
 이 앱은 Docker 이미지와 `docker-compose.yml`로 배포되며, **서비스 두 개**를 함께 띄워요: `app`(API와 빌드된 UI를 한 포트에서 함께 제공)과 **필수**인 `postgres` 데이터베이스예요. 저장소는 어디서나 Postgres를 쓰므로, 서버는 Postgres 없이는 켜지지 않아요. 기본적으로 `docker compose up`은 GHCR에 게시된 `:main` 이미지(`ghcr.io/zercade-dev/narn:main`)를 내려받고, 공식 Postgres 17을 함께 시작해요.
 
+Claude Code나 Codex 같은 AI 에이전트를 사용하나요? 에이전트가 NARN을 대신 설치해 줄 수 있어요. 어떻게 말하면 되는지는 [에이전트 연결](guide:usage-connect-agent) 가이드를 참고하세요.
+
 ## 사전 준비
 
 * **Docker**와 **Docker Compose**가 설치되어 있어야 해요.

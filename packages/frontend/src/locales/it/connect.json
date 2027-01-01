@@ -1,6 +1,7 @@
 {
   "title": "Connessione di un agente",
   "intro": "Il tuo agente IA, come Claude Code o Codex, può lavorare in NARN per te. Traduce testi, si occupa del glossario e crea progetti, e le sue traduzioni attendono la tua revisione.",
+  "ownProviders": "Traduce con il proprio modello di IA e non può usare i provider di IA che hai configurato in NARN. Se preferisci tradurre con quelli, fagli importare i tuoi testi, fai clic tu su “Traduci la selezione” e poi fagli recuperare il risultato.",
   "example": "Per esempio, digli: “Traduci in {{language}} i testi che mancano nel mio progetto NARN {{project}}”.",
   "exampleAny": "Per esempio, digli: “Mostrami i miei progetti NARN e cosa resta da tradurre”.",
   "allProjects": "Tutti i progetti",

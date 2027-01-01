@@ -4,11 +4,17 @@
 
 If you work with an AI agent, such as Claude Code or Codex, you can connect it to NARN. It then translates texts, looks after your glossary and creates projects for you, and you review its work as usual.
 
-The agent works with its own AI model. The provider keys in your [vault](guide:usage-vault) aren't used, so the vault can stay locked.
+The agent works with its own AI model. The provider keys in your [vault](guide:usage-vault) aren't used, so the vault can stay locked. If you'd rather translate with your own providers, see **Translating with your own providers** below.
 
 Your agent works in the local version of NARN, on your own computer. If your projects are in the web version, everybody can go on working there. The local version keeps copies of them and syncs them.
 
 ## Connecting your agent
+
+Your agent can do most of this for you. Tell it:
+
+"Read https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md and set up NARN for me step by step."
+
+It installs NARN, connects itself, and tells you what you have to do yourself. If you'd rather do it on your own:
 
 1. Install NARN on the computer where your agent runs. [Docker Usage](guide:usage-docker) explains how.
 2. Open it and choose **Connect an agent** in the sidebar.
@@ -64,6 +70,14 @@ Use your own words, for example:
 * "Are there conflicts in Island Quest? Show me both texts."
 
 For each text, your agent gets the context you noted and the matching terms from the [glossaries](guide:usage-glossary) that are switched on. The more you have filled in there, the better its translations get.
+
+## Translating with your own providers
+
+Your agent can't use the AI providers you connected in NARN. You can, though, and the agent helps you with the rest:
+
+1. Ask your agent to import your new and changed texts. In a project from the web version, its key has to allow **Create projects and import texts**.
+2. In NARN, open **Translations**, select the texts and click **Translate selected**. If the project is in the web version, you can also do this there.
+3. When the run is finished, tell your agent. It fetches the translations, checks them if you like, and saves them as a file for the game.
 
 ## Checking its work
 
