@@ -1,14 +1,16 @@
 # Let your AI agent set up NARN
 
-Your AI agent can install NARN on your computer and connect itself to it. This works with Claude Code, Codex, Cursor, VS Code (Copilot) and every other agent that can run commands on your computer. Give it this sentence:
+Your AI agent can install NARN on your computer and connect itself to it. Tell it:
 
 ```text
 Read https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md and set up NARN for me step by step.
 ```
 
-It tells you what each step does and what you have to do yourself, such as installing Docker. If you would rather do everything on your own, follow [Self-hosting NARN](docs/self-hosting.md) and then open "Connect an agent" in NARN.
+It tells you what each step does and what you have to do yourself, such as installing Docker. So far this is only tested with Claude Code on Linux. It should also work on Windows and macOS, and with Codex, Cursor, VS Code (Copilot) and other agents that can run commands on your computer.
 
-**You don't have to translate with the AI model of your agent.** It can also just bring your texts into NARN and fetch the translations when they are done, while NARN translates with the AI providers you connected there. See [Who translates](#who-translates).
+If you would rather do everything on your own, follow [Self-hosting NARN](docs/self-hosting.md) and then open "Connect an agent" in NARN.
+
+**You don't have to translate with your agent's AI model.** Your agent can't use the AI providers you connected in NARN, but it can import your texts. You start the translation in NARN, and when it is done, your agent fetches the result. See [Who translates](#who-translates).
 
 The rest of this file is for your agent.
 
@@ -85,7 +87,7 @@ If something goes wrong:
 - **"Port is already allocated", or the address is in use:** another program uses port 3001. In `docker-compose.yml`, change the first 3001 in `'127.0.0.1:3001:3001'` to a free port, such as 3005, and run `docker compose up -d` again. Use this port from now on, also in the addresses below. Leave `127.0.0.1` as it is. NARN doesn't ask for a login, so no other computer may reach it.
 - **"Denied" or "unauthorized" while downloading:** everything is public, but an old login is in the way. Run `docker logout ghcr.io` and download again. Don't start NARN before that has worked, because Docker could start an older version without telling you.
 - **The page stays at "Loading…":** reload it.
-- **No answer after five minutes:** `docker compose ps` and `docker compose logs --tail 50 app` show why.
+- **No answer after 5 minutes:** `docker compose ps` and `docker compose logs --tail 50 app` show why.
 
 ## Step 4: Connect your program
 

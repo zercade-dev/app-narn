@@ -73,7 +73,7 @@ Zu jedem Text bekommt dein Agent den Kontext, den du notiert hast, und die passe
 
 ## Mit eigenen Anbietern übersetzen
 
-Dein Agent kann die KI-Anbieter, die du in NARN eingerichtet hast, nicht verwenden. Du kannst es aber, und der Agent hilft dir beim Rest:
+Du musst nicht mit dem KI-Modell deines Agenten übersetzen. Dein Agent kann die KI-Anbieter, die du in NARN eingerichtet hast, zwar nicht verwenden, du aber schon, und er übernimmt den Rest:
 
 1. Den Agenten bitten, deine neuen und geänderten Texte zu importieren. In einem Projekt aus der Webversion muss sein Schlüssel **Projekte erstellen und Texte importieren** erlauben.
 2. In NARN **Übersetzungen** öffnen, die Texte auswählen und auf **Auswahl übersetzen** klicken. Liegt das Projekt in der Webversion, geht das auch dort.

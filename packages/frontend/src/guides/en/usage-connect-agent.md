@@ -73,7 +73,7 @@ For each text, your agent gets the context you noted and the matching terms from
 
 ## Translating with your own providers
 
-Your agent can't use the AI providers you connected in NARN. You can, though, and the agent helps you with the rest:
+You don't have to translate with your agent's AI model. Your agent can't use the AI providers you connected in NARN, but you can, and it does the rest:
 
 1. Ask your agent to import your new and changed texts. In a project from the web version, its key has to allow **Create projects and import texts**.
 2. In NARN, open **Translations**, select the texts and click **Translate selected**. If the project is in the web version, you can also do this there.

@@ -73,7 +73,7 @@ Untuk setiap teks, agen Anda menerima konteks yang Anda catat dan istilah yang c
 
 ## Menerjemahkan dengan penyedia Anda sendiri
 
-Agen Anda tidak bisa memakai penyedia AI yang Anda siapkan di NARN. Namun, Anda bisa, dan agen membantu dengan sisanya:
+Anda tidak harus menerjemahkan dengan model AI agen Anda. Agen Anda tidak bisa memakai penyedia AI yang Anda siapkan di NARN, tetapi Anda bisa, dan agen mengurus sisanya:
 
 1. Minta agen Anda mengimpor teks yang baru dan yang berubah. Di proyek dari versi web, kuncinya harus mengizinkan **Membuat proyek dan mengimpor teks**.
 2. Di NARN, buka **Terjemahan**, pilih teksnya, lalu klik **Terjemahkan yang dipilih**. Jika proyeknya ada di versi web, Anda juga bisa melakukannya di sana.

@@ -73,7 +73,7 @@ Per ogni testo il tuo agente riceve il contesto che hai annotato e i termini cor
 
 ## Tradurre con i tuoi provider
 
-Il tuo agente non può usare i provider di IA che hai configurato in NARN. Tu invece sì, e l'agente ti aiuta con il resto:
+Non devi per forza tradurre con il modello di IA del tuo agente. Il tuo agente non può usare i provider di IA che hai configurato in NARN, ma tu sì, e al resto pensa lui:
 
 1. Chiedi al tuo agente di importare i testi nuovi e modificati. In un progetto della versione web, la sua chiave deve consentire **Creare progetti e importare testi**.
 2. In NARN, apri **Traduzioni**, seleziona i testi e fai clic su **Traduci la selezione**. Se il progetto è nella versione web, puoi farlo anche lì.

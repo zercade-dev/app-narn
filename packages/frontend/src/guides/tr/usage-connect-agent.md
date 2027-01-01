@@ -73,7 +73,7 @@ Aracınız her metinle birlikte, not ettiğiniz bağlamı ve etkin [sözlükçel
 
 ## Kendi sağlayıcılarınızla çevirme
 
-Aracınız, NARN'da ayarladığınız yapay zekâ sağlayıcılarını kullanamaz. Ama siz kullanabilirsiniz; geri kalanında aracınız size yardımcı olur:
+Çeviriyi aracınızın yapay zekâ modeliyle yapmak zorunda değilsiniz. Aracınız, NARN'da ayarladığınız yapay zekâ sağlayıcılarını kullanamaz ama siz kullanabilirsiniz; geri kalanını aracınız halleder:
 
 1. Aracınızdan yeni ve değişen metinlerinizi içe aktarmasını isteyin. Web sürümündeki bir projede anahtarının **Proje oluşturma ve metin içe aktarma** iznine sahip olması gerekir.
 2. NARN'da **Çeviriler** sekmesini açın, metinleri seçin ve **Seçilenleri çevir** düğmesine tıklayın. Proje web sürümündeyse bunu orada da yapabilirsiniz.

@@ -73,7 +73,7 @@ Với mỗi văn bản, tác tử nhận được bối cảnh bạn đã ghi v�
 
 ## Dịch bằng nhà cung cấp của bạn
 
-Tác tử không dùng được các nhà cung cấp AI bạn đã thiết lập trong NARN. Nhưng bạn thì dùng được, và tác tử giúp bạn phần còn lại:
+Bạn không nhất thiết phải dịch bằng mô hình AI của tác tử. Tác tử không dùng được các nhà cung cấp AI bạn đã thiết lập trong NARN, nhưng bạn thì dùng được, và tác tử lo phần còn lại:
 
 1. Nhờ tác tử nhập các văn bản mới và đã thay đổi. Trong dự án từ phiên bản web, khóa của tác tử phải cho phép **Tạo dự án và nhập văn bản**.
 2. Trong NARN, mở **Bản dịch**, chọn các văn bản rồi nhấn **Dịch mục đã chọn**. Nếu dự án nằm trong phiên bản web, bạn cũng có thể làm việc này ở đó.

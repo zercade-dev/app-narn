@@ -73,7 +73,7 @@ Para cada texto, seu agente recebe o contexto que você anotou e os termos corre
 
 ## Traduzindo com seus próprios provedores
 
-Seu agente não pode usar os provedores de IA que você configurou no NARN. Mas você pode, e o agente ajuda com o resto:
+Você não precisa traduzir com o modelo de IA do seu agente. Seu agente não pode usar os provedores de IA que você configurou no NARN, mas você pode, e ele cuida do resto:
 
 1. Peça ao seu agente para importar seus textos novos e alterados. Em um projeto da versão web, a chave dele precisa permitir **Criar projetos e importar textos**.
 2. No NARN, abra **Traduções**, selecione os textos e clique em **Traduzir as selecionadas**. Se o projeto estiver na versão web, você também pode fazer isso lá.

@@ -73,7 +73,7 @@ Pour chaque texte, votre agent reçoit le contexte que vous avez noté et les te
 
 ## Traduire avec vos propres fournisseurs
 
-Votre agent ne peut pas utiliser les fournisseurs d’IA que vous avez configurés dans NARN. Vous, en revanche, pouvez le faire, et l’agent vous aide pour le reste :
+Rien ne vous oblige à traduire avec le modèle d’IA de votre agent. Votre agent ne peut pas utiliser les fournisseurs d’IA que vous avez configurés dans NARN, mais vous, si, et il s’occupe du reste :
 
 1. Demandez à votre agent d’importer vos textes nouveaux et modifiés. Dans un projet de la version web, sa clé doit autoriser **Créer des projets et importer des textes**.
 2. Dans NARN, ouvrez **Traductions**, sélectionnez les textes et cliquez sur **Traduire la sélection**. Si le projet se trouve dans la version web, vous pouvez aussi le faire là-bas.
