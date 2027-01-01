@@ -21,6 +21,7 @@ import { RunFilterSelect } from '../string-table/RunFilterSelect.js';
 import { ComparisonKeyboardShortcuts } from './ComparisonKeyboardShortcuts.js';
 import { PAGE_SIZE_OPTIONS, type BulkTranslateProgress } from './comparison-tab-types.js';
 import { ComparisonStatusFilter } from './ComparisonStatusFilter.js';
+import { formatNumber } from '../../lib/project-display.js';
 
 // base-ui Select items can't use an empty string as a value (same constraint
 // RunFilterSelect works around with `__all_runs__`), but the reference
@@ -372,7 +373,7 @@ export function ComparisonToolbar({
       <ComparisonKeyboardShortcuts />
 
       <span className="text-xs text-muted-foreground ml-auto" data-testid="comparison-row-count">
-        {t('pagination.rows', { formattedCount: rowsLength.toLocaleString() })}
+        {t('pagination.rows', { formattedCount: formatNumber(rowsLength) })}
       </span>
 
       {/* Pagination controls (mirrors string-table style) */}

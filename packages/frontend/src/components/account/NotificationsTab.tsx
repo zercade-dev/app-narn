@@ -14,6 +14,7 @@ import {
 } from '../../lib/notification-presentation.js';
 import type { Translate } from '../../lib/log-presentation/types.js';
 import { TINT_AMBER, TINT_SKY, TINT_RED } from '../tabs/run-status-ui.js';
+import { formatDateAndTime } from '../../lib/project-display.js';
 
 /**
  * Account → Notifications tab: the notification list (see
@@ -139,7 +140,7 @@ export function NotificationsTab() {
                       <p className="text-sm text-muted-foreground">{presented.body}</p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      {new Date(n.createdAt).toLocaleString()}
+                      {formatDateAndTime(n.createdAt)}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">

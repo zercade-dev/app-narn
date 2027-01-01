@@ -61,7 +61,7 @@ export function AboutNarnView() {
   const content = loadedForCurrent?.status === 'ready' ? loadedForCurrent.content : null;
 
   return (
-    <main className="flex-1 overflow-auto px-6 py-8" data-testid="about-narn-view">
+    <div className="flex-1 overflow-auto px-6 py-8" data-testid="about-narn-view">
       <div className="mx-auto max-w-[72ch] space-y-6">
         {hasLoadError ? (
           <div className="space-y-3 py-3" data-testid="about-narn-error">
@@ -97,6 +97,6 @@ export function AboutNarnView() {
         )}
         <AboutVersion />
       </div>
-    </main>
+    </div>
   );
 }

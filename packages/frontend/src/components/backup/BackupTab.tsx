@@ -19,6 +19,7 @@ import { ConfirmSheet } from '../ui/confirm-sheet';
 import { BackupDetails, type BackupManifest } from './BackupDetails.js';
 import { RestoreFromFile } from './RestoreFromFile.js';
 import { waitForVault } from './wait-for-vault.js';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 interface CreateBackupResponse {
   id: string;
@@ -194,7 +195,7 @@ export function BackupTab({ projectId }: Readonly<BackupTabProps>) {
 
   // "Restore to just before the import of <date>" affordance for auto snapshots.
   const itemLabel = (b: BackupEntry): string => {
-    const date = new Date(b.createdAt).toLocaleString();
+    const date = formatToTheSecond(b.createdAt);
     if (b.trigger === 'pre-import') return t('itemPreImport', { date });
     if (b.trigger === 'pre-retranslate') return t('itemPreRetranslate', { date });
     if (b.trigger === 'pre-agent') return t('itemPreAgent', { date });

@@ -46,6 +46,7 @@ import Papa from 'papaparse';
 import {
   LANGUAGE_REGISTRY,
   LANGUAGE_COLUMN_ALIASES,
+  isCalledId,
   type Glossary,
   type GlossaryTerm,
 } from '@zercade-dev/narn-shared';
@@ -123,6 +124,18 @@ export function glossaryToCsv(glossary: Glossary, languages: string[]): string {
   return Papa.unparse({ fields, data: rows }, { escapeFormulae: true });
 }
 
+/**
+ * Whether the column called "ID" has ids. NARN writes codes after the source, so it has
+ * Indonesian unless it is the first column or the file calls a language by its name.
+ */
+function hasIds(header: string, headers: string[], langLookup: Map<string, string>): boolean {
+  if (header === headers[0]) return true;
+  return headers.some((other) => {
+    const name = other.trim().toLowerCase();
+    return langLookup.has(name) && langLookup.get(name) !== name;
+  });
+}
+
 export function parseGlossaryCsv(content: string): GlossaryParseResult {
   const parsed = Papa.parse<Record<string, string>>(content, {
     header: true,
@@ -155,7 +168,10 @@ export function parseGlossaryCsv(content: string): GlossaryParseResult {
     } else if ((lower === 'note' || lower === 'notes') && !noteCol) {
       noteCol = header;
     } else {
-      const code = langLookup.get(lower);
+      const code =
+        isCalledId(header) && hasIds(header, headers, langLookup)
+          ? undefined
+          : langLookup.get(lower);
       if (code && !langCols.has(code)) {
         langCols.set(code, header);
       } else {

@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-01T19:33:23.528Z",
+  "generatedAt": "2027-01-01T22:48:50.692Z",
   "providers": {
     "deepseek": {
       "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
-      "scrapedAt": "2027-01-01T19:33:23.528Z",
+      "scrapedAt": "2027-01-01T22:48:50.692Z",
       "models": [
         {
           "id": "deepseek-flash",
@@ -41,7 +41,7 @@
     },
     "google": {
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "scrapedAt": "2027-01-01T19:33:23.528Z",
+      "scrapedAt": "2027-01-01T22:48:50.692Z",
       "models": [
         {
           "id": "gemini-4-carbon",
@@ -327,7 +327,7 @@
     },
     "openai": {
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "scrapedAt": "2027-01-01T19:33:23.528Z",
+      "scrapedAt": "2027-01-01T22:48:50.692Z",
       "models": [
         {
           "id": "gpt-6.3-astra",
@@ -619,7 +619,7 @@
     },
     "anthropic": {
       "sourceUrl": "https://claude.com/pricing",
-      "scrapedAt": "2027-01-01T19:33:23.528Z",
+      "scrapedAt": "2027-01-01T22:48:50.692Z",
       "models": [
         {
           "id": "claude-fable-5-2",

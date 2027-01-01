@@ -51,12 +51,30 @@ export function personLabel(userId: string, name: string): string {
   return userId.startsWith('guest_') ? name : `@${name}`;
 }
 
+/** Follows the language chosen in NARN, while `toLocaleString()` follows the browser. */
+function inChosenLanguage(date: string | number, options: Intl.DateTimeFormatOptions): string {
+  const moment = new Date(date);
+  // `format` throws on a broken date, and one in old data must not take the page down.
+  if (Number.isNaN(moment.getTime())) return '';
+  return new Intl.DateTimeFormat([i18n.resolvedLanguage ?? 'en', 'en'], options).format(moment);
+}
+
 /** An exact moment, like the one when a key ends. */
 export function formatDateAndTime(date: string | number): string {
-  return new Intl.DateTimeFormat([i18n.resolvedLanguage ?? 'en', 'en'], {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(date));
+  return inChosenLanguage(date, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+/** With seconds, for what can happen several times in a minute, like runs and backups. */
+export function formatToTheSecond(date: string | number): string {
+  return inChosenLanguage(date, { dateStyle: 'medium', timeStyle: 'medium' });
+}
+
+export function formatDate(date: string | number): string {
+  return inChosenLanguage(date, { dateStyle: 'medium' });
+}
+
+export function formatTime(date: string | number): string {
+  return inChosenLanguage(date, { timeStyle: 'medium' });
 }
 
 /** Follows the language chosen in NARN, while `toLocaleString()` follows the browser. */

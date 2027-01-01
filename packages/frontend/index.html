@@ -19,6 +19,54 @@
       if (themeIds.includes(storedTheme)) {
         document.documentElement.setAttribute('data-theme', storedTheme);
       }
+
+      const TRIES = 'narn-load-tries';
+      const MOST_TRIES = 3;
+      const pause = (tries) => 1000 * 2 ** tries;
+      const isStartScript = (element) =>
+        element.matches('script[type="module"][src^="/"]:not([src^="/@"])');
+
+      const sayItFailed = () => {
+        document.getElementById('app-loading-spinner').remove();
+        document.getElementById('app-loading-text').textContent =
+          "NARN couldn't be loaded. Check that it is running, then reload this page.";
+      };
+
+      const startAgain = () => {
+        const tries = Number(sessionStorage.getItem(TRIES));
+        if (tries < MOST_TRIES) {
+          sessionStorage.setItem(TRIES, String(tries + 1));
+          setTimeout(() => location.reload(), pause(tries));
+          return;
+        }
+        sessionStorage.removeItem(TRIES);
+        if (document.readyState === 'loading') addEventListener('DOMContentLoaded', sayItFailed);
+        else sayItFailed();
+      };
+
+      const fetchStylesheetAgain = (link) => {
+        const tries = Number(link.dataset.tries ?? 0);
+        if (tries >= MOST_TRIES) return;
+        const again = link.cloneNode();
+        again.dataset.tries = String(tries + 1);
+        setTimeout(() => link.replaceWith(again), pause(tries));
+      };
+
+      document.addEventListener(
+        'error',
+        ({ target }) => {
+          if (isStartScript(target)) startAgain();
+          else if (target.matches('link[rel="stylesheet"][href^="/"]')) fetchStylesheetAgain(target);
+        },
+        true,
+      );
+      document.addEventListener(
+        'load',
+        ({ target }) => {
+          if (isStartScript(target)) sessionStorage.removeItem(TRIES);
+        },
+        true,
+      );
     </script>
     <style>
       #app-loading {

@@ -186,7 +186,7 @@ export function ChangelogView() {
   );
 
   return (
-    <main className="flex-1 overflow-auto px-6 py-8" data-testid="changelog-view">
+    <div className="flex-1 overflow-auto px-6 py-8" data-testid="changelog-view">
       <div className="mx-auto max-w-[72ch]">
         {renderMarkdown(INTRO_MD)}
         {buildBlocks(rows).map((block) => {
@@ -289,6 +289,6 @@ export function ChangelogView() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

@@ -75,6 +75,7 @@ import {
   type ShortcutMap,
 } from './review-shared.js';
 import { RunLogsPanel } from './RunLogsPanel.js';
+import { formatToTheSecond } from '../../lib/project-display.js';
 
 /** Stands in for the store's rows while they still belong to another project. */
 const NO_ENTRIES: StringEntry[] = [];
@@ -948,7 +949,7 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
   // for the selected value shown in the (full-width) trigger, so the user reads
   // "when + how it went" instead of an opaque run id.
   const judgeRunLabel = (run: RunStatus): string => {
-    const date = new Date(run.startedAt).toLocaleString();
+    const date = formatToTheSecond(run.startedAt);
     const summary = judgeSummaryText(run, t);
     return summary ? `${date} · ${summary}` : date;
   };
@@ -1359,7 +1360,7 @@ export function TranslationAiReviewTab({ projectId }: { projectId: string }) {
           hint={
             latestTranslationRun
               ? tr('translationAi.emptyHintRun', {
-                  date: new Date(latestTranslationRun.startedAt).toLocaleString(),
+                  date: formatToTheSecond(latestTranslationRun.startedAt),
                 })
               : tr(
                   isCollaborator
