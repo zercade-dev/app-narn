@@ -49,6 +49,7 @@
   "notificationsUnreadCount_one": "{{count}} notificação não lida",
   "notificationsUnreadCount_other": "{{count}} notificações não lidas",
   "notificationsMarkAllRead": "Marcar tudo como lido",
+  "notificationsDeleteRead": "Excluir todas as lidas",
   "notificationsMarkRead": "Marcar como lida",
   "notificationsDismiss": "Remover",
   "notificationsLoading": "Carregando as suas notificações…",
@@ -120,9 +121,7 @@
       "fetched_other": "Recebeu {{formattedCount}} textos novos ou alterados."
     },
     "agentCopy": {
-      "title": "A chave “{{name}}” foi usada para obter uma cópia de {{project}}",
-      "body_one": "Se não foi você, exclua a chave. {{formattedCount}} texto está agora no computador que a usa.",
-      "body_other": "Se não foi você, exclua a chave. Todos os {{formattedCount}} textos estão agora no computador que a usa."
+      "title": "A chave “{{name}}” foi usada para obter uma cópia de {{project}}"
     },
     "languageCount_one": "{{count}} idioma",
     "languageCount_other": "{{count}} idiomas",

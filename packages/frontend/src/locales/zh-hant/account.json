@@ -48,6 +48,7 @@
   "notificationsDescription": "關於您的帳戶與平台活動的提醒。",
   "notificationsUnreadCount_other": "{{count}} 則未讀通知",
   "notificationsMarkAllRead": "全部標記為已讀",
+  "notificationsDeleteRead": "刪除全部已讀",
   "notificationsMarkRead": "標記為已讀",
   "notificationsDismiss": "清除",
   "notificationsLoading": "載入您的通知中…",
@@ -111,8 +112,7 @@
       "fetched_other": "已取得 {{formattedCount}} 則新增或變更過的文字。"
     },
     "agentCopy": {
-      "title": "金鑰「{{name}}」已被用來取得 {{project}} 的副本",
-      "body_other": "如果不是您本人操作，請刪除這個金鑰。全部 {{formattedCount}} 則文字現已儲存在使用這個金鑰的電腦上。"
+      "title": "金鑰「{{name}}」已被用來取得 {{project}} 的副本"
     },
     "languageCount_other": "{{count}} 種語言",
     "accessKeyOpened": {

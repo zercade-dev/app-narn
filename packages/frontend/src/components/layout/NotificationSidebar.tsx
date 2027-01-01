@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/sheet';
 import { cn, relativeTime } from '@/lib/utils';
 import { useNotificationStore } from '../../stores/notification-store.js';
+import { hasCard } from '../../lib/notification-cards.js';
 import { useProjectStore } from '../../stores/project-store.js';
 import {
   notificationContextFromStores,
@@ -53,7 +54,8 @@ interface NotificationSidebarProps {
  * The polite live region sits outside the sheet so a failure that arrives
  * while the sheet is closed is still announced. It only speaks for problems
  * created after this component mounted, so a page load never reads out old
- * failures.
+ * failures. Kinds that get a card on screen are left to the card, which is read out
+ * too.
  */
 export function NotificationSidebar({ open, onOpenChange }: Readonly<NotificationSidebarProps>) {
   const { t, i18n } = useTranslation(['account', 'logs', 'strings']);
@@ -66,6 +68,7 @@ export function NotificationSidebar({ open, onOpenChange }: Readonly<Notificatio
   const markAllRead = useNotificationStore((s) => s.markAllRead);
   const markInformationalRead = useNotificationStore((s) => s.markInformationalRead);
   const dismiss = useNotificationStore((s) => s.dismiss);
+  const deleteRead = useNotificationStore((s) => s.deleteRead);
   const [mountedAt] = useState(() => Date.now());
 
   // Once per opening, not per render.
@@ -75,6 +78,11 @@ export function NotificationSidebar({ open, onOpenChange }: Readonly<Notificatio
     wasOpen.current = open;
   }, [open, markInformationalRead]);
 
+  useEffect(() => {
+    useNotificationStore.setState({ panelOpen: open });
+    return () => useNotificationStore.setState({ panelOpen: false });
+  }, [open]);
+
   const context = notificationContextFromStores(projects, activeProjectId);
   const presented = [...notifications]
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
@@ -82,7 +90,8 @@ export function NotificationSidebar({ open, onOpenChange }: Readonly<Notificatio
 
   const announcement =
     presented.find(
-      ({ n, p }) => p.problem && n.readAt === null && Date.parse(n.createdAt) >= mountedAt,
+      ({ n, p }) =>
+        p.problem && !hasCard(n) && n.readAt === null && Date.parse(n.createdAt) >= mountedAt,
     )?.p.title ?? '';
 
   const runAction = (id: string, problem: boolean, unread: boolean, action: NotificationAction) => {
@@ -109,7 +118,7 @@ export function NotificationSidebar({ open, onOpenChange }: Readonly<Notificatio
           <SheetHeader className="border-b pr-12">
             <SheetTitle>{t('notificationsTitle')}</SheetTitle>
             <SheetDescription>{t('notificationsSidebarDescription')}</SheetDescription>
-            <div className="pt-2">
+            <div className="flex flex-wrap gap-2 pt-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -118,6 +127,15 @@ export function NotificationSidebar({ open, onOpenChange }: Readonly<Notificatio
                 data-testid="notification-mark-all-read"
               >
                 {t('notificationsMarkAllRead')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={notifications.every((n) => n.readAt === null)}
+                onClick={() => void deleteRead()}
+                data-testid="notification-delete-read"
+              >
+                {t('notificationsDeleteRead')}
               </Button>
             </div>
           </SheetHeader>

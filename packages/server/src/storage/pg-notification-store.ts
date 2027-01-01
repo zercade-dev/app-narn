@@ -148,6 +148,33 @@ export class PgNotificationStore implements NotificationStore {
   async delete(id: string): Promise<void> {
     await this.db.query(`delete from notifications where id = $1`, [id]);
   }
+
+  /** Removes every read notification of the current tenant. Unread ones stay. */
+  async deleteRead(): Promise<{ count: number }> {
+    const { rows } = await this.db.query<{ id: string }>(
+      `delete from notifications where read_at is not null returning id`,
+    );
+    return { count: rows.length };
+  }
+
+  /** When the newest notification came or last changed, and how many there are. */
+  async latest(): Promise<{ latestAt: string | null; unreadCount: number; total: number }> {
+    const { rows } = await this.db.query<{
+      latest_at: Date | null;
+      unread: number;
+      total: number;
+    }>(
+      `select max(created_at) as latest_at,
+              (count(*) filter (where read_at is null))::int as unread,
+              count(*)::int as total
+       from notifications`,
+    );
+    return {
+      latestAt: rows[0]?.latest_at?.toISOString() ?? null,
+      unreadCount: rows[0]?.unread ?? 0,
+      total: rows[0]?.total ?? 0,
+    };
+  }
 }
 
 /**

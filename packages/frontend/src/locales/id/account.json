@@ -48,6 +48,7 @@
   "notificationsDescription": "Pemberitahuan tentang akun Anda dan aktivitas platform.",
   "notificationsUnreadCount_other": "{{count}} notifikasi belum dibaca",
   "notificationsMarkAllRead": "Tandai semua terbaca",
+  "notificationsDeleteRead": "Hapus semua yang sudah dibaca",
   "notificationsMarkRead": "Tandai terbaca",
   "notificationsDismiss": "Hapus",
   "notificationsLoading": "Memuat notifikasi Anda…",
@@ -111,8 +112,7 @@
       "fetched_other": "{{formattedCount}} teks diambil (baru atau berubah)."
     },
     "agentCopy": {
-      "title": "Salinan {{project}} diambil dengan kunci “{{name}}”",
-      "body_other": "Jika itu bukan Anda, hapus kuncinya. Semua teks ({{formattedCount}}) kini ada di komputer yang memakai kunci ini."
+      "title": "Salinan {{project}} diambil dengan kunci “{{name}}”"
     },
     "languageCount_other": "{{count}} bahasa",
     "accessKeyOpened": {

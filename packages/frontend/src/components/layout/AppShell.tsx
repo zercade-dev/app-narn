@@ -12,6 +12,7 @@ import { AreaTourOffer } from '../tour/AreaTourOffer.js';
 import { FirstRunTour } from '../tour/FirstRunTour.js';
 import { useUiSettings } from '../../stores/ui-settings-store.js';
 import { ConsolePanel } from './ConsolePanel.js';
+import { NotificationCards } from './NotificationCards.js';
 import { ConfigTab } from '../config/ConfigTab.js';
 import { DataTab } from '../config/DataTab.js';
 import { StringTable } from '../string-table/StringTable.js';
@@ -558,7 +559,7 @@ export function AppShell() {
 
   useEffect(() => {
     const { start, stop } = useSystemStatusStore.getState();
-    // Flat, unconditional 5-minute notification poll (see notification-store.ts) —
+    // Flat notification poll (see notification-store.ts) —
     // started right alongside the system-status poll, same effect/cleanup pattern,
     // so it runs for the whole app session regardless of which view is active.
     const { start: startNotifications, stop: stopNotifications } = useNotificationStore.getState();
@@ -959,6 +960,7 @@ export function AppShell() {
           <CreateKeyDialog />
           <AccessKeyLinkDialog />
           <WebSearchDialog />
+          {sharedKeyId === null && <NotificationCards />}
           <Toaster
             position="bottom-right"
             richColors
