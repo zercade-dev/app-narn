@@ -19,26 +19,28 @@ The rest of this file is for your agent.
 NARN is a workbench for translating the texts of games, made for Miliastra Wonderland. Its local version runs in Docker on the person's computer, and your program connects to the MCP server in it.
 
 - Read this file to the end before you start. If you only got a summary, download it with `curl -fsSL`.
-- This only works if you run on the person's own computer and not in the cloud. If you can't tell, ask.
+- This only works if you can run commands on the person's own computer. If you run in the cloud, stop and tell them: they need an agent on their computer, or they install NARN on their own with <https://github.com/zercade-dev/app-narn/blob/main/docs/self-hosting.md>. If you can't tell where you run, ask.
+- Some programs run commands in a sandbox. From in there, NARN and Docker can look as if they were missing, or Docker answers "permission denied". Ask the person to let you run the commands in this file outside the sandbox.
 - Speak the person's language, in short and simple sentences. Many people who use NARN have never used Docker or a terminal.
 - Go one step at a time. Say what the next step does, and ask before you install something or change a settings file.
 - Every step ends with a check. Go on when it is fine. If something fails twice, show the person the message and ask, instead of trying one thing after another.
 - Never ask for passwords, API keys or links that contain a key. People enter them in NARN, never in the chat.
+- After a restart of the computer or your program, you may not remember this conversation. So before one, give the person a sentence they can send you afterwards, in their language. For example: "Read https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md and go on with step 2."
 - In Windows PowerShell, write `curl.exe` instead of `curl`.
 
 ## Step 1: See if NARN is already running
 
 ```sh
-curl -s http://127.0.0.1:3001/api/health
-curl -s http://127.0.0.1:3001/mcp
+curl -sS http://127.0.0.1:3001/api/health
+curl -sS http://127.0.0.1:3001/mcp
 ```
 
-| Answers                                     | What to do                                                                                                                                     |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{"status":"ok"}` and JSON with `"jsonrpc"` | NARN is running and ready for agents. Go on with step 4.                                                                                       |
-| `{"status":"ok"}` and a web page            | This NARN is older than version 1.84.0 and can't work with agents yet. Offer to update it (see [Later on](#later-on)), then go on with step 4. |
-| Something else                              | Another program uses this address. Go on with step 2. Step 3 says how NARN gets another address.                                               |
-| Nothing                                     | Ask if NARN is already installed on this computer, perhaps at another address. If it isn't, go on with step 2.                                 |
+| Answers                                              | What to do                                                                                                                                     |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{"status":"ok"}` and JSON with `"jsonrpc"`          | NARN is running and ready for agents. Go on with step 4.                                                                                       |
+| `{"status":"ok"}` and a web page with the title NARN | This NARN is older than version 1.84.0 and can't work with agents yet. Offer to update it (see [Later on](#later-on)), then go on with step 4. |
+| Something else                                       | Another program uses this address. Go on with step 2. In step 3, give NARN another port before you start it.                                   |
+| No connection                                        | Ask if NARN is already installed on this computer, perhaps at another address. If it is, see [Later on](#later-on). If not, go on with step 2. |
 
 ## Step 2: Check Docker
 
@@ -49,26 +51,27 @@ docker compose version
 
 It is fine if the first answer has a part called "Server" and the second one shows a version. Otherwise:
 
+**You run in WSL, and Docker Desktop is installed on Windows.** In Docker Desktop, the person switches on your distribution under Settings > Resources > WSL Integration. Don't install a second Docker in WSL.
+
 **The command isn't found.** Docker is missing, and the person has to install it. Explain that NARN needs it, that it runs programs like NARN separately from the rest of the computer, and that it is free for personal use. Give them the page for their system, then wait until they tell you that Docker is installed and open:
 
 - Windows: [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/). Windows may want a restart.
 - macOS: [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/). There is one download for Apple silicon and one for Intel.
-- Linux: [Docker Engine](https://docs.docker.com/engine/install/). The steps for their distribution there also install Docker Compose.
+- Linux: [Docker Engine](https://docs.docker.com/engine/install/). The steps for their distribution there also install Docker Compose. If only that is missing, [add it](https://docs.docker.com/compose/install/linux/).
 
 If you still can't find the command after that, the person has to restart your program.
 
-**The "Server" part is missing.** Docker is installed, but it isn't running. Ask the person to open Docker Desktop and wait until it has started. On Linux they start it with `sudo systemctl start docker`.
+**The "Server" part is missing.** Docker is installed, but it isn't running. Ask the person to open Docker Desktop and wait until it has started. On Linux without Docker Desktop, they run `sudo systemctl enable --now docker`. Docker then also starts by itself when the computer does.
 
-**"Permission denied" on Linux.** Their user may not use Docker yet. [Docker explains](https://docs.docker.com/engine/install/linux-postinstall/) how to change that. Tell them that this gives the user the same rights as an administrator.
-
-**You run in WSL, and Docker Desktop is installed on Windows.** In Docker Desktop, the person switches on your distribution under Settings > Resources > WSL Integration.
+**"Permission denied" on Linux, also outside a sandbox.** Their user may not use Docker yet. [Docker explains](https://docs.docker.com/engine/install/linux-postinstall/) how to change that. Tell them that this gives the user the same rights as an administrator, and that they have to log out and in again afterwards.
 
 ## Step 3: Install and start NARN
 
-1. Agree on a folder with the person, for example `narn` in their user folder. It only gets one small file. The projects are stored in Docker.
-2. In this folder, download NARN. This is about 350 MB.
+1. Agree on a folder with the person, for example `narn` in their user folder, and create it. It only gets one small file. The projects are stored in Docker. If there already is a `docker-compose.yml` in this folder, take another one.
+2. Download NARN. This is about 350 MB. Start every command of this step in the new folder, because your program may go back to another one after each command.
 
    ```sh
+   cd ~/narn
    curl -fsSLO https://raw.githubusercontent.com/zercade-dev/app-narn/main/docker-compose.yml
    docker compose pull
    ```
@@ -76,32 +79,43 @@ If you still can't find the command after that, the person has to restart your p
 3. When this has ended without an error, start it:
 
    ```sh
+   cd ~/narn
    docker compose up -d
    ```
 
 4. Check that `http://127.0.0.1:3001/api/health` answers `{"status":"ok"}`. This can take a minute, and longer on a Mac with Apple silicon.
-5. Ask the person to open <http://127.0.0.1:3001> in their browser and to tell you if they see NARN. It first asks for a look and then offers a tour that starts with a vault password. The vault keeps the keys of AI providers. You don't need it, so they can skip the tour for now.
+5. Ask the person to open <http://127.0.0.1:3001> in their browser and to tell you if they see NARN. It first shows "Choose your look" and then offers a tour that starts with a vault password. The vault keeps the keys of AI providers. You don't need it, so they can skip the tour for now.
 
 If something goes wrong:
 
-- **"Port is already allocated", or the address is in use:** another program uses port 3001. In `docker-compose.yml`, change the first 3001 in `'127.0.0.1:3001:3001'` to a free port, such as 3005, and run `docker compose up -d` again. Use this port from now on, also in the addresses below. Leave `127.0.0.1` as it is. NARN doesn't ask for a login, so no other computer may reach it.
-- **"Denied" or "unauthorized" while downloading:** everything is public, but an old login is in the way. Run `docker logout ghcr.io` and download again. Don't start NARN before that has worked, because Docker could start an older version without telling you.
+- **Another program uses port 3001,** as you saw in step 1 or from "port is already allocated": in `docker-compose.yml`, change the first 3001 in `'127.0.0.1:3001:3001'` to a free port, such as 3005, and run `docker compose up -d` again. Use this port from now on, also in the addresses below. Leave `127.0.0.1` as it is. NARN doesn't ask for a login, so no other computer may reach it.
+- **"Denied" or "unauthorized" while downloading:** everything is public, but an old login is in the way. Ask if you may end it with `docker logout ghcr.io`, then download again. Don't start NARN before that has worked, because Docker could start an older version without telling you.
 - **The page stays at "Loading…":** reload it.
 - **No answer after 5 minutes:** `docker compose ps` and `docker compose logs --tail 50 app` show why.
 
 ## Step 4: Connect your program
 
+Before you connect, tell the person that you will be able to read the texts of all projects in this NARN, and that what you read goes to the company that runs your AI model.
+
 Find your program below. If you aren't sure which one you run in, ask.
 
 For Claude Code and Codex, the commands also install a plugin with instructions for translating game texts. It doesn't run any programs on the computer, and you can [read all of it](https://github.com/zercade-dev/app-narn/tree/main/plugins/narn) first.
 
-If there is a settings file to change, make a copy of it first. The `~` stands for the person's user folder, on Windows for example `C:\Users\Alex`. If the file already has an `mcpServers` part, add only the `narn` part to it.
+For the other programs there is a settings file to change. The `~` stands for the person's user folder, on Windows for example `C:\Users\Alex`. If the file already exists, it can hold keys of other tools, and you would read them, too. So ask first if you may open it, or let the person add the `narn` part on their own. Make a copy before you change it. If it already has an `mcpServers` part, add only the `narn` part to that.
 
 ### Claude Code
 
 ```sh
 claude plugin install narn --marketplace zercade-dev/app-narn@main --config api_url=http://127.0.0.1:3001
 ```
+
+This needs Git and version 2.1.292 or newer (`claude --version`). `claude update` gets the newest one. Without Git, connect NARN without the plugin:
+
+```sh
+claude mcp add --transport http --scope user narn http://127.0.0.1:3001/mcp
+```
+
+If there is no `claude` command, the person works in VS Code or in the desktop app. In VS Code, they type `/plugins`, add `zercade-dev/app-narn` under **Marketplaces** and install **narn** under **Plugins**. For the desktop app, they [install the command](https://code.claude.com/docs/en/setup) first. Both use the same settings.
 
 ### Codex
 
@@ -110,6 +124,8 @@ codex mcp add narn --url http://127.0.0.1:3001/mcp
 codex plugin marketplace add zercade-dev/app-narn@main
 codex plugin add narn@narn
 ```
+
+The first command connects NARN, the other two install the plugin.
 
 ### Cursor and Grok Build
 
@@ -141,6 +157,8 @@ In `~/.copilot/mcp-config.json`:
 }
 ```
 
+In VS Code, choose Copilot as the session target.
+
 ### Antigravity
 
 In `~/.gemini/config/mcp_config.json`:
@@ -161,6 +179,8 @@ In `~/.gemini/config/mcp_config.json`:
 opencode mcp add narn --global --url http://127.0.0.1:3001/mcp
 ```
 
+If opencode doesn't know this command, update opencode first.
+
 ### Another program
 
 Most programs only need the address `http://127.0.0.1:3001/mcp`, or this:
@@ -178,7 +198,7 @@ Most programs only need the address `http://127.0.0.1:3001/mcp`, or this:
 
 ### Restart
 
-Your program only connects to NARN when it starts, so the person has to restart it now. You may not remember this conversation afterwards. Give them a sentence they can send you then, in their language, for example: "Read https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md and go on with step 5."
+Your program only connects to NARN when it starts, so the person has to restart it now and begin a new conversation. Give them the sentence for afterwards: "Read https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md and go on with step 5. NARN runs at http://127.0.0.1:3001."
 
 ## Step 5: Check the connection
 
@@ -202,22 +222,24 @@ Then `list_projects` shows these projects as well.
 Tell the person that they can choose, every time anew:
 
 - **You translate**, with your own AI model. This counts towards the limits or the bill of your program.
-- **NARN translates**, with the AI providers the person connected there, for example with NARN Freeway. You can't use or start these providers, but you can do everything around it. If they haven't connected one yet, they do that in NARN under **Provider keys**, never in the chat.
+- **NARN translates**, with the AI providers the person connected there, for example with NARN Freeway. You can't use or start these providers, but you can do everything around it. If they haven't connected one yet, they do that in NARN under **Provider keys**, or in Advanced mode under **Global Config**, never in the chat.
   1. You bring the new and changed texts into NARN with `import_strings`.
-  2. The person selects them in **Translations** and clicks **Translate selected**. If the project is from the web version, they can also do that there.
-  3. When they tell you that it is done, you fetch the translations. For a project from the web version, call `sync_project` first. Then use `export_strings` to get the file for the game, or `get_work` to check them.
+  2. The person selects them in **Translations** and clicks **Translate selected**. In a new project, NARN Freeway translates then, with the free-tier keys they added. For another provider, such as one they pay for, they click **Change** in the window that opens. In Advanced mode they choose it under **Routing** before. If the project is from the web version, they can also do all of this there, with the providers they connected there.
+  3. When they tell you that it is done, you fetch the translations. For a project from the web version, call `sync_project` first. Then use `export_strings` to get the file for the game, or `get_work` with the filter `needs_review` to check them.
 
 ## At the end
 
-Tell the person:
+If there is no project yet, offer to create one with `create_project` and to bring in a file with the texts of their game.
+
+Then tell the person:
 
 - What they can ask you for, for example "Import texts.csv from the game editor", "Translate the missing French texts" or "Add the names of my characters to the glossary".
-- That what you write waits for them in **Manual review**, and that they can take it back in **Activity**.
-- That you can read the texts of all projects in this NARN, and that what you read goes to the company that runs your AI model.
+- That your translations wait for them in **Manual review**, and that they can take them back with **Revert** in **Activity**. A new NARN starts in Simple mode, which doesn't show **Manual review**. They click **Advanced** at the top first.
 
 ## Later on
 
-- **Update NARN:** run `docker compose pull` and then `docker compose up -d` in the folder from step 3. The projects stay.
+- **NARN is installed, but it doesn't answer:** check Docker first, as in step 2. Then `docker compose ls -a` shows `narn-local` and its folder. Run `docker compose up -d` in this folder. If it isn't in the list, ask the person how they installed NARN. Don't install a second one before you know, because their projects wouldn't be in it.
+- **Update NARN:** run `docker compose pull` and then `docker compose up -d` in NARN's folder (`docker compose ls -a` shows it). The projects stay. Then do step 1 again, and the first row of the table has to fit.
 - **After the computer was restarted:** NARN starts on its own as soon as Docker is running. In Docker Desktop, the person can turn on "Start Docker Desktop when you sign in to your computer".
-- **Stop and start NARN:** `docker compose stop` and `docker compose start`.
+- **Stop NARN:** `docker compose stop` in NARN's folder. It then stays off, also after a restart, until you start it with `docker compose up -d`.
 - **Never** run `docker compose down -v` or delete NARN's volumes. This deletes all projects and keys on this computer.

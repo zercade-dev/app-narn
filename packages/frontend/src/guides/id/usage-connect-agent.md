@@ -76,13 +76,13 @@ Untuk setiap teks, agen Anda menerima konteks yang Anda catat dan istilah yang c
 Anda tidak harus menerjemahkan dengan model AI agen Anda. Agen Anda tidak bisa memakai penyedia AI yang Anda siapkan di NARN, tetapi Anda bisa, dan agen mengurus sisanya:
 
 1. Minta agen Anda mengimpor teks yang baru dan yang berubah. Di proyek dari versi web, kunci agen harus mengizinkan **Membuat proyek dan mengimpor teks**.
-2. Di NARN, buka **Terjemahan**, pilih teksnya, lalu klik **Terjemahkan yang dipilih**. Jika proyeknya ada di versi web, Anda juga bisa melakukannya di sana.
+2. Di NARN, buka **Terjemahan**, pilih teksnya, lalu klik **Terjemahkan yang dipilih**. Di proyek baru, NARN Freeway yang menerjemahkan dengan kunci paket gratis Anda. Untuk memakai penyedia lain, klik **Ubah** di jendela yang terbuka. Di mode **Lanjutan**, Anda memilihnya di tab [Penyaluran](guide:usage-routing). Jika proyeknya ada di versi web, Anda juga bisa melakukannya di sana.
 3. Setelah putarannya selesai, beri tahu agen Anda. Agen mengambil terjemahannya, memeriksanya jika Anda mau, dan menyimpannya sebagai file untuk game.
 
 ## Memeriksa hasil kerjanya
 
 * **Aktivitas** mencantumkan apa yang dikerjakan tiap agen. Dengan **Kembalikan**, teksnya kembali ke isi sebelumnya dan persetujuan oleh agen dicabut, kecuali pada teks yang sudah diubah atau disetujui seseorang setelah itu.
-* Semua yang ditulisnya menunggu Anda di **Tinjauan Manual**, di komputer Anda dan di versi web.
+* Semua yang ditulisnya menunggu Anda di **Tinjauan Manual**, di komputer Anda dan di versi web. Jika tab itu tidak ada, beralihlah dulu ke **Lanjutan**.
 * Sebelum agen mengimpor teks atau mengubah glosarium, konteks, atau pengaturan, NARN membuat [cadangan](guide:usage-backup). Cadangan proyek dari versi web tersimpan di versi web itu sendiri.
 
 ## Membagikan proyek yang hanya ada di komputer Anda

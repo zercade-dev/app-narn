@@ -76,13 +76,13 @@ Pour chaque texte, votre agent reçoit le contexte que vous avez noté et les te
 Rien ne vous oblige à traduire avec le modèle d’IA de votre agent. Votre agent ne peut pas utiliser les fournisseurs d’IA que vous avez configurés dans NARN, mais vous pouvez le faire, et il s’occupe du reste :
 
 1. Demandez à votre agent d’importer vos textes nouveaux et modifiés. Dans un projet de la version web, la clé de l’agent doit avoir la permission **Créer des projets et importer des textes**.
-2. Dans NARN, ouvrez **Traductions**, sélectionnez les textes et cliquez sur **Traduire la sélection**. Si le projet se trouve dans la version web, vous pouvez aussi y lancer la traduction.
+2. Dans NARN, ouvrez **Traductions**, sélectionnez les textes et cliquez sur **Traduire la sélection**. Dans un nouveau projet, c’est NARN Freeway qui traduit, avec vos clés de l’offre gratuite. Pour utiliser un autre fournisseur, cliquez sur **Modifier** dans la fenêtre qui s’ouvre. En mode **Avancé**, vous le choisissez dans l’onglet [Routage](guide:usage-routing). Si le projet se trouve dans la version web, vous pouvez aussi y lancer la traduction.
 3. Une fois l’exécution terminée, dites-le à votre agent. Il récupère les traductions, les vérifie si vous le souhaitez et les enregistre dans un fichier pour le jeu.
 
 ## Vérifier son travail
 
 * **Activité** liste ce que chaque agent a fait. **Annuler** rétablit les textes d’avant et retire ses approbations, sauf pour les textes que quelqu’un a modifiés ou approuvés depuis.
-* Tout ce qu’il a écrit vous attend dans **Révision manuelle**, sur votre ordinateur et dans la version web.
+* Tout ce qu’il a écrit vous attend dans **Révision manuelle**, sur votre ordinateur et dans la version web. Si cet onglet n’apparaît pas, passez d’abord en mode **Avancé**.
 * Avant qu’un agent importe des textes ou modifie le glossaire, le contexte ou les paramètres, NARN crée une [sauvegarde](guide:usage-backup). Les sauvegardes d’un projet de la version web se trouvent dans la version web.
 
 ## Partager un projet qui se trouve uniquement sur votre ordinateur

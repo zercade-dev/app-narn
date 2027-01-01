@@ -76,13 +76,13 @@ Zu jedem Text bekommt dein Agent den Kontext, den du notiert hast, und die passe
 Du musst nicht mit dem KI-Modell deines Agenten übersetzen. Dein Agent kann die KI-Anbieter, die du in NARN eingerichtet hast, zwar nicht verwenden, du aber schon, und er übernimmt den Rest:
 
 1. Den Agenten bitten, deine neuen und geänderten Texte zu importieren. In einem Projekt aus der Webversion muss der Schlüssel des Agenten **Projekte erstellen und Texte importieren** erlauben.
-2. In NARN **Übersetzungen** öffnen, die Texte auswählen und auf **Auswahl übersetzen** klicken. Liegt das Projekt in der Webversion, geht das auch dort.
+2. In NARN **Übersetzungen** öffnen, die Texte auswählen und auf **Auswahl übersetzen** klicken. In einem neuen Projekt übersetzt NARN Freeway mit deinen Schlüsseln für den Gratis-Tarif. Für einen anderen Anbieter im nächsten Fenster auf **Ändern** klicken. Im Modus **Erweitert** wählst du ihn im Tab [Routing](guide:usage-routing). Liegt das Projekt in der Webversion, geht das auch dort.
 3. Wenn der Durchlauf fertig ist, dem Agenten Bescheid geben. Er holt die Übersetzungen ab, prüft sie auf Wunsch und speichert sie als Datei für das Spiel.
 
 ## Seine Arbeit prüfen
 
 * **Aktivität** zeigt, was jeder Agent getan hat. **Zurücksetzen** stellt die vorherigen Texte wieder her und nimmt seine Freigaben zurück, außer bei Texten, die seitdem jemand geändert oder freigegeben hat.
-* Alles, was er geschrieben hat, wartet unter **Manuelles Review** auf dich, auf deinem Computer und in der Webversion.
+* Alles, was er geschrieben hat, wartet unter **Manuelles Review** auf dich, auf deinem Computer und in der Webversion. Fehlt dieser Tab, wechsle vorher zu **Erweitert**.
 * Bevor ein Agent Texte importiert oder Glossar, Kontext oder Einstellungen ändert, erstellt NARN ein [Backup](guide:usage-backup). Backups von Projekten aus der Webversion findest du in der Webversion.
 
 ## Ein Projekt teilen, das nur auf deinem Computer liegt

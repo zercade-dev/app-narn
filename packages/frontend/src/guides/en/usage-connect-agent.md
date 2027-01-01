@@ -76,13 +76,13 @@ For each text, your agent gets the context you noted and the matching terms from
 You don't have to translate with your agent's AI model. Your agent can't use the AI providers you connected in NARN, but you can, and it does the rest:
 
 1. Ask your agent to import your new and changed texts. In a project from the web version, the agent's key has to allow **Create projects and import texts**.
-2. In NARN, open **Translations**, select the texts and click **Translate selected**. If the project is in the web version, you can also do this there.
+2. In NARN, open **Translations**, select the texts and click **Translate selected**. In a new project, NARN Freeway translates with your free-tier keys. To use another provider, click **Change** in the window that opens. In **Advanced** mode, you choose it in the [Routing](guide:usage-routing) tab. If the project is in the web version, you can also do this there.
 3. When the run is finished, tell your agent. It fetches the translations, checks them if you like, and saves them as a file for the game.
 
 ## Checking its work
 
 * **Activity** lists what each agent did. **Revert** puts the texts from before back and takes back its approvals, except for texts that somebody changed or approved after the run.
-* Everything it wrote waits for you in **Manual review**, on your computer and in the web version.
+* Everything it wrote waits for you in **Manual review**, on your computer and in the web version. If that tab isn't there, switch to **Advanced** first.
 * Before an agent imports texts or changes the glossary, context or settings, NARN makes a [backup](guide:usage-backup). Backups of a project from the web version are in the web version.
 
 ## Sharing a project that is only on your computer

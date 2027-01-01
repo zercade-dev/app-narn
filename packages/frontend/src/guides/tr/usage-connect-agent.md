@@ -76,13 +76,13 @@ Aracınız her metinle birlikte, not ettiğiniz bağlamı ve etkin [sözlükçel
 Çeviriyi aracınızın yapay zekâ modeliyle yapmak zorunda değilsiniz. Aracınız, NARN'da ayarladığınız yapay zekâ sağlayıcılarını kullanamaz ama siz kullanabilirsiniz; geri kalanını aracınız halleder:
 
 1. Aracınızdan yeni ve değişen metinlerinizi içe aktarmasını isteyin. Web sürümündeki bir projede aracınızın anahtarının **Proje oluşturma ve metin içe aktarma** iznine sahip olması gerekir.
-2. NARN'da **Çeviriler** sekmesini açın, metinleri seçin ve **Seçilenleri çevir** düğmesine tıklayın. Proje web sürümündeyse bunu orada da yapabilirsiniz.
+2. NARN'da **Çeviriler** sekmesini açın, metinleri seçin ve **Seçilenleri çevir** düğmesine tıklayın. Yeni bir projede çeviriyi, ücretsiz katman anahtarlarınızla NARN Freeway yapar. Başka bir sağlayıcı kullanmak için açılan pencerede **Değiştir** düğmesine tıklayın. **Gelişmiş** modunda sağlayıcıyı [Yönlendirme](guide:usage-routing) sekmesinde seçersiniz. Proje web sürümündeyse bunu orada da yapabilirsiniz.
 3. Çalıştırma bitince aracınıza haber verin. Aracınız çevirileri alır, isterseniz kontrol eder ve oyun için bir dosyaya kaydeder.
 
 ## Yaptığı işi kontrol etme
 
 * **Etkinlik** sekmesi, her aracının neler yaptığını listeler. **Geri döndür** düğmesi önceki metinleri geri getirir ve aracının verdiği onayları geri alır; birinin sonradan değiştirdiği veya onayladığı metinlere dokunmaz.
-* Aracınızın yazdığı her şey, hem bilgisayarınızda hem de web sürümünde **Elle inceleme** sekmesinde sizi bekler.
+* Aracınızın yazdığı her şey, hem bilgisayarınızda hem de web sürümünde **Elle inceleme** sekmesinde sizi bekler. Bu sekmeyi görmüyorsanız önce **Gelişmiş** moduna geçin.
 * Bir aracı metin içe aktarmadan ya da sözlükçeyi, çevirmen bağlamını veya ayarları değiştirmeden önce NARN bir [yedek](guide:usage-backup) oluşturur. Web sürümündeki bir projenin yedekleri web sürümünde bulunur.
 
 ## Yalnızca bilgisayarınızda bulunan bir projeyi paylaşma

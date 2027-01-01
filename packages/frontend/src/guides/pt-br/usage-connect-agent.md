@@ -76,13 +76,13 @@ Para cada texto, seu agente recebe o contexto que você anotou e os termos corre
 Você não precisa traduzir com o modelo de IA do seu agente. Seu agente não pode usar os provedores de IA que você configurou no NARN, mas você pode, e ele cuida do resto:
 
 1. Peça ao seu agente para importar seus textos novos e alterados. Em um projeto da versão web, a chave do agente precisa permitir **Criar projetos e importar textos**.
-2. No NARN, abra **Traduções**, selecione os textos e clique em **Traduzir as selecionadas**. Se o projeto estiver na versão web, você também pode fazer isso lá.
+2. No NARN, abra **Traduções**, selecione os textos e clique em **Traduzir as selecionadas**. Em um projeto novo, quem traduz é o NARN Freeway, com suas chaves do plano gratuito. Para usar outro provedor, clique em **Alterar** na janela que se abre. No modo **Avançado**, você o escolhe na aba [Roteamento](guide:usage-routing). Se o projeto estiver na versão web, você também pode fazer isso lá.
 3. Quando a execução terminar, avise seu agente. Ele busca as traduções, confere tudo se você quiser e salva um arquivo para o jogo.
 
 ## Conferindo o trabalho dele
 
 * **Atividade** lista o que cada agente fez. **Reverter** traz de volta os textos de antes e retira as aprovações dele, exceto nos textos que alguém alterou ou aprovou depois.
-* Tudo o que ele escreveu espera por você em **Revisão manual**, no seu computador e na versão web.
+* Tudo o que ele escreveu espera por você em **Revisão manual**, no seu computador e na versão web. Se essa aba não aparecer, mude antes para **Avançado**.
 * Antes de um agente importar textos ou alterar o glossário, o contexto ou as configurações, o NARN cria um [backup](guide:usage-backup). Os backups de um projeto da versão web ficam na própria versão web.
 
 ## Compartilhando um projeto que só está no seu computador
