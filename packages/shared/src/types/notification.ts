@@ -2,15 +2,15 @@
  * In-app notification types shared between the server store and the frontend
  * notification UI. Two flavours share one table: free-text admin broadcasts
  * (`kind: null`, one row per addressee) and typed rows (`kind` set) that the
- * app writes for one user about their runs or their project's collaborators —
- * see the server's `PgNotificationStore` / module-level
+ * app writes for one user about their runs, their project's collaborators, keys
+ * or agents — see the server's `PgNotificationStore` / module-level
  * `insertNotificationForUser`. Users can individually dismiss (delete) or mark
  * their own notifications read; a listing holds the newest 200 plus any older
  * unread ones (no pagination). Typed rows are pruned on insert (age and per-user count caps);
  * broadcasts are never pruned.
  */
 
-import type { FailureCode, RunKind } from './runs.js';
+import type { AgentRunSummary, FailureCode, RunKind } from './runs.js';
 
 /**
  * Notification urgency, set at creation time and never changed afterward.
@@ -33,7 +33,9 @@ export type NotificationKind =
   | 'api-key-created'
   | 'access-key-opened'
   | 'access-key-ending'
-  | 'access-key-locked';
+  | 'access-key-locked'
+  | 'agent-sync'
+  | 'agent-copy';
 
 /**
  * Kinds that report something the user should look at. "Mark informational
@@ -84,6 +86,32 @@ export interface AccessKeyNotificationData {
   expiresAt: string; // ISO 8601
 }
 
+/** Payload of the `agent-sync` kind: what a copy of a project sent and fetched in a row. */
+export interface AgentSyncData {
+  projectId: string;
+  /** What the project was called, for when the person can't open it any more. */
+  projectName: string;
+  /** Name of the NARN API key. */
+  name: string;
+  /** The run with what the agent did. Absent while it has only fetched something. */
+  runId?: string;
+  /** Translations that were stored, and their languages. */
+  saved: number;
+  languages: string[];
+  approved?: number;
+  changed?: AgentRunSummary['changed'];
+  /** Strings that are new or changed in the web version and that the copy has now, too. */
+  fetched: number;
+}
+
+/** Payload of the `agent-copy` kind: somebody fetched a copy of a project. */
+export interface AgentCopyData {
+  projectId: string;
+  projectName: string;
+  name: string;
+  strings: number;
+}
+
 /**
  * One in-app notification row, scoped to the recipient user (RLS on
  * `notifications.user_id`). `createdAt`/`readAt` are the ISO-8601 rendering of
@@ -102,7 +130,13 @@ export interface NotificationRecord {
   broadcastId: string | null;
   kind: NotificationKind | null; // null = free-text broadcast
   data:
-    RunNotificationData | CollabDigestData | ApiKeyCreatedData | AccessKeyNotificationData | null;
+    | RunNotificationData
+    | CollabDigestData
+    | ApiKeyCreatedData
+    | AccessKeyNotificationData
+    | AgentSyncData
+    | AgentCopyData
+    | null;
   createdAt: string; // ISO 8601 (timestamptz → toISOString)
   readAt: string | null; // ISO 8601, or null while unread
 }

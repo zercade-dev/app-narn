@@ -1,7 +1,15 @@
 {
   "title": "連接 AI 代理",
-  "intro": "您自己的 AI 代理（例如 Claude Code 或 Codex）可以在 NARN 中為您工作：翻譯文字、維護術語表、建立專案。它的譯文會等待您審校。",
+  "intro": "您自己的 AI 代理（例如 Claude Code 或 Codex）可以在 NARN 中為您工作：匯入和翻譯文字、維護術語表、建立專案。",
+  "ways": {
+    "title": "翻譯有兩種方式，選哪一種都可以：",
+    "agent": "由 AI 代理翻譯",
+    "agentText": "它使用自己的 AI 模型，無法使用您在 NARN 中設定的 AI 供應商。它的譯文會等待您審校。",
+    "you": "由您在 NARN 中翻譯",
+    "youText": "您可以使用自己設定的 AI 供應商、與他人協作，或手動輸入譯文。AI 代理只負責讓原文保持最新，並取回結果。"
+  },
   "example": "例如，告訴它：「把我的 NARN 專案『{{project}}』中還沒翻譯的文字翻譯成{{language}}。」",
+  "exampleImport": "或者：「把 texts.csv 匯入我的 NARN 專案『{{project}}』。新的文字我自己翻譯。」",
   "exampleAny": "例如，告訴它：「列出我的 NARN 專案，以及還有哪些內容需要翻譯。」",
   "allProjects": "所有專案",
   "more": "{{names}}，另有 {{more}} 個",
@@ -102,6 +110,10 @@
   "steps": {
     "title": "使用方式",
     "description": "AI 代理會在您自己電腦上的 NARN 中工作，您的專案會在那裡與網頁版保持同步。",
+    "agent": "這些工作大多可以交給 AI 代理完成。告訴它：",
+    "sentence": "閱讀 {{address}} 中的說明，然後一步一步幫我設定 NARN。",
+    "agentDoes": "它會安裝 NARN、自行連接，並告訴您哪些步驟需要您親自完成。",
+    "yourself": "如果您想全部自己動手，請依照以下步驟操作：",
     "install": "在執行 AI 代理的電腦上安裝 NARN。",
     "installGuide": "查看安裝方式",
     "key": "在這裡建立金鑰，然後複製隨之顯示的連結。",

@@ -112,6 +112,20 @@
       "title": "Nuova chiave API NARN: {{name}}",
       "body": "Se non l'hai creata tu, eliminala subito. Scadenza: {{date}}."
     },
+    "agentSync": {
+      "title": "L'agente “{{name}}” ha sincronizzato {{project}}",
+      "saved_one": "Salvato {{formattedCount}} testo ({{languages}}).",
+      "saved_other": "Salvati {{formattedCount}} testi ({{languages}}).",
+      "fetched_one": "Scaricato {{formattedCount}} testo nuovo o modificato.",
+      "fetched_other": "Scaricati {{formattedCount}} testi nuovi o modificati."
+    },
+    "agentCopy": {
+      "title": "La chiave “{{name}}” è stata usata per ottenere una copia di {{project}}",
+      "body_one": "Se non l'hai fatto tu, elimina la chiave. {{formattedCount}} testo è ora sul computer che la usa.",
+      "body_other": "Se non l'hai fatto tu, elimina la chiave. Tutti i testi ({{formattedCount}}) sono ora sul computer che la usa."
+    },
+    "languageCount_one": "{{count}} lingua",
+    "languageCount_other": "{{count}} lingue",
     "accessKeyOpened": {
       "title": "Il link per {{name}} è stato aperto",
       "body": "Se non l'ha aperto {{name}}, termina subito l'accesso."

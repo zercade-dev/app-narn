@@ -105,6 +105,16 @@
       "title": "새 NARN API 키: {{name}}",
       "body": "직접 만든 키가 아니라면 바로 삭제하세요. 이 키는 {{date}}까지 작동해요."
     },
+    "agentSync": {
+      "title": "“{{name}}” 에이전트가 {{project}} 프로젝트를 동기화했어요",
+      "saved_other": "텍스트 {{formattedCount}}개를 저장했어요 ({{languages}}).",
+      "fetched_other": "새로 추가되거나 변경된 텍스트 {{formattedCount}}개를 가져갔어요."
+    },
+    "agentCopy": {
+      "title": "“{{name}}” 키로 {{project}} 프로젝트의 사본을 가져갔어요",
+      "body_other": "직접 한 일이 아니라면 키를 삭제하세요. 모든 텍스트({{formattedCount}}개)가 이제 이 키를 쓰는 컴퓨터에 있어요."
+    },
+    "languageCount_other": "{{count}}개 언어",
     "accessKeyOpened": {
       "title": "{{name}} 님의 링크가 열렸어요",
       "body": "{{name}} 님이 연 것이 아니라면 바로 접근을 종료하세요."

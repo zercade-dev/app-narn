@@ -105,6 +105,16 @@
       "title": "Khóa API NARN mới: {{name}}",
       "body": "Nếu không phải bạn tạo, hãy xóa khóa này ngay. Khóa có hiệu lực đến {{date}}."
     },
+    "agentSync": {
+      "title": "Tác tử “{{name}}” đã đồng bộ {{project}}",
+      "saved_other": "Đã lưu {{formattedCount}} văn bản ({{languages}}).",
+      "fetched_other": "Đã lấy {{formattedCount}} văn bản mới hoặc đã sửa."
+    },
+    "agentCopy": {
+      "title": "Khóa “{{name}}” đã được dùng để lấy bản sao của {{project}}",
+      "body_other": "Nếu không phải bạn lấy, hãy xóa khóa này. Toàn bộ {{formattedCount}} văn bản giờ đã nằm trên máy tính dùng khóa này."
+    },
+    "languageCount_other": "{{count}} ngôn ngữ",
     "accessKeyOpened": {
       "title": "Liên kết của {{name}} đã được mở",
       "body": "Nếu người mở không phải là {{name}}, hãy kết thúc quyền truy cập ngay."

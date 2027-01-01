@@ -2,13 +2,21 @@
 
 ## Visão geral
 
-Se você trabalha com um agente de IA, como o Claude Code ou o Codex, pode conectá-lo ao NARN. Ele então traduz textos, cuida do seu glossário e cria projetos para você, e você revisa o trabalho dele como sempre.
+Se você trabalha com um agente de IA, como o Claude Code ou o Codex, pode conectá-lo ao NARN. Ele então importa e traduz textos, cuida do seu glossário e cria projetos para você, e você revisa o trabalho dele como sempre.
 
 O agente trabalha com o próprio modelo de IA. As chaves dos provedores no seu [cofre](guide:usage-vault) não são usadas, então o cofre pode continuar bloqueado.
+
+Você decide quem traduz. Pode ser o seu agente, ou você traduz no NARN e o agente só mantém os textos de origem atualizados. As duas formas estão certas, veja mais abaixo **Duas formas de traduzir**.
 
 Seu agente trabalha na versão local do NARN, no seu próprio computador. Se os seus projetos estiverem na versão web, todo mundo pode continuar trabalhando lá: a versão local mantém uma cópia sincronizada de cada projeto.
 
 ## Conectando seu agente
+
+Seu agente pode fazer a maior parte disso para você. Diga a ele:
+
+“Leia https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md e configure o NARN para mim passo a passo.”
+
+Ele instala o NARN, se conecta e diz o que você precisa fazer. Se preferir fazer por conta própria:
 
 1. Instale o NARN no computador em que seu agente roda. O guia [Uso com Docker](guide:usage-docker) explica como fazer isso.
 2. Abra o NARN e escolha **Conectar um agente** na barra lateral.
@@ -53,12 +61,33 @@ Pode acontecer de alguém alterar uma tradução na versão web enquanto você o
 * A linha acima do projeto mostra quantos conflitos há. Clique no número para ver as duas traduções, quem alterou a da versão web e quando. Depois, escolha qual fica.
 * Você também pode resolver os conflitos com a ajuda do seu agente. Ele mostra cada um e faz o que você decidir.
 
+## Duas formas de traduzir
+
+As duas estão certas. Escolha a que preferir ou use as duas, por exemplo, para idiomas diferentes.
+
+### Seu agente traduz
+
+Peça as traduções a ele. Ele usa o próprio modelo de IA, o contexto que você anotou e os seus glossários, e você revisa o resultado.
+
+### Você traduz no NARN
+
+Seu agente só mantém os textos de origem atualizados. Peça a ele para importar seus textos novos e alterados. Quem traduz é você:
+
+* **Com um provedor que você configurou**: abra **Traduções**, selecione os textos e clique em **Traduzir as selecionadas**. Em um projeto novo, o NARN Freeway traduz com suas chaves do plano gratuito. Para usar outro provedor, clique em **Alterar** na janela que se abre. No modo **Avançado**, você o escolhe na aba [Roteamento](guide:usage-routing). Seu agente não pode usar esses provedores, então quem inicia a tradução é você.
+* **Com outras pessoas**: [compartilhe o projeto](guide:usage-share-project) na versão web e escolha os idiomas que cada uma pode editar.
+* **Manualmente**: abra **Traduções**, clique em uma célula, escreva o texto e salve.
+
+Quando terminar, avise seu agente. Ele busca as traduções, confere tudo se você quiser e salva um arquivo para o jogo.
+
+Se o projeto estiver na versão web, você também pode traduzir lá. Para a importação, a chave do agente precisa permitir **Criar projetos e importar textos**.
+
 ## O que pedir
 
 Use suas próprias palavras, por exemplo:
 
 * “Mostre os meus projetos do NARN e o que ainda falta traduzir.”
 * “Traduza para o francês os textos que faltam no meu projeto Island Quest.”
+* “Importe texts.csv para o Island Quest. Os textos novos eu traduzo.”
 * “Confira as traduções em alemão do Island Quest e corrija os erros.”
 * “Adicione os nomes dos meus personagens ao glossário do Island Quest.”
 * “Há conflitos no Island Quest? Mostre as duas traduções.”
@@ -68,7 +97,8 @@ Para cada texto, seu agente recebe o contexto que você anotou e os termos corre
 ## Conferindo o trabalho dele
 
 * **Atividade** lista o que cada agente fez. **Reverter** traz de volta os textos de antes e retira as aprovações dele, exceto nos textos que alguém alterou ou aprovou depois.
-* Tudo o que ele escreveu espera por você em **Revisão manual**, no seu computador e na versão web.
+* Tudo o que ele escreveu espera por você em **Revisão manual**, no seu computador e na versão web. Se essa aba não aparecer, mude antes para **Avançado**.
+* Na versão web, o sino avisa você quando seu agente sincroniza um projeto e quando alguém usa sua chave para obter uma cópia de um projeto.
 * Antes de um agente importar textos ou alterar o glossário, o contexto ou as configurações, o NARN cria um [backup](guide:usage-backup). Os backups de um projeto da versão web ficam na própria versão web.
 
 ## Compartilhando um projeto que só está no seu computador

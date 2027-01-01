@@ -267,6 +267,8 @@ export { TM_MODULE_ID } from './types/tm.js';
 export type { TmMatchPolicy, TmFingerprint, TmVariant, TmSegment } from './types/tm.js';
 export type {
   AccessKeyNotificationData,
+  AgentCopyData,
+  AgentSyncData,
   ApiKeyCreatedData,
   CollabDigestData,
   NotificationKind,

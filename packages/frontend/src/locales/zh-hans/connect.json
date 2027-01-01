@@ -1,7 +1,15 @@
 {
   "title": "连接智能体",
-  "intro": "您自己的 AI 智能体（例如 Claude Code 或 Codex）可以在 NARN 中为您工作：翻译文本、维护术语表、创建项目。它的译文会等待您来审校。",
+  "intro": "您自己的 AI 智能体（例如 Claude Code 或 Codex）可以在 NARN 中为您工作：导入和翻译文本、维护术语表、创建项目。",
+  "ways": {
+    "title": "翻译有两种方式，选哪种都可以：",
+    "agent": "由智能体翻译",
+    "agentText": "它使用自己的 AI 模型，无法使用您在 NARN 中设置的 AI 服务商。它的译文会等待您来审校。",
+    "you": "由您在 NARN 中翻译",
+    "youText": "您可以使用自己设置的 AI 服务商、与他人协作，或手动输入译文。智能体只负责让原文保持最新，并取回结果。"
+  },
   "example": "例如，告诉它：“补全我的 NARN 项目 {{project}} 中缺少的{{language}}译文。”",
+  "exampleImport": "或者：“把 texts.csv 导入我的 NARN 项目 {{project}}。新文本我自己来翻译。”",
   "exampleAny": "例如，告诉它：“列出我的 NARN 项目，以及还有哪些内容需要翻译。”",
   "allProjects": "所有项目",
   "more": "{{names}}，另有 {{more}} 个",
@@ -102,6 +110,10 @@
   "steps": {
     "title": "使用方法",
     "description": "智能体在您自己电脑上的 NARN 中工作，您的项目会在那里与网页版保持同步。",
+    "agent": "这些工作大多可以交给智能体完成。告诉它：",
+    "sentence": "阅读 {{address}} 中的说明，然后一步一步帮我设置 NARN。",
+    "agentDoes": "它会安装 NARN、自行连接，并告诉您哪些步骤需要您亲自完成。",
+    "yourself": "如果您想全部自己动手，请按照以下步骤操作：",
     "install": "在运行智能体的电脑上安装 NARN。",
     "installGuide": "查看安装方法",
     "key": "在这里创建密钥，然后复制随之显示的链接。",

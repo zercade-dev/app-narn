@@ -1,7 +1,15 @@
 {
   "title": "Connecter un agent",
-  "intro": "Votre propre agent IA, comme Claude Code ou Codex, peut travailler pour vous dans NARN. Il traduit des textes, s’occupe du glossaire et crée des projets, et ses traductions attendent votre révision.",
+  "intro": "Votre propre agent IA, comme Claude Code ou Codex, peut travailler pour vous dans NARN. Il importe et traduit des textes, s’occupe du glossaire et crée des projets.",
+  "ways": {
+    "title": "Il y a deux façons de traduire, et les deux sont bonnes :",
+    "agent": "Votre agent traduit",
+    "agentText": "Il utilise son propre modèle d’IA et ne peut pas utiliser les fournisseurs d’IA que vous avez configurés dans NARN. Ses traductions attendent votre révision.",
+    "you": "Vous traduisez dans NARN",
+    "youText": "Vous utilisez les fournisseurs d’IA que vous avez configurés, collaborez avec d’autres personnes ou écrivez les textes à la main. Votre agent s’occupe seulement de tenir à jour les textes source et de récupérer le résultat."
+  },
   "example": "Par exemple, dites-lui : « Traduis en {{language}} les textes qui manquent encore dans mon projet NARN {{project}}. »",
+  "exampleImport": "Ou : « Importe texts.csv dans mon projet NARN {{project}}. Je traduirai moi-même les nouveaux textes. »",
   "exampleAny": "Par exemple, dites-lui : « Montre-moi mes projets NARN et ce qu’il reste à traduire. »",
   "allProjects": "Tous les projets",
   "more": "{{names}} et {{more}} autres",
@@ -104,6 +112,10 @@
   "steps": {
     "title": "Comment ça marche",
     "description": "Votre agent travaille dans un NARN installé sur votre propre ordinateur. Ce NARN garde vos projets synchronisés avec la version web.",
+    "agent": "Votre agent peut faire l’essentiel pour vous. Dites-lui :",
+    "sentence": "Lis {{address}} et configure NARN pour moi, étape par étape.",
+    "agentDoes": "Il installe NARN, s’y connecte et vous indique ce que vous devez faire vous-même.",
+    "yourself": "Si vous préférez vous en charger :",
     "install": "Installez NARN sur l’ordinateur où s’exécute votre agent.",
     "installGuide": "Voir comment faire",
     "key": "Créez une clé ici et copiez le lien qui s’affiche.",

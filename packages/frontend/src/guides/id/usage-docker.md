@@ -4,11 +4,13 @@
 
 Aplikasi ini dikirim sebagai image Docker ditambah `docker-compose.yml` yang menjalankan **dua layanan**: `app` (yang melayani API dan UI yang sudah dibangun pada satu port yang sama) dan database `postgres` yang **diwajibkan**. Penyimpanan bersifat Postgres-di-mana-mana, sehingga server tidak akan bisa dijalankan tanpanya. Secara bawaan `docker compose up` menarik image `:main` yang dipublikasikan (`ghcr.io/zercade-dev/narn:main`) dari GHCR dan menjalankan Postgres 17 resmi bersamanya.
 
+Anda memakai agen AI, seperti Claude Code atau Codex? Agen itu bisa memasang NARN untuk Anda. Panduan [Menghubungkan Agen](guide:usage-connect-agent) menjelaskan apa yang harus Anda katakan kepadanya.
+
 ## Prasyarat
 
 * **Docker** dan **Docker Compose** terpasang.
 * Image aplikasi ini dibangun khusus untuk **amd64**. Di Apple Silicon tetap bisa berjalan — Docker menjalankannya melalui emulasi.
-* Jika image bersifat privat untuk akun Anda, jalankan `docker login ghcr.io` sekali (dengan token yang punya `read:packages`) sebelum penarikan pertama.
+* Image ini bersifat publik, jadi Anda tidak perlu login. Jika unduhan ditolak dengan pesan “denied”, penyebabnya adalah login lama: jalankan `docker logout ghcr.io`, lalu coba lagi.
 
 ## Menjalankan
 

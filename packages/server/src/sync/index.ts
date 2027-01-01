@@ -20,6 +20,7 @@ export { assertProjectAccess } from '../middleware/authz.js';
 export { resolveRoutingRules } from '../modules/M9/resolve-routing.js';
 export { translationEngine } from '../modules/M9-translation-engine.js';
 export { resolveRecordManualEdits } from '../routes/strings.js';
+export { AGENT_RUN_IDLE_MS } from '../services/agent-runs.js';
 export { STRINGS_DIGEST } from '../storage/pg-string-store.js';
 export { ForbiddenError, ProjectNotFoundError } from '../types/errors.js';
 export { readableProject } from '../utils/readable-project.js';
@@ -32,9 +33,12 @@ export {
   PSEUDO_MODULE_ID,
   can,
   projectTargetLanguages,
+  type AgentCopyData,
+  type AgentSyncData,
   type Project,
   type ProjectAccess,
   type RefusalReason,
+  type RunStatus,
   type StringEntry,
   type TextAuthor,
   type TranslationRecord,

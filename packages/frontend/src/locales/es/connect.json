@@ -1,7 +1,15 @@
 {
   "title": "Conectar un agente",
-  "intro": "Tu propio agente de IA, como Claude Code o Codex, puede trabajar en NARN por ti. Traduce textos, se ocupa del glosario y crea proyectos, y sus traducciones quedan pendientes de tu revisión.",
+  "intro": "Tu propio agente de IA, como Claude Code o Codex, puede trabajar en NARN por ti. Importa y traduce textos, se ocupa del glosario y crea proyectos.",
+  "ways": {
+    "title": "Hay dos formas de traducir, y las dos son correctas:",
+    "agent": "Tu agente traduce",
+    "agentText": "El agente usa su propio modelo de IA y no puede usar los proveedores de IA que configuraste en NARN. Sus traducciones quedan pendientes de tu revisión.",
+    "you": "Tú traduces en NARN",
+    "youText": "Usas los proveedores de IA que configuraste, colaboras con otras personas o escribes los textos a mano. Tu agente solo mantiene al día los textos de origen y recoge el resultado."
+  },
   "example": "Por ejemplo, dile: «Traduce al {{language}} los textos que faltan en mi proyecto de NARN {{project}}».",
+  "exampleImport": "O bien: «Importa texts.csv en mi proyecto de NARN {{project}}. Los textos nuevos los traduzco yo».",
   "exampleAny": "Por ejemplo, dile: «Muéstrame mis proyectos de NARN y lo que falta por traducir».",
   "allProjects": "Todos los proyectos",
   "more": "{{names}} y {{more}} más",
@@ -104,6 +112,10 @@
   "steps": {
     "title": "Cómo funciona",
     "description": "Tu agente trabaja en un NARN instalado en tu propio equipo, que mantiene tus proyectos sincronizados con la versión web.",
+    "agent": "Tu agente puede hacer la mayor parte de esto por ti. Dile:",
+    "sentence": "Lee {{address}} y configúrame NARN paso a paso.",
+    "agentDoes": "Instalará NARN, se conectará y te dirá lo que tienes que hacer tú.",
+    "yourself": "Si prefieres hacerlo por tu cuenta:",
     "install": "Instala NARN en el equipo donde se ejecuta tu agente.",
     "installGuide": "Ver cómo se hace",
     "key": "Crea aquí una clave y copia el enlace que aparece.",

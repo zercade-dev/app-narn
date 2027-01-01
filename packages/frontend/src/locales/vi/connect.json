@@ -1,7 +1,15 @@
 {
   "title": "Kết nối tác tử",
-  "intro": "Tác tử AI của riêng bạn, chẳng hạn Claude Code hoặc Codex, có thể làm việc trong NARN thay bạn. Nó dịch văn bản, quản lý bảng thuật ngữ và tạo dự án, còn các bản dịch của nó sẽ chờ bạn duyệt.",
+  "intro": "Tác tử AI của riêng bạn, chẳng hạn Claude Code hoặc Codex, có thể làm việc trong NARN thay bạn. Nó nhập và dịch văn bản, quản lý bảng thuật ngữ và tạo dự án.",
+  "ways": {
+    "title": "Có hai cách để dịch, cách nào cũng được:",
+    "agent": "Tác tử của bạn dịch",
+    "agentText": "Nó dùng mô hình AI của riêng nó và không dùng được các nhà cung cấp AI bạn đã thiết lập trong NARN. Các bản dịch của nó sẽ chờ bạn duyệt.",
+    "you": "Bạn dịch trong NARN",
+    "youText": "Bạn dùng các nhà cung cấp AI đã thiết lập, cộng tác với người khác hoặc dịch thủ công. Tác tử chỉ cập nhật văn bản nguồn và lấy kết quả."
+  },
   "example": "Ví dụ, hãy nói với tác tử: “Dịch các văn bản chưa dịch sang {{language}} trong dự án {{project}} của tôi trên NARN.”",
+  "exampleImport": "Hoặc: “Nhập texts.csv vào dự án {{project}} của tôi trên NARN. Tôi sẽ tự dịch các văn bản mới.”",
   "exampleAny": "Ví dụ, hãy nói với tác tử: “Cho tôi xem các dự án của tôi trên NARN và những gì còn phải dịch.”",
   "allProjects": "Mọi dự án",
   "more": "{{names}} và {{more}} dự án khác",
@@ -102,6 +110,10 @@
   "steps": {
     "title": "Cách hoạt động",
     "description": "Tác tử của bạn làm việc trong NARN trên máy tính của chính bạn. NARN đó giữ cho các dự án luôn đồng bộ với phiên bản web.",
+    "agent": "Tác tử có thể làm giúp bạn hầu hết việc này. Hãy nói với nó:",
+    "sentence": "Đọc {{address}} và thiết lập NARN cho tôi theo từng bước.",
+    "agentDoes": "Tác tử cài NARN, tự kết nối và cho bạn biết bạn phải tự làm gì.",
+    "yourself": "Nếu bạn muốn tự làm tất cả, hãy làm theo các bước sau:",
     "install": "Cài NARN trên máy tính nơi tác tử của bạn chạy.",
     "installGuide": "Xem cách làm",
     "key": "Tạo khóa ở đây rồi chép liên kết đi kèm.",

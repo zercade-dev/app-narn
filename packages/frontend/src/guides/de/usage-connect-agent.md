@@ -2,13 +2,21 @@
 
 ## Übersicht
 
-Wenn du mit einem KI-Agenten wie Claude Code oder Codex arbeitest, kannst du ihn mit NARN verbinden. Er übersetzt dann Texte, pflegt dein Glossar und erstellt Projekte für dich, und du prüfst seine Arbeit wie gewohnt.
+Wenn du mit einem KI-Agenten wie Claude Code oder Codex arbeitest, kannst du ihn mit NARN verbinden. Er importiert und übersetzt dann Texte, pflegt dein Glossar und erstellt Projekte für dich, und du prüfst seine Arbeit wie gewohnt.
 
 Der Agent arbeitet mit seinem eigenen KI-Modell. Die Anbieter-Schlüssel in deinem [Tresor](guide:usage-vault) werden nicht verwendet, der Tresor kann also gesperrt bleiben.
+
+Wer übersetzt, entscheidest du. Entweder übersetzt dein Agent, oder du übersetzt in NARN und dein Agent hält nur die Quelltexte aktuell. Beide Wege sind richtig, siehe **Zwei Wege zum Übersetzen** weiter unten.
 
 Dein Agent arbeitet in der lokalen Version von NARN, also auf deinem eigenen Computer. Wenn deine Projekte in der Webversion liegen, können dort alle weiterarbeiten. Die lokale Version speichert Kopien der Projekte und hält sie mit der Webversion synchron.
 
 ## Den Agenten verbinden
+
+Das meiste davon kann dein Agent für dich erledigen. Sag ihm:
+
+„Lies https://raw.githubusercontent.com/zercade-dev/app-narn/main/AGENT-SETUP.md und richte mir NARN Schritt für Schritt ein.“
+
+Er installiert NARN, stellt die Verbindung her und sagt dir, was du selbst tun musst. Wenn du lieber alles selbst machst:
 
 1. NARN auf dem Computer installieren, auf dem dein Agent läuft. Wie das geht, steht im Guide [Docker-Nutzung](guide:usage-docker).
 2. NARN öffnen und in der Seitenleiste **Agent verbinden** auswählen.
@@ -53,12 +61,33 @@ Manchmal ändert jemand eine Übersetzung in der Webversion, während du oder de
 * In der Zeile über dem Projekt steht, wie viele Konflikte es gibt. Klicke auf die Zahl, dann siehst du beide Texte und auch, wer den Text in der Webversion wann geändert hat. Wähle danach aus, welcher bleiben soll.
 * Das kannst du auch mit deinem Agenten machen. Er zeigt dir die Konflikte und setzt um, was du entscheidest.
 
+## Zwei Wege zum Übersetzen
+
+Beide Wege sind richtig. Nimm den, der besser zu dir passt, oder beide, zum Beispiel für verschiedene Sprachen.
+
+### Dein Agent übersetzt
+
+Bitte ihn um die Übersetzungen. Er verwendet sein eigenes KI-Modell, den Kontext, den du notiert hast, und deine Glossare, und du prüfst das Ergebnis.
+
+### Du übersetzt in NARN
+
+Dein Agent hält nur die Quelltexte aktuell. Bitte ihn, deine neuen und geänderten Texte zu importieren, und übersetze sie dann selbst:
+
+* **Mit einem Anbieter, den du eingerichtet hast**: **Übersetzungen** öffnen, die Texte auswählen und auf **Auswahl übersetzen** klicken. In einem neuen Projekt übersetzt NARN Freeway mit deinen Schlüsseln für den Gratis-Tarif. Für einen anderen Anbieter im nächsten Fenster auf **Ändern** klicken. Im Modus **Erweitert** wählst du ihn im Tab [Routing](guide:usage-routing). Dein Agent kann diese Anbieter nicht verwenden, deshalb startest du die Übersetzung selbst.
+* **Mit anderen zusammen**: in der Webversion [das Projekt teilen](guide:usage-share-project) und festlegen, welche Sprachen jede Person bearbeiten darf.
+* **Von Hand**: **Übersetzungen** öffnen, auf eine Zelle klicken, den Text schreiben und speichern.
+
+Wenn du fertig bist, gib deinem Agenten Bescheid. Er holt die Übersetzungen ab, prüft sie auf Wunsch und speichert sie als Datei für das Spiel.
+
+Liegt das Projekt in der Webversion, kannst du auch dort übersetzen. Für den Import muss der Schlüssel des Agenten **Projekte erstellen und Texte importieren** erlauben.
+
 ## Worum du deinen Agenten bitten kannst
 
 Verwende deine eigenen Worte, zum Beispiel:
 
 * „Zeig mir meine NARN-Projekte und was dort noch übersetzt werden muss.“
 * „Übersetze in meinem Projekt Island Quest alles, was auf Französisch noch fehlt.“
+* „Importiere texts.csv in Island Quest. Die neuen Texte übersetze ich selbst.“
 * „Prüfe die deutschen Übersetzungen in Island Quest und korrigiere die Fehler.“
 * „Nimm die Namen meiner Figuren in das Glossar von Island Quest auf.“
 * „Gibt es in Island Quest Konflikte? Zeig mir beide Texte.“
@@ -68,7 +97,8 @@ Zu jedem Text bekommt dein Agent den Kontext, den du notiert hast, und die passe
 ## Seine Arbeit prüfen
 
 * **Aktivität** zeigt, was jeder Agent getan hat. **Zurücksetzen** stellt die vorherigen Texte wieder her und nimmt seine Freigaben zurück, außer bei Texten, die seitdem jemand geändert oder freigegeben hat.
-* Alles, was er geschrieben hat, wartet unter **Manuelles Review** auf dich, auf deinem Computer und in der Webversion.
+* Alles, was er geschrieben hat, wartet unter **Manuelles Review** auf dich, auf deinem Computer und in der Webversion. Fehlt dieser Tab, wechsle zuerst zu **Erweitert**.
+* In der Webversion sagt dir die Glocke Bescheid, wenn dein Agent ein Projekt synchronisiert hat und wenn jemand mit deinem Schlüssel eine Kopie eines Projekts geholt hat.
 * Bevor ein Agent Texte importiert oder Glossar, Kontext oder Einstellungen ändert, erstellt NARN ein [Backup](guide:usage-backup). Backups von Projekten aus der Webversion findest du in der Webversion.
 
 ## Ein Projekt teilen, das nur auf deinem Computer liegt

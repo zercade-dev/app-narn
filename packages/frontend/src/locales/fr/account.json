@@ -112,6 +112,20 @@
       "title": "Nouvelle clé API NARN : {{name}}",
       "body": "Si ce n’est pas vous qui l’avez créée, supprimez-la tout de suite. Elle est valable jusqu’au {{date}}."
     },
+    "agentSync": {
+      "title": "L’agent « {{name}} » a synchronisé {{project}}",
+      "saved_one": "{{formattedCount}} texte enregistré ({{languages}}).",
+      "saved_other": "{{formattedCount}} textes enregistrés ({{languages}}).",
+      "fetched_one": "{{formattedCount}} texte récupéré (nouveau ou modifié).",
+      "fetched_other": "{{formattedCount}} textes récupérés (nouveaux ou modifiés)."
+    },
+    "agentCopy": {
+      "title": "La clé « {{name}} » a servi à récupérer une copie du projet {{project}}",
+      "body_one": "Si ce n’était pas vous, supprimez la clé. {{formattedCount}} texte est maintenant sur l’ordinateur qui utilise cette clé.",
+      "body_other": "Si ce n’était pas vous, supprimez la clé. Les {{formattedCount}} textes sont maintenant sur l’ordinateur qui utilise cette clé."
+    },
+    "languageCount_one": "{{count}} langue",
+    "languageCount_other": "{{count}} langues",
     "accessKeyOpened": {
       "title": "Le lien pour {{name}} a été ouvert",
       "body": "Si ce n’était pas {{name}}, mettez tout de suite fin à l’accès."

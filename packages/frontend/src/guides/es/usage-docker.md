@@ -4,11 +4,13 @@
 
 La aplicación se distribuye como una imagen Docker más un `docker-compose.yml` que levanta **dos servicios**: `app` (que sirve tanto la API como la interfaz compilada en un solo puerto) y una base de datos `postgres` **obligatoria**. El almacenamiento es Postgres en todas partes, así que el servidor no arrancará sin él. Por defecto, `docker compose up` descarga la imagen publicada `:main` (`ghcr.io/zercade-dev/narn:main`) desde GHCR e inicia junto a ella un Postgres 17 oficial.
 
+¿Usas un agente de IA, como Claude Code o Codex? Puede instalar NARN por ti. La guía [Conectar un agente](guide:usage-connect-agent) explica qué decirle.
+
 ## Requisitos previos
 
 * **Docker** y **Docker Compose** instalados.
 * La imagen de la aplicación está compilada solo para **amd64**. En Apple Silicon igualmente funciona — Docker la ejecuta mediante emulación.
-* Si la imagen es privada para tu cuenta, ejecuta `docker login ghcr.io` una vez (con un token que tenga `read:packages`) antes de la primera descarga.
+* La imagen es pública, así que no hace falta iniciar sesión. Si la descarga se rechaza con «denied», hay un inicio de sesión antiguo que lo impide: ejecuta `docker logout ghcr.io` y vuelve a intentarlo.
 
 ## Ejecución
 

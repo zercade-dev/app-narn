@@ -12,6 +12,7 @@ import {
   type RunUsageEntry,
 } from '@zercade-dev/narn-shared';
 import { RunStatusCode } from '@zercade-dev/narn-shared';
+import { formatNumber } from '@/lib/project-display';
 import { isChatRun } from '@/lib/run-kind';
 
 // Soft status tints: one hue family per meaning, tints over solid fills. Names
@@ -157,23 +158,23 @@ export function usageEntryFigures(entry: RunUsageEntry, t: TFn): string {
   if (entry.inputTokens !== undefined || entry.outputTokens !== undefined) {
     parts.push(
       t('runs.usageTokens', {
-        input: (entry.inputTokens ?? 0).toLocaleString(),
-        output: (entry.outputTokens ?? 0).toLocaleString(),
+        input: formatNumber(entry.inputTokens ?? 0),
+        output: formatNumber(entry.outputTokens ?? 0),
       }),
     );
     // Reasoning is a subset of output tokens — surface it so a large output
     // count next to little visible text reads as "thinking", not an error.
     if (entry.reasoningTokens) {
-      parts.push(t('runs.usageReasoning', { count: entry.reasoningTokens.toLocaleString() }));
+      parts.push(t('runs.usageReasoning', { count: formatNumber(entry.reasoningTokens) }));
     }
     // Cached/cache-write tokens are subsets of inputTokens (mutually
     // exclusive on any one call) — surfaced so a cheaper/pricier-than-expected
     // cost is explained rather than looking like a pricing error.
     if (entry.cachedInputTokens) {
-      parts.push(t('runs.usageCached', { count: entry.cachedInputTokens.toLocaleString() }));
+      parts.push(t('runs.usageCached', { count: formatNumber(entry.cachedInputTokens) }));
     }
     if (entry.cacheWriteTokens) {
-      parts.push(t('runs.usageCacheWrite', { count: entry.cacheWriteTokens.toLocaleString() }));
+      parts.push(t('runs.usageCacheWrite', { count: formatNumber(entry.cacheWriteTokens) }));
     }
   }
   if (entry.characters !== undefined) {

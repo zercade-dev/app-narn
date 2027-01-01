@@ -180,7 +180,7 @@ export function GuideView() {
 
       {/* Content area — capped to a comfortable reading measure (~70ch). */}
       <main className="flex-1 overflow-auto px-6 py-8">
-        <div className="mx-auto max-w-[72ch]">
+        <div className="mx-auto max-w-[72ch] break-words">
           {activeSlug === TOURS_SLUG ? (
             <GuideToursList />
           ) : hasLoadError ? (

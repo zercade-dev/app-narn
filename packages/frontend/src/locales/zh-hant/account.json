@@ -105,6 +105,16 @@
       "title": "新的 NARN API 金鑰：{{name}}",
       "body": "如果不是您建立的，請立即刪除。這個金鑰在 {{date}} 前都有效。"
     },
+    "agentSync": {
+      "title": "AI 代理「{{name}}」已同步 {{project}}",
+      "saved_other": "已儲存 {{formattedCount}} 筆譯文（{{languages}}）。",
+      "fetched_other": "已取得 {{formattedCount}} 則新增或變更過的文字。"
+    },
+    "agentCopy": {
+      "title": "金鑰「{{name}}」已被用來取得 {{project}} 的副本",
+      "body_other": "如果不是您本人操作，請刪除這個金鑰。全部 {{formattedCount}} 則文字現已儲存在使用這個金鑰的電腦上。"
+    },
+    "languageCount_other": "{{count}} 種語言",
     "accessKeyOpened": {
       "title": "{{name}} 的連結已被開啟",
       "body": "如果開啟連結的人不是 {{name}}，請立即終止存取權。"
